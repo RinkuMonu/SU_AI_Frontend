@@ -101,11 +101,12 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
   const cleanUsername = profile?.username || (user as any)?.username;
   const displaySubtitle = mounted ? (cleanUsername ? `@${cleanUsername.replace(/^@/, '')}` : (user?.email || user?.phone || user?.phone_number || 'Creator Partner')) : 'Creator Partner';
   const userInitial = displayName.charAt(0).toUpperCase();
+  const isChats = pathname?.startsWith('/influencer/chats');
 
   return (
-    <div className="min-h-screen bg-[#08090d] text-white antialiased selection:bg-[#be32ff]/30 relative">
+    <div className={`min-h-screen bg-[#08090d] text-white antialiased selection:bg-[#be32ff]/30 relative ${isChats ? 'h-[100dvh] overflow-hidden md:h-auto md:overflow-visible' : ''}`}>
       {/* Mobile Top Header */}
-      <header className="md:hidden flex items-center justify-between px-4 h-16 border-b border-white/10 bg-[#0d0e15]/95 backdrop-blur-md sticky top-0 z-40">
+      <header className="md:hidden flex items-center justify-between px-4 h-16 border-b border-white/10 bg-[#0d0e15]/95 backdrop-blur-md sticky top-0 z-40 shrink-0">
         <Link href="/influencer" className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#FC9A5D] via-[#F0449B] to-[#BE32FF] p-0.5 shadow-md shadow-purple-500/30">
             <div className="w-full h-full bg-[#0B0C13] rounded-[10px] flex items-center justify-center font-black text-xs text-transparent bg-clip-text bg-gradient-to-tr from-[#FC9A5D] to-[#BE32FF]">
@@ -299,8 +300,8 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
       )}
 
       {/* Main Content Area */}
-      <div className="w-full md:pl-64 flex flex-col min-h-screen bg-[#08090d] min-w-0 overflow-x-hidden">
-        <main className="flex-1 p-3 sm:p-5 md:p-6 w-full max-w-7xl mx-auto min-w-0">
+      <div className={`w-full md:pl-64 flex flex-col bg-[#08090d] min-w-0 ${isChats ? 'h-[calc(100dvh-4rem)] md:h-auto md:min-h-screen overflow-hidden md:overflow-x-hidden' : 'min-h-screen overflow-x-hidden'}`}>
+        <main className={`flex-1 w-full max-w-7xl mx-auto min-w-0 flex flex-col ${isChats ? 'p-0 sm:p-5 md:p-6 h-full' : 'p-3 sm:p-5 md:p-6'}`}>
           {children}
         </main>
       </div>

@@ -250,17 +250,17 @@ function InfluencerChatsContent() {
   };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-4.5rem)] md:h-[calc(100vh-3rem)] max-w-7xl mx-auto rounded-2xl md:rounded-3xl border border-white/10 bg-[#08090d] overflow-hidden shadow-2xl">
+    <div className="flex flex-col h-full md:h-[calc(100vh-3rem)] max-w-7xl mx-auto rounded-none md:rounded-3xl border-0 md:border border-white/10 bg-[#08090d] overflow-hidden shadow-2xl overscroll-none w-full">
       
       {/* Split-Screen Container */}
-      <div className="flex flex-1 min-h-0 overflow-hidden relative">
+      <div className="flex flex-1 min-h-0 overflow-hidden relative w-full">
 
         {/* ========================================================
             LEFT COLUMN: CONVERSATION LIST (Desktop + Mobile list)
            ======================================================== */}
         <div 
           className={`
-            w-full md:w-80 lg:w-96 border-r border-white/10 bg-[#0c0d15] flex flex-col shrink-0 transition-all duration-300
+            w-full md:w-80 lg:w-96 border-r border-white/10 bg-[#0c0d15] flex flex-col shrink-0 h-full overflow-hidden transition-all duration-300
             ${mobileInThread ? 'hidden md:flex' : 'flex'}
           `}
         >
@@ -331,7 +331,7 @@ function InfluencerChatsContent() {
             )}
 
             {/* Category Filter Pills (Exact Option 3 Styling) */}
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none text-[11px] font-bold">
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none text-[11px] font-bold touch-pan-x overscroll-contain">
               {/* All */}
               <button
                 type="button"
@@ -388,7 +388,7 @@ function InfluencerChatsContent() {
           </div>
 
           {/* Conversation List */}
-          <div className="flex-1 overflow-y-auto divide-y divide-white/5 scrollbar-thin scrollbar-thumb-white/10">
+          <div className="flex-1 overflow-y-auto divide-y divide-white/5 scrollbar-thin scrollbar-thumb-white/10 overscroll-contain touch-pan-y">
             {loading ? (
               <div className="p-4 space-y-3">
                 {[1, 2, 3, 4].map(i => (
@@ -507,20 +507,20 @@ function InfluencerChatsContent() {
            ======================================================== */}
         <div 
           className={`
-            flex-1 bg-[#090a12] flex flex-col min-w-0
+            flex-1 bg-[#090a12] flex flex-col min-w-0 h-full overflow-hidden
             ${mobileInThread ? 'flex' : 'hidden md:flex'}
           `}
         >
           {activeConversation ? (
             <>
               {/* Active Conversation Top Bar */}
-              <div className="h-16 px-4 border-b border-white/10 bg-[#0c0d17]/80 backdrop-blur-md flex items-center justify-between shrink-0">
-                <div className="flex items-center gap-3 min-w-0">
+              <div className="h-14 sm:h-16 px-3.5 sm:px-4 border-b border-white/10 bg-[#0c0d17]/90 backdrop-blur-md flex items-center justify-between shrink-0">
+                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                   {/* Mobile Back Button */}
                   <button
                     type="button"
                     onClick={() => setMobileInThread(false)}
-                    className="md:hidden p-2 rounded-xl bg-white/5 hover:bg-white/10 text-neutral-300 hover:text-white transition-colors"
+                    className="md:hidden p-2 rounded-xl bg-white/5 hover:bg-white/10 text-neutral-300 hover:text-white transition-colors shrink-0"
                   >
                     <ArrowLeft className="w-4 h-4" />
                   </button>
@@ -530,7 +530,7 @@ function InfluencerChatsContent() {
                     <img
                       src={activeConversation.business_logo}
                       alt={activeConversation.business_name}
-                      className="w-10 h-10 rounded-full object-cover border border-white/10"
+                      className="w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover border border-white/10"
                     />
                     {activeConversation.is_online && (
                       <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-[#090a12]" />
@@ -560,9 +560,9 @@ function InfluencerChatsContent() {
                     <button
                       type="button"
                       onClick={() => setShowCampaignDetails(!showCampaignDetails)}
-                      className={`h-8 px-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors ${showCampaignDetails ? 'bg-[#be32ff]/20 text-[#d87aff] border border-[#be32ff]/40' : 'bg-white/5 hover:bg-white/10 text-neutral-300'}`}
+                      className={`h-8 px-2 sm:px-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors ${showCampaignDetails ? 'bg-[#be32ff]/20 text-[#d87aff] border border-[#be32ff]/40' : 'bg-white/5 hover:bg-white/10 text-neutral-300'}`}
                     >
-                      <Briefcase className="w-3.5 h-3.5" />
+                      <Briefcase className="w-3.5 h-3.5 shrink-0" />
                       <span className="hidden sm:inline">Campaign Brief</span>
                     </button>
                   )}
@@ -571,7 +571,7 @@ function InfluencerChatsContent() {
                   <button
                     type="button"
                     onClick={() => alert(`Connecting voice call with ${activeConversation.business_name} representative...`)}
-                    className="p-2 rounded-xl hover:bg-white/10 text-neutral-400 hover:text-white transition-colors"
+                    className="p-2 rounded-xl hover:bg-white/10 text-neutral-400 hover:text-white transition-colors shrink-0"
                     title="Audio call"
                   >
                     <Phone className="w-4 h-4" />
@@ -581,7 +581,7 @@ function InfluencerChatsContent() {
                   <button
                     type="button"
                     onClick={() => setShowCampaignDetails(!showCampaignDetails)}
-                    className="p-2 rounded-xl hover:bg-white/10 text-neutral-400 hover:text-white transition-colors"
+                    className="p-2 rounded-xl hover:bg-white/10 text-neutral-400 hover:text-white transition-colors shrink-0"
                     title="Conversation details"
                   >
                     <MoreVertical className="w-4 h-4" />
@@ -591,7 +591,7 @@ function InfluencerChatsContent() {
 
               {/* Linked Campaign Info Bar (Collapsible or Banner) */}
               {activeConversation.campaign_name && (
-                <div className={`border-b border-white/10 bg-[#121320] px-4 py-2.5 transition-all text-xs ${showCampaignDetails ? 'block' : 'hidden sm:block'}`}>
+                <div className={`border-b border-white/10 bg-[#121320] px-3.5 sm:px-4 py-2 sm:py-2.5 transition-all text-xs shrink-0 ${showCampaignDetails ? 'block' : 'hidden sm:block'}`}>
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <span className="px-2 py-0.5 rounded-md bg-[#be32ff]/20 text-[#d87aff] font-bold text-[10px] border border-[#be32ff]/30">
@@ -637,7 +637,7 @@ function InfluencerChatsContent() {
                 onClick={() => {
                   if (showEmojiPicker) setShowEmojiPicker(false);
                 }}
-                className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 scrollbar-thin scrollbar-thumb-white/10"
+                className="flex-1 overflow-y-auto p-3.5 sm:p-5 space-y-3.5 sm:space-y-4 scrollbar-thin scrollbar-thumb-white/10 overscroll-contain touch-pan-y"
               >
                 {/* Date separator */}
                 <div className="flex items-center justify-center my-2">
@@ -693,7 +693,7 @@ function InfluencerChatsContent() {
 
                           {/* Message Body */}
                           {msg.text && (
-                            <p className="text-xs leading-relaxed whitespace-pre-wrap select-text">
+                            <p className="text-xs leading-relaxed whitespace-pre-wrap select-text break-words [word-break:break-word]">
                               {msg.text}
                             </p>
                           )}
@@ -749,7 +749,7 @@ function InfluencerChatsContent() {
               </div>
 
               {/* Quick Suggestion Chips */}
-              <div className="px-4 py-1.5 bg-[#0c0d17]/60 border-t border-white/5 overflow-x-auto scrollbar-none flex items-center gap-1.5">
+              <div className="px-3 sm:px-4 py-1.5 bg-[#0c0d17]/60 border-t border-white/5 overflow-x-auto scrollbar-none flex items-center gap-1.5 touch-pan-x overscroll-contain shrink-0">
                 {quickReplies.map((qr, idx) => (
                   <button
                     key={idx}
@@ -764,7 +764,7 @@ function InfluencerChatsContent() {
 
               {/* Attachment Preview Chip */}
               {pendingAttachment && (
-                <div className="px-4 py-2 bg-[#141525] border-t border-white/10 flex items-center justify-between text-xs">
+                <div className="px-3.5 sm:px-4 py-2 bg-[#141525] border-t border-white/10 flex items-center justify-between text-xs shrink-0">
                   <div className="flex items-center gap-2">
                     <FileText className="w-4 h-4 text-[#fc9a5d]" />
                     <span className="font-bold text-white">{pendingAttachment.name}</span>
@@ -781,12 +781,12 @@ function InfluencerChatsContent() {
               )}
 
               {/* Bottom Message Input Bar */}
-              <div className="p-3 sm:p-4 border-t border-white/10 bg-[#0c0d17] relative">
+              <div className="p-2.5 sm:p-4 pb-[max(0.65rem,env(safe-area-inset-bottom))] border-t border-white/10 bg-[#0c0d17] relative shrink-0">
                 {/* Emoji Picker Popup */}
                 {showEmojiPicker && (
                   <div 
                     ref={emojiPickerRef}
-                    className="absolute bottom-16 left-4 p-2.5 rounded-2xl bg-[#161726] border border-white/15 shadow-xl flex items-center gap-2 z-20 animate-in fade-in slide-in-from-bottom-2"
+                    className="absolute bottom-16 left-3 right-3 sm:right-auto sm:left-4 p-2.5 rounded-2xl bg-[#161726] border border-white/15 shadow-xl flex items-center justify-around sm:justify-start gap-1.5 sm:gap-2 z-20 animate-in fade-in slide-in-from-bottom-2"
                   >
                     {quickEmojis.map((emoji) => (
                       <button
