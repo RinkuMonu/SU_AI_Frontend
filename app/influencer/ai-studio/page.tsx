@@ -90,16 +90,16 @@ export default function InfluencerAIStudioPage() {
         </div>
 
         {/* Quick Links */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5 shrink-0">
           <Link
             href="/influencer/brand-deals"
-            className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-white transition-colors"
+            className="px-5 py-2.5 sm:px-6 sm:py-2.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-xs sm:text-sm font-medium text-white transition-colors whitespace-nowrap shrink-0 inline-flex items-center justify-center"
           >
             Explore Deals
           </Link>
           <Link
             href="/influencer/chats"
-            className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-xs font-bold text-white shadow-md shadow-purple-500/20 hover:opacity-90 transition-opacity"
+            className="px-5 py-2.5 sm:px-6 sm:py-2.5 rounded-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-xs sm:text-sm font-medium text-white shadow-md shadow-purple-500/20 hover:opacity-90 transition-opacity whitespace-nowrap shrink-0 inline-flex items-center justify-center"
           >
             Open Chats
           </Link>
