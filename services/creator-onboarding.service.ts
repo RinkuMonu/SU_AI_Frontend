@@ -267,17 +267,21 @@ export const creatorOnboardingService = {
   },
 
   /**
-   * Live username availability check
+   * Live username availability check with suggestions and duplicate verification
    */
-  async checkUsernameAvailability(username: string): Promise<{ available: boolean; message: string }> {
+  async checkUsernameAvailability(username: string): Promise<{ available: boolean; message: string; suggestions?: string[] }> {
     const token = getAuthToken();
     const clean = username.replace(/^@/, '').trim();
+    if (!clean) {
+      return { available: false, message: "Username cannot be just '@'. Please enter a valid handle.", suggestions: [] };
+    }
     if (clean.length < 3) {
-      return { available: false, message: "Username must be at least 3 characters." };
+      return { available: false, message: "Username must be at least 3 characters.", suggestions: [] };
     }
 
     try {
-      const res = await api.get(`/api/v1/influencer/onboarding/check-username?username=${encodeURIComponent(clean)}`, {
+      // 1. Try influencer profile endpoint first
+      const res = await api.get(`/api/v1/influencer/check-username?username=${encodeURIComponent(clean)}`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
         validateStatus: () => true,
       });
@@ -285,11 +289,25 @@ export const creatorOnboardingService = {
         return {
           available: Boolean(res.data.available),
           message: res.data.message || (res.data.available ? "Username is available!" : "Username is taken."),
+          suggestions: Array.isArray(res.data.suggestions) ? res.data.suggestions : [],
+        };
+      }
+
+      // 2. Fallback to onboarding endpoint
+      const resOnboarding = await api.get(`/api/v1/influencer/onboarding/check-username?username=${encodeURIComponent(clean)}`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+        validateStatus: () => true,
+      });
+      if (resOnboarding && resOnboarding.status === 200 && resOnboarding.data) {
+        return {
+          available: Boolean(resOnboarding.data.available),
+          message: resOnboarding.data.message || (resOnboarding.data.available ? "Username is available!" : "Username is taken."),
+          suggestions: Array.isArray(resOnboarding.data.suggestions) ? resOnboarding.data.suggestions : [],
         };
       }
     } catch {}
 
-    return { available: true, message: "Username looks good." };
+    return { available: true, message: "Username looks good.", suggestions: [] };
   },
 
   /**
