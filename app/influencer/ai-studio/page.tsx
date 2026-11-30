@@ -217,30 +217,30 @@ export default function InfluencerAIStudioPage() {
       {/* ========================================================
           TOP HEADER BANNER (Matching Image 2)
          ======================================================== */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-2">
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-2">
         
-        {/* Left Title & Subtitle with Glowing Magic Wand Icon */}
-        <div className="flex items-start sm:items-center gap-3.5">
+        {/* Left Title & Subtitle with Glowing Magic Wand Icon (Single Line Title) */}
+        <div className="flex items-center gap-3.5 min-w-0">
           <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#9333ea] via-[#c084fc] to-[#f472b6] p-0.5 shadow-lg shadow-purple-500/30 shrink-0">
             <div className="w-full h-full bg-[#0e0f19] rounded-[14px] flex items-center justify-center">
               <Wand2 className="w-6 h-6 text-[#be32ff] drop-shadow-[0_0_8px_#be32ff]" />
             </div>
           </div>
-          <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight flex items-center gap-2">
+          <div className="min-w-0">
+            <h1 className="text-lg sm:text-xl lg:text-2xl font-medium text-white tracking-tight flex items-center gap-2 whitespace-nowrap">
               <span>Creator AI Content Studio</span>
             </h1>
-            <p className="text-xs sm:text-sm text-neutral-400 font-normal leading-relaxed">
+            <p className="text-xs sm:text-sm text-neutral-400 font-normal leading-relaxed truncate max-w-2xl">
               Generate viral reel hooks, high-converting brand integration scripts, and persuasive brand pitches with AI.
             </p>
           </div>
         </div>
 
         {/* Right Calligraphy Script + Actions */}
-        <div className="flex items-center gap-4 shrink-0 self-end lg:self-center">
+        <div className="flex items-center gap-3 sm:gap-4 shrink-0 self-start sm:self-end xl:self-center">
           {/* Elegant Calligraphy Script from Image 2 */}
-          <div className="hidden md:flex items-center gap-1.5 text-right pr-2">
-            <span className="font-script text-2xl lg:text-[27px] text-transparent bg-clip-text bg-gradient-to-r from-[#f5d0fe] via-[#fbcfe8] to-[#f472b6] tracking-wide drop-shadow-[0_0_12px_rgba(240,68,155,0.4)]">
+          <div className="hidden 2xl:flex items-center gap-1.5 text-right pr-2 shrink-0">
+            <span className="font-script text-2xl text-transparent bg-clip-text bg-gradient-to-r from-[#f5d0fe] via-[#fbcfe8] to-[#f472b6] tracking-wide drop-shadow-[0_0_12px_rgba(240,68,155,0.4)]">
               Create Amazing Content with AI
             </span>
             <Sparkles className="w-4 h-4 text-pink-300 animate-pulse" />
@@ -262,7 +262,7 @@ export default function InfluencerAIStudioPage() {
             className="w-9 h-9 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-neutral-300 hover:text-white relative transition-colors cursor-pointer"
           >
             <Bell className="w-4 h-4" />
-            <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-[#f0449b] text-white text-[9px] font-bold flex items-center justify-center">
+            <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-[#f0449b] text-white text-[9px] font-medium flex items-center justify-center">
               2
             </span>
           </button>
@@ -302,7 +302,7 @@ export default function InfluencerAIStudioPage() {
             <div className="w-8 h-8 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center text-white shadow-inner">
               <Zap className="w-4 h-4 text-amber-300 fill-amber-300" />
             </div>
-            <span className="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-[#f0449b] to-[#fc9a5d] text-white text-[10px] font-bold tracking-wider uppercase shadow-md">
+            <span className="px-2.5 py-0.5 rounded-full bg-gradient-to-r from-[#f0449b] to-[#fc9a5d] text-white text-[10px] font-medium tracking-wider uppercase shadow-md">
               Popular
             </span>
           </div>
@@ -310,7 +310,7 @@ export default function InfluencerAIStudioPage() {
           {/* Card Bottom: Text info & Clapper Graphic */}
           <div className="flex items-end justify-between relative z-10 mt-3">
             <div>
-              <h3 className="text-sm font-bold text-white group-hover:text-purple-200 transition-colors">
+              <h3 className="text-sm font-medium text-white group-hover:text-purple-200 transition-colors">
                 Viral Reel Hooks
               </h3>
               <p className="text-[11px] text-white/80 mt-0.5">
@@ -343,7 +343,7 @@ export default function InfluencerAIStudioPage() {
 
           <div className="flex items-end justify-between mt-3">
             <div>
-              <h3 className="text-sm font-bold text-white group-hover:text-purple-300 transition-colors">
+              <h3 className="text-sm font-medium text-white group-hover:text-purple-300 transition-colors">
                 Brand Scriptwriter
               </h3>
               <p className="text-[11px] text-neutral-400 mt-0.5">
@@ -371,7 +371,7 @@ export default function InfluencerAIStudioPage() {
 
           <div className="flex items-end justify-between mt-3">
             <div>
-              <h3 className="text-sm font-bold text-white group-hover:text-purple-300 transition-colors">
+              <h3 className="text-sm font-medium text-white group-hover:text-purple-300 transition-colors">
                 Captions &amp; Tags
               </h3>
               <p className="text-[11px] text-neutral-400 mt-0.5">
@@ -399,7 +399,7 @@ export default function InfluencerAIStudioPage() {
 
           <div className="flex items-end justify-between mt-3">
             <div>
-              <h3 className="text-sm font-bold text-white group-hover:text-purple-300 transition-colors">
+              <h3 className="text-sm font-medium text-white group-hover:text-purple-300 transition-colors">
                 Brand Pitch Proposal
               </h3>
               <p className="text-[11px] text-neutral-400 mt-0.5">
@@ -427,7 +427,7 @@ export default function InfluencerAIStudioPage() {
             <div className="flex items-center justify-between pb-3 border-b border-white/5">
               <div className="flex items-center gap-2">
                 <Wand2 className="w-4 h-4 text-[#be32ff]" />
-                <h2 className="text-sm sm:text-base font-bold text-white">
+                <h2 className="text-sm sm:text-base font-medium text-white">
                   Prompt &amp; Creative Brief
                 </h2>
               </div>
@@ -473,8 +473,8 @@ export default function InfluencerAIStudioPage() {
 
             {/* Step 1: Topic or Campaign Concept */}
             <div className="space-y-2">
-              <div className="flex items-center gap-2 text-xs font-bold text-neutral-200">
-                <span className="w-4 h-4 rounded-full bg-[#be32ff] text-white text-[10px] flex items-center justify-center font-bold">
+              <div className="flex items-center gap-2 text-xs font-medium text-neutral-200">
+                <span className="w-4 h-4 rounded-full bg-[#be32ff] text-white text-[10px] flex items-center justify-center font-medium">
                   1
                 </span>
                 <span>Topic or Campaign Concept</span>
@@ -512,8 +512,8 @@ export default function InfluencerAIStudioPage() {
 
             {/* Step 2: Your Primary Niche / Tone */}
             <div className="space-y-2">
-              <div className="flex items-center gap-2 text-xs font-bold text-neutral-200">
-                <span className="w-4 h-4 rounded-full bg-[#be32ff] text-white text-[10px] flex items-center justify-center font-bold">
+              <div className="flex items-center gap-2 text-xs font-medium text-neutral-200">
+                <span className="w-4 h-4 rounded-full bg-[#be32ff] text-white text-[10px] flex items-center justify-center font-medium">
                   2
                 </span>
                 <span>Your Primary Niche / Tone</span>
@@ -553,8 +553,8 @@ export default function InfluencerAIStudioPage() {
 
             {/* Step 3: Content Type (4 Selectable Buttons - Exact Image 2) */}
             <div className="space-y-2">
-              <div className="flex items-center gap-2 text-xs font-bold text-neutral-200">
-                <span className="w-4 h-4 rounded-full bg-[#be32ff] text-white text-[10px] flex items-center justify-center font-bold">
+              <div className="flex items-center gap-2 text-xs font-medium text-neutral-200">
+                <span className="w-4 h-4 rounded-full bg-[#be32ff] text-white text-[10px] flex items-center justify-center font-medium">
                   3
                 </span>
                 <span>Content Type</span>
@@ -657,7 +657,7 @@ export default function InfluencerAIStudioPage() {
           <div className="flex items-center justify-between pb-3 border-b border-white/5">
             <div className="flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-amber-300" />
-              <h2 className="text-sm sm:text-base font-bold text-white">
+              <h2 className="text-sm sm:text-base font-medium text-white">
                 Generated Outputs
               </h2>
             </div>
@@ -693,7 +693,7 @@ export default function InfluencerAIStudioPage() {
 
                   {/* Video Duration Badge (if applicable) */}
                   {card.duration && (
-                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/60 backdrop-blur-md text-[10px] font-bold text-white">
+                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/60 backdrop-blur-md text-[10px] font-medium text-white">
                       {card.duration}
                     </span>
                   )}
@@ -711,12 +711,12 @@ export default function InfluencerAIStudioPage() {
                 {/* Card Info Content */}
                 <div className="space-y-1.5 flex-1 min-w-0">
                   <div className="flex items-center gap-1.5">
-                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${card.typeBadgeColor}`}>
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-medium ${card.typeBadgeColor}`}>
                       {card.type}
                     </span>
                   </div>
 
-                  <h3 className="text-xs sm:text-sm font-bold text-white truncate group-hover:text-purple-300 transition-colors">
+                  <h3 className="text-xs sm:text-sm font-medium text-white truncate group-hover:text-purple-300 transition-colors">
                     {card.title}
                   </h3>
 
