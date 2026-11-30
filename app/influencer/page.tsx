@@ -116,7 +116,7 @@ const RECOMMENDED_BUSINESSES: BusinessOpportunity[] = [
     business_name: 'Ozone Fitness Club & Spa',
     business_logo: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=150&q=80',
     campaign_title: 'Holistic Strength & Recovery Transformation',
-    cover_image: 'https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=800&q=80',
+    cover_image: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=800&q=80',
     category: 'Fitness and Gyms',
     location: 'Tonk Road, Jaipur',
     distance: '4.1 km away',
@@ -826,7 +826,7 @@ export default function InfluencerDashboard() {
         </div>
 
         {/* Opportunity Cards Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 min-w-0">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5 min-w-0 w-full">
           {filteredOpportunities.length === 0 ? (
             <div className="col-span-full py-12 text-center space-y-2 rounded-2xl bg-[#0c0d15] border border-white/10">
               <Store className="w-10 h-10 text-neutral-600 mx-auto" />
@@ -839,7 +839,7 @@ export default function InfluencerDashboard() {
               return (
                 <div
                   key={opp.id}
-                  className="rounded-2xl bg-[#0d0e17] border border-white/10 hover:border-purple-500/40 transition-all p-3.5 flex flex-col justify-between group shadow-lg min-w-0"
+                  className="rounded-2xl bg-[#0d0e17] border border-white/10 hover:border-purple-500/40 transition-all p-3.5 flex flex-col justify-between group shadow-lg min-w-0 w-full overflow-hidden"
                 >
                   <div className="space-y-2.5 min-w-0">
                     {/* Top Business Row + Fav */}
@@ -867,13 +867,13 @@ export default function InfluencerDashboard() {
                     </div>
 
                     {/* Image Preview with Location */}
-                    <div className="h-28 rounded-xl overflow-hidden bg-black/40 relative border border-white/5">
+                    <div className="h-28 rounded-xl overflow-hidden bg-black/40 relative border border-white/5 w-full min-w-0">
                       <img
                         src={opp.cover_image}
                         alt={opp.campaign_title}
                         loading="lazy"
                         decoding="async"
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
                       <span className="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded-full bg-black/70 backdrop-blur-sm text-[10px] font-medium text-white border border-white/10 flex items-center gap-1">
