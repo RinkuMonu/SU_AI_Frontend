@@ -3,24 +3,29 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { 
-  FolderGit2, 
-  Share2, 
   Download, 
   ArrowLeft, 
   Sparkles, 
   CheckCircle2, 
   MapPin, 
   Users, 
-  TrendingUp, 
-  Eye, 
   Heart, 
   Copy, 
   Check, 
-  ExternalLink,
-  Tag,
-  Play
+  Play,
+  BarChart3,
+  Camera,
+  MessageCircle,
+  Zap,
+  Trophy,
+  Star,
+  Crown,
+  Rocket,
+  Handshake,
+  Edit3,
+  ChevronDown,
+  ArrowUpRight
 } from 'lucide-react';
-import { InstagramIcon, FacebookIcon, LinkedInIcon } from '@/components/social/SocialIcons';
 import influencerService, { InfluencerProfile } from '@/services/influencer.service';
 import { creatorOnboardingService } from '@/services/creator-onboarding.service';
 import { useAuth } from '@/components/auth/AuthProvider';
@@ -29,6 +34,7 @@ export default function InfluencerPortfolioPage() {
   const { user } = useAuth();
   const [profile, setProfile] = useState<InfluencerProfile | null>(null);
   const [copied, setCopied] = useState(false);
+  const [timeframe, setTimeframe] = useState('Last 6 Months');
 
   useEffect(() => {
     influencerService.getMyProfile().then(res => {
@@ -52,93 +58,10 @@ export default function InfluencerPortfolioPage() {
     }).catch(() => {});
   }, [user]);
 
-  const fullName = profile?.fullName || profile?.full_name || user?.name || 'Sejal Gupta';
-  const username = profile?.username?.replace(/^@/, '') || 'khushi.digilyf';
-  const bio = profile?.bio || 'Fashion, lifestyle & beauty creator based in Jaipur. Creating authentic aesthetic lookbooks, styling edits, and honest skincare routines.';
-  const location = profile?.location || 'Jaipur, India';
-  const niches = profile?.category ? [profile.category, 'Lifestyle', 'Beauty'] : ['Fashion', 'Lifestyle', 'Beauty'];
-
-  const stats = [
-    { label: 'Followers', value: '85.4K', change: '+12% this month', icon: Users, color: 'text-purple-400' },
-    { label: 'Avg Engagement', value: '4.82%', change: '2.3x platform avg', icon: TrendingUp, color: 'text-pink-400' },
-    { label: 'Monthly Reach', value: '320K', change: '84% organic', icon: Eye, color: 'text-orange-400' },
-    { label: 'Completed Deals', value: '28', change: '100% 5-star rating', icon: CheckCircle2, color: 'text-emerald-400' },
-  ];
-
-  const contentShowcase = [
-    {
-      id: '1',
-      title: 'Summer Linen Styling Edit',
-      brand: 'Zara Lifestyle',
-      type: 'Instagram Reel',
-      views: '124K',
-      likes: '14.2K',
-      thumbnail: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=600&q=80',
-      category: 'Fashion',
-      deliverables: '1 Reel + 3 Stories',
-      compensation: '₹28,000'
-    },
-    {
-      id: '2',
-      title: 'Glass Skin Morning Routine',
-      brand: 'Nykaa Beauty',
-      type: 'Dedicated Reel',
-      views: '98K',
-      likes: '11.8K',
-      thumbnail: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=600&q=80',
-      category: 'Beauty',
-      deliverables: '1 Video + Product Link',
-      compensation: '₹22,000'
-    },
-    {
-      id: '3',
-      title: 'Festive Kurti Collection Unboxing',
-      brand: 'Myntra Fashion',
-      type: 'Carousel Post',
-      views: '76K',
-      likes: '8.4K',
-      thumbnail: 'https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?auto=format&fit=crop&w=600&q=80',
-      category: 'Fashion',
-      deliverables: '1 Carousel + 2 Stories',
-      compensation: '₹25,000'
-    },
-    {
-      id: '4',
-      title: 'Artisan Cold Brew Tasting & Ambience',
-      brand: 'The Roastery Coffee House',
-      type: 'Experience Reel',
-      views: '64K',
-      likes: '7.1K',
-      thumbnail: 'https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=600&q=80',
-      category: 'Cafes & Dining',
-      deliverables: '1 Ambience Reel',
-      compensation: '₹16,000'
-    },
-    {
-      id: '5',
-      title: 'Pre-Workout Routine & Form Guide',
-      brand: 'Ozone Fitness Club',
-      type: 'Workout Vlog',
-      views: '88K',
-      likes: '9.6K',
-      thumbnail: 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=600&q=80',
-      category: 'Fitness',
-      deliverables: '1 Workout Reel',
-      compensation: '₹20,000'
-    },
-    {
-      id: '6',
-      title: 'Handcrafted Silver Jewellery Lookbook',
-      brand: 'Jaipur Heritage Gems',
-      type: 'Photo Gallery',
-      views: '52K',
-      likes: '6.3K',
-      thumbnail: 'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=600&q=80',
-      category: 'Jewellery',
-      deliverables: '4 Hi-Res Photos',
-      compensation: '₹18,000'
-    }
-  ];
+  const fullName = profile?.fullName || profile?.full_name || user?.name || 'Sejal Sharma';
+  const username = profile?.username?.replace(/^@/, '') || 'sejal';
+  const location = profile?.location || 'India';
+  const avatarUrl = profile?.profile_image || '/team/avatar-sejal-gupta.webp';
 
   const handleCopyLink = () => {
     if (typeof window !== 'undefined') {
@@ -148,10 +71,131 @@ export default function InfluencerPortfolioPage() {
     }
   };
 
+  // 4 Top Stats with custom theme and wavy sparklines
+  const statCards = [
+    {
+      id: 'followers',
+      label: 'Total Followers',
+      value: '85.4K',
+      growth: '+12% vs last month',
+      icon: Users,
+      iconBg: 'bg-[#8b2cf5]/20 text-[#be32ff]',
+      borderColor: 'hover:border-[#be32ff]/40',
+      waveColor: '#be32ff',
+      wavePath: 'M0,18 C15,8 25,24 40,12 C55,4 70,20 85,10 C95,5 105,15 120,6',
+    },
+    {
+      id: 'engagement',
+      label: 'Avg Engagement',
+      value: '4.82%',
+      growth: '+2.3% vs last month',
+      icon: Heart,
+      iconBg: 'bg-[#f0449b]/20 text-[#f0449b]',
+      borderColor: 'hover:border-[#f0449b]/40',
+      waveColor: '#f0449b',
+      wavePath: 'M0,16 C18,22 30,8 45,14 C60,20 75,6 90,12 C105,18 112,8 120,5',
+    },
+    {
+      id: 'reach',
+      label: 'Monthly Reach',
+      value: '320K',
+      growth: '+84% vs last month',
+      icon: Play,
+      iconBg: 'bg-[#00d2ff]/20 text-[#00d2ff]',
+      borderColor: 'hover:border-[#00d2ff]/40',
+      waveColor: '#00d2ff',
+      wavePath: 'M0,20 C20,10 35,22 55,14 C70,6 85,16 100,8 C110,4 115,12 120,4',
+    },
+    {
+      id: 'deals',
+      label: 'Completed Deals',
+      value: '28',
+      growth: '100% success rate',
+      icon: Star,
+      iconBg: 'bg-[#fbbf24]/20 text-[#fbbf24]',
+      borderColor: 'hover:border-[#fbbf24]/40',
+      waveColor: '#fbbf24',
+      wavePath: 'M0,18 C20,22 35,12 50,16 C65,20 80,8 95,14 C105,18 112,6 120,5',
+    },
+  ];
+
+  // Recent Posts showcase matching Image 1
+  const recentPosts = [
+    {
+      id: '1',
+      title: 'Aesthetic Linen & Denim Edit',
+      image: 'https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?auto=format&fit=crop&w=600&q=80',
+      likes: '12.5K',
+      comments: '842',
+    },
+    {
+      id: '2',
+      title: 'Botanical Radiance Skincare Routine',
+      image: 'https://images.unsplash.com/photo-1608248597359-5f7be81f9a07?auto=format&fit=crop&w=600&q=80',
+      likes: '18.7K',
+      comments: '1.1K',
+    },
+    {
+      id: '3',
+      title: 'Parisian Trench Lookbook',
+      image: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80',
+      likes: '22.3K',
+      comments: '1.4K',
+    },
+    {
+      id: '4',
+      title: 'Heritage Travel Diaries: Seville',
+      image: 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=600&q=80',
+      likes: '15.8K',
+      comments: '921',
+    },
+  ];
+
+  // Skills list matching Image 1
+  const skills = [
+    'Fashion & Beauty',
+    'Content Creation',
+    'Social Media Growth',
+    'Video Editing',
+    'Trend Analysis',
+    'Brand Collaboration',
+  ];
+
+  // Achievements list matching Image 1
+  const achievements = [
+    {
+      id: '1',
+      title: 'Top Creator',
+      subtitle: '2025',
+      icon: Star,
+      color: 'text-[#be32ff]',
+      border: 'border-[#be32ff]/30',
+      bg: 'bg-[#be32ff]/10',
+    },
+    {
+      id: '2',
+      title: '100K+',
+      subtitle: 'Followers',
+      icon: Crown,
+      color: 'text-[#fbbf24]',
+      border: 'border-[#fbbf24]/30',
+      bg: 'bg-[#fbbf24]/10',
+    },
+    {
+      id: '3',
+      title: 'Top Performer',
+      subtitle: 'Q3 2025',
+      icon: Rocket,
+      color: 'text-[#10b981]',
+      border: 'border-[#10b981]/30',
+      bg: 'bg-[#10b981]/10',
+    },
+  ];
+
   return (
-    <div className="space-y-6 sm:space-y-8 font-sans pb-16">
+    <div className="space-y-6 font-sans pb-16 max-w-7xl mx-auto w-full">
       
-      {/* Top Breadcrumb & Share Actions */}
+      {/* Top Navigation & Header Actions */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/influencer"
@@ -161,10 +205,11 @@ export default function InfluencerPortfolioPage() {
           <span>Back to Dashboard</span>
         </Link>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5">
           <button
+            type="button"
             onClick={handleCopyLink}
-            className="h-8 px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="h-9 px-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             {copied ? (
               <>
@@ -180,176 +225,447 @@ export default function InfluencerPortfolioPage() {
           </button>
 
           <button
+            type="button"
             onClick={() => {
               if (typeof window !== 'undefined') window.print();
             }}
-            className="h-8 px-3 rounded-xl bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] hover:opacity-90 text-white text-xs font-medium flex items-center gap-1.5 shadow-md shadow-purple-500/20 transition-all cursor-pointer"
+            className="h-9 px-4 rounded-xl bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] hover:opacity-90 text-white text-xs font-medium flex items-center gap-1.5 shadow-md shadow-purple-500/20 transition-all cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
-            <span>Export PDF</span>
+            <span>Download Portfolio</span>
           </button>
         </div>
       </div>
 
-      {/* Hero Media Kit Banner */}
-      <section className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-[#120726] via-[#0d091f] to-[#070514] p-6 sm:p-8 shadow-2xl">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-[#be32ff]/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-96 h-96 bg-[#f0449b]/10 rounded-full blur-3xl pointer-events-none" />
+      {/* ========================================================
+          HERO BANNER (Exact Replica of Image 1)
+         ======================================================== */}
+      <section className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-r from-[#2a0e54] via-[#1b0a3b] to-[#450e63] p-6 sm:p-8 shadow-2xl">
+        {/* Ambient abstract wave lighting */}
+        <div className="absolute top-0 right-0 w-[30rem] h-[30rem] bg-[#be32ff]/15 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-[24rem] h-[24rem] bg-[#f0449b]/15 rounded-full blur-3xl pointer-events-none" />
 
-        <div className="relative z-10 flex flex-col md:flex-row items-center md:items-start gap-6 text-center md:text-left">
-          {/* Avatar with Glow */}
-          <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full p-1 bg-gradient-to-tr from-[#fc9a5d] via-[#f0449b] to-[#be32ff] shadow-xl shadow-purple-500/30 shrink-0">
-            <div className="w-full h-full rounded-full bg-[#0b0c13] overflow-hidden">
-              <img
-                src={profile?.profile_image || '/team/avatar-sejal-gupta.webp'}
-                alt={fullName}
-                loading="lazy"
-                decoding="async"
-                className="w-full h-full object-cover"
-                onError={(e) => {
-                  (e.currentTarget as HTMLImageElement).src = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80';
-                }}
-              />
-            </div>
-          </div>
+        {/* Subtle decorative background wave line */}
+        <svg className="absolute inset-0 w-full h-full pointer-events-none opacity-20" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" viewBox="0 0 1200 300">
+          <path d="M0,150 C300,280 600,20 900,180 C1050,260 1150,140 1200,160 L1200,300 L0,300 Z" fill="url(#waveGrad)" />
+          <defs>
+            <linearGradient id="waveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#be32ff" stopOpacity="0.4" />
+              <stop offset="100%" stopColor="#f0449b" stopOpacity="0.2" />
+            </linearGradient>
+          </defs>
+        </svg>
 
-          {/* Identity & Bio */}
-          <div className="space-y-2 flex-1">
-            <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
-              <h1 className="text-2xl sm:text-3xl font-medium text-white tracking-tight">
-                {fullName}
-              </h1>
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#be32ff]/20 border border-[#be32ff]/40 text-[#d87aff]">
-                Media Kit 2026
-              </span>
-            </div>
-
-            <p className="text-sm text-neutral-300 font-medium">
-              @{username}
-            </p>
-
-            <p className="text-xs sm:text-sm text-neutral-400 max-w-2xl leading-relaxed">
-              {bio}
-            </p>
-
-            {/* Tags & Meta */}
-            <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 pt-2">
-              {niches.map((n, idx) => (
-                <span
-                  key={idx}
-                  className="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-medium text-neutral-300 flex items-center gap-1"
-                >
-                  <Tag className="w-3 h-3 text-[#f0449b]" />
-                  <span>{n}</span>
-                </span>
-              ))}
-
-              <span className="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-medium text-neutral-300 flex items-center gap-1">
-                <MapPin className="w-3 h-3 text-[#be32ff]" />
-                <span>{location}</span>
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* 4 Stats Grid */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mt-8 pt-6 border-t border-white/10 relative z-10">
-          {stats.map((s, idx) => {
-            const Icon = s.icon;
-            return (
-              <div
-                key={idx}
-                className="p-3 sm:p-4 rounded-2xl bg-white/[0.03] border border-white/5 space-y-1 hover:border-purple-500/30 transition-all"
-              >
-                <div className="flex items-center justify-between text-xs text-neutral-400">
-                  <span>{s.label}</span>
-                  <Icon className={`w-4 h-4 ${s.color}`} />
-                </div>
-                <div className="text-xl sm:text-2xl font-medium text-white">
-                  {s.value}
-                </div>
-                <div className="text-[10px] text-emerald-400 font-medium">
-                  {s.change}
-                </div>
+        <div className="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-6">
+          {/* Left Details: Avatar + Bio info */}
+          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 text-center sm:text-left flex-1 min-w-0">
+            {/* Glowing Avatar */}
+            <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full p-1 bg-gradient-to-tr from-[#38bdf8] via-[#be32ff] to-[#f0449b] shadow-xl shadow-purple-500/30 shrink-0">
+              <div className="w-full h-full rounded-full bg-[#0b0c13] overflow-hidden">
+                <img
+                  src={avatarUrl}
+                  alt={fullName}
+                  className="w-full h-full object-cover"
+                  onError={(e) => {
+                    (e.currentTarget as HTMLImageElement).src = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80';
+                  }}
+                />
               </div>
-            );
-          })}
+              <div className="absolute bottom-1 right-1 w-6 h-6 rounded-full bg-[#38bdf8] text-white flex items-center justify-center border-2 border-[#1b0a3b] shadow-md">
+                <Check className="w-3.5 h-3.5 stroke-[3]" />
+              </div>
+            </div>
+
+            {/* Content Details */}
+            <div className="space-y-2 min-w-0 flex-1">
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                <h1 className="text-2xl sm:text-3xl font-medium text-white tracking-tight">
+                  {fullName}
+                </h1>
+                <CheckCircle2 className="w-5 h-5 text-[#38bdf8] shrink-0 fill-[#38bdf8]/20" />
+              </div>
+
+              <p className="text-xs sm:text-sm text-neutral-300 font-medium">
+                Fashion & Lifestyle Creator &nbsp;|&nbsp; Influencer
+              </p>
+
+              <p className="text-xs text-neutral-300 italic">
+                Trendy Fashion &bull; Beauty Tips &bull; Lifestyle Inspiration
+              </p>
+
+              <div className="flex items-center justify-center sm:justify-start gap-2 text-xs text-neutral-300 pt-0.5">
+                <span className="flex items-center gap-1">
+                  <MapPin className="w-3.5 h-3.5 text-[#38bdf8]" />
+                  <span>{location}</span>
+                </span>
+                <span className="text-white/40">&bull;</span>
+                <span className="text-neutral-300">250K+ Community</span>
+              </div>
+
+              {/* Tag Pills */}
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 pt-2">
+                {['Fashion', 'Beauty', 'Lifestyle', 'Travel', 'Self Care'].map((tag, idx) => (
+                  <span
+                    key={idx}
+                    className="px-3 py-1 rounded-full bg-white/10 hover:bg-white/15 border border-white/10 text-xs font-medium text-neutral-200 transition-colors"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Right Side: Script Slogan + Chic Model Cutout */}
+          <div className="hidden lg:flex items-center gap-6 shrink-0 relative pr-2">
+            <div className="text-right select-none">
+              <span className="block text-2xl xl:text-3xl font-serif italic text-white/95 leading-tight tracking-wide drop-shadow-md">
+                Dream Big,
+              </span>
+              <span className="block text-2xl xl:text-3xl font-serif italic text-white/90 leading-tight tracking-wide drop-shadow-md">
+                Create More &hearts;
+              </span>
+            </div>
+
+            <div className="relative w-40 h-48 xl:w-48 xl:h-56 overflow-hidden rounded-2xl">
+              <img
+                src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80"
+                alt="Creator Profile"
+                className="w-full h-full object-cover object-top scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#450e63]/70 via-transparent to-transparent pointer-events-none" />
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Featured Collaboration Portfolio */}
-      <section className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-lg sm:text-xl font-medium text-white tracking-tight flex items-center gap-2">
-              <FolderGit2 className="w-5 h-5 text-[#f0449b]" />
-              Featured Campaign Deliverables
-            </h2>
-            <p className="text-xs text-neutral-400">
-              High-performing verified brand collaborations with real engagement metrics
-            </p>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {contentShowcase.map((item) => (
+      {/* ========================================================
+          4 STATS CARDS WITH WAVY SPARKLINES
+         ======================================================== */}
+      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {statCards.map((card) => {
+          const Icon = card.icon;
+          return (
             <div
-              key={item.id}
-              className="rounded-2xl bg-[#0e0f19] border border-white/10 hover:border-purple-500/40 p-4 space-y-3 transition-all group shadow-lg flex flex-col justify-between"
+              key={card.id}
+              className={`p-4 rounded-2xl bg-[#0e0f19] border border-white/10 ${card.borderColor} transition-all shadow-lg flex flex-col justify-between`}
             >
-              <div className="space-y-2.5">
-                {/* Media Image */}
-                <div className="h-44 rounded-xl overflow-hidden relative border border-white/5 bg-black/40">
+              <div className="flex items-center justify-between mb-2">
+                <div className={`w-10 h-10 rounded-xl ${card.iconBg} flex items-center justify-center`}>
+                  <Icon className="w-5 h-5" />
+                </div>
+              </div>
+
+              <div>
+                <p className="text-xs text-neutral-400 font-medium">{card.label}</p>
+                <p className="text-2xl font-medium text-white tracking-tight mt-0.5">{card.value}</p>
+              </div>
+
+              <div className="flex items-center justify-between pt-3 mt-1 border-t border-white/5">
+                <span className="text-[11px] text-emerald-400 font-medium flex items-center gap-1">
+                  &uarr; {card.growth}
+                </span>
+
+                {/* Mini SVG Sparkline */}
+                <svg className="w-16 h-6 overflow-visible" viewBox="0 0 120 24">
+                  <path
+                    d={card.wavePath}
+                    fill="none"
+                    stroke={card.waveColor}
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </div>
+            </div>
+          );
+        })}
+      </section>
+
+      {/* ========================================================
+          MAIN CONTENT 2-COLUMN GRID (Left: Performance + Posts | Right: Skills + Achievements + Collab)
+         ======================================================== */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        
+        {/* LEFT COLUMN (approx 65% width) */}
+        <div className="lg:col-span-7 xl:col-span-8 space-y-5">
+          
+          {/* Performance Overview Card */}
+          <div className="p-5 sm:p-6 rounded-2xl bg-[#0e0f19] border border-white/10 shadow-lg space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-white/5">
+              <div className="flex items-center gap-2">
+                <BarChart3 className="w-5 h-5 text-[#38bdf8]" />
+                <h2 className="text-sm sm:text-base font-medium text-white">
+                  Performance Overview
+                </h2>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3">
+                {/* Timeframe Dropdown */}
+                <div className="relative">
+                  <button
+                    type="button"
+                    className="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 flex items-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <span>{timeframe}</span>
+                    <ChevronDown className="w-3.5 h-3.5 text-neutral-400" />
+                  </button>
+                </div>
+
+                {/* Graph Legend */}
+                <div className="flex items-center gap-2.5 text-[11px] text-neutral-400">
+                  <span className="flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-[#be32ff]" />
+                    <span>Followers</span>
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-[#00d2ff]" />
+                    <span>Reach</span>
+                  </span>
+                  <span className="flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-[#10b981]" />
+                    <span>Engagement</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Glowing SVG Multi-Line Chart */}
+            <div className="w-full pt-2">
+              <svg className="w-full h-52 sm:h-64" viewBox="0 0 600 220" preserveAspectRatio="none">
+                <defs>
+                  {/* Gradients for glow */}
+                  <linearGradient id="purpleGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#be32ff" stopOpacity="0.25" />
+                    <stop offset="100%" stopColor="#be32ff" stopOpacity="0.0" />
+                  </linearGradient>
+                  <linearGradient id="reachGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#00d2ff" stopOpacity="0.18" />
+                    <stop offset="100%" stopColor="#00d2ff" stopOpacity="0.0" />
+                  </linearGradient>
+                </defs>
+
+                {/* Dashed Horizontal Grid Lines */}
+                <line x1="40" y1="30" x2="590" y2="30" stroke="rgba(255,255,255,0.07)" strokeDasharray="4 4" />
+                <line x1="40" y1="80" x2="590" y2="80" stroke="rgba(255,255,255,0.07)" strokeDasharray="4 4" />
+                <line x1="40" y1="130" x2="590" y2="130" stroke="rgba(255,255,255,0.07)" strokeDasharray="4 4" />
+                <line x1="40" y1="180" x2="590" y2="180" stroke="rgba(255,255,255,0.07)" />
+
+                {/* Y-axis Labels */}
+                <text x="32" y="34" textAnchor="end" fill="rgba(255,255,255,0.4)" fontSize="10">150K</text>
+                <text x="32" y="84" textAnchor="end" fill="rgba(255,255,255,0.4)" fontSize="10">100K</text>
+                <text x="32" y="134" textAnchor="end" fill="rgba(255,255,255,0.4)" fontSize="10">50K</text>
+                <text x="32" y="184" textAnchor="end" fill="rgba(255,255,255,0.4)" fontSize="10">0K</text>
+
+                {/* Area Fills */}
+                <path
+                  d="M60,140 C140,80 220,110 320,130 C420,150 500,100 570,95 L570,180 L60,180 Z"
+                  fill="url(#purpleGrad)"
+                />
+
+                {/* Line 1: Followers (Purple) */}
+                <path
+                  d="M60,140 C140,80 220,110 320,130 C420,150 500,100 570,95"
+                  fill="none"
+                  stroke="#be32ff"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                />
+
+                {/* Line 2: Reach (Cyan) */}
+                <path
+                  d="M60,110 C150,135 240,115 340,145 C440,175 510,130 570,120"
+                  fill="none"
+                  stroke="#00d2ff"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                />
+
+                {/* Line 3: Engagement (Emerald) */}
+                <path
+                  d="M60,165 C150,150 240,160 340,152 C440,145 510,155 570,148"
+                  fill="none"
+                  stroke="#10b981"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                />
+
+                {/* Plot Circles with Glow */}
+                <circle cx="60" cy="140" r="4" fill="#be32ff" stroke="#0e0f19" strokeWidth="2" />
+                <circle cx="170" cy="98" r="4" fill="#be32ff" stroke="#0e0f19" strokeWidth="2" />
+                <circle cx="280" cy="120" r="4" fill="#be32ff" stroke="#0e0f19" strokeWidth="2" />
+                <circle cx="390" cy="142" r="4" fill="#be32ff" stroke="#0e0f19" strokeWidth="2" />
+                <circle cx="500" cy="100" r="4" fill="#be32ff" stroke="#0e0f19" strokeWidth="2" />
+                <circle cx="570" cy="95" r="5" fill="#be32ff" stroke="#ffffff" strokeWidth="2" />
+
+                <circle cx="570" cy="120" r="4" fill="#00d2ff" stroke="#0e0f19" strokeWidth="2" />
+                <circle cx="570" cy="148" r="4" fill="#10b981" stroke="#0e0f19" strokeWidth="2" />
+
+                {/* X-axis Labels */}
+                <text x="60" y="205" textAnchor="middle" fill="rgba(255,255,255,0.4)" fontSize="10">Jun</text>
+                <text x="165" y="205" textAnchor="middle" fill="rgba(255,255,255,0.4)" fontSize="10">Jul</text>
+                <text x="270" y="205" textAnchor="middle" fill="rgba(255,255,255,0.4)" fontSize="10">Aug</text>
+                <text x="375" y="205" textAnchor="middle" fill="rgba(255,255,255,0.4)" fontSize="10">Sep</text>
+                <text x="480" y="205" textAnchor="middle" fill="rgba(255,255,255,0.4)" fontSize="10">Oct</text>
+                <text x="570" y="205" textAnchor="middle" fill="rgba(255,255,255,0.4)" fontSize="10">Nov</text>
+              </svg>
+            </div>
+          </div>
+
+          {/* Recent Posts Card */}
+          <div className="p-5 sm:p-6 rounded-2xl bg-[#0e0f19] border border-white/10 shadow-lg space-y-4">
+            <div className="flex items-center justify-between pb-2 border-b border-white/5">
+              <div className="flex items-center gap-2">
+                <Camera className="w-5 h-5 text-[#f0449b]" />
+                <h2 className="text-sm sm:text-base font-medium text-white">
+                  Recent Posts
+                </h2>
+              </div>
+              <button
+                type="button"
+                className="text-xs font-medium text-[#be32ff] hover:text-[#d87aff] flex items-center gap-1 transition-colors"
+              >
+                <span>View All</span>
+                <span>&rarr;</span>
+              </button>
+            </div>
+
+            {/* 4 Cards Grid */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {recentPosts.map((post) => (
+                <div
+                  key={post.id}
+                  className="rounded-xl overflow-hidden relative group border border-white/5 bg-black/40 aspect-[4/5]"
+                >
                   <img
-                    src={item.thumbnail}
-                    alt={item.title}
-                    loading="lazy"
-                    decoding="async"
+                    src={post.image}
+                    alt={post.title}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
-                  <span className="absolute top-2 left-2 px-2.5 py-0.5 rounded-full bg-black/70 backdrop-blur-md text-[10px] font-medium text-white border border-white/10">
-                    {item.type}
-                  </span>
-                  <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between text-[11px] font-medium text-white">
-                    <span className="flex items-center gap-1 bg-black/60 px-2 py-0.5 rounded-full backdrop-blur-sm">
-                      <Eye className="w-3 h-3 text-[#be32ff]" />
-                      <span>{item.views}</span>
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent" />
+
+                  {/* Likes and Comments Overlay */}
+                  <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between text-[10px] font-medium text-white">
+                    <span className="flex items-center gap-1 bg-black/50 backdrop-blur-md px-1.5 py-0.5 rounded-md">
+                      <Heart className="w-3 h-3 text-rose-400 fill-rose-400" />
+                      <span>{post.likes}</span>
                     </span>
-                    <span className="flex items-center gap-1 bg-black/60 px-2 py-0.5 rounded-full backdrop-blur-sm">
-                      <Heart className="w-3 h-3 text-rose-400" />
-                      <span>{item.likes}</span>
+                    <span className="flex items-center gap-1 bg-black/50 backdrop-blur-md px-1.5 py-0.5 rounded-md">
+                      <MessageCircle className="w-3 h-3 text-[#38bdf8]" />
+                      <span>{post.comments}</span>
                     </span>
                   </div>
                 </div>
+              ))}
+            </div>
+          </div>
 
-                {/* Info */}
-                <div>
-                  <span className="text-[10px] font-medium text-[#f0449b] uppercase tracking-wider block">
-                    {item.brand}
-                  </span>
-                  <h3 className="text-sm font-medium text-white group-hover:text-purple-300 transition-colors line-clamp-1">
-                    {item.title}
-                  </h3>
-                  <p className="text-[11px] text-neutral-400 mt-0.5">
-                    {item.deliverables} &bull; {item.compensation}
-                  </p>
-                </div>
+        </div>
+
+        {/* RIGHT COLUMN (approx 35% width) */}
+        <div className="lg:col-span-5 xl:col-span-4 space-y-5">
+          
+          {/* My Skills Card */}
+          <div className="p-5 sm:p-6 rounded-2xl bg-[#0e0f19] border border-white/10 shadow-lg space-y-4">
+            <div className="flex items-center justify-between pb-2 border-b border-white/5">
+              <div className="flex items-center gap-2">
+                <Zap className="w-5 h-5 text-[#38bdf8]" />
+                <h2 className="text-sm sm:text-base font-medium text-white">
+                  My Skills
+                </h2>
               </div>
+              <button
+                type="button"
+                className="text-xs font-medium text-neutral-400 hover:text-white flex items-center gap-1 transition-colors"
+              >
+                <Edit3 className="w-3 h-3" />
+                <span>Edit</span>
+              </button>
+            </div>
 
-              <div className="pt-2 border-t border-white/5 flex items-center justify-between text-xs">
-                <span className="text-neutral-400 text-[11px]">Category: {item.category}</span>
-                <span className="text-emerald-400 font-medium text-[11px] flex items-center gap-1">
-                  <CheckCircle2 className="w-3 h-3" />
-                  Verified Deal
+            <div className="flex flex-wrap gap-2 pt-1">
+              {skills.map((skill, idx) => (
+                <span
+                  key={idx}
+                  className="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 transition-colors"
+                >
+                  {skill}
                 </span>
+              ))}
+            </div>
+          </div>
+
+          {/* Achievements Card */}
+          <div className="p-5 sm:p-6 rounded-2xl bg-[#0e0f19] border border-white/10 shadow-lg space-y-4">
+            <div className="flex items-center justify-between pb-2 border-b border-white/5">
+              <div className="flex items-center gap-2">
+                <Trophy className="w-5 h-5 text-[#fbbf24]" />
+                <h2 className="text-sm sm:text-base font-medium text-white">
+                  Achievements
+                </h2>
+              </div>
+              <button
+                type="button"
+                className="text-xs font-medium text-neutral-400 hover:text-white flex items-center gap-1 transition-colors"
+              >
+                <span>View All</span>
+                <span>&rarr;</span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2.5 pt-1 text-center">
+              {achievements.map((ach) => {
+                const Icon = ach.icon;
+                return (
+                  <div
+                    key={ach.id}
+                    className={`p-3 rounded-2xl ${ach.bg} border ${ach.border} flex flex-col items-center justify-center space-y-1.5 hover:scale-105 transition-transform`}
+                  >
+                    <Icon className={`w-5 h-5 ${ach.color}`} />
+                    <span className="text-xs font-medium text-white leading-tight">
+                      {ach.title}
+                    </span>
+                    <span className="text-[10px] text-neutral-400 leading-none">
+                      {ach.subtitle}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Let's Collaborate! Card (Image 1 replica) */}
+          <div className="p-6 rounded-3xl bg-gradient-to-r from-[#6b1cb0] via-[#8c1ea8] to-[#e6358e] text-white shadow-xl shadow-purple-500/20 relative overflow-hidden flex flex-col justify-between space-y-5">
+            {/* Ambient decorative glow and icon */}
+            <div className="flex items-start gap-4">
+              <div className="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-md flex items-center justify-center shrink-0 border border-white/20 shadow-md">
+                <Handshake className="w-6 h-6 text-white" />
+              </div>
+              <div>
+                <h3 className="text-lg font-medium text-white flex items-center gap-1.5">
+                  <span>Let&apos;s Collaborate!</span>
+                  <Sparkles className="w-4 h-4 text-amber-300" />
+                </h3>
+                <p className="text-xs text-white/85 leading-relaxed mt-1">
+                  Work together for amazing brand campaigns and creative projects.
+                </p>
               </div>
             </div>
-          ))}
+
+            <Link
+              href="/influencer/chats"
+              className="w-full py-2.5 px-4 rounded-full bg-white hover:bg-neutral-100 text-neutral-900 text-xs font-medium text-center flex items-center justify-center gap-1.5 shadow-lg transition-transform active:scale-95 cursor-pointer"
+            >
+              <span>Connect Now</span>
+              <span>&rarr;</span>
+            </Link>
+          </div>
+
         </div>
-      </section>
+
+      </div>
 
     </div>
   );
 }
-
