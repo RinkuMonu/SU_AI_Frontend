@@ -116,7 +116,7 @@ const RECOMMENDED_BUSINESSES: BusinessOpportunity[] = [
     business_name: 'Ozone Fitness Club & Spa',
     business_logo: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=150&q=80',
     campaign_title: 'Holistic Strength & Recovery Transformation',
-    cover_image: 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=600&q=80',
+    cover_image: 'https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=800&q=80',
     category: 'Fitness and Gyms',
     location: 'Tonk Road, Jaipur',
     distance: '4.1 km away',
@@ -875,7 +875,7 @@ export default function InfluencerDashboard() {
                         decoding="async"
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
                       <span className="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded-full bg-black/70 backdrop-blur-sm text-[10px] font-medium text-white border border-white/10 flex items-center gap-1">
                         <MapPin className="w-2.5 h-2.5 text-[#f0449b]" />
                         <span>{opp.location}</span>
