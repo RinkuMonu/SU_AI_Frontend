@@ -14,7 +14,8 @@ import {
   Hash, 
   Send,
   Zap,
-  Bookmark
+  Bookmark,
+  ChevronDown
 } from 'lucide-react';
 
 type StudioTool = 'hooks' | 'scripts' | 'captions' | 'pitches';
@@ -211,16 +212,19 @@ export default function InfluencerAIStudioPage() {
             <label className="text-[11px] font-bold text-neutral-300 block mb-1">
               Your Primary Niche / Tone
             </label>
-            <select
-              value={brandOrNiche}
-              onChange={(e) => setBrandOrNiche(e.target.value)}
-              className="w-full h-10 px-3 rounded-xl bg-[#121320] border border-white/10 text-xs text-white focus:outline-none focus:border-[#be32ff] cursor-pointer"
-            >
-              <option value="Fashion & Lifestyle">Fashion &amp; Lifestyle (Aesthetic &amp; Chic)</option>
-              <option value="Beauty & Skincare">Beauty &amp; Skincare (Educational &amp; Honest)</option>
-              <option value="Fitness & Health">Fitness &amp; Health (Energetic &amp; Motivating)</option>
-              <option value="Tech & Gadgets">Tech &amp; Gadgets (Review &amp; Testing)</option>
-            </select>
+            <div className="relative">
+              <select
+                value={brandOrNiche}
+                onChange={(e) => setBrandOrNiche(e.target.value)}
+                className="w-full h-10 pl-3.5 pr-10 rounded-xl bg-[#121320] border border-white/10 text-xs text-white focus:outline-none focus:border-[#be32ff] cursor-pointer appearance-none transition-colors"
+              >
+                <option value="Fashion & Lifestyle">Fashion &amp; Lifestyle (Aesthetic &amp; Chic)</option>
+                <option value="Beauty & Skincare">Beauty &amp; Skincare (Educational &amp; Honest)</option>
+                <option value="Fitness & Health">Fitness &amp; Health (Energetic &amp; Motivating)</option>
+                <option value="Tech & Gadgets">Tech &amp; Gadgets (Review &amp; Testing)</option>
+              </select>
+              <ChevronDown className="w-4 h-4 text-neutral-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            </div>
           </div>
 
           <button

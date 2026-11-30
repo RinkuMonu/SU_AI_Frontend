@@ -6,7 +6,7 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { User, ShieldCheck, Sparkles, Save, CheckCircle2, AlertCircle, ArrowUpRight } from 'lucide-react';
+import { User, ShieldCheck, Sparkles, Save, CheckCircle2, AlertCircle, ArrowUpRight, ChevronDown } from 'lucide-react';
 import { InstagramIcon, FacebookIcon, LinkedInIcon } from '@/components/social/SocialIcons';
 import influencerService, { InfluencerProfile } from '@/services/influencer.service';
 import { creatorOnboardingService } from '@/services/creator-onboarding.service';
@@ -227,17 +227,20 @@ export default function InfluencerProfilePage() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="space-y-1.5">
               <Label className="text-xs text-neutral-300 font-semibold">Primary Niche</Label>
-              <select
-                value={category}
-                onChange={(e) => setCategory(e.target.value)}
-                className="w-full h-11 rounded-xl bg-black/40 border border-white/10 px-3 text-xs text-neutral-200 cursor-pointer"
-              >
-                <option value="Fashion & Lifestyle">Fashion &amp; Lifestyle</option>
-                <option value="Beauty & Skincare">Beauty &amp; Skincare</option>
-                <option value="Food & Travel">Food &amp; Travel</option>
-                <option value="Tech & Gaming">Tech &amp; Gaming</option>
-                <option value="Fitness & Health">Fitness &amp; Health</option>
-              </select>
+              <div className="relative">
+                <select
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  className="w-full h-11 rounded-xl bg-black/40 border border-white/10 pl-3.5 pr-10 text-xs text-neutral-200 cursor-pointer appearance-none focus:outline-none focus:border-[#be32ff] transition-colors"
+                >
+                  <option value="Fashion & Lifestyle">Fashion &amp; Lifestyle</option>
+                  <option value="Beauty & Skincare">Beauty &amp; Skincare</option>
+                  <option value="Food & Travel">Food &amp; Travel</option>
+                  <option value="Tech & Gaming">Tech &amp; Gaming</option>
+                  <option value="Fitness & Health">Fitness &amp; Health</option>
+                </select>
+                <ChevronDown className="w-4 h-4 text-neutral-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              </div>
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs text-neutral-300 font-semibold">Location / Base City</Label>
