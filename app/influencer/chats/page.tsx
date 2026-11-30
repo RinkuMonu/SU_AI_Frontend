@@ -83,6 +83,7 @@ function InfluencerChatsContent() {
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const chatInputRef = useRef<HTMLInputElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const emojiPickerRef = useRef<HTMLDivElement>(null);
   const emojiButtonRef = useRef<HTMLButtonElement>(null);
   const moreMenuRef = useRef<HTMLDivElement>(null);
@@ -314,6 +315,34 @@ function InfluencerChatsContent() {
     } finally {
       setSending(false);
     }
+  };
+
+  // Handle native file input selection (opens OS file explorer)
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const sizeFormatted = file.size > 1024 * 1024
+      ? `${(file.size / (1024 * 1024)).toFixed(1)} MB`
+      : `${Math.max(1, Math.round(file.size / 1024))} KB`;
+
+    let attType: 'file' | 'image' | 'audio' | 'campaign_brief' = 'file';
+    if (file.type.startsWith('image/')) {
+      attType = 'image';
+    } else if (file.type.startsWith('audio/')) {
+      attType = 'audio';
+    }
+
+    setPendingAttachment({
+      id: `att-${Date.now()}`,
+      name: file.name,
+      url: URL.createObjectURL(file),
+      type: attType,
+      size: sizeFormatted
+    });
+
+    // Reset input value so re-selecting the exact same file will still trigger onChange
+    e.target.value = '';
   };
 
   // Quick replies
@@ -990,21 +1019,20 @@ function InfluencerChatsContent() {
                   }}
                   className="flex items-center gap-2"
                 >
+                  {/* Native Hidden File Input for File Explorer */}
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    className="hidden"
+                    onChange={handleFileSelect}
+                  />
+
                   {/* Attachment Button */}
                   <button
                     type="button"
-                    onClick={() => {
-                      // Attach sample creator media kit
-                      setPendingAttachment({
-                        id: `att-${Date.now()}`,
-                        name: 'SejalGupta_MediaKit_2026.pdf',
-                        url: '#',
-                        type: 'campaign_brief',
-                        size: '2.1 MB'
-                      });
-                    }}
+                    onClick={() => fileInputRef.current?.click()}
                     className="p-2.5 rounded-xl hover:bg-white/10 text-neutral-400 hover:text-white transition-colors cursor-pointer shrink-0"
-                    title="Attach file or brief"
+                    title="Attach file"
                   >
                     <Paperclip className="w-4 h-4" />
                   </button>
