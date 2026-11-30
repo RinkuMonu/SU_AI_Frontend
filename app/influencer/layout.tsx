@@ -108,15 +108,14 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
       {/* Mobile Top Header */}
       <header className="md:hidden flex items-center justify-between px-4 h-16 border-b border-white/10 bg-[#0d0e15]/95 backdrop-blur-md sticky top-0 z-40 shrink-0">
         <Link href="/influencer" className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#FC9A5D] via-[#F0449B] to-[#BE32FF] p-0.5 shadow-md shadow-purple-500/30">
-            <div className="w-full h-full bg-[#0B0C13] rounded-[10px] flex items-center justify-center font-black text-xs text-transparent bg-clip-text bg-gradient-to-tr from-[#FC9A5D] to-[#BE32FF]">
-              DG
-            </div>
-          </div>
-          <div>
-            <span className="font-extrabold text-sm text-white tracking-tight">DhandaGrow</span>
-            <span className="text-[10px] font-bold text-[#f0449b] ml-1">AI</span>
-          </div>
+          <img
+            src="/images/dhandagrow-text-logo.png"
+            alt="DhandaGrow AI"
+            className="h-7 w-auto max-w-[150px] object-contain select-none"
+          />
+          <span className="text-[10px] font-bold text-[#f0449b] px-1.5 py-0.5 rounded-md bg-[#f0449b]/10 border border-[#f0449b]/20">
+            Creator Hub
+          </span>
         </Link>
         <button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -130,21 +129,15 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
       <aside className="w-64 border-r border-white/10 bg-[#0b0c13] flex-col hidden md:flex fixed top-0 left-0 h-full z-30 shadow-2xl">
         {/* Brand Header */}
         <div className="h-20 flex items-center justify-between px-5 border-b border-white/10 bg-gradient-to-b from-white/[0.02] to-transparent">
-          <Link href="/influencer" className="flex items-center gap-2.5 min-w-0 group">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#FC9A5D] via-[#F0449B] to-[#BE32FF] p-0.5 shadow-lg shadow-purple-500/20 group-hover:scale-105 transition-transform">
-              <div className="w-full h-full bg-[#0B0C13] rounded-[10px] flex items-center justify-center">
-                <span className="font-black text-xs text-transparent bg-clip-text bg-gradient-to-tr from-[#FC9A5D] via-[#F0449B] to-[#BE32FF]">
-                  DG
-                </span>
-              </div>
-            </div>
-            <div className="leading-tight min-w-0">
-              <div className="flex items-center gap-1">
-                <span className="font-extrabold text-sm text-white tracking-tight">DhandaGrow</span>
-                <span className="text-[10px] font-black text-[#f0449b]">AI</span>
-              </div>
-              <p className="text-[10px] font-medium text-neutral-400 tracking-wider">Creator Hub</p>
-            </div>
+          <Link href="/influencer" className="flex flex-col justify-center min-w-0 group">
+            <img
+              src="/images/dhandagrow-text-logo.png"
+              alt="DhandaGrow AI"
+              className="h-8 w-auto max-w-[195px] object-contain select-none group-hover:opacity-90 transition-opacity"
+            />
+            <span className="text-[10px] font-semibold text-neutral-400 tracking-wider pl-0.5 mt-0.5">
+              Creator Hub
+            </span>
           </Link>
         </div>
 
@@ -246,9 +239,15 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
         <div className="md:hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex">
           <div className="w-72 bg-[#0b0c13] h-full border-r border-white/10 flex flex-col p-4 animate-in slide-in-from-left duration-200">
             <div className="flex items-center justify-between pb-4 border-b border-white/10">
-              <Link href="/influencer" className="flex items-center gap-2">
-                <span className="font-extrabold text-sm text-white">DhandaGrow AI</span>
-                <span className="text-[10px] text-[#f0449b]">Creator Hub</span>
+              <Link href="/influencer" className="flex flex-col justify-center">
+                <img
+                  src="/images/dhandagrow-text-logo.png"
+                  alt="DhandaGrow AI"
+                  className="h-7 w-auto max-w-[160px] object-contain select-none"
+                />
+                <span className="text-[10px] font-semibold text-neutral-400 tracking-wider pl-0.5 mt-0.5">
+                  Creator Hub
+                </span>
               </Link>
               <button
                 onClick={() => setMobileMenuOpen(false)}
