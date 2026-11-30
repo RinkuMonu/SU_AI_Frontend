@@ -786,9 +786,9 @@ export default function InfluencerDashboard() {
       {/* ========================================================
           2. COLLABORATION OPPORTUNITIES (RECOMMENDED BUSINESSES)
          ======================================================== */}
-      <section className="space-y-3.5 min-w-0 w-full">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <div>
+      <section className="space-y-4 sm:space-y-5 pt-2 sm:pt-4 min-w-0 w-full">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-0.5">
+          <div className="space-y-1">
             <h2 className="text-base sm:text-lg font-medium text-white tracking-tight flex items-center gap-2">
               <Store className="w-5 h-5 text-[#f0449b]" />
               Recommended Businesses &amp; Opportunities
@@ -800,7 +800,7 @@ export default function InfluencerDashboard() {
 
           <Link
             href="/influencer/opportunities"
-            className="text-xs text-[#be32ff] hover:text-[#d87aff] font-medium flex items-center gap-1 self-start sm:self-auto transition-colors shrink-0"
+            className="text-xs text-[#be32ff] hover:text-[#d87aff] font-medium flex items-center gap-1.5 self-start sm:self-auto transition-colors shrink-0"
           >
             <span>Explore All Businesses</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -808,13 +808,13 @@ export default function InfluencerDashboard() {
         </div>
 
         {/* Category Filter Pills (SMB Categories) with hidden scrollbar */}
-        <div className="w-full max-w-full overflow-x-auto pb-1 flex items-center gap-1.5 text-xs min-w-0 scrollbar-none">
+        <div className="w-full max-w-full overflow-x-auto py-1 flex items-center gap-2 text-xs min-w-0 scrollbar-none">
           {SMB_CATEGORIES.map(cat => (
             <button
               key={cat}
               type="button"
               onClick={() => setSelectedCategory(cat)}
-              className={`px-3 py-1.5 rounded-full transition-all cursor-pointer whitespace-nowrap text-xs font-medium ${
+              className={`px-3.5 py-1.5 rounded-full transition-all cursor-pointer whitespace-nowrap text-xs font-medium ${
                 selectedCategory === cat
                   ? 'bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-white shadow-md shadow-pink-500/20'
                   : 'bg-[#0e0f19] text-neutral-400 hover:text-white border border-white/5 hover:border-white/15'
