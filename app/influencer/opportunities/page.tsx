@@ -102,7 +102,7 @@ export const BUSINESS_OPPORTUNITIES: BusinessOpportunity[] = [
     business_name: 'Ozone Fitness Club & Spa',
     business_logo: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=150&q=80',
     campaign_title: 'Holistic Strength & Recovery Transformation',
-    cover_image: 'https://images.unsplash.com/photo-1540497077202-7c8a3999166f?auto=format&fit=crop&w=800&q=80',
+    cover_image: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=800&q=80',
     category: 'Fitness and Gyms',
     location: 'Tonk Road, Jaipur',
     distance: '4.1 km away',
@@ -274,10 +274,10 @@ export default function OpportunitiesPage() {
   });
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-12 animate-in fade-in duration-300">
+    <div className="space-y-6 max-w-7xl mx-auto pb-12 animate-in fade-in duration-300 w-full min-w-0 max-w-full">
       
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between pb-4 border-b border-white/10 gap-4">
+      <div className="flex flex-col md:flex-row md:items-center justify-between pb-4 border-b border-white/10 gap-4 min-w-0 w-full">
         <div>
           <div className="flex items-center gap-2 mb-1">
             <Link
@@ -314,10 +314,10 @@ export default function OpportunitiesPage() {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="space-y-3">
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+      <div className="space-y-3 w-full min-w-0 max-w-full">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full min-w-0">
           {/* Search Input */}
-          <div className="relative flex-1">
+          <div className="relative flex-1 min-w-0">
             <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-500" />
             <input
               type="text"
@@ -353,13 +353,13 @@ export default function OpportunitiesPage() {
         </div>
 
         {/* Category Pills (SMB Categories) */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none text-xs font-medium">
+        <div className="w-full max-w-full overflow-x-auto pb-1.5 flex items-center gap-2 min-w-0 scrollbar-none text-xs font-medium [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {BUSINESS_CATEGORIES.map(cat => (
             <button
               key={cat}
               type="button"
               onClick={() => setSelectedCategory(cat)}
-              className={`px-4 py-1.5 rounded-full transition-all cursor-pointer whitespace-nowrap ${
+              className={`px-4 py-1.5 rounded-full transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                 selectedCategory === cat
                   ? 'bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-white shadow-md shadow-pink-500/20'
                   : 'bg-[#0e0f19] text-neutral-400 hover:text-white border border-white/5 hover:border-white/15'
@@ -372,7 +372,7 @@ export default function OpportunitiesPage() {
       </div>
 
       {/* Grid of Opportunities */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 w-full min-w-0">
         {filteredOpps.length === 0 ? (
           <div className="col-span-full py-16 text-center space-y-3 rounded-2xl bg-[#0c0d15] border border-white/10">
             <Store className="w-12 h-12 text-neutral-600 mx-auto" />
@@ -388,34 +388,34 @@ export default function OpportunitiesPage() {
             return (
               <div
                 key={opp.id}
-                className="rounded-2xl bg-[#0d0e17] border border-white/10 hover:border-purple-500/30 transition-all p-4 flex flex-col justify-between group shadow-lg"
+                className="rounded-2xl bg-[#0d0e17] border border-white/10 hover:border-purple-500/30 transition-all p-4 flex flex-col justify-between group shadow-lg min-w-0 w-full overflow-hidden"
               >
                 <div>
                   {/* Top: Business Logo + Name + Category + Save Heart */}
                   <div className="flex items-center justify-between pb-3">
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex items-center gap-2.5 min-w-0">
                       <img
                         src={opp.business_logo}
                         alt={opp.business_name}
                         loading="lazy"
                         decoding="async"
-                        className="w-9 h-9 rounded-full object-cover border border-white/10 shadow-sm"
+                        className="w-9 h-9 rounded-full object-cover border border-white/10 shadow-sm shrink-0"
                       />
-                      <div>
+                      <div className="min-w-0">
                         <div className="flex items-center gap-1">
-                          <span className="text-xs font-medium text-white">{opp.business_name}</span>
+                          <span className="text-xs font-medium text-white truncate">{opp.business_name}</span>
                           {opp.is_verified && (
-                            <CheckCircle2 className="w-3.5 h-3.5 text-[#38bdf8]" />
+                            <CheckCircle2 className="w-3.5 h-3.5 text-[#38bdf8] shrink-0" />
                           )}
                         </div>
-                        <span className="text-[10px] text-neutral-400 block">{opp.category}</span>
+                        <span className="text-[10px] text-neutral-400 block truncate">{opp.category}</span>
                       </div>
                     </div>
 
                     <button
                       type="button"
                       onClick={() => toggleSave(opp.id)}
-                      className="p-1.5 rounded-full hover:bg-white/10 text-neutral-400 hover:text-rose-400 transition-colors cursor-pointer"
+                      className="p-1.5 rounded-full hover:bg-white/10 text-neutral-400 hover:text-rose-400 transition-colors cursor-pointer shrink-0"
                       title={isSaved ? 'Remove from saved' : 'Save opportunity'}
                     >
                       <Heart className={`w-4 h-4 ${isSaved ? 'text-rose-500 fill-rose-500' : ''}`} />
@@ -423,24 +423,24 @@ export default function OpportunitiesPage() {
                   </div>
 
                   {/* Campaign Image Cover */}
-                  <div className="relative h-36 rounded-xl overflow-hidden mb-3 border border-white/10 bg-neutral-900">
+                  <div className="relative h-44 rounded-xl overflow-hidden mb-3 border border-white/10 bg-neutral-900 w-full min-w-0">
                     <img
                       src={opp.cover_image}
                       alt={opp.campaign_title}
                       loading="lazy"
                       decoding="async"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
                     
                     {/* Location Badge on cover */}
-                    <span className="absolute bottom-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-black/70 backdrop-blur-md text-[10px] font-medium text-white border border-white/10 flex items-center gap-1">
-                      <MapPin className="w-3 h-3 text-[#f0449b]" />
-                      <span>{opp.location} {opp.distance ? `• ${opp.distance}` : ''}</span>
+                    <span className="absolute bottom-2.5 left-2.5 max-w-[85%] px-2.5 py-0.5 rounded-full bg-black/70 backdrop-blur-md text-[10px] font-medium text-white border border-white/10 flex items-center gap-1 truncate">
+                      <MapPin className="w-3 h-3 text-[#f0449b] shrink-0" />
+                      <span className="truncate">{opp.location} {opp.distance ? `• ${opp.distance}` : ''}</span>
                     </span>
 
                     {/* Deadline Badge */}
-                    <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-purple-900/80 backdrop-blur-md text-[10px] font-medium text-purple-200 border border-purple-500/30">
+                    <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-purple-900/80 backdrop-blur-md text-[10px] font-medium text-purple-200 border border-purple-500/30 shrink-0">
                       {opp.deadline}
                     </span>
                   </div>
