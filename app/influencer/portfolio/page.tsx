@@ -206,7 +206,7 @@ export default function InfluencerPortfolioPage() {
         <div className="flex items-center gap-2">
           <button
             onClick={handleCopyLink}
-            className="h-8 px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-neutral-300 hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="h-8 px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             {copied ? (
               <>
@@ -225,7 +225,7 @@ export default function InfluencerPortfolioPage() {
             onClick={() => {
               if (typeof window !== 'undefined') window.print();
             }}
-            className="h-8 px-3 rounded-xl bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] hover:opacity-90 text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-purple-500/20 transition-all cursor-pointer"
+            className="h-8 px-3 rounded-xl bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] hover:opacity-90 text-white text-xs font-medium flex items-center gap-1.5 shadow-md shadow-purple-500/20 transition-all cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Export PDF</span>
@@ -258,10 +258,10 @@ export default function InfluencerPortfolioPage() {
           {/* Identity & Bio */}
           <div className="space-y-2 flex-1">
             <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
-              <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+              <h1 className="text-2xl sm:text-3xl font-medium text-white tracking-tight">
                 {fullName}
               </h1>
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#be32ff]/20 border border-[#be32ff]/40 text-[#d87aff]">
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#be32ff]/20 border border-[#be32ff]/40 text-[#d87aff]">
                 Media Kit 2026
               </span>
             </div>
@@ -279,14 +279,14 @@ export default function InfluencerPortfolioPage() {
               {niches.map((n, idx) => (
                 <span
                   key={idx}
-                  className="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-semibold text-neutral-300 flex items-center gap-1"
+                  className="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-medium text-neutral-300 flex items-center gap-1"
                 >
                   <Tag className="w-3 h-3 text-[#f0449b]" />
                   <span>{n}</span>
                 </span>
               ))}
 
-              <span className="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-semibold text-neutral-300 flex items-center gap-1">
+              <span className="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-medium text-neutral-300 flex items-center gap-1">
                 <MapPin className="w-3 h-3 text-[#be32ff]" />
                 <span>{location}</span>
               </span>
@@ -307,10 +307,10 @@ export default function InfluencerPortfolioPage() {
                   <span>{s.label}</span>
                   <Icon className={`w-4 h-4 ${s.color}`} />
                 </div>
-                <div className="text-xl sm:text-2xl font-black text-white">
+                <div className="text-xl sm:text-2xl font-medium text-white">
                   {s.value}
                 </div>
-                <div className="text-[10px] text-emerald-400 font-semibold">
+                <div className="text-[10px] text-emerald-400 font-medium">
                   {s.change}
                 </div>
               </div>
@@ -323,7 +323,7 @@ export default function InfluencerPortfolioPage() {
       <section className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-lg sm:text-xl font-black text-white tracking-tight flex items-center gap-2">
+            <h2 className="text-lg sm:text-xl font-medium text-white tracking-tight flex items-center gap-2">
               <FolderGit2 className="w-5 h-5 text-[#f0449b]" />
               Featured Campaign Deliverables
             </h2>
@@ -350,10 +350,10 @@ export default function InfluencerPortfolioPage() {
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
-                  <span className="absolute top-2 left-2 px-2.5 py-0.5 rounded-full bg-black/70 backdrop-blur-md text-[10px] font-bold text-white border border-white/10">
+                  <span className="absolute top-2 left-2 px-2.5 py-0.5 rounded-full bg-black/70 backdrop-blur-md text-[10px] font-medium text-white border border-white/10">
                     {item.type}
                   </span>
-                  <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between text-[11px] font-bold text-white">
+                  <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between text-[11px] font-medium text-white">
                     <span className="flex items-center gap-1 bg-black/60 px-2 py-0.5 rounded-full backdrop-blur-sm">
                       <Eye className="w-3 h-3 text-[#be32ff]" />
                       <span>{item.views}</span>
@@ -367,10 +367,10 @@ export default function InfluencerPortfolioPage() {
 
                 {/* Info */}
                 <div>
-                  <span className="text-[10px] font-bold text-[#f0449b] uppercase tracking-wider block">
+                  <span className="text-[10px] font-medium text-[#f0449b] uppercase tracking-wider block">
                     {item.brand}
                   </span>
-                  <h3 className="text-sm font-bold text-white group-hover:text-purple-300 transition-colors line-clamp-1">
+                  <h3 className="text-sm font-medium text-white group-hover:text-purple-300 transition-colors line-clamp-1">
                     {item.title}
                   </h3>
                   <p className="text-[11px] text-neutral-400 mt-0.5">
@@ -381,7 +381,7 @@ export default function InfluencerPortfolioPage() {
 
               <div className="pt-2 border-t border-white/5 flex items-center justify-between text-xs">
                 <span className="text-neutral-400 text-[11px]">Category: {item.category}</span>
-                <span className="text-emerald-400 font-bold text-[11px] flex items-center gap-1">
+                <span className="text-emerald-400 font-medium text-[11px] flex items-center gap-1">
                   <CheckCircle2 className="w-3 h-3" />
                   Verified Deal
                 </span>
@@ -394,7 +394,7 @@ export default function InfluencerPortfolioPage() {
       {/* Pricing & Commercial Packages */}
       <section className="space-y-4">
         <div>
-          <h2 className="text-lg sm:text-xl font-black text-white tracking-tight flex items-center gap-2">
+          <h2 className="text-lg sm:text-xl font-medium text-white tracking-tight flex items-center gap-2">
             <DollarSign className="w-5 h-5 text-emerald-400" />
             Standard Collaboration Rates
           </h2>
@@ -414,18 +414,18 @@ export default function InfluencerPortfolioPage() {
               }`}
             >
               {pkg.popular && (
-                <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-[10px] font-black text-white uppercase tracking-wider shadow">
+                <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-[10px] font-medium text-white uppercase tracking-wider shadow">
                   Most Popular
                 </span>
               )}
 
               <div className="space-y-3">
                 <div>
-                  <h3 className="text-base font-bold text-white">{pkg.name}</h3>
+                  <h3 className="text-base font-medium text-white">{pkg.name}</h3>
                   <p className="text-xs text-neutral-400 mt-0.5">{pkg.duration}</p>
                 </div>
 
-                <div className="text-2xl sm:text-3xl font-black text-white">
+                <div className="text-2xl sm:text-3xl font-medium text-white">
                   {pkg.price}
                 </div>
 
@@ -441,7 +441,7 @@ export default function InfluencerPortfolioPage() {
 
               <Link
                 href="/influencer/opportunities"
-                className={`w-full h-10 rounded-xl font-bold text-xs flex items-center justify-center transition-all cursor-pointer ${
+                className={`w-full h-10 rounded-xl font-medium text-xs flex items-center justify-center transition-all cursor-pointer ${
                   pkg.popular
                     ? 'bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] hover:opacity-95 text-white shadow-md'
                     : 'bg-white/5 hover:bg-white/10 border border-white/10 text-white'
