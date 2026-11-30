@@ -102,6 +102,7 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
   const displaySubtitle = mounted ? (cleanUsername ? `@${cleanUsername.replace(/^@/, '')}` : (user?.email || user?.phone || user?.phone_number || 'Creator Partner')) : 'Creator Partner';
   const userInitial = displayName.charAt(0).toUpperCase();
   const isChats = pathname?.startsWith('/influencer/chats');
+  const isPortfolio = pathname === '/influencer/portfolio';
 
   return (
     <div className={`min-h-screen bg-[#08090d] text-white antialiased selection:bg-[#be32ff]/30 relative ${isChats ? 'h-[100dvh] overflow-hidden md:h-auto md:overflow-visible' : ''}`}>
@@ -300,7 +301,7 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
 
       {/* Main Content Area */}
       <div className={`w-full md:pl-64 flex flex-col bg-[#08090d] min-w-0 ${isChats ? 'h-[calc(100dvh-4rem)] md:h-auto md:min-h-screen overflow-hidden md:overflow-x-hidden' : 'min-h-screen overflow-x-hidden'}`}>
-        <main className={`flex-1 w-full max-w-7xl mx-auto min-w-0 flex flex-col ${isChats ? 'p-0 sm:p-5 md:p-6 h-full' : 'p-3 sm:p-5 md:p-6'}`}>
+        <main className={`flex-1 w-full max-w-7xl mx-auto min-w-0 flex flex-col ${isChats ? 'p-0 sm:p-5 md:p-6 h-full' : isPortfolio ? 'p-3 sm:p-5 md:p-6 pb-1 sm:pb-2' : 'p-3 sm:p-5 md:p-6'}`}>
           {children}
         </main>
       </div>
