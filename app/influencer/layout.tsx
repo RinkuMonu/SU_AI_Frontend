@@ -150,20 +150,20 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
               <Link
                 key={item.name}
                 href={item.href}
-                className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all duration-200 text-xs font-semibold group ${
+                className={`flex items-center justify-between px-4 py-2.5 rounded-xl transition-all duration-200 text-[13px] font-medium tracking-[0.035em] group ${
                   isActive
                     ? "bg-gradient-to-r from-[#BE32FF] to-[#EC4899] text-white shadow-[0_0_20px_rgba(190,50,255,0.4)]"
                     : "text-neutral-300 hover:text-white hover:bg-white/[0.05]"
                 }`}
               >
-                <div className="flex items-center gap-3 min-w-0">
+                <div className="flex items-center gap-3.5 min-w-0">
                   <Icon className={`w-4 h-4 shrink-0 transition-colors ${
                     isActive ? "text-white" : "text-neutral-400 group-hover:text-white"
                   }`} />
-                  <span className="truncate">{item.name}</span>
+                  <span className="truncate tracking-[0.035em]">{item.name}</span>
                 </div>
                 {item.badge !== undefined && item.badge !== null && Number(item.badge) > 0 && (
-                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                  <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${
                     isActive 
                       ? "bg-white text-[#be32ff] shadow" 
                       : "bg-[#f0449b] text-white shadow-[0_0_10px_rgba(240,68,155,0.5)]"
@@ -179,10 +179,10 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
           <div className="pt-4 mt-4 border-t border-white/5">
             <Link
               href="/dashboard"
-              className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-neutral-400 hover:text-white hover:bg-white/[0.04] transition-colors"
+              className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-medium tracking-[0.035em] text-neutral-400 hover:text-white hover:bg-white/[0.04] transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5 text-neutral-500" />
-              <span>Switch to Brand App</span>
+              <span className="tracking-[0.035em]">Switch to Brand App</span>
             </Link>
           </div>
         </div>
@@ -265,18 +265,18 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
                     key={item.name}
                     href={item.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold ${
+                    className={`flex items-center justify-between px-4 py-2.5 rounded-xl text-[13px] font-medium tracking-[0.035em] ${
                       isActive
                         ? "bg-gradient-to-r from-[#BE32FF] to-[#EC4899] text-white shadow-md"
                         : "text-neutral-300 hover:text-white hover:bg-white/5"
                     }`}
                   >
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-3.5">
                       <Icon className="w-4 h-4 text-white" />
-                      <span>{item.name}</span>
+                      <span className="tracking-[0.035em]">{item.name}</span>
                     </div>
                     {item.badge !== undefined && item.badge !== null && Number(item.badge) > 0 && (
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-[#be32ff]">
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white text-[#be32ff]">
                         {item.badge}
                       </span>
                     )}
