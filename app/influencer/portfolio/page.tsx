@@ -24,16 +24,19 @@ import {
   Handshake,
   Edit3,
   ChevronDown,
-  ArrowUpRight
+  ArrowUpRight,
+  Loader2
 } from 'lucide-react';
 import influencerService, { InfluencerProfile } from '@/services/influencer.service';
 import { creatorOnboardingService } from '@/services/creator-onboarding.service';
 import { useAuth } from '@/components/auth/AuthProvider';
+import { generatePortfolioPdf } from '@/lib/portfolio-pdf';
 
 export default function InfluencerPortfolioPage() {
   const { user } = useAuth();
   const [profile, setProfile] = useState<InfluencerProfile | null>(null);
   const [copied, setCopied] = useState(false);
+  const [downloading, setDownloading] = useState(false);
   const [timeframe, setTimeframe] = useState('Last 6 Months');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const timeframeOptions = ['Last 30 Days', 'Last 3 Months', 'Last 6 Months', 'Year to Date'];
@@ -222,6 +225,39 @@ export default function InfluencerPortfolioPage() {
     },
   ];
 
+  const handleDownloadPortfolio = async () => {
+    if (downloading) return;
+    try {
+      setDownloading(true);
+      await generatePortfolioPdf({
+        fullName,
+        username,
+        location,
+        category: profile?.category || 'Fashion & Lifestyle',
+        statCards: statCards.map((s) => ({
+          label: s.label,
+          value: s.value,
+          growth: s.growth,
+        })),
+        skills,
+        achievements: achievements.map((a) => ({
+          title: a.title,
+          subtitle: a.subtitle,
+        })),
+        recentPosts: recentPosts.map((p) => ({
+          title: p.title,
+          likes: p.likes,
+          comments: p.comments,
+        })),
+      });
+    } catch (err) {
+      console.error('Failed to generate portfolio PDF:', err);
+      if (typeof window !== 'undefined') window.print();
+    } finally {
+      setDownloading(false);
+    }
+  };
+
   return (
     <div className="space-y-6 font-sans pb-1 max-w-7xl mx-auto w-full">
       
@@ -256,13 +292,21 @@ export default function InfluencerPortfolioPage() {
 
           <button
             type="button"
-            onClick={() => {
-              if (typeof window !== 'undefined') window.print();
-            }}
-            className="h-9 px-4 rounded-xl bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] hover:opacity-90 text-white text-xs font-medium flex items-center gap-1.5 shadow-md shadow-purple-500/20 transition-all cursor-pointer"
+            disabled={downloading}
+            onClick={handleDownloadPortfolio}
+            className="h-9 px-4 rounded-xl bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] hover:opacity-90 disabled:opacity-75 text-white text-xs font-medium flex items-center gap-1.5 shadow-md shadow-purple-500/20 transition-all cursor-pointer"
           >
-            <Download className="w-3.5 h-3.5" />
-            <span>Download Portfolio</span>
+            {downloading ? (
+              <>
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                <span>Downloading...</span>
+              </>
+            ) : (
+              <>
+                <Download className="w-3.5 h-3.5" />
+                <span>Download Portfolio</span>
+              </>
+            )}
           </button>
         </div>
       </div>
