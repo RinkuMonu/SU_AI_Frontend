@@ -397,6 +397,8 @@ export default function OpportunitiesPage() {
                       <img
                         src={opp.business_logo}
                         alt={opp.business_name}
+                        loading="lazy"
+                        decoding="async"
                         className="w-9 h-9 rounded-full object-cover border border-white/10 shadow-sm"
                       />
                       <div>
@@ -425,6 +427,8 @@ export default function OpportunitiesPage() {
                     <img
                       src={opp.cover_image}
                       alt={opp.campaign_title}
+                      loading="lazy"
+                      decoding="async"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
