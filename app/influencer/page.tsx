@@ -1010,25 +1010,53 @@ export default function InfluencerDashboard() {
           </div>
         </div>
 
-        {/* Right Column (5 cols): Performance Overview */}
+        {/* Right Column (5 cols): Performance Overview with Dynamic Live Animations */}
         <div className="lg:col-span-5 space-y-3 min-w-0">
-          <div className="rounded-2xl bg-[#0e0f19] border border-white/10 p-4 sm:p-5 space-y-3.5 shadow-lg min-w-0">
+          {/* Keyframes for Equalizer & Live Bar Animations */}
+          <style>{`
+            @keyframes momentumBarEqualizer {
+              0%, 100% {
+                transform: scaleY(0.92);
+                filter: brightness(0.95);
+              }
+              50% {
+                transform: scaleY(1.16);
+                filter: brightness(1.3) drop-shadow(0 0 8px rgba(240, 68, 155, 0.75));
+              }
+            }
+            @keyframes momentumGleamSweep {
+              0% {
+                transform: translateX(-150%);
+              }
+              60%, 100% {
+                transform: translateX(250%);
+              }
+            }
+          `}</style>
+
+          <div className="rounded-2xl bg-[#0e0f19] border border-white/10 p-4 sm:p-5 space-y-3.5 shadow-xl min-w-0">
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="text-sm sm:text-base font-medium text-white tracking-tight flex items-center gap-2">
-                  <TrendingUp className="w-4 h-4 text-[#f0449b]" />
-                  Performance Overview
+                  <span className="w-6 h-6 rounded-lg bg-pink-500/10 border border-pink-500/20 flex items-center justify-center text-[#f0449b] shadow-[0_0_10px_rgba(240,68,155,0.25)] shrink-0">
+                    <TrendingUp className="w-3.5 h-3.5 animate-pulse" />
+                  </span>
+                  <span>Performance Overview</span>
                 </h2>
-                <p className="text-[11px] text-neutral-400">Audience reach &amp; engagement</p>
+                <p className="text-[11px] text-neutral-400 mt-0.5">Audience reach &amp; engagement</p>
               </div>
 
-              {/* Date Filters */}
-              <div className="flex items-center gap-1 p-0.5 rounded-lg bg-black/40 border border-white/5 text-[10px] font-medium shrink-0">
+              {/* Date Filters with Smooth Capsule Glow */}
+              <div className="flex items-center gap-1 p-0.5 rounded-full bg-black/50 border border-white/10 text-[10px] font-medium shrink-0 shadow-inner">
                 {(['7d', '30d', '90d'] as const).map(tab => (
                   <button
                     key={tab}
                     onClick={() => setAnalyticsRange(tab)}
-                    className={`px-2 py-0.5 rounded-md transition-colors ${analyticsRange === tab ? 'bg-[#be32ff] text-white' : 'text-neutral-400 hover:text-white'}`}
+                    className={`px-2.5 py-0.5 rounded-full text-[10px] font-medium transition-all duration-300 cursor-pointer ${
+                      analyticsRange === tab
+                        ? 'bg-gradient-to-r from-[#7c3aed] to-[#be32ff] text-white shadow-[0_0_10px_rgba(190,50,255,0.6)]'
+                        : 'text-neutral-400 hover:text-white'
+                    }`}
                   >
                     {tab.toUpperCase()}
                   </button>
@@ -1036,46 +1064,82 @@ export default function InfluencerDashboard() {
               </div>
             </div>
 
-            {/* Metrics 2x2 Grid */}
-            <div className="grid grid-cols-2 gap-2 text-xs">
-              <div className="p-2.5 rounded-xl bg-white/[0.02] border border-white/5 space-y-0.5 min-w-0">
-                <span className="text-[10px] text-neutral-400 font-medium truncate block">Total Reach</span>
-                <p className="text-base sm:text-lg font-semibold text-white truncate">85.4K</p>
-                <span className="text-[9px] text-emerald-400 font-medium block">+14.2%</span>
+            {/* Metrics 2x2 Grid with Interactive Hover & Glow */}
+            <div className="grid grid-cols-2 gap-2.5 text-xs">
+              <div className="p-3 rounded-xl bg-white/[0.02] hover:bg-white/[0.05] border border-white/5 hover:border-emerald-500/30 space-y-0.5 min-w-0 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-emerald-500/5 cursor-pointer group">
+                <span className="text-[10px] text-neutral-400 font-medium truncate block group-hover:text-neutral-300 transition-colors">Total Reach</span>
+                <p className="text-base sm:text-lg font-semibold text-white truncate group-hover:text-emerald-300 transition-colors">85.4K</p>
+                <span className="text-[9px] text-emerald-400 font-medium block flex items-center gap-1">
+                  <span className="inline-block transition-transform duration-300 group-hover:-translate-y-0.5">↑</span>
+                  <span>+14.2%</span>
+                </span>
               </div>
 
-              <div className="p-2.5 rounded-xl bg-white/[0.02] border border-white/5 space-y-0.5 min-w-0">
-                <span className="text-[10px] text-neutral-400 font-medium truncate block">Avg. Engagement</span>
-                <p className="text-base sm:text-lg font-semibold text-[#f0449b] truncate">4.82%</p>
-                <span className="text-[9px] text-neutral-400 block">Industry: 2.1%</span>
+              <div className="p-3 rounded-xl bg-white/[0.02] hover:bg-white/[0.05] border border-white/5 hover:border-pink-500/30 space-y-0.5 min-w-0 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-pink-500/10 cursor-pointer group">
+                <span className="text-[10px] text-neutral-400 font-medium truncate block group-hover:text-neutral-300 transition-colors">Avg. Engagement</span>
+                <p className="text-base sm:text-lg font-semibold text-[#f0449b] truncate drop-shadow-[0_0_8px_rgba(240,68,155,0.35)] group-hover:brightness-125 transition-all">4.82%</p>
+                <span className="text-[9px] text-neutral-400 block group-hover:text-neutral-300 transition-colors">Industry: 2.1%</span>
               </div>
 
-              <div className="p-2.5 rounded-xl bg-white/[0.02] border border-white/5 space-y-0.5 min-w-0">
-                <span className="text-[10px] text-neutral-400 font-medium truncate block">Followers</span>
-                <p className="text-base sm:text-lg font-semibold text-white truncate">42.8K</p>
-                <span className="text-[9px] text-emerald-400 font-medium block">+340 this week</span>
+              <div className="p-3 rounded-xl bg-white/[0.02] hover:bg-white/[0.05] border border-white/5 hover:border-purple-500/30 space-y-0.5 min-w-0 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-purple-500/10 cursor-pointer group">
+                <span className="text-[10px] text-neutral-400 font-medium truncate block group-hover:text-neutral-300 transition-colors">Followers</span>
+                <p className="text-base sm:text-lg font-semibold text-white truncate group-hover:text-purple-300 transition-colors">42.8K</p>
+                <span className="text-[9px] text-emerald-400 font-medium block flex items-center gap-1">
+                  <span className="inline-block transition-transform duration-300 group-hover:-translate-y-0.5">↑</span>
+                  <span>+340 this week</span>
+                </span>
               </div>
 
-              <div className="p-2.5 rounded-xl bg-white/[0.02] border border-white/5 space-y-0.5 min-w-0">
-                <span className="text-[10px] text-neutral-400 font-medium truncate block">Profile Views</span>
-                <p className="text-base sm:text-lg font-semibold text-[#be32ff] truncate">1,420</p>
-                <span className="text-[9px] text-neutral-400 block">By 48 businesses</span>
+              <div className="p-3 rounded-xl bg-white/[0.02] hover:bg-white/[0.05] border border-white/5 hover:border-purple-500/30 space-y-0.5 min-w-0 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-purple-500/10 cursor-pointer group">
+                <span className="text-[10px] text-neutral-400 font-medium truncate block group-hover:text-neutral-300 transition-colors">Profile Views</span>
+                <p className="text-base sm:text-lg font-semibold text-[#be32ff] truncate drop-shadow-[0_0_8px_rgba(190,50,255,0.35)] group-hover:brightness-125 transition-all">1,420</p>
+                <span className="text-[9px] text-neutral-400 block group-hover:text-neutral-300 transition-colors">By 48 businesses</span>
               </div>
             </div>
 
-            {/* Visual Trend Bars */}
-            <div className="pt-2 border-t border-white/5 space-y-1.5">
+            {/* Visual Trend Bars with Dynamic Animated Equalizer Momentum */}
+            <div className="pt-2.5 border-t border-white/5 space-y-2">
               <div className="flex items-center justify-between text-[10px] text-neutral-400 font-medium">
-                <span>Engagement Momentum</span>
-                <span className="text-white/80 font-medium">Active</span>
+                <span className="flex items-center gap-1.5">
+                  <span>Engagement Momentum</span>
+                  <span className="text-[9px] px-1.5 py-0.2 rounded bg-purple-500/15 text-purple-300 font-normal">Real-time</span>
+                </span>
+                {/* Live beacon pulsing dot next to Active */}
+                <div className="flex items-center gap-1.5 text-white/90 font-medium">
+                  <span className="relative flex h-2 w-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400 shadow-[0_0_6px_#34d399]" />
+                  </span>
+                  <span>Active</span>
+                </div>
               </div>
-              <div className="flex items-end gap-1.5 h-9 pt-1">
+
+              {/* Animated Equalizer Bars */}
+              <div className="flex items-end gap-2 h-12 pt-1 px-1 rounded-xl bg-black/30 border border-white/5 relative overflow-hidden group/track">
+                {/* Subtle moving light gleam across bar track */}
+                <div
+                  className="absolute inset-y-0 w-24 bg-gradient-to-r from-transparent via-white/[0.08] to-transparent pointer-events-none"
+                  style={{ animation: 'momentumGleamSweep 4s ease-in-out infinite' }}
+                />
+
                 {[45, 65, 55, 80, 70, 95, 85].map((h, i) => (
-                  <div key={i} className="flex-1 bg-white/5 rounded-t-sm h-full flex items-end overflow-hidden">
+                  <div
+                    key={i}
+                    title={`Day ${i + 1}: ${h}% Momentum`}
+                    className="flex-1 bg-white/[0.04] rounded-lg h-full flex items-end overflow-hidden p-0.5 cursor-pointer relative group transition-all duration-200 hover:bg-white/[0.08]"
+                  >
                     <div 
-                      className="w-full bg-gradient-to-t from-[#be32ff] to-[#f0449b] rounded-t-sm transition-all duration-500"
-                      style={{ height: `${h}%` }}
-                    />
+                      className="w-full bg-gradient-to-t from-[#be32ff] via-[#d946ef] to-[#f0449b] rounded-md transition-all duration-300 relative shadow-[0_0_8px_rgba(240,68,155,0.4)]"
+                      style={{ 
+                        height: `${h}%`,
+                        transformOrigin: 'bottom',
+                        animation: `momentumBarEqualizer 2.4s ease-in-out infinite`,
+                        animationDelay: `${i * 0.22}s`,
+                      }}
+                    >
+                      {/* Glossy top edge cap */}
+                      <div className="absolute top-0 inset-x-0 h-1 bg-white/70 rounded-t-md opacity-90" />
+                    </div>
                   </div>
                 ))}
               </div>
