@@ -360,11 +360,11 @@ function InfluencerChatsContent() {
                   <ArrowLeft className="w-4 h-4" />
                 </Link>
                 <div className="flex items-center gap-2">
-                  <h1 className="text-base sm:text-lg font-black text-white tracking-tight">
+                  <h1 className="text-base sm:text-lg font-medium text-white tracking-tight">
                     Chats
                   </h1>
                   {totalUnread > 0 && (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-[#f0449b] text-white shadow-sm shadow-pink-500/30">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#f0449b] text-white shadow-sm shadow-pink-500/30">
                       {totalUnread}
                     </span>
                   )}
@@ -414,13 +414,13 @@ function InfluencerChatsContent() {
               </div>
             )}
 
-            {/* Category Filter Pills (Exact Option 3 Styling) */}
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none text-[11px] font-bold touch-pan-x overscroll-contain">
+            {/* Category Filter Pills (Horizontally Expanded) */}
+            <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none text-xs font-medium touch-pan-x overscroll-contain w-full max-w-full min-w-0 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
               {/* All */}
               <button
                 type="button"
                 onClick={() => setActiveCategory('all')}
-                className={`px-3 py-1 rounded-full transition-all cursor-pointer whitespace-nowrap ${
+                className={`px-5 py-1.5 rounded-full transition-all cursor-pointer whitespace-nowrap text-xs font-medium shrink-0 ${
                   activeCategory === 'all'
                     ? 'bg-[#f0449b] text-white shadow-md shadow-pink-500/20'
                     : 'bg-white/5 text-neutral-400 hover:text-white hover:bg-white/10'
@@ -433,7 +433,7 @@ function InfluencerChatsContent() {
               <button
                 type="button"
                 onClick={() => setActiveCategory('brands')}
-                className={`px-3 py-1 rounded-full transition-all cursor-pointer whitespace-nowrap ${
+                className={`px-5 py-1.5 rounded-full transition-all cursor-pointer whitespace-nowrap text-xs font-medium shrink-0 ${
                   activeCategory === 'brands'
                     ? 'bg-[#f0449b] text-white shadow-md shadow-pink-500/20'
                     : 'bg-white/5 text-neutral-400 hover:text-white hover:bg-white/10'
@@ -446,7 +446,7 @@ function InfluencerChatsContent() {
               <button
                 type="button"
                 onClick={() => setActiveCategory('collaborations')}
-                className={`px-3 py-1 rounded-full transition-all cursor-pointer whitespace-nowrap ${
+                className={`px-5 py-1.5 rounded-full transition-all cursor-pointer whitespace-nowrap text-xs font-medium shrink-0 ${
                   activeCategory === 'collaborations'
                     ? 'bg-[#f0449b] text-white shadow-md shadow-pink-500/20'
                     : 'bg-white/5 text-neutral-400 hover:text-white hover:bg-white/10'
@@ -459,14 +459,14 @@ function InfluencerChatsContent() {
               <button
                 type="button"
                 onClick={() => setActiveCategory('unread')}
-                className={`px-3 py-1 rounded-full transition-all cursor-pointer whitespace-nowrap flex items-center gap-1 ${
+                className={`px-5 py-1.5 rounded-full transition-all cursor-pointer whitespace-nowrap text-xs font-medium shrink-0 flex items-center gap-1 ${
                   activeCategory === 'unread'
                     ? 'bg-[#f0449b] text-white shadow-md shadow-pink-500/20'
                     : 'bg-white/5 text-neutral-400 hover:text-white hover:bg-white/10'
                 }`}
               >
                 <span>Unread</span>
-                {totalUnread > 0 && <span>({totalUnread})</span>}
+                {totalUnread > 0 && <span className="text-[11px]">({totalUnread})</span>}
               </button>
             </div>
           </div>
@@ -488,13 +488,13 @@ function InfluencerChatsContent() {
             ) : filteredConversations.length === 0 ? (
               <div className="p-8 text-center space-y-2">
                 <MessageSquare className="w-8 h-8 text-neutral-500 mx-auto" />
-                <p className="text-xs font-bold text-white">No chats found</p>
-                <p className="text-[11px] text-neutral-400">
+                <p className="text-xs font-medium text-white">No chats found</p>
+                <p className="text-[11px] text-neutral-400 font-normal">
                   {searchQuery ? 'Try another search keyword' : 'Apply to brand deals to initiate conversations'}
                 </p>
                 <Link
                   href="/influencer/brand-deals"
-                  className="inline-block mt-2 px-3 py-1.5 rounded-full bg-[#be32ff]/20 hover:bg-[#be32ff]/30 text-[#d87aff] text-xs font-bold transition-colors"
+                  className="inline-block mt-2 px-3.5 py-1.5 rounded-full bg-[#be32ff]/20 hover:bg-[#be32ff]/30 text-[#d87aff] text-xs font-medium transition-colors"
                 >
                   Explore Brand Deals
                 </Link>
@@ -532,7 +532,7 @@ function InfluencerChatsContent() {
                       {/* Fallback avatar initial if image missing */}
                       <div
                         style={{ display: conv.business_logo ? 'none' : 'flex' }}
-                        className="w-11 h-11 rounded-full bg-gradient-to-tr from-purple-700 to-pink-600 items-center justify-center font-black text-sm text-white border border-white/10"
+                        className="w-11 h-11 rounded-full bg-gradient-to-tr from-purple-700 to-pink-600 items-center justify-center font-medium text-sm text-white border border-white/10"
                       >
                         {conv.business_name.charAt(0)}
                       </div>
@@ -550,34 +550,34 @@ function InfluencerChatsContent() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-1 mb-0.5">
                         <div className="flex items-center gap-1.5 min-w-0">
-                          <span className={`text-xs font-bold truncate ${isActive ? 'text-white' : 'text-neutral-200 group-hover:text-white'}`}>
+                          <span className={`text-xs font-medium truncate ${isActive ? 'text-white' : 'text-neutral-200 group-hover:text-white'}`}>
                             {conv.business_name}
                           </span>
                           {conv.is_verified && (
                             <CheckCircle2 className="w-3.5 h-3.5 text-[#38bdf8] shrink-0 fill-[#38bdf8]/10" />
                           )}
                         </div>
-                        <span className="text-[10px] text-neutral-400 shrink-0 font-medium">
+                        <span className="text-[10px] text-neutral-400 shrink-0 font-normal">
                           {conv.last_message_at}
                         </span>
                       </div>
 
                       {/* Campaign tag if exists */}
                       {conv.campaign_name && (
-                        <div className="text-[10px] text-[#be32ff] truncate font-medium mb-0.5">
+                        <div className="text-[10px] text-[#be32ff] truncate font-normal mb-0.5">
                           {conv.campaign_name}
                         </div>
                       )}
 
                       {/* Last Message Snippet */}
-                      <p className={`text-[11px] truncate leading-snug ${conv.unread_count > 0 ? 'text-white font-semibold' : 'text-neutral-400'}`}>
+                      <p className={`text-[11px] truncate leading-snug ${conv.unread_count > 0 ? 'text-white font-medium' : 'text-neutral-400'}`}>
                         {conv.last_message}
                       </p>
                     </div>
 
                     {/* Unread badge */}
                     {conv.unread_count > 0 && (
-                      <span className="self-center px-1.5 py-0.5 rounded-full text-[10px] font-black bg-[#f0449b] text-white shrink-0 shadow-sm shadow-pink-500/30">
+                      <span className="self-center px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-[#f0449b] text-white shrink-0 shadow-sm shadow-pink-500/30">
                         {conv.unread_count}
                       </span>
                     )}
@@ -626,14 +626,14 @@ function InfluencerChatsContent() {
                   {/* Brand Details */}
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <h2 className="text-xs sm:text-sm font-black text-white truncate">
+                      <h2 className="text-xs sm:text-sm font-medium text-white truncate">
                         {activeConversation.business_name}
                       </h2>
                       {activeConversation.is_verified && (
                         <CheckCircle2 className="w-3.5 h-3.5 text-[#38bdf8] shrink-0 fill-[#38bdf8]/10" />
                       )}
                     </div>
-                    <p className="text-[10px] text-neutral-400 truncate">
+                    <p className="text-[10px] text-neutral-400 truncate font-normal">
                       {activeConversation.business_category || 'Brand Partner'} &bull; Active Now
                     </p>
                   </div>
@@ -646,7 +646,7 @@ function InfluencerChatsContent() {
                     <button
                       type="button"
                       onClick={() => setShowCampaignDetails(!showCampaignDetails)}
-                      className={`h-8 px-2 sm:px-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer ${showCampaignDetails ? 'bg-[#be32ff]/20 text-[#d87aff] border border-[#be32ff]/40' : 'bg-white/5 hover:bg-white/10 text-neutral-300'}`}
+                      className={`h-8 px-2 sm:px-2.5 rounded-xl text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer ${showCampaignDetails ? 'bg-[#be32ff]/20 text-[#d87aff] border border-[#be32ff]/40' : 'bg-white/5 hover:bg-white/10 text-neutral-300'}`}
                       title="Campaign Brief"
                     >
                       <Briefcase className="w-3.5 h-3.5 shrink-0" />
@@ -772,23 +772,23 @@ function InfluencerChatsContent() {
                 <div className={`border-b border-white/10 bg-[#121320] px-3.5 sm:px-4 py-2 sm:py-2.5 transition-all text-xs shrink-0 ${showCampaignDetails ? 'block' : 'hidden sm:block'}`}>
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded-md bg-[#be32ff]/20 text-[#d87aff] font-bold text-[10px] border border-[#be32ff]/30">
+                      <span className="px-2 py-0.5 rounded-md bg-[#be32ff]/20 text-[#d87aff] font-medium text-[10px] border border-[#be32ff]/30">
                         {activeConversation.campaign_status || 'Active Deal'}
                       </span>
-                      <span className="font-bold text-white truncate">
+                      <span className="font-medium text-white truncate">
                         {activeConversation.campaign_name}
                       </span>
                     </div>
 
                     <div className="flex items-center gap-3 text-[11px] text-neutral-300">
                       {activeConversation.campaign_budget && (
-                        <span className="font-black text-emerald-400">
+                        <span className="font-medium text-emerald-400">
                           ₹{activeConversation.campaign_budget.toLocaleString('en-IN')} Payout
                         </span>
                       )}
                       <Link
                         href="/influencer/collaborations"
-                        className="text-[#be32ff] hover:text-[#d87aff] font-bold flex items-center gap-0.5"
+                        className="text-[#be32ff] hover:text-[#d87aff] font-medium flex items-center gap-0.5"
                       >
                         <span>Collaborations</span>
                         <ChevronRight className="w-3 h-3" />
@@ -819,7 +819,7 @@ function InfluencerChatsContent() {
               >
                 {/* Date separator */}
                 <div className="flex items-center justify-center my-2">
-                  <span className="px-3 py-1 rounded-full bg-white/5 text-[10px] font-semibold text-neutral-400 border border-white/5">
+                  <span className="px-3 py-1 rounded-full bg-white/5 text-[10px] font-medium text-neutral-400 border border-white/5">
                     Today
                   </span>
                 </div>
@@ -829,7 +829,7 @@ function InfluencerChatsContent() {
                     <div className="w-12 h-12 rounded-full bg-purple-500/10 border border-purple-500/20 flex items-center justify-center">
                       <Sparkles className="w-6 h-6 text-[#be32ff]" />
                     </div>
-                    <h3 className="text-sm font-bold text-white">Start the conversation</h3>
+                    <h3 className="text-sm font-medium text-white">Start the conversation</h3>
                     <p className="text-xs text-neutral-400 max-w-sm">
                       Pitch your creative concepts, ask questions about campaign briefs, or agree on deliverables.
                     </p>
@@ -864,7 +864,7 @@ function InfluencerChatsContent() {
                         >
                           {/* Sender name for business */}
                           {!isMe && (
-                            <span className="text-[10px] font-bold text-neutral-400 block">
+                            <span className="text-[10px] font-medium text-neutral-400 block">
                               {msg.sender_name}
                             </span>
                           )}
@@ -887,7 +887,7 @@ function InfluencerChatsContent() {
                                   <div className="flex items-center gap-2 min-w-0">
                                     <FileText className="w-4 h-4 text-[#fc9a5d] shrink-0" />
                                     <div className="min-w-0">
-                                      <p className="text-[11px] font-bold text-white truncate">{att.name}</p>
+                                      <p className="text-[11px] font-medium text-white truncate">{att.name}</p>
                                       {att.size && <span className="text-[9px] text-neutral-400">{att.size}</span>}
                                     </div>
                                   </div>
@@ -933,7 +933,7 @@ function InfluencerChatsContent() {
                     key={idx}
                     type="button"
                     onClick={() => handleSendMessage(qr)}
-                    className="px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] font-semibold text-neutral-300 hover:text-white whitespace-nowrap transition-colors"
+                    className="px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] font-medium text-neutral-300 hover:text-white whitespace-nowrap transition-colors"
                   >
                     {qr}
                   </button>
@@ -945,7 +945,7 @@ function InfluencerChatsContent() {
                 <div className="px-3.5 sm:px-4 py-2 bg-[#141525] border-t border-white/10 flex items-center justify-between text-xs shrink-0">
                   <div className="flex items-center gap-2">
                     <FileText className="w-4 h-4 text-[#fc9a5d]" />
-                    <span className="font-bold text-white">{pendingAttachment.name}</span>
+                    <span className="font-medium text-white">{pendingAttachment.name}</span>
                     <span className="text-[10px] text-neutral-400">({pendingAttachment.size})</span>
                   </div>
                   <button
@@ -1059,14 +1059,14 @@ function InfluencerChatsContent() {
                 <MessageSquare className="w-8 h-8 text-[#be32ff]" />
               </div>
               <div className="space-y-1 max-w-sm">
-                <h2 className="text-lg font-black text-white">Your Conversations Start Here</h2>
+                <h2 className="text-lg font-medium text-white">Your Conversations Start Here</h2>
                 <p className="text-xs text-neutral-400 leading-relaxed">
                   Select a brand from the list on the left to review messages, negotiate sponsorship rates, or submit campaign deliverables.
                 </p>
               </div>
               <Link
                 href="/influencer/brand-deals"
-                className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-white font-bold text-xs shadow-lg shadow-purple-500/30 hover:scale-105 transition-transform"
+                className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-white font-medium text-xs shadow-lg shadow-purple-500/30 hover:scale-105 transition-transform"
               >
                 Explore Brand Deals &rarr;
               </Link>
@@ -1096,7 +1096,7 @@ function InfluencerChatsContent() {
             </button>
 
             {/* Shield / Security header */}
-            <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[10px] font-semibold text-emerald-400 mb-6">
+            <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[10px] font-medium text-emerald-400 mb-6">
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>Encrypted Voice Call</span>
             </div>
@@ -1120,7 +1120,7 @@ function InfluencerChatsContent() {
             </div>
 
             {/* Brand Name & Details */}
-            <h3 className="text-base font-black text-white mt-2">
+            <h3 className="text-base font-medium text-white mt-2">
               {activeConversation.business_name}
             </h3>
             <p className="text-xs text-neutral-400 mt-0.5">
@@ -1130,12 +1130,12 @@ function InfluencerChatsContent() {
             {/* Status & Timer */}
             <div className="mt-3">
               {callStatus === 'ringing' ? (
-                <span className="text-xs font-semibold text-neutral-400 flex items-center gap-1.5 justify-center">
+                <span className="text-xs font-medium text-neutral-400 flex items-center gap-1.5 justify-center">
                   <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
                   Ringing...
                 </span>
               ) : (
-                <span className="text-xs font-mono font-bold text-emerald-400 flex items-center gap-1.5 justify-center">
+                <span className="text-xs font-mono font-medium text-emerald-400 flex items-center gap-1.5 justify-center">
                   <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                   {formatCallTime(callDuration)}
                 </span>
@@ -1200,7 +1200,7 @@ function InfluencerChatsContent() {
               />
               <div>
                 <div className="flex items-center gap-1.5">
-                  <h3 className="text-base font-bold text-white">{activeConversation.business_name}</h3>
+                  <h3 className="text-base font-medium text-white">{activeConversation.business_name}</h3>
                   {activeConversation.is_verified && <CheckCircle2 className="w-4 h-4 text-[#38bdf8]" />}
                 </div>
                 <p className="text-xs text-neutral-400">{activeConversation.business_category || 'Verified Brand'}</p>
@@ -1210,18 +1210,18 @@ function InfluencerChatsContent() {
             <div className="space-y-3 text-xs bg-white/5 p-4 rounded-2xl border border-white/5">
               <div className="flex justify-between items-center py-1 border-b border-white/5">
                 <span className="text-neutral-400">Partner Status</span>
-                <span className="font-semibold text-emerald-400">Active &bull; Verified Partner</span>
+                <span className="font-medium text-emerald-400">Active &bull; Verified Partner</span>
               </div>
               {activeConversation.campaign_name && (
                 <div className="flex justify-between items-center py-1 border-b border-white/5">
                   <span className="text-neutral-400">Current Campaign</span>
-                  <span className="font-semibold text-[#d87aff]">{activeConversation.campaign_name}</span>
+                  <span className="font-medium text-[#d87aff]">{activeConversation.campaign_name}</span>
                 </div>
               )}
               {activeConversation.campaign_budget && (
                 <div className="flex justify-between items-center py-1 border-b border-white/5">
                   <span className="text-neutral-400">Campaign Payout</span>
-                  <span className="font-bold text-emerald-400">₹{activeConversation.campaign_budget.toLocaleString('en-IN')}</span>
+                  <span className="font-medium text-emerald-400">₹{activeConversation.campaign_budget.toLocaleString('en-IN')}</span>
                 </div>
               )}
               <div className="flex justify-between items-center py-1">
@@ -1237,7 +1237,7 @@ function InfluencerChatsContent() {
                   setShowBrandInfoModal(false);
                   setShowCallModal(true);
                 }}
-                className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-white font-bold text-xs flex items-center justify-center gap-2 cursor-pointer shadow-lg hover:opacity-95 transition-opacity"
+                className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-white font-medium text-xs flex items-center justify-center gap-2 cursor-pointer shadow-lg hover:opacity-95 transition-opacity"
               >
                 <Phone className="w-3.5 h-3.5" />
                 <span>Call Representative</span>
