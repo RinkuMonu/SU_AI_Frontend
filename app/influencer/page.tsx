@@ -781,15 +781,7 @@ export default function InfluencerDashboard() {
           </div>
         </div>
 
-        {/* Subtle Bottom Accent Gradient Bar inside Header Card */}
-        <div className="absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] opacity-80" />
       </section>
-
-      {/* Instant Static Gradient Light Bar directly under Header Card (Eliminates Delayed Pop-in and Layout Shift) */}
-      <div 
-        className="w-full h-[2.5px] rounded-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] shadow-[0_0_15px_rgba(190,50,255,0.6)] shrink-0" 
-        style={{ willChange: 'transform' }}
-      />
 
       {/* ========================================================
           2. COLLABORATION OPPORTUNITIES (RECOMMENDED BUSINESSES)
@@ -797,7 +789,7 @@ export default function InfluencerDashboard() {
       <section className="space-y-3.5 min-w-0 w-full">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div>
-            <h2 className="text-base sm:text-lg font-black text-white tracking-tight flex items-center gap-2">
+            <h2 className="text-base sm:text-lg font-medium text-white tracking-tight flex items-center gap-2">
               <Store className="w-5 h-5 text-[#f0449b]" />
               Recommended Businesses &amp; Opportunities
             </h2>
@@ -808,7 +800,7 @@ export default function InfluencerDashboard() {
 
           <Link
             href="/influencer/opportunities"
-            className="text-xs text-[#be32ff] hover:text-[#d87aff] font-bold flex items-center gap-1 self-start sm:self-auto transition-colors shrink-0"
+            className="text-xs text-[#be32ff] hover:text-[#d87aff] font-medium flex items-center gap-1 self-start sm:self-auto transition-colors shrink-0"
           >
             <span>Explore All Businesses</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -816,13 +808,13 @@ export default function InfluencerDashboard() {
         </div>
 
         {/* Category Filter Pills (SMB Categories) with hidden scrollbar */}
-        <div className="w-full max-w-full overflow-x-auto pb-1 flex items-center gap-1.5 text-xs font-bold min-w-0 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+        <div className="w-full max-w-full overflow-x-auto pb-1 flex items-center gap-1.5 text-xs min-w-0 scrollbar-none">
           {SMB_CATEGORIES.map(cat => (
             <button
               key={cat}
               type="button"
               onClick={() => setSelectedCategory(cat)}
-              className={`px-3 py-1.5 rounded-full transition-all cursor-pointer whitespace-nowrap text-xs ${
+              className={`px-3 py-1.5 rounded-full transition-all cursor-pointer whitespace-nowrap text-xs font-medium ${
                 selectedCategory === cat
                   ? 'bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-white shadow-md shadow-pink-500/20'
                   : 'bg-[#0e0f19] text-neutral-400 hover:text-white border border-white/5 hover:border-white/15'
@@ -838,7 +830,7 @@ export default function InfluencerDashboard() {
           {filteredOpportunities.length === 0 ? (
             <div className="col-span-full py-12 text-center space-y-2 rounded-2xl bg-[#0c0d15] border border-white/10">
               <Store className="w-10 h-10 text-neutral-600 mx-auto" />
-              <p className="text-xs font-bold text-white">No opportunities found in this category</p>
+              <p className="text-xs font-medium text-white">No opportunities found in this category</p>
               <p className="text-[11px] text-neutral-400">Switch category or search for other local businesses.</p>
             </div>
           ) : (
@@ -861,7 +853,7 @@ export default function InfluencerDashboard() {
                           className="w-7 h-7 rounded-md object-cover border border-white/10 shrink-0"
                         />
                         <div className="min-w-0">
-                          <span className="text-xs font-bold text-white truncate block">{opp.business_name}</span>
+                          <span className="text-xs font-medium text-white truncate block">{opp.business_name}</span>
                           <span className="text-[10px] text-neutral-400 truncate block">{opp.category}</span>
                         </div>
                       </div>
@@ -884,7 +876,7 @@ export default function InfluencerDashboard() {
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
-                      <span className="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded-full bg-black/70 backdrop-blur-sm text-[10px] font-bold text-white border border-white/10 flex items-center gap-1">
+                      <span className="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded-full bg-black/70 backdrop-blur-sm text-[10px] font-medium text-white border border-white/10 flex items-center gap-1">
                         <MapPin className="w-2.5 h-2.5 text-[#f0449b]" />
                         <span>{opp.location}</span>
                       </span>
@@ -892,10 +884,10 @@ export default function InfluencerDashboard() {
 
                     {/* Campaign Title & Compensation */}
                     <div className="space-y-0.5 min-w-0">
-                      <h3 className="text-xs font-bold text-white group-hover:text-purple-300 transition-colors line-clamp-1">
+                      <h3 className="text-xs font-medium text-white group-hover:text-purple-300 transition-colors line-clamp-1">
                         {opp.campaign_title}
                       </h3>
-                      <p className="text-[11px] font-black text-emerald-400">
+                      <p className="text-[11px] font-medium text-emerald-400">
                         {opp.compensation_range}
                       </p>
                     </div>
@@ -916,10 +908,10 @@ export default function InfluencerDashboard() {
                     <button
                       type="button"
                       onClick={() => handleOpenPitch(opp)}
-                      className="w-full h-8 rounded-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] hover:opacity-95 text-white font-bold text-xs shadow-md shadow-purple-500/20 flex items-center justify-center gap-1.5 transition-all cursor-pointer hover:scale-[1.02]"
+                      className="w-full h-8 rounded-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] hover:opacity-95 text-white font-medium text-xs shadow-md shadow-purple-500/20 flex items-center justify-center gap-1.5 transition-all cursor-pointer hover:scale-[1.02]"
                     >
                       <span>Collaborate Now</span>
-                      <ArrowRight className="w-3 h-3 stroke-[2.5]" />
+                      <ArrowRight className="w-3 h-3 stroke-[2]" />
                     </button>
                   </div>
                 </div>
@@ -939,7 +931,7 @@ export default function InfluencerDashboard() {
           <div className="rounded-2xl bg-[#0e0f19] border border-white/10 p-4 sm:p-5 space-y-3.5 shadow-lg min-w-0">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-sm sm:text-base font-black text-white tracking-tight flex items-center gap-2">
+                <h2 className="text-sm sm:text-base font-medium text-white tracking-tight flex items-center gap-2">
                   <Briefcase className="w-4 h-4 text-[#be32ff]" />
                   My Business Collaborations
                 </h2>
@@ -947,7 +939,7 @@ export default function InfluencerDashboard() {
               </div>
               <Link
                 href="/influencer/collaborations"
-                className="text-xs text-[#be32ff] hover:text-[#d87aff] font-bold flex items-center gap-1 shrink-0"
+                className="text-xs text-[#be32ff] hover:text-[#d87aff] font-medium flex items-center gap-1 shrink-0"
               >
                 <span>View All</span>
                 <ArrowRight className="w-3 h-3" />
@@ -958,17 +950,17 @@ export default function InfluencerDashboard() {
               {/* Item 1 */}
               <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5 flex items-center justify-between gap-2.5 hover:bg-white/[0.04] transition-colors min-w-0">
                 <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                  <div className="w-8 h-8 rounded-lg bg-pink-500/20 border border-pink-500/40 flex items-center justify-center text-xs font-black text-white shrink-0">
+                  <div className="w-8 h-8 rounded-lg bg-pink-500/20 border border-pink-500/40 flex items-center justify-center text-xs font-medium text-white shrink-0">
                     R
                   </div>
                   <div className="min-w-0 flex-1">
-                    <h4 className="text-xs font-bold text-white truncate">The Roastery &ndash; Brunch Tasting Reel</h4>
-                    <span className="text-[10px] text-emerald-400 font-semibold block truncate">In Progress &bull; Due in 3 days</span>
+                    <h4 className="text-xs font-medium text-white truncate">The Roastery &ndash; Brunch Tasting Reel</h4>
+                    <span className="text-[10px] text-emerald-400 font-normal block truncate">In Progress &bull; Due in 3 days</span>
                   </div>
                 </div>
                 <Link
                   href="/influencer/chats?brand=The%20Roastery"
-                  className="h-7 px-2.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] font-bold text-neutral-200 hover:text-white flex items-center gap-1 transition-colors shrink-0"
+                  className="h-7 px-2.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] font-medium text-neutral-200 hover:text-white flex items-center gap-1 transition-colors shrink-0"
                 >
                   <MessageSquare className="w-3 h-3 text-[#be32ff]" />
                   <span>Message Business</span>
@@ -978,17 +970,17 @@ export default function InfluencerDashboard() {
               {/* Item 2 */}
               <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5 flex items-center justify-between gap-2.5 hover:bg-white/[0.04] transition-colors min-w-0">
                 <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                  <div className="w-8 h-8 rounded-lg bg-purple-500/20 border border-purple-500/40 flex items-center justify-center text-xs font-black text-white shrink-0">
+                  <div className="w-8 h-8 rounded-lg bg-purple-500/20 border border-purple-500/40 flex items-center justify-center text-xs font-medium text-white shrink-0">
                     A
                   </div>
                   <div className="min-w-0 flex-1">
-                    <h4 className="text-xs font-bold text-white truncate">Anokhi Boutique &ndash; Summer Lookbook</h4>
-                    <span className="text-[10px] text-amber-400 font-semibold block truncate">Pending Review &bull; Submitted</span>
+                    <h4 className="text-xs font-medium text-white truncate">Anokhi Boutique &ndash; Summer Lookbook</h4>
+                    <span className="text-[10px] text-amber-400 font-normal block truncate">Pending Review &bull; Submitted</span>
                   </div>
                 </div>
                 <Link
                   href="/influencer/chats?brand=Anokhi"
-                  className="h-7 px-2.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] font-bold text-neutral-200 hover:text-white flex items-center gap-1 transition-colors shrink-0"
+                  className="h-7 px-2.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] font-medium text-neutral-200 hover:text-white flex items-center gap-1 transition-colors shrink-0"
                 >
                   <MessageSquare className="w-3 h-3 text-[#be32ff]" />
                   <span>Message Business</span>
@@ -998,17 +990,17 @@ export default function InfluencerDashboard() {
               {/* Item 3 */}
               <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5 flex items-center justify-between gap-2.5 hover:bg-white/[0.04] transition-colors min-w-0">
                 <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                  <div className="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-xs font-black text-white shrink-0">
+                  <div className="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-xs font-medium text-white shrink-0">
                     O
                   </div>
                   <div className="min-w-0 flex-1">
-                    <h4 className="text-xs font-bold text-white truncate">Ozone Fitness &ndash; Workout Reel</h4>
-                    <span className="text-[10px] text-purple-400 font-semibold block truncate">Completed &bull; Payout Credited</span>
+                    <h4 className="text-xs font-medium text-white truncate">Ozone Fitness &ndash; Workout Reel</h4>
+                    <span className="text-[10px] text-purple-400 font-normal block truncate">Completed &bull; Payout Credited</span>
                   </div>
                 </div>
                 <Link
                   href="/influencer/collaborations"
-                  className="h-7 px-2.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] font-bold text-neutral-300 flex items-center gap-1 transition-colors shrink-0"
+                  className="h-7 px-2.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] font-medium text-neutral-300 flex items-center gap-1 transition-colors shrink-0"
                 >
                   <span>Details</span>
                   <ChevronRight className="w-3 h-3" />
@@ -1023,7 +1015,7 @@ export default function InfluencerDashboard() {
           <div className="rounded-2xl bg-[#0e0f19] border border-white/10 p-4 sm:p-5 space-y-3.5 shadow-lg min-w-0">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-sm sm:text-base font-black text-white tracking-tight flex items-center gap-2">
+                <h2 className="text-sm sm:text-base font-medium text-white tracking-tight flex items-center gap-2">
                   <TrendingUp className="w-4 h-4 text-[#f0449b]" />
                   Performance Overview
                 </h2>
@@ -1031,7 +1023,7 @@ export default function InfluencerDashboard() {
               </div>
 
               {/* Date Filters */}
-              <div className="flex items-center gap-1 p-0.5 rounded-lg bg-black/40 border border-white/5 text-[10px] font-bold shrink-0">
+              <div className="flex items-center gap-1 p-0.5 rounded-lg bg-black/40 border border-white/5 text-[10px] font-medium shrink-0">
                 {(['7d', '30d', '90d'] as const).map(tab => (
                   <button
                     key={tab}
@@ -1048,25 +1040,25 @@ export default function InfluencerDashboard() {
             <div className="grid grid-cols-2 gap-2 text-xs">
               <div className="p-2.5 rounded-xl bg-white/[0.02] border border-white/5 space-y-0.5 min-w-0">
                 <span className="text-[10px] text-neutral-400 font-medium truncate block">Total Reach</span>
-                <p className="text-base sm:text-lg font-black text-white truncate">85.4K</p>
-                <span className="text-[9px] text-emerald-400 font-semibold block">+14.2%</span>
+                <p className="text-base sm:text-lg font-semibold text-white truncate">85.4K</p>
+                <span className="text-[9px] text-emerald-400 font-medium block">+14.2%</span>
               </div>
 
               <div className="p-2.5 rounded-xl bg-white/[0.02] border border-white/5 space-y-0.5 min-w-0">
                 <span className="text-[10px] text-neutral-400 font-medium truncate block">Avg. Engagement</span>
-                <p className="text-base sm:text-lg font-black text-[#f0449b] truncate">4.82%</p>
+                <p className="text-base sm:text-lg font-semibold text-[#f0449b] truncate">4.82%</p>
                 <span className="text-[9px] text-neutral-400 block">Industry: 2.1%</span>
               </div>
 
               <div className="p-2.5 rounded-xl bg-white/[0.02] border border-white/5 space-y-0.5 min-w-0">
                 <span className="text-[10px] text-neutral-400 font-medium truncate block">Followers</span>
-                <p className="text-base sm:text-lg font-black text-white truncate">42.8K</p>
-                <span className="text-[9px] text-emerald-400 font-semibold block">+340 this week</span>
+                <p className="text-base sm:text-lg font-semibold text-white truncate">42.8K</p>
+                <span className="text-[9px] text-emerald-400 font-medium block">+340 this week</span>
               </div>
 
               <div className="p-2.5 rounded-xl bg-white/[0.02] border border-white/5 space-y-0.5 min-w-0">
                 <span className="text-[10px] text-neutral-400 font-medium truncate block">Profile Views</span>
-                <p className="text-base sm:text-lg font-black text-[#be32ff] truncate">1,420</p>
+                <p className="text-base sm:text-lg font-semibold text-[#be32ff] truncate">1,420</p>
                 <span className="text-[9px] text-neutral-400 block">By 48 businesses</span>
               </div>
             </div>
@@ -1075,7 +1067,7 @@ export default function InfluencerDashboard() {
             <div className="pt-2 border-t border-white/5 space-y-1.5">
               <div className="flex items-center justify-between text-[10px] text-neutral-400 font-medium">
                 <span>Engagement Momentum</span>
-                <span className="text-white font-bold">Active</span>
+                <span className="text-white/80 font-medium">Active</span>
               </div>
               <div className="flex items-end gap-1.5 h-9 pt-1">
                 {[45, 65, 55, 80, 70, 95, 85].map((h, i) => (
