@@ -277,37 +277,37 @@ export default function InfluencerPortfolioPage() {
             </div>
 
             {/* Content Details */}
-            <div className="space-y-2 min-w-0 flex-1">
-              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                <h1 className="text-2xl sm:text-3xl font-medium text-white tracking-tight">
+            <div className="space-y-2.5 sm:space-y-3 min-w-0 flex-1">
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5">
+                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-medium text-white tracking-normal">
                   {fullName}
                 </h1>
-                <CheckCircle2 className="w-5 h-5 text-[#38bdf8] shrink-0 fill-[#38bdf8]/20" />
+                <CheckCircle2 className="w-5 h-5 sm:w-6 sm:h-6 text-[#38bdf8] shrink-0 fill-[#38bdf8]/20" />
               </div>
 
-              <p className="text-xs sm:text-sm text-neutral-300 font-medium">
+              <p className="text-sm sm:text-base text-neutral-200 font-medium tracking-wide">
                 Fashion & Lifestyle Creator &nbsp;|&nbsp; Influencer
               </p>
 
-              <p className="text-xs text-neutral-300 italic">
+              <p className="text-xs sm:text-sm text-neutral-300 italic tracking-wide">
                 Trendy Fashion &bull; Beauty Tips &bull; Lifestyle Inspiration
               </p>
 
-              <div className="flex items-center justify-center sm:justify-start gap-2 text-xs text-neutral-300 pt-0.5">
-                <span className="flex items-center gap-1">
-                  <MapPin className="w-3.5 h-3.5 text-[#38bdf8]" />
+              <div className="flex items-center justify-center sm:justify-start gap-3 text-xs sm:text-sm text-neutral-300 pt-0.5">
+                <span className="flex items-center gap-1.5">
+                  <MapPin className="w-4 h-4 text-[#38bdf8] shrink-0" />
                   <span>{location}</span>
                 </span>
                 <span className="text-white/40">&bull;</span>
                 <span className="text-neutral-300">250K+ Community</span>
               </div>
 
-              {/* Tag Pills */}
-              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 pt-2">
+              {/* Tag Pills (Horizontally Expanded) */}
+              <div className="flex items-center justify-center sm:justify-start gap-2 sm:gap-2.5 pt-2 overflow-x-auto scrollbar-none flex-wrap">
                 {['Fashion', 'Beauty', 'Lifestyle', 'Travel', 'Self Care'].map((tag, idx) => (
                   <span
                     key={idx}
-                    className="px-3 py-1 rounded-full bg-white/10 hover:bg-white/15 border border-white/10 text-xs font-medium text-neutral-200 transition-colors"
+                    className="px-4 sm:px-5 py-1.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/10 text-xs sm:text-sm font-medium text-neutral-200 transition-all shrink-0 whitespace-nowrap shadow-xs"
                   >
                     {tag}
                   </span>
