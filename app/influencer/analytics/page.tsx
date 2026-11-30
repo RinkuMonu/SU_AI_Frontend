@@ -290,173 +290,203 @@ export default function InfluencerAnalyticsPage() {
          ======================================================== */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         
-        {/* Left Column (8 cols): Performance Overview Chart Card */}
-        <div className="lg:col-span-8 p-5 sm:p-6 rounded-2xl bg-[#0e0f19] border border-white/10 shadow-xl space-y-4">
+        {/* Left Column (8 cols): Performance Overview Chart Card (Exact Replica of dc4be9b9.jpg) */}
+        <div className="lg:col-span-8 p-5 sm:p-6 rounded-2xl bg-[#0e0c1b] border border-white/10 shadow-2xl space-y-4">
           
-          {/* Header Row: Title + Timeframe Pills + Legend */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-white/5">
-            <div className="flex items-center gap-2">
-              <BarChart3 className="w-4 h-4 text-[#38bdf8]" />
-              <h2 className="text-sm sm:text-base font-medium text-white flex items-center gap-1.5">
+          {/* Header Row: Title + Timeframe Capsule */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            {/* Title with 3-bar icon and info circle */}
+            <div className="flex items-center gap-2.5">
+              {/* 3-bar glowing chart icon matching dc4be9b9.jpg */}
+              <div className="flex items-end gap-1 p-0.5">
+                <div className="w-1.5 h-3.5 rounded-full bg-[#be32ff] shadow-[0_0_6px_#be32ff]" />
+                <div className="w-1.5 h-5 rounded-full bg-[#be32ff] shadow-[0_0_8px_#be32ff]" />
+                <div className="w-1.5 h-4 rounded-full bg-[#be32ff] shadow-[0_0_6px_#be32ff]" />
+              </div>
+              <h2 className="text-base sm:text-lg font-medium text-white flex items-center gap-2">
                 <span>Performance Overview</span>
-                <Info className="w-3.5 h-3.5 text-neutral-400" />
+                <span className="w-4 h-4 rounded-full border border-neutral-500/70 text-neutral-400 flex items-center justify-center text-[10px] font-normal leading-none cursor-pointer hover:text-white hover:border-neutral-300 transition-colors" title="Performance metrics over time">
+                  i
+                </span>
               </h2>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
-              {/* Timeframe Pills: 7D, 30D, 90D, 1Y */}
-              <div className="flex items-center p-0.5 rounded-xl bg-white/5 border border-white/10 text-xs">
-                {(['7D', '30D', '90D', '1Y'] as Timeframe[]).map((tf) => (
-                  <button
-                    key={tf}
-                    type="button"
-                    onClick={() => setSelectedTimeframe(tf)}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${
-                      selectedTimeframe === tf
-                        ? 'bg-gradient-to-r from-[#6b1cb0] to-[#be32ff] text-white shadow-md'
-                        : 'text-neutral-400 hover:text-white'
-                    }`}
-                  >
-                    {tf}
-                  </button>
-                ))}
-              </div>
-
-              {/* Graph Legend (Image 2 exact colors) */}
-              <div className="flex items-center gap-2.5 text-[11px] text-neutral-400">
-                <span className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-[#be32ff]" />
-                  <span>Followers</span>
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-[#f0449b]" />
-                  <span>Reach</span>
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <span className="w-2 h-2 rounded-full bg-[#00d2ff]" />
-                  <span>Engagement Rate</span>
-                </span>
-              </div>
+            {/* Timeframe Capsule: 7D, 30D, 90D, 1Y */}
+            <div className="flex items-center p-1 rounded-full bg-[#181528] border border-white/10 text-xs shadow-inner">
+              {(['7D', '30D', '90D', '1Y'] as Timeframe[]).map((tf) => (
+                <button
+                  key={tf}
+                  type="button"
+                  onClick={() => setSelectedTimeframe(tf)}
+                  className={`px-3 py-1 rounded-full text-xs font-medium transition-all cursor-pointer ${
+                    selectedTimeframe === tf
+                      ? 'bg-gradient-to-r from-[#7c3aed] to-[#9333ea] text-white shadow-md shadow-purple-500/30'
+                      : 'text-neutral-400 hover:text-white'
+                  }`}
+                >
+                  {tf}
+                </button>
+              ))}
             </div>
           </div>
 
-          {/* Glowing SVG Multi-Line Chart */}
-          <div className="w-full pt-2">
-            <svg className="w-full h-56 sm:h-64 overflow-visible" viewBox="0 0 600 230" preserveAspectRatio="none">
+          {/* Legend Row (Directly below header - matching dc4be9b9.jpg) */}
+          <div className="flex items-center justify-center gap-5 sm:gap-7 pt-1 text-xs text-neutral-200">
+            <span className="flex items-center gap-2">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#be32ff] shadow-[0_0_6px_#be32ff]" />
+              <span className="text-neutral-300">Followers</span>
+            </span>
+            <span className="flex items-center gap-2">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#f43f5e] shadow-[0_0_6px_#f43f5e]" />
+              <span className="text-neutral-300">Reach</span>
+            </span>
+            <span className="flex items-center gap-2">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#00d2ff] shadow-[0_0_6px_#00d2ff]" />
+              <span className="text-neutral-300">Engagement Rate</span>
+            </span>
+          </div>
+
+          {/* Glowing SVG Multi-Line Chart (Exact Replica of dc4be9b9.jpg) */}
+          <div className="w-full pt-1">
+            <svg className="w-full h-56 sm:h-64 overflow-visible" viewBox="0 0 650 250" preserveAspectRatio="none">
               <defs>
+                {/* Purple Area Gradient for Followers */}
                 <linearGradient id="analyticsPurpleArea" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#be32ff" stopOpacity="0.28" />
+                  <stop offset="0%" stopColor="#be32ff" stopOpacity="0.32" />
                   <stop offset="100%" stopColor="#be32ff" stopOpacity="0.0" />
                 </linearGradient>
+                {/* Pink Area Gradient for Reach */}
                 <linearGradient id="analyticsPinkArea" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#f0449b" stopOpacity="0.18" />
-                  <stop offset="100%" stopColor="#f0449b" stopOpacity="0.0" />
+                  <stop offset="0%" stopColor="#f43f5e" stopOpacity="0.18" />
+                  <stop offset="100%" stopColor="#f43f5e" stopOpacity="0.0" />
                 </linearGradient>
               </defs>
 
-              {/* Horizontal Grid Lines */}
-              <line x1="40" y1="30" x2="590" y2="30" stroke="rgba(255,255,255,0.06)" strokeDasharray="3 3" />
-              <line x1="40" y1="75" x2="590" y2="75" stroke="rgba(255,255,255,0.06)" strokeDasharray="3 3" />
-              <line x1="40" y1="120" x2="590" y2="120" stroke="rgba(255,255,255,0.06)" strokeDasharray="3 3" />
-              <line x1="40" y1="165" x2="590" y2="165" stroke="rgba(255,255,255,0.06)" strokeDasharray="3 3" />
-              <line x1="40" y1="200" x2="590" y2="200" stroke="rgba(255,255,255,0.06)" />
+              {/* Horizontal Grid Lines (Solid Faint Lines matching dc4be9b9.jpg) */}
+              <line x1="50" y1="45" x2="635" y2="45" stroke="rgba(255,255,255,0.07)" strokeWidth="1" />
+              <line x1="50" y1="85" x2="635" y2="85" stroke="rgba(255,255,255,0.07)" strokeWidth="1" />
+              <line x1="50" y1="125" x2="635" y2="125" stroke="rgba(255,255,255,0.07)" strokeWidth="1" />
+              <line x1="50" y1="165" x2="635" y2="165" stroke="rgba(255,255,255,0.07)" strokeWidth="1" />
+              <line x1="50" y1="205" x2="635" y2="205" stroke="rgba(255,255,255,0.07)" strokeWidth="1" />
 
-              {/* Y-axis Labels */}
-              <text x="32" y="34" textAnchor="end" fill="rgba(255,255,255,0.4)" fontSize="10">20K</text>
-              <text x="32" y="79" textAnchor="end" fill="rgba(255,255,255,0.4)" fontSize="10">15K</text>
-              <text x="32" y="124" textAnchor="end" fill="rgba(255,255,255,0.4)" fontSize="10">10K</text>
-              <text x="32" y="169" textAnchor="end" fill="rgba(255,255,255,0.4)" fontSize="10">5K</text>
-              <text x="32" y="204" textAnchor="end" fill="rgba(255,255,255,0.4)" fontSize="10">0K</text>
+              {/* Vertical Grid Lines at dates (matching dc4be9b9.jpg) */}
+              <line x1="205" y1="45" x2="205" y2="205" stroke="rgba(255,255,255,0.04)" strokeWidth="1" />
+              <line x1="345" y1="45" x2="345" y2="205" stroke="rgba(255,255,255,0.04)" strokeWidth="1" />
+              <line x1="485" y1="45" x2="485" y2="205" stroke="rgba(255,255,255,0.04)" strokeWidth="1" />
+              <line x1="625" y1="45" x2="625" y2="205" stroke="rgba(255,255,255,0.04)" strokeWidth="1" />
 
-              {/* Area Fill for Followers */}
+              {/* Y-axis Labels on Left */}
+              <text x="42" y="49" textAnchor="end" fill="rgba(255,255,255,0.45)" fontSize="11" fontFamily="sans-serif">20K</text>
+              <text x="42" y="89" textAnchor="end" fill="rgba(255,255,255,0.45)" fontSize="11" fontFamily="sans-serif">15K</text>
+              <text x="42" y="129" textAnchor="end" fill="rgba(255,255,255,0.45)" fontSize="11" fontFamily="sans-serif">10K</text>
+              <text x="42" y="169" textAnchor="end" fill="rgba(255,255,255,0.45)" fontSize="11" fontFamily="sans-serif">5K</text>
+              <text x="42" y="209" textAnchor="end" fill="rgba(255,255,255,0.45)" fontSize="11" fontFamily="sans-serif">0K</text>
+
+              {/* Area Fills */}
+              {/* Followers Area */}
               <path
-                d="M60,170 C130,130 210,120 300,110 C390,95 490,110 570,85 L570,200 L60,200 Z"
+                d="M 65,153 C 110,135 160,121 205,117 C 250,113 300,97 345,93 C 395,89 445,71 485,65 C 525,59 575,75 625,53 L 625,205 L 65,205 Z"
                 fill="url(#analyticsPurpleArea)"
                 style={{ animation: 'areaBreatheAnalytics 3.5s ease-in-out infinite' }}
               />
-
-              {/* Line 1: Followers (Purple) */}
+              {/* Reach Area */}
               <path
-                d="M60,170 C130,130 210,120 300,110 C390,95 490,110 570,85"
+                d="M 65,183 C 110,171 160,155 205,149 C 250,143 300,141 345,137 C 395,133 445,105 485,97 C 525,89 575,105 625,93 L 625,205 L 65,205 Z"
+                fill="url(#analyticsPinkArea)"
+                className="opacity-70"
+              />
+
+              {/* ================= Line 1: Followers (Purple) ================= */}
+              {/* Glow Blur Layer */}
+              <path
+                d="M 65,153 C 110,135 160,121 205,117 C 250,113 300,97 345,93 C 395,89 445,71 485,65 C 525,59 575,75 625,53"
                 fill="none"
                 stroke="#be32ff"
-                strokeWidth="5"
+                strokeWidth="6"
                 strokeLinecap="round"
                 className="opacity-40 blur-[3px]"
               />
+              {/* Solid Line */}
               <path
-                d="M60,170 C130,130 210,120 300,110 C390,95 490,110 570,85"
+                d="M 65,153 C 110,135 160,121 205,117 C 250,113 300,97 345,93 C 395,89 445,71 485,65 C 525,59 575,75 625,53"
                 fill="none"
                 stroke="#be32ff"
                 strokeWidth="2.8"
                 strokeLinecap="round"
               />
+              {/* Running Neon Electric Laser Pulse */}
               <path
-                d="M60,170 C130,130 210,120 300,110 C390,95 490,110 570,85"
+                d="M 65,153 C 110,135 160,121 205,117 C 250,113 300,97 345,93 C 395,89 445,71 485,65 C 525,59 575,75 625,53"
                 fill="none"
                 stroke="#ffffff"
                 strokeWidth="3.2"
                 strokeLinecap="round"
-                strokeDasharray="45 550"
+                strokeDasharray="45 580"
                 style={{
                   animation: 'chartLaserStream 2.8s linear infinite',
                   filter: 'drop-shadow(0 0 7px #be32ff)'
                 }}
               />
 
-              {/* Line 2: Reach (Pink) */}
+              {/* ================= Line 2: Reach (Pink) ================= */}
+              {/* Glow Blur Layer */}
               <path
-                d="M60,185 C140,150 220,140 310,135 C400,120 480,135 570,110"
+                d="M 65,183 C 110,171 160,155 205,149 C 250,143 300,141 345,137 C 395,133 445,105 485,97 C 525,89 575,105 625,93"
                 fill="none"
-                stroke="#f0449b"
+                stroke="#f43f5e"
                 strokeWidth="5"
                 strokeLinecap="round"
                 className="opacity-40 blur-[3px]"
               />
+              {/* Solid Line */}
               <path
-                d="M60,185 C140,150 220,140 310,135 C400,120 480,135 570,110"
+                d="M 65,183 C 110,171 160,155 205,149 C 250,143 300,141 345,137 C 395,133 445,105 485,97 C 525,89 575,105 625,93"
                 fill="none"
-                stroke="#f0449b"
+                stroke="#f43f5e"
                 strokeWidth="2.5"
                 strokeLinecap="round"
               />
+              {/* Running Neon Electric Laser Pulse */}
               <path
-                d="M60,185 C140,150 220,140 310,135 C400,120 480,135 570,110"
+                d="M 65,183 C 110,171 160,155 205,149 C 250,143 300,141 345,137 C 395,133 445,105 485,97 C 525,89 575,105 625,93"
                 fill="none"
                 stroke="#ffffff"
                 strokeWidth="3"
                 strokeLinecap="round"
-                strokeDasharray="40 550"
+                strokeDasharray="40 580"
                 style={{
                   animation: 'chartLaserStream 3.2s linear infinite',
                   animationDelay: '0.6s',
-                  filter: 'drop-shadow(0 0 7px #f0449b)'
+                  filter: 'drop-shadow(0 0 7px #f43f5e)'
                 }}
               />
 
-              {/* Line 3: Engagement Rate (Cyan) */}
+              {/* ================= Line 3: Engagement Rate (Cyan) ================= */}
+              {/* Glow Blur Layer */}
               <path
-                d="M60,195 C140,175 220,165 310,160 C400,145 490,160 570,135"
+                d="M 65,198 C 105,192 145,188 175,177 C 190,171 200,167 210,169 C 235,177 265,181 295,173 C 320,165 335,159 355,163 C 385,175 415,175 445,161 C 465,151 475,145 495,147 C 525,157 555,155 585,143 C 605,137 615,135 625,135"
                 fill="none"
                 stroke="#00d2ff"
                 strokeWidth="4"
                 strokeLinecap="round"
                 className="opacity-40 blur-[3px]"
               />
+              {/* Solid Line */}
               <path
-                d="M60,195 C140,175 220,165 310,160 C400,145 490,160 570,135"
+                d="M 65,198 C 105,192 145,188 175,177 C 190,171 200,167 210,169 C 235,177 265,181 295,173 C 320,165 335,159 355,163 C 385,175 415,175 445,161 C 465,151 475,145 495,147 C 525,157 555,155 585,143 C 605,137 615,135 625,135"
                 fill="none"
                 stroke="#00d2ff"
                 strokeWidth="2.5"
                 strokeLinecap="round"
               />
+              {/* Running Neon Electric Laser Pulse */}
               <path
-                d="M60,195 C140,175 220,165 310,160 C400,145 490,160 570,135"
+                d="M 65,198 C 105,192 145,188 175,177 C 190,171 200,167 210,169 C 235,177 265,181 295,173 C 320,165 335,159 355,163 C 385,175 415,175 445,161 C 465,151 475,145 495,147 C 525,157 555,155 585,143 C 605,137 615,135 625,135"
                 fill="none"
                 stroke="#ffffff"
                 strokeWidth="3"
                 strokeLinecap="round"
-                strokeDasharray="35 550"
+                strokeDasharray="35 580"
                 style={{
                   animation: 'chartLaserStream 2.6s linear infinite',
                   animationDelay: '1.2s',
@@ -464,17 +494,51 @@ export default function InfluencerAnalyticsPage() {
                 }}
               />
 
-              {/* Endpoint Data Points with Glow */}
-              <circle cx="570" cy="85" r="5" fill="#be32ff" stroke="#ffffff" strokeWidth="2" className="filter drop-shadow-[0_0_8px_#be32ff]" />
-              <circle cx="570" cy="110" r="4.5" fill="#f0449b" stroke="#ffffff" strokeWidth="1.5" className="filter drop-shadow-[0_0_6px_#f0449b]" />
-              <circle cx="570" cy="135" r="4.5" fill="#00d2ff" stroke="#ffffff" strokeWidth="1.5" className="filter drop-shadow-[0_0_6px_#00d2ff]" />
+              {/* Intermediate Data Point Dots matching dc4be9b9.jpg */}
+              {/* Oct 7 */}
+              <circle cx="205" cy="117" r="3.5" fill="#be32ff" stroke="#ffffff" strokeWidth="0.8" />
+              <circle cx="205" cy="149" r="3.5" fill="#f43f5e" stroke="#ffffff" strokeWidth="0.8" />
+              
+              {/* Oct 14 */}
+              <circle cx="345" cy="137" r="3.5" fill="#f43f5e" stroke="#ffffff" strokeWidth="0.8" />
+
+              {/* Oct 21 */}
+              <circle cx="485" cy="65" r="3.5" fill="#be32ff" stroke="#ffffff" strokeWidth="0.8" />
+              <circle cx="485" cy="97" r="3.5" fill="#f43f5e" stroke="#ffffff" strokeWidth="0.8" />
+              <circle cx="485" cy="145" r="3" fill="#00d2ff" stroke="#ffffff" strokeWidth="0.8" />
+
+              {/* ================= Oct 30 Active Endpoints with Radar Rings ================= */}
+              {/* Followers Endpoint (Purple) */}
+              <circle cx="625" cy="53" r="6" fill="none" stroke="#be32ff" strokeWidth="2.5">
+                <animate attributeName="r" values="6;22" dur="2.2s" repeatCount="indefinite" />
+                <animate attributeName="opacity" values="0.9;0" dur="2.2s" repeatCount="indefinite" />
+              </circle>
+              <circle cx="625" cy="53" r="6" fill="none" stroke="#ffffff" strokeWidth="1.5">
+                <animate attributeName="r" values="6;22" dur="2.2s" begin="0.7s" repeatCount="indefinite" />
+                <animate attributeName="opacity" values="0.8;0" dur="2.2s" begin="0.7s" repeatCount="indefinite" />
+              </circle>
+              <circle cx="625" cy="53" r="6.5" fill="#be32ff" stroke="#ffffff" strokeWidth="2.5" className="filter drop-shadow-[0_0_10px_#be32ff]" />
+
+              {/* Reach Endpoint (Pink) */}
+              <circle cx="625" cy="93" r="5.5" fill="none" stroke="#f43f5e" strokeWidth="2">
+                <animate attributeName="r" values="5.5;18" dur="2.5s" begin="0.4s" repeatCount="indefinite" />
+                <animate attributeName="opacity" values="0.85;0" dur="2.5s" begin="0.4s" repeatCount="indefinite" />
+              </circle>
+              <circle cx="625" cy="93" r="6" fill="#f43f5e" stroke="#ffffff" strokeWidth="2" className="filter drop-shadow-[0_0_8px_#f43f5e]" />
+
+              {/* Engagement Rate Endpoint (Cyan) */}
+              <circle cx="625" cy="135" r="5.5" fill="none" stroke="#00d2ff" strokeWidth="2">
+                <animate attributeName="r" values="5.5;16" dur="2.7s" begin="0.8s" repeatCount="indefinite" />
+                <animate attributeName="opacity" values="0.85;0" dur="2.7s" begin="0.8s" repeatCount="indefinite" />
+              </circle>
+              <circle cx="625" cy="135" r="6" fill="#00d2ff" stroke="#ffffff" strokeWidth="2" className="filter drop-shadow-[0_0_8px_#00d2ff]" />
 
               {/* X-axis Labels */}
-              <text x="60" y="222" textAnchor="middle" fill="rgba(255,255,255,0.4)" fontSize="10">Oct 1</text>
-              <text x="187" y="222" textAnchor="middle" fill="rgba(255,255,255,0.4)" fontSize="10">Oct 7</text>
-              <text x="314" y="222" textAnchor="middle" fill="rgba(255,255,255,0.4)" fontSize="10">Oct 14</text>
-              <text x="442" y="222" textAnchor="middle" fill="rgba(255,255,255,0.4)" fontSize="10">Oct 21</text>
-              <text x="570" y="222" textAnchor="middle" fill="rgba(255,255,255,0.9)" fontSize="10" fontWeight="500">Oct 30</text>
+              <text x="65" y="228" textAnchor="middle" fill="rgba(255,255,255,0.5)" fontSize="11" fontFamily="sans-serif">Oct 1</text>
+              <text x="205" y="228" textAnchor="middle" fill="rgba(255,255,255,0.5)" fontSize="11" fontFamily="sans-serif">Oct 7</text>
+              <text x="345" y="228" textAnchor="middle" fill="rgba(255,255,255,0.5)" fontSize="11" fontFamily="sans-serif">Oct 14</text>
+              <text x="485" y="228" textAnchor="middle" fill="rgba(255,255,255,0.5)" fontSize="11" fontFamily="sans-serif">Oct 21</text>
+              <text x="625" y="228" textAnchor="middle" fill="rgba(255,255,255,0.9)" fontSize="11" fontWeight="500" fontFamily="sans-serif">Oct 30</text>
             </svg>
           </div>
         </div>
