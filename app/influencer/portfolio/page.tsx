@@ -161,7 +161,7 @@ export default function InfluencerPortfolioPage() {
     {
       id: '2',
       title: 'Botanical Radiance Skincare Routine',
-      image: 'https://images.unsplash.com/photo-1608248597359-5f7be81f9a07?auto=format&fit=crop&w=600&q=80',
+      image: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=600&q=80',
       likes: '18.7K',
       comments: '1.1K',
     },
@@ -223,7 +223,7 @@ export default function InfluencerPortfolioPage() {
   ];
 
   return (
-    <div className="space-y-6 font-sans pb-16 max-w-7xl mx-auto w-full">
+    <div className="space-y-6 font-sans pb-1 max-w-7xl mx-auto w-full">
       
       {/* Top Navigation & Header Actions */}
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -855,6 +855,9 @@ export default function InfluencerPortfolioPage() {
                     src={post.image}
                     alt={post.title}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    onError={(e) => {
+                      (e.currentTarget as HTMLImageElement).src = 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80';
+                    }}
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent" />
 
