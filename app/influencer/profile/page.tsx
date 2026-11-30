@@ -536,9 +536,9 @@ export default function InfluencerProfilePage() {
 
       <form onSubmit={handleSave} noValidate>
         <Card className="bg-[#0f1017] border-white/10 rounded-3xl p-6 sm:p-8 space-y-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <Label className="text-xs text-neutral-300 font-semibold flex items-center justify-between">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div className="space-y-2.5">
+              <Label className="text-xs text-neutral-300 font-medium flex items-center justify-between">
                 <span>Full Creator Name <span className="text-pink-400">*</span></span>
               </Label>
               <Input
@@ -555,8 +555,8 @@ export default function InfluencerProfilePage() {
               )}
             </div>
 
-            <div className="space-y-1.5">
-              <Label className="text-xs text-neutral-300 font-semibold flex items-center justify-between">
+            <div className="space-y-2.5">
+              <Label className="text-xs text-neutral-300 font-medium flex items-center justify-between">
                 <span>Username / Handle <span className="text-pink-400">*</span></span>
                 {usernameChecking && (
                   <span className="text-[10px] text-pink-400 flex items-center gap-1 font-normal animate-pulse">
@@ -641,9 +641,9 @@ export default function InfluencerProfilePage() {
             </div>
           </div>
 
-          <div className="space-y-1.5">
+          <div className="space-y-2.5">
             <div className="flex items-center justify-between">
-              <Label className="text-xs text-neutral-300 font-semibold">Bio / Media Kit Summary</Label>
+              <Label className="text-xs text-neutral-300 font-medium">Bio / Media Kit Summary</Label>
               <span className={`text-[10px] ${bio.length > 1000 ? 'text-rose-400 font-bold' : 'text-neutral-500'}`}>
                 {bio.length}/1000
               </span>
@@ -663,9 +663,9 @@ export default function InfluencerProfilePage() {
             )}
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="space-y-1.5">
-              <Label className="text-xs text-neutral-300 font-semibold">Primary Niche</Label>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+            <div className="space-y-2.5">
+              <Label className="text-xs text-neutral-300 font-medium">Primary Niche</Label>
               <div className="relative">
                 <select
                   value={category}
@@ -682,8 +682,8 @@ export default function InfluencerProfilePage() {
               </div>
             </div>
 
-            <div className="space-y-1.5">
-              <Label className="text-xs text-neutral-300 font-semibold">Location / Base City</Label>
+            <div className="space-y-2.5">
+              <Label className="text-xs text-neutral-300 font-medium">Location / Base City</Label>
               <Input
                 value={location}
                 onChange={(e) => {
@@ -698,8 +698,8 @@ export default function InfluencerProfilePage() {
               )}
             </div>
 
-            <div className="space-y-1.5">
-              <Label className="text-xs text-neutral-300 font-semibold flex items-center justify-between">
+            <div className="space-y-2.5">
+              <Label className="text-xs text-neutral-300 font-medium flex items-center justify-between">
                 <span>Expected Rate / Reel (₹) <span className="text-pink-400">*</span></span>
               </Label>
               <Input
@@ -737,9 +737,9 @@ export default function InfluencerProfilePage() {
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div className="space-y-1.5">
-                <Label className="text-xs text-neutral-300 font-semibold flex items-center gap-1.5">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+              <div className="space-y-2.5">
+                <Label className="text-xs text-neutral-300 font-medium flex items-center gap-1.5">
                   <InstagramIcon className="w-3.5 h-3.5" /> Instagram Profile URL
                 </Label>
                 <Input
@@ -756,8 +756,8 @@ export default function InfluencerProfilePage() {
                 )}
               </div>
 
-              <div className="space-y-1.5">
-                <Label className="text-xs text-neutral-300 font-semibold flex items-center gap-1.5">
+              <div className="space-y-2.5">
+                <Label className="text-xs text-neutral-300 font-medium flex items-center gap-1.5">
                   <FacebookIcon className="w-3.5 h-3.5" /> Facebook Page URL
                 </Label>
                 <Input
@@ -774,8 +774,8 @@ export default function InfluencerProfilePage() {
                 )}
               </div>
 
-              <div className="space-y-1.5">
-                <Label className="text-xs text-neutral-300 font-semibold flex items-center gap-1.5">
+              <div className="space-y-2.5">
+                <Label className="text-xs text-neutral-300 font-medium flex items-center gap-1.5">
                   <LinkedInIcon className="w-3.5 h-3.5" /> LinkedIn Profile URL
                 </Label>
                 <Input
@@ -793,9 +793,9 @@ export default function InfluencerProfilePage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-              <div className="space-y-1.5">
-                <Label className="text-xs text-neutral-300 font-semibold flex items-center justify-between">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-2">
+              <div className="space-y-2.5">
+                <Label className="text-xs text-neutral-300 font-medium flex items-center justify-between">
                   <span>Total Follower Count (Estimate) <span className="text-pink-400">*</span></span>
                 </Label>
                 <Input
@@ -820,8 +820,8 @@ export default function InfluencerProfilePage() {
                 )}
               </div>
 
-              <div className="space-y-1.5">
-                <Label className="text-xs text-neutral-300 font-semibold flex items-center justify-between">
+              <div className="space-y-2.5">
+                <Label className="text-xs text-neutral-300 font-medium flex items-center justify-between">
                   <span>Avg Engagement Rate (%) <span className="text-pink-400">*</span></span>
                   <span className="text-[10px] text-neutral-400 font-normal">0% to 100%</span>
                 </Label>
