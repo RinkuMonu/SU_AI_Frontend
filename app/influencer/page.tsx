@@ -507,14 +507,14 @@ export default function InfluencerDashboard() {
         {/* Top Header Utilities: Greeting on Left | Change Banner, Search, Notifications, Avatar on Right */}
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 min-w-0">
           <div className="min-w-0 flex-1">
-            <span className="text-[11px] font-bold text-purple-300/80 tracking-wider block mb-0.5 uppercase">
+            <span className="text-[11px] font-medium text-purple-300/80 tracking-wider block mb-0.5 uppercase">
               Creator Dashboard
             </span>
-            <h1 className="text-xl sm:text-2xl md:text-3xl font-black text-white tracking-tight flex items-center gap-2">
+            <h1 className="text-xl sm:text-2xl md:text-3xl font-medium text-white tracking-tight flex items-center gap-2">
               <span>Hey {firstName}!</span>
               <span className="text-xl sm:text-2xl animate-bounce">👋</span>
             </h1>
-            <p className="text-xs text-neutral-400 font-medium">
+            <p className="text-xs text-neutral-400 font-normal">
               Here&apos;s your creator journey at a glance.
             </p>
           </div>
@@ -525,7 +525,7 @@ export default function InfluencerDashboard() {
             <button
               type="button"
               onClick={() => setShowBannerModal(true)}
-              className="h-8 sm:h-9 px-3 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-bold flex items-center gap-1.5 backdrop-blur-md transition-all shadow-md cursor-pointer hover:scale-105 shrink-0"
+              className="h-8 sm:h-9 px-3 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-medium flex items-center gap-1.5 backdrop-blur-md transition-all shadow-md cursor-pointer hover:scale-105 shrink-0"
               title="Upload or change cover banner like YouTube and LinkedIn"
             >
               <Camera className="w-3.5 h-3.5 text-[#f0449b]" />
@@ -670,23 +670,23 @@ export default function InfluencerDashboard() {
           <div className="space-y-1.5 min-w-0 flex-1">
             {/* Name + Dynamic Verification Badge */}
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-lg sm:text-xl md:text-2xl font-black text-white tracking-tight">
+              <h2 className="text-lg sm:text-xl md:text-2xl font-medium text-white tracking-tight">
                 {displayName}
               </h2>
 
               {/* Dynamic Badge Display */}
               {isVerified ? (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 shadow-sm backdrop-blur-sm">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 shadow-sm backdrop-blur-sm">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
                   <span>Verified Creator</span>
                 </span>
               ) : isPending ? (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 border border-amber-500/40 text-amber-300 shadow-sm backdrop-blur-sm">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-500/20 border border-amber-500/40 text-amber-300 shadow-sm backdrop-blur-sm">
                   <Clock className="w-3.5 h-3.5 text-amber-400" />
                   <span>Verification Pending</span>
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white/10 border border-white/20 text-neutral-300 shadow-sm backdrop-blur-sm">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-white/10 border border-white/20 text-neutral-300 shadow-sm backdrop-blur-sm">
                   <AlertCircle className="w-3.5 h-3.5 text-neutral-400" />
                   <span>Unverified</span>
                 </span>
@@ -716,7 +716,7 @@ export default function InfluencerDashboard() {
               <button
                 type="button"
                 onClick={() => setShowSocialModal(true)}
-                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/40 text-[11px] font-bold text-purple-200 transition-colors cursor-pointer ml-1"
+                className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/40 text-[11px] font-medium text-purple-200 transition-colors cursor-pointer ml-1"
                 title="Manage connected social accounts"
               >
                 <Sparkles className="w-3 h-3 text-[#f0449b]" />
@@ -734,7 +734,7 @@ export default function InfluencerDashboard() {
               <Megaphone className="w-4 h-4 sm:w-5 sm:h-5 text-[#d87aff]" />
             </div>
             <div className="min-w-0 flex-1">
-              <div className="text-xl sm:text-2xl font-black text-white leading-none tracking-tight truncate">
+              <div className="text-xl sm:text-2xl font-medium text-white leading-none tracking-tight truncate">
                 {summary.active_collaborations || 5}
               </div>
               <p className="text-[11px] text-neutral-400 font-medium mt-1 truncate">Active Collaborations</p>
@@ -747,7 +747,7 @@ export default function InfluencerDashboard() {
               <Layers className="w-4 h-4 sm:w-5 sm:h-5 text-[#d87aff]" />
             </div>
             <div className="min-w-0 flex-1">
-              <div className="text-xl sm:text-2xl font-black text-white leading-none tracking-tight truncate">
+              <div className="text-xl sm:text-2xl font-medium text-white leading-none tracking-tight truncate">
                 {summary.new_opportunities || 3}
               </div>
               <p className="text-[11px] text-neutral-400 font-medium mt-1 truncate">Collaboration Requests</p>
@@ -760,7 +760,7 @@ export default function InfluencerDashboard() {
               <Wallet className="w-4 h-4 sm:w-5 sm:h-5 text-[#fbbf24]" />
             </div>
             <div className="min-w-0 flex-1">
-              <div className="text-xl sm:text-2xl font-black text-white leading-none tracking-tight truncate">
+              <div className="text-xl sm:text-2xl font-medium text-white leading-none tracking-tight truncate">
                 ₹{summary.total_earnings ? summary.total_earnings.toLocaleString() : '45,000'}
               </div>
               <p className="text-[11px] text-neutral-400 font-medium mt-1 truncate">Total Earnings</p>
@@ -773,7 +773,7 @@ export default function InfluencerDashboard() {
               <BarChart3 className="w-4 h-4 sm:w-5 sm:h-5 text-[#22d3ee]" />
             </div>
             <div className="min-w-0 flex-1">
-              <div className="text-xl sm:text-2xl font-black text-white leading-none tracking-tight truncate">
+              <div className="text-xl sm:text-2xl font-medium text-white leading-none tracking-tight truncate">
                 {completionPercent}%
               </div>
               <p className="text-[11px] text-neutral-400 font-medium mt-1 truncate">Profile Score</p>
@@ -1093,7 +1093,7 @@ export default function InfluencerDashboard() {
         {/* Left Column (7 cols): Recent Activity Feed */}
         <div className="lg:col-span-7 min-w-0">
           <div className="rounded-2xl bg-[#0e0f19] border border-white/10 p-4 sm:p-5 space-y-3 shadow-lg min-w-0">
-            <h2 className="text-sm sm:text-base font-black text-white tracking-tight flex items-center gap-2">
+            <h2 className="text-sm sm:text-base font-medium text-white tracking-tight flex items-center gap-2">
               <Clock className="w-4 h-4 text-[#fc9a5d]" />
               Recent Activity
             </h2>
@@ -1102,7 +1102,7 @@ export default function InfluencerDashboard() {
               <div className="flex items-start justify-between gap-2 p-2 rounded-lg bg-white/[0.01]">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span className="w-2 h-2 rounded-full bg-[#f0449b] shrink-0" />
-                  <span className="text-neutral-200 truncate">New collaboration request from <strong className="text-white">The Roastery Coffee House</strong></span>
+                  <span className="text-neutral-200 truncate">New collaboration request from <span className="text-white font-medium">The Roastery Coffee House</span></span>
                 </div>
                 <span className="text-[10px] text-neutral-500 shrink-0">1h ago</span>
               </div>
@@ -1110,7 +1110,7 @@ export default function InfluencerDashboard() {
               <div className="flex items-start justify-between gap-2 p-2 rounded-lg bg-white/[0.01]">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <MessageSquare className="w-3.5 h-3.5 text-[#be32ff] shrink-0" />
-                  <span className="text-neutral-200 truncate">New message from <strong className="text-white">Anokhi Boutique</strong></span>
+                  <span className="text-neutral-200 truncate">New message from <span className="text-white font-medium">Anokhi Boutique</span></span>
                 </div>
                 <span className="text-[10px] text-neutral-500 shrink-0">3h ago</span>
               </div>
@@ -1118,7 +1118,7 @@ export default function InfluencerDashboard() {
               <div className="flex items-start justify-between gap-2 p-2 rounded-lg bg-white/[0.01]">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                  <span className="text-neutral-200 truncate">Deliverables approved by <strong className="text-white">Ozone Fitness Club</strong></span>
+                  <span className="text-neutral-200 truncate">Deliverables approved by <span className="text-white font-medium">Ozone Fitness Club</span></span>
                 </div>
                 <span className="text-[10px] text-neutral-500 shrink-0">Yesterday</span>
               </div>
@@ -1129,14 +1129,14 @@ export default function InfluencerDashboard() {
         {/* Right Column (5 cols): Quick Actions */}
         <div className="lg:col-span-5 min-w-0">
           <div className="rounded-2xl bg-[#0e0f19] border border-white/10 p-4 sm:p-5 space-y-3 shadow-lg min-w-0">
-            <h2 className="text-sm sm:text-base font-black text-white tracking-tight">
+            <h2 className="text-sm sm:text-base font-medium text-white tracking-tight">
               Quick Actions
             </h2>
 
             <div className="grid grid-cols-2 gap-2.5">
               <Link
                 href="/influencer/opportunities"
-                className="p-3 rounded-xl bg-[#11121d] hover:bg-white/[0.05] border border-white/10 text-xs font-bold text-white flex items-center gap-2 transition-all group min-w-0"
+                className="p-3 rounded-xl bg-[#11121d] hover:bg-white/[0.05] border border-white/10 text-xs font-medium text-white flex items-center gap-2 transition-all group min-w-0"
               >
                 <Send className="w-3.5 h-3.5 text-[#f0449b] group-hover:scale-110 transition-transform shrink-0" />
                 <span className="truncate">Explore Businesses</span>
@@ -1144,14 +1144,14 @@ export default function InfluencerDashboard() {
 
               <Link
                 href="/influencer/chats"
-                className="p-3 rounded-xl bg-[#11121d] hover:bg-white/[0.05] border border-white/10 text-xs font-bold text-white flex items-center justify-between transition-all group min-w-0"
+                className="p-3 rounded-xl bg-[#11121d] hover:bg-white/[0.05] border border-white/10 text-xs font-medium text-white flex items-center justify-between transition-all group min-w-0"
               >
                 <div className="flex items-center gap-2 min-w-0">
                   <MessageSquare className="w-3.5 h-3.5 text-[#be32ff] group-hover:scale-110 transition-transform shrink-0" />
                   <span className="truncate">Open Chats</span>
                 </div>
                 {unreadCount > 0 && (
-                  <span className="px-1.5 py-0.2 rounded-full text-[10px] font-black bg-[#f0449b] text-white shrink-0">
+                  <span className="px-1.5 py-0.2 rounded-full text-[10px] font-medium bg-[#f0449b] text-white shrink-0">
                     {unreadCount}
                   </span>
                 )}
@@ -1159,7 +1159,7 @@ export default function InfluencerDashboard() {
 
               <Link
                 href="/influencer/portfolio"
-                className="p-3 rounded-xl bg-[#11121d] hover:bg-white/[0.05] border border-white/10 text-xs font-bold text-white flex items-center gap-2 transition-all group min-w-0"
+                className="p-3 rounded-xl bg-[#11121d] hover:bg-white/[0.05] border border-white/10 text-xs font-medium text-white flex items-center gap-2 transition-all group min-w-0"
               >
                 <FolderGit2 className="w-3.5 h-3.5 text-emerald-400 group-hover:scale-110 transition-transform shrink-0" />
                 <span className="truncate">Update Portfolio</span>
@@ -1167,7 +1167,7 @@ export default function InfluencerDashboard() {
 
               <Link
                 href="/influencer/ai-studio"
-                className="p-3 rounded-xl bg-gradient-to-r from-[#be32ff]/20 to-[#f0449b]/20 hover:from-[#be32ff]/30 hover:to-[#f0449b]/30 border border-[#be32ff]/40 text-xs font-bold text-white flex items-center gap-2 transition-all group min-w-0"
+                className="p-3 rounded-xl bg-gradient-to-r from-[#be32ff]/20 to-[#f0449b]/20 hover:from-[#be32ff]/30 hover:to-[#f0449b]/30 border border-[#be32ff]/40 text-xs font-medium text-white flex items-center gap-2 transition-all group min-w-0"
               >
                 <Sparkles className="w-3.5 h-3.5 text-[#fc9a5d] group-hover:rotate-12 transition-transform shrink-0" />
                 <span className="truncate">Create with AI</span>
@@ -1184,7 +1184,7 @@ export default function InfluencerDashboard() {
       <Dialog open={showBannerModal} onOpenChange={() => setShowBannerModal(false)}>
         <DialogContent className="sm:max-w-lg bg-[#0e0f19] border border-white/15 text-white rounded-2xl p-6 shadow-2xl">
           <DialogHeader className="space-y-1">
-            <DialogTitle className="text-base sm:text-lg font-black flex items-center gap-2">
+            <DialogTitle className="text-base sm:text-lg font-medium flex items-center gap-2">
               <Camera className="w-5 h-5 text-[#f0449b]" />
               Customize Creator Cover Banner
             </DialogTitle>
@@ -1196,7 +1196,7 @@ export default function InfluencerDashboard() {
           <div className="space-y-5 pt-3">
             {/* Upload from Device Dropzone */}
             <div>
-              <label className="text-xs font-bold text-neutral-300 block mb-2">
+              <label className="text-xs font-medium text-neutral-300 block mb-2">
                 Upload from Your Computer or Phone
               </label>
               <button
@@ -1209,7 +1209,7 @@ export default function InfluencerDashboard() {
                   <Upload className="w-5 h-5" />
                 </div>
                 <div className="text-center">
-                  <p className="text-xs font-bold text-white group-hover:text-purple-300 transition-colors">
+                  <p className="text-xs font-medium text-white group-hover:text-purple-300 transition-colors">
                     Click to select an image file
                   </p>
                   <p className="text-[10px] text-neutral-400 mt-0.5">PNG, JPG, or WebP (Recommended: 1400×400px)</p>
@@ -1219,7 +1219,7 @@ export default function InfluencerDashboard() {
 
             {/* Preset Options */}
             <div>
-              <label className="text-xs font-bold text-neutral-300 block mb-2">
+              <label className="text-xs font-medium text-neutral-300 block mb-2">
                 Or Select a Curated Creator Preset
               </label>
               <div className="grid grid-cols-2 gap-2.5">
@@ -1238,7 +1238,7 @@ export default function InfluencerDashboard() {
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex items-end p-2">
-                      <span className="text-[10px] font-bold text-white truncate">{preset.name}</span>
+                      <span className="text-[10px] font-medium text-white truncate">{preset.name}</span>
                     </div>
                   </button>
                 ))}
@@ -1257,7 +1257,7 @@ export default function InfluencerDashboard() {
               <button
                 type="button"
                 onClick={() => setShowBannerModal(false)}
-                className="h-8 px-4 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white transition-colors cursor-pointer"
+                className="h-8 px-4 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium text-white transition-colors cursor-pointer"
               >
                 Done
               </button>
@@ -1281,7 +1281,7 @@ export default function InfluencerDashboard() {
         <Dialog open={showPitchModal} onOpenChange={() => setShowPitchModal(false)}>
           <DialogContent className="sm:max-w-md bg-[#0e0f19] border border-white/10 text-white rounded-2xl p-6">
             <DialogHeader className="space-y-1">
-              <DialogTitle className="text-base sm:text-lg font-black flex items-center gap-2">
+              <DialogTitle className="text-base sm:text-lg font-medium flex items-center gap-2">
                 <Sparkles className="w-5 h-5 text-[#f0449b]" />
                 Collaborate with {selectedOpp.business_name}
               </DialogTitle>
@@ -1295,7 +1295,7 @@ export default function InfluencerDashboard() {
                 <div className="w-12 h-12 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 mx-auto flex items-center justify-center">
                   <Check className="w-6 h-6 stroke-[3]" />
                 </div>
-                <h3 className="text-sm font-bold text-white">Proposal Submitted!</h3>
+                <h3 className="text-sm font-medium text-white">Proposal Submitted!</h3>
                 <p className="text-xs text-neutral-400">
                   Opening your chat thread with {selectedOpp.business_name}...
                 </p>
@@ -1310,7 +1310,7 @@ export default function InfluencerDashboard() {
                 )}
 
                 <div>
-                  <label className="text-[11px] font-bold text-neutral-300 block mb-1">
+                  <label className="text-[11px] font-medium text-neutral-300 block mb-1">
                     Your Proposed Compensation (₹ INR)
                   </label>
                   <input
@@ -1335,7 +1335,7 @@ export default function InfluencerDashboard() {
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-bold text-neutral-300 block mb-1">
+                  <label className="text-[11px] font-medium text-neutral-300 block mb-1">
                     Your Creative Concept &amp; Pitch
                   </label>
                   <textarea
@@ -1348,7 +1348,7 @@ export default function InfluencerDashboard() {
                 </div>
 
                 <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5 text-[11px] space-y-1">
-                  <span className="text-neutral-400 font-semibold block">Required Deliverables:</span>
+                  <span className="text-neutral-400 font-medium block">Required Deliverables:</span>
                   {selectedOpp.deliverables.map((deliv, idx) => (
                     <div key={idx} className="flex items-center gap-1.5 text-neutral-300">
                       <Check className="w-3 h-3 text-[#be32ff]" />
@@ -1361,7 +1361,7 @@ export default function InfluencerDashboard() {
                   type="button"
                   onClick={handleSubmitPitch}
                   disabled={submittingPitch || !pitchMessage.trim()}
-                  className="w-full h-10 rounded-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] hover:opacity-95 disabled:opacity-40 text-white font-bold text-xs shadow-lg shadow-purple-500/20 flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="w-full h-10 rounded-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] hover:opacity-95 disabled:opacity-40 text-white font-medium text-xs shadow-lg shadow-purple-500/20 flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>{submittingPitch ? 'Sending Proposal...' : 'Send Proposal & Message Business'}</span>
