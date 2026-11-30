@@ -71,7 +71,7 @@ export default function InfluencerPortfolioPage() {
     }
   };
 
-  // 4 Top Stats with custom theme and wavy sparklines
+  // 4 Top Stats with custom theme and wavy sparklines matching Image 1
   const statCards = [
     {
       id: 'followers',
@@ -79,10 +79,13 @@ export default function InfluencerPortfolioPage() {
       value: '85.4K',
       growth: '+12% vs last month',
       icon: Users,
-      iconBg: 'bg-[#8b2cf5]/20 text-[#be32ff]',
-      borderColor: 'hover:border-[#be32ff]/40',
-      waveColor: '#be32ff',
-      wavePath: 'M0,18 C15,8 25,24 40,12 C55,4 70,20 85,10 C95,5 105,15 120,6',
+      cardBg: 'bg-gradient-to-b from-[#1b1233] via-[#0f0d1e] to-[#0a0a14]',
+      border: 'border-[#8b5cf6]/35 hover:border-[#8b5cf6]/60 shadow-purple-950/40',
+      iconBg: 'bg-gradient-to-tr from-[#581c87] via-[#7c3aed] to-[#a855f7]',
+      iconShadow: 'shadow-lg shadow-purple-500/40 ring-1 ring-purple-400/30',
+      waveColor: '#a855f7',
+      glowBg: 'bg-purple-500/20',
+      wavePath: 'M0,22 C18,22 30,10 46,16 C60,22 76,8 90,14 C104,20 114,8 120,4',
     },
     {
       id: 'engagement',
@@ -90,10 +93,13 @@ export default function InfluencerPortfolioPage() {
       value: '4.82%',
       growth: '+2.3% vs last month',
       icon: Heart,
-      iconBg: 'bg-[#f0449b]/20 text-[#f0449b]',
-      borderColor: 'hover:border-[#f0449b]/40',
-      waveColor: '#f0449b',
-      wavePath: 'M0,16 C18,22 30,8 45,14 C60,20 75,6 90,12 C105,18 112,8 120,5',
+      cardBg: 'bg-gradient-to-b from-[#2a1027] via-[#140b17] to-[#0a0a14]',
+      border: 'border-[#ec4899]/35 hover:border-[#ec4899]/60 shadow-pink-950/40',
+      iconBg: 'bg-gradient-to-tr from-[#9d174d] via-[#db2777] to-[#f43f5e]',
+      iconShadow: 'shadow-lg shadow-pink-500/40 ring-1 ring-pink-400/30',
+      waveColor: '#f43f5e',
+      glowBg: 'bg-pink-500/20',
+      wavePath: 'M0,20 C16,24 32,12 48,16 C62,20 78,8 92,14 C106,20 114,8 120,4',
     },
     {
       id: 'reach',
@@ -101,10 +107,13 @@ export default function InfluencerPortfolioPage() {
       value: '320K',
       growth: '+84% vs last month',
       icon: Play,
-      iconBg: 'bg-[#00d2ff]/20 text-[#00d2ff]',
-      borderColor: 'hover:border-[#00d2ff]/40',
+      cardBg: 'bg-gradient-to-b from-[#092233] via-[#08131e] to-[#0a0a14]',
+      border: 'border-[#06b6d4]/35 hover:border-[#06b6d4]/60 shadow-cyan-950/40',
+      iconBg: 'bg-gradient-to-tr from-[#0e7490] via-[#06b6d4] to-[#38bdf8]',
+      iconShadow: 'shadow-lg shadow-cyan-500/40 ring-1 ring-cyan-400/30',
       waveColor: '#00d2ff',
-      wavePath: 'M0,20 C20,10 35,22 55,14 C70,6 85,16 100,8 C110,4 115,12 120,4',
+      glowBg: 'bg-cyan-500/20',
+      wavePath: 'M0,24 C16,24 30,14 46,18 C60,22 76,8 90,14 C104,20 114,10 120,4',
     },
     {
       id: 'deals',
@@ -112,10 +121,13 @@ export default function InfluencerPortfolioPage() {
       value: '28',
       growth: '100% success rate',
       icon: Star,
-      iconBg: 'bg-[#fbbf24]/20 text-[#fbbf24]',
-      borderColor: 'hover:border-[#fbbf24]/40',
+      cardBg: 'bg-gradient-to-b from-[#261c0d] via-[#141009] to-[#0a0a14]',
+      border: 'border-[#f59e0b]/35 hover:border-[#f59e0b]/60 shadow-amber-950/40',
+      iconBg: 'bg-gradient-to-tr from-[#b45309] via-[#d97706] to-[#fbbf24]',
+      iconShadow: 'shadow-lg shadow-amber-500/40 ring-1 ring-amber-400/30',
       waveColor: '#fbbf24',
-      wavePath: 'M0,18 C20,22 35,12 50,16 C65,20 80,8 95,14 C105,18 112,6 120,5',
+      glowBg: 'bg-amber-500/20',
+      wavePath: 'M0,22 C18,22 32,12 48,18 C64,24 78,10 94,16 C108,22 115,10 120,4',
     },
   ];
 
@@ -302,12 +314,12 @@ export default function InfluencerPortfolioPage() {
                 <span className="text-neutral-300">250K+ Community</span>
               </div>
 
-              {/* Tag Pills (Horizontally Expanded) */}
-              <div className="flex items-center justify-center sm:justify-start gap-2 sm:gap-2.5 pt-2 overflow-x-auto scrollbar-none flex-wrap">
+              {/* Tag Pills (Single Line Strictly) */}
+              <div className="flex items-center justify-start gap-2 sm:gap-2.5 pt-2.5 overflow-x-auto scrollbar-none flex-nowrap w-full max-w-full [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                 {['Fashion', 'Beauty', 'Lifestyle', 'Travel', 'Self Care'].map((tag, idx) => (
                   <span
                     key={idx}
-                    className="px-4 sm:px-5 py-1.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/10 text-xs sm:text-sm font-medium text-neutral-200 transition-all shrink-0 whitespace-nowrap shadow-xs"
+                    className="px-3.5 sm:px-4 py-1.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/10 text-xs sm:text-[13px] font-medium text-neutral-200 transition-all shrink-0 whitespace-nowrap shadow-xs cursor-default select-none"
                   >
                     {tag}
                   </span>
@@ -340,7 +352,7 @@ export default function InfluencerPortfolioPage() {
       </section>
 
       {/* ========================================================
-          4 STATS CARDS WITH WAVY SPARKLINES
+          4 STATS CARDS (Exact Replica of Image 1 - Ultra Attractive Glowing Cards)
          ======================================================== */}
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {statCards.map((card) => {
@@ -348,35 +360,58 @@ export default function InfluencerPortfolioPage() {
           return (
             <div
               key={card.id}
-              className={`p-4 rounded-2xl bg-[#0e0f19] border border-white/10 ${card.borderColor} transition-all shadow-lg flex flex-col justify-between`}
+              className={`p-4 sm:p-5 rounded-2xl ${card.cardBg} border ${card.border} transition-all duration-300 shadow-xl relative overflow-hidden flex flex-col justify-between group min-h-[110px]`}
             >
-              <div className="flex items-center justify-between mb-2">
-                <div className={`w-10 h-10 rounded-xl ${card.iconBg} flex items-center justify-center`}>
-                  <Icon className="w-5 h-5" />
+              {/* Corner Ambient Glowing Backlights */}
+              <div className={`absolute -top-10 -left-10 w-28 h-28 rounded-full ${card.glowBg} blur-2xl pointer-events-none group-hover:scale-125 transition-transform duration-500`} />
+              <div className={`absolute -bottom-8 -right-8 w-24 h-24 rounded-full ${card.glowBg} blur-2xl pointer-events-none`} />
+
+              {/* Main Info Row: Glowing Squircle Icon + Text Data */}
+              <div className="flex items-center gap-3.5 relative z-10">
+                {/* Glowing Icon Container with vibrant radial gradient and shadow */}
+                <div className={`w-12 h-12 rounded-2xl ${card.iconBg} ${card.iconShadow} flex items-center justify-center shrink-0 text-white transition-transform duration-300 group-hover:scale-105`}>
+                  <Icon className="w-5 h-5 stroke-[2.2] drop-shadow-md" />
+                </div>
+
+                {/* Details */}
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs text-neutral-300 font-medium truncate">
+                    {card.label}
+                  </p>
+                  <p className="text-2xl sm:text-[26px] font-medium text-white tracking-tight leading-tight mt-0.5">
+                    {card.value}
+                  </p>
                 </div>
               </div>
 
-              <div>
-                <p className="text-xs text-neutral-400 font-medium">{card.label}</p>
-                <p className="text-2xl font-medium text-white tracking-tight mt-0.5">{card.value}</p>
-              </div>
-
-              <div className="flex items-center justify-between pt-3 mt-1 border-t border-white/5">
-                <span className="text-[11px] text-emerald-400 font-medium flex items-center gap-1">
-                  &uarr; {card.growth}
+              {/* Bottom Row: Growth indicator & Neon Wavy Sparkline */}
+              <div className="flex items-end justify-between pt-3 mt-1.5 relative z-10">
+                <span className="text-[11px] text-emerald-400 font-medium flex items-center gap-1 shrink-0">
+                  <span className="text-xs font-bold">&uarr;</span> {card.growth}
                 </span>
 
-                {/* Mini SVG Sparkline */}
-                <svg className="w-16 h-6 overflow-visible" viewBox="0 0 120 24">
-                  <path
-                    d={card.wavePath}
-                    fill="none"
-                    stroke={card.waveColor}
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
+                {/* Glowing Neon Wavy Line */}
+                <div className="relative w-24 sm:w-28 h-7 -mb-0.5 shrink-0">
+                  <svg className="w-full h-full overflow-visible" viewBox="0 0 120 28" fill="none">
+                    {/* Shadow / glow blur stroke */}
+                    <path
+                      d={card.wavePath}
+                      stroke={card.waveColor}
+                      strokeWidth="5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="opacity-40 blur-[3px]"
+                    />
+                    {/* Main crisp neon stroke */}
+                    <path
+                      d={card.wavePath}
+                      stroke={card.waveColor}
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </div>
               </div>
             </div>
           );
