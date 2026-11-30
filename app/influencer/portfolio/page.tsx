@@ -35,6 +35,8 @@ export default function InfluencerPortfolioPage() {
   const [profile, setProfile] = useState<InfluencerProfile | null>(null);
   const [copied, setCopied] = useState(false);
   const [timeframe, setTimeframe] = useState('Last 6 Months');
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const timeframeOptions = ['Last 30 Days', 'Last 3 Months', 'Last 6 Months', 'Year to Date'];
 
   useEffect(() => {
     influencerService.getMyProfile().then(res => {
@@ -405,6 +407,48 @@ export default function InfluencerPortfolioPage() {
             transform: scaleX(1.35);
           }
         }
+        @keyframes chartLaserFollowers {
+          0% {
+            stroke-dashoffset: 650;
+          }
+          100% {
+            stroke-dashoffset: 0;
+          }
+        }
+        @keyframes chartLaserReach {
+          0% {
+            stroke-dashoffset: 650;
+          }
+          100% {
+            stroke-dashoffset: 0;
+          }
+        }
+        @keyframes chartLaserEngagement {
+          0% {
+            stroke-dashoffset: 650;
+          }
+          100% {
+            stroke-dashoffset: 0;
+          }
+        }
+        @keyframes chartAreaGlow {
+          0%, 100% {
+            opacity: 0.65;
+          }
+          50% {
+            opacity: 1;
+          }
+        }
+        @keyframes verticalGuideShimmer {
+          0%, 100% {
+            opacity: 0.25;
+            stroke-dashoffset: 0;
+          }
+          50% {
+            opacity: 0.85;
+            stroke-dashoffset: 8;
+          }
+        }
       `}</style>
 
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -543,11 +587,34 @@ export default function InfluencerPortfolioPage() {
                 <div className="relative">
                   <button
                     type="button"
+                    onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                     className="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 flex items-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <span>{timeframe}</span>
-                    <ChevronDown className="w-3.5 h-3.5 text-neutral-400" />
+                    <ChevronDown className={`w-3.5 h-3.5 text-neutral-400 transition-transform duration-200 ${isDropdownOpen ? 'rotate-180' : ''}`} />
                   </button>
+
+                  {isDropdownOpen && (
+                    <div className="absolute right-0 top-full mt-1.5 z-50 w-36 rounded-xl bg-[#141523] border border-white/10 shadow-2xl py-1 backdrop-blur-md">
+                      {timeframeOptions.map((opt) => (
+                        <button
+                          key={opt}
+                          type="button"
+                          onClick={() => {
+                            setTimeframe(opt);
+                            setIsDropdownOpen(false);
+                          }}
+                          className={`w-full text-left px-3 py-1.5 text-xs transition-colors cursor-pointer ${
+                            timeframe === opt
+                              ? 'text-[#be32ff] bg-purple-500/10 font-medium'
+                              : 'text-neutral-300 hover:text-white hover:bg-white/5'
+                          }`}
+                        >
+                          {opt}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 {/* Graph Legend */}
@@ -568,17 +635,17 @@ export default function InfluencerPortfolioPage() {
               </div>
             </div>
 
-            {/* Glowing SVG Multi-Line Chart */}
+            {/* Glowing SVG Multi-Line Chart with Live Animated Lasers & Pulsing Points */}
             <div className="w-full pt-2">
-              <svg className="w-full h-52 sm:h-64" viewBox="0 0 600 220" preserveAspectRatio="none">
+              <svg className="w-full h-52 sm:h-64 overflow-visible" viewBox="0 0 600 220" preserveAspectRatio="none">
                 <defs>
                   {/* Gradients for glow */}
                   <linearGradient id="purpleGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#be32ff" stopOpacity="0.25" />
+                    <stop offset="0%" stopColor="#be32ff" stopOpacity="0.32" />
                     <stop offset="100%" stopColor="#be32ff" stopOpacity="0.0" />
                   </linearGradient>
                   <linearGradient id="reachGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#00d2ff" stopOpacity="0.18" />
+                    <stop offset="0%" stopColor="#00d2ff" stopOpacity="0.2" />
                     <stop offset="100%" stopColor="#00d2ff" stopOpacity="0.0" />
                   </linearGradient>
                 </defs>
@@ -595,13 +662,36 @@ export default function InfluencerPortfolioPage() {
                 <text x="32" y="134" textAnchor="end" fill="rgba(255,255,255,0.4)" fontSize="10">50K</text>
                 <text x="32" y="184" textAnchor="end" fill="rgba(255,255,255,0.4)" fontSize="10">0K</text>
 
-                {/* Area Fills */}
+                {/* Vertical Active Beacon Guide Line at November */}
+                <line
+                  x1="570"
+                  y1="25"
+                  x2="570"
+                  y2="180"
+                  stroke="#be32ff"
+                  strokeWidth="1.5"
+                  strokeDasharray="4 4"
+                  style={{ animation: 'verticalGuideShimmer 2.4s ease-in-out infinite' }}
+                />
+
+                {/* Area Fills with breathing glow */}
                 <path
                   d="M60,140 C140,80 220,110 320,130 C420,150 500,100 570,95 L570,180 L60,180 Z"
                   fill="url(#purpleGrad)"
+                  style={{ animation: 'chartAreaGlow 3.5s ease-in-out infinite' }}
                 />
 
-                {/* Line 1: Followers (Purple) */}
+                {/* ================= Line 1: Followers (Purple) ================= */}
+                {/* 1. Blur Glow Layer */}
+                <path
+                  d="M60,140 C140,80 220,110 320,130 C420,150 500,100 570,95"
+                  fill="none"
+                  stroke="#be32ff"
+                  strokeWidth="6"
+                  strokeLinecap="round"
+                  className="opacity-45 blur-[3px]"
+                />
+                {/* 2. Base Solid Line */}
                 <path
                   d="M60,140 C140,80 220,110 320,130 C420,150 500,100 570,95"
                   fill="none"
@@ -609,8 +699,31 @@ export default function InfluencerPortfolioPage() {
                   strokeWidth="3"
                   strokeLinecap="round"
                 />
+                {/* 3. Flowing Electric Neon Laser Pulse */}
+                <path
+                  d="M60,140 C140,80 220,110 320,130 C420,150 500,100 570,95"
+                  fill="none"
+                  stroke="#ffffff"
+                  strokeWidth="3.5"
+                  strokeLinecap="round"
+                  strokeDasharray="50 550"
+                  style={{
+                    animation: 'chartLaserFollowers 2.8s linear infinite',
+                    filter: 'drop-shadow(0 0 8px #be32ff)'
+                  }}
+                />
 
-                {/* Line 2: Reach (Cyan) */}
+                {/* ================= Line 2: Reach (Cyan) ================= */}
+                {/* 1. Blur Glow Layer */}
+                <path
+                  d="M60,110 C150,135 240,115 340,145 C440,175 510,130 570,120"
+                  fill="none"
+                  stroke="#00d2ff"
+                  strokeWidth="6"
+                  strokeLinecap="round"
+                  className="opacity-40 blur-[3px]"
+                />
+                {/* 2. Base Solid Line */}
                 <path
                   d="M60,110 C150,135 240,115 340,145 C440,175 510,130 570,120"
                   fill="none"
@@ -618,8 +731,32 @@ export default function InfluencerPortfolioPage() {
                   strokeWidth="3"
                   strokeLinecap="round"
                 />
+                {/* 3. Flowing Electric Neon Laser Pulse */}
+                <path
+                  d="M60,110 C150,135 240,115 340,145 C440,175 510,130 570,120"
+                  fill="none"
+                  stroke="#ffffff"
+                  strokeWidth="3.5"
+                  strokeLinecap="round"
+                  strokeDasharray="45 550"
+                  style={{
+                    animation: 'chartLaserReach 3.2s linear infinite',
+                    animationDelay: '0.6s',
+                    filter: 'drop-shadow(0 0 8px #00d2ff)'
+                  }}
+                />
 
-                {/* Line 3: Engagement (Emerald) */}
+                {/* ================= Line 3: Engagement (Emerald) ================= */}
+                {/* 1. Blur Glow Layer */}
+                <path
+                  d="M60,165 C150,150 240,160 340,152 C440,145 510,155 570,148"
+                  fill="none"
+                  stroke="#10b981"
+                  strokeWidth="5"
+                  strokeLinecap="round"
+                  className="opacity-40 blur-[3px]"
+                />
+                {/* 2. Base Solid Line */}
                 <path
                   d="M60,165 C150,150 240,160 340,152 C440,145 510,155 570,148"
                   fill="none"
@@ -627,17 +764,56 @@ export default function InfluencerPortfolioPage() {
                   strokeWidth="2.5"
                   strokeLinecap="round"
                 />
+                {/* 3. Flowing Electric Neon Laser Pulse */}
+                <path
+                  d="M60,165 C150,150 240,160 340,152 C440,145 510,155 570,148"
+                  fill="none"
+                  stroke="#ffffff"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  strokeDasharray="40 550"
+                  style={{
+                    animation: 'chartLaserEngagement 2.6s linear infinite',
+                    animationDelay: '1.2s',
+                    filter: 'drop-shadow(0 0 7px #10b981)'
+                  }}
+                />
 
-                {/* Plot Circles with Glow */}
-                <circle cx="60" cy="140" r="4" fill="#be32ff" stroke="#0e0f19" strokeWidth="2" />
-                <circle cx="170" cy="98" r="4" fill="#be32ff" stroke="#0e0f19" strokeWidth="2" />
-                <circle cx="280" cy="120" r="4" fill="#be32ff" stroke="#0e0f19" strokeWidth="2" />
-                <circle cx="390" cy="142" r="4" fill="#be32ff" stroke="#0e0f19" strokeWidth="2" />
-                <circle cx="500" cy="100" r="4" fill="#be32ff" stroke="#0e0f19" strokeWidth="2" />
-                <circle cx="570" cy="95" r="5" fill="#be32ff" stroke="#ffffff" strokeWidth="2" />
+                {/* Intermediate Plot Circles on Followers Line */}
+                <circle cx="60" cy="140" r="4" fill="#be32ff" stroke="#0e0f19" strokeWidth="2" className="transition-transform hover:scale-125" />
+                <circle cx="170" cy="98" r="4" fill="#be32ff" stroke="#0e0f19" strokeWidth="2" className="transition-transform hover:scale-125" />
+                <circle cx="280" cy="120" r="4" fill="#be32ff" stroke="#0e0f19" strokeWidth="2" className="transition-transform hover:scale-125" />
+                <circle cx="390" cy="142" r="4" fill="#be32ff" stroke="#0e0f19" strokeWidth="2" className="transition-transform hover:scale-125" />
+                <circle cx="500" cy="100" r="4" fill="#be32ff" stroke="#0e0f19" strokeWidth="2" className="transition-transform hover:scale-125" />
 
-                <circle cx="570" cy="120" r="4" fill="#00d2ff" stroke="#0e0f19" strokeWidth="2" />
-                <circle cx="570" cy="148" r="4" fill="#10b981" stroke="#0e0f19" strokeWidth="2" />
+                {/* November Endpoint: Expanding Animated Radar Ripple Waves */}
+                {/* Followers Ripple 1 */}
+                <circle cx="570" cy="95" r="5" fill="none" stroke="#be32ff" strokeWidth="2">
+                  <animate attributeName="r" values="5;24" dur="2.2s" repeatCount="indefinite" />
+                  <animate attributeName="opacity" values="0.9;0" dur="2.2s" repeatCount="indefinite" />
+                </circle>
+                {/* Followers Ripple 2 */}
+                <circle cx="570" cy="95" r="5" fill="none" stroke="#ffffff" strokeWidth="1.5">
+                  <animate attributeName="r" values="5;24" dur="2.2s" begin="0.7s" repeatCount="indefinite" />
+                  <animate attributeName="opacity" values="0.8;0" dur="2.2s" begin="0.7s" repeatCount="indefinite" />
+                </circle>
+
+                {/* Reach Ripple */}
+                <circle cx="570" cy="120" r="4" fill="none" stroke="#00d2ff" strokeWidth="2">
+                  <animate attributeName="r" values="4;18" dur="2.5s" begin="0.3s" repeatCount="indefinite" />
+                  <animate attributeName="opacity" values="0.85;0" dur="2.5s" begin="0.3s" repeatCount="indefinite" />
+                </circle>
+
+                {/* Engagement Ripple */}
+                <circle cx="570" cy="148" r="4" fill="none" stroke="#10b981" strokeWidth="2">
+                  <animate attributeName="r" values="4;16" dur="2.7s" begin="0.9s" repeatCount="indefinite" />
+                  <animate attributeName="opacity" values="0.85;0" dur="2.7s" begin="0.9s" repeatCount="indefinite" />
+                </circle>
+
+                {/* November Center Solid Endpoints with Glowing Outer Rings */}
+                <circle cx="570" cy="95" r="5.5" fill="#be32ff" stroke="#ffffff" strokeWidth="2.5" className="filter drop-shadow-[0_0_8px_#be32ff]" />
+                <circle cx="570" cy="120" r="4" fill="#00d2ff" stroke="#0e0f19" strokeWidth="2" className="filter drop-shadow-[0_0_6px_#00d2ff]" />
+                <circle cx="570" cy="148" r="4" fill="#10b981" stroke="#0e0f19" strokeWidth="2" className="filter drop-shadow-[0_0_6px_#10b981]" />
 
                 {/* X-axis Labels */}
                 <text x="60" y="205" textAnchor="middle" fill="rgba(255,255,255,0.4)" fontSize="10">Jun</text>
@@ -645,7 +821,7 @@ export default function InfluencerPortfolioPage() {
                 <text x="270" y="205" textAnchor="middle" fill="rgba(255,255,255,0.4)" fontSize="10">Aug</text>
                 <text x="375" y="205" textAnchor="middle" fill="rgba(255,255,255,0.4)" fontSize="10">Sep</text>
                 <text x="480" y="205" textAnchor="middle" fill="rgba(255,255,255,0.4)" fontSize="10">Oct</text>
-                <text x="570" y="205" textAnchor="middle" fill="rgba(255,255,255,0.4)" fontSize="10">Nov</text>
+                <text x="570" y="205" textAnchor="middle" fill="rgba(255,255,255,0.9)" fontSize="10" fontWeight="600">Nov</text>
               </svg>
             </div>
           </div>
