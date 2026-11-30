@@ -470,7 +470,7 @@ export default function InfluencerProfilePage() {
     <div className="max-w-4xl mx-auto space-y-6 animate-in fade-in duration-300">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-white/10 gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-white tracking-tight flex items-center gap-2">
+          <h1 className="text-xl sm:text-2xl font-medium text-white tracking-tight flex items-center gap-2">
             <User className="w-6 h-6 text-[#be32ff]" />
             Creator Media Kit &amp; Profile
           </h1>
@@ -481,7 +481,7 @@ export default function InfluencerProfilePage() {
 
         <Link
           href="/influencer/social-accounts"
-          className="h-10 px-4 rounded-xl bg-white/5 hover:bg-white/10 text-neutral-200 hover:text-white border border-white/10 text-xs font-semibold inline-flex items-center gap-1.5 transition-all self-start sm:self-auto cursor-pointer"
+          className="h-10 px-4 rounded-xl bg-white/5 hover:bg-white/10 text-neutral-200 hover:text-white border border-white/10 text-xs font-medium inline-flex items-center gap-1.5 transition-all self-start sm:self-auto cursor-pointer"
         >
           <ShieldCheck className="w-4 h-4 text-emerald-400" />
           <span>Social Accounts &amp; OAuth</span>
@@ -490,21 +490,21 @@ export default function InfluencerProfilePage() {
       </div>
 
       {success && (
-        <div className="p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold flex items-center gap-2">
+        <div className="p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-medium flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>Profile &amp; Media Kit updated successfully!</span>
         </div>
       )}
 
       {error && (
-        <div className="p-4 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-semibold flex items-center gap-2">
+        <div className="p-4 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-medium flex items-center gap-2">
           <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       {infoMessage && (
-        <div className="p-4 rounded-2xl bg-sky-500/15 border border-sky-500/30 text-sky-300 text-xs font-semibold flex items-center gap-2">
+        <div className="p-4 rounded-2xl bg-sky-500/15 border border-sky-500/30 text-sky-300 text-xs font-medium flex items-center gap-2">
           <Info className="w-4 h-4 text-sky-400 shrink-0" />
           <span>{infoMessage}</span>
         </div>
@@ -517,7 +517,7 @@ export default function InfluencerProfilePage() {
             <Sparkles className="w-5 h-5" />
           </div>
           <div>
-            <h4 className="text-xs font-bold text-white uppercase tracking-wider">
+            <h4 className="text-xs font-medium text-white tracking-wider">
               Verify Your Social Channels for 3x Higher Campaign Inquiries
             </h4>
             <p className="text-[11px] text-neutral-300 mt-0.5">
@@ -527,7 +527,7 @@ export default function InfluencerProfilePage() {
         </div>
         <Link
           href="/influencer/social-accounts"
-          className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-white text-xs font-bold shadow-md hover:opacity-90 shrink-0 inline-flex items-center gap-1"
+          className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-white text-xs font-medium shadow-md hover:opacity-90 shrink-0 inline-flex items-center gap-1"
         >
           <span>Manage Social Accounts</span>
           <ArrowUpRight className="w-3.5 h-3.5" />
@@ -570,7 +570,7 @@ export default function InfluencerProfilePage() {
                 )}
               </Label>
               <div className="relative">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 text-xs font-semibold select-none">
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 text-xs font-medium select-none">
                   @
                 </span>
                 <Input
@@ -614,7 +614,7 @@ export default function InfluencerProfilePage() {
               {usernameStatus.suggestions && usernameStatus.suggestions.length > 0 && (
                 <div className="mt-2.5 p-3 rounded-xl bg-[#140f2d]/90 border border-pink-500/25 space-y-2 animate-in fade-in slide-in-from-top-1 duration-200">
                   <div className="flex items-center justify-between">
-                    <p className="text-[11px] text-pink-300 font-semibold flex items-center gap-1.5">
+                    <p className="text-[11px] text-pink-300 font-medium flex items-center gap-1.5">
                       <Sparkles className="w-3.5 h-3.5 text-pink-400" />
                       <span>Available Suggestions</span>
                     </p>
@@ -631,7 +631,7 @@ export default function InfluencerProfilePage() {
                         }}
                         className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-pink-500/20 border border-white/10 hover:border-pink-500/50 text-[11px] font-medium text-neutral-200 hover:text-white transition-all cursor-pointer flex items-center gap-1 active:scale-95 shadow-sm"
                       >
-                        <span className="text-pink-400 font-bold">@</span>
+                        <span className="text-pink-400 font-medium">@</span>
                         <span>{sug}</span>
                       </button>
                     ))}
@@ -728,7 +728,7 @@ export default function InfluencerProfilePage() {
           {/* Social Handles Section (Instagram, Facebook, LinkedIn ONLY) */}
           <div className="pt-4 border-t border-white/10 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#fc9a5d] flex items-center gap-1.5">
+              <h3 className="text-xs font-medium uppercase tracking-wider text-[#fc9a5d] flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5" />
                 Social Handles &amp; Audience Reach
               </h3>
@@ -855,7 +855,7 @@ export default function InfluencerProfilePage() {
 
             <p className="text-[11px] text-neutral-400 bg-white/[0.02] p-3 rounded-xl border border-white/5">
               💡 Note: Manually entered handles above will appear as unverified. To display the official green Verified badge on your creator card, link your platforms via OAuth in{' '}
-              <Link href="/influencer/social-accounts" className="text-[#d87aff] hover:underline font-semibold">
+              <Link href="/influencer/social-accounts" className="text-[#d87aff] hover:underline font-medium">
                 Social Accounts
               </Link>
               .
@@ -873,7 +873,7 @@ export default function InfluencerProfilePage() {
             <Button
               type="submit"
               disabled={saving || !isDirty || usernameChecking || (usernameStatus.available === false && username.trim() !== '')}
-              className="w-full sm:w-auto h-11 px-7 rounded-xl bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] hover:opacity-95 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-xs shadow-lg shadow-purple-500/20 cursor-pointer flex items-center justify-center gap-2 transition-transform active:scale-95"
+              className="w-full sm:w-auto h-11 px-7 rounded-xl bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] hover:opacity-95 disabled:opacity-40 disabled:cursor-not-allowed text-white font-medium text-xs shadow-lg shadow-purple-500/20 cursor-pointer flex items-center justify-center gap-2 transition-transform active:scale-95"
             >
               <Save className="w-4 h-4" />
               <span>{saving ? 'Saving...' : usernameChecking ? 'Checking Handle...' : isDirty ? 'Save Media Kit' : 'All Changes Saved'}</span>
