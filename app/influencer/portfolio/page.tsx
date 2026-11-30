@@ -71,7 +71,7 @@ export default function InfluencerPortfolioPage() {
     }
   };
 
-  // 4 Top Stats with custom theme and wavy sparklines matching Image 1
+  // 4 Top Stats with custom theme and animated dual-layer wavy sparklines matching Image 1
   const statCards = [
     {
       id: 'followers',
@@ -80,12 +80,18 @@ export default function InfluencerPortfolioPage() {
       growth: '+12% vs last month',
       icon: Users,
       cardBg: 'bg-gradient-to-b from-[#1b1233] via-[#0f0d1e] to-[#0a0a14]',
-      border: 'border-[#8b5cf6]/35 hover:border-[#8b5cf6]/60 shadow-purple-950/40',
+      border: 'border-[#8b5cf6]/35 hover:border-[#8b5cf6]/70 shadow-purple-950/40',
       iconBg: 'bg-gradient-to-tr from-[#581c87] via-[#7c3aed] to-[#a855f7]',
       iconShadow: 'shadow-lg shadow-purple-500/40 ring-1 ring-purple-400/30',
-      waveColor: '#a855f7',
+      waveColor: '#be32ff',
       glowBg: 'bg-purple-500/20',
-      wavePath: 'M0,22 C18,22 30,10 46,16 C60,22 76,8 90,14 C104,20 114,8 120,4',
+      flarePos: 'right-[24%]',
+      flareColor: 'bg-[#e9d5ff] shadow-[0_0_12px_2px_#a855f7]',
+      flareGlow: 'bg-[#a855f7]/30',
+      primaryWave: 'M0,22 C18,22 30,10 46,16 C60,22 76,8 90,14 C104,20 114,8 120,4',
+      animValues1: 'M0,22 C18,22 30,10 46,16 C60,22 76,8 90,14 C104,20 114,8 120,4; M0,18 C18,12 30,22 46,12 C60,16 76,20 90,10 C104,14 114,14 120,6; M0,22 C18,22 30,10 46,16 C60,22 76,8 90,14 C104,20 114,8 120,4',
+      secondaryWave: 'M0,24 C14,18 28,26 44,14 C58,20 74,12 88,18 C102,12 112,18 120,12',
+      animValues2: 'M0,24 C14,18 28,26 44,14 C58,20 74,12 88,18 C102,12 112,18 120,12; M0,20 C14,24 28,16 44,22 C58,14 74,22 88,12 C102,18 112,10 120,16; M0,24 C14,18 28,26 44,14 C58,20 74,12 88,18 C102,12 112,18 120,12',
     },
     {
       id: 'engagement',
@@ -94,12 +100,18 @@ export default function InfluencerPortfolioPage() {
       growth: '+2.3% vs last month',
       icon: Heart,
       cardBg: 'bg-gradient-to-b from-[#2a1027] via-[#140b17] to-[#0a0a14]',
-      border: 'border-[#ec4899]/35 hover:border-[#ec4899]/60 shadow-pink-950/40',
+      border: 'border-[#ec4899]/35 hover:border-[#ec4899]/70 shadow-pink-950/40',
       iconBg: 'bg-gradient-to-tr from-[#9d174d] via-[#db2777] to-[#f43f5e]',
       iconShadow: 'shadow-lg shadow-pink-500/40 ring-1 ring-pink-400/30',
       waveColor: '#f43f5e',
       glowBg: 'bg-pink-500/20',
-      wavePath: 'M0,20 C16,24 32,12 48,16 C62,20 78,8 92,14 C106,20 114,8 120,4',
+      flarePos: 'right-[22%]',
+      flareColor: 'bg-[#fbcfe8] shadow-[0_0_12px_2px_#ec4899]',
+      flareGlow: 'bg-[#ec4899]/30',
+      primaryWave: 'M0,20 C16,24 32,12 48,16 C62,20 78,8 92,14 C106,20 114,8 120,4',
+      animValues1: 'M0,20 C16,24 32,12 48,16 C62,20 78,8 92,14 C106,20 114,8 120,4; M0,24 C16,16 32,22 48,12 C62,16 78,18 92,8 C106,14 114,12 120,6; M0,20 C16,24 32,12 48,16 C62,20 78,8 92,14 C106,20 114,8 120,4',
+      secondaryWave: 'M0,22 C16,18 30,22 46,14 C60,22 76,14 90,20 C104,14 112,16 120,10',
+      animValues2: 'M0,22 C16,18 30,22 46,14 C60,22 76,14 90,20 C104,14 112,16 120,10; M0,18 C16,24 30,16 46,20 C60,14 76,20 90,12 C104,18 112,12 120,14; M0,22 C16,18 30,22 46,14 C60,22 76,14 90,20 C104,14 112,16 120,10',
     },
     {
       id: 'reach',
@@ -108,12 +120,18 @@ export default function InfluencerPortfolioPage() {
       growth: '+84% vs last month',
       icon: Play,
       cardBg: 'bg-gradient-to-b from-[#092233] via-[#08131e] to-[#0a0a14]',
-      border: 'border-[#06b6d4]/35 hover:border-[#06b6d4]/60 shadow-cyan-950/40',
+      border: 'border-[#06b6d4]/35 hover:border-[#06b6d4]/70 shadow-cyan-950/40',
       iconBg: 'bg-gradient-to-tr from-[#0e7490] via-[#06b6d4] to-[#38bdf8]',
       iconShadow: 'shadow-lg shadow-cyan-500/40 ring-1 ring-cyan-400/30',
       waveColor: '#00d2ff',
       glowBg: 'bg-cyan-500/20',
-      wavePath: 'M0,24 C16,24 30,14 46,18 C60,22 76,8 90,14 C104,20 114,10 120,4',
+      flarePos: 'right-[26%]',
+      flareColor: 'bg-[#cffafe] shadow-[0_0_12px_2px_#06b6d4]',
+      flareGlow: 'bg-[#06b6d4]/30',
+      primaryWave: 'M0,24 C16,24 30,14 46,18 C60,22 76,8 90,14 C104,20 114,10 120,4',
+      animValues1: 'M0,24 C16,24 30,14 46,18 C60,22 76,8 90,14 C104,20 114,10 120,4; M0,18 C16,14 30,22 46,12 C60,18 76,16 90,10 C104,16 114,6 120,8; M0,24 C16,24 30,14 46,18 C60,22 76,8 90,14 C104,20 114,10 120,4',
+      secondaryWave: 'M0,20 C16,16 32,24 48,16 C64,22 78,12 92,18 C106,12 114,16 120,12',
+      animValues2: 'M0,20 C16,16 32,24 48,16 C64,22 78,12 92,18 C106,12 114,16 120,12; M0,24 C16,22 32,16 48,20 C64,14 78,20 92,12 C106,16 114,10 120,14; M0,20 C16,16 32,24 48,16 C64,22 78,12 92,18 C106,12 114,16 120,12',
     },
     {
       id: 'deals',
@@ -122,12 +140,18 @@ export default function InfluencerPortfolioPage() {
       growth: '100% success rate',
       icon: Star,
       cardBg: 'bg-gradient-to-b from-[#261c0d] via-[#141009] to-[#0a0a14]',
-      border: 'border-[#f59e0b]/35 hover:border-[#f59e0b]/60 shadow-amber-950/40',
+      border: 'border-[#f59e0b]/35 hover:border-[#f59e0b]/70 shadow-amber-950/40',
       iconBg: 'bg-gradient-to-tr from-[#b45309] via-[#d97706] to-[#fbbf24]',
       iconShadow: 'shadow-lg shadow-amber-500/40 ring-1 ring-amber-400/30',
       waveColor: '#fbbf24',
       glowBg: 'bg-amber-500/20',
-      wavePath: 'M0,22 C18,22 32,12 48,18 C64,24 78,10 94,16 C108,22 115,10 120,4',
+      flarePos: 'right-[20%]',
+      flareColor: 'bg-[#fef3c7] shadow-[0_0_12px_2px_#f59e0b]',
+      flareGlow: 'bg-[#f59e0b]/30',
+      primaryWave: 'M0,22 C18,22 32,12 48,18 C64,24 78,10 94,16 C108,22 115,10 120,4',
+      animValues1: 'M0,22 C18,22 32,12 48,18 C64,24 78,10 94,16 C108,22 115,10 120,4; M0,18 C18,14 32,22 48,12 C64,18 78,20 94,10 C108,16 115,14 120,8; M0,22 C18,22 32,12 48,18 C64,24 78,10 94,16 C108,22 115,10 120,4',
+      secondaryWave: 'M0,24 C16,18 32,24 48,14 C62,20 78,12 92,18 C106,12 114,16 120,12',
+      animValues2: 'M0,24 C16,18 32,24 48,14 C62,20 78,12 92,18 C106,12 114,16 120,12; M0,20 C16,24 32,16 48,20 C62,14 78,20 92,12 C106,16 114,10 120,14; M0,24 C16,18 32,24 48,14 C62,20 78,12 92,18 C106,12 114,16 120,12',
     },
   ];
 
@@ -362,6 +386,10 @@ export default function InfluencerPortfolioPage() {
               key={card.id}
               className={`p-4 sm:p-5 rounded-2xl ${card.cardBg} border ${card.border} transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-2xl relative overflow-hidden flex flex-col justify-between group min-h-[115px] cursor-default`}
             >
+              {/* Top border glowing pinpoint lens flare (Exact Image 1 signature light) */}
+              <div className={`absolute top-0 ${card.flarePos} w-16 h-[2px] ${card.flareColor} rounded-full z-20 animate-pulse`} />
+              <div className={`absolute -top-3 ${card.flarePos} w-20 h-8 ${card.flareGlow} blur-lg pointer-events-none opacity-85`} />
+
               {/* Corner Ambient Glowing Backlights with Pulse Animation */}
               <div className={`absolute -top-10 -left-10 w-28 h-28 rounded-full ${card.glowBg} blur-2xl pointer-events-none animate-pulse`} />
               <div className={`absolute -bottom-8 -right-8 w-24 h-24 rounded-full ${card.glowBg} blur-2xl pointer-events-none opacity-60 group-hover:opacity-100 transition-opacity`} />
@@ -384,33 +412,66 @@ export default function InfluencerPortfolioPage() {
                 </div>
               </div>
 
-              {/* Bottom Row: Growth indicator & Animated Neon Wavy Sparkline */}
+              {/* Bottom Row: Growth indicator & Animated Dual-Layer Neon Wavy Sparkline */}
               <div className="flex items-end justify-between pt-3 mt-1.5 relative z-10">
                 <span className="text-[11px] text-emerald-400 font-medium flex items-center gap-1 shrink-0 group-hover:translate-x-0.5 transition-transform">
                   <span className="text-xs font-bold group-hover:-translate-y-0.5 transition-transform duration-200">&uarr;</span> {card.growth}
                 </span>
 
-                {/* Animated Glowing Neon Wavy Line */}
+                {/* Animated Glowing Dual-Layer Neon Wavy Line */}
                 <div className="relative w-24 sm:w-28 h-7 -mb-0.5 shrink-0 group-hover:scale-105 transition-transform duration-300">
                   <svg className="w-full h-full overflow-visible" viewBox="0 0 120 28" fill="none">
-                    {/* Shadow / glow blur stroke with pulsating neon breath */}
+                    {/* Layer 1: Ambient background wave (dimmer, smoother secondary wave matching Image 1) */}
                     <path
-                      d={card.wavePath}
+                      d={card.secondaryWave}
+                      stroke={card.waveColor}
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="opacity-30"
+                    >
+                      <animate
+                        attributeName="d"
+                        dur="3.4s"
+                        repeatCount="indefinite"
+                        values={card.animValues2}
+                      />
+                    </path>
+
+                    {/* Layer 2: Glowing blur shadow of primary wave */}
+                    <path
+                      d={card.primaryWave}
                       stroke={card.waveColor}
                       strokeWidth="5"
                       strokeLinecap="round"
                       strokeLinejoin="round"
-                      className="opacity-45 blur-[3px] animate-pulse"
-                    />
-                    {/* Main crisp neon stroke with gradient beam */}
+                      className="opacity-45 blur-[3px]"
+                    >
+                      <animate
+                        attributeName="d"
+                        dur="4s"
+                        repeatCount="indefinite"
+                        values={card.animValues1}
+                      />
+                    </path>
+
+                    {/* Layer 3: Main crisp neon flowing wave */}
                     <path
-                      d={card.wavePath}
+                      d={card.primaryWave}
                       stroke={`url(#neonWave-${card.id})`}
                       strokeWidth="2.5"
                       strokeLinecap="round"
                       strokeLinejoin="round"
                       className="transition-all duration-300 group-hover:stroke-[3]"
-                    />
+                    >
+                      <animate
+                        attributeName="d"
+                        dur="4s"
+                        repeatCount="indefinite"
+                        values={card.animValues1}
+                      />
+                    </path>
+
                     <defs>
                       <linearGradient id={`neonWave-${card.id}`} x1="0%" y1="0%" x2="100%" y2="0%">
                         <stop offset="0%" stopColor={card.waveColor} stopOpacity="0.5" />
