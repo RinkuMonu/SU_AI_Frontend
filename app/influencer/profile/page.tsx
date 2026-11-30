@@ -97,6 +97,23 @@ export default function InfluencerProfilePage() {
     setError(null);
     setSuccess(false);
 
+    // Validation: Ensure negative values are rejected
+    if (typeof expectedRate === 'number' && expectedRate < 0) {
+      setError('Expected Rate per Reel cannot be a negative value.');
+      setSaving(false);
+      return;
+    }
+    if (typeof followerCount === 'number' && followerCount < 0) {
+      setError('Total Follower Count cannot be a negative value.');
+      setSaving(false);
+      return;
+    }
+    if (typeof engagementRate === 'number' && engagementRate < 0) {
+      setError('Average Engagement Rate cannot be a negative value.');
+      setSaving(false);
+      return;
+    }
+
     try {
       const res = await influencerService.updateMyProfile({
         fullName,
@@ -108,9 +125,9 @@ export default function InfluencerProfilePage() {
         facebook_url: facebookUrl,
         linkedin_url: linkedinUrl,
         youtube_url: youtubeUrl,
-        follower_count: typeof followerCount === 'number' ? followerCount : 0,
-        engagement_rate: typeof engagementRate === 'number' ? engagementRate : 0,
-        expectedPricePerPost: typeof expectedRate === 'number' ? expectedRate : 0
+        follower_count: typeof followerCount === 'number' ? Math.max(0, followerCount) : 0,
+        engagement_rate: typeof engagementRate === 'number' ? Math.max(0, engagementRate) : 0,
+        expectedPricePerPost: typeof expectedRate === 'number' ? Math.max(0, expectedRate) : 0
       });
 
       if (res.success) {
@@ -255,8 +272,17 @@ export default function InfluencerProfilePage() {
               <Label className="text-xs text-neutral-300 font-semibold">Expected Rate / Reel (₹)</Label>
               <Input
                 type="number"
+                min={0}
                 value={expectedRate}
-                onChange={(e) => setExpectedRate(e.target.value ? Number(e.target.value) : '')}
+                onChange={(e) => {
+                  const clean = e.target.value.replace(/-/g, '');
+                  if (clean === '') {
+                    setExpectedRate('');
+                  } else {
+                    const num = Number(clean);
+                    setExpectedRate(!isNaN(num) ? Math.max(0, num) : '');
+                  }
+                }}
                 placeholder="e.g. 5000"
                 className="h-11 rounded-xl bg-black/40 border-white/10 text-xs text-white"
               />
@@ -318,8 +344,17 @@ export default function InfluencerProfilePage() {
                 <Label className="text-xs text-neutral-300 font-semibold">Total Follower Count (Estimate)</Label>
                 <Input
                   type="number"
+                  min={0}
                   value={followerCount}
-                  onChange={(e) => setFollowerCount(e.target.value ? Number(e.target.value) : '')}
+                  onChange={(e) => {
+                    const clean = e.target.value.replace(/-/g, '');
+                    if (clean === '') {
+                      setFollowerCount('');
+                    } else {
+                      const num = Number(clean);
+                      setFollowerCount(!isNaN(num) ? Math.max(0, num) : '');
+                    }
+                  }}
                   placeholder="e.g. 25000"
                   className="h-11 rounded-xl bg-black/40 border-white/10 text-xs text-white"
                 />
@@ -328,9 +363,18 @@ export default function InfluencerProfilePage() {
                 <Label className="text-xs text-neutral-300 font-semibold">Avg Engagement Rate (%)</Label>
                 <Input
                   type="number"
+                  min={0}
                   step="0.1"
                   value={engagementRate}
-                  onChange={(e) => setEngagementRate(e.target.value ? Number(e.target.value) : '')}
+                  onChange={(e) => {
+                    const clean = e.target.value.replace(/-/g, '');
+                    if (clean === '') {
+                      setEngagementRate('');
+                    } else {
+                      const num = Number(clean);
+                      setEngagementRate(!isNaN(num) ? Math.max(0, num) : '');
+                    }
+                  }}
                   placeholder="e.g. 4.5"
                   className="h-11 rounded-xl bg-black/40 border-white/10 text-xs text-white"
                 />

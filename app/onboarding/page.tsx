@@ -10129,9 +10129,13 @@ export default function OnboardingPage() {
                         <Input
                           id="infFollowers"
                           type="number"
+                          min={0}
                           placeholder="50000"
                           value={influencerProfile.follower_count}
-                          onChange={(e) => setInfluencerProfile({ ...influencerProfile, follower_count: Number(e.target.value) })}
+                          onChange={(e) => {
+                            const clean = e.target.value.replace(/[-+eE]/g, '');
+                            setInfluencerProfile({ ...influencerProfile, follower_count: clean ? Math.max(0, Number(clean)) : 0 });
+                          }}
                           className="pl-10 h-11 bg-[#0f1015] border-white/10 text-white"
                         />
                       </div>
@@ -10144,9 +10148,13 @@ export default function OnboardingPage() {
                         <Input
                           id="infPrice"
                           type="number"
+                          min={0}
                           placeholder="5000"
                           value={influencerProfile.expectedPricePerPost}
-                          onChange={(e) => setInfluencerProfile({ ...influencerProfile, expectedPricePerPost: Number(e.target.value) })}
+                          onChange={(e) => {
+                            const clean = e.target.value.replace(/[-+eE]/g, '');
+                            setInfluencerProfile({ ...influencerProfile, expectedPricePerPost: clean ? Math.max(0, Number(clean)) : 0 });
+                          }}
                           className="pl-9 h-11 bg-[#0f1015] border-white/10 text-white"
                         />
                       </div>
