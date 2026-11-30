@@ -19,6 +19,7 @@ import {
   Tag, 
   ArrowLeft,
   ChevronRight,
+  ChevronDown,
   ShieldCheck,
   Check
 } from 'lucide-react';
@@ -302,16 +303,19 @@ export default function BrandDealsPage() {
           </div>
 
           {/* Budget Select */}
-          <select
-            value={selectedBudget}
-            onChange={(e) => setSelectedBudget(e.target.value)}
-            className="h-11 px-3.5 rounded-xl bg-[#0c0d15] border border-white/10 text-xs font-bold text-neutral-300 focus:outline-none focus:border-[#be32ff] cursor-pointer"
-          >
-            <option value="All">All Payout Ranges</option>
-            <option value="under20">Under ₹20,000</option>
-            <option value="20to35">₹20,000 – ₹35,000</option>
-            <option value="above35">Above ₹35,000</option>
-          </select>
+          <div className="relative w-full sm:w-auto shrink-0">
+            <select
+              value={selectedBudget}
+              onChange={(e) => setSelectedBudget(e.target.value)}
+              className="w-full sm:w-auto h-11 pl-4 pr-10 rounded-xl bg-[#0c0d15] border border-white/10 text-xs font-bold text-neutral-300 focus:outline-none focus:border-[#be32ff] cursor-pointer appearance-none transition-colors"
+            >
+              <option value="All">All Payout Ranges</option>
+              <option value="under20">Under ₹20,000</option>
+              <option value="20to35">₹20,000 – ₹35,000</option>
+              <option value="above35">Above ₹35,000</option>
+            </select>
+            <ChevronDown className="w-4 h-4 text-neutral-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          </div>
         </div>
 
         {/* Category Pills */}
