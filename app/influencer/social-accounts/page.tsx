@@ -322,9 +322,17 @@ function SocialAccountsContent() {
                   {/* Top Bar: Icon & Name */}
                   <div className="flex items-start justify-between">
                     <div className="flex items-center gap-3">
-                      <div className={`w-11 h-11 rounded-2xl bg-gradient-to-tr ${p.gradient} flex items-center justify-center text-white shadow-lg`}>
-                        <Icon className="w-5 h-5" />
-                      </div>
+                      {p.id === 'instagram' ? (
+                        <img
+                          src="/images/instagram-logo.webp"
+                          alt="Instagram"
+                          className="w-11 h-11 rounded-2xl object-cover shadow-lg shrink-0"
+                        />
+                      ) : (
+                        <div className={`w-11 h-11 rounded-2xl bg-gradient-to-tr ${p.gradient} flex items-center justify-center text-white shadow-lg shrink-0`}>
+                          <Icon className="w-5 h-5" />
+                        </div>
+                      )}
                       <div>
                         <h3 className="text-base font-medium text-white">{p.name}</h3>
                         <p className="text-[11px] text-neutral-400">
