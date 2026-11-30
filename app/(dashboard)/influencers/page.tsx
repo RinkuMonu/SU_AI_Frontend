@@ -1671,6 +1671,8 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                           <img
                             src={inf.profile_image || `https://api.dicebear.com/7.x/avataaars/svg?seed=${inf.username}`}
                             alt={inf.fullName}
+                            loading="lazy"
+                            decoding="async"
                             className="w-full h-full object-cover"
                           />
                         </div>

@@ -518,6 +518,8 @@ function InfluencerChatsContent() {
                         <img
                           src={conv.business_logo}
                           alt={conv.business_name}
+                          loading="lazy"
+                          decoding="async"
                           className="w-11 h-11 rounded-full object-cover border border-white/10 shadow-sm"
                           onError={(e) => {
                             const target = e.currentTarget;
