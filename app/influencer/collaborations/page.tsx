@@ -8,6 +8,7 @@ import {
   Clock, 
   CheckCircle2, 
   AlertCircle, 
+  ArrowLeft,
   MessageSquare, 
   Upload, 
   ExternalLink, 
@@ -151,6 +152,12 @@ export default function InfluencerCollaborationsPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between pb-4 border-b border-white/10 gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
+            <Link
+              href="/influencer"
+              className="p-1 rounded-lg hover:bg-white/10 text-neutral-400 hover:text-white transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </Link>
             <h1 className="text-xl sm:text-2xl font-medium text-white tracking-tight flex items-center gap-2">
               <Handshake className="w-6 h-6 text-[#be32ff]" />
               My Collaborations
@@ -353,7 +360,7 @@ export default function InfluencerCollaborationsPage() {
       {submitCollab && (
         <Dialog open={!!submitCollab} onOpenChange={() => setSubmitCollab(null)}>
           <DialogContent className="sm:max-w-md bg-[#0e0f19] border border-white/10 text-white rounded-2xl p-6">
-            <DialogHeader className="space-y-1">
+            <DialogHeader className="space-y-1.5 pb-1">
               <DialogTitle className="text-base sm:text-lg font-medium flex items-center gap-2">
                 <Upload className="w-5 h-5 text-[#f0449b]" />
                 Submit Content for {submitCollab.brand_name}
@@ -374,9 +381,9 @@ export default function InfluencerCollaborationsPage() {
                 </p>
               </div>
             ) : (
-              <div className="space-y-4 pt-2">
+              <div className="space-y-4.5 pt-3">
                 <div>
-                  <label className="text-[11px] font-medium text-neutral-300 block mb-1">
+                  <label className="text-[11px] font-medium text-neutral-300 block mb-2.5">
                     Live Content / Post / Drive Link
                   </label>
                   <input
@@ -384,12 +391,12 @@ export default function InfluencerCollaborationsPage() {
                     value={deliverableLink}
                     onChange={(e) => setDeliverableLink(e.target.value)}
                     placeholder="https://instagram.com/reel/... or Google Drive link"
-                    className="w-full h-10 px-3.5 rounded-xl bg-white/5 border border-white/10 text-xs text-white focus:outline-none focus:border-[#be32ff]"
+                    className="w-full h-11 px-4 rounded-xl bg-white/5 border border-white/10 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-[#be32ff] transition-colors"
                   />
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-medium text-neutral-300 block mb-1">
+                  <label className="text-[11px] font-medium text-neutral-300 block mb-2.5">
                     Notes for the Brand (optional)
                   </label>
                   <textarea
@@ -397,7 +404,7 @@ export default function InfluencerCollaborationsPage() {
                     value={deliverableNotes}
                     onChange={(e) => setDeliverableNotes(e.target.value)}
                     placeholder="Provide details such as posting time, swipe-up tags, or initial view stats..."
-                    className="w-full p-3 rounded-xl bg-white/5 border border-white/10 text-xs text-white focus:outline-none focus:border-[#be32ff] resize-none"
+                    className="w-full p-3.5 rounded-xl bg-white/5 border border-white/10 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-[#be32ff] resize-none leading-relaxed transition-colors"
                   />
                 </div>
 

@@ -488,7 +488,7 @@ export default function BrandDealsPage() {
               <div className="space-y-4 pt-2">
                 {/* Proposed Budget */}
                 <div>
-                  <label className="text-[11px] font-medium text-neutral-300 block mb-1">
+                  <label className="text-[11px] font-medium text-neutral-300 block mb-2.5">
                     Your Proposed Fee (₹ INR)
                   </label>
                   <input
@@ -504,24 +504,24 @@ export default function BrandDealsPage() {
                       const clean = e.target.value.replace(/[-+eE]/g, '');
                       setProposedBudget(clean);
                     }}
-                    className="w-full h-10 px-3.5 rounded-xl bg-white/5 border border-white/10 text-xs sm:text-sm text-white focus:outline-none focus:border-[#be32ff]"
+                    className="w-full h-11 px-4 rounded-xl bg-white/5 border border-white/10 text-xs sm:text-sm text-white focus:outline-none focus:border-[#be32ff]"
                     placeholder="Enter amount in ₹"
                   />
-                  <span className="text-[10px] text-neutral-500 mt-1 block font-normal">
+                  <span className="text-[10px] text-neutral-500 mt-1.5 block font-normal">
                     Recommended range: {pitchDeal.payout_range}
                   </span>
                 </div>
 
                 {/* Pitch Message */}
                 <div>
-                  <label className="text-[11px] font-medium text-neutral-300 block mb-1">
+                  <label className="text-[11px] font-medium text-neutral-300 block mb-2.5">
                     Pitch &amp; Creative Concept
                   </label>
                   <textarea
                     rows={4}
                     value={pitchMessage}
                     onChange={(e) => setPitchMessage(e.target.value)}
-                    className="w-full p-3 rounded-xl bg-white/5 border border-white/10 text-xs text-white focus:outline-none focus:border-[#be32ff] resize-none"
+                    className="w-full p-3.5 rounded-xl bg-white/5 border border-white/10 text-xs text-white focus:outline-none focus:border-[#be32ff] resize-none"
                     placeholder="Describe your hook, angle, and why your audience is the perfect match..."
                   />
                 </div>

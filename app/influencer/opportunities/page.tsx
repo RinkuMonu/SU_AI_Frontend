@@ -521,10 +521,10 @@ export default function OpportunitiesPage() {
                 </p>
               </div>
             ) : (
-              <div className="space-y-4 pt-2">
+              <div className="space-y-4.5 pt-3">
                 {/* Proposed Compensation */}
                 <div>
-                  <label className="text-[11px] font-medium text-neutral-300 block mb-1">
+                  <label className="text-[11px] font-medium text-neutral-300 block mb-2.5">
                     Your Proposed Compensation (₹ INR)
                   </label>
                   <input
@@ -540,17 +540,17 @@ export default function OpportunitiesPage() {
                       const clean = e.target.value.replace(/[-+eE]/g, '');
                       setProposedBudget(clean);
                     }}
-                    className="w-full h-10 px-3.5 rounded-xl bg-white/5 border border-white/10 text-xs sm:text-sm text-white focus:outline-none focus:border-[#be32ff]"
+                    className="w-full h-11 px-4 rounded-xl bg-white/5 border border-white/10 text-xs sm:text-sm text-white focus:outline-none focus:border-[#be32ff]"
                     placeholder="Enter amount in ₹"
                   />
-                  <span className="text-[10px] text-neutral-500 mt-1 block font-normal">
+                  <span className="text-[10px] text-neutral-500 mt-1.5 block font-normal">
                     Recommended range: {selectedOpp.compensation_range}
                   </span>
                 </div>
 
                 {/* Proposal Message */}
                 <div>
-                  <label className="text-[11px] font-medium text-neutral-300 block mb-1">
+                  <label className="text-[11px] font-medium text-neutral-300 block mb-2.5">
                     Your Creative Concept &amp; Pitch
                   </label>
                   <textarea
