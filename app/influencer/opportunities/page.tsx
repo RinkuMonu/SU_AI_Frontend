@@ -525,8 +525,17 @@ export default function OpportunitiesPage() {
                   </label>
                   <input
                     type="number"
+                    min={0}
                     value={proposedBudget}
-                    onChange={(e) => setProposedBudget(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === '-' || e.key === 'e' || e.key === 'E' || e.key === '+') {
+                        e.preventDefault();
+                      }
+                    }}
+                    onChange={(e) => {
+                      const clean = e.target.value.replace(/[-+eE]/g, '');
+                      setProposedBudget(clean);
+                    }}
                     className="w-full h-10 px-3.5 rounded-xl bg-white/5 border border-white/10 text-xs sm:text-sm text-white focus:outline-none focus:border-[#be32ff]"
                     placeholder="Enter amount in ₹"
                   />
