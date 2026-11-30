@@ -314,12 +314,12 @@ export default function InfluencerPortfolioPage() {
                 <span className="text-neutral-300">250K+ Community</span>
               </div>
 
-              {/* Tag Pills (Single Line Strictly) */}
-              <div className="flex items-center justify-start gap-2 sm:gap-2.5 pt-2.5 overflow-x-auto scrollbar-none flex-nowrap w-full max-w-full [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+              {/* Tag Pills (Single Line Strictly - No Cutoff) */}
+              <div className="flex items-center justify-start gap-1.5 sm:gap-2 pt-2 flex-nowrap w-full overflow-visible">
                 {['Fashion', 'Beauty', 'Lifestyle', 'Travel', 'Self Care'].map((tag, idx) => (
                   <span
                     key={idx}
-                    className="px-3.5 sm:px-4 py-1.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/10 text-xs sm:text-[13px] font-medium text-neutral-200 transition-all shrink-0 whitespace-nowrap shadow-xs cursor-default select-none"
+                    className="px-2.5 sm:px-3 py-1 rounded-full bg-white/10 hover:bg-white/15 border border-white/10 text-[11px] sm:text-xs font-medium text-neutral-200 transition-all shrink-0 whitespace-nowrap shadow-xs cursor-default select-none"
                   >
                     {tag}
                   </span>
@@ -328,18 +328,18 @@ export default function InfluencerPortfolioPage() {
             </div>
           </div>
 
-          {/* Right Side: Script Slogan + Chic Model Cutout */}
-          <div className="hidden lg:flex items-center gap-6 shrink-0 relative pr-2">
-            <div className="text-right select-none">
-              <span className="block text-2xl xl:text-3xl font-serif italic text-white/95 leading-tight tracking-wide drop-shadow-md">
+          {/* Right Side: Script Slogan + Chic Model Cutout (Responsive & Non-Clipping) */}
+          <div className="hidden lg:flex items-center gap-3.5 xl:gap-5 shrink-0 relative pr-1">
+            <div className="text-right select-none hidden sm:block">
+              <span className="block text-base xl:text-xl 2xl:text-2xl font-serif italic text-white/95 leading-tight tracking-wide drop-shadow-md">
                 Dream Big,
               </span>
-              <span className="block text-2xl xl:text-3xl font-serif italic text-white/90 leading-tight tracking-wide drop-shadow-md">
+              <span className="block text-base xl:text-xl 2xl:text-2xl font-serif italic text-white/90 leading-tight tracking-wide drop-shadow-md">
                 Create More &hearts;
               </span>
             </div>
 
-            <div className="relative w-40 h-48 xl:w-48 xl:h-56 overflow-hidden rounded-2xl">
+            <div className="relative w-28 h-36 xl:w-36 xl:h-44 2xl:w-44 2xl:h-52 overflow-hidden rounded-2xl shadow-xl">
               <img
                 src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80"
                 alt="Creator Profile"
@@ -352,7 +352,7 @@ export default function InfluencerPortfolioPage() {
       </section>
 
       {/* ========================================================
-          4 STATS CARDS (Exact Replica of Image 1 - Ultra Attractive Glowing Cards)
+          4 STATS CARDS (Exact Replica of Image 1 - Animated Glowing Cards)
          ======================================================== */}
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {statCards.map((card) => {
@@ -360,16 +360,16 @@ export default function InfluencerPortfolioPage() {
           return (
             <div
               key={card.id}
-              className={`p-4 sm:p-5 rounded-2xl ${card.cardBg} border ${card.border} transition-all duration-300 shadow-xl relative overflow-hidden flex flex-col justify-between group min-h-[110px]`}
+              className={`p-4 sm:p-5 rounded-2xl ${card.cardBg} border ${card.border} transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-2xl relative overflow-hidden flex flex-col justify-between group min-h-[115px] cursor-default`}
             >
-              {/* Corner Ambient Glowing Backlights */}
-              <div className={`absolute -top-10 -left-10 w-28 h-28 rounded-full ${card.glowBg} blur-2xl pointer-events-none group-hover:scale-125 transition-transform duration-500`} />
-              <div className={`absolute -bottom-8 -right-8 w-24 h-24 rounded-full ${card.glowBg} blur-2xl pointer-events-none`} />
+              {/* Corner Ambient Glowing Backlights with Pulse Animation */}
+              <div className={`absolute -top-10 -left-10 w-28 h-28 rounded-full ${card.glowBg} blur-2xl pointer-events-none animate-pulse`} />
+              <div className={`absolute -bottom-8 -right-8 w-24 h-24 rounded-full ${card.glowBg} blur-2xl pointer-events-none opacity-60 group-hover:opacity-100 transition-opacity`} />
 
               {/* Main Info Row: Glowing Squircle Icon + Text Data */}
               <div className="flex items-center gap-3.5 relative z-10">
-                {/* Glowing Icon Container with vibrant radial gradient and shadow */}
-                <div className={`w-12 h-12 rounded-2xl ${card.iconBg} ${card.iconShadow} flex items-center justify-center shrink-0 text-white transition-transform duration-300 group-hover:scale-105`}>
+                {/* Glowing Icon Container with Hover Bounce & Scale */}
+                <div className={`w-12 h-12 rounded-2xl ${card.iconBg} ${card.iconShadow} flex items-center justify-center shrink-0 text-white transition-all duration-300 group-hover:scale-110 group-hover:-rotate-3`}>
                   <Icon className="w-5 h-5 stroke-[2.2] drop-shadow-md" />
                 </div>
 
@@ -378,38 +378,46 @@ export default function InfluencerPortfolioPage() {
                   <p className="text-xs text-neutral-300 font-medium truncate">
                     {card.label}
                   </p>
-                  <p className="text-2xl sm:text-[26px] font-medium text-white tracking-tight leading-tight mt-0.5">
+                  <p className="text-2xl sm:text-[26px] font-medium text-white tracking-tight leading-tight mt-0.5 group-hover:text-white/95 transition-colors">
                     {card.value}
                   </p>
                 </div>
               </div>
 
-              {/* Bottom Row: Growth indicator & Neon Wavy Sparkline */}
+              {/* Bottom Row: Growth indicator & Animated Neon Wavy Sparkline */}
               <div className="flex items-end justify-between pt-3 mt-1.5 relative z-10">
-                <span className="text-[11px] text-emerald-400 font-medium flex items-center gap-1 shrink-0">
-                  <span className="text-xs font-bold">&uarr;</span> {card.growth}
+                <span className="text-[11px] text-emerald-400 font-medium flex items-center gap-1 shrink-0 group-hover:translate-x-0.5 transition-transform">
+                  <span className="text-xs font-bold group-hover:-translate-y-0.5 transition-transform duration-200">&uarr;</span> {card.growth}
                 </span>
 
-                {/* Glowing Neon Wavy Line */}
-                <div className="relative w-24 sm:w-28 h-7 -mb-0.5 shrink-0">
+                {/* Animated Glowing Neon Wavy Line */}
+                <div className="relative w-24 sm:w-28 h-7 -mb-0.5 shrink-0 group-hover:scale-105 transition-transform duration-300">
                   <svg className="w-full h-full overflow-visible" viewBox="0 0 120 28" fill="none">
-                    {/* Shadow / glow blur stroke */}
+                    {/* Shadow / glow blur stroke with pulsating neon breath */}
                     <path
                       d={card.wavePath}
                       stroke={card.waveColor}
                       strokeWidth="5"
                       strokeLinecap="round"
                       strokeLinejoin="round"
-                      className="opacity-40 blur-[3px]"
+                      className="opacity-45 blur-[3px] animate-pulse"
                     />
-                    {/* Main crisp neon stroke */}
+                    {/* Main crisp neon stroke with gradient beam */}
                     <path
                       d={card.wavePath}
-                      stroke={card.waveColor}
+                      stroke={`url(#neonWave-${card.id})`}
                       strokeWidth="2.5"
                       strokeLinecap="round"
                       strokeLinejoin="round"
+                      className="transition-all duration-300 group-hover:stroke-[3]"
                     />
+                    <defs>
+                      <linearGradient id={`neonWave-${card.id}`} x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stopColor={card.waveColor} stopOpacity="0.5" />
+                        <stop offset="70%" stopColor={card.waveColor} stopOpacity="1" />
+                        <stop offset="100%" stopColor="#ffffff" stopOpacity="1" />
+                      </linearGradient>
+                    </defs>
                   </svg>
                 </div>
               </div>
