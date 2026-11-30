@@ -1,144 +1,740 @@
 "use client";
-import React, { useEffect, useState } from 'react';
+
+import React, { useState } from 'react';
+import Link from 'next/link';
 import { 
   BarChart3, 
+  BarChart2,
   TrendingUp, 
   Users, 
   Eye, 
   Heart, 
   Share2, 
   Sparkles, 
-  CheckCircle2, 
-  Clock, 
+  Star,
+  Bell, 
   Calendar,
-  ExternalLink,
-  ShieldCheck,
-  RefreshCw,
-  Loader2
+  ArrowRight,
+  ChevronDown,
+  Info,
+  Play,
+  MessageCircle,
+  Send,
+  Video
 } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import influencerService, { InfluencerProfile } from '@/services/influencer.service';
-import marketplaceService from '@/services/marketplace.service';
+import { useAuth } from '@/components/auth/AuthProvider';
+
+type Timeframe = '7D' | '30D' | '90D' | '1Y';
 
 export default function InfluencerAnalyticsPage() {
-  const [profile, setProfile] = useState<InfluencerProfile | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
+  const [selectedTimeframe, setSelectedTimeframe] = useState<Timeframe>('30D');
+  const [dateDropdownOpen, setDateDropdownOpen] = useState(false);
+  const [selectedDateRange, setSelectedDateRange] = useState('Last 30 Days');
 
-  useEffect(() => {
-    influencerService.getMyProfile()
-      .then(res => {
-        if (res.success && res.data) setProfile(res.data);
-      })
-      .finally(() => setLoading(false));
-  }, []);
+  const dateRangeOptions = [
+    'Last 7 Days',
+    'Last 30 Days',
+    'Last 90 Days',
+    'Year to Date',
+    'All Time'
+  ];
 
-  const followerCount = profile?.follower_count || 0;
-  const engagementRate = profile?.engagement_rate || 0.0;
-  const estReach = followerCount > 0 ? Math.round(followerCount * 0.35) : 0;
-  const estImpressions = followerCount > 0 ? Math.round(followerCount * 0.72) : 0;
+  // 4 Top Stats matching Image 2
+  const statCards = [
+    {
+      id: 'followers',
+      label: 'Total Followers',
+      value: '25,000',
+      growth: '+12.5% vs last month',
+      growthColor: 'text-[#38bdf8]',
+      icon: Users,
+      cardBg: 'bg-gradient-to-b from-[#2a0e54] via-[#1a0b36] to-[#0e0f19]',
+      border: 'border-purple-500/30 hover:border-purple-500/60 shadow-purple-950/40',
+      iconBg: 'bg-gradient-to-tr from-[#6b21a8] to-[#a855f7]',
+      iconShadow: 'shadow-lg shadow-purple-500/30',
+      waveColor: '#be32ff',
+      wavePath: 'M 0,25 C 20,32 35,14 55,22 C 75,30 90,8 110,18 C 122,26 130,10 140,4',
+    },
+    {
+      id: 'engagement',
+      label: 'Avg Engagement Rate',
+      value: '4.2%',
+      growth: '+0.8% vs last month',
+      growthColor: 'text-emerald-400',
+      icon: Heart,
+      cardBg: 'bg-gradient-to-b from-[#0c3666] via-[#092244] to-[#0e0f19]',
+      border: 'border-cyan-500/30 hover:border-cyan-500/60 shadow-cyan-950/40',
+      iconBg: 'bg-gradient-to-tr from-[#0284c7] to-[#38bdf8]',
+      iconShadow: 'shadow-lg shadow-cyan-500/30',
+      waveColor: '#00d2ff',
+      wavePath: 'M 0,28 C 22,20 38,32 58,16 C 78,28 92,12 112,24 C 124,14 132,8 140,6',
+    },
+    {
+      id: 'reach',
+      label: 'Total Reach',
+      value: '8,750',
+      growth: '+18.3% vs last month',
+      growthColor: 'text-emerald-400',
+      icon: BarChart2,
+      cardBg: 'bg-gradient-to-b from-[#552e0c] via-[#381d07] to-[#0e0f19]',
+      border: 'border-amber-500/30 hover:border-amber-500/60 shadow-amber-950/40',
+      iconBg: 'bg-gradient-to-tr from-[#b45309] to-[#fbbf24]',
+      iconShadow: 'shadow-lg shadow-amber-500/30',
+      waveColor: '#f59e0b',
+      wavePath: 'M 0,24 C 20,30 35,16 55,24 C 75,32 90,14 110,22 C 122,28 130,14 140,8',
+    },
+    {
+      id: 'monthlyReach',
+      label: 'Estimated Monthly Reach',
+      value: '18,000',
+      growth: '+22.1% vs last month',
+      growthColor: 'text-emerald-400',
+      icon: Eye,
+      cardBg: 'bg-gradient-to-b from-[#0b4832] via-[#082e20] to-[#0e0f19]',
+      border: 'border-emerald-500/30 hover:border-emerald-500/60 shadow-emerald-950/40',
+      iconBg: 'bg-gradient-to-tr from-[#047857] to-[#34d399]',
+      iconShadow: 'shadow-lg shadow-emerald-500/30',
+      waveColor: '#10b981',
+      wavePath: 'M 0,28 C 20,22 38,30 58,18 C 78,26 92,10 112,20 C 124,12 132,6 140,4',
+    },
+  ];
+
+  // Activities timeline
+  const recentActivities = [
+    {
+      id: '1',
+      text: 'Your post got 12.5K likes',
+      time: '2h ago',
+    },
+    {
+      id: '2',
+      text: 'New collaboration opportunity',
+      time: '3h ago',
+    },
+    {
+      id: '3',
+      text: 'You reached 18K people',
+      time: '1 day ago',
+    },
+  ];
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-300">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-white/10 gap-3">
+    <div className="space-y-6 max-w-7xl mx-auto pb-4 font-sans antialiased text-white">
+      
+      {/* Dynamic Keyframes for Neon Curves & Pulses */}
+      <style>{`
+        @keyframes laserFlowAnalytics {
+          0% {
+            stroke-dashoffset: 260;
+          }
+          100% {
+            stroke-dashoffset: 0;
+          }
+        }
+        @keyframes chartLaserStream {
+          0% {
+            stroke-dashoffset: 650;
+          }
+          100% {
+            stroke-dashoffset: 0;
+          }
+        }
+        @keyframes areaBreatheAnalytics {
+          0%, 100% {
+            opacity: 0.6;
+          }
+          50% {
+            opacity: 0.95;
+          }
+        }
+      `}</style>
+
+      {/* ========================================================
+          TOP HEADER BANNER (Matching Image 2)
+         ======================================================== */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
         <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-2">
-            <BarChart3 className="w-6 h-6 text-[#be32ff]" /> Social Analytics &amp; Portfolio
+          <h1 className="text-xl sm:text-2xl font-medium text-white tracking-tight flex items-center gap-2.5">
+            <BarChart3 className="w-6 h-6 text-[#be32ff] drop-shadow-[0_0_8px_#be32ff]" />
+            <span>
+              Influencer <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#f0449b] to-[#be32ff]">Analytics</span>
+            </span>
           </h1>
-          <p className="text-xs text-neutral-400 mt-1">
-            Verified platform reach, authentic engagement metrics, and completed brand campaign deliverables.
+          <p className="text-xs sm:text-sm text-neutral-400 font-normal mt-0.5">
+            Track your performance, grow your audience and unlock new opportunities
           </p>
+        </div>
+
+        {/* Right Action Controls: Date Range Dropdown + Notification Bell */}
+        <div className="flex items-center gap-3 shrink-0">
+          {/* Date Range Dropdown */}
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setDateDropdownOpen(!dateDropdownOpen)}
+              className="h-9 px-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 hover:text-white flex items-center gap-2 transition-colors cursor-pointer"
+            >
+              <Calendar className="w-3.5 h-3.5 text-neutral-400" />
+              <span>{selectedDateRange}</span>
+              <ChevronDown className="w-3.5 h-3.5 text-neutral-400" />
+            </button>
+
+            {dateDropdownOpen && (
+              <div className="absolute right-0 top-full mt-1.5 z-40 w-44 rounded-xl bg-[#141523] border border-white/10 shadow-2xl py-1 backdrop-blur-md">
+                {dateRangeOptions.map((opt) => (
+                  <button
+                    key={opt}
+                    type="button"
+                    onClick={() => { setSelectedDateRange(opt); setDateDropdownOpen(false); }}
+                    className={`w-full text-left px-3.5 py-1.5 text-xs transition-colors cursor-pointer ${
+                      selectedDateRange === opt ? 'text-[#be32ff] bg-purple-500/10 font-medium' : 'text-neutral-300 hover:text-white hover:bg-white/5'
+                    }`}
+                  >
+                    {opt}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Notification Bell with Badge */}
+          <button 
+            type="button"
+            aria-label="Notifications"
+            className="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-neutral-300 hover:text-white relative transition-colors cursor-pointer"
+          >
+            <Bell className="w-4 h-4" />
+            <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#f0449b] text-white text-[9px] font-medium flex items-center justify-center shadow-md">
+              3
+            </span>
+          </button>
         </div>
       </div>
 
-      {/* Metrics Grid */}
+      {/* ========================================================
+          4 TOP METRIC CARDS (Matching Image 2 - Glowing Liquid Waves)
+         ======================================================== */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="bg-[#0e0f17] border-white/10 rounded-2xl p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-neutral-400 font-medium">Total Followers</span>
-            <div className="p-2 rounded-xl bg-purple-500/10 text-[#be32ff]">
-              <Users className="w-4 h-4" />
-            </div>
-          </div>
-          <p className="text-2xl font-black text-white mt-2">
-            {loading ? "..." : Number(followerCount).toLocaleString()}
-          </p>
-          <span className="text-[11px] text-emerald-400 font-semibold flex items-center gap-1 mt-1">
-            <TrendingUp className="w-3 h-3" /> Live verified audience
-          </span>
-        </Card>
+        {statCards.map((card) => {
+          const Icon = card.icon;
+          return (
+            <div
+              key={card.id}
+              className={`p-4 sm:p-5 rounded-2xl ${card.cardBg} border ${card.border} transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl relative overflow-hidden flex flex-col justify-between min-h-[125px] group cursor-default`}
+            >
+              {/* Top Row: Squircle Icon + Label */}
+              <div className="flex items-center gap-3 relative z-10">
+                <div className={`w-10 h-10 rounded-2xl ${card.iconBg} ${card.iconShadow} flex items-center justify-center text-white shrink-0 group-hover:scale-105 transition-transform`}>
+                  <Icon className="w-4 h-4 stroke-[2.2]" />
+                </div>
+                <div className="min-w-0">
+                  <span className="text-xs text-neutral-300 font-medium truncate block">
+                    {card.label}
+                  </span>
+                  <span className="text-2xl font-medium text-white tracking-tight leading-tight block mt-0.5">
+                    {card.value}
+                  </span>
+                </div>
+              </div>
 
-        <Card className="bg-[#0e0f17] border-white/10 rounded-2xl p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-neutral-400 font-medium">Avg Engagement Rate</span>
-            <div className="p-2 rounded-xl bg-pink-500/10 text-pink-400">
-              <Heart className="w-4 h-4" />
-            </div>
-          </div>
-          <p className="text-2xl font-black text-white mt-2">
-            {loading ? "..." : `${engagementRate}%`}
-          </p>
-          <span className="text-[11px] text-neutral-400 mt-1 block">
-            Across recent Reels &amp; Posts
-          </span>
-        </Card>
+              {/* Bottom Row: Growth indicator & Neon Flowing Sparkline */}
+              <div className="flex items-end justify-between pt-3 relative z-10">
+                <span className={`text-[11px] ${card.growthColor} font-medium flex items-center gap-1 shrink-0`}>
+                  <span>&uarr;</span> {card.growth}
+                </span>
 
-        <Card className="bg-[#0e0f17] border-white/10 rounded-2xl p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-neutral-400 font-medium">Estimated Monthly Reach</span>
-            <div className="p-2 rounded-xl bg-orange-500/10 text-[#fc9a5d]">
-              <Eye className="w-4 h-4" />
+                {/* Animated Glowing Dual-Layer Wave Line */}
+                <div className="w-24 sm:w-28 h-8 -mb-1 shrink-0">
+                  <svg className="w-full h-full overflow-visible" viewBox="0 0 140 36" fill="none">
+                    {/* Layer 1: Glow shadow */}
+                    <path
+                      d={card.wavePath}
+                      stroke={card.waveColor}
+                      strokeWidth="5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="opacity-40 blur-[3px]"
+                    />
+                    {/* Layer 2: Sharp Line */}
+                    <path
+                      d={card.wavePath}
+                      stroke={card.waveColor}
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    {/* Layer 3: Running White Laser Pulse */}
+                    <path
+                      d={card.wavePath}
+                      stroke="#ffffff"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeDasharray="36 140"
+                      style={{
+                        animation: 'laserFlowAnalytics 2.2s linear infinite',
+                        filter: `drop-shadow(0 0 6px ${card.waveColor})`
+                      }}
+                    />
+                  </svg>
+                </div>
+              </div>
             </div>
-          </div>
-          <p className="text-2xl font-black text-white mt-2">
-            {loading ? "..." : Number(estReach).toLocaleString()}
-          </p>
-          <span className="text-[11px] text-neutral-400 mt-1 block">
-            Unique profile accounts
-          </span>
-        </Card>
-
-        <Card className="bg-[#0e0f17] border-white/10 rounded-2xl p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-neutral-400 font-medium">Est. Impressions</span>
-            <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-400">
-              <Sparkles className="w-4 h-4" />
-            </div>
-          </div>
-          <p className="text-2xl font-black text-white mt-2">
-            {loading ? "..." : Number(estImpressions).toLocaleString()}
-          </p>
-          <span className="text-[11px] text-neutral-400 mt-1 block">
-            Estimated campaign views
-          </span>
-        </Card>
+          );
+        })}
       </div>
 
-      {/* Media Kit Breakdown */}
-      <Card className="bg-[#0e0f17] border-white/10 rounded-2xl p-6 space-y-4">
-        <h3 className="text-sm font-bold text-white flex items-center gap-2">
-          <ShieldCheck className="w-4 h-4 text-emerald-400" /> Public Media Kit &amp; Rate Structure
-        </h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-          <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5 space-y-1">
-            <span className="text-neutral-400">Standard Reel Deliverable</span>
-            <p className="text-lg font-bold text-white">₹{Number(profile?.expectedPricePerPost || 5000).toLocaleString()}</p>
-            <p className="text-[11px] text-neutral-500">Includes 30-60s Reel, caption, and 30-day usage.</p>
+      {/* ========================================================
+          MIDDLE ROW (Left: Performance Overview Chart | Right: Top Performing Content)
+         ======================================================== */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        
+        {/* Left Column (8 cols): Performance Overview Chart Card */}
+        <div className="lg:col-span-8 p-5 sm:p-6 rounded-2xl bg-[#0e0f19] border border-white/10 shadow-xl space-y-4">
+          
+          {/* Header Row: Title + Timeframe Pills + Legend */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-white/5">
+            <div className="flex items-center gap-2">
+              <BarChart3 className="w-4 h-4 text-[#38bdf8]" />
+              <h2 className="text-sm sm:text-base font-medium text-white flex items-center gap-1.5">
+                <span>Performance Overview</span>
+                <Info className="w-3.5 h-3.5 text-neutral-400" />
+              </h2>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              {/* Timeframe Pills: 7D, 30D, 90D, 1Y */}
+              <div className="flex items-center p-0.5 rounded-xl bg-white/5 border border-white/10 text-xs">
+                {(['7D', '30D', '90D', '1Y'] as Timeframe[]).map((tf) => (
+                  <button
+                    key={tf}
+                    type="button"
+                    onClick={() => setSelectedTimeframe(tf)}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+                      selectedTimeframe === tf
+                        ? 'bg-gradient-to-r from-[#6b1cb0] to-[#be32ff] text-white shadow-md'
+                        : 'text-neutral-400 hover:text-white'
+                    }`}
+                  >
+                    {tf}
+                  </button>
+                ))}
+              </div>
+
+              {/* Graph Legend (Image 2 exact colors) */}
+              <div className="flex items-center gap-2.5 text-[11px] text-neutral-400">
+                <span className="flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-[#be32ff]" />
+                  <span>Followers</span>
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-[#f0449b]" />
+                  <span>Reach</span>
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-[#00d2ff]" />
+                  <span>Engagement Rate</span>
+                </span>
+              </div>
+            </div>
           </div>
-          <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5 space-y-1">
-            <span className="text-neutral-400">Story Series (3 Slides)</span>
-            <p className="text-lg font-bold text-white">₹{Math.round(Number(profile?.expectedPricePerPost || 5000) * 0.5).toLocaleString()}</p>
-            <p className="text-[11px] text-neutral-500">Includes sticker links and swipe-up CTAs.</p>
-          </div>
-          <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5 space-y-1">
-            <span className="text-neutral-400">Dedicated YouTube Video</span>
-            <p className="text-lg font-bold text-white">₹{Math.round(Number(profile?.expectedPricePerPost || 5000) * 2.2).toLocaleString()}</p>
-            <p className="text-[11px] text-neutral-500">Includes dedicated review and description links.</p>
+
+          {/* Glowing SVG Multi-Line Chart */}
+          <div className="w-full pt-2">
+            <svg className="w-full h-56 sm:h-64 overflow-visible" viewBox="0 0 600 230" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="analyticsPurpleArea" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#be32ff" stopOpacity="0.28" />
+                  <stop offset="100%" stopColor="#be32ff" stopOpacity="0.0" />
+                </linearGradient>
+                <linearGradient id="analyticsPinkArea" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#f0449b" stopOpacity="0.18" />
+                  <stop offset="100%" stopColor="#f0449b" stopOpacity="0.0" />
+                </linearGradient>
+              </defs>
+
+              {/* Horizontal Grid Lines */}
+              <line x1="40" y1="30" x2="590" y2="30" stroke="rgba(255,255,255,0.06)" strokeDasharray="3 3" />
+              <line x1="40" y1="75" x2="590" y2="75" stroke="rgba(255,255,255,0.06)" strokeDasharray="3 3" />
+              <line x1="40" y1="120" x2="590" y2="120" stroke="rgba(255,255,255,0.06)" strokeDasharray="3 3" />
+              <line x1="40" y1="165" x2="590" y2="165" stroke="rgba(255,255,255,0.06)" strokeDasharray="3 3" />
+              <line x1="40" y1="200" x2="590" y2="200" stroke="rgba(255,255,255,0.06)" />
+
+              {/* Y-axis Labels */}
+              <text x="32" y="34" textAnchor="end" fill="rgba(255,255,255,0.4)" fontSize="10">20K</text>
+              <text x="32" y="79" textAnchor="end" fill="rgba(255,255,255,0.4)" fontSize="10">15K</text>
+              <text x="32" y="124" textAnchor="end" fill="rgba(255,255,255,0.4)" fontSize="10">10K</text>
+              <text x="32" y="169" textAnchor="end" fill="rgba(255,255,255,0.4)" fontSize="10">5K</text>
+              <text x="32" y="204" textAnchor="end" fill="rgba(255,255,255,0.4)" fontSize="10">0K</text>
+
+              {/* Area Fill for Followers */}
+              <path
+                d="M60,170 C130,130 210,120 300,110 C390,95 490,110 570,85 L570,200 L60,200 Z"
+                fill="url(#analyticsPurpleArea)"
+                style={{ animation: 'areaBreatheAnalytics 3.5s ease-in-out infinite' }}
+              />
+
+              {/* Line 1: Followers (Purple) */}
+              <path
+                d="M60,170 C130,130 210,120 300,110 C390,95 490,110 570,85"
+                fill="none"
+                stroke="#be32ff"
+                strokeWidth="5"
+                strokeLinecap="round"
+                className="opacity-40 blur-[3px]"
+              />
+              <path
+                d="M60,170 C130,130 210,120 300,110 C390,95 490,110 570,85"
+                fill="none"
+                stroke="#be32ff"
+                strokeWidth="2.8"
+                strokeLinecap="round"
+              />
+              <path
+                d="M60,170 C130,130 210,120 300,110 C390,95 490,110 570,85"
+                fill="none"
+                stroke="#ffffff"
+                strokeWidth="3.2"
+                strokeLinecap="round"
+                strokeDasharray="45 550"
+                style={{
+                  animation: 'chartLaserStream 2.8s linear infinite',
+                  filter: 'drop-shadow(0 0 7px #be32ff)'
+                }}
+              />
+
+              {/* Line 2: Reach (Pink) */}
+              <path
+                d="M60,185 C140,150 220,140 310,135 C400,120 480,135 570,110"
+                fill="none"
+                stroke="#f0449b"
+                strokeWidth="5"
+                strokeLinecap="round"
+                className="opacity-40 blur-[3px]"
+              />
+              <path
+                d="M60,185 C140,150 220,140 310,135 C400,120 480,135 570,110"
+                fill="none"
+                stroke="#f0449b"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+              />
+              <path
+                d="M60,185 C140,150 220,140 310,135 C400,120 480,135 570,110"
+                fill="none"
+                stroke="#ffffff"
+                strokeWidth="3"
+                strokeLinecap="round"
+                strokeDasharray="40 550"
+                style={{
+                  animation: 'chartLaserStream 3.2s linear infinite',
+                  animationDelay: '0.6s',
+                  filter: 'drop-shadow(0 0 7px #f0449b)'
+                }}
+              />
+
+              {/* Line 3: Engagement Rate (Cyan) */}
+              <path
+                d="M60,195 C140,175 220,165 310,160 C400,145 490,160 570,135"
+                fill="none"
+                stroke="#00d2ff"
+                strokeWidth="4"
+                strokeLinecap="round"
+                className="opacity-40 blur-[3px]"
+              />
+              <path
+                d="M60,195 C140,175 220,165 310,160 C400,145 490,160 570,135"
+                fill="none"
+                stroke="#00d2ff"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+              />
+              <path
+                d="M60,195 C140,175 220,165 310,160 C400,145 490,160 570,135"
+                fill="none"
+                stroke="#ffffff"
+                strokeWidth="3"
+                strokeLinecap="round"
+                strokeDasharray="35 550"
+                style={{
+                  animation: 'chartLaserStream 2.6s linear infinite',
+                  animationDelay: '1.2s',
+                  filter: 'drop-shadow(0 0 6px #00d2ff)'
+                }}
+              />
+
+              {/* Endpoint Data Points with Glow */}
+              <circle cx="570" cy="85" r="5" fill="#be32ff" stroke="#ffffff" strokeWidth="2" className="filter drop-shadow-[0_0_8px_#be32ff]" />
+              <circle cx="570" cy="110" r="4.5" fill="#f0449b" stroke="#ffffff" strokeWidth="1.5" className="filter drop-shadow-[0_0_6px_#f0449b]" />
+              <circle cx="570" cy="135" r="4.5" fill="#00d2ff" stroke="#ffffff" strokeWidth="1.5" className="filter drop-shadow-[0_0_6px_#00d2ff]" />
+
+              {/* X-axis Labels */}
+              <text x="60" y="222" textAnchor="middle" fill="rgba(255,255,255,0.4)" fontSize="10">Oct 1</text>
+              <text x="187" y="222" textAnchor="middle" fill="rgba(255,255,255,0.4)" fontSize="10">Oct 7</text>
+              <text x="314" y="222" textAnchor="middle" fill="rgba(255,255,255,0.4)" fontSize="10">Oct 14</text>
+              <text x="442" y="222" textAnchor="middle" fill="rgba(255,255,255,0.4)" fontSize="10">Oct 21</text>
+              <text x="570" y="222" textAnchor="middle" fill="rgba(255,255,255,0.9)" fontSize="10" fontWeight="500">Oct 30</text>
+            </svg>
           </div>
         </div>
-      </Card>
+
+        {/* Right Column (4 cols): Top Performing Content Card */}
+        <div className="lg:col-span-4 p-5 sm:p-6 rounded-2xl bg-[#0e0f19] border border-white/10 shadow-xl space-y-4 flex flex-col justify-between">
+          
+          <div className="space-y-4">
+            {/* Header */}
+            <div className="flex items-center justify-between pb-2 border-b border-white/5">
+              <div className="flex items-center gap-2">
+                <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
+                <h2 className="text-sm sm:text-base font-medium text-white">
+                  Top Performing Content
+                </h2>
+              </div>
+              <Link
+                href="/influencer/content"
+                className="text-xs font-medium text-[#be32ff] hover:text-[#d87aff] flex items-center gap-1 transition-colors"
+              >
+                <span>View All</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+
+            {/* Split Content: Video Thumbnail + Metrics Details */}
+            <div className="flex items-start gap-3.5">
+              
+              {/* Creator Festive Look Thumbnail */}
+              <div className="relative w-28 sm:w-32 aspect-[4/5] rounded-2xl overflow-hidden bg-black/40 shrink-0 border border-white/10 shadow-lg group cursor-pointer">
+                <img
+                  src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80"
+                  alt="Diwali Special Look"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none" />
+
+                {/* Centered Play Button */}
+                <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                  <div className="w-9 h-9 rounded-full bg-white/25 backdrop-blur-md flex items-center justify-center text-white shadow-lg group-hover:scale-110 transition-transform">
+                    <Play className="w-4 h-4 fill-white ml-0.5" />
+                  </div>
+                </div>
+
+                {/* Bottom View Count Badge */}
+                <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-md bg-black/60 backdrop-blur-md text-[10px] font-medium text-white flex items-center gap-1">
+                  <Eye className="w-3 h-3 text-neutral-300" />
+                  <span>125K</span>
+                </span>
+              </div>
+
+              {/* Right Post Stats */}
+              <div className="min-w-0 space-y-2 flex-1">
+                <div>
+                  <h3 className="text-sm font-medium text-white truncate">
+                    Diwali Special Look ✨
+                  </h3>
+                  <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-medium border border-emerald-500/30">
+                    +32.5% Reach
+                  </span>
+                </div>
+
+                {/* Likes, Comments, Shares */}
+                <div className="flex items-center gap-2.5 text-xs text-neutral-300 pt-1">
+                  <span className="flex items-center gap-1">
+                    <Heart className="w-3.5 h-3.5 text-rose-400 fill-rose-400" />
+                    <span>12.5K</span>
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <MessageCircle className="w-3.5 h-3.5 text-[#38bdf8]" />
+                    <span>542</span>
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <Send className="w-3.5 h-3.5 text-purple-400" />
+                    <span>1.2K</span>
+                  </span>
+                </div>
+
+                <p className="text-[10px] text-neutral-400 pt-1">
+                  Published • 2 days ago
+                </p>
+              </div>
+
+            </div>
+          </div>
+
+          {/* View Details Button */}
+          <Link
+            href="/influencer/content"
+            className="w-full py-2 px-4 rounded-xl bg-white/5 hover:bg-white/10 border border-purple-500/30 text-xs font-medium text-white text-center flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <span>View Details</span>
+            <ArrowRight className="w-3.5 h-3.5 text-[#be32ff]" />
+          </Link>
+
+        </div>
+
+      </div>
+
+      {/* ========================================================
+          BOTTOM ROW (3 Columns: Audience Insights | Growth Summary | Recent Activities)
+         ======================================================== */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5">
+        
+        {/* Card 1 (4 cols): Audience Insights (Donut Chart) */}
+        <div className="lg:col-span-4 p-5 sm:p-6 rounded-2xl bg-[#0e0f19] border border-white/10 shadow-xl space-y-4">
+          <div className="flex items-center justify-between pb-2 border-b border-white/5">
+            <div className="flex items-center gap-2">
+              <Users className="w-4 h-4 text-[#be32ff]" />
+              <h2 className="text-sm font-medium text-white">Audience Insights</h2>
+            </div>
+            <button type="button" className="text-xs font-medium text-[#be32ff] hover:text-[#d87aff] flex items-center gap-1 transition-colors">
+              <span>View Details</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          <div className="flex items-center justify-between gap-4 pt-1">
+            {/* SVG Donut Chart */}
+            <div className="relative w-28 h-28 flex items-center justify-center shrink-0">
+              <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
+                {/* Background Track */}
+                <circle cx="50" cy="50" r="38" stroke="rgba(255,255,255,0.06)" strokeWidth="12" fill="none" />
+                {/* Male Segment (Cyan 32%) */}
+                <circle
+                  cx="50"
+                  cy="50"
+                  r="38"
+                  stroke="#00d2ff"
+                  strokeWidth="12"
+                  strokeDasharray="76.5 162"
+                  strokeDashoffset="-162.5"
+                  fill="none"
+                  strokeLinecap="round"
+                />
+                {/* Female Segment (Pink 68%) */}
+                <circle
+                  cx="50"
+                  cy="50"
+                  r="38"
+                  stroke="#f0449b"
+                  strokeWidth="12"
+                  strokeDasharray="162.5 76.5"
+                  strokeDashoffset="0"
+                  fill="none"
+                  strokeLinecap="round"
+                />
+              </svg>
+              {/* Donut Center Label */}
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+                <span className="text-base font-medium text-white leading-tight">68%</span>
+                <span className="text-[10px] text-neutral-400">Female</span>
+              </div>
+            </div>
+
+            {/* Legend Stats Table */}
+            <div className="space-y-2 flex-1 text-xs">
+              <div className="flex items-center justify-between">
+                <span className="flex items-center gap-1.5 text-neutral-300">
+                  <span className="w-2 h-2 rounded-full bg-[#f0449b]" />
+                  <span>Female</span>
+                </span>
+                <span className="font-medium text-white">68%</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="flex items-center gap-1.5 text-neutral-300">
+                  <span className="w-2 h-2 rounded-full bg-[#00d2ff]" />
+                  <span>Male</span>
+                </span>
+                <span className="font-medium text-white">32%</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="flex items-center gap-1.5 text-neutral-300">
+                  <span className="w-2 h-2 rounded-full bg-[#be32ff]" />
+                  <span>Others</span>
+                </span>
+                <span className="font-medium text-white">0%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Card 2 (4 cols): Growth Summary */}
+        <div className="lg:col-span-4 p-5 sm:p-6 rounded-2xl bg-[#0e0f19] border border-white/10 shadow-xl space-y-4">
+          <div className="flex items-center justify-between pb-2 border-b border-white/5">
+            <div className="flex items-center gap-2">
+              <TrendingUp className="w-4 h-4 text-[#f0449b]" />
+              <h2 className="text-sm font-medium text-white">Growth Summary</h2>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
+            {/* Followers Growth */}
+            <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5 text-center space-y-1">
+              <div className="w-7 h-7 mx-auto rounded-lg bg-purple-500/10 text-[#be32ff] flex items-center justify-center">
+                <Users className="w-3.5 h-3.5" />
+              </div>
+              <p className="text-xs font-medium text-white">+12.5%</p>
+              <p className="text-[10px] text-neutral-400">Followers</p>
+            </div>
+
+            {/* Reach Growth */}
+            <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5 text-center space-y-1">
+              <div className="w-7 h-7 mx-auto rounded-lg bg-pink-500/10 text-pink-400 flex items-center justify-center">
+                <Heart className="w-3.5 h-3.5" />
+              </div>
+              <p className="text-xs font-medium text-white">+18.3%</p>
+              <p className="text-[10px] text-neutral-400">Reach</p>
+            </div>
+
+            {/* Video Views Growth */}
+            <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5 text-center space-y-1">
+              <div className="w-7 h-7 mx-auto rounded-lg bg-cyan-500/10 text-cyan-400 flex items-center justify-center">
+                <Play className="w-3.5 h-3.5 fill-cyan-400" />
+              </div>
+              <p className="text-xs font-medium text-white">+20.1%</p>
+              <p className="text-[10px] text-neutral-400">Video Views</p>
+            </div>
+
+            {/* Engagement Growth */}
+            <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5 text-center space-y-1">
+              <div className="w-7 h-7 mx-auto rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
+                <Share2 className="w-3.5 h-3.5" />
+              </div>
+              <p className="text-xs font-medium text-white">+15.7%</p>
+              <p className="text-[10px] text-neutral-400">Engagement</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Card 3 (4 cols): Recent Activities */}
+        <div className="lg:col-span-4 p-5 sm:p-6 rounded-2xl bg-[#0e0f19] border border-white/10 shadow-xl space-y-4">
+          <div className="flex items-center justify-between pb-2 border-b border-white/5">
+            <div className="flex items-center gap-2">
+              <Bell className="w-4 h-4 text-pink-400" />
+              <h2 className="text-sm font-medium text-white">Recent Activities</h2>
+            </div>
+            <button type="button" className="text-xs font-medium text-[#be32ff] hover:text-[#d87aff] flex items-center gap-1 transition-colors">
+              <span>View All</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          <div className="space-y-3 pt-1 relative">
+            {/* Timeline line */}
+            <div className="absolute top-2 bottom-2 left-2 w-[1.5px] bg-purple-500/30" />
+
+            {recentActivities.map((act) => (
+              <div key={act.id} className="flex items-center justify-between pl-6 relative text-xs">
+                {/* Purple glowing beacon dot */}
+                <div className="absolute left-1 top-1/2 -translate-y-1/2 w-2.5 h-2.5 rounded-full bg-[#be32ff] border-2 border-[#0e0f19] shadow-sm shadow-purple-500/50" />
+                <span className="text-neutral-200 truncate pr-2">{act.text}</span>
+                <span className="text-[10px] text-neutral-400 shrink-0">{act.time}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+      </div>
+
     </div>
   );
 }
