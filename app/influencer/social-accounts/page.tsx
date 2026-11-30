@@ -328,6 +328,18 @@ function SocialAccountsContent() {
                           alt="Instagram"
                           className="w-11 h-11 rounded-2xl object-cover shadow-lg shrink-0"
                         />
+                      ) : p.id === 'facebook' ? (
+                        <img
+                          src="/images/facebook-logo.webp"
+                          alt="Facebook"
+                          className="w-11 h-11 rounded-full object-cover shadow-lg shrink-0"
+                        />
+                      ) : p.id === 'linkedin' ? (
+                        <img
+                          src="/images/linkedin-logo.webp"
+                          alt="LinkedIn"
+                          className="w-11 h-11 rounded-2xl object-cover shadow-lg shrink-0"
+                        />
                       ) : (
                         <div className={`w-11 h-11 rounded-2xl bg-gradient-to-tr ${p.gradient} flex items-center justify-center text-white shadow-lg shrink-0`}>
                           <Icon className="w-5 h-5" />
