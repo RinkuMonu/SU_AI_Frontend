@@ -205,34 +205,6 @@ export default function InfluencerDashboard() {
 
   // Banner input ref
   const bannerFileInputRef = useRef<HTMLInputElement>(null);
-
-  // Guard: incomplete influencers must complete onboarding first
-  useEffect(() => {
-    let isCancelled = false;
-
-    async function checkAccess() {
-      if (typeof window === 'undefined' || isAuthLoading) return;
-      if (!user) return;
-
-      try {
-        const onbStatus = await creatorOnboardingService.getInfluencerOnboardingStatus();
-        if (isCancelled) return;
-        if (!onbStatus.isCompleted) {
-          router.replace('/onboarding/influencer');
-        }
-      } catch (err) {
-        if (!isCancelled) {
-          router.replace('/onboarding/influencer');
-        }
-      }
-    }
-
-    checkAccess();
-
-    return () => {
-      isCancelled = true;
-    };
-  }, [user, isAuthLoading, router]);
   
   // Data States
   const [profile, setProfile] = useState<InfluencerProfile | null>(null);
@@ -809,7 +781,15 @@ export default function InfluencerDashboard() {
           </div>
         </div>
 
+        {/* Subtle Bottom Accent Gradient Bar inside Header Card */}
+        <div className="absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] opacity-80" />
       </section>
+
+      {/* Instant Static Gradient Light Bar directly under Header Card (Eliminates Delayed Pop-in and Layout Shift) */}
+      <div 
+        className="w-full h-[2.5px] rounded-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] shadow-[0_0_15px_rgba(190,50,255,0.6)] shrink-0" 
+        style={{ willChange: 'transform' }}
+      />
 
       {/* ========================================================
           2. COLLABORATION OPPORTUNITIES (RECOMMENDED BUSINESSES)
