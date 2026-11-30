@@ -6,7 +6,7 @@ import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { User, ShieldCheck, Sparkles, Save, CheckCircle2, AlertCircle, ArrowUpRight, ChevronDown, Info } from 'lucide-react';
+import { User, ShieldCheck, Sparkles, Save, CheckCircle2, AlertCircle, ArrowUpRight, ChevronDown, Info, Loader2 } from 'lucide-react';
 import { InstagramIcon, FacebookIcon, LinkedInIcon } from '@/components/social/SocialIcons';
 import influencerService, { InfluencerProfile } from '@/services/influencer.service';
 import { creatorOnboardingService } from '@/services/creator-onboarding.service';
@@ -52,6 +52,104 @@ export default function InfluencerProfilePage() {
 
   // Field-specific validation errors
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  // Username live validation & debounced duplicate checking
+  const [usernameChecking, setUsernameChecking] = useState(false);
+  const [usernameStatus, setUsernameStatus] = useState<{
+    available: boolean | null;
+    message: string;
+    suggestions: string[];
+  }>({
+    available: null,
+    message: '',
+    suggestions: [],
+  });
+
+  // Debounced username duplicate and format checking (500ms)
+  useEffect(() => {
+    if (!initialFormState) return;
+
+    const trimmed = username.trim();
+    const clean = trimmed.replace(/^@+/, '');
+    const initialClean = initialFormState.username.replace(/^@+/, '').trim();
+
+    // 1. Current registered handle unchanged
+    if (clean && clean.toLowerCase() === initialClean.toLowerCase()) {
+      setUsernameChecking(false);
+      setUsernameStatus({
+        available: true,
+        message: 'Current registered handle',
+        suggestions: [],
+      });
+      setFieldErrors(prev => ({ ...prev, username: '' }));
+      return;
+    }
+
+    // 2. Empty or only '@'
+    if (trimmed === '@' || !clean) {
+      setUsernameChecking(false);
+      setUsernameStatus({
+        available: false,
+        message: "Username cannot be just '@'. Please enter a valid handle.",
+        suggestions: [],
+      });
+      setFieldErrors(prev => ({
+        ...prev,
+        username: "Username cannot be just '@'. Please enter a valid handle.",
+      }));
+      return;
+    }
+
+    // 3. Minimum 3 characters
+    if (clean.length < 3) {
+      setUsernameChecking(false);
+      setUsernameStatus({
+        available: false,
+        message: 'Username must be at least 3 characters.',
+        suggestions: [],
+      });
+      setFieldErrors(prev => ({ ...prev, username: 'Username must be at least 3 characters.' }));
+      return;
+    }
+
+    // 4. Character format check
+    if (!/^[a-zA-Z0-9._]+$/.test(clean)) {
+      setUsernameChecking(false);
+      setUsernameStatus({
+        available: false,
+        message: 'Username can only contain letters, numbers, underscores, and dots.',
+        suggestions: [],
+      });
+      setFieldErrors(prev => ({
+        ...prev,
+        username: 'Username can only contain letters, numbers, underscores, and dots.',
+      }));
+      return;
+    }
+
+    // 5. Trigger debounced API check
+    setUsernameChecking(true);
+    const timer = setTimeout(async () => {
+      try {
+        const res = await creatorOnboardingService.checkUsernameAvailability(clean);
+        setUsernameChecking(false);
+        setUsernameStatus({
+          available: res.available,
+          message: res.message,
+          suggestions: res.suggestions || [],
+        });
+        if (!res.available) {
+          setFieldErrors(prev => ({ ...prev, username: res.message }));
+        } else {
+          setFieldErrors(prev => ({ ...prev, username: '' }));
+        }
+      } catch {
+        setUsernameChecking(false);
+      }
+    }, 500);
+
+    return () => clearTimeout(timer);
+  }, [username, initialFormState]);
 
   useEffect(() => {
     // 1. Instant load from local onboarding data if available
@@ -210,13 +308,17 @@ export default function InfluencerProfilePage() {
     }
 
     // 2. Username / Handle
-    const cleanUsername = username.replace(/^@/, '').trim();
+    const cleanUsername = username.replace(/^@+/, '').trim();
     if (!cleanUsername) {
-      errors.username = "Username / handle is required.";
+      errors.username = username.trim() === '@'
+        ? "Username cannot be just '@'. Please enter a valid handle."
+        : "Username / handle is required.";
     } else if (cleanUsername.length < 3 || cleanUsername.length > 30) {
       errors.username = "Username must be between 3 and 30 characters.";
     } else if (!/^[a-zA-Z0-9._]+$/.test(cleanUsername)) {
       errors.username = "Username can only contain letters, numbers, underscores, and dots.";
+    } else if (usernameStatus.available === false) {
+      errors.username = usernameStatus.message || "This username is already taken. Please choose another.";
     }
 
     // 3. Bio / Summary
@@ -456,18 +558,85 @@ export default function InfluencerProfilePage() {
             <div className="space-y-1.5">
               <Label className="text-xs text-neutral-300 font-semibold flex items-center justify-between">
                 <span>Username / Handle <span className="text-pink-400">*</span></span>
+                {usernameChecking && (
+                  <span className="text-[10px] text-pink-400 flex items-center gap-1 font-normal animate-pulse">
+                    <Loader2 className="w-3 h-3 animate-spin" /> Checking availability...
+                  </span>
+                )}
+                {!usernameChecking && usernameStatus.available === true && usernameStatus.message && (
+                  <span className="text-[10px] text-emerald-400 flex items-center gap-1 font-medium">
+                    <CheckCircle2 className="w-3 h-3" /> {usernameStatus.message}
+                  </span>
+                )}
               </Label>
-              <Input
-                value={username}
-                onChange={(e) => {
-                  setUsername(e.target.value);
-                  if (fieldErrors.username) setFieldErrors(prev => ({ ...prev, username: '' }));
-                }}
-                placeholder="e.g. @mayacreates"
-                className={`h-11 rounded-xl bg-black/40 text-xs text-white ${fieldErrors.username ? 'border-rose-500/80 focus-visible:ring-rose-500' : 'border-white/10'}`}
-              />
-              {fieldErrors.username && (
-                <p className="text-[11px] text-rose-400 font-medium">{fieldErrors.username}</p>
+              <div className="relative">
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400 text-xs font-semibold select-none">
+                  @
+                </span>
+                <Input
+                  value={username.startsWith('@') ? username.slice(1) : username}
+                  onChange={(e) => {
+                    const rawVal = e.target.value.replace(/^@+/, '');
+                    setUsername(rawVal ? `@${rawVal}` : '');
+                    if (fieldErrors.username) setFieldErrors(prev => ({ ...prev, username: '' }));
+                  }}
+                  placeholder="mayacreates"
+                  className={`h-11 pl-8 pr-10 rounded-xl bg-black/40 text-xs text-white ${
+                    fieldErrors.username || (usernameStatus.available === false && username.trim() !== '')
+                      ? 'border-rose-500/80 focus-visible:ring-rose-500'
+                      : usernameStatus.available === true && username.replace(/^@+/, '').trim() !== (initialFormState?.username?.replace(/^@+/, '').trim() || '')
+                      ? 'border-emerald-500/80 focus-visible:ring-emerald-500'
+                      : 'border-white/10'
+                  }`}
+                />
+                <div className="absolute right-3.5 top-1/2 -translate-y-1/2 flex items-center">
+                  {usernameChecking && (
+                    <Loader2 className="w-4 h-4 text-pink-400 animate-spin" />
+                  )}
+                  {!usernameChecking && usernameStatus.available === true && username.replace(/^@+/, '').trim() !== (initialFormState?.username?.replace(/^@+/, '').trim() || '') && (
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                  )}
+                  {!usernameChecking && ((usernameStatus.available === false && username.trim() !== '') || fieldErrors.username) && (
+                    <AlertCircle className="w-4 h-4 text-rose-400" />
+                  )}
+                </div>
+              </div>
+
+              {/* Error message */}
+              {(fieldErrors.username || (usernameStatus.available === false && usernameStatus.message)) && (
+                <p className="text-[11px] text-rose-400 font-medium flex items-center gap-1 mt-1">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span>{fieldErrors.username || usernameStatus.message}</span>
+                </p>
+              )}
+
+              {/* Available suggestions */}
+              {usernameStatus.suggestions && usernameStatus.suggestions.length > 0 && (
+                <div className="mt-2.5 p-3 rounded-xl bg-[#140f2d]/90 border border-pink-500/25 space-y-2 animate-in fade-in slide-in-from-top-1 duration-200">
+                  <div className="flex items-center justify-between">
+                    <p className="text-[11px] text-pink-300 font-semibold flex items-center gap-1.5">
+                      <Sparkles className="w-3.5 h-3.5 text-pink-400" />
+                      <span>Available Suggestions</span>
+                    </p>
+                    <span className="text-[10px] text-neutral-400">Click to apply</span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {usernameStatus.suggestions.map((sug) => (
+                      <button
+                        key={sug}
+                        type="button"
+                        onClick={() => {
+                          setUsername(`@${sug}`);
+                          setFieldErrors(prev => ({ ...prev, username: '' }));
+                        }}
+                        className="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-pink-500/20 border border-white/10 hover:border-pink-500/50 text-[11px] font-medium text-neutral-200 hover:text-white transition-all cursor-pointer flex items-center gap-1 active:scale-95 shadow-sm"
+                      >
+                        <span className="text-pink-400 font-bold">@</span>
+                        <span>{sug}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
               )}
             </div>
           </div>
@@ -703,11 +872,11 @@ export default function InfluencerProfilePage() {
 
             <Button
               type="submit"
-              disabled={saving || !isDirty}
+              disabled={saving || !isDirty || usernameChecking || (usernameStatus.available === false && username.trim() !== '')}
               className="w-full sm:w-auto h-11 px-7 rounded-xl bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] hover:opacity-95 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-xs shadow-lg shadow-purple-500/20 cursor-pointer flex items-center justify-center gap-2 transition-transform active:scale-95"
             >
               <Save className="w-4 h-4" />
-              <span>{saving ? 'Saving...' : isDirty ? 'Save Media Kit' : 'All Changes Saved'}</span>
+              <span>{saving ? 'Saving...' : usernameChecking ? 'Checking Handle...' : isDirty ? 'Save Media Kit' : 'All Changes Saved'}</span>
             </Button>
           </div>
         </Card>
