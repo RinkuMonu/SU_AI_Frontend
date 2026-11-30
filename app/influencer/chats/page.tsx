@@ -64,6 +64,32 @@ function InfluencerChatsContent() {
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const chatInputRef = useRef<HTMLInputElement>(null);
+  const emojiPickerRef = useRef<HTMLDivElement>(null);
+  const emojiButtonRef = useRef<HTMLButtonElement>(null);
+
+  // Close emoji picker when tapping outside or message box
+  useEffect(() => {
+    if (!showEmojiPicker) return;
+
+    const handleOutsideClick = (event: MouseEvent | TouchEvent) => {
+      const target = event.target as Node;
+      if (
+        emojiPickerRef.current &&
+        !emojiPickerRef.current.contains(target) &&
+        emojiButtonRef.current &&
+        !emojiButtonRef.current.contains(target)
+      ) {
+        setShowEmojiPicker(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('touchstart', handleOutsideClick);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('touchstart', handleOutsideClick);
+    };
+  }, [showEmojiPicker]);
 
   // Load profile and conversations on mount
   useEffect(() => {
@@ -607,7 +633,12 @@ function InfluencerChatsContent() {
               )}
 
               {/* Message Thread Area */}
-              <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 scrollbar-thin scrollbar-thumb-white/10">
+              <div 
+                onClick={() => {
+                  if (showEmojiPicker) setShowEmojiPicker(false);
+                }}
+                className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 scrollbar-thin scrollbar-thumb-white/10"
+              >
                 {/* Date separator */}
                 <div className="flex items-center justify-center my-2">
                   <span className="px-3 py-1 rounded-full bg-white/5 text-[10px] font-semibold text-neutral-400 border border-white/5">
@@ -753,7 +784,10 @@ function InfluencerChatsContent() {
               <div className="p-3 sm:p-4 border-t border-white/10 bg-[#0c0d17] relative">
                 {/* Emoji Picker Popup */}
                 {showEmojiPicker && (
-                  <div className="absolute bottom-16 left-4 p-2.5 rounded-2xl bg-[#161726] border border-white/15 shadow-xl flex items-center gap-2 z-20 animate-in fade-in slide-in-from-bottom-2">
+                  <div 
+                    ref={emojiPickerRef}
+                    className="absolute bottom-16 left-4 p-2.5 rounded-2xl bg-[#161726] border border-white/15 shadow-xl flex items-center gap-2 z-20 animate-in fade-in slide-in-from-bottom-2"
+                  >
                     {quickEmojis.map((emoji) => (
                       <button
                         key={emoji}
@@ -804,13 +838,23 @@ function InfluencerChatsContent() {
                       type="text"
                       value={messageInput}
                       onChange={(e) => setMessageInput(e.target.value)}
+                      onClick={() => {
+                        if (showEmojiPicker) setShowEmojiPicker(false);
+                      }}
+                      onFocus={() => {
+                        if (showEmojiPicker) setShowEmojiPicker(false);
+                      }}
                       placeholder="Type a message..."
                       className="w-full h-11 pl-4 pr-10 rounded-full bg-white/5 border border-white/10 text-xs sm:text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-[#be32ff] transition-colors"
                     />
                     {/* Emoji toggle inside input */}
                     <button
+                      ref={emojiButtonRef}
                       type="button"
-                      onClick={() => setShowEmojiPicker(!showEmojiPicker)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setShowEmojiPicker(prev => !prev);
+                      }}
                       className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-white transition-colors"
                       title="Insert emoji"
                     >
