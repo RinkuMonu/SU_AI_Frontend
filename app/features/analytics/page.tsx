@@ -205,7 +205,7 @@ export default function AnalyticsPage() {
             </span>
           </div>
 
-          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-semibold tracking-tight text-white leading-[1.08] mb-6">
+          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-medium tracking-tight text-white leading-[1.08] mb-6">
             Stop guessing your marketing.{' '}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-400">
               See every lead &amp; revenue spike in real-time.
@@ -217,7 +217,7 @@ export default function AnalyticsPage() {
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-4">
-            <Button size="lg" className="h-16 px-10 text-lg rounded-full bg-gradient-to-r from-cyan-600 via-blue-600 to-purple-600 hover:from-cyan-700 hover:to-purple-700 text-white font-semibold shadow-xl shadow-cyan-500/25 border-0 flex items-center gap-2 transition-transform hover:scale-105" asChild>
+            <Button size="lg" className="h-16 px-10 text-lg rounded-full bg-gradient-to-r from-cyan-600 via-blue-600 to-purple-600 hover:from-cyan-700 hover:to-purple-700 text-white font-medium shadow-xl shadow-cyan-500/25 border-0 flex items-center gap-2 transition-transform hover:scale-105" asChild>
               <Link href="/login/user">
                 <BarChart3 className="w-5 h-5" /> Launch Analytics Free
               </Link>
@@ -256,11 +256,11 @@ export default function AnalyticsPage() {
                   <Activity className="w-5 h-5 animate-pulse" />
                 </div>
                 <div className="text-left">
-                  <p className="text-xs text-slate-400 font-semibold uppercase tracking-wider">Live Marketing Intelligence</p>
-                  <p className="text-sm font-bold text-white">Tracking 1.8M+ Short-Form Reel Views & ₹12.4L+ Customer Revenue</p>
+                  <p className="text-xs text-slate-400 font-medium uppercase tracking-wider">Live Marketing Intelligence</p>
+                  <p className="text-sm font-medium text-white">Tracking 1.8M+ Short-Form Reel Views & ₹12.4L+ Customer Revenue</p>
                 </div>
               </div>
-              <Button size="sm" className="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold rounded-xl text-xs h-9" asChild>
+              <Button size="sm" className="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-medium rounded-xl text-xs h-9" asChild>
                 <Link href="/login/user">
                   Connect Your Business <ArrowRight className="w-3.5 h-3.5 ml-1" />
                 </Link>
@@ -279,7 +279,7 @@ export default function AnalyticsPage() {
               <Gauge className="w-3.5 h-3.5 text-cyan-400" />
               Live Dashboard Simulator
             </div>
-            <h2 className="text-3xl md:text-5xl font-semibold text-white tracking-tight">
+            <h2 className="text-3xl md:text-5xl font-medium text-white tracking-tight">
               Test Real Marketing Analytics for Your Business
             </h2>
             <p className="mt-3 text-sm md:text-base text-slate-400">
@@ -319,12 +319,12 @@ export default function AnalyticsPage() {
                     <TrendingUp className="w-5 h-5 text-cyan-400" />
                     {activePreset.name} — Marketing Cockpit
                   </h3>
-                  <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+                  <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
                     {activePreset.location}
                   </span>
                 </div>
                 <p className="text-xs text-slate-400 mt-1">
-                  Active Focus: <span className="text-slate-200 font-medium">{activePreset.specialty}</span> • Campaign: <span className="text-purple-400 font-semibold">{activePreset.festiveCampaign}</span>
+                  Active Focus: <span className="text-slate-200 font-medium">{activePreset.specialty}</span> • Campaign: <span className="text-purple-400 font-medium">{activePreset.festiveCampaign}</span>
                 </p>
               </div>
 
@@ -334,7 +334,7 @@ export default function AnalyticsPage() {
                   <button
                     key={days}
                     onClick={() => setTimeRange(days)}
-                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-medium transition-all ${
                       timeRange === days
                         ? 'bg-gradient-to-r from-cyan-600 to-blue-600 text-white shadow-md shadow-cyan-500/20'
                         : 'text-slate-400 hover:text-white hover:bg-slate-800'
@@ -362,85 +362,85 @@ export default function AnalyticsPage() {
               {/* Reels Card */}
               <div className="p-4 rounded-2xl bg-gradient-to-br from-[#121726] to-[#F0449B]/10 border border-slate-800 hover:border-[#F0449B]/40 transition-all text-left group">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Short Reels</span>
+                  <span className="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Short Reels</span>
                   <div className="p-1.5 rounded-lg bg-[#F0449B]/20 text-[#F0449B] group-hover:scale-110 transition-transform">
                     <Video className="w-4 h-4" />
                   </div>
                 </div>
-                <div className="text-2xl sm:text-3xl font-extrabold text-[#F0449B] mt-2">
+                <div className="text-2xl sm:text-3xl font-medium text-[#F0449B] mt-2">
                   {scaledReels}
                 </div>
                 <div className="mt-2 flex items-center justify-between text-[10px] text-slate-400">
                   <span>Viral Short-Form</span>
-                  <span className="text-emerald-400 font-bold">+28% MoM</span>
+                  <span className="text-emerald-400 font-medium">+28% MoM</span>
                 </div>
               </div>
 
               {/* Social Posts Card */}
               <div className="p-4 rounded-2xl bg-gradient-to-br from-[#121726] to-[#BE32FF]/10 border border-slate-800 hover:border-[#BE32FF]/40 transition-all text-left group">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Branded Posts</span>
+                  <span className="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Branded Posts</span>
                   <div className="p-1.5 rounded-lg bg-[#BE32FF]/20 text-[#BE32FF] group-hover:scale-110 transition-transform">
                     <Layers className="w-4 h-4" />
                   </div>
                 </div>
-                <div className="text-2xl sm:text-3xl font-extrabold text-[#BE32FF] mt-2">
+                <div className="text-2xl sm:text-3xl font-medium text-[#BE32FF] mt-2">
                   {scaledPosts}
                 </div>
                 <div className="mt-2 flex items-center justify-between text-[10px] text-slate-400">
                   <span>Feed Creatives</span>
-                  <span className="text-emerald-400 font-bold">+18% MoM</span>
+                  <span className="text-emerald-400 font-medium">+18% MoM</span>
                 </div>
               </div>
 
               {/* Photoshoots Card */}
               <div className="p-4 rounded-2xl bg-gradient-to-br from-[#121726] to-[#FC9A5D]/10 border border-slate-800 hover:border-[#FC9A5D]/40 transition-all text-left group">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">AI Photoshoots</span>
+                  <span className="text-[11px] font-medium text-slate-400 uppercase tracking-wider">AI Photoshoots</span>
                   <div className="p-1.5 rounded-lg bg-[#FC9A5D]/20 text-[#FC9A5D] group-hover:scale-110 transition-transform">
                     <Camera className="w-4 h-4" />
                   </div>
                 </div>
-                <div className="text-2xl sm:text-3xl font-extrabold text-[#FC9A5D] mt-2">
+                <div className="text-2xl sm:text-3xl font-medium text-[#FC9A5D] mt-2">
                   {scaledPhotoshoots}
                 </div>
                 <div className="mt-2 flex items-center justify-between text-[10px] text-slate-400">
                   <span>Studio Sets</span>
-                  <span className="text-emerald-400 font-bold">+34% MoM</span>
+                  <span className="text-emerald-400 font-medium">+34% MoM</span>
                 </div>
               </div>
 
               {/* Generative Images */}
               <div className="p-4 rounded-2xl bg-gradient-to-br from-[#121726] to-emerald-500/10 border border-slate-800 hover:border-emerald-500/40 transition-all text-left group">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Images & Posters</span>
+                  <span className="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Images & Posters</span>
                   <div className="p-1.5 rounded-lg bg-emerald-500/20 text-emerald-400 group-hover:scale-110 transition-transform">
                     <Sparkles className="w-4 h-4" />
                   </div>
                 </div>
-                <div className="text-2xl sm:text-3xl font-extrabold text-emerald-400 mt-2">
+                <div className="text-2xl sm:text-3xl font-medium text-emerald-400 mt-2">
                   {scaledImages}
                 </div>
                 <div className="mt-2 flex items-center justify-between text-[10px] text-slate-400">
                   <span>Festival Banners</span>
-                  <span className="text-emerald-400 font-bold">+22% MoM</span>
+                  <span className="text-emerald-400 font-medium">+22% MoM</span>
                 </div>
               </div>
 
               {/* Captions & Copy */}
               <div className="p-4 rounded-2xl bg-gradient-to-br from-[#121726] to-amber-500/10 border border-slate-800 hover:border-amber-500/40 transition-all text-left group col-span-2 sm:col-span-1">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Hinglish Captions</span>
+                  <span className="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Hinglish Captions</span>
                   <div className="p-1.5 rounded-lg bg-amber-500/20 text-amber-400 group-hover:scale-110 transition-transform">
                     <Zap className="w-4 h-4" />
                   </div>
                 </div>
-                <div className="text-2xl sm:text-3xl font-extrabold text-amber-400 mt-2">
+                <div className="text-2xl sm:text-3xl font-medium text-amber-400 mt-2">
                   {scaledCaptions}
                 </div>
                 <div className="mt-2 flex items-center justify-between text-[10px] text-slate-400">
                   <span>Tags & Promos</span>
-                  <span className="text-emerald-400 font-bold">+41% MoM</span>
+                  <span className="text-emerald-400 font-medium">+41% MoM</span>
                 </div>
               </div>
 
@@ -454,9 +454,9 @@ export default function AnalyticsPage() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3 mb-4">
                   <div className="flex items-center gap-2">
                     <BarChart3 className="w-4 h-4 text-cyan-400" />
-                    <span className="text-sm font-bold text-white">Daily Content Velocity & Generation Waves</span>
+                    <span className="text-sm font-medium text-white">Daily Content Velocity & Generation Waves</span>
                   </div>
-                  <div className="flex items-center gap-4 text-xs font-semibold">
+                  <div className="flex items-center gap-4 text-xs font-medium">
                     <span className="flex items-center gap-1.5 text-cyan-400">
                       <span className="w-2.5 h-2.5 rounded-full bg-cyan-400" /> AI Total ({scaledTotalGen})
                     </span>
@@ -534,15 +534,15 @@ export default function AnalyticsPage() {
                 <div className="grid grid-cols-3 gap-2 pt-3 border-t border-slate-800 text-center text-xs">
                   <div>
                     <span className="text-slate-500 text-[10px] block">AI Computations</span>
-                    <span className="font-extrabold text-white text-sm">{scaledTotalGen} Runs</span>
+                    <span className="font-medium text-white text-sm">{scaledTotalGen} Runs</span>
                   </div>
                   <div>
                     <span className="text-slate-500 text-[10px] block">Credits Used ({timeRange}d)</span>
-                    <span className="font-extrabold text-cyan-400 text-sm">{scaledCredits} Credits</span>
+                    <span className="font-medium text-cyan-400 text-sm">{scaledCredits} Credits</span>
                   </div>
                   <div>
                     <span className="text-slate-500 text-[10px] block">Peak Hour Window</span>
-                    <span className="font-extrabold text-purple-400 text-sm">{activePreset.peakTime.split(' ')[0]} {activePreset.peakTime.split(' ')[1]}</span>
+                    <span className="font-medium text-purple-400 text-sm">{activePreset.peakTime.split(' ')[0]} {activePreset.peakTime.split(' ')[1]}</span>
                   </div>
                 </div>
               </div>
@@ -551,11 +551,11 @@ export default function AnalyticsPage() {
               <div className="lg:col-span-4 p-5 rounded-2xl bg-gradient-to-br from-[#121726] via-[#0d162a] to-[#121726] border border-cyan-500/30 flex flex-col justify-between text-left">
                 
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-white flex items-center gap-1.5">
+                  <span className="text-xs font-medium text-white flex items-center gap-1.5">
                     <Gauge className="w-4 h-4 text-cyan-400" />
                     AI Marketing Score
                   </span>
-                  <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                  <span className="text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
                     {activePreset.scoreStatus}
                   </span>
                 </div>
@@ -563,10 +563,10 @@ export default function AnalyticsPage() {
                 {/* Radial Score Gauge */}
                 <div className="flex items-center justify-center my-4 relative">
                   <div className="w-32 h-32 rounded-full border-4 border-slate-800 flex flex-col items-center justify-center relative bg-slate-900/80 shadow-inner">
-                    <span className="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-400">
+                    <span className="text-4xl font-medium text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-400">
                       {activePreset.marketingScore}
                     </span>
-                    <span className="text-[10px] font-bold text-slate-400 tracking-wider uppercase">OUT OF 100</span>
+                    <span className="text-[10px] font-medium text-slate-400 tracking-wider uppercase">OUT OF 100</span>
                     <div className="absolute inset-0 rounded-full border-4 border-t-cyan-400 border-r-purple-500 border-b-transparent border-l-transparent animate-spin duration-1000 pointer-events-none" />
                   </div>
                 </div>
@@ -576,7 +576,7 @@ export default function AnalyticsPage() {
                   <div>
                     <div className="flex justify-between text-[11px] text-slate-400 mb-1">
                       <span>Content Velocity</span>
-                      <span className="font-bold text-cyan-400">96%</span>
+                      <span className="font-medium text-cyan-400">96%</span>
                     </div>
                     <div className="h-1.5 rounded-full bg-slate-800 overflow-hidden">
                       <div className="h-full bg-cyan-400 rounded-full w-[96%]" />
@@ -586,7 +586,7 @@ export default function AnalyticsPage() {
                   <div>
                     <div className="flex justify-between text-[11px] text-slate-400 mb-1">
                       <span>Social Enquiries Funnel</span>
-                      <span className="font-bold text-emerald-400">92%</span>
+                      <span className="font-medium text-emerald-400">92%</span>
                     </div>
                     <div className="h-1.5 rounded-full bg-slate-800 overflow-hidden">
                       <div className="h-full bg-emerald-400 rounded-full w-[92%]" />
@@ -596,7 +596,7 @@ export default function AnalyticsPage() {
                   <div>
                     <div className="flex justify-between text-[11px] text-slate-400 mb-1">
                       <span>Reel Momentum & Virality</span>
-                      <span className="font-bold text-[#F0449B]">94%</span>
+                      <span className="font-medium text-[#F0449B]">94%</span>
                     </div>
                     <div className="h-1.5 rounded-full bg-slate-800 overflow-hidden">
                       <div className="h-full bg-[#F0449B] rounded-full w-[94%]" />
@@ -606,7 +606,7 @@ export default function AnalyticsPage() {
                   <div>
                     <div className="flex justify-between text-[11px] text-slate-400 mb-1">
                       <span>Catalogue Depth (Connected Stock)</span>
-                      <span className="font-bold text-purple-400">88%</span>
+                      <span className="font-medium text-purple-400">88%</span>
                     </div>
                     <div className="h-1.5 rounded-full bg-slate-800 overflow-hidden">
                       <div className="h-full bg-purple-400 rounded-full w-[88%]" />
@@ -616,7 +616,7 @@ export default function AnalyticsPage() {
 
                 <div className="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-[11px] text-slate-400">
                   <span>Engine: OpenAI GPT-4.1 Mini</span>
-                  <span className="text-cyan-400 font-semibold">100% Calibrated</span>
+                  <span className="text-cyan-400 font-medium">100% Calibrated</span>
                 </div>
               </div>
 
@@ -627,9 +627,9 @@ export default function AnalyticsPage() {
               
               <div className="p-4 rounded-2xl bg-[#121726] border border-slate-800 flex items-center justify-between">
                 <div>
-                  <p className="text-[11px] text-slate-400 font-semibold">Instagram & FB Reach</p>
-                  <p className="text-xl sm:text-2xl font-extrabold text-white mt-0.5">{scaledReach}</p>
-                  <span className="text-[10px] text-emerald-400 font-bold">↑ +38% this month</span>
+                  <p className="text-[11px] text-slate-400 font-medium">Instagram & FB Reach</p>
+                  <p className="text-xl sm:text-2xl font-medium text-white mt-0.5">{scaledReach}</p>
+                  <span className="text-[10px] text-emerald-400 font-medium">↑ +38% this month</span>
                 </div>
                 <div className="w-10 h-10 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center">
                   <Eye className="w-5 h-5" />
@@ -638,9 +638,9 @@ export default function AnalyticsPage() {
 
               <div className="p-4 rounded-2xl bg-[#121726] border border-slate-800 flex items-center justify-between">
                 <div>
-                  <p className="text-[11px] text-slate-400 font-semibold">Social Enquiries</p>
-                  <p className="text-xl sm:text-2xl font-extrabold text-emerald-400 mt-0.5">{scaledSocial}</p>
-                  <span className="text-[10px] text-emerald-400 font-bold">1-Tap Direct Chats</span>
+                  <p className="text-[11px] text-slate-400 font-medium">Social Enquiries</p>
+                  <p className="text-xl sm:text-2xl font-medium text-emerald-400 mt-0.5">{scaledSocial}</p>
+                  <span className="text-[10px] text-emerald-400 font-medium">1-Tap Direct Chats</span>
                 </div>
                 <div className="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
                   <MessageCircle className="w-5 h-5" />
@@ -649,9 +649,9 @@ export default function AnalyticsPage() {
 
               <div className="p-4 rounded-2xl bg-[#121726] border border-slate-800 flex items-center justify-between">
                 <div>
-                  <p className="text-[11px] text-slate-400 font-semibold">CRM Hot Leads Captured</p>
-                  <p className="text-xl sm:text-2xl font-extrabold text-cyan-400 mt-0.5">{scaledLeads}</p>
-                  <span className="text-[10px] text-emerald-400 font-bold">Automated Influx</span>
+                  <p className="text-[11px] text-slate-400 font-medium">CRM Hot Leads Captured</p>
+                  <p className="text-xl sm:text-2xl font-medium text-cyan-400 mt-0.5">{scaledLeads}</p>
+                  <span className="text-[10px] text-emerald-400 font-medium">Automated Influx</span>
                 </div>
                 <div className="w-10 h-10 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center">
                   <Users className="w-5 h-5" />
@@ -660,9 +660,9 @@ export default function AnalyticsPage() {
 
               <div className="p-4 rounded-2xl bg-[#121726] border border-slate-800 flex items-center justify-between">
                 <div>
-                  <p className="text-[11px] text-slate-400 font-semibold">Campaign ROAS</p>
-                  <p className="text-xl sm:text-2xl font-extrabold text-amber-400 mt-0.5">{activePreset.roas}</p>
-                  <span className="text-[10px] text-amber-400 font-bold">Return On Ad Spend</span>
+                  <p className="text-[11px] text-slate-400 font-medium">Campaign ROAS</p>
+                  <p className="text-xl sm:text-2xl font-medium text-amber-400 mt-0.5">{activePreset.roas}</p>
+                  <span className="text-[10px] text-amber-400 font-medium">Return On Ad Spend</span>
                 </div>
                 <div className="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center">
                   <Target className="w-5 h-5" />
@@ -695,7 +695,7 @@ export default function AnalyticsPage() {
                 </div>
               </div>
 
-              <Button size="sm" className="bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold rounded-xl text-xs h-10 px-5 shrink-0 shadow-md shadow-cyan-500/20" asChild>
+              <Button size="sm" className="bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-medium rounded-xl text-xs h-10 px-5 shrink-0 shadow-md shadow-cyan-500/20" asChild>
                 <Link href="/login/user">
                   {activePreset.recommendationAction} <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
                 </Link>
@@ -715,7 +715,7 @@ export default function AnalyticsPage() {
               <Sparkles className="w-3.5 h-3.5 text-purple-400" />
               Strategic AI Marketing Engine
             </div>
-            <h2 className="text-3xl md:text-5xl font-semibold text-white tracking-tight">
+            <h2 className="text-3xl md:text-5xl font-medium text-white tracking-tight">
               Turn Raw Marketing Data Into Exact Next Actions
             </h2>
             <p className="mt-3 text-base text-slate-400">
@@ -806,13 +806,13 @@ export default function AnalyticsPage() {
             <Activity className="w-4 h-4" />
             <span>Join 10,000+ Indian Businesses Growing With AI</span>
           </div>
-          <h2 className="text-4xl md:text-5xl font-semibold text-white tracking-tight mb-6">
+          <h2 className="text-4xl md:text-5xl font-medium text-white tracking-tight mb-6">
             Stop losing money on blind marketing.
           </h2>
           <p className="text-slate-400 text-lg max-w-2xl mx-auto mb-10">
             Track your entire content engine, evaluate your marketing score, and double down on what actually drives sales with DhandaGrow AI Analytics.
           </p>
-          <Button size="lg" className="h-16 px-12 text-lg rounded-full bg-gradient-to-r from-cyan-600 via-blue-600 to-purple-600 hover:from-cyan-700 hover:to-purple-700 text-white font-semibold shadow-xl shadow-cyan-500/25 border-0" asChild>
+          <Button size="lg" className="h-16 px-12 text-lg rounded-full bg-gradient-to-r from-cyan-600 via-blue-600 to-purple-600 hover:from-cyan-700 hover:to-purple-700 text-white font-medium shadow-xl shadow-cyan-500/25 border-0" asChild>
             <Link href="/login/user">
               Access Your Analytics Dashboard <ArrowRight className="w-5 h-5 ml-2" />
             </Link>

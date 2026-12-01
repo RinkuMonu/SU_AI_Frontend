@@ -396,7 +396,7 @@ export function FeatureExpansionSections({ feature }: { feature: FeatureKey }) {
                   <p className="text-xs font-medium uppercase tracking-wider text-slate-400">Active plan</p>
                   <h3 className="mt-1 text-xl font-medium">Weekend foot traffic</h3>
                 </div>
-                <span className="rounded-full bg-emerald-400/10 px-3 py-1.5 text-xs font-semibold text-emerald-300">On track</span>
+                <span className="rounded-full bg-emerald-400/10 px-3 py-1.5 text-xs font-medium text-emerald-300">On track</span>
               </div>
               <div className="space-y-3">
                 {[
@@ -414,7 +414,7 @@ export function FeatureExpansionSections({ feature }: { feature: FeatureKey }) {
                     </span>
                     <div className="min-w-0 flex-1">
                       <p className="text-xs text-slate-400 group-hover:text-indigo-300 transition-colors">{label}</p>
-                      <p className="mt-1 truncate text-sm font-semibold text-white">{value}</p>
+                      <p className="mt-1 truncate text-sm font-medium text-white">{value}</p>
                     </div>
                     <span className={`hidden text-right text-xs font-medium sm:block ${index < 2 ? 'text-emerald-300' : 'text-slate-400'}`}>{state}</span>
                     <CheckCircle2 className={`h-4 w-4 shrink-0 transition-transform duration-300 group-hover:scale-110 ${index < 2 ? 'text-emerald-400' : 'text-slate-600'}`} />
@@ -564,7 +564,7 @@ export function FeatureExpansionSections({ feature }: { feature: FeatureKey }) {
             <p className="mb-3 text-sm font-medium uppercase tracking-[0.18em] text-white/90">
               A simple workflow
             </p>
-            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">From first step to finished work.</h2>
+            <h2 className="text-3xl font-medium tracking-tight sm:text-4xl">From first step to finished work.</h2>
           </div>
           <ol className="grid gap-5 md:grid-cols-3">
             {content.steps.map((step, index) => (
@@ -574,14 +574,14 @@ export function FeatureExpansionSections({ feature }: { feature: FeatureKey }) {
               >
                 <div className="absolute -top-12 -right-12 w-28 h-28 bg-white/10 rounded-full blur-2xl pointer-events-none group-hover:scale-150 transition-transform duration-500" />
                 <div className="flex items-center justify-between mb-5">
-                  <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-widest bg-white/20 border border-white/30 text-white shadow-xs group-hover:bg-white group-hover:text-purple-900 group-hover:scale-105 transition-all duration-300">
+                  <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium uppercase tracking-widest bg-white/20 border border-white/30 text-white shadow-xs group-hover:bg-white group-hover:text-purple-900 group-hover:scale-105 transition-all duration-300">
                     STEP 0{index + 1}
                   </span>
                   <span className="text-white/50 group-hover:text-white/90 text-xs font-mono font-medium transition-colors">
                     Phase {index + 1}
                   </span>
                 </div>
-                <h3 className="text-xl sm:text-2xl font-semibold text-white tracking-tight group-hover:translate-x-1 transition-transform duration-300">
+                <h3 className="text-xl sm:text-2xl font-medium text-white tracking-tight group-hover:translate-x-1 transition-transform duration-300">
                   {step.title}
                 </h3>
                 <p className="mt-3 leading-relaxed text-white/90 text-sm sm:text-base font-medium">
@@ -603,7 +603,7 @@ export function FeatureExpansionSections({ feature }: { feature: FeatureKey }) {
             <p className={`mb-3 text-sm font-medium uppercase tracking-[0.18em] ${content.dark ? 'text-violet-300' : 'text-violet-700'}`}>
               Frequently asked questions
             </p>
-            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">A few helpful details.</h2>
+            <h2 className="text-3xl font-medium tracking-tight sm:text-4xl">A few helpful details.</h2>
           </div>
           <div className="space-y-3">
             {content.faqs.map((faq) => (
@@ -615,7 +615,7 @@ export function FeatureExpansionSections({ feature }: { feature: FeatureKey }) {
                     : 'border-slate-200 bg-white hover:border-indigo-300 hover:shadow-md'
                 }`}
               >
-                <summary className="cursor-pointer pr-8 text-lg font-semibold hover:text-indigo-400 transition-colors">
+                <summary className="cursor-pointer pr-8 text-lg font-medium hover:text-indigo-400 transition-colors">
                   {faq.title}
                 </summary>
                 <p className={`mt-3 leading-7 ${mutedTextClass}`}>{faq.description}</p>
