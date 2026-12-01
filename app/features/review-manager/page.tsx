@@ -220,7 +220,7 @@ export default function ReviewManagerPage() {
                        </span>
                      </div>
 
-                     <h3 className={`text-xl sm:text-2xl font-bold text-slate-900 mb-2.5 transition-colors duration-300 ${card.titleHover}`}>
+                     <h3 className={`text-base sm:text-lg font-semibold text-slate-900 mb-2 transition-colors duration-300 ${card.titleHover}`}>
                        {card.title}
                      </h3>
                      <p className="text-slate-600 text-[15px] leading-relaxed">
