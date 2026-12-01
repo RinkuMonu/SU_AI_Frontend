@@ -378,10 +378,10 @@ export function FeatureExpansionSections({ feature }: { feature: FeatureKey }) {
        <section className="bg-[#070b14] py-10 text-white sm:py-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto mb-8 max-w-3xl text-center">
-            <span className="mb-3 inline-block text-xs font-bold uppercase tracking-[0.18em] text-indigo-300 sm:text-sm">
+            <span className="mb-3 inline-block text-xs font-medium uppercase tracking-[0.18em] text-indigo-300 sm:text-sm">
               Your campaign command center
             </span>
-            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl">
+            <h2 className="text-3xl font-medium tracking-tight sm:text-4xl md:text-5xl">
               Keep the plan, content, and next steps connected.
             </h2>
             <p className="mx-auto mt-4 max-w-2xl leading-7 text-slate-300">
@@ -393,8 +393,8 @@ export function FeatureExpansionSections({ feature }: { feature: FeatureKey }) {
             <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-5 sm:p-8">
               <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Active plan</p>
-                  <h3 className="mt-1 text-xl font-bold">Weekend foot traffic</h3>
+                  <p className="text-xs font-medium uppercase tracking-wider text-slate-400">Active plan</p>
+                  <h3 className="mt-1 text-xl font-medium">Weekend foot traffic</h3>
                 </div>
                 <span className="rounded-full bg-emerald-400/10 px-3 py-1.5 text-xs font-semibold text-emerald-300">On track</span>
               </div>
@@ -428,8 +428,8 @@ export function FeatureExpansionSections({ feature }: { feature: FeatureKey }) {
                 <span className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl border border-indigo-300/20 bg-indigo-300/10 text-indigo-200">
                   <Bot className="h-6 w-6" />
                 </span>
-                <p className="text-xs font-bold uppercase tracking-wider text-indigo-200">Agent insight</p>
-                <h3 className="mt-3 text-2xl font-bold leading-snug">Make the next action clear to your team.</h3>
+                <p className="text-xs font-medium uppercase tracking-wider text-indigo-200">Agent insight</p>
+                <h3 className="mt-3 text-2xl font-medium leading-snug">Make the next action clear to your team.</h3>
                 <p className="mt-4 leading-7 text-slate-300">
                   Keep each task connected to the campaign goal, so it is easier to review what is ready and what needs attention.
                 </p>
@@ -561,10 +561,10 @@ export function FeatureExpansionSections({ feature }: { feature: FeatureKey }) {
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto mb-8 max-w-2xl text-center">
-            <p className="mb-3 text-sm font-bold uppercase tracking-[0.18em] text-white/90">
+            <p className="mb-3 text-sm font-medium uppercase tracking-[0.18em] text-white/90">
               A simple workflow
             </p>
-            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">From first step to finished work.</h2>
+            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">From first step to finished work.</h2>
           </div>
           <ol className="grid gap-5 md:grid-cols-3">
             {content.steps.map((step, index) => (
@@ -574,14 +574,14 @@ export function FeatureExpansionSections({ feature }: { feature: FeatureKey }) {
               >
                 <div className="absolute -top-12 -right-12 w-28 h-28 bg-white/10 rounded-full blur-2xl pointer-events-none group-hover:scale-150 transition-transform duration-500" />
                 <div className="flex items-center justify-between mb-5">
-                  <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-widest bg-white/20 border border-white/30 text-white shadow-xs group-hover:bg-white group-hover:text-purple-900 group-hover:scale-105 transition-all duration-300">
+                  <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-widest bg-white/20 border border-white/30 text-white shadow-xs group-hover:bg-white group-hover:text-purple-900 group-hover:scale-105 transition-all duration-300">
                     STEP 0{index + 1}
                   </span>
-                  <span className="text-white/50 group-hover:text-white/90 text-xs font-mono font-bold transition-colors">
+                  <span className="text-white/50 group-hover:text-white/90 text-xs font-mono font-medium transition-colors">
                     Phase {index + 1}
                   </span>
                 </div>
-                <h3 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight group-hover:translate-x-1 transition-transform duration-300">
+                <h3 className="text-xl sm:text-2xl font-semibold text-white tracking-tight group-hover:translate-x-1 transition-transform duration-300">
                   {step.title}
                 </h3>
                 <p className="mt-3 leading-relaxed text-white/90 text-sm sm:text-base font-medium">
@@ -600,10 +600,10 @@ export function FeatureExpansionSections({ feature }: { feature: FeatureKey }) {
       <section className={`py-10 sm:py-14 ${sectionClass}`}>
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <div className="mb-6 text-center">
-            <p className={`mb-3 text-sm font-bold uppercase tracking-[0.18em] ${content.dark ? 'text-violet-300' : 'text-violet-700'}`}>
+            <p className={`mb-3 text-sm font-medium uppercase tracking-[0.18em] ${content.dark ? 'text-violet-300' : 'text-violet-700'}`}>
               Frequently asked questions
             </p>
-            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">A few helpful details.</h2>
+            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">A few helpful details.</h2>
           </div>
           <div className="space-y-3">
             {content.faqs.map((faq) => (

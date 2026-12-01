@@ -197,32 +197,32 @@ export default function AnalyticsPage() {
         <div className="absolute top-1/3 right-1/4 w-[480px] h-[480px] bg-purple-600/15 blur-[130px] rounded-full pointer-events-none translate-x-1/2 -translate-y-1/2" />
 
         <div className="relative z-10 max-w-4xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 text-xs font-bold uppercase tracking-wider mb-6 shadow-sm">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 text-xs font-medium uppercase tracking-wider mb-6 shadow-sm">
             <TrendingUp className="w-4 h-4 text-cyan-400" />
             <span>AI Marketing Visual Analytics</span>
-            <span className="bg-gradient-to-r from-cyan-600 to-purple-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">
+            <span className="bg-gradient-to-r from-cyan-600 to-purple-600 text-white text-[10px] font-medium px-2 py-0.5 rounded-full">
               OpenAI GPT-4.1 Engine
             </span>
           </div>
 
-          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-white leading-[1.08] mb-6">
+          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-semibold tracking-tight text-white leading-[1.08] mb-6">
             Stop guessing your marketing.{' '}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-400">
-              See every lead & revenue spike in real-time.
+              See every lead &amp; revenue spike in real-time.
             </span>
           </h1>
 
-          <p className="text-base sm:text-lg md:text-xl text-slate-300 leading-relaxed font-medium mb-10 max-w-3xl mx-auto">
+          <p className="text-base sm:text-lg md:text-xl text-slate-300 leading-relaxed font-normal mb-10 max-w-3xl mx-auto">
             One unified intelligence cockpit tailored for Indian businesses. Monitor AI content velocity across Reels, Posts & Photoshoots, track Product catalogue conversions, and get predictive AI recommendations on peak posting times and festival campaigns.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-4">
-            <Button size="lg" className="h-16 px-10 text-lg rounded-full bg-gradient-to-r from-cyan-600 via-blue-600 to-purple-600 hover:from-cyan-700 hover:to-purple-700 text-white font-bold shadow-xl shadow-cyan-500/25 border-0 flex items-center gap-2 transition-transform hover:scale-105" asChild>
+            <Button size="lg" className="h-16 px-10 text-lg rounded-full bg-gradient-to-r from-cyan-600 via-blue-600 to-purple-600 hover:from-cyan-700 hover:to-purple-700 text-white font-semibold shadow-xl shadow-cyan-500/25 border-0 flex items-center gap-2 transition-transform hover:scale-105" asChild>
               <Link href="/login/user">
                 <BarChart3 className="w-5 h-5" /> Launch Analytics Free
               </Link>
             </Button>
-            <Button size="lg" variant="outline" className="h-16 px-8 text-base rounded-full border-slate-700 bg-slate-900/60 hover:bg-slate-800 text-white font-semibold" asChild>
+            <Button size="lg" variant="outline" className="h-16 px-8 text-base rounded-full border-slate-700 bg-slate-900/60 hover:bg-slate-800 text-white font-medium" asChild>
               <a href="#interactive-analytics-cockpit">
                 Explore Live Demo Cockpit <Sparkles className="w-4 h-4 ml-2 text-cyan-400" />
               </a>
@@ -275,11 +275,11 @@ export default function AnalyticsPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <div className="text-center max-w-3xl mx-auto mb-12">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 text-cyan-400 text-xs font-bold uppercase tracking-wider mb-3 border border-cyan-500/20">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 text-cyan-400 text-xs font-medium uppercase tracking-wider mb-3 border border-cyan-500/20">
               <Gauge className="w-3.5 h-3.5 text-cyan-400" />
               Live Dashboard Simulator
             </div>
-            <h2 className="text-3xl md:text-5xl font-extrabold text-white tracking-tight">
+            <h2 className="text-3xl md:text-5xl font-semibold text-white tracking-tight">
               Test Real Marketing Analytics for Your Business
             </h2>
             <p className="mt-3 text-sm md:text-base text-slate-400">
@@ -295,7 +295,7 @@ export default function AnalyticsPage() {
                 <button
                   key={preset.id}
                   onClick={() => setSelectedPresetId(preset.id)}
-                  className={`flex items-center gap-2.5 px-5 py-3 rounded-2xl font-bold text-xs sm:text-sm transition-all duration-200 border ${
+                  className={`flex items-center gap-2.5 px-5 py-3 rounded-2xl font-medium text-xs sm:text-sm transition-all duration-200 border ${
                     isSelected
                       ? 'bg-gradient-to-r from-cyan-600 via-blue-600 to-purple-600 text-white border-cyan-400 shadow-lg shadow-cyan-500/20 scale-105'
                       : 'bg-[#121726] text-slate-300 border-slate-800 hover:bg-[#181F33] hover:text-white'
@@ -315,7 +315,7 @@ export default function AnalyticsPage() {
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-5">
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+                  <h3 className="text-lg sm:text-xl font-medium text-white flex items-center gap-2">
                     <TrendingUp className="w-5 h-5 text-cyan-400" />
                     {activePreset.name} — Marketing Cockpit
                   </h3>
@@ -679,14 +679,14 @@ export default function AnalyticsPage() {
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-cyan-400 uppercase tracking-wider">
+                    <span className="text-xs font-medium text-cyan-400 uppercase tracking-wider">
                       AI Predictive Signal
                     </span>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
+                    <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">
                       High Impact
                     </span>
                   </div>
-                  <h4 className="text-sm sm:text-base font-bold text-white mt-0.5">
+                  <h4 className="text-sm sm:text-base font-medium text-white mt-0.5">
                     {activePreset.aiInsightTitle}
                   </h4>
                   <p className="text-xs text-slate-300 mt-1 max-w-2xl leading-relaxed">
@@ -711,11 +711,11 @@ export default function AnalyticsPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <div className="text-center max-w-3xl mx-auto mb-16">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 text-purple-400 text-xs font-bold uppercase tracking-wider mb-3 border border-purple-500/20">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 text-purple-400 text-xs font-medium uppercase tracking-wider mb-3 border border-purple-500/20">
               <Sparkles className="w-3.5 h-3.5 text-purple-400" />
               Strategic AI Marketing Engine
             </div>
-            <h2 className="text-3xl md:text-5xl font-extrabold text-white tracking-tight">
+            <h2 className="text-3xl md:text-5xl font-semibold text-white tracking-tight">
               Turn Raw Marketing Data Into Exact Next Actions
             </h2>
             <p className="mt-3 text-base text-slate-400">
@@ -734,7 +734,7 @@ export default function AnalyticsPage() {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent" />
               <div className="absolute bottom-4 left-4 right-4 bg-slate-900/90 backdrop-blur-md border border-white/10 p-3 rounded-xl text-xs text-slate-300">
-                <span className="font-bold text-white">Festive Spike & Funnel Analysis:</span> Visualizing Diwali, Dussehra & Bhai Dooj spikes with 9.5% direct conversion rate.
+                <span className="font-medium text-white">Festive Spike & Funnel Analysis:</span> Visualizing Diwali, Dussehra & Bhai Dooj spikes with 9.5% direct conversion rate.
               </div>
             </div>
 
@@ -746,7 +746,7 @@ export default function AnalyticsPage() {
                   <div className="w-8 h-8 rounded-lg bg-cyan-500/20 text-cyan-400 flex items-center justify-center">
                     <Video className="w-4 h-4" />
                   </div>
-                  <h3 className="text-base font-bold text-white">Content Velocity & Format ROI</h3>
+                  <h3 className="text-base font-medium text-white">Content Velocity & Format ROI</h3>
                 </div>
                 <p className="text-xs text-slate-400 leading-relaxed">
                   Know whether 15-second Reels, Studio Photoshoots, or Carousel Banners generate more revenue for your catalog, with side-by-side format conversion rates.
@@ -758,7 +758,7 @@ export default function AnalyticsPage() {
                   <div className="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
                     <MessageCircle className="w-4 h-4" />
                   </div>
-                  <h3 className="text-base font-bold text-white">Full Social & CRM Funnel</h3>
+                  <h3 className="text-base font-medium text-white">Full Social & CRM Funnel</h3>
                 </div>
                 <p className="text-xs text-slate-400 leading-relaxed">
                   Trace the complete journey from an Instagram impression to a Product catalogue click and instant UPI checkout—all tracked automatically without manual pixel setups.
@@ -770,7 +770,7 @@ export default function AnalyticsPage() {
                   <div className="w-8 h-8 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center">
                     <Clock className="w-4 h-4" />
                   </div>
-                  <h3 className="text-base font-bold text-white">Peak-Hour Posting Calibration</h3>
+                  <h3 className="text-base font-medium text-white">Peak-Hour Posting Calibration</h3>
                 </div>
                 <p className="text-xs text-slate-400 leading-relaxed">
                   AI analyzes customer interaction timestamps across Indian cities to recommend exact publishing windows (e.g., 7:30 PM - 9:30 PM for wedding ethnic wear).
@@ -782,7 +782,7 @@ export default function AnalyticsPage() {
                   <div className="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center">
                     <ShieldCheck className="w-4 h-4" />
                   </div>
-                  <h3 className="text-base font-bold text-white">Ad Spend & Fatigue Guardrails</h3>
+                  <h3 className="text-base font-medium text-white">Ad Spend & Fatigue Guardrails</h3>
                 </div>
                 <p className="text-xs text-slate-400 leading-relaxed">
                   Get automatic flags when creative fatigue sets in or ad campaigns spend without conversions, with 1-click budget re-allocation recommendations.
@@ -802,17 +802,17 @@ export default function AnalyticsPage() {
       {/* Bottom CTA */}
       <section className="py-24 bg-gradient-to-b from-[#0E131F] to-[#0A0D14] text-center border-t border-slate-800">
         <div className="max-w-4xl mx-auto px-4">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-cyan-500/10 text-cyan-400 text-xs font-bold mb-6 border border-cyan-500/20">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-cyan-500/10 text-cyan-400 text-xs font-medium mb-6 border border-cyan-500/20">
             <Activity className="w-4 h-4" />
             <span>Join 10,000+ Indian Businesses Growing With AI</span>
           </div>
-          <h2 className="text-4xl md:text-5xl font-extrabold text-white tracking-tight mb-6">
+          <h2 className="text-4xl md:text-5xl font-semibold text-white tracking-tight mb-6">
             Stop losing money on blind marketing.
           </h2>
           <p className="text-slate-400 text-lg max-w-2xl mx-auto mb-10">
             Track your entire content engine, evaluate your marketing score, and double down on what actually drives sales with DhandaGrow AI Analytics.
           </p>
-          <Button size="lg" className="h-16 px-12 text-lg rounded-full bg-gradient-to-r from-cyan-600 via-blue-600 to-purple-600 hover:from-cyan-700 hover:to-purple-700 text-white font-bold shadow-xl shadow-cyan-500/25 border-0" asChild>
+          <Button size="lg" className="h-16 px-12 text-lg rounded-full bg-gradient-to-r from-cyan-600 via-blue-600 to-purple-600 hover:from-cyan-700 hover:to-purple-700 text-white font-semibold shadow-xl shadow-cyan-500/25 border-0" asChild>
             <Link href="/login/user">
               Access Your Analytics Dashboard <ArrowRight className="w-5 h-5 ml-2" />
             </Link>
