@@ -188,21 +188,8 @@ export default function WebsiteBuilderPage() {
     setMounted(true);
   }, []);
 
-  const isOnboardingComplete = Boolean(
-    user?.onboardingCompleted ||
-    (user as any)?.onboarding_completed ||
-    (user as any)?.is_completed ||
-    (user as any)?.businessName ||
-    (user as any)?.business_name ||
-    (user as any)?.business ||
-    (user as any)?.onboarding_status === 'completed' ||
-    user?.role === 'admin'
-  );
-
   const ctaHref = (mounted && user)
-    ? user.role === 'influencer'
-      ? (isOnboardingComplete ? '/influencer' : '/onboarding/influencer')
-      : (isOnboardingComplete ? getDashboardRouteForRole(user.role) : '/onboarding')
+    ? getDashboardRouteForRole(user.role)
     : '/login/user';
 
   const activePreset = websitePresets.find(p => p.id === selectedPresetId) || websitePresets[0];
