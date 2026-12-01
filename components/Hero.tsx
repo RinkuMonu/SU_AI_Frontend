@@ -55,9 +55,15 @@ export function Hero() {
                 <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
               </Link>
             </Button>
-            <Button variant="outline" size="lg" className="w-full sm:w-auto text-sm sm:text-base h-11 sm:h-12 px-6 sm:px-7 bg-[#B1B1B1]/[0.12] hover:bg-[#B1B1B1]/[0.22] border border-[#535353] backdrop-blur-md font-semibold text-white shadow-lg">
-              <PlayCircle className="w-5 h-5 mr-2" />
-              Watch Demo
+            <Button variant="outline" size="lg" className="w-full sm:w-auto text-sm sm:text-base h-11 sm:h-12 px-6 sm:px-7 bg-[#B1B1B1]/[0.12] hover:bg-[#B1B1B1]/[0.22] border border-[#535353] backdrop-blur-md font-semibold text-white shadow-lg" asChild>
+              <a
+                href="https://www.instagram.com/reel/DfzJaBsy-PA/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <PlayCircle className="w-5 h-5 mr-2" />
+                Watch Demo
+              </a>
             </Button>
           </div>
 
