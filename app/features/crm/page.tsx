@@ -400,7 +400,7 @@ export default function LeadsCRMPage() {
             </span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-medium tracking-tight leading-[1.1] text-white mb-6">
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight leading-[1.1] text-white mb-6">
             Turn Social, Instagram, YouTube, Facebook, LinkedIn & Twitter Leads into{' '}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-400 via-emerald-400 to-cyan-300">
               Paid Customers.
@@ -1076,71 +1076,134 @@ export default function LeadsCRMPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {/* Feature 1 */}
-            <div className="p-7 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-teal-500/40 transition-all group">
-              <div className="w-12 h-12 rounded-xl bg-teal-500/10 text-teal-400 border border-teal-500/20 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
-                <Flame className="w-6 h-6" />
-              </div>
-              <h3 className="text-xl font-medium text-white mb-2">AI Buying Intent Scoring</h3>
-              <p className="text-sm text-slate-400 leading-relaxed">
-                The AI differentiates casual window shoppers from serious bulk buyers across YouTube, Instagram, LinkedIn, and Social. Stop wasting hours calling cold leads.
-              </p>
-            </div>
+            {[
+              {
+                title: 'AI Buying Intent Scoring',
+                badge: '0–100% Intent',
+                description:
+                  'The AI differentiates casual window shoppers from serious bulk buyers across YouTube, Instagram, LinkedIn, and Social. Stop wasting hours calling cold leads.',
+                Icon: Flame,
+                cardClass: 'border-teal-500/25 hover:border-teal-400/55 hover:shadow-teal-500/15',
+                topBar: 'from-teal-400 via-emerald-400 to-cyan-400',
+                glow: 'bg-teal-500/20',
+                iconWrap: 'bg-teal-500/15 border-teal-400/30 text-teal-400 group-hover:bg-teal-500/25',
+                badgeClass: 'bg-teal-500/15 text-teal-300 border-teal-400/30',
+                titleHover: 'group-hover:text-teal-300',
+                footer: 'Hot, Warm & Cold urgency tagging',
+                dot: 'bg-teal-400',
+              },
+              {
+                title: '6-in-1 Omnichannel Inbox',
+                badge: 'Unified Sync',
+                description:
+                  'Reply to Social messages, Instagram DMs, YouTube comments, Facebook leads, LinkedIn B2B inquiries, and Twitter DMs from one unified screen.',
+                Icon: Inbox,
+                cardClass: 'border-emerald-500/25 hover:border-emerald-400/55 hover:shadow-emerald-500/15',
+                topBar: 'from-emerald-400 via-teal-400 to-cyan-400',
+                glow: 'bg-emerald-500/20',
+                iconWrap: 'bg-emerald-500/15 border-emerald-400/30 text-emerald-400 group-hover:bg-emerald-500/25',
+                badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30',
+                titleHover: 'group-hover:text-emerald-300',
+                footer: 'Every social channel in 1 pipeline',
+                dot: 'bg-emerald-400',
+              },
+              {
+                title: 'Autonomous Follow-Up Sequences',
+                badge: '24h & 3d Nudges',
+                description:
+                  "If a customer doesn't respond, DhandaGrow AI automatically sends polite Hinglish nudges 24 hours and 3 days later, offering limited-time festive coupons.",
+                Icon: Clock,
+                cardClass: 'border-purple-500/25 hover:border-purple-400/55 hover:shadow-purple-500/15',
+                topBar: 'from-purple-400 via-fuchsia-400 to-pink-400',
+                glow: 'bg-purple-500/20',
+                iconWrap: 'bg-purple-500/15 border-purple-400/30 text-purple-400 group-hover:bg-purple-500/25',
+                badgeClass: 'bg-purple-500/15 text-purple-300 border-purple-400/30',
+                titleHover: 'group-hover:text-purple-300',
+                footer: 'Automated Hinglish recovery nudges',
+                dot: 'bg-purple-400',
+              },
+              {
+                title: 'Live Product Catalogue Sync',
+                badge: 'In-Chat Cards',
+                description:
+                  'Connect your DhandaGrow product catalogue. When a lead asks for sarees, jewellery, or tech items, the AI attaches rich visual product cards right inside chat.',
+                Icon: ShoppingBag,
+                cardClass: 'border-blue-500/25 hover:border-blue-400/55 hover:shadow-blue-500/15',
+                topBar: 'from-blue-400 via-indigo-400 to-cyan-400',
+                glow: 'bg-blue-500/20',
+                iconWrap: 'bg-blue-500/15 border-blue-400/30 text-blue-400 group-hover:bg-blue-500/25',
+                badgeClass: 'bg-blue-500/15 text-blue-300 border-blue-400/30',
+                titleHover: 'group-hover:text-blue-300',
+                footer: 'Instant product cards & pricing',
+                dot: 'bg-blue-400',
+              },
+              {
+                title: 'Smart Sales Routing & Alerts',
+                badge: '₹50k+ Priority',
+                description:
+                  'Route enterprise and high-ticket leads (₹50k+) directly to your senior closers with instant Social notifications, while AI handles tier-3 inquiries automatically.',
+                Icon: UserCheck,
+                cardClass: 'border-amber-500/25 hover:border-amber-400/55 hover:shadow-amber-500/15',
+                topBar: 'from-amber-400 via-orange-400 to-pink-400',
+                glow: 'bg-amber-500/20',
+                iconWrap: 'bg-amber-500/15 border-amber-400/30 text-amber-400 group-hover:bg-amber-500/25',
+                badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-400/30',
+                titleHover: 'group-hover:text-amber-300',
+                footer: 'Auto-assign high-value deals',
+                dot: 'bg-amber-400',
+              },
+              {
+                title: 'Social Channel ROAS Attribution',
+                badge: 'Rupee Tracking',
+                description:
+                  'Know exactly which YouTube video, Instagram reel, LinkedIn post, or Meta ad generated every single rupee in revenue. Optimize ad spend with total clarity.',
+                Icon: BarChart3,
+                cardClass: 'border-cyan-500/25 hover:border-cyan-400/55 hover:shadow-cyan-500/15',
+                topBar: 'from-cyan-400 via-sky-400 to-teal-400',
+                glow: 'bg-cyan-500/20',
+                iconWrap: 'bg-cyan-500/15 border-cyan-400/30 text-cyan-400 group-hover:bg-cyan-500/25',
+                badgeClass: 'bg-cyan-500/15 text-cyan-300 border-cyan-400/30',
+                titleHover: 'group-hover:text-cyan-300',
+                footer: 'Track revenue per reel, post & ad',
+                dot: 'bg-cyan-400',
+              },
+            ].map((card) => {
+              const Icon = card.Icon;
+              return (
+                <div
+                  key={card.title}
+                  className={`group relative overflow-hidden flex flex-col justify-between p-7 rounded-3xl bg-gradient-to-br from-[#171d31] via-[#121726] to-[#0d111d] border shadow-lg hover:-translate-y-1.5 hover:shadow-2xl transition-all duration-300 ease-out text-left ${card.cardClass}`}
+                >
+                  <div className={`absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r ${card.topBar} opacity-55 group-hover:opacity-100 transition-opacity duration-300`} />
+                  <div className={`absolute -top-12 -right-12 w-36 h-36 rounded-full blur-3xl opacity-35 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none ${card.glow}`} />
 
-            {/* Feature 2 */}
-            <div className="p-7 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-emerald-500/40 transition-all group">
-              <div className="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
-                <Inbox className="w-6 h-6" />
-              </div>
-              <h3 className="text-xl font-medium text-white mb-2">6-in-1 Omnichannel Inbox</h3>
-              <p className="text-sm text-slate-400 leading-relaxed">
-                Reply to Social messages, Instagram DMs, YouTube comments, Facebook leads, LinkedIn B2B inquiries, and Twitter DMs from one unified screen.
-              </p>
-            </div>
+                  <div className="relative z-10">
+                    <div className="flex items-start justify-between gap-3 mb-5">
+                      <div className={`w-12 h-12 rounded-2xl border flex items-center justify-center shrink-0 shadow-sm group-hover:scale-110 group-hover:-rotate-3 transition-all duration-300 ease-out ${card.iconWrap}`}>
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium border ${card.badgeClass}`}>
+                        {card.badge}
+                      </span>
+                    </div>
 
-            {/* Feature 3 */}
-            <div className="p-7 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-purple-500/40 transition-all group">
-              <div className="w-12 h-12 rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/20 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
-                <Clock className="w-6 h-6" />
-              </div>
-              <h3 className="text-xl font-medium text-white mb-2">Autonomous Follow-Up Sequences</h3>
-              <p className="text-sm text-slate-400 leading-relaxed">
-                If a customer doesn't respond, DhandaGrow AI automatically sends polite Hinglish nudges 24 hours and 3 days later, offering limited-time festive coupons.
-              </p>
-            </div>
+                    <h3 className={`text-lg font-medium text-white mb-2 transition-colors duration-300 ${card.titleHover}`}>
+                      {card.title}
+                    </h3>
+                    <p className="text-slate-400 text-[13px] leading-relaxed">
+                      {card.description}
+                    </p>
+                  </div>
 
-            {/* Feature 4 */}
-            <div className="p-7 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-blue-500/40 transition-all group">
-              <div className="w-12 h-12 rounded-xl bg-blue-500/10 text-blue-400 border border-blue-500/20 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
-                <ShoppingBag className="w-6 h-6" />
-              </div>
-              <h3 className="text-xl font-medium text-white mb-2">Live Product Catalogue Sync</h3>
-              <p className="text-sm text-slate-400 leading-relaxed">
-                Connect your DhandaGrow product catalogue. When a lead asks for sarees, jewellery, or tech items, the AI attaches rich visual product cards right inside chat.
-              </p>
-            </div>
-
-            {/* Feature 5 */}
-            <div className="p-7 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-amber-500/40 transition-all group">
-              <div className="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
-                <UserCheck className="w-6 h-6" />
-              </div>
-              <h3 className="text-xl font-medium text-white mb-2">Smart Sales Routing & Alerts</h3>
-              <p className="text-sm text-slate-400 leading-relaxed">
-                Route enterprise and high-ticket leads (₹50k+) directly to your senior closers with instant Social notifications, while AI handles tier-3 inquiries automatically.
-              </p>
-            </div>
-
-            {/* Feature 6 */}
-            <div className="p-7 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-cyan-500/40 transition-all group">
-              <div className="w-12 h-12 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
-                <BarChart3 className="w-6 h-6" />
-              </div>
-              <h3 className="text-xl font-medium text-white mb-2">Social Channel ROAS Attribution</h3>
-              <p className="text-sm text-slate-400 leading-relaxed">
-                Know exactly which YouTube video, Instagram reel, LinkedIn post, or Meta ad generated every single rupee in revenue. Optimize ad spend with total clarity.
-              </p>
-            </div>
+                  <div className="relative z-10 mt-5 pt-4 border-t border-white/5 flex items-center gap-2">
+                    <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${card.dot}`} />
+                    <span className="text-[11px] font-medium text-slate-300/80">
+                      {card.footer}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
