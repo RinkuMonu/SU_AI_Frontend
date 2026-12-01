@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Navbar } from '@/components/Navbar';
@@ -8,6 +8,8 @@ import { Footer } from '@/components/Footer';
 import { Button } from '@/components/ui/button';
 import { FeatureExpansionSections } from '@/components/FeatureExpansionSections';
 import { FeatureShowcaseSection } from '@/components/FeatureShowcaseSection';
+import { useAuth } from '@/components/auth/AuthProvider';
+import { getDashboardRouteForRole } from '@/lib/role-routing';
 import {
   TrendingUp,
   BarChart3,
@@ -158,9 +160,19 @@ const analyticsPresets: AnalyticsPreset[] = [
 ];
 
 export default function AnalyticsPage() {
+  const { user } = useAuth();
+  const [mounted, setMounted] = useState(false);
   const [selectedPresetId, setSelectedPresetId] = useState('ethnic-boutique');
   const [timeRange, setTimeRange] = useState<7 | 30 | 90>(30);
   const [isRefreshing, setIsRefreshing] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const ctaHref = (mounted && user)
+    ? getDashboardRouteForRole(user.role)
+    : '/login/user';
 
   const activePreset = analyticsPresets.find(p => p.id === selectedPresetId) || analyticsPresets[0];
 
@@ -218,7 +230,7 @@ export default function AnalyticsPage() {
 
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Button size="lg" className="h-16 px-10 text-lg rounded-full bg-gradient-to-r from-cyan-600 via-blue-600 to-purple-600 hover:from-cyan-700 hover:to-purple-700 text-white font-medium shadow-xl shadow-cyan-500/25 border-0 flex items-center gap-2 transition-transform hover:scale-105" asChild>
-              <Link href="/login/user">
+              <Link href={ctaHref}>
                 <BarChart3 className="w-5 h-5" /> Launch Analytics Free
               </Link>
             </Button>
@@ -260,11 +272,12 @@ export default function AnalyticsPage() {
                   <p className="text-sm font-medium text-white">Tracking 1.8M+ Short-Form Reel Views & ₹12.4L+ Customer Revenue</p>
                 </div>
               </div>
-              <Button size="sm" className="bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-medium rounded-xl text-xs h-9" asChild>
-                <Link href="/login/user">
-                  Connect Your Business <ArrowRight className="w-3.5 h-3.5 ml-1" />
-                </Link>
-              </Button>
+              <div
+                aria-hidden="true"
+                className="inline-flex items-center justify-center rounded-full bg-cyan-500 text-slate-950 font-medium text-xs h-9 px-4 select-none pointer-events-none cursor-default"
+              >
+                Connect Your Business <ArrowRight className="w-3.5 h-3.5 ml-1" />
+              </div>
             </div>
           </div>
         </div>
@@ -695,11 +708,13 @@ export default function AnalyticsPage() {
                 </div>
               </div>
 
-              <Button size="sm" className="bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-medium rounded-xl text-xs h-10 px-5 shrink-0 shadow-md shadow-cyan-500/20" asChild>
-                <Link href="/login/user">
-                  {activePreset.recommendationAction} <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
-                </Link>
-              </Button>
+              <Link
+                href={ctaHref}
+                style={{ background: 'linear-gradient(90deg, #7d36fa 0%, #be32ff 33%, #f0449b 67%, #fc9a5d 100%)' }}
+                className="inline-flex items-center justify-center whitespace-nowrap text-white font-medium rounded-full text-xs h-10 px-5 shrink-0 border border-white/20 shadow-[0_4px_20px_rgba(190,50,255,0.35)] hover:brightness-110 transition-all"
+              >
+                {activePreset.recommendationAction} <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
+              </Link>
             </div>
 
           </div>
@@ -813,7 +828,7 @@ export default function AnalyticsPage() {
             Track your entire content engine, evaluate your marketing score, and double down on what actually drives sales with DhandaGrow AI Analytics.
           </p>
           <Button size="lg" className="h-16 px-12 text-lg rounded-full bg-gradient-to-r from-cyan-600 via-blue-600 to-purple-600 hover:from-cyan-700 hover:to-purple-700 text-white font-medium shadow-xl shadow-cyan-500/25 border-0" asChild>
-            <Link href="/login/user">
+            <Link href={ctaHref}>
               Access Your Analytics Dashboard <ArrowRight className="w-5 h-5 ml-2" />
             </Link>
           </Button>
