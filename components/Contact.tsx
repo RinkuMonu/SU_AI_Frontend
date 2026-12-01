@@ -1,10 +1,13 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { MapPin, Mail, Phone, Clock, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 import api from '@/lib/api';
 
+const SUCCESS_AUTO_HIDE_MS = 4000;
+
 export function Contact() {
+  const sectionRef = useRef<HTMLElement | null>(null);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [subject, setSubject] = useState('');
@@ -12,6 +15,77 @@ export function Contact() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle');
   const [feedbackMessage, setFeedbackMessage] = useState('');
+
+  // Auto-hide the success banner after 4s and clear it when leaving the section
+  useEffect(() => {
+    if (status !== 'success') return;
+
+    const clearSuccess = () => {
+      setStatus('idle');
+      setFeedbackMessage('');
+    };
+
+    const timer = window.setTimeout(clearSuccess, SUCCESS_AUTO_HIDE_MS);
+
+    let observer: IntersectionObserver | null = null;
+    let hasBeenVisible = false;
+    const sectionEl = sectionRef.current;
+
+    if (sectionEl && typeof IntersectionObserver !== 'undefined') {
+      observer = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          if (!entry) return;
+          if (entry.isIntersecting) {
+            hasBeenVisible = true;
+          } else if (hasBeenVisible) {
+            clearSuccess();
+          }
+        },
+        { threshold: 0 }
+      );
+      observer.observe(sectionEl);
+    }
+
+    const handleHashChange = () => {
+      if (window.location.hash && window.location.hash !== '#contact') {
+        clearSuccess();
+      }
+    };
+    window.addEventListener('hashchange', handleHashChange);
+
+    return () => {
+      window.clearTimeout(timer);
+      if (observer) observer.disconnect();
+      window.removeEventListener('hashchange', handleHashChange);
+    };
+  }, [status]);
+
+  // Reset form to a clean state if restored from browser back/forward cache (bfcache)
+  useEffect(() => {
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        setName('');
+        setEmail('');
+        setSubject('');
+        setMessage('');
+        setStatus('idle');
+        setFeedbackMessage('');
+        setIsSubmitting(false);
+      }
+    };
+
+    window.addEventListener('pageshow', handlePageShow);
+    return () => window.removeEventListener('pageshow', handlePageShow);
+  }, []);
+
+  const handleFieldChange = (setter: React.Dispatch<React.SetStateAction<string>>, value: string) => {
+    setter(value);
+    if (status !== 'idle') {
+      setStatus('idle');
+      setFeedbackMessage('');
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -71,14 +145,20 @@ export function Contact() {
         setStatus('error');
         setFeedbackMessage(res.data?.message || 'Unable to submit your message. Please try again.');
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Contact form submission error:', err);
+      const responseData = (
+        err as { response?: { data?: { detail?: unknown; message?: string } } }
+      )?.response?.data;
+      const detail = responseData?.detail;
+      const detailMessage = Array.isArray(detail)
+        ? (detail[0] as { msg?: string } | undefined)?.msg
+        : typeof detail === 'string'
+          ? detail
+          : null;
       const serverError =
-        err?.response?.data?.detail ||
-        (Array.isArray(err?.response?.data?.detail)
-          ? err.response.data.detail[0]?.msg
-          : null) ||
-        err?.response?.data?.message ||
+        detailMessage ||
+        responseData?.message ||
         'Failed to send message. Please try again or email us directly at help@dhandagrow.com.';
       setStatus('error');
       setFeedbackMessage(serverError);
@@ -88,7 +168,7 @@ export function Contact() {
   };
 
   return (
-    <section id="contact" className="pt-6 sm:pt-8 pb-14 sm:pb-18 relative bg-white overflow-hidden border-t border-slate-100 scroll-mt-24">
+    <section ref={sectionRef} id="contact" className="pt-6 sm:pt-8 pb-14 sm:pb-18 relative bg-white overflow-hidden border-t border-slate-100 scroll-mt-24">
       {/* Soft brand gradient glows */}
       <div className="absolute top-1/2 right-0 w-[500px] h-[500px] bg-gradient-to-br from-orange-100/40 via-pink-100/40 to-transparent blur-[140px] rounded-full pointer-events-none translate-x-1/3 -translate-y-1/2" />
       <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-gradient-to-tr from-purple-100/40 via-indigo-100/40 to-transparent blur-[140px] rounded-full pointer-events-none -translate-x-1/3 translate-y-1/3" />
@@ -222,7 +302,7 @@ export function Contact() {
                 <input 
                   type="text" 
                   value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  onChange={(e) => handleFieldChange(setName, e.target.value)}
                   disabled={isSubmitting}
                   placeholder="Your Name" 
                   required
@@ -233,7 +313,7 @@ export function Contact() {
                 <input 
                   type="email" 
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => handleFieldChange(setEmail, e.target.value)}
                   disabled={isSubmitting}
                   placeholder="Your Email" 
                   required
@@ -244,7 +324,7 @@ export function Contact() {
                 <input 
                   type="text" 
                   value={subject}
-                  onChange={(e) => setSubject(e.target.value)}
+                  onChange={(e) => handleFieldChange(setSubject, e.target.value)}
                   disabled={isSubmitting}
                   placeholder="Subject" 
                   required
@@ -254,7 +334,7 @@ export function Contact() {
               <div className="flex-1">
                 <textarea 
                   value={message}
-                  onChange={(e) => setMessage(e.target.value)}
+                  onChange={(e) => handleFieldChange(setMessage, e.target.value)}
                   disabled={isSubmitting}
                   placeholder="Your Message" 
                   required

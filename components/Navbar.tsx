@@ -61,9 +61,12 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
     if (href.startsWith('/#') || href.startsWith('#')) {
       const targetId = href.replace('/#', '').replace('#', '');
       if (pathname === '/') {
+        const alreadyHandled = e.defaultPrevented;
         e.preventDefault();
         setIsScrolled(true);
-        smoothScrollTo(targetId);
+        if (!alreadyHandled) {
+          smoothScrollTo(targetId);
+        }
       }
     }
   };
@@ -284,8 +287,10 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
 
       {/* Mobile Nav */}
       {isMobileMenuOpen && (
-        <div className="
-        lg:hidden absolute top-full left-2 right-2 sm:left-4 sm:right-4 mt-2  bg-[#111111]/95 backdrop-blur-xl border border-white/10 rounded-2xl sm:rounded-3xl p-4 sm:p-6  shadow-2xl flex flex-col gap-5 sm:gap-6 max-h-[calc(100dvh-100px)] overflow-y-auto">
+        <div
+          data-lenis-prevent
+          className="lg:hidden absolute top-full left-2 right-2 sm:left-4 sm:right-4 mt-2 bg-[#111111]/95 backdrop-blur-xl border border-white/10 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-2xl flex flex-col gap-5 sm:gap-6 max-h-[calc(100dvh-100px)] overflow-y-auto overscroll-contain"
+        >
           {/* Features Accordion */}
           <div className="flex flex-col gap-4">
             <span className="text-base sm:text-lg  font-medium text-white/90">

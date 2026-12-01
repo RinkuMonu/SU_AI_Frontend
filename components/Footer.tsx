@@ -16,13 +16,13 @@ const YoutubeIcon = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="
 const FacebookIcon = () => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path></svg>;
 
 const PlayStoreIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" className="shrink-0">
     <path d="M19.782 10.612L5.803 1.41C4.464.53 2.5 1.5 2.5 3.12v17.76c0 1.62 1.964 2.59 3.303 1.71l13.979-9.202c1.246-.82 1.246-2.596 0-3.416v.04z" />
   </svg>
 );
 
 const AppStoreIcon = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" className="shrink-0">
     <path d="M16.36 14.153c.08-.023.16-.046.24-.07a5.532 5.532 0 0 0-3.6-4.66 4.773 4.773 0 0 0-4.59 1.15c-1.38 1.4-1.28 3.82-.67 5.76.46 1.47 1.3 2.82 2.56 2.82 1.23 0 1.62-.77 3.03-.77 1.4 0 1.83.77 3.03.77 1.25 0 1.94-1.23 2.5-2.73 1.25-3.32-.42-5.46-.5-5.5zM12.92 8.7c-1.12.02-2.32-.67-2.97-1.36-.62-.64-1.07-1.63-1.02-2.6.02-.13.04-.26.06-.39 1.07.13 2.15.82 2.76 1.5.58.62 1 1.5 1 2.37v.48z" />
   </svg>
 );
@@ -207,46 +207,46 @@ export function Footer() {
         <div className="border-t border-slate-100 pt-8 flex flex-wrap xl:flex-nowrap items-center justify-between gap-8">
 
           {/* App Download */}
-          <div className="flex items-center gap-4 bg-purple-50/50 p-3 rounded-2xl border border-purple-100/50">
-            <Link href="/download" className="flex items-center gap-4 group">
-              <div className="w-12 h-12 bg-white rounded-xl flex items-center justify-center shadow-sm border border-purple-100/50 group-hover:scale-105 transition-transform">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-purple-50/50 p-3.5 sm:p-3 rounded-2xl border border-purple-100/50 w-full xl:w-auto">
+            <Link href="/download" className="flex items-center gap-3.5 sm:gap-4 group min-w-0">
+              <div className="w-12 h-12 shrink-0 bg-white rounded-xl flex items-center justify-center shadow-sm border border-purple-100/50 group-hover:scale-105 transition-transform">
                 <Image src="/logo.png" alt="Icon" width={30} height={30} className="w-8 h-8 object-contain" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <div className="text-slate-800 font-bold text-[13px] md:text-sm group-hover:text-purple-600 transition-colors">Take DhandaGrow Everywhere</div>
                 <div className="text-slate-500 text-[11px] md:text-xs">Download our mobile app and create on the go.</div>
               </div>
             </Link>
-            <div className="flex gap-2 ml-4">
+            <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 md:ml-4 shrink-0">
               <a
                 href="https://play.google.com/store/apps/details?id=com.dhandagrow"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="h-10 px-3 bg-black hover:bg-slate-800 transition-colors rounded-lg flex items-center gap-2 text-white"
+                className="h-10 px-3 bg-black hover:bg-slate-800 transition-colors rounded-lg flex items-center justify-center gap-2 text-white shrink-0 whitespace-nowrap flex-1 sm:flex-initial"
               >
                 <PlayStoreIcon />
-                <div className="flex flex-col items-start leading-none">
-                  <span className="text-[8px] text-slate-300 font-medium">GET IT ON</span>
-                  <span className="text-[11px] font-bold">Google Play</span>
+                <div className="flex flex-col items-start leading-none whitespace-nowrap">
+                  <span className="text-[8px] text-slate-300 font-medium whitespace-nowrap">GET IT ON</span>
+                  <span className="text-[11px] font-bold whitespace-nowrap">Google Play</span>
                 </div>
               </a>
               <a
                 href="https://apps.apple.com/app/idcom.dhandagrow"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="h-10 px-3 bg-black hover:bg-slate-800 transition-colors rounded-lg flex items-center gap-2 text-white"
+                className="h-10 px-3 bg-black hover:bg-slate-800 transition-colors rounded-lg flex items-center justify-center gap-2 text-white shrink-0 whitespace-nowrap flex-1 sm:flex-initial"
               >
                 <AppStoreIcon />
-                <div className="flex flex-col items-start leading-none">
-                  <span className="text-[8px] text-slate-300 font-medium">Download on the</span>
-                  <span className="text-[11px] font-bold">App Store</span>
+                <div className="flex flex-col items-start leading-none whitespace-nowrap">
+                  <span className="text-[8px] text-slate-300 font-medium whitespace-nowrap">Download on the</span>
+                  <span className="text-[11px] font-bold whitespace-nowrap">App Store</span>
                 </div>
               </a>
             </div>
           </div>
 
           {/* Stats */}
-          <div className="flex items-center gap-8 lg:gap-12 text-center">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-6 sm:gap-8 lg:gap-12 text-center w-full xl:w-auto">
             <div>
               <div className="text-slate-900 font-bold text-lg">50K+</div>
               <div className="text-slate-500 text-[11px] uppercase tracking-wider font-semibold">Happy Users</div>
