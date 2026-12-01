@@ -118,61 +118,125 @@ export default function ReviewManagerPage() {
       </section>
 
       {/* Feature Grid */}
-      <section className="py-24 bg-white border-y border-slate-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-           <div className="text-center mb-16">
+      <section className="py-20 sm:py-24 bg-white border-y border-slate-100 relative overflow-hidden">
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[250px] bg-gradient-to-r from-amber-100/30 via-rose-100/20 to-emerald-100/30 blur-[110px] rounded-full pointer-events-none" />
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+           <div className="text-center mb-14 sm:mb-16">
+             <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-700 text-xs font-semibold uppercase tracking-wider mb-4 shadow-2xs">
+               <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+               <span>Core Capabilities</span>
+             </div>
              <h2 className="text-3xl md:text-5xl font-bold tracking-tight mb-4 text-slate-900">Why managing reviews matters.</h2>
-             <p className="text-slate-500 text-lg max-w-2xl mx-auto">Replying to reviews isn't just polite—it's the #1 driver for local SEO and customer trust.</p>
+             <p className="text-slate-500 text-lg max-w-2xl mx-auto">Replying to reviews isn&apos;t just polite—it&apos;s the #1 driver for local SEO and customer trust.</p>
            </div>
-           
-           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
-              <div className="flex gap-6 p-8 rounded-3xl bg-slate-50 border border-slate-100 hover:border-amber-200 transition-colors">
-                 <div className="w-14 h-14 bg-amber-100 rounded-2xl flex items-center justify-center shrink-0">
-                    <MessageSquareReply className="w-6 h-6 text-amber-600" />
-                 </div>
-                 <div>
-                    <h3 className="text-2xl font-bold text-slate-900 mb-2">SEO-Optimized Replies</h3>
-                    <p className="text-slate-600 leading-relaxed">
-                      Our AI doesn't just say "Thanks". It weaves your business keywords (e.g., "best coffee shop in Mumbai") into the replies, helping you rank higher on Google Maps.
-                    </p>
-                 </div>
-              </div>
 
-              <div className="flex gap-6 p-8 rounded-3xl bg-slate-50 border border-slate-100 hover:border-red-200 transition-colors">
-                 <div className="w-14 h-14 bg-red-100 rounded-2xl flex items-center justify-center shrink-0">
-                    <ShieldAlert className="w-6 h-6 text-red-600" />
-                 </div>
-                 <div>
-                    <h3 className="text-2xl font-bold text-slate-900 mb-2">Crisis Management</h3>
-                    <p className="text-slate-600 leading-relaxed">
-                      If a review contains keywords like "bad", "angry", or 1-star, the AI immediately alerts you via Email/SMS so you can step in and save the customer relationship.
-                    </p>
-                 </div>
-              </div>
+           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+             {[
+               {
+                 title: 'SEO-Optimized Replies',
+                 badge: 'Local SEO Boost',
+                 footer: 'Auto-weaves high-intent local keywords',
+                 description:
+                   'Our AI doesn\'t just say "Thanks". It weaves your business keywords (e.g., "best coffee shop in Mumbai") into the replies, helping you rank higher on Google Maps.',
+                 Icon: MessageSquareReply,
+                 cardHover: 'hover:border-amber-300/90 hover:shadow-amber-500/10',
+                 topBar: 'from-amber-400 via-orange-500 to-amber-500',
+                 glow: 'bg-amber-300/30',
+                 iconWrap: 'bg-gradient-to-br from-amber-50 to-orange-100 border-amber-200/80 text-amber-600 group-hover:shadow-amber-500/20',
+                 badgeClass: 'bg-amber-50 text-amber-700 border-amber-200/70',
+                 titleHover: 'group-hover:text-amber-700',
+                 footerText: 'text-amber-700/90',
+                 dotClass: 'bg-amber-500',
+               },
+               {
+                 title: 'Crisis Management',
+                 badge: 'Instant Alerts',
+                 footer: 'Real-time Email & SMS escalation',
+                 description:
+                   'If a review contains keywords like "bad", "angry", or 1-star, the AI immediately alerts you via Email/SMS so you can step in and save the customer relationship.',
+                 Icon: ShieldAlert,
+                 cardHover: 'hover:border-rose-300/90 hover:shadow-rose-500/10',
+                 topBar: 'from-rose-400 via-red-500 to-pink-500',
+                 glow: 'bg-rose-300/30',
+                 iconWrap: 'bg-gradient-to-br from-rose-50 to-red-100 border-rose-200/80 text-rose-600 group-hover:shadow-rose-500/20',
+                 badgeClass: 'bg-rose-50 text-rose-700 border-rose-200/70',
+                 titleHover: 'group-hover:text-rose-700',
+                 footerText: 'text-rose-700/90',
+                 dotClass: 'bg-rose-500',
+               },
+               {
+                 title: 'Multi-Location Support',
+                 badge: '50+ Franchises',
+                 footer: 'Context-aware replies per branch',
+                 description:
+                   'Manage 50 different franchise locations from a single dashboard. The AI knows which location the review is for and tailors the reply dynamically.',
+                 Icon: MapPin,
+                 cardHover: 'hover:border-blue-300/90 hover:shadow-blue-500/10',
+                 topBar: 'from-blue-400 via-indigo-500 to-sky-500',
+                 glow: 'bg-blue-300/30',
+                 iconWrap: 'bg-gradient-to-br from-blue-50 to-indigo-100 border-blue-200/80 text-blue-600 group-hover:shadow-blue-500/20',
+                 badgeClass: 'bg-blue-50 text-blue-700 border-blue-200/70',
+                 titleHover: 'group-hover:text-blue-700',
+                 footerText: 'text-blue-700/90',
+                 dotClass: 'bg-blue-500',
+               },
+               {
+                 title: 'Sentiment Analytics',
+                 badge: 'Monthly Insights',
+                 footer: 'Spot praise & operational bottlenecks fast',
+                 description:
+                   'Get a monthly report breaking down exactly what customers love (e.g., "fast service") and what they hate, so you can fix operational issues before they spread.',
+                 Icon: TrendingUp,
+                 cardHover: 'hover:border-emerald-300/90 hover:shadow-emerald-500/10',
+                 topBar: 'from-emerald-400 via-teal-500 to-green-500',
+                 glow: 'bg-emerald-300/30',
+                 iconWrap: 'bg-gradient-to-br from-emerald-50 to-teal-100 border-emerald-200/80 text-emerald-600 group-hover:shadow-emerald-500/20',
+                 badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200/70',
+                 titleHover: 'group-hover:text-emerald-700',
+                 footerText: 'text-emerald-700/90',
+                 dotClass: 'bg-emerald-500',
+               },
+             ].map((card) => {
+               const Icon = card.Icon;
+               return (
+                 <div
+                   key={card.title}
+                   className={`group relative overflow-hidden flex flex-col justify-between p-7 sm:p-8 rounded-[28px] bg-gradient-to-br from-white via-slate-50/70 to-white border border-slate-200/80 shadow-[0_8px_30px_rgba(15,23,42,0.04)] hover:bg-white hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300 ease-out ${card.cardHover}`}
+                 >
+                   {/* Top hover gradient accent */}
+                   <div className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${card.topBar} opacity-70 group-hover:opacity-100 transition-opacity duration-300`} />
 
-              <div className="flex gap-6 p-8 rounded-3xl bg-slate-50 border border-slate-100 hover:border-blue-200 transition-colors">
-                 <div className="w-14 h-14 bg-blue-100 rounded-2xl flex items-center justify-center shrink-0">
-                    <MapPin className="w-6 h-6 text-blue-600" />
-                 </div>
-                 <div>
-                    <h3 className="text-2xl font-bold text-slate-900 mb-2">Multi-Location Support</h3>
-                    <p className="text-slate-600 leading-relaxed">
-                      Manage 50 different franchise locations from a single dashboard. The AI knows which location the review is for and tailors the reply dynamically.
-                    </p>
-                 </div>
-              </div>
+                   {/* Soft corner ambient glow */}
+                   <div className={`absolute -top-12 -right-12 w-40 h-40 rounded-full blur-3xl opacity-35 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none ${card.glow}`} />
 
-              <div className="flex gap-6 p-8 rounded-3xl bg-slate-50 border border-slate-100 hover:border-emerald-200 transition-colors">
-                 <div className="w-14 h-14 bg-emerald-100 rounded-2xl flex items-center justify-center shrink-0">
-                    <TrendingUp className="w-6 h-6 text-emerald-600" />
+                   <div className="relative z-10">
+                     <div className="flex items-start justify-between gap-4 mb-5">
+                       <div className={`w-14 h-14 rounded-2xl border flex items-center justify-center shrink-0 shadow-sm group-hover:scale-110 group-hover:-rotate-3 transition-all duration-300 ease-out ${card.iconWrap}`}>
+                         <Icon className="w-6 h-6" />
+                       </div>
+                       <span className={`inline-flex items-center px-3 py-1 rounded-full text-[11px] font-semibold border ${card.badgeClass}`}>
+                         {card.badge}
+                       </span>
+                     </div>
+
+                     <h3 className={`text-xl sm:text-2xl font-bold text-slate-900 mb-2.5 transition-colors duration-300 ${card.titleHover}`}>
+                       {card.title}
+                     </h3>
+                     <p className="text-slate-600 text-[15px] leading-relaxed">
+                       {card.description}
+                     </p>
+                   </div>
+
+                   <div className="relative z-10 mt-6 pt-4 border-t border-slate-100 flex items-center gap-2">
+                     <span className={`w-2 h-2 rounded-full shrink-0 ${card.dotClass}`} />
+                     <span className={`text-xs font-semibold ${card.footerText}`}>
+                       {card.footer}
+                     </span>
+                   </div>
                  </div>
-                 <div>
-                    <h3 className="text-2xl font-bold text-slate-900 mb-2">Sentiment Analytics</h3>
-                    <p className="text-slate-600 leading-relaxed">
-                      Get a monthly report breaking down exactly what customers love (e.g., "fast service") and what they hate, so you can fix operational issues before they spread.
-                    </p>
-                 </div>
-              </div>
+               );
+             })}
            </div>
         </div>
       </section>
