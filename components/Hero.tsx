@@ -1,11 +1,12 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { Button } from './ui/button';
 import { Sparkles, ArrowRight, PlayCircle, Check } from 'lucide-react';
 import { AIModelsMarquee } from './AIModelsMarquee';
+import { DemoVideoModal } from './DemoVideoModal';
 
 import { PhoneModel } from './PhoneModel';
 
@@ -15,6 +16,8 @@ const FallingIcons = dynamic(
 );
 
 export function Hero() {
+  const [demoOpen, setDemoOpen] = useState(false);
+
   return (
     <section className="relative flex flex-col justify-start pt-[52px] sm:pt-[56px] lg:pt-[58px] pb-10 sm:pb-14 lg:pb-16 overflow-hidden bg-[#321367] isolate">
 
@@ -55,15 +58,15 @@ export function Hero() {
                 <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" />
               </Link>
             </Button>
-            <Button variant="outline" size="lg" className="w-full sm:w-auto text-sm sm:text-base h-11 sm:h-12 px-6 sm:px-7 bg-[#B1B1B1]/[0.12] hover:bg-[#B1B1B1]/[0.22] border border-[#535353] backdrop-blur-md font-semibold text-white shadow-lg" asChild>
-              <a
-                href="https://www.instagram.com/reel/DfzJaBsy-PA/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <PlayCircle className="w-5 h-5 mr-2" />
-                Watch Demo
-              </a>
+            <Button
+              type="button"
+              variant="outline"
+              size="lg"
+              onClick={() => setDemoOpen(true)}
+              className="w-full sm:w-auto text-sm sm:text-base h-11 sm:h-12 px-6 sm:px-7 bg-[#B1B1B1]/[0.12] hover:bg-[#B1B1B1]/[0.22] border border-[#535353] backdrop-blur-md font-semibold text-white shadow-lg cursor-pointer"
+            >
+              <PlayCircle className="w-5 h-5 mr-2" />
+              Watch Demo
             </Button>
           </div>
 
@@ -115,6 +118,8 @@ export function Hero() {
           />
         </svg>
       </div>
+      {/* In-Page Demo Video Modal */}
+      <DemoVideoModal open={demoOpen} onOpenChange={setDemoOpen} />
     </section>
   );
 }
