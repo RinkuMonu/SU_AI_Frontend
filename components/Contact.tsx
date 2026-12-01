@@ -184,10 +184,10 @@ export function Contact() {
             </span>
           </div>
 
-          <h2 className="text-3xl md:text-5xl font-extrabold text-slate-900 tracking-tight mb-3">
+          <h2 className="text-2xl min-[375px]:text-[28px] sm:text-3xl md:text-4xl lg:text-[44px] xl:text-5xl 2xl:text-[54px] font-extrabold text-slate-900 tracking-tight leading-tight mb-3">
             Get in <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FF6B00] via-[#E11D48] to-[#7C3AED]">Touch</span>
           </h2>
-          <p className="text-slate-500 text-sm sm:text-[15px] max-w-xl mx-auto">
+          <p className="text-slate-500 text-xs sm:text-sm md:text-base xl:text-lg max-w-xl mx-auto leading-relaxed">
             We&apos;d love to hear from you. Send us a message and we&apos;ll respond soon.
           </p>
         </div>

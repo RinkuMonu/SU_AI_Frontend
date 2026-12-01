@@ -4,29 +4,24 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
-import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import {
   Presentation,
   Sparkles,
   ArrowRight,
-  Download,
   Check,
   Zap,
   ChevronRight,
   ChevronLeft,
   ExternalLink,
   Wand2,
-  FileSpreadsheet,
   Palette,
-  Layout,
-  Globe2,
-  Layers,
   BarChart3,
   Languages,
   Users,
   Plus,
-  Minus
+  Minus,
+  X
 } from 'lucide-react';
 
 interface SlideItem {
@@ -384,14 +379,124 @@ const faqs = [
   }
 ];
 
+const comparisonRows = [
+  {
+    feature: 'Time to Create 10 Slides',
+    manual: '3 to 5 Hours',
+    ai: 'Under 45 Seconds',
+    highlightAi: true,
+    showZap: true
+  },
+  {
+    feature: 'Content & Copywriting',
+    manual: 'Write everything from scratch',
+    ai: 'AI-researched & structured',
+    highlightAi: false,
+    showZap: false
+  },
+  {
+    feature: 'Hindi & Regional Languages',
+    manual: 'Slow manual typing',
+    ai: 'Native 1-click generation',
+    highlightAi: false,
+    showZap: false
+  },
+  {
+    feature: 'Brand Colors & Fonts',
+    manual: 'Manual formatting per slide',
+    ai: 'Auto-synced Brand Kit',
+    highlightAi: false,
+    showZap: false
+  },
+  {
+    feature: 'Google Slides & PPTX Export',
+    manual: 'Built-in',
+    ai: '100% Editable Native Export',
+    highlightAi: true,
+    showZap: false
+  }
+];
+
+function buildCustomDeckFromPrompt(rawTopic: string): SampleDeck {
+  const cleanTopic = rawTopic.trim();
+  const shortTitle =
+    cleanTopic.length > 52 ? `${cleanTopic.slice(0, 49).trim()}...` : cleanTopic;
+  const safeFileSlug =
+    cleanTopic
+      .replace(/[^a-zA-Z0-9\s]/g, '')
+      .trim()
+      .split(/\s+/)
+      .slice(0, 4)
+      .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+      .join('_') || 'Custom_Business';
+
+  return {
+    id: 'custom-generated',
+    label: 'Custom Topic',
+    icon: '✨',
+    topic: cleanTopic,
+    fileName: `${safeFileSlug}_AI_Deck.gslides`,
+    badgeClass: 'bg-[#FFE8D6] text-amber-950 border-amber-300',
+    slides: [
+      {
+        slideNumber: 1,
+        tabTitle: '01. Overview',
+        tag: 'Slide 1: AI Generated Overview',
+        title: shortTitle,
+        subtitle: `Executive Summary & Strategic Vision for ${shortTitle}`,
+        bulletPoints: [
+          `Clear problem-solution positioning tailored specifically around "${shortTitle}"`,
+          'Structured 16:9 narrative ready for client pitches, stakeholders & investors',
+          'Auto-formatted typography, Brand Kit styling & exportable to Google Slides / PPTX'
+        ],
+        stat: '100%',
+        statLabel: 'Editable Custom AI Deck',
+        statColor: 'text-[#FF6B00]'
+      },
+      {
+        slideNumber: 2,
+        tabTitle: '02. Market & Strategy',
+        tag: 'Slide 2: Growth & Execution Plan',
+        title: `Market Opportunity & Target Audience`,
+        subtitle: `How ${shortTitle} captures high-intent regional & digital demand`,
+        bulletPoints: [
+          'Go-to-market positioning across WhatsApp, Instagram Reels & Search channels',
+          'Multi-language localization (Hindi, Hinglish & English) for wider customer trust',
+          'High-ROI campaign roadmap with automated conversion tracking'
+        ],
+        stat: '3.4x',
+        statLabel: 'Projected Engagement Lift',
+        statColor: 'text-[#FF6B00]'
+      },
+      {
+        slideNumber: 3,
+        tabTitle: '03. ROI & Next Steps',
+        tag: 'Slide 3: Deliverables & Action Plan',
+        title: `90-Day Rollout & Key Milestones`,
+        subtitle: `Actionable timeline and measurable outcomes for ${shortTitle}`,
+        bulletPoints: [
+          'Phase 1 (Week 1–2): Brand setup, content templates & core offer launch',
+          'Phase 2 (Week 3–6): Automated follow-ups, analytics tracking & lead capture',
+          'Phase 3 (Month 2–3): Scale winning campaigns & export executive QBR slides'
+        ],
+        stat: '< 60s',
+        statLabel: 'Generated & Ready to Present',
+        statColor: 'text-[#FF6B00]'
+      }
+    ]
+  };
+}
+
 export default function GooglePPTPage() {
   const [selectedDeckId, setSelectedDeckId] = useState<string>('startup');
   const [prompt, setPrompt] = useState<string>('');
+  const [customDeck, setCustomDeck] = useState<SampleDeck | null>(null);
   const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
 
-  const activeDeck = sampleDecks.find((d) => d.id === selectedDeckId) || sampleDecks[0];
+  const activeDeck =
+    customDeck || sampleDecks.find((d) => d.id === selectedDeckId) || sampleDecks[0];
   const activeSlide = activeDeck.slides[currentSlideIndex] || activeDeck.slides[0];
 
   const filteredTemplates = selectedCategory === 'all'
@@ -399,11 +504,16 @@ export default function GooglePPTPage() {
     : templateDecks.filter((d) => d.category === selectedCategory);
 
   const handleSelectDeck = (deck: SampleDeck) => {
+    setCustomDeck(null);
     setSelectedDeckId(deck.id);
     setCurrentSlideIndex(0);
   };
 
   const handlePreviewClick = () => {
+    if (prompt.trim()) {
+      setCustomDeck(buildCustomDeckFromPrompt(prompt));
+      setCurrentSlideIndex(0);
+    }
     const previewEl = document.getElementById('slide-preview-container');
     if (previewEl) {
       previewEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -411,50 +521,46 @@ export default function GooglePPTPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#FFFDF7] text-slate-900 font-sans selection:bg-amber-500/30">
+    <main className="min-h-screen overflow-x-clip bg-[#FFFDF7] text-slate-900 font-sans selection:bg-amber-500/30">
       <Navbar />
 
       {/* Hero Section */}
-      <section className="pt-20 sm:pt-28 pb-12 lg:pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto overflow-hidden text-center relative">
+      <section className="pt-24 sm:pt-28 lg:pt-32 pb-10 sm:pb-14 lg:pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto overflow-hidden text-center relative">
         <div className="absolute top-0 right-0 w-[550px] h-[550px] bg-amber-400/10 blur-[100px] rounded-full pointer-events-none -z-10" />
         <div className="absolute top-1/2 left-0 w-[500px] h-[500px] bg-orange-400/10 blur-[100px] rounded-full pointer-events-none -z-10" />
 
-        <div className="relative z-10 flex flex-col items-center">
+        <div className="relative z-10 flex flex-col items-center w-full">
           {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-amber-200 mb-6 shadow-xs">
-            <Presentation className="w-4 h-4 text-amber-600" />
-            <span className="text-xs font-bold text-amber-800 uppercase tracking-widest">Google PPT & AI Slides</span>
+          <div className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-white border border-amber-200 mb-5 sm:mb-6 shadow-xs max-w-full">
+            <Presentation className="w-4 h-4 text-amber-600 shrink-0" />
+            <span className="text-[11px] sm:text-xs font-bold text-amber-800 uppercase tracking-widest">Google PPT & AI Slides</span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold mb-4 sm:mb-6 tracking-tight leading-[1.15] sm:leading-[1.1] text-slate-900 max-w-4xl">
+          <h1 className="text-[28px] min-[375px]:text-3xl sm:text-4xl lg:text-[42px] xl:text-[48px] font-extrabold mb-4 sm:mb-5 tracking-tight leading-[1.15] text-slate-900 max-w-4xl px-1">
             Create Stunning <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500">Google PPT & Slides</span> with AI.
           </h1>
 
-          <p className="text-sm sm:text-lg md:text-xl text-slate-600 leading-relaxed mb-6 sm:mb-8 font-medium max-w-2xl mx-auto px-2">
+          <p className="text-sm sm:text-base lg:text-[17px] text-slate-600 leading-relaxed mb-6 sm:mb-8 font-medium max-w-2xl mx-auto px-1">
             Generate complete business presentations, investor pitch decks, and sales slides in seconds. Fully editable and exportable directly to Google Slides and Microsoft PowerPoint.
           </p>
 
           {/* CTA Buttons */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 mb-6 sm:mb-8 w-full sm:w-auto">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 mb-6 sm:mb-8 w-full sm:w-auto max-w-md sm:max-w-none mx-auto">
             <button
               type="button"
               onClick={handlePreviewClick}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 h-12 sm:h-13 px-6 sm:px-8 text-sm sm:text-base rounded-full bg-gradient-to-r from-[#FF6B00] via-[#E11D48] to-[#9333EA] text-white font-bold shadow-[0_12px_30px_-6px_rgba(255,107,0,0.45)] hover:shadow-[0_16px_36px_-6px_rgba(255,107,0,0.55)] select-none cursor-pointer hover:opacity-95 active:scale-95 transition-all"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 h-auto min-h-12 sm:min-h-13 py-3 px-5 sm:px-8 text-sm sm:text-base rounded-full bg-gradient-to-r from-[#FF6B00] via-[#E11D48] to-[#9333EA] text-white font-bold shadow-[0_12px_30px_-6px_rgba(255,107,0,0.45)] hover:shadow-[0_16px_36px_-6px_rgba(255,107,0,0.55)] select-none cursor-pointer hover:opacity-95 active:scale-95 transition-all whitespace-normal text-center"
             >
               <Sparkles className="w-4 h-4 text-amber-200 fill-amber-200 shrink-0" />
               <span>Generate Google PPT Free</span>
               <ArrowRight className="w-4 h-4 shrink-0" />
             </button>
-            <Button
-              asChild
-              variant="outline"
-              size="lg"
-              className="w-full sm:w-auto h-12 sm:h-13 px-8 text-sm sm:text-base rounded-full bg-white border border-slate-200 hover:bg-slate-50 text-slate-800 font-semibold shadow-xs justify-center"
+            <Link
+              href="/download"
+              className="inline-flex items-center justify-center w-full sm:w-auto h-auto min-h-12 sm:min-h-13 py-3 px-6 sm:px-8 text-sm sm:text-base rounded-full bg-white border border-slate-200 hover:bg-amber-50/90 hover:border-amber-300 text-slate-800 hover:text-amber-800 font-semibold shadow-xs hover:shadow-md hover:-translate-y-0.5 active:scale-95 transition-all whitespace-normal text-center cursor-pointer"
             >
-              <Link href="/download">
-                Get the App
-              </Link>
-            </Button>
+              Get the App
+            </Link>
           </div>
 
           {/* Checkmarks Line */}
@@ -474,47 +580,62 @@ export default function GooglePPTPage() {
           </div>
 
           {/* Interactive Topic Generator Input Box */}
-          <div className="w-full max-w-4xl mx-auto rounded-2xl sm:rounded-3xl border border-orange-200/80 bg-white shadow-[0_15px_40px_-15px_rgba(255,107,0,0.08)] p-2.5 sm:p-5 mb-8 text-left">
+          <div className="w-full max-w-4xl mx-auto rounded-2xl sm:rounded-3xl border border-orange-200/80 bg-white shadow-[0_15px_40px_-15px_rgba(255,107,0,0.08)] p-3 sm:p-5 mb-6 sm:mb-8 text-left">
             <form
               onSubmit={(e) => {
                 e.preventDefault();
                 handlePreviewClick();
               }}
-              className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 rounded-xl sm:rounded-2xl border border-slate-200/90 bg-white p-2 sm:px-4 sm:py-2 shadow-2xs focus-within:border-amber-400 focus-within:ring-2 focus-within:ring-amber-200/50 transition-all"
+              className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 rounded-xl sm:rounded-2xl border border-slate-200/90 bg-white p-2.5 sm:px-4 sm:py-2 shadow-2xs focus-within:border-amber-400 focus-within:ring-2 focus-within:ring-amber-200/50 transition-all"
             >
-              <div className="flex items-center gap-2 flex-1 min-w-0 px-1 sm:px-0">
+              <div className="flex items-center gap-2 flex-1 min-w-0 px-0.5 sm:px-0">
                 <Zap className="w-4 h-4 sm:w-5 sm:h-5 text-amber-500 shrink-0 fill-amber-500/20" />
                 <input
                   type="text"
                   value={prompt}
                   onChange={(e) => setPrompt(e.target.value)}
                   placeholder="Enter any topic (e.g., Investor Pitch Deck for Solar Startup in Jaipur)..."
-                  className="w-full min-w-0 bg-transparent border-0 outline-none text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 font-medium"
+                  aria-label="Presentation topic"
+                  className="w-full min-w-0 bg-transparent border-0 outline-none text-base sm:text-sm text-slate-800 placeholder:text-slate-400 placeholder:text-xs sm:placeholder:text-sm font-medium py-1 sm:py-0"
                 />
+                {prompt && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPrompt('');
+                      setCustomDeck(null);
+                      setCurrentSlideIndex(0);
+                    }}
+                    aria-label="Clear topic"
+                    className="w-6 h-6 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
               </div>
               <button
                 type="submit"
-                className="w-full sm:w-auto shrink-0 px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl bg-[#090F1E] hover:bg-[#151f38] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition-all shadow-md hover:shadow-lg active:scale-95 cursor-pointer"
+                className="w-full sm:w-auto shrink-0 px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl sm:rounded-2xl bg-[#090F1E] hover:bg-[#151f38] text-white font-bold text-[13px] sm:text-sm flex items-center justify-center gap-1.5 transition-all shadow-md hover:shadow-lg active:scale-95 cursor-pointer"
               >
                 <span>Preview Slides</span>
                 <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 fill-amber-400 shrink-0" />
               </button>
             </form>
 
-            {/* Sample Decks Chips */}
-            <div className="flex items-center gap-1.5 sm:gap-2 mt-3 sm:mt-4 pt-1 overflow-x-auto sm:flex-wrap pb-1.5 sm:pb-0 scrollbar-none">
-              <span className="text-xs sm:text-[13px] text-slate-500 font-medium shrink-0 mr-1 whitespace-nowrap">
+            {/* Sample Decks Chips (wrap cleanly on mobile so label/chips never clip) */}
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mt-3 sm:mt-4 pt-1">
+              <span className="text-xs sm:text-[13px] text-slate-500 font-medium mr-1">
                 Try sample decks:
               </span>
               {sampleDecks.map((deck) => {
-                const isSelected = selectedDeckId === deck.id;
+                const isSelected = !customDeck && selectedDeckId === deck.id;
                 return (
                   <button
                     key={deck.id}
                     type="button"
                     onClick={() => handleSelectDeck(deck)}
                     className={cn(
-                      'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer shadow-2xs active:scale-95 shrink-0 whitespace-nowrap',
+                      'inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold border transition-all cursor-pointer shadow-2xs active:scale-95',
                       isSelected
                         ? 'bg-[#FFE8D6] text-amber-950 border-amber-300 ring-2 ring-amber-200/50'
                         : deck.badgeClass
@@ -532,22 +653,22 @@ export default function GooglePPTPage() {
             </div>
           </div>
 
-          {/* Interactive Slide Deck Preview Container (Matching User Screenshot Exactly) */}
+          {/* Interactive Slide Deck Preview Container */}
           <div
             id="slide-preview-container"
             className="w-full max-w-4xl mx-auto bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 shadow-[0_20px_50px_rgba(0,0,0,0.06)] overflow-hidden text-left"
           >
             {/* Top Bar simulating Google Slides UI */}
-            <div className="px-4 sm:px-6 py-3.5 sm:py-4 bg-white border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-3 min-w-0">
+            <div className="px-3.5 sm:px-6 py-3.5 sm:py-4 bg-white border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                 <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-50 border border-amber-200/60 flex items-center justify-center text-amber-500 shrink-0">
                   <Presentation className="w-4 h-4" />
                 </div>
-                <div className="min-w-0">
-                  <div className="text-xs sm:text-sm md:text-base font-bold text-slate-900 flex items-center gap-2 flex-wrap">
-                    <span className="truncate max-w-[180px] sm:max-w-xs md:max-w-none">{activeDeck.fileName}</span>
+                <div className="min-w-0 flex-1">
+                  <div className="text-xs sm:text-sm md:text-base font-bold text-slate-900 flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                    <span className="truncate max-w-[165px] min-[375px]:max-w-[220px] sm:max-w-xs md:max-w-none">{activeDeck.fileName}</span>
                     <span className="text-[9px] sm:text-[10px] font-bold uppercase px-1.5 sm:px-2 py-0.5 rounded bg-[#FFF0D4] text-amber-900 border border-amber-200/60 shrink-0">
-                      AI SYNCED
+                      {customDeck ? 'CUSTOM AI' : 'AI SYNCED'}
                     </span>
                   </div>
                   <div className="text-[11px] sm:text-xs text-slate-400 mt-0.5 truncate">
@@ -556,21 +677,23 @@ export default function GooglePPTPage() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+              <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 shrink-0">
                 <span className="text-xs sm:text-sm font-medium text-slate-500 whitespace-nowrap">
                   Slide {currentSlideIndex + 1} of {activeDeck.slides.length}
                 </span>
                 <div className="flex items-center gap-1.5">
                   <button
+                    type="button"
                     onClick={() => setCurrentSlideIndex((prev) => (prev > 0 ? prev - 1 : activeDeck.slides.length - 1))}
-                    className="w-7 h-7 rounded-full border border-slate-200/80 bg-white flex items-center justify-center hover:bg-slate-50 text-slate-600 transition-colors cursor-pointer shadow-2xs"
+                    className="w-8 h-8 sm:w-7 sm:h-7 rounded-full border border-slate-200/80 bg-white flex items-center justify-center hover:bg-slate-50 text-slate-600 transition-colors cursor-pointer shadow-2xs"
                     aria-label="Previous Slide"
                   >
                     <ChevronLeft className="w-3.5 h-3.5" />
                   </button>
                   <button
+                    type="button"
                     onClick={() => setCurrentSlideIndex((prev) => (prev < activeDeck.slides.length - 1 ? prev + 1 : 0))}
-                    className="w-7 h-7 rounded-full border border-slate-200/80 bg-white flex items-center justify-center hover:bg-slate-50 text-slate-600 transition-colors cursor-pointer shadow-2xs"
+                    className="w-8 h-8 sm:w-7 sm:h-7 rounded-full border border-slate-200/80 bg-white flex items-center justify-center hover:bg-slate-50 text-slate-600 transition-colors cursor-pointer shadow-2xs"
                     aria-label="Next Slide"
                   >
                     <ChevronRight className="w-3.5 h-3.5" />
@@ -580,32 +703,32 @@ export default function GooglePPTPage() {
             </div>
 
             {/* Slide Body */}
-            <div className="p-4 sm:p-8 lg:p-10 bg-white min-h-[280px] sm:min-h-[330px] flex flex-col justify-between relative">
+            <div className="p-4 sm:p-8 lg:p-10 bg-white min-h-[260px] sm:min-h-[330px] flex flex-col justify-between relative">
               <div>
                 {/* Tag pill */}
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF7EB] border border-amber-200/70 text-amber-900 text-xs font-semibold mb-3 sm:mb-4">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF7EB] border border-amber-200/70 text-amber-900 text-[11px] sm:text-xs font-semibold mb-3 sm:mb-4">
                   <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                   <span>{activeSlide.tag}</span>
                 </div>
 
                 {/* Title */}
-                <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-[32px] font-black text-slate-900 tracking-tight leading-tight mb-2">
+                <h2 className="text-lg min-[375px]:text-xl sm:text-2xl md:text-3xl font-black text-slate-900 tracking-tight leading-tight mb-2">
                   {activeSlide.title}
                 </h2>
 
                 {/* Subtitle */}
-                <p className="text-xs sm:text-sm md:text-base text-slate-500 font-medium mb-4 sm:mb-6 leading-relaxed">
+                <p className="text-[13px] sm:text-sm md:text-base text-slate-500 font-medium mb-4 sm:mb-6 leading-relaxed">
                   {activeSlide.subtitle}
                 </p>
 
                 {/* Bullet Points */}
-                <div className="space-y-3 sm:space-y-3.5 max-w-2xl">
+                <div className="space-y-2.5 sm:space-y-3.5 max-w-2xl">
                   {activeSlide.bulletPoints.map((point, idx) => (
                     <div key={idx} className="flex items-start gap-2.5 sm:gap-3">
                       <div className="w-5 h-5 rounded-full bg-[#FFEADA] text-[#FF6B00] flex items-center justify-center shrink-0 mt-0.5">
                         <Check className="w-3 h-3 stroke-[2.8]" />
                       </div>
-                      <span className="text-xs sm:text-sm md:text-[15px] text-slate-700 font-medium leading-snug">
+                      <span className="text-[13px] sm:text-sm text-slate-700 font-medium leading-snug">
                         {point}
                       </span>
                     </div>
@@ -614,8 +737,8 @@ export default function GooglePPTPage() {
               </div>
 
               {/* Bottom Stat Bar & Action Buttons */}
-              <div className="pt-6 sm:pt-8 mt-6 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="flex items-baseline gap-2">
+              <div className="pt-5 sm:pt-8 mt-5 sm:mt-6 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-baseline gap-2 flex-wrap">
                   <span className={cn('text-2xl sm:text-3xl md:text-4xl font-black tracking-tight', activeSlide.statColor || 'text-[#FF6B00]')}>
                     {activeSlide.stat}
                   </span>
@@ -625,34 +748,27 @@ export default function GooglePPTPage() {
                 </div>
 
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-2.5 w-full sm:w-auto">
-                  <Button
-                    asChild
-                    variant="outline"
-                    size="sm"
-                    className="w-full sm:w-auto h-10 px-4 rounded-full border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold text-xs sm:text-sm shadow-2xs justify-center"
+                  <Link
+                    href="/download"
+                    className="inline-flex items-center justify-center w-full sm:w-auto h-auto min-h-10 py-2.5 px-4 rounded-full bg-white hover:bg-amber-50/90 border border-slate-200 hover:border-amber-300 text-slate-800 hover:text-amber-800 font-semibold text-xs sm:text-sm shadow-2xs hover:shadow-sm active:scale-95 transition-all whitespace-normal text-center cursor-pointer"
                   >
-                    <Link href="/download">
-                      Download .PPTX
-                    </Link>
-                  </Button>
+                    Download .PPTX
+                  </Link>
 
-                  <Button
-                    asChild
-                    size="sm"
-                    className="w-full sm:w-auto h-10 px-5 rounded-full bg-[#0a0f1d] hover:bg-slate-900 text-white font-bold text-xs sm:text-sm shadow-md flex items-center justify-center gap-1.5"
+                  <Link
+                    href="/download"
+                    className="inline-flex items-center justify-center gap-1.5 w-full sm:w-auto h-auto min-h-10 py-2.5 px-5 rounded-full bg-[#0a0f1d] hover:bg-slate-800 text-white font-bold text-xs sm:text-sm shadow-md hover:shadow-lg hover:-translate-y-0.5 active:scale-95 transition-all whitespace-normal text-center cursor-pointer"
                   >
-                    <Link href="/download">
-                      <ExternalLink className="w-3.5 h-3.5" />
-                      <span>Open in Google Slides</span>
-                    </Link>
-                  </Button>
+                    <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+                    <span>Open in Google Slides</span>
+                  </Link>
                 </div>
               </div>
             </div>
 
-            {/* Bottom Tabs Strip (Matching User Screenshot Exactly) */}
-            <div className="px-4 sm:px-6 py-3 bg-[#FBFBFC] border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
-              <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-none w-full sm:w-auto">
+            {/* Bottom Tabs Strip */}
+            <div className="px-3.5 sm:px-6 py-3 bg-[#FBFBFC] border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
                 {activeDeck.slides.map((slide, idx) => {
                   const isActive = currentSlideIndex === idx;
                   return (
@@ -661,7 +777,7 @@ export default function GooglePPTPage() {
                       type="button"
                       onClick={() => setCurrentSlideIndex(idx)}
                       className={cn(
-                        'px-3 sm:px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0',
+                        'px-3 sm:px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap',
                         isActive
                           ? 'border border-orange-300 bg-[#FFF3E8] text-orange-950 shadow-2xs'
                           : 'text-slate-500 hover:text-slate-900'
@@ -681,13 +797,13 @@ export default function GooglePPTPage() {
         </div>
       </section>
 
-      {/* Simple 3-Step Workflow Section (Matching User Design Exactly) */}
-      <section className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-center relative">
-        <div className="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#FFF0E6] border border-[#FFE0CC] text-[#FF6B00] text-xs font-bold uppercase tracking-wider mb-5 shadow-2xs">
+      {/* Simple 3-Step Workflow Section */}
+      <section className="py-12 sm:py-16 lg:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-center relative">
+        <div className="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#FFF0E6] border border-[#FFE0CC] text-[#FF6B00] text-xs font-bold uppercase tracking-wider mb-4 sm:mb-5 shadow-2xs">
           SIMPLE 3-STEP WORKFLOW
         </div>
 
-        <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-slate-900 tracking-tight leading-[1.15] mb-4">
+        <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[40px] font-black text-slate-900 tracking-tight leading-[1.15] mb-3 sm:mb-4">
           From Idea to Google Slides in{' '}
           <span className="text-[#FF6B00]">30</span>
           <br />
@@ -696,57 +812,57 @@ export default function GooglePPTPage() {
           </span>
         </h2>
 
-        <p className="max-w-xl mx-auto text-slate-500 sm:text-slate-600 text-sm sm:text-base leading-relaxed mb-12 sm:mb-16 font-medium">
+        <p className="max-w-xl mx-auto text-slate-500 sm:text-slate-600 text-sm sm:text-base leading-relaxed mb-8 sm:mb-12 font-medium">
           No formatting headaches, no blank-slide anxiety. Just type what you need and export ready-to-present slides.
         </p>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 max-w-6xl mx-auto text-left">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 lg:gap-8 max-w-6xl mx-auto text-left">
           {/* Step 1 */}
-          <div className="bg-white rounded-3xl border border-slate-200/80 p-7 sm:p-8 shadow-[0_10px_30px_rgba(0,0,0,0.03)] hover:shadow-[0_15px_35px_rgba(255,107,0,0.06)] hover:border-orange-200/80 transition-all">
-            <div className="w-10 h-10 rounded-xl border border-amber-300 bg-amber-50/70 flex items-center justify-center text-amber-700 font-bold text-sm mb-6">
+          <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-[0_10px_30px_rgba(0,0,0,0.03)] hover:shadow-[0_15px_35px_rgba(255,107,0,0.06)] hover:border-orange-200/80 transition-all">
+            <div className="w-10 h-10 rounded-xl border border-amber-300 bg-amber-50/70 flex items-center justify-center text-amber-700 font-bold text-sm mb-5 sm:mb-6">
               01
             </div>
-            <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 mb-3 tracking-tight">
+            <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 mb-2.5 sm:mb-3 tracking-tight">
               Enter Topic or Paste Notes
             </h3>
-            <p className="text-sm text-slate-600 leading-relaxed font-normal">
+            <p className="text-[13px] sm:text-sm text-slate-600 leading-relaxed font-normal">
               Type a one-line prompt, paste rough meeting bullet points, or choose from 50+ Indian & global business deck structures.
             </p>
           </div>
 
           {/* Step 2 */}
-          <div className="bg-white rounded-3xl border border-slate-200/80 p-7 sm:p-8 shadow-[0_10px_30px_rgba(0,0,0,0.03)] hover:shadow-[0_15px_35px_rgba(255,107,0,0.06)] hover:border-orange-200/80 transition-all">
-            <div className="w-10 h-10 rounded-xl border border-pink-300 bg-pink-50/70 flex items-center justify-center text-pink-600 font-bold text-sm mb-6">
+          <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-[0_10px_30px_rgba(0,0,0,0.03)] hover:shadow-[0_15px_35px_rgba(255,107,0,0.06)] hover:border-orange-200/80 transition-all">
+            <div className="w-10 h-10 rounded-xl border border-pink-300 bg-pink-50/70 flex items-center justify-center text-pink-600 font-bold text-sm mb-5 sm:mb-6">
               02
             </div>
-            <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 mb-3 tracking-tight">
+            <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 mb-2.5 sm:mb-3 tracking-tight">
               AI Writes & Designs Slides
             </h3>
-            <p className="text-sm text-slate-600 leading-relaxed font-normal">
+            <p className="text-[13px] sm:text-sm text-slate-600 leading-relaxed font-normal">
               DhandaGrow AI structures your narrative, writes persuasive slide copy, adds KPI callouts, and applies clean visual hierarchy automatically.
             </p>
           </div>
 
           {/* Step 3 */}
-          <div className="bg-white rounded-3xl border border-slate-200/80 p-7 sm:p-8 shadow-[0_10px_30px_rgba(0,0,0,0.03)] hover:shadow-[0_15px_35px_rgba(255,107,0,0.06)] hover:border-orange-200/80 transition-all">
-            <div className="w-10 h-10 rounded-xl border border-amber-300 bg-amber-50/70 flex items-center justify-center text-amber-600 font-bold text-sm mb-6">
+          <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-[0_10px_30px_rgba(0,0,0,0.03)] hover:shadow-[0_15px_35px_rgba(255,107,0,0.06)] hover:border-orange-200/80 transition-all">
+            <div className="w-10 h-10 rounded-xl border border-amber-300 bg-amber-50/70 flex items-center justify-center text-amber-600 font-bold text-sm mb-5 sm:mb-6">
               03
             </div>
-            <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 mb-3 tracking-tight">
+            <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 mb-2.5 sm:mb-3 tracking-tight">
               1-Click Export to Google PPT
             </h3>
-            <p className="text-sm text-slate-600 leading-relaxed font-normal">
+            <p className="text-[13px] sm:text-sm text-slate-600 leading-relaxed font-normal">
               Open directly in <strong className="font-semibold text-slate-900">Google Slides</strong> or download as a standard <strong className="font-semibold text-slate-900">.PPTX</strong> file. Every text box, chart, and shape stays 100% editable.
             </p>
           </div>
         </div>
       </section>
 
-      {/* Why Create Presentations Section (Matching User Image Exactly) */}
-      <section className="py-20 sm:py-24 bg-white border-y border-slate-100">
+      {/* Why Create Presentations Section */}
+      <section className="py-12 sm:py-16 lg:py-20 bg-white border-y border-slate-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-14 sm:mb-16">
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-black tracking-tight text-slate-900 mb-4 leading-tight">
+          <div className="text-center mb-10 sm:mb-14">
+            <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[40px] font-black tracking-tight text-slate-900 mb-3 sm:mb-4 leading-tight">
               Why create presentations with
               <br className="hidden sm:inline" /> DhandaGrow Google PPT?
             </h2>
@@ -756,62 +872,62 @@ export default function GooglePPTPage() {
           </div>
 
           {/* Top Row: 4 Vertical Feature Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto mb-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6 max-w-6xl mx-auto mb-5 sm:mb-6">
             {/* Card 1: Google Slides Native */}
-            <div className="bg-white rounded-3xl border border-amber-200/70 p-6 sm:p-7 shadow-[0_8px_25px_rgba(255,180,0,0.04)] hover:shadow-md transition-all text-left flex flex-col justify-between">
+            <div className="bg-white rounded-3xl border border-amber-200/70 p-5 sm:p-7 shadow-[0_8px_25px_rgba(255,180,0,0.04)] hover:shadow-md transition-all text-left flex flex-col justify-between">
               <div>
-                <div className="w-10 h-10 rounded-2xl bg-amber-50 border border-amber-200/80 flex items-center justify-center text-amber-500 mb-6">
+                <div className="w-10 h-10 rounded-2xl bg-amber-50 border border-amber-200/80 flex items-center justify-center text-amber-500 mb-5 sm:mb-6">
                   <Presentation className="w-5 h-5" />
                 </div>
-                <h3 className="text-lg font-bold text-slate-900 mb-2.5 tracking-tight">
+                <h3 className="text-base sm:text-lg font-bold text-slate-900 mb-2 tracking-tight">
                   Google Slides Native
                 </h3>
-                <p className="text-xs sm:text-[13px] text-slate-500 leading-relaxed font-normal">
+                <p className="text-[13px] sm:text-sm text-slate-500 leading-relaxed font-normal">
                   Export directly to your Google Drive as editable Google Slides or download as standard .pptx files in 1 click.
                 </p>
               </div>
             </div>
 
             {/* Card 2: Automated Brand Kit */}
-            <div className="bg-white rounded-3xl border border-orange-200/70 p-6 sm:p-7 shadow-[0_8px_25px_rgba(255,107,0,0.04)] hover:shadow-md transition-all text-left flex flex-col justify-between">
+            <div className="bg-white rounded-3xl border border-orange-200/70 p-5 sm:p-7 shadow-[0_8px_25px_rgba(255,107,0,0.04)] hover:shadow-md transition-all text-left flex flex-col justify-between">
               <div>
-                <div className="w-10 h-10 rounded-2xl bg-orange-50 border border-orange-200/80 flex items-center justify-center text-orange-500 mb-6">
+                <div className="w-10 h-10 rounded-2xl bg-orange-50 border border-orange-200/80 flex items-center justify-center text-orange-500 mb-5 sm:mb-6">
                   <Palette className="w-5 h-5" />
                 </div>
-                <h3 className="text-lg font-bold text-slate-900 mb-2.5 tracking-tight">
+                <h3 className="text-base sm:text-lg font-bold text-slate-900 mb-2 tracking-tight">
                   Automated Brand Kit
                 </h3>
-                <p className="text-xs sm:text-[13px] text-slate-500 leading-relaxed font-normal">
+                <p className="text-[13px] sm:text-sm text-slate-500 leading-relaxed font-normal">
                   Applies your company&apos;s brand logo, colors, typography, and visual assets across every slide automatically.
                 </p>
               </div>
             </div>
 
             {/* Card 3: Vernacular & Regional */}
-            <div className="bg-white rounded-3xl border border-rose-200/70 p-6 sm:p-7 shadow-[0_8px_25px_rgba(244,63,94,0.04)] hover:shadow-md transition-all text-left flex flex-col justify-between">
+            <div className="bg-white rounded-3xl border border-rose-200/70 p-5 sm:p-7 shadow-[0_8px_25px_rgba(244,63,94,0.04)] hover:shadow-md transition-all text-left flex flex-col justify-between">
               <div>
-                <div className="w-10 h-10 rounded-2xl bg-rose-50 border border-rose-200/80 flex items-center justify-center text-rose-500 mb-6">
+                <div className="w-10 h-10 rounded-2xl bg-rose-50 border border-rose-200/80 flex items-center justify-center text-rose-500 mb-5 sm:mb-6">
                   <Languages className="w-5 h-5" />
                 </div>
-                <h3 className="text-lg font-bold text-slate-900 mb-2.5 tracking-tight">
+                <h3 className="text-base sm:text-lg font-bold text-slate-900 mb-2 tracking-tight">
                   Vernacular & Regional
                 </h3>
-                <p className="text-xs sm:text-[13px] text-slate-500 leading-relaxed font-normal">
+                <p className="text-[13px] sm:text-sm text-slate-500 leading-relaxed font-normal">
                   Generate presentations in English, Hindi, Hinglish, Marathi, Gujarati, Bengali, Tamil, and 8+ regional languages.
                 </p>
               </div>
             </div>
 
             {/* Card 4: Instant Pitch Decks */}
-            <div className="bg-white rounded-3xl border border-amber-200/70 p-6 sm:p-7 shadow-[0_8px_25px_rgba(255,180,0,0.04)] hover:shadow-md transition-all text-left flex flex-col justify-between">
+            <div className="bg-white rounded-3xl border border-amber-200/70 p-5 sm:p-7 shadow-[0_8px_25px_rgba(255,180,0,0.04)] hover:shadow-md transition-all text-left flex flex-col justify-between">
               <div>
-                <div className="w-10 h-10 rounded-2xl bg-amber-50 border border-amber-200/80 flex items-center justify-center text-amber-500 mb-6">
+                <div className="w-10 h-10 rounded-2xl bg-amber-50 border border-amber-200/80 flex items-center justify-center text-amber-500 mb-5 sm:mb-6">
                   <Zap className="w-5 h-5" />
                 </div>
-                <h3 className="text-lg font-bold text-slate-900 mb-2.5 tracking-tight">
+                <h3 className="text-base sm:text-lg font-bold text-slate-900 mb-2 tracking-tight">
                   Instant Pitch Decks
                 </h3>
-                <p className="text-xs sm:text-[13px] text-slate-500 leading-relaxed font-normal">
+                <p className="text-[13px] sm:text-sm text-slate-500 leading-relaxed font-normal">
                   Pre-trained templates for investor decks, client proposals, product launches, and monthly business reviews.
                 </p>
               </div>
@@ -819,17 +935,17 @@ export default function GooglePPTPage() {
           </div>
 
           {/* Bottom Row: 3 Horizontal Feature Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 max-w-6xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 max-w-6xl mx-auto">
             {/* Card 5: Smart Charts & Tables */}
             <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs hover:shadow-sm transition-all flex items-start gap-3.5 text-left">
               <div className="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200/80 flex items-center justify-center text-amber-500 shrink-0 mt-0.5">
                 <BarChart3 className="w-4 h-4" />
               </div>
               <div>
-                <h4 className="text-sm font-bold text-slate-900 mb-1">
+                <h4 className="text-sm sm:text-base font-bold text-slate-900 mb-1">
                   Smart Charts & Tables
                 </h4>
-                <p className="text-xs text-slate-500 leading-relaxed font-normal">
+                <p className="text-xs sm:text-[13px] text-slate-500 leading-relaxed font-normal">
                   Turn raw numbers into clean comparison tables, growth timelines, and KPI cards.
                 </p>
               </div>
@@ -841,10 +957,10 @@ export default function GooglePPTPage() {
                 <Wand2 className="w-4 h-4" />
               </div>
               <div>
-                <h4 className="text-sm font-bold text-slate-900 mb-1">
+                <h4 className="text-sm sm:text-base font-bold text-slate-900 mb-1">
                   AI Slide Rewriter & Expand
                 </h4>
-                <p className="text-xs text-slate-500 leading-relaxed font-normal">
+                <p className="text-xs sm:text-[13px] text-slate-500 leading-relaxed font-normal">
                   Shorten bulky paragraphs into crisp bullet points or regenerate any single slide.
                 </p>
               </div>
@@ -856,10 +972,10 @@ export default function GooglePPTPage() {
                 <Users className="w-4 h-4" />
               </div>
               <div>
-                <h4 className="text-sm font-bold text-slate-900 mb-1">
+                <h4 className="text-sm sm:text-base font-bold text-slate-900 mb-1">
                   Team Sharing & Co-Editing
                 </h4>
-                <p className="text-xs text-slate-500 leading-relaxed font-normal">
+                <p className="text-xs sm:text-[13px] text-slate-500 leading-relaxed font-normal">
                   Share Google Slides links directly with co-founders, clients, and sales teams.
                 </p>
               </div>
@@ -868,20 +984,20 @@ export default function GooglePPTPage() {
         </div>
       </section>
 
-      {/* Ready-to-Use Decks Section (Matching User Image Exactly) */}
-      <section className="pt-10 sm:pt-14 pb-8 sm:pb-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* Ready-to-Use Decks Section */}
+      <section className="pt-10 sm:pt-14 pb-8 sm:pb-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 mb-8 sm:mb-10">
           <div>
             <div className="text-xs font-extrabold uppercase tracking-widest text-[#FF4D6D] mb-2 sm:mb-2.5">
               READY-TO-USE DECKS
             </div>
-            <h2 className="text-2xl sm:text-3xl md:text-[40px] font-black tracking-tight text-slate-900 leading-tight">
+            <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[40px] font-black tracking-tight text-slate-900 leading-tight">
               Built for Every Business Goal
             </h2>
           </div>
 
-          {/* Filter Pills */}
-          <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-2 md:pb-0 scrollbar-none w-full md:w-auto flex-nowrap md:flex-wrap">
+          {/* Filter Pills (wrap cleanly on mobile so pills never clip off screen) */}
+          <div className="flex flex-wrap items-center gap-2 w-full md:w-auto">
             {[
               { id: 'all', label: 'All Decks' },
               { id: 'startup', label: 'Startup & Funding' },
@@ -895,7 +1011,7 @@ export default function GooglePPTPage() {
                   type="button"
                   onClick={() => setSelectedCategory(tab.id)}
                   className={cn(
-                    'px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs font-bold transition-all cursor-pointer shadow-2xs whitespace-nowrap shrink-0',
+                    'px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs font-bold transition-all cursor-pointer shadow-2xs whitespace-nowrap',
                     isActive
                       ? 'bg-slate-900 text-white shadow-sm'
                       : 'bg-white border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50'
@@ -961,7 +1077,7 @@ export default function GooglePPTPage() {
                 <h3 className="text-base sm:text-lg font-bold text-slate-900 mb-1.5 sm:mb-2 tracking-tight">
                   {deck.title}
                 </h3>
-                <p className="text-xs sm:text-[13px] text-slate-500 font-normal leading-relaxed mb-5 sm:mb-6">
+                <p className="text-[13px] sm:text-sm text-slate-500 font-normal leading-relaxed mb-5 sm:mb-6">
                   {deck.description}
                 </p>
               </div>
@@ -969,7 +1085,7 @@ export default function GooglePPTPage() {
               {/* Bottom CTA Button */}
               <Link
                 href="/download"
-                className="w-full py-2.5 px-4 rounded-full border border-orange-200/90 hover:border-orange-400 bg-white hover:bg-orange-50/60 text-[#FF6B00] text-xs font-bold flex items-center justify-center gap-1.5 transition-all text-center shadow-2xs group-hover:shadow-xs"
+                className="w-full py-2.5 px-4 rounded-full border border-orange-200/90 hover:border-orange-400 bg-white hover:bg-orange-50/60 text-[#FF6B00] text-xs sm:text-[13px] font-bold flex items-center justify-center gap-1.5 transition-all text-center shadow-2xs group-hover:shadow-xs"
               >
                 <span>Use This Template</span>
                 <span className="text-sm font-semibold transition-transform group-hover:translate-x-1">→</span>
@@ -979,118 +1095,115 @@ export default function GooglePPTPage() {
         </div>
       </section>
 
-      {/* Comparison Section (Matching User Image Exactly) */}
-      <section className="pt-8 sm:pt-10 pb-8 sm:pb-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative">
+      {/* Comparison Section */}
+      <section className="pt-8 sm:pt-12 pb-8 sm:pb-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative">
         {/* Pill Badge */}
         <div className="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#FFF0E6] border border-[#FFE0CC] text-[#FF6B00] text-xs font-bold uppercase tracking-wider mb-4 shadow-2xs">
           SAVE 95% PRESENTATION TIME
         </div>
 
         {/* Heading */}
-        <h2 className="text-2xl sm:text-4xl md:text-5xl font-black text-slate-900 tracking-tight leading-tight mb-6 sm:mb-8 px-2">
+        <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[40px] font-black text-slate-900 tracking-tight leading-tight mb-6 sm:mb-8 px-1">
           Manual Slide Making vs.{' '}
           <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FF6B00] via-[#FF5E62] to-[#FF8C00]">
             DhandaGrow AI
           </span>
         </h2>
 
-        {/* Comparison Table Card */}
-        <div className="max-w-4xl mx-auto bg-white rounded-2xl sm:rounded-3xl border border-orange-200/80 shadow-[0_15px_40px_rgba(255,107,0,0.05)] overflow-hidden text-left">
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[560px] text-left border-collapse">
+        {/* Comparison Cards (Mobile) & Comparison Table (Tablet/Desktop) */}
+        <div className="max-w-4xl mx-auto text-left">
+          {/* Mobile Stacked Cards (no hidden columns on 320px-767px) */}
+          <div className="grid grid-cols-1 gap-3 md:hidden">
+            {comparisonRows.map((row) => (
+              <div
+                key={row.feature}
+                className="bg-white rounded-2xl border border-orange-200/80 p-4 shadow-[0_8px_24px_rgba(255,107,0,0.04)]"
+              >
+                <div className="text-[13px] font-extrabold text-slate-900 mb-3">
+                  {row.feature}
+                </div>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div className="rounded-xl bg-slate-50 border border-slate-100 p-2.5">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                      Manual Slides
+                    </div>
+                    <div className="text-xs font-medium text-slate-600 leading-snug">
+                      {row.manual}
+                    </div>
+                  </div>
+                  <div className="rounded-xl bg-[#FFF6EE] border border-orange-200/70 p-2.5">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-[#FF6B00] mb-1">
+                      DhandaGrow AI
+                    </div>
+                    <div
+                      className={cn(
+                        'text-xs font-bold leading-snug inline-flex items-center gap-1',
+                        row.highlightAi ? 'text-emerald-600' : 'text-slate-900'
+                      )}
+                    >
+                      <span>{row.ai}</span>
+                      {row.showZap && (
+                        <Zap className="w-3 h-3 text-amber-500 fill-amber-500 shrink-0" />
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop Comparison Table */}
+          <div className="hidden md:block bg-white rounded-3xl border border-orange-200/80 shadow-[0_15px_40px_rgba(255,107,0,0.05)] overflow-hidden">
+            <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-100 bg-[#FFFDFB]/60">
-                  <th className="py-3.5 sm:py-4.5 px-4 sm:px-8 text-xs sm:text-sm font-extrabold text-slate-900 w-[30%]">
+                  <th className="py-4.5 px-8 text-sm font-extrabold text-slate-900 w-[30%]">
                     Feature
                   </th>
-                  <th className="py-3.5 sm:py-4.5 px-4 sm:px-8 text-xs sm:text-sm font-extrabold text-slate-600 w-[35%]">
+                  <th className="py-4.5 px-8 text-sm font-extrabold text-slate-600 w-[35%]">
                     Manual Google Slides
                   </th>
-                  <th className="py-3.5 sm:py-4.5 px-4 sm:px-8 text-xs sm:text-sm font-extrabold text-[#FF6B00] w-[35%]">
+                  <th className="py-4.5 px-8 text-sm font-extrabold text-[#FF6B00] w-[35%]">
                     DhandaGrow Google PPT AI
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
-                {/* Row 1 */}
-                <tr className="hover:bg-slate-50/50 transition-colors">
-                  <td className="py-3.5 sm:py-4.5 px-4 sm:px-8 font-bold text-slate-900">
-                    Time to Create 10 Slides
-                  </td>
-                  <td className="py-3.5 sm:py-4.5 px-4 sm:px-8 text-slate-500 font-medium">
-                    3 to 5 Hours
-                  </td>
-                  <td className="py-3.5 sm:py-4.5 px-4 sm:px-8 font-bold text-emerald-600">
-                    <span className="inline-flex items-center gap-1.5">
-                      <span>Under 45 Seconds</span>
-                      <Zap className="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0" />
-                    </span>
-                  </td>
-                </tr>
-
-                {/* Row 2 */}
-                <tr className="hover:bg-slate-50/50 transition-colors">
-                  <td className="py-3.5 sm:py-4.5 px-4 sm:px-8 font-bold text-slate-900">
-                    Content & Copywriting
-                  </td>
-                  <td className="py-3.5 sm:py-4.5 px-4 sm:px-8 text-slate-500 font-medium">
-                    Write everything from scratch
-                  </td>
-                  <td className="py-3.5 sm:py-4.5 px-4 sm:px-8 font-bold text-slate-900">
-                    AI-researched & structured
-                  </td>
-                </tr>
-
-                {/* Row 3 */}
-                <tr className="hover:bg-slate-50/50 transition-colors">
-                  <td className="py-3.5 sm:py-4.5 px-4 sm:px-8 font-bold text-slate-900">
-                    Hindi & Regional Languages
-                  </td>
-                  <td className="py-3.5 sm:py-4.5 px-4 sm:px-8 text-slate-500 font-medium">
-                    Slow manual typing
-                  </td>
-                  <td className="py-3.5 sm:py-4.5 px-4 sm:px-8 font-bold text-slate-900">
-                    Native 1-click generation
-                  </td>
-                </tr>
-
-                {/* Row 4 */}
-                <tr className="hover:bg-slate-50/50 transition-colors">
-                  <td className="py-3.5 sm:py-4.5 px-4 sm:px-8 font-bold text-slate-900">
-                    Brand Colors & Fonts
-                  </td>
-                  <td className="py-3.5 sm:py-4.5 px-4 sm:px-8 text-slate-500 font-medium">
-                    Manual formatting per slide
-                  </td>
-                  <td className="py-3.5 sm:py-4.5 px-4 sm:px-8 font-bold text-slate-900">
-                    Auto-synced Brand Kit
-                  </td>
-                </tr>
-
-                {/* Row 5 */}
-                <tr className="hover:bg-slate-50/50 transition-colors">
-                  <td className="py-3.5 sm:py-4.5 px-4 sm:px-8 font-bold text-slate-900">
-                    Google Slides & PPTX Export
-                  </td>
-                  <td className="py-3.5 sm:py-4.5 px-4 sm:px-8 text-slate-500 font-medium">
-                    Built-in
-                  </td>
-                  <td className="py-3.5 sm:py-4.5 px-4 sm:px-8 font-bold text-emerald-600">
-                    100% Editable Native Export
-                  </td>
-                </tr>
+              <tbody className="divide-y divide-slate-100 text-sm">
+                {comparisonRows.map((row) => (
+                  <tr key={row.feature} className="hover:bg-slate-50/50 transition-colors">
+                    <td className="py-4.5 px-8 font-bold text-slate-900">
+                      {row.feature}
+                    </td>
+                    <td className="py-4.5 px-8 text-slate-500 font-medium">
+                      {row.manual}
+                    </td>
+                    <td
+                      className={cn(
+                        'py-4.5 px-8 font-bold',
+                        row.highlightAi ? 'text-emerald-600' : 'text-slate-900'
+                      )}
+                    >
+                      <span className="inline-flex items-center gap-1.5">
+                        <span>{row.ai}</span>
+                        {row.showZap && (
+                          <Zap className="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0" />
+                        )}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
         </div>
       </section>
 
-      {/* Frequently Asked Questions Section (Matching User Image Exactly) */}
-      <section className="pt-8 sm:pt-10 pb-8 sm:pb-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative">
-        <h2 className="text-2xl sm:text-3xl md:text-[42px] font-black text-slate-900 tracking-tight leading-tight mb-2 sm:mb-2.5">
+      {/* Frequently Asked Questions Section */}
+      <section className="pt-8 sm:pt-12 pb-8 sm:pb-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative">
+        <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[40px] font-black text-slate-900 tracking-tight leading-tight mb-2.5 sm:mb-3">
           Frequently Asked Questions
         </h2>
-        <p className="text-slate-500 text-xs sm:text-sm md:text-base max-w-2xl mx-auto leading-relaxed font-normal mb-6 sm:mb-8 px-2">
+        <p className="text-slate-500 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed font-normal mb-6 sm:mb-8 px-1">
           Everything you need to know about generating and exporting Google Slides with DhandaGrow AI.
         </p>
 
@@ -1109,10 +1222,11 @@ export default function GooglePPTPage() {
               >
                 <button
                   type="button"
+                  aria-expanded={isOpen}
                   onClick={() => setOpenFaqIndex(isOpen ? null : index)}
                   className="w-full py-3.5 sm:py-4.5 px-4 sm:px-6 flex items-center justify-between gap-3 sm:gap-4 text-left cursor-pointer transition-colors"
                 >
-                  <span className="text-xs sm:text-sm font-bold text-slate-900 leading-snug">
+                  <span className="text-[13px] sm:text-sm font-bold text-slate-900 leading-snug">
                     {faq.question}
                   </span>
                   <div className="w-6 h-6 rounded-full flex items-center justify-center text-[#FF6B00] shrink-0 font-bold">
@@ -1125,7 +1239,7 @@ export default function GooglePPTPage() {
                 </button>
 
                 {isOpen && (
-                  <div className="px-4 sm:px-6 pb-4 sm:pb-5 pt-1 text-xs sm:text-sm text-slate-600 font-normal leading-relaxed border-t border-slate-100">
+                  <div className="px-4 sm:px-6 pb-4 sm:pb-5 pt-1 text-[13px] sm:text-sm text-slate-600 font-normal leading-relaxed border-t border-slate-100">
                     {faq.answer}
                   </div>
                 )}
@@ -1135,7 +1249,7 @@ export default function GooglePPTPage() {
         </div>
       </section>
 
-      {/* Bottom Final CTA Section (Matching User Image Exactly) */}
+      {/* Bottom Final CTA Section */}
       <section className="py-12 sm:py-16 lg:py-20 bg-[#FFF4E8] text-center border-t border-orange-100/80 relative overflow-hidden">
         {/* Soft Background Blur Orbs */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-orange-300/15 blur-[90px] rounded-full pointer-events-none -z-10" />
@@ -1147,39 +1261,31 @@ export default function GooglePPTPage() {
           </div>
 
           {/* Heading */}
-          <h2 className="text-2xl sm:text-3xl md:text-[44px] font-black tracking-tight text-slate-900 leading-[1.18] mb-3 sm:mb-4 px-2">
+          <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[40px] font-black tracking-tight text-slate-900 leading-[1.18] mb-3 sm:mb-4 px-1">
             Build your next presentation in under
-            <br />
-            60 seconds.
+            <br className="hidden sm:inline" /> 60 seconds.
           </h2>
 
           {/* Subtitle */}
-          <p className="text-slate-600 font-medium text-xs sm:text-sm md:text-base max-w-xl mx-auto leading-relaxed mb-7 sm:mb-9 px-2">
+          <p className="text-slate-600 font-medium text-sm sm:text-base max-w-xl mx-auto leading-relaxed mb-7 sm:mb-9 px-1">
             Say goodbye to blank slide anxiety. Let AI write, design, and structure your Google PPT decks today.
           </p>
 
           {/* Buttons */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 w-full sm:w-auto max-w-xs sm:max-w-none mx-auto">
-            <Button
-              asChild
-              size="lg"
-              className="w-full sm:w-auto h-12 px-8 text-sm sm:text-base rounded-full bg-gradient-to-r from-[#FF6B00] via-[#FF5E62] to-[#E11D48] text-white font-bold shadow-[0_10px_25px_-5px_rgba(255,107,0,0.45)] hover:shadow-[0_12px_28px_-5px_rgba(255,107,0,0.55)] hover:opacity-95 transition-all justify-center"
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 w-full sm:w-auto max-w-sm sm:max-w-none mx-auto">
+            <Link
+              href="/download"
+              className="inline-flex items-center justify-center w-full sm:w-auto h-auto min-h-12 py-3 px-6 sm:px-8 text-sm sm:text-base rounded-full bg-gradient-to-r from-[#FF6B00] via-[#FF5E62] to-[#E11D48] text-white font-bold shadow-[0_10px_25px_-5px_rgba(255,107,0,0.45)] hover:shadow-[0_12px_28px_-5px_rgba(255,107,0,0.55)] hover:opacity-95 hover:-translate-y-0.5 active:scale-95 transition-all whitespace-normal text-center cursor-pointer"
             >
-              <Link href="/download">
-                Start Creating Free
-              </Link>
-            </Button>
+              Start Creating Free
+            </Link>
 
-            <Button
-              asChild
-              variant="outline"
-              size="lg"
-              className="w-full sm:w-auto h-12 px-8 text-sm sm:text-base rounded-full bg-white border border-slate-200/90 hover:bg-slate-50 text-slate-800 font-semibold shadow-2xs transition-all justify-center"
+            <Link
+              href="/"
+              className="inline-flex items-center justify-center w-full sm:w-auto h-auto min-h-12 py-3 px-6 sm:px-8 text-sm sm:text-base rounded-full bg-white border border-slate-200/90 hover:bg-amber-50/90 hover:border-amber-300 text-slate-800 hover:text-amber-800 font-semibold shadow-2xs hover:shadow-md hover:-translate-y-0.5 active:scale-95 transition-all whitespace-normal text-center cursor-pointer"
             >
-              <Link href="/">
-                Back to Home
-              </Link>
-            </Button>
+              Back to Home
+            </Link>
           </div>
         </div>
       </section>

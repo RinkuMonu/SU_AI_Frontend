@@ -277,16 +277,16 @@ export function FeatureShowcaseSection({ feature }: { feature: FeatureShowcaseKe
           >
             {content.eyebrow}
           </span>
-          <h2 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl md:text-5xl">
+          <h2 className="text-2xl min-[375px]:text-[26px] font-bold tracking-tight leading-tight text-slate-900 sm:text-3xl md:text-4xl lg:text-[40px]">
             {content.title}
           </h2>
-          <p className="mx-auto mt-4 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base sm:leading-7">
+          <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base sm:leading-7">
             {content.description}
           </p>
         </header>
 
         <div
-          className="relative overflow-hidden rounded-[28px] p-5 shadow-xl sm:rounded-[36px] sm:p-8 lg:p-10"
+          className="relative overflow-hidden rounded-[24px] p-3.5 min-[375px]:p-5 shadow-xl sm:rounded-[36px] sm:p-8 lg:p-10"
           style={{
             background: `radial-gradient(ellipse at 15% 10%, ${content.accent} 0%, transparent 42%), radial-gradient(ellipse at 85% 90%, #7c3aed 0%, transparent 45%), linear-gradient(135deg, #07152f, #15102d 55%, #32104d)`,
           }}
@@ -294,13 +294,13 @@ export function FeatureShowcaseSection({ feature }: { feature: FeatureShowcaseKe
           <div className="pointer-events-none absolute inset-0 opacity-25" aria-hidden="true">
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.9)_1px,transparent_1.5px)] bg-[size:14px_14px]" />
           </div>
-          <div className="relative grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4 lg:gap-6">
+          <div className="relative grid grid-cols-1 min-[375px]:grid-cols-2 gap-3.5 min-[375px]:gap-3 sm:gap-5 lg:grid-cols-4 lg:gap-6">
             {content.items.map((item, index) => (
               <article
                 key={item.category}
                 className="mx-auto w-full max-w-[250px] rounded-[24px] border border-white/25 hover:border-indigo-400/50 bg-slate-950 p-1.5 shadow-[0_18px_45px_rgba(0,0,0,0.4)] hover:shadow-[0_25px_55px_rgba(0,0,0,0.6)] transition-all duration-300 hover:-translate-y-2 cursor-pointer group sm:rounded-[30px] sm:p-2"
               >
-                <div className="relative flex min-h-[230px] flex-col overflow-hidden rounded-[19px] bg-white sm:min-h-[330px] sm:rounded-[23px]">
+                <div className="relative flex min-h-[220px] flex-col overflow-hidden rounded-[19px] bg-white sm:min-h-[330px] sm:rounded-[23px]">
                   <div className="relative flex items-center justify-center px-3 pt-3 sm:px-4 sm:pt-4">
                     <div className="absolute left-3 top-4 flex gap-1 sm:left-4 sm:top-5" aria-hidden="true">
                       <span className="h-1 w-1 rounded-full bg-slate-400" />
@@ -325,7 +325,7 @@ export function FeatureShowcaseSection({ feature }: { feature: FeatureShowcaseKe
                     </span>
                     <div className="pointer-events-none absolute -right-6 top-1/4 h-24 w-24 rounded-full border border-white/20 sm:h-36 sm:w-36" aria-hidden="true" />
                     <div className="pointer-events-none absolute -right-1 top-1/3 h-16 w-16 rounded-full border border-white/20 sm:h-24 sm:w-24" aria-hidden="true" />
-                    <h3 className="relative z-10 max-w-[13ch] text-base font-extrabold leading-tight tracking-tight sm:text-xl">
+                    <h3 className="relative z-10 max-w-[13ch] text-base min-[375px]:text-sm min-[480px]:text-base font-extrabold leading-tight tracking-tight sm:text-xl">
                       {item.title}
                     </h3>
                   </div>
@@ -354,7 +354,7 @@ export function FeatureShowcaseSection({ feature }: { feature: FeatureShowcaseKe
                 {item.category}
               </span>
               <h3 className="font-serif text-base font-bold leading-snug text-slate-900 sm:text-lg">{item.title}</h3>
-              <p className="mt-2 text-xs leading-relaxed text-slate-600 sm:text-sm">{item.description}</p>
+              <p className="mt-2 text-[13px] leading-relaxed text-slate-600 sm:text-sm">{item.description}</p>
               <span className="mt-4 block text-[10px] font-bold uppercase tracking-wider text-slate-400">Concept 0{index + 1}</span>
             </article>
           ))}

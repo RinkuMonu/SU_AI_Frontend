@@ -32,7 +32,6 @@ import {
   Languages,
   RotateCw,
   Crown,
-  MessageCircle,
   CheckCheck,
   Wand2,
   Building2,
@@ -334,12 +333,6 @@ export default function PostmakerPage() {
     }, 1400);
   };
 
-  const handleShareSocial = () => {
-    const shareText = `${activePreset.headline}\n\n${activePreset.captions[selectedLang]}\n\n👉 *${activePreset.offerText}*\n${activePreset.ctaText}\n\n${activePreset.hashtags.join(' ')}`;
-    const url = `https://api.social.com/send?text=${encodeURIComponent(shareText)}`;
-    window.open(url, '_blank', 'noopener,noreferrer');
-  };
-
   return (
     <main className="min-h-screen bg-[#faf8f5] selection:bg-purple-600 selection:text-white text-slate-900">
       <Navbar />
@@ -354,31 +347,31 @@ export default function PostmakerPage() {
           <div className="grid lg:grid-cols-12 gap-12 lg:gap-10 items-center">
             
             {/* Left Column: Value Prop */}
-            <div className="lg:col-span-6 flex flex-col items-start">
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white shadow-sm border border-orange-200/90 mb-6">
-                <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                <Sparkles className="w-4 h-4 text-orange-500" />
+            <div className="lg:col-span-6 flex flex-col items-start min-w-0">
+              <div className="inline-flex flex-wrap items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full bg-white shadow-sm border border-orange-200/90 mb-6 max-w-full">
+                <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                <Sparkles className="w-4 h-4 text-orange-500 shrink-0" />
                 <span className="text-xs sm:text-sm font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-700 via-pink-600 to-orange-600">
                   AI-Powered Creative Studio for Bharat
                 </span>
-                <span className="bg-orange-100 text-orange-800 text-[10px] font-black uppercase px-2 py-0.5 rounded-full ml-1">
+                <span className="bg-orange-100 text-orange-800 text-[10px] font-black uppercase px-2 py-0.5 rounded-full ml-1 shrink-0">
                   v2.0 Active
                 </span>
               </div>
               
-              <h1 className="text-4xl sm:text-5xl lg:text-[60px] font-bold text-slate-900 mb-6 tracking-tight leading-[1.1]">
+              <h1 className="text-[28px] min-[375px]:text-3xl sm:text-4xl lg:text-[42px] xl:text-[48px] font-bold text-slate-900 mb-5 sm:mb-6 tracking-tight leading-[1.12]">
                 AI Postmaker for <br />
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500">
                   Bharat Businesses
                 </span>
               </h1>
               
-              <p className="text-base sm:text-lg lg:text-xl text-slate-600 leading-relaxed font-normal mb-8 max-w-xl">
+              <p className="text-sm sm:text-base lg:text-[17px] text-slate-600 leading-relaxed font-normal mb-7 sm:mb-8 max-w-xl">
                 Generate studio-grade festive posters, flash sale flyers, and engaging social posts in seconds. Zero design skills required — automatic brand logo sync, regional Hinglish copywriting, and 1-click Social &amp; Instagram publishing.
               </p>
 
               {/* Feature Value Bullets */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-9 w-full max-w-lg">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5 mb-8 sm:mb-9 w-full max-w-lg">
                 {[
                   '10,000+ High-Converting Brand Templates',
                   'Hinglish & Regional Captions',
@@ -387,88 +380,90 @@ export default function PostmakerPage() {
                   'AI Vision Reference Matching',
                   '8K Ultra-Realistic Commercial Graphics'
                 ].map((item, idx) => (
-                  <div key={idx} className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-700">
+                  <div key={idx} className="flex items-center gap-2 text-[13px] sm:text-sm font-semibold text-slate-700">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
                     <span>{item}</span>
                   </div>
                 ))}
               </div>
               
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full sm:w-auto">
-                <Link href="/login/user">
+              <div className="flex flex-col sm:flex-row sm:flex-nowrap items-stretch sm:items-center gap-3 sm:gap-2.5 xl:gap-3 w-full max-w-full">
+                <Link href="/login/user" className="w-full sm:w-auto max-w-full shrink-0">
                   <Button 
                     variant="default" 
                     size="lg" 
-                    className="h-14 px-8 text-base shadow-xl group font-bold rounded-full bg-gradient-to-r from-purple-600 via-pink-600 to-orange-500 hover:from-purple-700 hover:to-orange-600 border-0 cursor-pointer w-full sm:w-auto text-white animate-shimmer-btn animate-pulse-glow hover:scale-105 active:scale-95 transition-all duration-300"
+                    className="h-auto min-h-12 sm:h-12 xl:h-13 py-3 sm:py-0 px-5 sm:px-6 lg:px-4 xl:px-6 text-sm lg:text-xs xl:text-sm shadow-xl group font-bold rounded-full bg-gradient-to-r from-purple-600 via-pink-600 to-orange-500 hover:from-purple-700 hover:to-orange-600 border-0 cursor-pointer w-full sm:w-auto max-w-full whitespace-normal sm:whitespace-nowrap text-center text-white animate-shimmer-btn animate-pulse-glow hover:scale-105 active:scale-95 transition-all duration-300"
                   >
-                    <span className="flex items-center gap-2">
-                      <Sparkles className="w-5 h-5 text-amber-200 animate-spin" style={{ animationDuration: '4s' }} />
-                      Launch AI Post Maker Studio
+                    <span className="flex items-center justify-center gap-1.5 sm:gap-2">
+                      <Sparkles className="w-4 h-4 xl:w-5 xl:h-5 text-amber-200 animate-spin shrink-0" style={{ animationDuration: '4s' }} />
+                      <span>Launch AI Post Maker Studio</span>
                     </span>
-                    <ArrowRight className="w-4 h-4 ml-1 group-hover:translate-x-1.5 transition-transform" />
+                    <ArrowRight className="w-4 h-4 ml-1 shrink-0 group-hover:translate-x-1.5 transition-transform" />
                   </Button>
                 </Link>
 
                 <a 
                   href="#interactive-studio" 
-                  className="inline-flex items-center justify-center h-14 px-7 text-sm sm:text-base font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 hover:border-orange-300 hover:scale-102 active:scale-98 rounded-full transition-all duration-200 text-center shadow-xs"
+                  className="inline-flex items-center justify-center min-h-12 sm:h-12 xl:h-13 py-3 sm:py-0 px-5 sm:px-5 lg:px-3.5 xl:px-5 text-sm lg:text-xs xl:text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 hover:border-orange-300 hover:scale-102 active:scale-98 rounded-full transition-all duration-200 text-center shadow-xs w-full sm:w-auto max-w-full whitespace-normal sm:whitespace-nowrap shrink-0"
                 >
-                  <Eye className="w-4 h-4 mr-2 text-orange-600" />
-                  Try Live Interactive Studio
+                  <Eye className="w-4 h-4 mr-1.5 sm:mr-2 text-orange-600 shrink-0" />
+                  <span>Try Live Interactive Studio</span>
                 </a>
               </div>
 
-              <div className="mt-6 flex items-center gap-4 text-xs text-slate-500 font-medium">
+              <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 sm:gap-x-4 text-xs text-slate-500 font-medium max-w-full">
                 <span className="flex items-center gap-1.5">
-                  <ShieldCheck className="w-4 h-4 text-emerald-600" /> 100% Commercial Rights
+                  <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" /> 100% Commercial Rights
                 </span>
-                <span>•</span>
+                <span className="hidden sm:inline" aria-hidden="true">•</span>
                 <span className="flex items-center gap-1.5">
-                  <Zap className="w-4 h-4 text-amber-500" /> Instant in ~3s
+                  <Zap className="w-4 h-4 text-amber-500 shrink-0" /> Instant in ~3s
                 </span>
-                <span>•</span>
+                <span className="hidden sm:inline" aria-hidden="true">•</span>
                 <span className="flex items-center gap-1.5">
-                  <Store className="w-4 h-4 text-purple-600" /> Brand Kit Connected
+                  <Store className="w-4 h-4 text-purple-600 shrink-0" /> Brand Kit Connected
                 </span>
               </div>
             </div>
             
             {/* Right Column: Hero Visual Canvas */}
-            <div className="lg:col-span-6 relative">
-              <div className="relative rounded-[28px] sm:rounded-[36px] overflow-hidden border border-orange-200/80 shadow-[0_25px_70px_-15px_rgba(249,115,22,0.22)] bg-white group">
+            <div className="lg:col-span-6 relative min-w-0">
+              <div className="relative rounded-[28px] sm:rounded-[36px] overflow-hidden border border-orange-200/80 shadow-[0_25px_70px_-15px_rgba(249,115,22,0.22)] bg-white group flex flex-col">
+                {/* Floating Glass Badges (stacked cleanly above image on small mobile to avoid collisions & image obstruction) */}
+                <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 bg-orange-50/70 border-b border-orange-100 sm:border-0 sm:bg-transparent sm:p-0 sm:absolute sm:top-4 sm:left-4 sm:right-4 sm:z-10 sm:pointer-events-none">
+                  <div className="bg-white/95 backdrop-blur-md border border-orange-100 sm:border-white/60 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full shadow-sm sm:shadow-lg flex items-center gap-2 max-w-full">
+                    <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                    <span className="text-[11px] sm:text-xs font-bold text-slate-800 truncate">
+                      Live AI Postmaker Studio
+                    </span>
+                  </div>
+
+                  <div className="bg-slate-900/90 backdrop-blur-md border border-white/20 px-3 sm:px-3.5 py-1.5 rounded-full shadow-sm sm:shadow-md flex items-center gap-1.5 sm:gap-2 max-w-full">
+                    <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                    <span className="text-[11px] sm:text-xs font-semibold text-white truncate">
+                      Hinglish &amp; Hindi AI Copy
+                    </span>
+                  </div>
+                </div>
+
                 <img 
                   src="/images/ai-postmaker-hero.jpg" 
                   alt="DhandaGrow AI Postmaker app interface creating festive Indian social media posts" 
                   className="w-full h-auto object-cover group-hover:scale-[1.01] transition-transform duration-500 select-none"
                 />
 
-                {/* Floating Glass Badges */}
-                <div className="absolute top-4 left-4 bg-white/95 backdrop-blur-md border border-white/60 px-4 py-2 rounded-full shadow-lg flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                  <span className="text-xs font-bold text-slate-800">
-                    Live AI Postmaker Studio
-                  </span>
-                </div>
-
-                <div className="absolute top-4 right-4 bg-slate-900/90 backdrop-blur-md border border-white/20 px-3.5 py-1.5 rounded-full shadow-md flex items-center gap-2">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                  <span className="text-xs font-semibold text-white">
-                    Hinglish &amp; Hindi AI Copy
-                  </span>
-                </div>
-
-                <div className="absolute bottom-4 left-4 right-4 bg-slate-900/90 backdrop-blur-md border border-white/20 px-4 py-3 rounded-2xl shadow-xl flex items-center justify-between gap-3 text-white">
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-orange-500/20 border border-orange-400/40 flex items-center justify-center shrink-0">
-                      <Sparkles className="w-5 h-5 text-amber-300" />
+                <div className="sm:absolute sm:bottom-4 sm:left-4 sm:right-4 bg-slate-900 sm:bg-slate-900/90 backdrop-blur-md sm:border border-t border-white/20 px-3.5 py-3 sm:px-4 rounded-b-[26px] sm:rounded-2xl shadow-xl flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 sm:gap-3 text-white">
+                  <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                    <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-orange-500/20 border border-orange-400/40 flex items-center justify-center shrink-0">
+                      <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-amber-300" />
                     </div>
-                    <div>
-                      <p className="text-xs font-bold">Studio-Grade Commercial Posters in 1-Click</p>
-                      <p className="text-[11px] text-slate-300">Auto-logo stamping &amp; Social status export</p>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold leading-snug">Studio-Grade Commercial Posters in 1-Click</p>
+                      <p className="text-[11px] text-slate-300 leading-snug">Auto-logo stamping &amp; Social status export</p>
                     </div>
                   </div>
-                  <Link href="/login/user">
-                    <span className="text-xs font-bold bg-white text-slate-900 px-3.5 py-1.5 rounded-lg hover:bg-orange-50 hover:scale-105 active:scale-95 transition-all duration-200 shrink-0 inline-block shadow-sm">
+                  <Link href="/login/user" className="shrink-0">
+                    <span className="text-xs font-bold bg-white text-slate-900 px-3.5 py-1.5 rounded-lg hover:bg-orange-50 hover:scale-105 active:scale-95 transition-all duration-200 inline-block shadow-sm">
                       Try Now &rarr;
                     </span>
                   </Link>
@@ -483,22 +478,22 @@ export default function PostmakerPage() {
       {/* 2. Key Metrics Bar */}
       <section className="py-8 border-y border-orange-100 bg-white relative z-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 divide-x-0 md:divide-x divide-orange-100 text-center">
-            <div className="flex flex-col items-center justify-center p-2">
-              <h3 className="text-3xl sm:text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-orange-500 mb-1.5 tracking-tight">10x</h3>
-              <p className="text-xs sm:text-[13px] font-bold text-slate-600 uppercase tracking-wider">Faster Content Creation</p>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6 divide-x-0 md:divide-x divide-orange-100 text-center">
+            <div className="flex flex-col items-center justify-center p-2 min-w-0">
+              <h3 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-orange-500 mb-1.5 tracking-tight">10x</h3>
+              <p className="text-[11px] sm:text-xs font-bold text-slate-600 uppercase tracking-wider">Faster Content Creation</p>
             </div>
-            <div className="flex flex-col items-center justify-center p-2">
-              <h3 className="text-3xl sm:text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-orange-500 mb-1.5 tracking-tight">500,000+</h3>
-              <p className="text-xs sm:text-[13px] font-bold text-slate-600 uppercase tracking-wider">Bharat Creatives Generated</p>
+            <div className="flex flex-col items-center justify-center p-2 min-w-0">
+              <h3 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-orange-500 mb-1.5 tracking-tight">500,000+</h3>
+              <p className="text-[11px] sm:text-xs font-bold text-slate-600 uppercase tracking-wider">Bharat Creatives Generated</p>
             </div>
-            <div className="flex flex-col items-center justify-center p-2">
-              <h3 className="text-3xl sm:text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-orange-500 mb-1.5 tracking-tight">100+</h3>
-              <p className="text-xs sm:text-[13px] font-bold text-slate-600 uppercase tracking-wider">Ready-to-Use Business Themes</p>
+            <div className="flex flex-col items-center justify-center p-2 min-w-0">
+              <h3 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-orange-500 mb-1.5 tracking-tight">100+</h3>
+              <p className="text-[11px] sm:text-xs font-bold text-slate-600 uppercase tracking-wider">Ready-to-Use Business Themes</p>
             </div>
-            <div className="flex flex-col items-center justify-center p-2">
-              <h3 className="text-3xl sm:text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-orange-500 mb-1.5 tracking-tight">98.6%</h3>
-              <p className="text-xs sm:text-[13px] font-bold text-slate-600 uppercase tracking-wider">Social Engagement Lift</p>
+            <div className="flex flex-col items-center justify-center p-2 min-w-0">
+              <h3 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-orange-500 mb-1.5 tracking-tight">98.6%</h3>
+              <p className="text-[11px] sm:text-xs font-bold text-slate-600 uppercase tracking-wider">Social Engagement Lift</p>
             </div>
           </div>
         </div>
@@ -521,10 +516,10 @@ export default function PostmakerPage() {
               <Sparkles className="w-3.5 h-3.5 text-orange-600" />
               Interactive Live Preview
             </div>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-slate-900 tracking-tight">
+            <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[40px] font-bold text-slate-900 tracking-tight leading-tight">
               See How AI Postmaker Works in Real Time
             </h2>
-            <p className="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto mt-3">
+            <p className="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto mt-3 leading-relaxed">
               Choose your business category, switch aspect ratios, toggle Hinglish or Hindi languages, and experience how DhandaGrow AI constructs high-converting social creatives.
             </p>
           </div>
@@ -554,20 +549,20 @@ export default function PostmakerPage() {
           </div>
 
           {/* Interactive Workspace Card */}
-          <div className="bg-white rounded-[28px] sm:rounded-[36px] border border-orange-200/90 shadow-2xl shadow-orange-950/5 p-6 sm:p-10 max-w-6xl mx-auto">
+          <div className="bg-white rounded-[28px] sm:rounded-[36px] border border-orange-200/90 shadow-2xl shadow-orange-950/5 p-4 sm:p-8 lg:p-10 max-w-6xl mx-auto overflow-hidden">
             
             {/* Top Workspace Controls: Aspect Ratio & Language */}
-            <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 pb-6 mb-6 border-b border-slate-100">
+            <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 pb-6 mb-6 border-b border-slate-100">
               
               {/* Aspect Ratio Switcher */}
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider mr-1">
+              <div className="flex flex-wrap items-center gap-2 max-w-full">
+                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider mr-1 shrink-0">
                   Format:
                 </span>
-                <div className="inline-flex bg-slate-100 p-1 rounded-xl">
+                <div className="flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-xl max-w-full">
                   <button
                     onClick={() => setSelectedAspect('square')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                    className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                       selectedAspect === 'square'
                         ? 'bg-white text-orange-600 shadow-xs'
                         : 'text-slate-600 hover:text-slate-900'
@@ -577,7 +572,7 @@ export default function PostmakerPage() {
                   </button>
                   <button
                     onClick={() => setSelectedAspect('story')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                    className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                       selectedAspect === 'story'
                         ? 'bg-white text-orange-600 shadow-xs'
                         : 'text-slate-600 hover:text-slate-900'
@@ -587,7 +582,7 @@ export default function PostmakerPage() {
                   </button>
                   <button
                     onClick={() => setSelectedAspect('banner')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                    className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                       selectedAspect === 'banner'
                         ? 'bg-white text-orange-600 shadow-xs'
                         : 'text-slate-600 hover:text-slate-900'
@@ -599,14 +594,14 @@ export default function PostmakerPage() {
               </div>
 
               {/* Language Selector */}
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider mr-1">
+              <div className="flex flex-wrap items-center gap-2 max-w-full">
+                <span className="text-xs font-bold text-slate-500 uppercase tracking-wider mr-1 shrink-0 whitespace-nowrap">
                   Copy Language:
                 </span>
-                <div className="inline-flex bg-slate-100 p-1 rounded-xl">
+                <div className="flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-xl max-w-full">
                   <button
                     onClick={() => setSelectedLang('hinglish')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                    className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                       selectedLang === 'hinglish'
                         ? 'bg-white text-purple-700 shadow-xs'
                         : 'text-slate-600 hover:text-slate-900'
@@ -616,7 +611,7 @@ export default function PostmakerPage() {
                   </button>
                   <button
                     onClick={() => setSelectedLang('hindi')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                    className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                       selectedLang === 'hindi'
                         ? 'bg-white text-purple-700 shadow-xs'
                         : 'text-slate-600 hover:text-slate-900'
@@ -626,7 +621,7 @@ export default function PostmakerPage() {
                   </button>
                   <button
                     onClick={() => setSelectedLang('english')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                    className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                       selectedLang === 'english'
                         ? 'bg-white text-purple-700 shadow-xs'
                         : 'text-slate-600 hover:text-slate-900'
@@ -638,8 +633,8 @@ export default function PostmakerPage() {
               </div>
 
               {/* Brand Auto-Stamp Tag */}
-              <div className="hidden lg:flex items-center gap-2 bg-orange-50 border border-orange-200/80 px-3 py-1.5 rounded-xl">
-                <Building2 className="w-3.5 h-3.5 text-orange-600" />
+              <div className="hidden lg:flex items-center gap-2 bg-orange-50 border border-orange-200/80 px-3 py-1.5 rounded-xl shrink-0">
+                <Building2 className="w-3.5 h-3.5 text-orange-600 shrink-0" />
                 <span className="text-xs font-bold text-orange-900">
                   {activePreset.businessName}
                 </span>
@@ -655,19 +650,19 @@ export default function PostmakerPage() {
                   <Sparkles className="w-5 h-5 text-orange-600" />
                 </div>
                 <div className="w-full">
-                  <div className="flex items-center gap-2 mb-1">
+                  <div className="flex flex-wrap items-center gap-2 mb-1">
                     <p className="text-[11px] font-bold text-orange-600 uppercase tracking-wider">
                       AI Creative Prompt
                     </p>
                     <span className="text-[10px] text-slate-400">• GPT-4.1 Multimodal Engine</span>
                   </div>
-                  <p className="text-sm sm:text-base font-semibold text-slate-800 leading-snug">
+                  <p className="text-sm sm:text-base font-semibold text-slate-800 leading-snug break-words">
                     &ldquo;{customPrompt || activePreset.prompt}&rdquo;
                   </p>
                 </div>
               </div>
 
-              <div className="shrink-0 flex items-center gap-3 self-end md:self-center">
+              <div className="shrink-0 flex flex-wrap items-center gap-2 sm:gap-3 self-end md:self-center max-w-full">
                 <button
                   onClick={handleSimulateGeneration}
                   disabled={isSimulating}
@@ -769,11 +764,11 @@ export default function PostmakerPage() {
               </div>
 
               {/* Right: AI-Generated Caption, Hashtags & Instant Sharing */}
-              <div className="lg:col-span-6 flex flex-col justify-between bg-[#fffdfa] border border-orange-200/90 rounded-2xl sm:rounded-3xl p-6 sm:p-7 shadow-xs">
+              <div className="lg:col-span-6 flex flex-col justify-between bg-[#fffdfa] border border-orange-200/90 rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-7 shadow-xs min-w-0">
                 <div>
                   
                   {/* Header: Platform & Copy action */}
-                  <div className="flex items-center justify-between mb-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3.5">
                     <div className="flex items-center gap-2">
                       <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-purple-600 via-pink-600 to-orange-500 flex items-center justify-center text-white text-xs font-bold">
                         D
@@ -808,7 +803,7 @@ export default function PostmakerPage() {
 
                   {/* Caption Content Box */}
                   <div className="bg-white p-4 sm:p-5 rounded-2xl border border-orange-100 shadow-2xs mb-4">
-                    <p className="text-xs sm:text-sm text-slate-800 leading-relaxed font-normal whitespace-pre-line mb-3">
+                    <p className="text-[13px] sm:text-sm text-slate-800 leading-relaxed font-normal whitespace-pre-line mb-3">
                       {activePreset.captions[selectedLang]}
                     </p>
 
@@ -837,15 +832,7 @@ export default function PostmakerPage() {
                 </div>
 
                 {/* Direct Action Hub */}
-                <div className="pt-5 border-t border-orange-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-                  <button
-                    onClick={handleShareSocial}
-                    className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-600/20 hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
-                  >
-                    <MessageCircle className="w-4 h-4" />
-                    Share to Social Media
-                  </button>
-
+                <div className="pt-5 border-t border-orange-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3">
                   <Link href="/login/user" className="w-full sm:w-auto">
                     <Button size="default" className="h-11 w-full bg-gradient-to-r from-purple-600 to-orange-500 hover:from-purple-700 hover:to-orange-600 text-white font-bold rounded-xl text-xs shadow-md shadow-purple-600/20 animate-shimmer-btn hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer">
                       Open in Studio &rarr;
@@ -871,10 +858,10 @@ export default function PostmakerPage() {
               <Layers className="w-3.5 h-3.5 text-purple-600" />
               Backend Architecture
             </div>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-slate-900 tracking-tight">
+            <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[40px] font-bold text-slate-900 tracking-tight leading-tight">
               The 6-Step DhandaGrow AI Post Engine
             </h2>
-            <p className="text-slate-600 text-base max-w-2xl mx-auto mt-3 font-normal">
+            <p className="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto mt-3 font-normal leading-relaxed">
               How our multimodal AI pipeline transforms your brand memory and product catalog into high-converting social creatives without manual graphic design.
             </p>
           </div>
@@ -895,11 +882,11 @@ export default function PostmakerPage() {
                     </span>
                   </div>
 
-                  <h3 className="text-lg sm:text-xl font-bold text-slate-900 mb-2.5 tracking-tight group-hover:text-orange-600 transition-colors">
+                  <h3 className="text-base sm:text-lg font-bold text-slate-900 mb-2.5 tracking-tight group-hover:text-orange-600 transition-colors">
                     {step.title}
                   </h3>
 
-                  <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
+                  <p className="text-[13px] sm:text-sm text-slate-600 leading-relaxed font-normal">
                     {step.desc}
                   </p>
                 </div>
@@ -913,10 +900,10 @@ export default function PostmakerPage() {
           </div>
 
           <div className="mt-8 text-center">
-            <Link href="/login/user">
-              <Button size="lg" className="h-14 px-9 rounded-full bg-gradient-to-r from-purple-600 via-pink-600 to-orange-500 hover:from-purple-700 hover:to-orange-600 text-white font-bold shadow-xl shadow-purple-500/25 animate-shimmer-btn animate-pulse-glow hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer group">
+            <Link href="/login/user" className="inline-block w-full sm:w-auto max-w-full">
+              <Button size="lg" className="h-auto min-h-14 py-3 px-5 sm:px-9 text-sm sm:text-base w-full sm:w-auto max-w-full whitespace-normal text-center rounded-full bg-gradient-to-r from-purple-600 via-pink-600 to-orange-500 hover:from-purple-700 hover:to-orange-600 text-white font-bold shadow-xl shadow-purple-500/25 animate-shimmer-btn animate-pulse-glow hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer group">
                 <span>Start Generating with the Engine</span>
-                <ArrowRight className="w-4 h-4 ml-2 group-hover:translate-x-1.5 transition-transform" />
+                <ArrowRight className="w-4 h-4 ml-2 shrink-0 group-hover:translate-x-1.5 transition-transform" />
               </Button>
             </Link>
           </div>
@@ -932,10 +919,10 @@ export default function PostmakerPage() {
             <span className="text-orange-600 font-bold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
               Template Gallery
             </span>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-slate-900 tracking-tight">
+            <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[40px] font-bold text-slate-900 tracking-tight leading-tight">
               Ready-to-Use Creatives for Every Business
             </h2>
-            <p className="text-slate-600 text-base max-w-2xl mx-auto mt-3 font-normal">
+            <p className="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto mt-3 font-normal leading-relaxed">
               From ethnic apparel and electronics to luxury salons, cloud kitchens, and jewellery — choose from thousands of battle-tested templates.
             </p>
           </div>
@@ -984,10 +971,10 @@ export default function PostmakerPage() {
                 <span className={`text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full inline-block mb-3 ${cat.tagColor}`}>
                   {cat.tag}
                 </span>
-                <h3 className="font-serif text-lg font-bold text-slate-900 mb-2 leading-snug group-hover:text-orange-600 transition-colors">
+                <h3 className="font-serif text-base sm:text-lg font-bold text-slate-900 mb-2 leading-snug group-hover:text-orange-600 transition-colors">
                   {cat.title}
                 </h3>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
+                <p className="text-[13px] sm:text-sm text-slate-600 leading-relaxed font-normal">
                   {cat.desc}
                 </p>
               </div>
@@ -1005,16 +992,16 @@ export default function PostmakerPage() {
             <span className="text-purple-600 font-bold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
               The Smarter Choice
             </span>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-slate-900 tracking-tight">
+            <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[40px] font-bold text-slate-900 tracking-tight leading-tight">
               Why Indian Merchants Choose DhandaGrow
             </h2>
-            <p className="text-slate-600 text-base max-w-2xl mx-auto mt-3 font-normal">
+            <p className="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto mt-3 font-normal leading-relaxed">
               Compare how DhandaGrow AI outperforms traditional design agencies and generic international Canva templates.
             </p>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse bg-white rounded-3xl overflow-hidden shadow-xl border border-orange-200/80">
+          <div className="overflow-x-auto rounded-3xl shadow-xl border border-orange-200/80 bg-white">
+            <table className="w-full min-w-[640px] text-left border-collapse bg-white">
               <thead>
                 <tr className="bg-slate-900 text-white text-xs sm:text-sm">
                   <th className="p-4 sm:p-5 font-bold">Feature / Requirement</th>
@@ -1070,10 +1057,10 @@ export default function PostmakerPage() {
             <span className="text-orange-400 font-bold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
               Pro Studio Features
             </span>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white tracking-tight mb-4">
+            <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[40px] font-bold text-white tracking-tight leading-tight mb-4">
               Everything You Need to Dominate Social Feeds
             </h2>
-            <p className="text-slate-400 text-base max-w-2xl mx-auto font-normal">
+            <p className="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto font-normal leading-relaxed">
               Enterprise-grade creative capabilities distilled into a 1-click mobile and web interface.
             </p>
           </div>
@@ -1118,10 +1105,10 @@ export default function PostmakerPage() {
                 <div className="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
                   {feature.icon}
                 </div>
-                <h3 className="text-lg sm:text-xl font-bold text-white mb-2.5 tracking-tight">
+                <h3 className="text-base sm:text-lg font-bold text-white mb-2.5 tracking-tight">
                   {feature.title}
                 </h3>
-                <p className="text-slate-400 leading-relaxed text-xs sm:text-sm font-normal">
+                <p className="text-slate-400 leading-relaxed text-[13px] sm:text-sm font-normal">
                   {feature.desc}
                 </p>
               </div>
@@ -1138,7 +1125,7 @@ export default function PostmakerPage() {
             <span className="text-orange-600 font-bold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
               Got Questions?
             </span>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-slate-900 tracking-tight">
+            <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[40px] font-bold text-slate-900 tracking-tight leading-tight">
               Frequently Asked Questions
             </h2>
           </div>
@@ -1153,7 +1140,7 @@ export default function PostmakerPage() {
                 >
                   <button
                     onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                    className="w-full p-5 sm:p-6 text-left flex items-center justify-between gap-4 font-bold text-slate-900 hover:text-orange-600 transition-colors cursor-pointer"
+                    className="w-full p-4 sm:p-5 lg:p-6 text-left flex items-center justify-between gap-4 font-bold text-slate-900 hover:text-orange-600 transition-colors cursor-pointer"
                   >
                     <span className="text-sm sm:text-base leading-snug">
                       {faq.q}
@@ -1162,7 +1149,7 @@ export default function PostmakerPage() {
                   </button>
 
                   {isOpen && (
-                    <div className="px-5 sm:px-6 pb-5 sm:pb-6 text-xs sm:text-sm text-slate-600 leading-relaxed font-normal border-t border-slate-100 pt-3">
+                    <div className="px-4 sm:px-5 lg:px-6 pb-4 sm:pb-5 lg:pb-6 text-[13px] sm:text-sm text-slate-600 leading-relaxed font-normal border-t border-slate-100 pt-3">
                       {faq.a}
                     </div>
                   )}
@@ -1180,24 +1167,24 @@ export default function PostmakerPage() {
       {/* 10. Call To Action (CTA) */}
       <section className="py-10 sm:py-14 bg-white relative">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-gradient-to-br from-purple-700 via-pink-600 to-orange-500 rounded-[32px] sm:rounded-[44px] p-10 sm:p-16 text-center relative overflow-hidden shadow-2xl">
+          <div className="bg-gradient-to-br from-purple-700 via-pink-600 to-orange-500 rounded-[28px] sm:rounded-[44px] p-6 sm:p-12 md:p-16 text-center relative overflow-hidden shadow-2xl">
             <div className="absolute top-0 right-0 w-80 h-80 bg-white/10 blur-[100px] rounded-full pointer-events-none -translate-y-1/2 translate-x-1/2" />
             <div className="absolute bottom-0 left-0 w-80 h-80 bg-black/10 blur-[100px] rounded-full pointer-events-none translate-y-1/2 -translate-x-1/2" />
             
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-white mb-5 relative z-10 tracking-tight leading-tight">
+            <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[40px] font-black text-white mb-5 relative z-10 tracking-tight leading-tight">
               Ready to Supercharge Your Social Media?
             </h2>
-            <p className="text-white/95 text-base sm:text-lg max-w-2xl mx-auto mb-8 relative z-10 font-normal">
+            <p className="text-white/95 text-sm sm:text-base max-w-2xl mx-auto mb-8 relative z-10 font-normal leading-relaxed">
               Join thousands of Indian business owners, retail shops, and creators who save hours every week creating professional marketing posts &amp; flyers with DhandaGrow AI.
             </p>
             <div className="relative z-10 flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Link href="/login/user">
+              <Link href="/login/user" className="w-full sm:w-auto max-w-full">
                 <Button 
                   size="lg" 
-                  className="h-14 px-10 text-base font-bold rounded-full text-purple-900 bg-white hover:bg-slate-50 border-0 shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 animate-shimmer-btn cursor-pointer"
+                  className="h-auto min-h-14 py-3 px-5 sm:px-10 text-sm sm:text-base w-full sm:w-auto max-w-full whitespace-normal text-center font-bold rounded-full text-purple-900 bg-white hover:bg-slate-50 border-0 shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 animate-shimmer-btn cursor-pointer"
                 >
-                  <Sparkles className="w-5 h-5 text-orange-500 mr-2" />
-                  Try AI Postmaker for Free
+                  <Sparkles className="w-5 h-5 text-orange-500 mr-2 shrink-0" />
+                  <span>Try AI Postmaker for Free</span>
                 </Button>
               </Link>
             </div>

@@ -272,10 +272,10 @@ export function Pricing({ className }: { className?: string } = {}) {
             </span>
           </div>
 
-          <h2 className="text-2xl sm:text-3xl md:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight mb-2.5">
+          <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[44px] xl:text-5xl 2xl:text-[54px] font-extrabold text-slate-900 tracking-tight leading-tight mb-2.5">
             Predictable Pricing, <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff]">Zero Surprises</span>
           </h2>
-          <p className="text-xs sm:text-sm md:text-base text-slate-500 max-w-xl mx-auto font-medium leading-relaxed">
+          <p className="text-xs sm:text-sm md:text-base xl:text-lg text-slate-500 max-w-xl mx-auto font-medium leading-relaxed">
             Choose the plan that fits your business stage. Upgrade, downgrade, or cancel anytime.
           </p>
 
