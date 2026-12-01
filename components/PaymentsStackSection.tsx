@@ -43,12 +43,25 @@ const ThreadsIcon = ({ className }: { className?: string }) => (
   />
 );
 
-const SnapchatIcon = ({ className }: { className?: string }) => (
-  <img
-    src="https://cdn.simpleicons.org/snapchat/808080?utm_source=chatgpt.com"
-    alt="Snapchat"
+const SnapchatIcon = ({
+  className,
+  outlined = false,
+}: {
+  className?: string;
+  outlined?: boolean;
+}) => (
+  <svg
+    viewBox="0 0 24 24"
+    fill={outlined ? '#FFFFFF' : 'currentColor'}
+    stroke={outlined ? '#111827' : 'none'}
+    strokeWidth={outlined ? 1.5 : 0}
+    strokeLinejoin="round"
+    style={outlined ? { paintOrder: 'stroke fill' } : undefined}
+    aria-hidden="true"
     className={className}
-  />
+  >
+    <path d="M12 2C8.4 2 6.5 4.4 6.5 8.2C6.5 9.2 6.65 10.1 6.75 10.6C6.1 10.4 5.55 10.35 5.15 10.55C4.55 10.85 4.45 11.55 4.95 11.95C5.45 12.35 6.05 12.6 6.25 13.05C6.45 13.55 5.8 14.55 4.75 15.55C3.9 16.35 2.9 16.85 2.4 17.05C1.95 17.25 1.85 17.75 2.25 18.05C2.8 18.45 3.7 18.75 4.55 18.95C4.8 19 4.95 19.2 5 19.5C5.08 19.95 5.25 20.3 5.65 20.35C6.15 20.42 6.85 20.15 7.6 20.35C8.55 20.6 9.65 21.85 12 21.85C14.35 21.85 15.45 20.6 16.4 20.35C17.15 20.15 17.85 20.42 18.35 20.35C18.75 20.3 18.92 19.95 19 19.5C19.05 19.2 19.2 19 19.45 18.95C20.3 18.75 21.2 18.45 21.75 18.05C22.15 17.75 22.05 17.25 21.6 17.05C21.1 16.85 20.1 16.35 19.25 15.55C18.2 14.55 17.55 13.55 17.75 13.05C17.95 12.6 18.55 12.35 19.05 11.95C19.55 11.55 19.45 10.85 18.85 10.55C18.45 10.35 17.9 10.4 17.25 10.6C17.35 10.1 17.5 9.2 17.5 8.2C17.5 4.4 15.6 2 12 2Z" />
+  </svg>
 );
 const FacebookIcon = ({ className }: { className?: string }) => (
   <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
@@ -1248,13 +1261,27 @@ export function PaymentsStackSection() {
   const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const pillBarRef = useRef<HTMLDivElement>(null);
 
-  // Auto-scroll the pill bar so the active tab is always centered and visible
+  // Auto-scroll the pill bar horizontally so the active tab is always centered and visible
   useEffect(() => {
-    if (pillBarRef.current) {
-      const activeEl = pillBarRef.current.querySelector<HTMLElement>(`[data-tab="${activeTab}"]`);
-      if (activeEl) {
-        activeEl.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-      }
+    const container = pillBarRef.current;
+    if (!container || container.scrollWidth <= container.clientWidth) return;
+
+    const activeEl = container.querySelector<HTMLElement>(`[data-tab="${activeTab}"]`);
+    if (!activeEl) return;
+
+    // Scroll only the horizontal pill container; avoid scrollIntoView(), which walks
+    // ancestor scroll containers and cancels vertical page scrolling on mobile.
+    const containerRect = container.getBoundingClientRect();
+    const activeRect = activeEl.getBoundingClientRect();
+    const rawTargetLeft =
+      container.scrollLeft +
+      (activeRect.left - containerRect.left) -
+      (container.clientWidth / 2 - activeRect.width / 2);
+    const maxScrollLeft = container.scrollWidth - container.clientWidth;
+    const targetLeft = Math.max(0, Math.min(rawTargetLeft, maxScrollLeft));
+
+    if (Math.abs(targetLeft - container.scrollLeft) > 1) {
+      container.scrollTo({ left: targetLeft, behavior: 'smooth' });
     }
   }, [activeTab]);
 
@@ -1363,32 +1390,49 @@ export function PaymentsStackSection() {
     };
   }, []);
 
-  const scrollToSection = (tabId: TabType) => {
-    setActiveTab(tabId);
+  const scrollToTarget = (elementId: string, onSelect: () => void) => {
+    onSelect();
     isClickScrollingRef.current = true;
     if (scrollTimeoutRef.current) clearTimeout(scrollTimeoutRef.current);
     scrollTimeoutRef.current = setTimeout(() => {
       isClickScrollingRef.current = false;
     }, 2200);
 
-    const targetEl = document.getElementById(`section-${tabId}`);
-    if (targetEl) {
-      targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const targetEl = document.getElementById(elementId);
+    if (!targetEl) return;
+
+    const offset = window.innerWidth < 640 ? 112 : 128;
+    const win = window as unknown as {
+      __lenis?: { scrollTo: (el: HTMLElement, opts: Record<string, unknown>) => void };
+      lenis?: { scrollTo: (el: HTMLElement, opts: Record<string, unknown>) => void };
+    };
+    const lenis = win.__lenis || win.lenis;
+
+    if (lenis && typeof lenis.scrollTo === 'function') {
+      lenis.scrollTo(targetEl, {
+        offset: -offset,
+        duration: 1.0,
+        force: true,
+        easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        onComplete: () => {
+          if (scrollTimeoutRef.current) clearTimeout(scrollTimeoutRef.current);
+          isClickScrollingRef.current = false;
+        },
+      });
+      return;
     }
+
+    const startY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+    const targetY = Math.max(0, targetEl.getBoundingClientRect().top + startY - offset);
+    window.scrollTo({ top: targetY, behavior: 'smooth' });
+  };
+
+  const scrollToSection = (tabId: TabType) => {
+    scrollToTarget(`section-${tabId}`, () => setActiveTab(tabId));
   };
 
   const scrollToCard = (cardId: string) => {
-    setActiveCardId(cardId);
-    isClickScrollingRef.current = true;
-    if (scrollTimeoutRef.current) clearTimeout(scrollTimeoutRef.current);
-    scrollTimeoutRef.current = setTimeout(() => {
-      isClickScrollingRef.current = false;
-    }, 2200);
-
-    const targetEl = document.getElementById(`card-${cardId}`);
-    if (targetEl) {
-      targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    scrollToTarget(`card-${cardId}`, () => setActiveCardId(cardId));
   };
 
   return (
@@ -1423,9 +1467,10 @@ export function PaymentsStackSection() {
 
                   {/* Tab Button */}
                   <button
+                    type="button"
                     data-tab={category.id}
                     onClick={() => scrollToSection(category.id)}
-                    className={`relative flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-2 sm:py-1.5 rounded-full text-[11px] sm:text-[13px]  font-semibold transition-all duration-300 cursor-pointer whitespace-nowrap shrink-0 ${isCurrent
+                    className={`relative flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-2 sm:py-1.5 rounded-full text-[11px] sm:text-[13px] font-semibold transition-all duration-300 cursor-pointer whitespace-nowrap shrink-0 touch-manipulation ${isCurrent
                       ? 'font-bold shadow-xs'
                       : 'text-slate-500 hover:text-slate-900'
                       }`}
@@ -1436,7 +1481,7 @@ export function PaymentsStackSection() {
                     {isCurrent && (
                       <motion.div
                         layoutId="activeStickyPill"
-                        className="absolute inset-0 rounded-full border shadow-xs"
+                        className="absolute inset-0 rounded-full border shadow-xs pointer-events-none"
                         style={{
                           backgroundColor: `${category.themeColor}12`,
                           borderColor: `${category.themeColor}35`
@@ -1444,8 +1489,8 @@ export function PaymentsStackSection() {
                         transition={{ type: 'spring', stiffness: 450, damping: 32 }}
                       />
                     )}
-                    <category.icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 relative z-10 shrink-0" />
-                    <span className="relative z-10">{category.label}</span>
+                    <category.icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 relative z-10 shrink-0 pointer-events-none" />
+                    <span className="relative z-10 pointer-events-none">{category.label}</span>
                   </button>
                 </React.Fragment>
               );
@@ -1530,7 +1575,7 @@ export function PaymentsStackSection() {
                     <div
                       key={sub.id}
                       id={`card-${sub.id}`}
-                      className="w-full scroll-mt-28 sm:scroll-mt-32 bg-[#fffdfa] rounded-[24px] sm:rounded-[28px] border border-orange-200/50 shadow-[0_16px_40px_-15px_rgba(0,0,0,0.05)] p-4 sm:p-6 lg:p-7 relative overflow-hidden"
+                      className="w-full scroll-mt-28 sm:scroll-mt-32 bg-[#fffdfa] rounded-[24px] sm:rounded-[28px] border border-orange-200/50 shadow-[0_16px_40px_-15px_rgba(0,0,0,0.05)] p-3 sm:p-6 lg:p-7 relative overflow-hidden"
                     >
                       {/* Main Heading */}
                       <h4 className="font-serif text-lg sm:text-xl md:text-2xl lg:text-[26px] font-bold text-slate-900 tracking-tight mb-4 leading-tight break-words">
@@ -1538,7 +1583,7 @@ export function PaymentsStackSection() {
                       </h4>
 
                       {/* Interactive Diagram Canvas */}
-                      <div className="w-full relative rounded-2xl bg-gradient-to-br from-[#fffdfa] via-white to-slate-50/60 border border-slate-200/80 p-3.5 sm:p-5 lg:p-6 mb-4 sm:mb-5 overflow-hidden shadow-xs">
+                      <div className="w-full relative rounded-2xl bg-gradient-to-br from-[#fffdfa] via-white to-slate-50/60 border border-slate-200/80 p-3 sm:p-5 lg:p-6 mb-4 sm:mb-5 overflow-hidden shadow-xs">
                         {/* Subtle Grid Overlay */}
                         <div
                           className="absolute inset-0 pointer-events-none opacity-30"
@@ -1549,19 +1594,19 @@ export function PaymentsStackSection() {
                         />
 
                         {/* Connecting Diagram: Left Input -> Center Glowing Hub -> Right Intelligence Card */}
-                        <div className="w-full relative z-10 flex flex-col lg:flex-row items-center justify-between gap-5 lg:gap-4 xl:gap-6">
+                        <div className="w-full relative z-10 flex flex-col lg:flex-row items-center justify-between gap-4 lg:gap-4 xl:gap-6">
 
                           {/* 1. Left Input Card */}
-                          <div className="w-full lg:w-[260px] xl:w-[290px] 2xl:w-[320px] shrink-0 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-md">
-                            <div className="flex items-center justify-between mb-2">
+                          <div className="w-full lg:w-[220px] xl:w-[260px] 2xl:w-[310px] shrink-0 bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/80 shadow-md">
+                            <div className="flex flex-nowrap sm:flex-wrap items-start sm:items-center justify-between gap-2 mb-2">
                               <span
-                                className="text-[11px] sm:text-xs font-semibold"
+                                className="text-[11px] sm:text-xs font-semibold leading-snug min-w-0 flex-1 sm:flex-initial break-words"
                                 style={{ color: category.themeColor }}
                               >
                                 {sub.inputCard.label}
                               </span>
                               <span
-                                className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full"
+                                className="text-[9.5px] sm:text-[10px] font-bold uppercase tracking-wider px-2 sm:px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0 leading-tight"
                                 style={{
                                   backgroundColor: `${category.themeColor}15`,
                                   color: category.themeColor,
@@ -1589,9 +1634,9 @@ export function PaymentsStackSection() {
                           </div>
 
                           {/* 2. Center Connector Network Lines & Glowing Processing Hub */}
-                          <div className="relative flex items-center justify-center my-3 lg:my-0 shrink-0 w-full lg:flex-1 lg:max-w-[140px] xl:max-w-[180px] px-1">
+                          <div className="relative flex items-center justify-center my-2 lg:my-0 shrink-0 w-full lg:w-[88px] xl:w-[120px] 2xl:w-[160px] px-1">
                             {/* Left line connecting Input to Center Hub */}
-                            <div className="hidden lg:flex items-center flex-1 h-[2px] bg-gradient-to-r from-slate-200 via-slate-300 to-indigo-200 relative min-w-[20px]">
+                            <div className="hidden lg:flex items-center flex-1 h-[2px] bg-gradient-to-r from-slate-200 via-slate-300 to-indigo-200 relative min-w-[10px]">
                               <div
                                 className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full animate-ping"
                                 style={{ backgroundColor: category.themeColor }}
@@ -1600,17 +1645,21 @@ export function PaymentsStackSection() {
 
                             {/* Center Glowing Hub with Official Social Media Brand Icon */}
                             <div
-                              className="relative z-10 w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center shadow-lg border-2 border-white scale-100 hover:scale-105 transition-transform p-3 shrink-0 mx-2"
+                              className="relative z-10 w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center shadow-lg border-2 border-white scale-100 hover:scale-105 transition-transform p-3 shrink-0 mx-1.5"
                               style={{
                                 background: category.themeGradient,
                                 boxShadow: `0 8px 24px ${category.themeColor}50`
                               }}
                             >
-                              <category.icon className="w-6 h-6 sm:w-7 sm:h-7 text-white shrink-0" />
+                              {category.id === 'snapchat' ? (
+                                <SnapchatIcon className="w-6 h-6 sm:w-7 sm:h-7 shrink-0 drop-shadow-[0_1px_2px_rgba(0,0,0,0.2)]" outlined />
+                              ) : (
+                                <category.icon className="w-6 h-6 sm:w-7 sm:h-7 text-white shrink-0" />
+                              )}
                             </div>
 
                             {/* Right Outgoing Line: STRAIGHT LINE ARROW FROM CENTER TO RIGHT SIDE! */}
-                            <div className="hidden lg:flex items-center flex-1 h-[2px] relative select-none min-w-[24px]">
+                            <div className="hidden lg:flex items-center flex-1 h-[2px] relative select-none min-w-[12px]">
                               {/* Straight line */}
                               <div
                                 className="w-full h-full rounded-full"
@@ -1660,11 +1709,11 @@ export function PaymentsStackSection() {
                           </div>
 
                           {/* 3. Right Output / Intelligence Card */}
-                          <div className="w-full lg:flex-1 lg:min-w-[300px] xl:min-w-[360px] max-w-none bg-white/95 backdrop-blur-sm rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-lg">
-                            <div className="flex items-center justify-between mb-2.5 gap-2">
-                              <div className="flex items-center gap-2 min-w-0">
+                          <div className="w-full lg:flex-1 min-w-0 bg-white/95 backdrop-blur-sm rounded-2xl p-3 sm:p-5 border border-slate-200/80 shadow-lg">
+                            <div className="flex flex-nowrap sm:flex-wrap items-start sm:items-center justify-between mb-2.5 gap-2">
+                              <div className="flex items-start sm:items-center gap-1.5 sm:gap-2 min-w-0 flex-1 sm:flex-initial">
                                 <div
-                                  className="w-5 h-5 rounded-md flex items-center justify-center shrink-0"
+                                  className="w-5 h-5 rounded-md flex items-center justify-center shrink-0 mt-0.5 sm:mt-0"
                                   style={{
                                     backgroundColor: `${category.themeColor}15`,
                                     color: category.themeColor
@@ -1672,12 +1721,12 @@ export function PaymentsStackSection() {
                                 >
                                   <category.icon className="w-3.5 h-3.5 shrink-0" />
                                 </div>
-                                <span className="text-xs font-bold text-slate-800 truncate">
+                                <span className="text-[11px] sm:text-[13px] font-bold text-slate-800 leading-snug break-words [overflow-wrap:anywhere] min-w-0">
                                   {sub.outputCard.title}
                                 </span>
                               </div>
                               <span
-                                className="text-[10px] sm:text-[11px] font-bold px-2 py-1 rounded-full w-fit max-w-full whitespace-normal break-words"
+                                className="text-[9.5px] sm:text-[11px] font-bold px-2 sm:px-2.5 py-1 rounded-full whitespace-nowrap shrink-0 leading-none"
                                 style={{
                                   backgroundColor: `${category.themeColor}15`,
                                   color: category.themeColor
@@ -1701,12 +1750,12 @@ export function PaymentsStackSection() {
                             <div className="space-y-2.5">
                               {sub.outputCard.items.map((item, idx) => (
                                 <div key={idx}
-                                  className="flex flex-col sm:flex-row sm:items-center sm:justify-between text-xs sm:text-[13px] border-b border-slate-100 pb-2 last:border-none last:pb-0 gap-1.5 sm:gap-2 min-w-0">
-                                  <div className="flex items-center gap-2 text-slate-600 font-medium min-w-0">
-                                    {item.icon}
-                                    <span>{item.label}</span>
+                                  className="flex flex-row items-start sm:items-center justify-between text-xs sm:text-[13px] border-b border-slate-100 pb-2 last:border-none last:pb-0 gap-2.5 min-w-0">
+                                  <div className="flex items-start sm:items-center gap-1.5 sm:gap-2 text-slate-600 font-medium min-w-0 flex-1">
+                                    <span className="shrink-0 mt-0.5 sm:mt-0">{item.icon}</span>
+                                    <span className="break-words">{item.label}</span>
                                   </div>
-                                  <span className="font-semibold text-slate-900 text-right text-xs truncate max-w-[260px] sm:max-w-[340px]" title={item.value}>
+                                  <span className="font-semibold text-slate-900 text-right text-[11px] sm:text-xs break-words min-w-0 flex-1" title={item.value}>
                                     {item.value}
                                   </span>
                                 </div>

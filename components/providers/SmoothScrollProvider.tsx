@@ -23,6 +23,7 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       smoothWheel: true,
       wheelMultiplier: 1.15,
       touchMultiplier: 1.5,
+      allowNestedScroll: true,
     });
 
     lenisRef.current = lenis;
@@ -38,7 +39,8 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
 
     // Global capture-phase click listener: smooth scroll to ANY anchor link across the entire website
     const handleGlobalClick = (e: MouseEvent) => {
-      const anchor = (e.target as HTMLElement).closest('a');
+      if (e.defaultPrevented) return;
+      const anchor = (e.target as Element | null)?.closest?.('a');
       if (!anchor) return;
 
       const href = anchor.getAttribute('href');
@@ -62,8 +64,8 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       if (targetId) {
         const el = document.getElementById(targetId);
         if (el) {
+          // Do not stopPropagation(): React onClick handlers (e.g. closing the mobile menu) still need to run.
           e.preventDefault();
-          e.stopPropagation();
 
           lenis.scrollTo(el, {
             offset: -85,

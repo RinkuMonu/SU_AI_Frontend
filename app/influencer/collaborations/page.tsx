@@ -169,16 +169,16 @@ export default function InfluencerCollaborationsPage() {
         </div>
 
         {/* Quick Links */}
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 w-full md:w-auto shrink-0">
           <Link
             href="/influencer/brand-deals"
-            className="px-5 py-2.5 sm:px-6 sm:py-2.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-xs sm:text-sm font-medium text-white transition-colors whitespace-nowrap shrink-0 inline-flex items-center justify-center"
+            className="flex-1 sm:flex-initial text-center px-5 py-2.5 sm:px-6 sm:py-2.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-xs sm:text-sm font-medium text-white transition-colors whitespace-nowrap shrink-0 inline-flex items-center justify-center"
           >
             Find New Deals
           </Link>
           <Link
             href="/influencer/chats"
-            className="px-5 py-2.5 sm:px-6 sm:py-2.5 rounded-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-xs sm:text-sm font-medium text-white shadow-md shadow-purple-500/20 hover:opacity-90 transition-opacity whitespace-nowrap shrink-0 inline-flex items-center justify-center"
+            className="flex-1 sm:flex-initial text-center px-5 py-2.5 sm:px-6 sm:py-2.5 rounded-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-xs sm:text-sm font-medium text-white shadow-md shadow-purple-500/20 hover:opacity-90 transition-opacity whitespace-nowrap shrink-0 inline-flex items-center justify-center"
           >
             Open Chats
           </Link>
@@ -222,31 +222,31 @@ export default function InfluencerCollaborationsPage() {
             return (
               <div
                 key={collab.id}
-                className="rounded-2xl bg-[#0d0e17] border border-white/10 hover:border-purple-500/30 transition-all p-5 space-y-4 shadow-lg"
+                className="rounded-2xl bg-[#0d0e17] border border-white/10 hover:border-purple-500/30 transition-all p-3.5 sm:p-5 space-y-4 shadow-lg"
               >
                 {/* Header row: Brand info + Status badge */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-start sm:items-center gap-3 min-w-0">
                     <img
                       src={collab.brand_logo}
                       alt={collab.brand_name}
                       loading="lazy"
                       decoding="async"
-                      className="w-11 h-11 rounded-full object-cover border border-white/10"
+                      className="w-11 h-11 shrink-0 rounded-full object-cover border border-white/10"
                     />
-                    <div>
-                      <div className="flex items-center gap-1.5">
-                        <h3 className="text-sm sm:text-base font-medium text-white">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 min-w-0">
+                        <h3 className="text-sm sm:text-base font-medium text-white leading-snug break-words">
                           {collab.campaign_title}
                         </h3>
                         <span className="text-neutral-500">&bull;</span>
-                        <span className="text-xs font-medium text-neutral-300">{collab.brand_name}</span>
+                        <span className="text-xs font-medium text-neutral-300 shrink-0">{collab.brand_name}</span>
                       </div>
-                      <div className="flex items-center gap-3 text-xs text-neutral-400 mt-0.5">
-                        <span className="font-medium text-emerald-400">₹{collab.budget.toLocaleString('en-IN')} Escrow</span>
-                        <span>&bull;</span>
-                        <span className="flex items-center gap-1 text-neutral-400">
-                          <Clock className="w-3 h-3 text-[#f0449b]" />
+                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-neutral-400 mt-1">
+                        <span className="font-medium text-emerald-400 whitespace-nowrap">₹{collab.budget.toLocaleString('en-IN')} Escrow</span>
+                        <span className="text-neutral-600">&bull;</span>
+                        <span className="flex items-center gap-1 text-neutral-400 whitespace-nowrap">
+                          <Clock className="w-3 h-3 text-[#f0449b] shrink-0" />
                           <span>{collab.deadline}</span>
                         </span>
                       </div>
@@ -299,15 +299,15 @@ export default function InfluencerCollaborationsPage() {
                     {collab.deliverables.map((deliv, idx) => (
                       <div
                         key={idx}
-                        className="flex items-center justify-between p-2 rounded-lg bg-black/20 border border-white/5 text-xs"
+                        className="flex items-center justify-between gap-2 p-2.5 sm:p-2 rounded-lg bg-black/20 border border-white/5 text-xs min-w-0"
                       >
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 min-w-0 flex-1">
                           {deliv.submitted ? (
                             <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
                           ) : (
                             <Clock className="w-4 h-4 text-neutral-500 shrink-0" />
                           )}
-                          <span className={deliv.submitted ? 'text-white' : 'text-neutral-300'}>
+                          <span className={`break-words ${deliv.submitted ? 'text-white' : 'text-neutral-300'}`}>
                             {deliv.title}
                           </span>
                         </div>
@@ -316,7 +316,7 @@ export default function InfluencerCollaborationsPage() {
                             href={deliv.link}
                             target="_blank"
                             rel="noreferrer"
-                            className="text-[#be32ff] hover:text-[#d87aff] font-medium text-[11px] flex items-center gap-0.5"
+                            className="text-[#be32ff] hover:text-[#d87aff] font-medium text-[11px] flex items-center gap-0.5 shrink-0 whitespace-nowrap"
                           >
                             <span>View</span>
                             <ExternalLink className="w-3 h-3" />
@@ -328,13 +328,13 @@ export default function InfluencerCollaborationsPage() {
                 </div>
 
                 {/* Actions row */}
-                <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t border-white/5">
+                <div className="flex flex-col-reverse sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-end gap-2.5 pt-3 border-t border-white/5">
                   {/* Chat with Brand */}
                   <Link
                     href={`/influencer/chats?id=${collab.conversation_id}`}
-                    className="h-9 px-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-white flex items-center gap-1.5 transition-colors"
+                    className="w-full sm:w-auto min-h-10 sm:h-9 px-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-white flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
                   >
-                    <MessageSquare className="w-3.5 h-3.5 text-[#be32ff]" />
+                    <MessageSquare className="w-3.5 h-3.5 text-[#be32ff] shrink-0" />
                     <span>Open Brand Chat</span>
                   </Link>
 
@@ -343,9 +343,9 @@ export default function InfluencerCollaborationsPage() {
                     <button
                       type="button"
                       onClick={() => handleOpenSubmit(collab)}
-                      className="h-9 px-4 rounded-xl bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] hover:opacity-95 text-white font-medium text-xs shadow-md shadow-purple-500/20 flex items-center gap-1.5 transition-all cursor-pointer hover:scale-[1.02]"
+                      className="w-full sm:w-auto min-h-10 sm:h-9 px-4 rounded-xl bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] hover:opacity-95 text-white font-medium text-xs shadow-md shadow-purple-500/20 flex items-center justify-center gap-1.5 transition-all cursor-pointer sm:hover:scale-[1.02] whitespace-nowrap"
                     >
-                      <Upload className="w-3.5 h-3.5" />
+                      <Upload className="w-3.5 h-3.5 shrink-0" />
                       <span>Submit Deliverables</span>
                     </button>
                   )}
@@ -359,7 +359,7 @@ export default function InfluencerCollaborationsPage() {
       {/* Submit Deliverables Modal */}
       {submitCollab && (
         <Dialog open={!!submitCollab} onOpenChange={() => setSubmitCollab(null)}>
-          <DialogContent className="sm:max-w-md bg-[#0e0f19] border border-white/10 text-white rounded-2xl p-6">
+          <DialogContent className="w-[calc(100vw-2rem)] sm:max-w-md bg-[#0e0f19] border border-white/10 text-white rounded-2xl p-4 sm:p-6">
             <DialogHeader className="space-y-1.5 pb-1">
               <DialogTitle className="text-base sm:text-lg font-medium flex items-center gap-2">
                 <Upload className="w-5 h-5 text-[#f0449b]" />

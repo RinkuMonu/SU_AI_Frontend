@@ -6,6 +6,7 @@ import { AuthProvider } from "@/components/auth/AuthProvider";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { SecurityShield } from "@/components/security/SecurityShield";
 import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
+import { BackToTop } from "@/components/ui/BackToTop";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -179,6 +180,7 @@ export default function RootLayout({
               {children}
             </AuthProvider>
           </LanguageProvider>
+          <BackToTop />
         </SmoothScrollProvider>
 
         {/* Hidden Google Translate Mount */}
