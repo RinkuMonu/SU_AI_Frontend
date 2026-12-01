@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Sparkles, Gift, Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useAuth } from '@/components/auth/AuthProvider';
 
 export type BillingCycle = 'monthly' | 'quarterly' | 'yearly';
 
@@ -246,6 +248,8 @@ export const LANDING_PLANS: PlanItem[] = [
 ];
 
 export function Pricing({ className }: { className?: string } = {}) {
+  const router = useRouter();
+  const { user } = useAuth();
   const [billingCycle, setBillingCycle] = useState<BillingCycle>('yearly');
   const [selectedPlanId, setSelectedPlanId] = useState<string>("PRO_PLUS");
 
@@ -254,6 +258,23 @@ export function Pricing({ className }: { className?: string } = {}) {
   const quarterlyPricing = activePlan.pricing.quarterly;
   const yearlyPricing = activePlan.pricing.yearly;
   const currentPricing = activePlan.pricing[billingCycle];
+
+  const handleBuyNow = () => {
+    if (user) {
+      router.push(
+        `/subscription?plan=${encodeURIComponent(activePlan.id)}&billing=${encodeURIComponent(billingCycle)}#available-plans-section`
+      );
+      return;
+    }
+
+    if (typeof window !== 'undefined') {
+      try {
+        sessionStorage.setItem('pending_plan', activePlan.id);
+        sessionStorage.setItem('pending_billing', billingCycle);
+      } catch (_) {}
+    }
+    router.push('/login/user');
+  };
 
   return (
     <section id="pricing" className={cn("w-full max-w-full pt-10 sm:pt-14 pb-14 sm:pb-20 relative bg-white overflow-hidden border-t border-slate-100 scroll-mt-24", className)}>
@@ -528,6 +549,7 @@ export function Pricing({ className }: { className?: string } = {}) {
             <div className="mt-10 pt-6 border-t border-slate-100 flex flex-col items-center">
               <button
                 type="button"
+                onClick={handleBuyNow}
                 className="w-full max-w-xl py-4 sm:py-4.5 rounded-full bg-gradient-to-r from-[#FF7E38] via-[#FF2E93] to-[#C438FF] hover:opacity-95 text-white font-bold text-base sm:text-lg flex items-center justify-center shadow-lg shadow-pink-500/25 transition-all duration-200 hover:scale-[1.01] active:scale-[0.99] cursor-pointer"
               >
                 {activePlan.id === 'FREE'

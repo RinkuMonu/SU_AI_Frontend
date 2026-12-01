@@ -46,6 +46,8 @@ export default function SubscriptionPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [selectedCycle, setSelectedCycle] = useState<BillingCycle>("monthly");
+  const [highlightedPlanId, setHighlightedPlanId] = useState<string | null>(null);
+  const [shouldScrollToPlans, setShouldScrollToPlans] = useState(false);
   const [expandedFeatures, setExpandedFeatures] = useState<Record<string, boolean>>({});
   const [upgradingPlan, setUpgradingPlan] = useState<string | null>(null);
   const [upgradeSuccess, setUpgradeSuccess] = useState<string | null>(null);
@@ -148,6 +150,8 @@ export default function SubscriptionPage() {
 
     const params = new URLSearchParams(window.location.search);
     const tabParam = params.get("tab");
+    const planParam = params.get("plan");
+    const billingParam = params.get("billing") || params.get("cycle");
     const orderId = params.get("order_id") || params.get("orderId");
     const paymentStatus = params.get("status");
 
@@ -160,6 +164,22 @@ export default function SubscriptionPage() {
       return;
     }
 
+    if (billingParam === "monthly" || billingParam === "quarterly" || billingParam === "yearly") {
+      setSelectedCycle(billingParam);
+    }
+
+    if (planParam) {
+      setHighlightedPlanId(normalizePlanId(planParam));
+    }
+
+    if (
+      planParam ||
+      billingParam ||
+      window.location.hash === "#available-plans-section"
+    ) {
+      setShouldScrollToPlans(true);
+    }
+
     if (orderId) {
       verifyPaymentOrder(orderId);
       window.history.replaceState({}, document.title, window.location.pathname);
@@ -168,6 +188,19 @@ export default function SubscriptionPage() {
       window.history.replaceState({}, document.title, window.location.pathname);
     }
   }, [router]);
+
+  // Smoothly scroll to available plans section once loaded when linked from pricing page
+  useEffect(() => {
+    if (loading || !shouldScrollToPlans) return;
+    const timer = setTimeout(() => {
+      const el = document.getElementById("available-plans-section");
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      setShouldScrollToPlans(false);
+    }, 100);
+    return () => clearTimeout(timer);
+  }, [loading, shouldScrollToPlans]);
 
   const verifyPaymentOrder = async (orderId: string) => {
     setUpgradingPlan("VERIFYING");
@@ -518,6 +551,7 @@ export default function SubscriptionPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 xl:gap-4">
           {mergedPlans.map((plan) => {
             const isCurrent = currentPlanId === plan.id.toUpperCase();
+            const isHighlighted = highlightedPlanId === plan.id.toUpperCase();
             const priceInfo = calculatePlanPrice(plan.monthlyPrice, selectedCycle);
             const isExpanded = expandedFeatures[plan.id];
             const isProcessing = upgradingPlan === plan.id;
@@ -526,7 +560,9 @@ export default function SubscriptionPage() {
               <div
                 key={plan.id}
                 className={`relative rounded-3xl p-4.5 pt-6 xl:p-5 xl:pt-6 flex flex-col justify-between transition-all duration-300 ${
-                  plan.isPopular
+                  isHighlighted && !isCurrent
+                    ? "bg-gradient-to-b from-[#251545] to-[#120B24] border-2 border-[#f0449b] ring-2 ring-[#f0449b]/40 shadow-[0_0_32px_rgba(240,68,155,0.28)]"
+                    : plan.isPopular
                     ? "bg-gradient-to-b from-[#251545] to-[#120B24] border-2 border-[#C026D3] shadow-[0_0_30px_rgba(192,38,211,0.2)]"
                     : isCurrent
                     ? "bg-[#18102E] border-2 border-emerald-500/50 shadow-lg"
