@@ -1011,7 +1011,7 @@ export default function LeadsCRMPage() {
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-teal-500/10 border border-teal-500/20 text-teal-400 text-xs font-medium uppercase tracking-wider mb-4">
                 <Zap className="w-3.5 h-3.5" /> Full Omnichannel Engine
               </div>
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-medium text-white tracking-tight mb-6 leading-tight">
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-normal text-white tracking-tight mb-6 leading-tight">
                 From First Comment or DM to Paid Order in Under 3 Minutes.
               </h2>
               <p className="text-slate-300 text-base sm:text-lg mb-8 leading-relaxed">
@@ -1067,7 +1067,7 @@ export default function LeadsCRMPage() {
             <span className="text-xs font-medium text-teal-400 uppercase tracking-widest block mb-3">
               Built for Modern High-Velocity Sales
             </span>
-            <h2 className="text-3xl sm:text-5xl font-medium text-white tracking-tight mb-4">
+            <h2 className="text-3xl sm:text-5xl font-normal text-white tracking-tight mb-4">
               Everything You Need to Scale Deals Across All Social Channels.
             </h2>
             <p className="text-slate-400 text-base sm:text-lg">
@@ -1215,7 +1215,7 @@ export default function LeadsCRMPage() {
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-teal-500/10 border border-teal-500/20 text-teal-300 text-xs font-medium uppercase tracking-wider mb-4">
               <DollarSign className="w-4 h-4" /> ROI Calculator
             </div>
-            <h2 className="text-3xl sm:text-4xl font-medium text-white tracking-tight mb-4">
+            <h2 className="text-3xl sm:text-4xl font-normal text-white tracking-tight mb-4">
               How Much Revenue Are You Leaving on the Table?
             </h2>
             <p className="text-slate-400 text-base max-w-2xl mx-auto">
@@ -1342,7 +1342,7 @@ export default function LeadsCRMPage() {
             <span className="text-xs font-medium text-teal-400 uppercase tracking-widest block mb-3">
               Why Indian Businesses Are Switching
             </span>
-            <h2 className="text-3xl sm:text-4xl font-medium text-white tracking-tight mb-4">
+            <h2 className="text-3xl sm:text-4xl font-normal text-white tracking-tight mb-4">
               Traditional CRMs Weren’t Built for Modern Social Media Selling.
             </h2>
             <p className="text-slate-400 text-base">
@@ -1411,7 +1411,7 @@ export default function LeadsCRMPage() {
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/10 border border-teal-500/20 text-teal-400 text-xs font-medium uppercase tracking-wider mb-6">
             <Sparkles className="w-3.5 h-3.5" /> Start Free Today
           </div>
-          <h2 className="text-4xl sm:text-5xl lg:text-6xl font-medium tracking-tight mb-6 leading-tight">
+          <h2 className="text-4xl sm:text-5xl lg:text-6xl font-normal tracking-tight mb-6 leading-tight">
             Stop Losing Sales in Your DMs & Comments. Start Closing Them with AI.
           </h2>
           <p className="text-slate-400 text-lg sm:text-xl mb-10 max-w-2xl mx-auto">
