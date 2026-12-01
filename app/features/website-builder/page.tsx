@@ -548,23 +548,18 @@ export default function WebsiteBuilderPage() {
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-2 sm:gap-4">
-                      <span className="hidden sm:inline text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer transition-colors">
+                    <div className="flex items-center gap-2 sm:gap-4 select-none pointer-events-none">
+                      <span className="hidden sm:inline text-xs font-semibold text-slate-600 cursor-default">
                         Catalog
                       </span>
-                      <span className="hidden sm:inline text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer transition-colors">
+                      <span className="hidden sm:inline text-xs font-semibold text-slate-600 cursor-default">
                         Offers
                       </span>
-                      <Button 
-                        size="sm" 
-                        className="h-8 px-3.5 text-[11px] font-bold text-white rounded-full shadow-sm border-0 hover:opacity-95 active:scale-95 transition-all cursor-pointer"
-                        style={{ backgroundColor: activePreset.primaryColor }}
-                        asChild
+                      <span
+                        className="h-8 px-3.5 text-[11px] font-bold text-white rounded-full bg-gradient-to-r from-[#FF7E38] via-[#FF2E93] to-[#C438FF] shadow-[0_4px_20px_rgba(255,46,147,0.35)] border border-white/20 inline-flex items-center justify-center cursor-default"
                       >
-                        <Link href="/login/user">
-                          Order Now
-                        </Link>
-                      </Button>
+                        Order Now
+                      </span>
                     </div>
                   </nav>
 
@@ -587,27 +582,17 @@ export default function WebsiteBuilderPage() {
                         <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed font-medium">
                           {activePreset.heroSubtitle}
                         </p>
-                        <div className="pt-2 flex flex-wrap items-center gap-2.5">
-                          <Button 
-                            size="sm" 
-                            className="h-8 sm:h-9 px-4 text-xs font-bold text-white rounded-xl shadow-md border-0 hover:opacity-95 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer"
-                            style={{ backgroundColor: activePreset.primaryColor }}
-                            asChild
+                        <div className="pt-2 flex flex-wrap items-center gap-2.5 pointer-events-none select-none">
+                          <span
+                            className="h-8 sm:h-9 px-4 text-xs font-bold text-white rounded-full bg-gradient-to-r from-[#FF7E38] via-[#FF2E93] to-[#C438FF] shadow-[0_4px_20px_rgba(255,46,147,0.35)] border border-white/20 inline-flex items-center justify-center cursor-default"
                           >
-                            <Link href="/login/user">
-                              {activePreset.heroCta}
-                            </Link>
-                          </Button>
-                          <Button 
-                            size="sm" 
-                            variant="outline" 
-                            className="h-8 sm:h-9 px-3.5 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl shadow-xs hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center gap-1.5 cursor-pointer"
-                            asChild
+                            {activePreset.heroCta}
+                          </span>
+                          <span
+                            className="h-8 sm:h-9 px-3.5 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full shadow-xs inline-flex items-center gap-1.5 cursor-default"
                           >
-                            <Link href="/login/user">
-                              <MessageCircle className="w-3.5 h-3.5 text-emerald-600 fill-emerald-600/20" /> WhatsApp Order
-                            </Link>
-                          </Button>
+                            <MessageCircle className="w-3.5 h-3.5 text-emerald-600 fill-emerald-600/20" /> WhatsApp Order
+                          </span>
                         </div>
                       </div>
 
@@ -642,22 +627,22 @@ export default function WebsiteBuilderPage() {
                         </div>
                         <p className="text-[11px] text-slate-500 mt-0.5">Curated selections with instant 1-tap checkout</p>
                       </div>
-                      <Link href="/login/user" className="text-xs font-bold hover:underline hidden sm:inline-flex items-center gap-1" style={{ color: activePreset.primaryColor }}>
+                      <span className="text-xs font-bold hidden sm:inline-flex items-center gap-1 cursor-default select-none pointer-events-none" style={{ color: activePreset.primaryColor }}>
                         View All ➔
-                      </Link>
+                      </span>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
                       {activePreset.items.map((item, idx) => (
                         <div 
                           key={idx} 
-                          className="group flex flex-col justify-between h-full bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-xl hover:border-slate-300 hover:-translate-y-1 transition-all duration-300 overflow-hidden cursor-pointer"
+                          className="group flex flex-col justify-between h-full bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden cursor-default"
                         >
                           <div className="aspect-[4/3] bg-slate-100 overflow-hidden relative">
                             <img 
                               src={item.image} 
                               alt={item.title} 
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
+                              className="w-full h-full object-cover" 
                             />
                             <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent pointer-events-none" />
                             <span 
@@ -673,7 +658,7 @@ export default function WebsiteBuilderPage() {
 
                           <div className="p-3.5 flex flex-col flex-1 justify-between gap-3">
                             <div>
-                              <h4 className="font-bold text-xs sm:text-sm text-slate-900 group-hover:text-blue-600 transition-colors line-clamp-1">
+                              <h4 className="font-bold text-xs sm:text-sm text-slate-900 line-clamp-1">
                                 {item.title}
                               </h4>
                               <p className="text-[11px] text-slate-500 mt-1 line-clamp-2 leading-relaxed min-h-[32px]">
@@ -681,16 +666,11 @@ export default function WebsiteBuilderPage() {
                               </p>
                             </div>
 
-                            <Button 
-                              size="sm" 
-                              className="w-full h-8 text-[11px] font-bold rounded-xl text-white flex items-center justify-center gap-1.5 shadow-2xs hover:brightness-110 active:scale-[0.98] transition-all border-0"
-                              style={{ backgroundColor: activePreset.primaryColor }}
-                              asChild
+                            <div
+                              className="w-full h-8 text-[11px] font-bold rounded-full bg-gradient-to-r from-[#FF7E38] via-[#FF2E93] to-[#C438FF] shadow-[0_4px_20px_rgba(255,46,147,0.35)] border border-white/20 text-white flex items-center justify-center gap-1.5 select-none pointer-events-none cursor-default"
                             >
-                              <Link href="/login/user">
-                                <ShoppingBag className="w-3.5 h-3.5" /> Quick Buy
-                              </Link>
-                            </Button>
+                              <ShoppingBag className="w-3.5 h-3.5" /> Quick Buy
+                            </div>
                           </div>
                         </div>
                       ))}
