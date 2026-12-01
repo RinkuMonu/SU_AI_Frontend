@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { PlayCircle, Volume2, VolumeX, X } from "lucide-react";
+import { Volume2, VolumeX, X } from "lucide-react";
 import {
   Dialog,
   DialogPortal,
@@ -98,18 +98,16 @@ export function DemoVideoModal({
         <DialogPrimitive.Content className="fixed inset-0 z-50 flex flex-col w-screen h-screen bg-[#070410] text-white outline-none animate-in fade-in duration-200">
           {/* Fullscreen Top Header Bar */}
           <div className="shrink-0 px-5 sm:px-8 py-3.5 border-b border-white/10 bg-[#0d081c]/95 backdrop-blur-md flex items-center justify-between gap-4 z-20">
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#fc9a5d] via-[#f0449b] to-[#be32ff] flex items-center justify-center shrink-0 shadow-md">
-                <PlayCircle className="w-5 h-5 text-white" />
-              </div>
-              <div className="min-w-0">
-                <DialogTitle className="text-sm sm:text-base font-medium text-white leading-tight">
-                  DhandaGrow AI Demo
-                </DialogTitle>
-                <DialogDescription className="text-[11px] sm:text-xs text-neutral-400 truncate mt-0.5">
-                  Watch how DhandaGrow grows your business with AI
-                </DialogDescription>
-              </div>
+            <div className="flex items-center min-w-0">
+              <img
+                src="/images/dhandagrow-text-logo.png"
+                alt="DhandaGrow AI"
+                className="h-7 sm:h-8 w-auto max-w-[195px] object-contain select-none"
+              />
+              <DialogTitle className="sr-only">DhandaGrow AI Demo</DialogTitle>
+              <DialogDescription className="sr-only">
+                Watch how DhandaGrow grows your business with AI
+              </DialogDescription>
             </div>
 
             <DialogPrimitive.Close
