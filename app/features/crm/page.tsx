@@ -319,43 +319,43 @@ export default function LeadsCRMPage() {
     switch (channel) {
       case 'social':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
             <MessageCircle className="w-3 h-3 text-emerald-400" /> Social
           </span>
         );
       case 'instagram':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-pink-500/10 text-pink-400 border border-pink-500/20">
+          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium bg-pink-500/10 text-pink-400 border border-pink-500/20">
             <MessageSquare className="w-3 h-3 text-pink-400" /> Instagram DM
           </span>
         );
       case 'youtube':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-500/10 text-red-400 border border-red-500/20">
+          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium bg-red-500/10 text-red-400 border border-red-500/20">
             <YouTubeIcon className="w-3 h-3 text-red-500" /> YouTube
           </span>
         );
       case 'facebook':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/10 text-blue-400 border border-blue-500/20">
+          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20">
             <FacebookIcon className="w-3 h-3 text-blue-400" /> Facebook
           </span>
         );
       case 'linkedin':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/10 text-sky-400 border border-sky-500/20">
+          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium bg-sky-500/10 text-sky-400 border border-sky-500/20">
             <LinkedInIcon className="w-3 h-3 text-sky-400" /> LinkedIn
           </span>
         );
       case 'twitter':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-500/20 text-slate-200 border border-slate-500/30">
+          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-500/20 text-slate-200 border border-slate-500/30">
             <TwitterXIcon className="w-2.5 h-2.5 text-white" /> Twitter (X)
           </span>
         );
       case 'website':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20">
+          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20">
             <Globe className="w-3 h-3 text-amber-400" /> Website
           </span>
         );
@@ -391,7 +391,7 @@ export default function LeadsCRMPage() {
           {/* Eyebrow badge */}
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-teal-500/10 border border-teal-500/30 text-teal-300 mb-6 backdrop-blur-md shadow-[0_0_20px_rgba(20,184,166,0.2)]">
             <Bot className="w-4 h-4 text-teal-400 animate-pulse" />
-            <span className="text-xs font-bold uppercase tracking-wider">
+            <span className="text-xs font-medium uppercase tracking-wider">
               DhandaGrow AI • Omnichannel Leads CRM
             </span>
             <span className="hidden sm:inline-block w-1 h-1 rounded-full bg-teal-400" />
@@ -400,7 +400,7 @@ export default function LeadsCRMPage() {
             </span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1] text-white mb-6">
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-medium tracking-tight leading-[1.1] text-white mb-6">
             Turn Social, Instagram, YouTube, Facebook, LinkedIn & Twitter Leads into{' '}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-400 via-emerald-400 to-cyan-300">
               Paid Customers.
@@ -413,26 +413,26 @@ export default function LeadsCRMPage() {
 
           {/* Social Platforms Connected Bar */}
           <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-10">
-            <span className="text-xs text-slate-400 font-semibold mr-1">Directly Ingesting:</span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs font-bold text-emerald-400">
+            <span className="text-xs text-slate-400 font-medium mr-1">Directly Ingesting:</span>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs font-medium text-emerald-400">
               <MessageCircle className="w-3.5 h-3.5" /> Social
             </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-500/10 border border-pink-500/20 text-xs font-bold text-pink-400">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-500/10 border border-pink-500/20 text-xs font-medium text-pink-400">
               <MessageSquare className="w-3.5 h-3.5" /> Instagram
             </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-500/10 border border-red-500/20 text-xs font-bold text-red-400">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-500/10 border border-red-500/20 text-xs font-medium text-red-400">
               <YouTubeIcon className="w-3.5 h-3.5 text-red-500" /> YouTube
             </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-xs font-bold text-blue-400">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-xs font-medium text-blue-400">
               <FacebookIcon className="w-3.5 h-3.5 text-blue-500" /> Facebook
             </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/20 text-xs font-bold text-sky-400">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/20 text-xs font-medium text-sky-400">
               <LinkedInIcon className="w-3.5 h-3.5 text-sky-400" /> LinkedIn
             </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-500/20 border border-slate-500/30 text-xs font-bold text-slate-200">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-500/20 border border-slate-500/30 text-xs font-medium text-slate-200">
               <TwitterXIcon className="w-3 h-3 text-white" /> Twitter (X)
             </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-xs font-bold text-amber-400">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-xs font-medium text-amber-400">
               <Globe className="w-3.5 h-3.5" /> Website
             </span>
           </div>
@@ -440,7 +440,7 @@ export default function LeadsCRMPage() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-14">
             <Button
               size="lg"
-              className="w-full sm:w-auto h-14 px-9 text-base rounded-full text-white font-bold shadow-[0_0_35px_rgba(240,68,155,0.4)] transition-all hover:scale-[1.02] border-0 hover:opacity-95"
+              className="w-full sm:w-auto h-14 px-9 text-base rounded-full text-white font-medium shadow-[0_0_35px_rgba(240,68,155,0.4)] transition-all hover:scale-[1.02] border-0 hover:opacity-95"
               style={{
                 background: "linear-gradient(90deg, #fc9a5d 0%, #f0449b 35%, #be32ff 70%, #7d36fa 100%)",
               }}
@@ -453,7 +453,7 @@ export default function LeadsCRMPage() {
             <Button
               size="lg"
               variant="outline"
-              className="w-full sm:w-auto h-14 px-8 text-base rounded-full border-slate-700 bg-slate-900/80 hover:bg-slate-800 text-white font-semibold backdrop-blur-md"
+              className="w-full sm:w-auto h-14 px-8 text-base rounded-full border-slate-700 bg-slate-900/80 hover:bg-slate-800 text-white font-medium backdrop-blur-md"
               onClick={() => {
                 const el = document.getElementById('pipeline-demo');
                 el?.scrollIntoView({ behavior: 'smooth' });
@@ -467,19 +467,19 @@ export default function LeadsCRMPage() {
           {/* Stats Bar */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-5 rounded-2xl bg-slate-900/70 border border-slate-800/80 backdrop-blur-xl max-w-4xl mx-auto shadow-2xl">
             <div className="flex flex-col items-center justify-center p-3 border-r border-slate-800/80 last:border-0">
-              <span className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">0 Sec</span>
+              <span className="text-2xl sm:text-3xl font-medium text-white tracking-tight">0 Sec</span>
               <span className="text-xs text-slate-400 mt-1 font-medium">AI Instant Lead Response</span>
             </div>
             <div className="flex flex-col items-center justify-center p-3 border-r border-slate-800/80 last:border-0">
-              <span className="text-2xl sm:text-3xl font-extrabold text-teal-400 tracking-tight">3.8x</span>
+              <span className="text-2xl sm:text-3xl font-medium text-teal-400 tracking-tight">3.8x</span>
               <span className="text-xs text-slate-400 mt-1 font-medium">Higher Lead-to-Sale Rate</span>
             </div>
             <div className="flex flex-col items-center justify-center p-3 border-r border-slate-800/80 last:border-0">
-              <span className="text-2xl sm:text-3xl font-extrabold text-emerald-400 tracking-tight">6 Channels</span>
+              <span className="text-2xl sm:text-3xl font-medium text-emerald-400 tracking-tight">6 Channels</span>
               <span className="text-xs text-slate-400 mt-1 font-medium">All Social Media Ingestion</span>
             </div>
             <div className="flex flex-col items-center justify-center p-3">
-              <span className="text-2xl sm:text-3xl font-extrabold text-cyan-300 tracking-tight">₹18.4L+</span>
+              <span className="text-2xl sm:text-3xl font-medium text-cyan-300 tracking-tight">₹18.4L+</span>
               <span className="text-xs text-slate-400 mt-1 font-medium">Monthly Won Revenue</span>
             </div>
           </div>
@@ -489,7 +489,7 @@ export default function LeadsCRMPage() {
         <div id="pipeline-demo" className="mt-16 flex items-center justify-center gap-3">
           <button
             onClick={() => setActiveTab('simulator')}
-            className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold flex items-center gap-2 transition-all ${
+            className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium flex items-center gap-2 transition-all ${
               activeTab === 'simulator'
                 ? 'bg-teal-500 text-slate-950 shadow-[0_0_20px_rgba(20,184,166,0.4)]'
                 : 'bg-slate-900/90 text-slate-400 hover:text-white border border-slate-800'
@@ -500,7 +500,7 @@ export default function LeadsCRMPage() {
           </button>
           <button
             onClick={() => setActiveTab('dashboard')}
-            className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold flex items-center gap-2 transition-all ${
+            className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium flex items-center gap-2 transition-all ${
               activeTab === 'dashboard'
                 ? 'bg-teal-500 text-slate-950 shadow-[0_0_20px_rgba(20,184,166,0.4)]'
                 : 'bg-slate-900/90 text-slate-400 hover:text-white border border-slate-800'
@@ -527,7 +527,7 @@ export default function LeadsCRMPage() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-8">
                   <div className="bg-slate-900/90 backdrop-blur-md p-4 rounded-xl border border-slate-700 max-w-lg">
-                    <p className="text-xs font-bold text-teal-400 uppercase tracking-wider mb-1">Live Omnichannel AI</p>
+                    <p className="text-xs font-medium text-teal-400 uppercase tracking-wider mb-1">Live Omnichannel AI</p>
                     <p className="text-sm text-slate-200">
                       Real-time synchronization across YouTube, Instagram, Facebook, LinkedIn, Twitter (X), and Social. Automatically drafts replies and sends UPI checkout links.
                     </p>
@@ -559,9 +559,9 @@ export default function LeadsCRMPage() {
                     <Inbox className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="font-bold text-white text-base sm:text-lg flex items-center gap-2">
+                    <h3 className="font-medium text-white text-base sm:text-lg flex items-center gap-2">
                       Master Sales Pipeline
-                      <span className="text-[10px] bg-teal-500/20 text-teal-300 font-bold px-2 py-0.5 rounded-full border border-teal-500/30">
+                      <span className="text-[10px] bg-teal-500/20 text-teal-300 font-medium px-2 py-0.5 rounded-full border border-teal-500/30">
                         Live Auto-Sync
                       </span>
                     </h3>
@@ -571,7 +571,7 @@ export default function LeadsCRMPage() {
 
                 {/* Filter buttons - ALL Social Media Platforms */}
                 <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                  <span className="text-xs text-slate-400 font-semibold mr-1 flex items-center gap-1">
+                  <span className="text-xs text-slate-400 font-medium mr-1 flex items-center gap-1">
                     <Filter className="w-3.5 h-3.5" /> Channel:
                   </span>
                   {[
@@ -589,9 +589,9 @@ export default function LeadsCRMPage() {
                       <button
                         key={tab.id}
                         onClick={() => setChannelFilter(tab.id)}
-                        className={`text-xs px-2.5 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition-all ${
+                        className={`text-xs px-2.5 py-1.5 rounded-lg font-medium flex items-center gap-1.5 transition-all ${
                           channelFilter === tab.id
-                            ? 'bg-teal-500 text-slate-950 shadow-md font-bold'
+                            ? 'bg-teal-500 text-slate-950 shadow-md'
                             : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
                         }`}
                       >
@@ -611,11 +611,11 @@ export default function LeadsCRMPage() {
                     {/* Column 1: New Leads */}
                     <div className="flex flex-col gap-3">
                       <div className="flex items-center justify-between pb-2 border-b border-slate-800">
-                        <div className="flex items-center gap-2 font-bold text-xs uppercase tracking-wider text-blue-400">
+                        <div className="flex items-center gap-2 font-medium text-xs uppercase tracking-wider text-blue-400">
                           <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
                           New Inquiries
                         </div>
-                        <span className="text-xs px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-400 font-mono font-bold">
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-400 font-mono font-medium">
                           {filteredLeads.filter(l => l.stage === 'new').length}
                         </span>
                       </div>
@@ -634,11 +634,11 @@ export default function LeadsCRMPage() {
                             >
                               <div className="flex items-center justify-between mb-2">
                                 <div className="flex items-center gap-2">
-                                  <div className={`w-7 h-7 rounded-full ${lead.avatarBg} text-white font-bold text-[10px] flex items-center justify-center shrink-0`}>
+                                  <div className={`w-7 h-7 rounded-full ${lead.avatarBg} text-white font-medium text-[10px] flex items-center justify-center shrink-0`}>
                                     {lead.avatarText}
                                   </div>
                                   <div>
-                                    <p className="font-bold text-xs text-white leading-tight">{lead.name}</p>
+                                    <p className="font-medium text-xs text-white leading-tight">{lead.name}</p>
                                     <p className="text-[10px] text-slate-400">{lead.city}</p>
                                   </div>
                                 </div>
@@ -647,7 +647,7 @@ export default function LeadsCRMPage() {
 
                               <div className="mb-2">{getChannelBadge(lead.channel)}</div>
 
-                              <div className={`text-[10px] font-bold px-2 py-0.5 rounded border inline-block mb-2 ${lead.aiTagColor}`}>
+                              <div className={`text-[10px] font-medium px-2 py-0.5 rounded border inline-block mb-2 ${lead.aiTagColor}`}>
                                 {lead.aiTag} ({lead.aiScore}%)
                               </div>
 
@@ -656,7 +656,7 @@ export default function LeadsCRMPage() {
                               </p>
 
                               <div className="flex items-center justify-between pt-2 border-t border-slate-800/80 text-[11px]">
-                                <span className="font-extrabold text-teal-300">₹{lead.dealValue.toLocaleString('en-IN')}</span>
+                                <span className="font-medium text-teal-300">₹{lead.dealValue.toLocaleString('en-IN')}</span>
                                 <span className="text-[10px] text-slate-400 group-hover:text-teal-400 flex items-center gap-1 transition-colors">
                                   View details <ChevronRight className="w-3 h-3" />
                                 </span>
@@ -669,11 +669,11 @@ export default function LeadsCRMPage() {
                     {/* Column 2: Qualifying */}
                     <div className="flex flex-col gap-3">
                       <div className="flex items-center justify-between pb-2 border-b border-slate-800">
-                        <div className="flex items-center gap-2 font-bold text-xs uppercase tracking-wider text-purple-400">
+                        <div className="flex items-center gap-2 font-medium text-xs uppercase tracking-wider text-purple-400">
                           <span className="w-2 h-2 rounded-full bg-purple-500 animate-pulse" />
                           AI Qualifying
                         </div>
-                        <span className="text-xs px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-400 font-mono font-bold">
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-400 font-mono font-medium">
                           {filteredLeads.filter(l => l.stage === 'qualifying').length}
                         </span>
                       </div>
@@ -692,11 +692,11 @@ export default function LeadsCRMPage() {
                             >
                               <div className="flex items-center justify-between mb-2">
                                 <div className="flex items-center gap-2">
-                                  <div className={`w-7 h-7 rounded-full ${lead.avatarBg} text-white font-bold text-[10px] flex items-center justify-center shrink-0`}>
+                                  <div className={`w-7 h-7 rounded-full ${lead.avatarBg} text-white font-medium text-[10px] flex items-center justify-center shrink-0`}>
                                     {lead.avatarText}
                                   </div>
                                   <div>
-                                    <p className="font-bold text-xs text-white leading-tight">{lead.name}</p>
+                                    <p className="font-medium text-xs text-white leading-tight">{lead.name}</p>
                                     <p className="text-[10px] text-slate-400">{lead.category}</p>
                                   </div>
                                 </div>
@@ -705,7 +705,7 @@ export default function LeadsCRMPage() {
 
                               <div className="mb-2">{getChannelBadge(lead.channel)}</div>
 
-                              <div className={`text-[10px] font-bold px-2 py-0.5 rounded border inline-block mb-2 ${lead.aiTagColor}`}>
+                              <div className={`text-[10px] font-medium px-2 py-0.5 rounded border inline-block mb-2 ${lead.aiTagColor}`}>
                                 {lead.aiTag} ({lead.aiScore}%)
                               </div>
 
@@ -714,7 +714,7 @@ export default function LeadsCRMPage() {
                               </p>
 
                               <div className="flex items-center justify-between pt-2 border-t border-slate-800/80 text-[11px]">
-                                <span className="font-extrabold text-teal-300">₹{lead.dealValue.toLocaleString('en-IN')}</span>
+                                <span className="font-medium text-teal-300">₹{lead.dealValue.toLocaleString('en-IN')}</span>
                                 <span className="text-[10px] text-slate-400 group-hover:text-teal-400 flex items-center gap-1 transition-colors">
                                   View details <ChevronRight className="w-3 h-3" />
                                 </span>
@@ -727,11 +727,11 @@ export default function LeadsCRMPage() {
                     {/* Column 3: Contacted */}
                     <div className="flex flex-col gap-3">
                       <div className="flex items-center justify-between pb-2 border-b border-slate-800">
-                        <div className="flex items-center gap-2 font-bold text-xs uppercase tracking-wider text-amber-400">
+                        <div className="flex items-center gap-2 font-medium text-xs uppercase tracking-wider text-amber-400">
                           <span className="w-2 h-2 rounded-full bg-amber-500" />
                           In Discussion
                         </div>
-                        <span className="text-xs px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 font-mono font-bold">
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 font-mono font-medium">
                           {filteredLeads.filter(l => l.stage === 'contacted').length}
                         </span>
                       </div>
@@ -750,11 +750,11 @@ export default function LeadsCRMPage() {
                             >
                               <div className="flex items-center justify-between mb-2">
                                 <div className="flex items-center gap-2">
-                                  <div className={`w-7 h-7 rounded-full ${lead.avatarBg} text-white font-bold text-[10px] flex items-center justify-center shrink-0`}>
+                                  <div className={`w-7 h-7 rounded-full ${lead.avatarBg} text-white font-medium text-[10px] flex items-center justify-center shrink-0`}>
                                     {lead.avatarText}
                                   </div>
                                   <div>
-                                    <p className="font-bold text-xs text-white leading-tight">{lead.name}</p>
+                                    <p className="font-medium text-xs text-white leading-tight">{lead.name}</p>
                                     <p className="text-[10px] text-slate-400">{lead.city}</p>
                                   </div>
                                 </div>
@@ -763,7 +763,7 @@ export default function LeadsCRMPage() {
 
                               <div className="mb-2">{getChannelBadge(lead.channel)}</div>
 
-                              <div className={`text-[10px] font-bold px-2 py-0.5 rounded border inline-block mb-2 ${lead.aiTagColor}`}>
+                              <div className={`text-[10px] font-medium px-2 py-0.5 rounded border inline-block mb-2 ${lead.aiTagColor}`}>
                                 {lead.aiTag}
                               </div>
 
@@ -772,7 +772,7 @@ export default function LeadsCRMPage() {
                               </p>
 
                               <div className="flex items-center justify-between pt-2 border-t border-slate-800/80 text-[11px]">
-                                <span className="font-extrabold text-teal-300">₹{lead.dealValue.toLocaleString('en-IN')}</span>
+                                <span className="font-medium text-teal-300">₹{lead.dealValue.toLocaleString('en-IN')}</span>
                                 <span className="text-[10px] text-slate-400 group-hover:text-teal-400 flex items-center gap-1 transition-colors">
                                   View details <ChevronRight className="w-3 h-3" />
                                 </span>
@@ -785,11 +785,11 @@ export default function LeadsCRMPage() {
                     {/* Column 4: Won / Paid */}
                     <div className="flex flex-col gap-3">
                       <div className="flex items-center justify-between pb-2 border-b border-slate-800">
-                        <div className="flex items-center gap-2 font-bold text-xs uppercase tracking-wider text-emerald-400">
+                        <div className="flex items-center gap-2 font-medium text-xs uppercase tracking-wider text-emerald-400">
                           <span className="w-2 h-2 rounded-full bg-emerald-500" />
                           Won & Paid (UPI)
                         </div>
-                        <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 font-mono font-bold">
+                        <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 font-mono font-medium">
                           {filteredLeads.filter(l => l.stage === 'won').length}
                         </span>
                       </div>
@@ -804,25 +804,25 @@ export default function LeadsCRMPage() {
                             >
                               <div className="flex items-center justify-between mb-2">
                                 <div className="flex items-center gap-2">
-                                  <div className={`w-7 h-7 rounded-full ${lead.avatarBg} text-white font-bold text-[10px] flex items-center justify-center shrink-0`}>
+                                  <div className={`w-7 h-7 rounded-full ${lead.avatarBg} text-white font-medium text-[10px] flex items-center justify-center shrink-0`}>
                                     {lead.avatarText}
                                   </div>
                                   <div>
-                                    <p className="font-bold text-xs text-white leading-tight">{lead.name}</p>
+                                    <p className="font-medium text-xs text-white leading-tight">{lead.name}</p>
                                     <p className="text-[10px] text-slate-400">{lead.city}</p>
                                   </div>
                                 </div>
-                                <span className="text-[10px] text-emerald-400 font-bold">PAID</span>
+                                <span className="text-[10px] text-emerald-400 font-medium">PAID</span>
                               </div>
 
                               <div className="mb-2">{getChannelBadge(lead.channel)}</div>
 
-                              <div className="text-[10px] font-bold px-2 py-0.5 rounded border inline-block mb-2 bg-emerald-500/20 text-emerald-300 border-emerald-500/30">
+                              <div className="text-[10px] font-medium px-2 py-0.5 rounded border inline-block mb-2 bg-emerald-500/20 text-emerald-300 border-emerald-500/30">
                                 💸 Instant UPI Cleared
                               </div>
 
                               <div className="flex items-center justify-between pt-2 border-t border-emerald-500/20 text-[11px]">
-                                <span className="font-extrabold text-emerald-400">₹{lead.dealValue.toLocaleString('en-IN')}</span>
+                                <span className="font-medium text-emerald-400">₹{lead.dealValue.toLocaleString('en-IN')}</span>
                                 <span className="text-[10px] text-slate-400 flex items-center gap-1">
                                   Receipt Sent <Check className="w-3 h-3 text-emerald-400" />
                                 </span>
@@ -845,18 +845,18 @@ export default function LeadsCRMPage() {
                     {/* Drawer Header */}
                     <div className="flex items-start justify-between pb-4 border-b border-slate-800 mb-4">
                       <div className="flex items-center gap-3">
-                        <div className={`w-11 h-11 rounded-2xl ${selectedLead.avatarBg} text-white font-extrabold text-sm flex items-center justify-center shadow-md`}>
+                        <div className={`w-11 h-11 rounded-2xl ${selectedLead.avatarBg} text-white font-medium text-sm flex items-center justify-center shadow-md`}>
                           {selectedLead.avatarText}
                         </div>
                         <div>
-                          <h4 className="font-extrabold text-white text-base leading-tight">{selectedLead.name}</h4>
+                          <h4 className="font-medium text-white text-base leading-tight">{selectedLead.name}</h4>
                           <p className="text-xs text-slate-400 font-mono mt-0.5">{selectedLead.channelHandle}</p>
                           <div className="mt-1">{getChannelBadge(selectedLead.channel)}</div>
                         </div>
                       </div>
                       <div className="text-right">
                         <span className="text-xs text-slate-400 block font-medium">Estimated Deal</span>
-                        <span className="text-lg font-black text-white">₹{selectedLead.dealValue.toLocaleString('en-IN')}</span>
+                        <span className="text-lg font-medium text-white">₹{selectedLead.dealValue.toLocaleString('en-IN')}</span>
                       </div>
                     </div>
 
@@ -865,9 +865,9 @@ export default function LeadsCRMPage() {
                       <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center gap-1.5">
                           <Sparkles className="w-4 h-4 text-teal-400" />
-                          <span className="text-xs font-bold text-white uppercase tracking-wider">AI Intent Score</span>
+                          <span className="text-xs font-medium text-white uppercase tracking-wider">AI Intent Score</span>
                         </div>
-                        <span className="text-sm font-black text-teal-300 font-mono">{selectedLead.aiScore}% Ready</span>
+                        <span className="text-sm font-medium text-teal-300 font-mono">{selectedLead.aiScore}% Ready</span>
                       </div>
                       <div className="w-full bg-slate-700 h-2 rounded-full overflow-hidden">
                         <div
@@ -876,13 +876,13 @@ export default function LeadsCRMPage() {
                         />
                       </div>
                       <p className="text-[11px] text-slate-300 mt-2 leading-relaxed">
-                        <span className="font-bold text-teal-300">AI Analysis:</span> {selectedLead.aiSummary}
+                        <span className="font-medium text-teal-300">AI Analysis:</span> {selectedLead.aiSummary}
                       </p>
                     </div>
 
                     {/* Live Conversation Thread */}
                     <div className="mb-4">
-                      <div className="flex items-center justify-between text-xs font-bold text-slate-400 mb-2">
+                      <div className="flex items-center justify-between text-xs font-medium text-slate-400 mb-2">
                         <span>Recent Interaction Thread</span>
                         <span className="text-[10px] text-teal-400">Live Sync</span>
                       </div>
@@ -898,7 +898,7 @@ export default function LeadsCRMPage() {
                                 : 'bg-blue-950/70 border border-blue-500/30 text-blue-200 self-end rounded-tr-sm'
                             }`}
                           >
-                            <div className="flex items-center justify-between gap-3 text-[9px] opacity-75 mb-1 font-semibold">
+                            <div className="flex items-center justify-between gap-3 text-[9px] opacity-75 mb-1 font-medium">
                               <span>{chat.sender === 'customer' ? selectedLead.name : chat.sender === 'ai' ? '🤖 UNI AI Agent' : '👤 Sales Rep'}</span>
                               <span>{chat.time}</span>
                             </div>
@@ -910,7 +910,7 @@ export default function LeadsCRMPage() {
 
                     {/* AI Suggested Response */}
                     <div className="p-3.5 rounded-xl bg-teal-950/30 border border-teal-500/30 mb-4">
-                      <div className="flex items-center justify-between text-[11px] font-bold text-teal-400 mb-1.5">
+                      <div className="flex items-center justify-between text-[11px] font-medium text-teal-400 mb-1.5">
                         <span className="flex items-center gap-1.5">
                           <Bot className="w-3.5 h-3.5" /> AI Recommended Next Step
                         </span>
@@ -922,7 +922,7 @@ export default function LeadsCRMPage() {
                       <div className="flex gap-2">
                         <Button
                           size="sm"
-                          className="flex-1 h-8 text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg gap-1.5"
+                          className="flex-1 h-8 text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg gap-1.5"
                           onClick={() => {
                             window.open(`https://wa.me/?text=${encodeURIComponent(selectedLead.suggestedReply)}`, '_blank');
                           }}
@@ -932,7 +932,7 @@ export default function LeadsCRMPage() {
                         <Button
                           size="sm"
                           variant="outline"
-                          className="h-8 text-xs font-bold border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg gap-1.5"
+                          className="h-8 text-xs font-medium border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg gap-1.5"
                           onClick={() => handleCopyUPI(selectedLead.dealValue)}
                         >
                           {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <QrCode className="w-3.5 h-3.5 text-teal-400" />}
@@ -944,11 +944,11 @@ export default function LeadsCRMPage() {
 
                   {/* Stage Advancement Quick Controls */}
                   <div className="pt-3 border-t border-slate-800">
-                    <p className="text-[11px] text-slate-400 font-semibold mb-2">Advance Stage:</p>
+                    <p className="text-[11px] text-slate-400 font-medium mb-2">Advance Stage:</p>
                     <div className="grid grid-cols-3 gap-2">
                       <button
                         onClick={() => moveStage(selectedLead.id, 'qualifying')}
-                        className={`text-[10px] py-1.5 px-2 rounded-lg font-bold transition-colors ${
+                        className={`text-[10px] py-1.5 px-2 rounded-lg font-medium transition-colors ${
                           selectedLead.stage === 'qualifying'
                             ? 'bg-purple-600 text-white'
                             : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
@@ -958,7 +958,7 @@ export default function LeadsCRMPage() {
                       </button>
                       <button
                         onClick={() => moveStage(selectedLead.id, 'contacted')}
-                        className={`text-[10px] py-1.5 px-2 rounded-lg font-bold transition-colors ${
+                        className={`text-[10px] py-1.5 px-2 rounded-lg font-medium transition-colors ${
                           selectedLead.stage === 'contacted'
                             ? 'bg-amber-600 text-white'
                             : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
@@ -968,7 +968,7 @@ export default function LeadsCRMPage() {
                       </button>
                       <button
                         onClick={() => moveStage(selectedLead.id, 'won')}
-                        className={`text-[10px] py-1.5 px-2 rounded-lg font-bold transition-colors ${
+                        className={`text-[10px] py-1.5 px-2 rounded-lg font-medium transition-colors ${
                           selectedLead.stage === 'won'
                             ? 'bg-emerald-600 text-white'
                             : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
@@ -999,7 +999,7 @@ export default function LeadsCRMPage() {
                   height={675}
                   className="w-full h-auto object-cover rounded-xl transition-all duration-500 group-hover:scale-[1.02]"
                 />
-                <div className="absolute top-4 left-4 bg-slate-900/90 backdrop-blur-md px-3 py-1.5 rounded-full border border-teal-500/30 text-teal-300 text-xs font-bold flex items-center gap-1.5">
+                <div className="absolute top-4 left-4 bg-slate-900/90 backdrop-blur-md px-3 py-1.5 rounded-full border border-teal-500/30 text-teal-300 text-xs font-medium flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5 text-teal-400" />
                   6-Platform Funnel Automation
                 </div>
@@ -1008,10 +1008,10 @@ export default function LeadsCRMPage() {
 
             {/* Funnel Text Content */}
             <div className="w-full lg:w-1/2">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-teal-500/10 border border-teal-500/20 text-teal-400 text-xs font-bold uppercase tracking-wider mb-4">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-teal-500/10 border border-teal-500/20 text-teal-400 text-xs font-medium uppercase tracking-wider mb-4">
                 <Zap className="w-3.5 h-3.5" /> Full Omnichannel Engine
               </div>
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight mb-6 leading-tight">
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-medium text-white tracking-tight mb-6 leading-tight">
                 From First Comment or DM to Paid Order in Under 3 Minutes.
               </h2>
               <p className="text-slate-300 text-base sm:text-lg mb-8 leading-relaxed">
@@ -1024,7 +1024,7 @@ export default function LeadsCRMPage() {
                     <MessageCircle className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-white text-sm mb-1">1. YouTube, Meta, LinkedIn & X Ingestion</h4>
+                    <h4 className="font-medium text-white text-sm mb-1">1. YouTube, Meta, LinkedIn & X Ingestion</h4>
                     <p className="text-xs text-slate-400 leading-relaxed">
                       Every YouTube comment, Instagram DM, Facebook lead form, LinkedIn B2B inquiry, Twitter message, and Social chat streams instantly into your pipeline with source attribution.
                     </p>
@@ -1036,7 +1036,7 @@ export default function LeadsCRMPage() {
                     <Bot className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-white text-sm mb-1">2. Multilingual AI Scoring & Intent Detection</h4>
+                    <h4 className="font-medium text-white text-sm mb-1">2. Multilingual AI Scoring & Intent Detection</h4>
                     <p className="text-xs text-slate-400 leading-relaxed">
                       AI reads Hinglish, Hindi, and English across platforms, detecting budget, purchase urgency, and timeline, tagging "Hot", "Warm", or "Cold" within milliseconds.
                     </p>
@@ -1048,7 +1048,7 @@ export default function LeadsCRMPage() {
                     <QrCode className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-white text-sm mb-1">3. Direct UPI & Catalogue Checkout</h4>
+                    <h4 className="font-medium text-white text-sm mb-1">3. Direct UPI & Catalogue Checkout</h4>
                     <p className="text-xs text-slate-400 leading-relaxed">
                       Send product cards and dynamic Razorpay / BHIM UPI payment links directly inside chat. Once paid, the lead automatically moves to "Won".
                     </p>
@@ -1064,10 +1064,10 @@ export default function LeadsCRMPage() {
       <section className="py-20 lg:py-28 bg-[#070B14]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
-            <span className="text-xs font-bold text-teal-400 uppercase tracking-widest block mb-3">
+            <span className="text-xs font-medium text-teal-400 uppercase tracking-widest block mb-3">
               Built for Modern High-Velocity Sales
             </span>
-            <h2 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight mb-4">
+            <h2 className="text-3xl sm:text-5xl font-medium text-white tracking-tight mb-4">
               Everything You Need to Scale Deals Across All Social Channels.
             </h2>
             <p className="text-slate-400 text-base sm:text-lg">
@@ -1081,7 +1081,7 @@ export default function LeadsCRMPage() {
               <div className="w-12 h-12 rounded-xl bg-teal-500/10 text-teal-400 border border-teal-500/20 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
                 <Flame className="w-6 h-6" />
               </div>
-              <h3 className="text-xl font-bold text-white mb-2">AI Buying Intent Scoring</h3>
+              <h3 className="text-xl font-medium text-white mb-2">AI Buying Intent Scoring</h3>
               <p className="text-sm text-slate-400 leading-relaxed">
                 The AI differentiates casual window shoppers from serious bulk buyers across YouTube, Instagram, LinkedIn, and Social. Stop wasting hours calling cold leads.
               </p>
@@ -1092,7 +1092,7 @@ export default function LeadsCRMPage() {
               <div className="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
                 <Inbox className="w-6 h-6" />
               </div>
-              <h3 className="text-xl font-bold text-white mb-2">6-in-1 Omnichannel Inbox</h3>
+              <h3 className="text-xl font-medium text-white mb-2">6-in-1 Omnichannel Inbox</h3>
               <p className="text-sm text-slate-400 leading-relaxed">
                 Reply to Social messages, Instagram DMs, YouTube comments, Facebook leads, LinkedIn B2B inquiries, and Twitter DMs from one unified screen.
               </p>
@@ -1103,7 +1103,7 @@ export default function LeadsCRMPage() {
               <div className="w-12 h-12 rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/20 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
                 <Clock className="w-6 h-6" />
               </div>
-              <h3 className="text-xl font-bold text-white mb-2">Autonomous Follow-Up Sequences</h3>
+              <h3 className="text-xl font-medium text-white mb-2">Autonomous Follow-Up Sequences</h3>
               <p className="text-sm text-slate-400 leading-relaxed">
                 If a customer doesn't respond, DhandaGrow AI automatically sends polite Hinglish nudges 24 hours and 3 days later, offering limited-time festive coupons.
               </p>
@@ -1114,7 +1114,7 @@ export default function LeadsCRMPage() {
               <div className="w-12 h-12 rounded-xl bg-blue-500/10 text-blue-400 border border-blue-500/20 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
                 <ShoppingBag className="w-6 h-6" />
               </div>
-              <h3 className="text-xl font-bold text-white mb-2">Live Product Catalogue Sync</h3>
+              <h3 className="text-xl font-medium text-white mb-2">Live Product Catalogue Sync</h3>
               <p className="text-sm text-slate-400 leading-relaxed">
                 Connect your DhandaGrow product catalogue. When a lead asks for sarees, jewellery, or tech items, the AI attaches rich visual product cards right inside chat.
               </p>
@@ -1125,7 +1125,7 @@ export default function LeadsCRMPage() {
               <div className="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
                 <UserCheck className="w-6 h-6" />
               </div>
-              <h3 className="text-xl font-bold text-white mb-2">Smart Sales Routing & Alerts</h3>
+              <h3 className="text-xl font-medium text-white mb-2">Smart Sales Routing & Alerts</h3>
               <p className="text-sm text-slate-400 leading-relaxed">
                 Route enterprise and high-ticket leads (₹50k+) directly to your senior closers with instant Social notifications, while AI handles tier-3 inquiries automatically.
               </p>
@@ -1136,7 +1136,7 @@ export default function LeadsCRMPage() {
               <div className="w-12 h-12 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
                 <BarChart3 className="w-6 h-6" />
               </div>
-              <h3 className="text-xl font-bold text-white mb-2">Social Channel ROAS Attribution</h3>
+              <h3 className="text-xl font-medium text-white mb-2">Social Channel ROAS Attribution</h3>
               <p className="text-sm text-slate-400 leading-relaxed">
                 Know exactly which YouTube video, Instagram reel, LinkedIn post, or Meta ad generated every single rupee in revenue. Optimize ad spend with total clarity.
               </p>
@@ -1149,10 +1149,10 @@ export default function LeadsCRMPage() {
       <section className="py-20 lg:py-28 bg-[#0A101D] border-t border-slate-800">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-teal-500/10 border border-teal-500/20 text-teal-300 text-xs font-bold uppercase tracking-wider mb-4">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-teal-500/10 border border-teal-500/20 text-teal-300 text-xs font-medium uppercase tracking-wider mb-4">
               <DollarSign className="w-4 h-4" /> ROI Calculator
             </div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight mb-4">
+            <h2 className="text-3xl sm:text-4xl font-medium text-white tracking-tight mb-4">
               How Much Revenue Are You Leaving on the Table?
             </h2>
             <p className="text-slate-400 text-base max-w-2xl mx-auto">
@@ -1165,8 +1165,8 @@ export default function LeadsCRMPage() {
             <div className="md:col-span-7 space-y-6">
               <div>
                 <div className="flex justify-between items-center mb-2">
-                  <span className="text-sm font-semibold text-slate-300">Monthly Inquiries (Across All Channels):</span>
-                  <span className="text-base font-extrabold text-teal-400 font-mono">{monthlyLeads} leads</span>
+                  <span className="text-sm font-medium text-slate-300">Monthly Inquiries (Across All Channels):</span>
+                  <span className="text-base font-medium text-teal-400 font-mono">{monthlyLeads} leads</span>
                 </div>
                 <input
                   type="range"
@@ -1187,8 +1187,8 @@ export default function LeadsCRMPage() {
 
               <div>
                 <div className="flex justify-between items-center mb-2">
-                  <span className="text-sm font-semibold text-slate-300">Average Deal / Order Value (₹):</span>
-                  <span className="text-base font-extrabold text-emerald-400 font-mono">₹{avgDealValue.toLocaleString('en-IN')}</span>
+                  <span className="text-sm font-medium text-slate-300">Average Deal / Order Value (₹):</span>
+                  <span className="text-base font-medium text-emerald-400 font-mono">₹{avgDealValue.toLocaleString('en-IN')}</span>
                 </div>
                 <input
                   type="range"
@@ -1209,8 +1209,8 @@ export default function LeadsCRMPage() {
 
               <div>
                 <div className="flex justify-between items-center mb-2">
-                  <span className="text-sm font-semibold text-slate-300">Current Manual Close Rate:</span>
-                  <span className="text-base font-extrabold text-cyan-300 font-mono">{currentCloseRate}%</span>
+                  <span className="text-sm font-medium text-slate-300">Current Manual Close Rate:</span>
+                  <span className="text-base font-medium text-cyan-300 font-mono">{currentCloseRate}%</span>
                 </div>
                 <input
                   type="range"
@@ -1232,10 +1232,10 @@ export default function LeadsCRMPage() {
             {/* Calculated Results */}
             <div className="md:col-span-5 p-6 rounded-2xl bg-gradient-to-br from-slate-950 to-slate-900 border border-teal-500/30 flex flex-col justify-between">
               <div>
-                <span className="text-xs uppercase font-bold text-teal-400 tracking-wider block mb-1">
+                <span className="text-xs uppercase font-medium text-teal-400 tracking-wider block mb-1">
                   Estimated Monthly Recovery
                 </span>
-                <div className="text-3xl sm:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-emerald-300 my-2">
+                <div className="text-3xl sm:text-4xl font-medium text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-emerald-300 my-2">
                   +₹{recoveredRevenue.toLocaleString('en-IN')}
                 </div>
                 <p className="text-xs text-slate-400 leading-relaxed mb-4">
@@ -1245,21 +1245,21 @@ export default function LeadsCRMPage() {
                 <div className="space-y-2 py-3 border-y border-slate-800 text-xs">
                   <div className="flex justify-between">
                     <span className="text-slate-400">Current Closed Deals:</span>
-                    <span className="font-bold text-slate-200">{currentDeals} orders</span>
+                    <span className="font-medium text-slate-200">{currentDeals} orders</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-400">With DhandaGrow AI CRM:</span>
-                    <span className="font-bold text-teal-400">{newDeals} orders ({improvedCloseRate}%)</span>
+                    <span className="font-medium text-teal-400">{newDeals} orders ({improvedCloseRate}%)</span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-400">Extra Won Orders:</span>
-                    <span className="font-bold text-emerald-400">+{extraDeals} deals/mo</span>
+                    <span className="font-medium text-emerald-400">+{extraDeals} deals/mo</span>
                   </div>
                 </div>
               </div>
 
               <Button
-                className="mt-6 w-full h-12 text-white font-bold rounded-xl shadow-[0_0_25px_rgba(240,68,155,0.35)] transition-all hover:scale-[1.01] border-0 hover:opacity-95"
+                className="mt-6 w-full h-12 text-white font-medium rounded-xl shadow-[0_0_25px_rgba(240,68,155,0.35)] transition-all hover:scale-[1.01] border-0 hover:opacity-95"
                 style={{
                   background: "linear-gradient(90deg, #fc9a5d 0%, #f0449b 35%, #be32ff 70%, #7d36fa 100%)",
                 }}
@@ -1276,10 +1276,10 @@ export default function LeadsCRMPage() {
       <section className="py-20 lg:py-28 bg-[#070B14] border-t border-slate-800">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
-            <span className="text-xs font-bold text-teal-400 uppercase tracking-widest block mb-3">
+            <span className="text-xs font-medium text-teal-400 uppercase tracking-widest block mb-3">
               Why Indian Businesses Are Switching
             </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight mb-4">
+            <h2 className="text-3xl sm:text-4xl font-medium text-white tracking-tight mb-4">
               Traditional CRMs Weren’t Built for Modern Social Media Selling.
             </h2>
             <p className="text-slate-400 text-base">
@@ -1291,44 +1291,44 @@ export default function LeadsCRMPage() {
             <table className="w-full text-left border-collapse min-w-[600px]">
               <thead>
                 <tr className="border-b border-slate-800">
-                  <th className="py-4 px-4 text-sm font-bold text-slate-400">Capability</th>
-                  <th className="py-4 px-4 text-sm font-bold text-slate-400">Spreadsheets / Excel</th>
-                  <th className="py-4 px-4 text-sm font-bold text-slate-400">HubSpot / Zoho</th>
-                  <th className="py-4 px-4 text-sm font-bold text-teal-400 bg-teal-500/10 rounded-t-xl">
+                  <th className="py-4 px-4 text-sm font-medium text-slate-400">Capability</th>
+                  <th className="py-4 px-4 text-sm font-medium text-slate-400">Spreadsheets / Excel</th>
+                  <th className="py-4 px-4 text-sm font-medium text-slate-400">HubSpot / Zoho</th>
+                  <th className="py-4 px-4 text-sm font-medium text-teal-400 bg-teal-500/10 rounded-t-xl">
                     DhandaGrow AI Leads CRM
                   </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/80 text-xs sm:text-sm">
                 <tr>
-                  <td className="py-4 px-4 font-semibold text-slate-300">All-Channel Auto-Sync (Social, IG, YouTube, FB, LinkedIn, X)</td>
+                  <td className="py-4 px-4 font-medium text-slate-300">All-Channel Auto-Sync (Social, IG, YouTube, FB, LinkedIn, X)</td>
                   <td className="py-4 px-4 text-slate-500">❌ Manual copy-paste</td>
                   <td className="py-4 px-4 text-slate-400">⚠️ Expensive separate plugins</td>
-                  <td className="py-4 px-4 font-bold text-teal-300 bg-teal-500/5">✅ Native 1-Click All-in-One API Sync</td>
+                  <td className="py-4 px-4 font-medium text-teal-300 bg-teal-500/5">✅ Native 1-Click All-in-One API Sync</td>
                 </tr>
                 <tr>
-                  <td className="py-4 px-4 font-semibold text-slate-300">Hinglish & Regional AI Understanding</td>
+                  <td className="py-4 px-4 font-medium text-slate-300">Hinglish & Regional AI Understanding</td>
                   <td className="py-4 px-4 text-slate-500">❌ None</td>
                   <td className="py-4 px-4 text-slate-500">❌ English only bots</td>
-                  <td className="py-4 px-4 font-bold text-teal-300 bg-teal-500/5">✅ Native AI Hinglish</td>
+                  <td className="py-4 px-4 font-medium text-teal-300 bg-teal-500/5">✅ Native AI Hinglish</td>
                 </tr>
                 <tr>
-                  <td className="py-4 px-4 font-semibold text-slate-300">Instant Lead Scoring (0-100%)</td>
+                  <td className="py-4 px-4 font-medium text-slate-300">Instant Lead Scoring (0-100%)</td>
                   <td className="py-4 px-4 text-slate-500">❌ None</td>
                   <td className="py-4 px-4 text-slate-400">⚠️ Complex rule builders only</td>
-                  <td className="py-4 px-4 font-bold text-teal-300 bg-teal-500/5">✅ Autonomous AI Intent Detection</td>
+                  <td className="py-4 px-4 font-medium text-teal-300 bg-teal-500/5">✅ Autonomous AI Intent Detection</td>
                 </tr>
                 <tr>
-                  <td className="py-4 px-4 font-semibold text-slate-300">UPI QR & In-Chat Checkout</td>
+                  <td className="py-4 px-4 font-medium text-slate-300">UPI QR & In-Chat Checkout</td>
                   <td className="py-4 px-4 text-slate-500">❌ Manual screenshots</td>
                   <td className="py-4 px-4 text-slate-400">⚠️ Stripe only (US-centric)</td>
-                  <td className="py-4 px-4 font-bold text-teal-300 bg-teal-500/5">✅ Razorpay & Instant UPI Links</td>
+                  <td className="py-4 px-4 font-medium text-teal-300 bg-teal-500/5">✅ Razorpay & Instant UPI Links</td>
                 </tr>
                 <tr>
-                  <td className="py-4 px-4 font-semibold text-slate-300">Automated Follow-Up Sequences</td>
+                  <td className="py-4 px-4 font-medium text-slate-300">Automated Follow-Up Sequences</td>
                   <td className="py-4 px-4 text-slate-500">❌ 100% forgotten</td>
                   <td className="py-4 px-4 text-slate-400">⚠️ Requires custom Zapier/API</td>
-                  <td className="py-4 px-4 font-bold text-teal-300 bg-teal-500/5">✅ Built-in 24h & 48h Multi-Channel Nudges</td>
+                  <td className="py-4 px-4 font-medium text-teal-300 bg-teal-500/5">✅ Built-in 24h & 48h Multi-Channel Nudges</td>
                 </tr>
               </tbody>
             </table>
@@ -1345,10 +1345,10 @@ export default function LeadsCRMPage() {
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-teal-500/10 blur-[150px] rounded-full pointer-events-none -z-10" />
 
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/10 border border-teal-500/20 text-teal-400 text-xs font-bold uppercase tracking-wider mb-6">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/10 border border-teal-500/20 text-teal-400 text-xs font-medium uppercase tracking-wider mb-6">
             <Sparkles className="w-3.5 h-3.5" /> Start Free Today
           </div>
-          <h2 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight mb-6 leading-tight">
+          <h2 className="text-4xl sm:text-5xl lg:text-6xl font-medium tracking-tight mb-6 leading-tight">
             Stop Losing Sales in Your DMs & Comments. Start Closing Them with AI.
           </h2>
           <p className="text-slate-400 text-lg sm:text-xl mb-10 max-w-2xl mx-auto">
@@ -1357,7 +1357,7 @@ export default function LeadsCRMPage() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Button
               size="lg"
-              className="w-full sm:w-auto h-16 px-10 text-lg rounded-full text-white font-bold shadow-[0_0_40px_rgba(240,68,155,0.4)] transition-all hover:scale-105 border-0 hover:opacity-95"
+              className="w-full sm:w-auto h-16 px-10 text-lg rounded-full text-white font-medium shadow-[0_0_40px_rgba(240,68,155,0.4)] transition-all hover:scale-105 border-0 hover:opacity-95"
               style={{
                 background: "linear-gradient(90deg, #fc9a5d 0%, #f0449b 35%, #be32ff 70%, #7d36fa 100%)",
               }}
