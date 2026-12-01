@@ -249,7 +249,14 @@ export default function ReviewManagerPage() {
            <HeartHandshake className="w-16 h-16 text-amber-500 mx-auto mb-6" />
            <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-white mb-6">Build a 5-Star Brand.</h2>
            <p className="text-xl text-slate-400 mb-10">Protect your online reputation without spending hours writing replies.</p>
-           <Button size="lg" className="h-16 px-12 text-lg rounded-full bg-amber-500 text-slate-900 hover:bg-amber-400 font-bold shadow-xl border-0" asChild>
+           <Button
+             size="lg"
+             className="h-16 px-12 text-lg rounded-full text-white font-bold shadow-[0_0_35px_rgba(240,68,155,0.4)] hover:opacity-95 transition-all hover:scale-[1.02] border-0"
+             style={{
+               background: "linear-gradient(90deg, #fc9a5d 0%, #f0449b 35%, #be32ff 70%, #7d36fa 100%)",
+             }}
+             asChild
+           >
              <a href="/download">Start Managing Reviews</a>
            </Button>
          </div>
