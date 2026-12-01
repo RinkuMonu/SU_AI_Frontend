@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/button';
 import { FeatureExpansionSections } from '@/components/FeatureExpansionSections';
 import { FeatureShowcaseSection } from '@/components/FeatureShowcaseSection';
 import { VoiceInputButton } from '@/components/ui/VoiceInput';
+import { useAuth } from '@/components/auth/AuthProvider';
+import { getDashboardRouteForRole } from '@/lib/role-routing';
 import { 
   Globe, 
   Wand2, 
@@ -174,11 +176,34 @@ const websitePresets: WebsitePreset[] = [
 ];
 
 export default function WebsiteBuilderPage() {
+  const { user } = useAuth();
+  const [mounted, setMounted] = useState(false);
   const [selectedPresetId, setSelectedPresetId] = useState('ethnic-boutique');
   const [deviceMode, setDeviceMode] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
   const [activeLanguage, setActiveLanguage] = useState<'English' | 'Hindi' | 'Hinglish'>('English');
   const [chatInput, setChatInput] = useState('');
   const [isCopied, setIsCopied] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const isOnboardingComplete = Boolean(
+    user?.onboardingCompleted ||
+    (user as any)?.onboarding_completed ||
+    (user as any)?.is_completed ||
+    (user as any)?.businessName ||
+    (user as any)?.business_name ||
+    (user as any)?.business ||
+    (user as any)?.onboarding_status === 'completed' ||
+    user?.role === 'admin'
+  );
+
+  const ctaHref = (mounted && user)
+    ? user.role === 'influencer'
+      ? (isOnboardingComplete ? '/influencer' : '/onboarding/influencer')
+      : (isOnboardingComplete ? getDashboardRouteForRole(user.role) : '/onboarding')
+    : '/login/user';
 
   const activePreset = websitePresets.find(p => p.id === selectedPresetId) || websitePresets[0];
 
@@ -220,7 +245,7 @@ export default function WebsiteBuilderPage() {
 
           <div className="flex flex-wrap items-center justify-center gap-4">
             <Button size="lg" className="h-16 px-10 text-lg rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-bold shadow-xl shadow-blue-500/25 border-0 flex items-center gap-2 transition-transform hover:scale-105" asChild>
-              <Link href="/login/user">
+              <Link href={ctaHref}>
                 <Wand2 className="w-5 h-5" /> Create Your Website Free
               </Link>
             </Button>
@@ -851,7 +876,7 @@ export default function WebsiteBuilderPage() {
             Create your complete business website in 60 seconds. Talk to the AI, customize your catalogue, and publish live today.
           </p>
           <Button size="lg" className="h-16 px-12 text-lg rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-bold shadow-xl shadow-blue-500/25 border-0" asChild>
-            <Link href="/login/user">
+            <Link href={ctaHref}>
               Build Your Website Now <ArrowRight className="w-5 h-5 ml-2" />
             </Link>
           </Button>
