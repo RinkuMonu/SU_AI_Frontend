@@ -277,7 +277,7 @@ export function FeatureShowcaseSection({ feature }: { feature: FeatureShowcaseKe
           >
             {content.eyebrow}
           </span>
-          <h2 className="text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl md:text-5xl">
+          <h2 className="text-3xl font-medium tracking-tight text-slate-900 sm:text-4xl md:text-5xl">
             {content.title}
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base sm:leading-7">
@@ -320,12 +320,12 @@ export function FeatureShowcaseSection({ feature }: { feature: FeatureShowcaseKe
                       background: `radial-gradient(circle at ${index % 2 === 0 ? '80% 20%' : '20% 80%'}, ${content.accent} 0%, transparent 55%), linear-gradient(${135 + index * 18}deg, #10172d, #30114a 65%, #111827)`,
                     }}
                   >
-                    <span className="relative z-10 w-fit rounded-full border border-white/30 bg-black/20 px-2 py-1 text-[7px] font-bold uppercase tracking-[0.14em] text-white/90 sm:text-[8px]">
+                    <span className="relative z-10 w-fit rounded-full border border-white/30 bg-black/20 px-2 py-1 text-[7px] font-medium uppercase tracking-[0.14em] text-white/90 sm:text-[8px]">
                       {item.category}
                     </span>
                     <div className="pointer-events-none absolute -right-6 top-1/4 h-24 w-24 rounded-full border border-white/20 sm:h-36 sm:w-36" aria-hidden="true" />
                     <div className="pointer-events-none absolute -right-1 top-1/3 h-16 w-16 rounded-full border border-white/20 sm:h-24 sm:w-24" aria-hidden="true" />
-                    <h3 className="relative z-10 max-w-[13ch] text-base font-semibold leading-tight tracking-tight sm:text-xl">
+                    <h3 className="relative z-10 max-w-[13ch] text-base font-medium leading-tight tracking-tight sm:text-xl">
                       {item.title}
                     </h3>
                   </div>
