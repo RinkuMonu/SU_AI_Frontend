@@ -244,14 +244,14 @@ export default function ReviewManagerPage() {
       {/* CTA */}
       <FeatureShowcaseSection feature="review-manager" />
       <FeatureExpansionSections feature="review-manager" />
-      <section className="py-24 bg-slate-900 text-center">
+      <section className="py-10 sm:py-12 bg-slate-900 text-center">
          <div className="max-w-4xl mx-auto px-4">
-           <HeartHandshake className="w-16 h-16 text-amber-500 mx-auto mb-6" />
-           <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-white mb-6">Build a 5-Star Brand.</h2>
-           <p className="text-xl text-slate-400 mb-10">Protect your online reputation without spending hours writing replies.</p>
+           <HeartHandshake className="w-12 h-12 sm:w-14 sm:h-14 text-amber-500 mx-auto mb-4" />
+           <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white mb-4">Build a 5-Star Brand.</h2>
+           <p className="text-lg sm:text-xl text-slate-400 mb-6 sm:mb-7">Protect your online reputation without spending hours writing replies.</p>
            <Button
              size="lg"
-             className="h-16 px-12 text-lg rounded-full text-white font-bold shadow-[0_0_35px_rgba(240,68,155,0.4)] hover:opacity-95 transition-all hover:scale-[1.02] border-0"
+             className="h-14 sm:h-15 px-10 sm:px-12 text-base sm:text-lg rounded-full text-white font-bold shadow-[0_0_35px_rgba(240,68,155,0.4)] hover:opacity-95 transition-all hover:scale-[1.02] border-0"
              style={{
                background: "linear-gradient(90deg, #fc9a5d 0%, #f0449b 35%, #be32ff 70%, #7d36fa 100%)",
              }}
