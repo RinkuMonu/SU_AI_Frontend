@@ -50,16 +50,16 @@ export default function BrandBrainPage() {
           {/* Eyebrow badge */}
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-violet-500/10 border border-violet-500/30 text-violet-300 mb-6 backdrop-blur-md shadow-[0_0_20px_rgba(139,92,246,0.25)]">
             <Brain className="w-4 h-4 text-violet-400 animate-pulse" />
-            <span className="text-xs font-bold uppercase tracking-wider">
+            <span className="text-xs font-medium uppercase tracking-wider">
               DhandaGrow AI • Brand Brain™
             </span>
             <span className="hidden sm:inline-block w-1 h-1 rounded-full bg-violet-400" />
-            <span className="hidden sm:inline-block text-[11px] text-violet-200/80 font-medium">
+            <span className="hidden sm:inline-block text-[11px] text-violet-200/80 font-normal">
               Central Neural Business Memory
             </span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1] text-white mb-6">
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight leading-[1.1] text-white mb-6">
             An AI That Actually <br className="hidden sm:inline" />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 via-fuchsia-300 to-emerald-400">
               Knows Your Business.
@@ -72,20 +72,20 @@ export default function BrandBrainPage() {
 
           {/* Unified AI Memory Modules Bar */}
           <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-10">
-            <span className="text-xs text-slate-400 font-semibold mr-1">Stored In Neural Memory:</span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-500/10 border border-violet-500/20 text-xs font-bold text-violet-300">
+            <span className="text-xs text-slate-400 font-normal mr-1">Stored In Neural Memory:</span>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-500/10 border border-violet-500/20 text-xs font-medium text-violet-300">
               <PaintBucket className="w-3.5 h-3.5" /> Hex #070B14 & #10B981
             </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-fuchsia-500/10 border border-fuchsia-500/20 text-xs font-bold text-fuchsia-300">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-fuchsia-500/10 border border-fuchsia-500/20 text-xs font-medium text-fuchsia-300">
               <Type className="w-3.5 h-3.5" /> Polite Festive Hinglish
             </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs font-bold text-emerald-300">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs font-medium text-emerald-300">
               <FileImage className="w-3.5 h-3.5" /> 1,240 Indian SKUs
             </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-xs font-bold text-cyan-300">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-xs font-medium text-cyan-300">
               <Fingerprint className="w-3.5 h-3.5" /> Tier 1 & 2 Buyer Persona
             </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-xs font-bold text-amber-300">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-xs font-medium text-amber-300">
               <ShieldCheck className="w-3.5 h-3.5" /> Max 20% Discount Lock
             </span>
           </div>
@@ -94,7 +94,7 @@ export default function BrandBrainPage() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16">
             <Button
               size="lg"
-              className="w-full sm:w-auto h-14 px-8 text-base rounded-full bg-violet-600 hover:bg-violet-500 text-white font-bold shadow-[0_0_30px_rgba(139,92,246,0.35)] transition-all hover:scale-105 border-0"
+              className="w-full sm:w-auto h-14 px-8 text-base rounded-full bg-violet-600 hover:bg-violet-500 text-white font-medium shadow-[0_0_30px_rgba(139,92,246,0.35)] transition-all hover:scale-105 border-0"
               asChild
             >
               <Link href="/login/user">
@@ -117,20 +117,20 @@ export default function BrandBrainPage() {
           {/* Metrics Pill Grid */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 max-w-4xl mx-auto rounded-2xl bg-slate-900/60 border border-slate-800/80 p-3 backdrop-blur-xl">
             <div className="flex flex-col items-center justify-center p-3 border-r border-slate-800/80 last:border-0">
-              <span className="text-2xl sm:text-3xl font-extrabold text-violet-400 tracking-tight">100%</span>
-              <span className="text-xs text-slate-400 mt-1 font-medium">Brand Consistency</span>
+              <span className="text-2xl sm:text-3xl font-medium text-violet-400 tracking-tight">100%</span>
+              <span className="text-xs text-slate-400 mt-1 font-normal">Brand Consistency</span>
             </div>
             <div className="flex flex-col items-center justify-center p-3 border-r border-slate-800/80 last:border-0">
-              <span className="text-2xl sm:text-3xl font-extrabold text-fuchsia-400 tracking-tight">0 Repetitions</span>
-              <span className="text-xs text-slate-400 mt-1 font-medium">Never Retype Prompts</span>
+              <span className="text-2xl sm:text-3xl font-medium text-fuchsia-400 tracking-tight">0 Repetitions</span>
+              <span className="text-xs text-slate-400 mt-1 font-normal">Never Retype Prompts</span>
             </div>
             <div className="flex flex-col items-center justify-center p-3 border-r border-slate-800/80 last:border-0">
-              <span className="text-2xl sm:text-3xl font-extrabold text-emerald-400 tracking-tight">10 Sec</span>
-              <span className="text-xs text-slate-400 mt-1 font-medium">1-Click URL Crawl</span>
+              <span className="text-2xl sm:text-3xl font-medium text-emerald-400 tracking-tight">10 Sec</span>
+              <span className="text-xs text-slate-400 mt-1 font-normal">1-Click URL Crawl</span>
             </div>
             <div className="flex flex-col items-center justify-center p-3">
-              <span className="text-2xl sm:text-3xl font-extrabold text-cyan-300 tracking-tight">6 Engines</span>
-              <span className="text-xs text-slate-400 mt-1 font-medium">Instant Neural Sync</span>
+              <span className="text-2xl sm:text-3xl font-medium text-cyan-300 tracking-tight">6 Engines</span>
+              <span className="text-xs text-slate-400 mt-1 font-normal">Instant Neural Sync</span>
             </div>
           </div>
         </div>
@@ -139,7 +139,7 @@ export default function BrandBrainPage() {
         <div id="brain-showcase" className="mt-16 flex flex-wrap items-center justify-center gap-3">
           <button
             onClick={() => setActiveTab('cockpit')}
-            className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold flex items-center gap-2 transition-all ${
+            className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium flex items-center gap-2 transition-all ${
               activeTab === 'cockpit'
                 ? 'bg-violet-600 text-white shadow-[0_0_20px_rgba(139,92,246,0.4)]'
                 : 'bg-slate-900/90 text-slate-400 hover:text-white border border-slate-800'
@@ -150,7 +150,7 @@ export default function BrandBrainPage() {
           </button>
           <button
             onClick={() => setActiveTab('architecture')}
-            className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold flex items-center gap-2 transition-all ${
+            className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium flex items-center gap-2 transition-all ${
               activeTab === 'architecture'
                 ? 'bg-violet-600 text-white shadow-[0_0_20px_rgba(139,92,246,0.4)]'
                 : 'bg-slate-900/90 text-slate-400 hover:text-white border border-slate-800'
@@ -161,7 +161,7 @@ export default function BrandBrainPage() {
           </button>
           <button
             onClick={() => setActiveTab('memory')}
-            className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold flex items-center gap-2 transition-all ${
+            className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium flex items-center gap-2 transition-all ${
               activeTab === 'memory'
                 ? 'bg-violet-600 text-white shadow-[0_0_20px_rgba(139,92,246,0.4)]'
                 : 'bg-slate-900/90 text-slate-400 hover:text-white border border-slate-800'
@@ -218,10 +218,10 @@ export default function BrandBrainPage() {
             /* 4 Pillars of Brand Memory (Clean Non-Clickable Display Showcase) */
             <div className="p-6 sm:p-10 select-none pointer-events-none">
               <div className="text-center max-w-2xl mx-auto mb-10">
-                <span className="text-xs font-bold text-violet-400 uppercase tracking-widest block mb-2">
+                <span className="text-xs font-medium text-violet-400 uppercase tracking-widest block mb-2">
                   Permanent Vector Knowledge
                 </span>
-                <h3 className="text-2xl sm:text-3xl font-extrabold text-white">
+                <h3 className="text-2xl sm:text-3xl font-normal text-white">
                   The 4 Pillars Stored in Your Brand Brain
                 </h3>
               </div>
@@ -234,7 +234,7 @@ export default function BrandBrainPage() {
                       <PaintBucket className="w-5 h-5" />
                     </div>
                     <div>
-                      <h4 className="font-bold text-white text-base">1. Visual Identity & Typography</h4>
+                      <h4 className="font-medium text-white text-base">1. Visual Identity & Typography</h4>
                       <p className="text-xs text-slate-400">Never misplace a hex code or font</p>
                     </div>
                   </div>
@@ -250,7 +250,7 @@ export default function BrandBrainPage() {
                     </div>
                     <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-950 border border-slate-800">
                       <span>Typography:</span>
-                      <span className="font-mono text-emerald-400 font-bold">Outfit (Headings) + Hind (Body)</span>
+                      <span className="font-mono text-emerald-400 font-medium">Outfit (Headings) + Hind (Body)</span>
                     </div>
                   </div>
                 </div>
@@ -262,7 +262,7 @@ export default function BrandBrainPage() {
                       <Type className="w-5 h-5" />
                     </div>
                     <div>
-                      <h4 className="font-bold text-white text-base">2. Cultural Voice & Tone Engine</h4>
+                      <h4 className="font-medium text-white text-base">2. Cultural Voice & Tone Engine</h4>
                       <p className="text-xs text-slate-400">Warm, festive, and consultative Hinglish</p>
                     </div>
                   </div>
@@ -273,7 +273,7 @@ export default function BrandBrainPage() {
                     </div>
                     <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-950 border border-slate-800">
                       <span>Tone Classification:</span>
-                      <span className="font-bold text-violet-400">High-Trust • Respectful • Festive</span>
+                      <span className="font-medium text-violet-400">High-Trust • Respectful • Festive</span>
                     </div>
                   </div>
                 </div>
@@ -285,14 +285,14 @@ export default function BrandBrainPage() {
                       <FileImage className="w-5 h-5" />
                     </div>
                     <div>
-                      <h4 className="font-bold text-white text-base">3. 1,240+ Indian Products & SKUs</h4>
+                      <h4 className="font-medium text-white text-base">3. 1,240+ Indian Products & SKUs</h4>
                       <p className="text-xs text-slate-400">Specifications, fabrics & pricing details</p>
                     </div>
                   </div>
                   <div className="space-y-3 text-xs text-slate-300">
                     <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-950 border border-slate-800">
                       <span>Connected Categories:</span>
-                      <span className="text-emerald-400 font-bold">Banarasi Silk, Kundan, Ayurveda</span>
+                      <span className="text-emerald-400 font-medium">Banarasi Silk, Kundan, Ayurveda</span>
                     </div>
                     <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-950 border border-slate-800">
                       <span>Return Policy Memory:</span>
@@ -308,18 +308,18 @@ export default function BrandBrainPage() {
                       <ShieldCheck className="w-5 h-5" />
                     </div>
                     <div>
-                      <h4 className="font-bold text-white text-base">4. Strict Business Guardrails</h4>
+                      <h4 className="font-medium text-white text-base">4. Strict Business Guardrails</h4>
                       <p className="text-xs text-slate-400">Prevents hallucinations & margin leakage</p>
                     </div>
                   </div>
                   <div className="space-y-3 text-xs text-slate-300">
                     <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-950 border border-slate-800">
                       <span>Discount Ceiling:</span>
-                      <span className="text-amber-400 font-bold">Never Exceed 20% Discount</span>
+                      <span className="text-amber-400 font-medium">Never Exceed 20% Discount</span>
                     </div>
                     <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-950 border border-slate-800">
                       <span>Payment Protocol:</span>
-                      <span className="text-teal-400 font-bold">Always Attach Official Razorpay UPI Link</span>
+                      <span className="text-teal-400 font-medium">Always Attach Official Razorpay UPI Link</span>
                     </div>
                   </div>
                 </div>
@@ -333,10 +333,10 @@ export default function BrandBrainPage() {
       <section className="py-20 lg:py-28 bg-[#04070D] border-t border-slate-800/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
-            <span className="text-xs font-bold text-violet-400 uppercase tracking-widest block mb-3">
+            <span className="text-xs font-medium text-violet-400 uppercase tracking-widest block mb-3">
               Consistent Branding Across Every Asset
             </span>
-            <h2 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight mb-4">
+            <h2 className="text-3xl sm:text-5xl font-normal text-white tracking-tight mb-4">
               When Every AI Tool Shares One Brain, Marketing Never Looks Generic.
             </h2>
             <p className="text-slate-400 text-base sm:text-lg">
@@ -345,71 +345,134 @@ export default function BrandBrainPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {/* Feature 1 */}
-            <div className="p-7 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-violet-500/40 transition-all group">
-              <div className="w-12 h-12 rounded-xl bg-violet-500/10 text-violet-400 border border-violet-500/20 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
-                <Type className="w-6 h-6" />
-              </div>
-              <h3 className="text-xl font-bold text-white mb-2">Never Type Prompts Again</h3>
-              <p className="text-sm text-slate-400 leading-relaxed">
-                You don't need to write "Generate in polite festive Hinglish with brand colors". Just click 1-button generate. Brand Brain automatically injects tone, context, and vocabulary into every tool.
-              </p>
-            </div>
+            {[
+              {
+                title: 'Never Type Prompts Again',
+                badge: '1-Click Brand Sync',
+                description:
+                  'You don\'t need to write "Generate in polite festive Hinglish with brand colors". Just click 1-button generate. Brand Brain automatically injects tone, context, and vocabulary into every tool.',
+                Icon: Type,
+                cardClass: 'border-violet-500/25 hover:border-violet-400/55 hover:shadow-violet-500/15',
+                topBar: 'from-violet-400 via-purple-400 to-fuchsia-400',
+                glow: 'bg-violet-500/20',
+                iconWrap: 'bg-violet-500/15 border-violet-400/30 text-violet-400 group-hover:bg-violet-500/25',
+                badgeClass: 'bg-violet-500/15 text-violet-300 border-violet-400/30',
+                titleHover: 'group-hover:text-violet-300',
+                footer: 'Auto-injects voice & brand context',
+                dot: 'bg-violet-400',
+              },
+              {
+                title: 'Automated Color & Font Injection',
+                badge: 'Pixel Brand Lock',
+                description:
+                  'Whether generating an Instagram Reel, a Website, or a Diwali Poster, the AI automatically selects your exact hex codes, Devanagari typography, and transparent logo watermark.',
+                Icon: PaintBucket,
+                cardClass: 'border-fuchsia-500/25 hover:border-fuchsia-400/55 hover:shadow-fuchsia-500/15',
+                topBar: 'from-fuchsia-400 via-pink-400 to-rose-400',
+                glow: 'bg-fuchsia-500/20',
+                iconWrap: 'bg-fuchsia-500/15 border-fuchsia-400/30 text-fuchsia-400 group-hover:bg-fuchsia-500/25',
+                badgeClass: 'bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-400/30',
+                titleHover: 'group-hover:text-fuchsia-300',
+                footer: 'Hex codes, fonts & watermark synced',
+                dot: 'bg-fuchsia-400',
+              },
+              {
+                title: 'Cross-Tool Intelligence Loops',
+                badge: 'Connected AI Mesh',
+                description:
+                  'The CRM talks to the Ad Maker. If the CRM detects high buyer inquiries for bridal Banarasi sarees in Jaipur, Brand Brain commands the AI Reel Maker to generate more saree showcase videos.',
+                Icon: Network,
+                cardClass: 'border-emerald-500/25 hover:border-emerald-400/55 hover:shadow-emerald-500/15',
+                topBar: 'from-emerald-400 via-teal-400 to-cyan-400',
+                glow: 'bg-emerald-500/20',
+                iconWrap: 'bg-emerald-500/15 border-emerald-400/30 text-emerald-400 group-hover:bg-emerald-500/25',
+                badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30',
+                titleHover: 'group-hover:text-emerald-300',
+                footer: 'Real-time signal sharing across tools',
+                dot: 'bg-emerald-400',
+              },
+              {
+                title: 'Business Rules & Guardrails',
+                badge: 'Policy Enforcement',
+                description:
+                  'Lock hard business rules: "Never offer discounts above 20%", "Always mention BIS Hallmark on gold", and "Attach UPI link on won orders". AI strictly adheres to your guardrails across every chat.',
+                Icon: ShieldCheck,
+                cardClass: 'border-amber-500/25 hover:border-amber-400/55 hover:shadow-amber-500/15',
+                topBar: 'from-amber-400 via-orange-400 to-yellow-400',
+                glow: 'bg-amber-500/20',
+                iconWrap: 'bg-amber-500/15 border-amber-400/30 text-amber-400 group-hover:bg-amber-500/25',
+                badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-400/30',
+                titleHover: 'group-hover:text-amber-300',
+                footer: 'Strict margin & policy protection',
+                dot: 'bg-amber-400',
+              },
+              {
+                title: '10-Second URL Brand Extractor',
+                badge: 'Instant Crawl',
+                description:
+                  'Simply paste your existing website URL or Instagram handle. Brand Brain crawls your pages, extracting logos, fonts, brand colors, product SKUs, and mission statements automatically.',
+                Icon: Globe,
+                cardClass: 'border-cyan-500/25 hover:border-cyan-400/55 hover:shadow-cyan-500/15',
+                topBar: 'from-cyan-400 via-sky-400 to-teal-400',
+                glow: 'bg-cyan-500/20',
+                iconWrap: 'bg-cyan-500/15 border-cyan-400/30 text-cyan-400 group-hover:bg-cyan-500/25',
+                badgeClass: 'bg-cyan-500/15 text-cyan-300 border-cyan-400/30',
+                titleHover: 'group-hover:text-cyan-300',
+                footer: 'Auto-imports store URL & IG handle',
+                dot: 'bg-cyan-400',
+              },
+              {
+                title: 'Continuous Learning & Evolution',
+                badge: 'Adaptive Memory',
+                description:
+                  'As you edit AI reels, publish festival posts, and approve Direct messages, Brand Brain continuously adapts to your stylistic preferences, becoming smarter every week.',
+                Icon: RefreshCw,
+                cardClass: 'border-blue-500/25 hover:border-blue-400/55 hover:shadow-blue-500/15',
+                topBar: 'from-blue-400 via-indigo-400 to-violet-400',
+                glow: 'bg-blue-500/20',
+                iconWrap: 'bg-blue-500/15 border-blue-400/30 text-blue-400 group-hover:bg-blue-500/25',
+                badgeClass: 'bg-blue-500/15 text-blue-300 border-blue-400/30',
+                titleHover: 'group-hover:text-blue-300',
+                footer: 'Learns style from every approval',
+                dot: 'bg-blue-400',
+              },
+            ].map((card) => {
+              const Icon = card.Icon;
+              return (
+                <div
+                  key={card.title}
+                  className={`group relative overflow-hidden flex flex-col justify-between p-7 rounded-3xl bg-gradient-to-br from-[#171d31] via-[#121726] to-[#0d111d] border shadow-lg hover:-translate-y-1.5 hover:shadow-2xl transition-all duration-300 ease-out text-left ${card.cardClass}`}
+                >
+                  <div className={`absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r ${card.topBar} opacity-55 group-hover:opacity-100 transition-opacity duration-300`} />
+                  <div className={`absolute -top-12 -right-12 w-36 h-36 rounded-full blur-3xl opacity-35 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none ${card.glow}`} />
 
-            {/* Feature 2 */}
-            <div className="p-7 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-fuchsia-500/40 transition-all group">
-              <div className="w-12 h-12 rounded-xl bg-fuchsia-500/10 text-fuchsia-400 border border-fuchsia-500/20 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
-                <PaintBucket className="w-6 h-6" />
-              </div>
-              <h3 className="text-xl font-bold text-white mb-2">Automated Color & Font Injection</h3>
-              <p className="text-sm text-slate-400 leading-relaxed">
-                Whether generating an Instagram Reel, a Website, or a Diwali Poster, the AI automatically selects your exact hex codes, Devanagari typography, and transparent logo watermark.
-              </p>
-            </div>
+                  <div className="relative z-10">
+                    <div className="flex items-start justify-between gap-3 mb-5">
+                      <div className={`w-12 h-12 rounded-2xl border flex items-center justify-center shrink-0 shadow-sm group-hover:scale-110 group-hover:-rotate-3 transition-all duration-300 ease-out ${card.iconWrap}`}>
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium border ${card.badgeClass}`}>
+                        {card.badge}
+                      </span>
+                    </div>
 
-            {/* Feature 3 */}
-            <div className="p-7 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-emerald-500/40 transition-all group">
-              <div className="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
-                <Network className="w-6 h-6" />
-              </div>
-              <h3 className="text-xl font-bold text-white mb-2">Cross-Tool Intelligence Loops</h3>
-              <p className="text-sm text-slate-400 leading-relaxed">
-                The CRM talks to the Ad Maker. If the CRM detects high buyer inquiries for bridal Banarasi sarees in Jaipur, Brand Brain commands the AI Reel Maker to generate more saree showcase videos.
-              </p>
-            </div>
+                    <h3 className={`text-lg font-medium text-white mb-2 transition-colors duration-300 ${card.titleHover}`}>
+                      {card.title}
+                    </h3>
+                    <p className="text-slate-400 text-[13px] leading-relaxed">
+                      {card.description}
+                    </p>
+                  </div>
 
-            {/* Feature 4 */}
-            <div className="p-7 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-amber-500/40 transition-all group">
-              <div className="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
-                <ShieldCheck className="w-6 h-6" />
-              </div>
-              <h3 className="text-xl font-bold text-white mb-2">Business Rules & Guardrails</h3>
-              <p className="text-sm text-slate-400 leading-relaxed">
-                Lock hard business rules: "Never offer discounts above 20%", "Always mention BIS Hallmark on gold", and "Attach UPI link on won orders". AI strictly adheres to your guardrails across every chat.
-              </p>
-            </div>
-
-            {/* Feature 5 */}
-            <div className="p-7 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-cyan-500/40 transition-all group">
-              <div className="w-12 h-12 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
-                <Globe className="w-6 h-6" />
-              </div>
-              <h3 className="text-xl font-bold text-white mb-2">10-Second URL Brand Extractor</h3>
-              <p className="text-sm text-slate-400 leading-relaxed">
-                Simply paste your existing website URL or Instagram handle. Brand Brain crawls your pages, extracting logos, fonts, brand colors, product SKUs, and mission statements automatically.
-              </p>
-            </div>
-
-            {/* Feature 6 */}
-            <div className="p-7 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-blue-500/40 transition-all group">
-              <div className="w-12 h-12 rounded-xl bg-blue-500/10 text-blue-400 border border-blue-500/20 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
-                <RefreshCw className="w-6 h-6" />
-              </div>
-              <h3 className="text-xl font-bold text-white mb-2">Continuous Learning & Evolution</h3>
-              <p className="text-sm text-slate-400 leading-relaxed">
-                As you edit AI reels, publish festival posts, and approve Direct messages, Brand Brain continuously adapts to your stylistic preferences, becoming smarter every week.
-              </p>
-            </div>
+                  <div className="relative z-10 mt-5 pt-4 border-t border-white/5 flex items-center gap-2">
+                    <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${card.dot}`} />
+                    <span className="text-[11px] font-medium text-slate-300/80">
+                      {card.footer}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -418,21 +481,21 @@ export default function BrandBrainPage() {
       <section className="py-20 lg:py-28 bg-[#070B14]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <span className="text-xs font-bold text-violet-400 uppercase tracking-widest block mb-2">
+            <span className="text-xs font-medium text-violet-400 uppercase tracking-widest block mb-2">
               Setup in Under 60 Seconds
             </span>
-            <h2 className="text-3xl md:text-5xl font-extrabold tracking-tight text-white">
+            <h2 className="text-3xl md:text-5xl font-normal tracking-tight text-white">
               How to Train Your AI Brand Brain.
             </h2>
           </div>
 
           <div className="space-y-6">
             <div className="flex flex-col md:flex-row gap-6 items-center bg-slate-900/70 border border-slate-800 rounded-3xl p-6 sm:p-8 hover:border-violet-500/40 transition-all">
-              <div className="w-14 h-14 rounded-2xl bg-violet-600 flex items-center justify-center font-bold text-2xl text-white shrink-0 shadow-lg shadow-violet-600/30">
+              <div className="w-14 h-14 rounded-2xl bg-violet-600 flex items-center justify-center font-medium text-2xl text-white shrink-0 shadow-lg shadow-violet-600/30">
                 1
               </div>
               <div>
-                <h3 className="text-xl font-bold text-white mb-2">Paste Your Website or Instagram URL</h3>
+                <h3 className="text-xl font-medium text-white mb-2">Paste Your Website or Instagram URL</h3>
                 <p className="text-slate-400 text-sm leading-relaxed">
                   Our crawler analyzes your store, extracting your primary logo, hex color codes, typography, brand tone, and catalog listings in under 10 seconds.
                 </p>
@@ -440,11 +503,11 @@ export default function BrandBrainPage() {
             </div>
 
             <div className="flex flex-col md:flex-row gap-6 items-center bg-slate-900/70 border border-slate-800 rounded-3xl p-6 sm:p-8 hover:border-fuchsia-500/40 transition-all">
-              <div className="w-14 h-14 rounded-2xl bg-fuchsia-600 flex items-center justify-center font-bold text-2xl text-white shrink-0 shadow-lg shadow-fuchsia-600/30">
+              <div className="w-14 h-14 rounded-2xl bg-fuchsia-600 flex items-center justify-center font-medium text-2xl text-white shrink-0 shadow-lg shadow-fuchsia-600/30">
                 2
               </div>
               <div>
-                <h3 className="text-xl font-bold text-white mb-2">Set Tone, Languages & Guardrails</h3>
+                <h3 className="text-xl font-medium text-white mb-2">Set Tone, Languages & Guardrails</h3>
                 <p className="text-slate-400 text-sm leading-relaxed">
                   Choose your language preference (Hinglish, Hindi, English), specify target Indian cities (Jaipur, Delhi, Mumbai, Bengaluru), and lock discount limits.
                 </p>
@@ -452,11 +515,11 @@ export default function BrandBrainPage() {
             </div>
 
             <div className="flex flex-col md:flex-row gap-6 items-center bg-slate-900/70 border border-slate-800 rounded-3xl p-6 sm:p-8 hover:border-emerald-500/40 transition-all">
-              <div className="w-14 h-14 rounded-2xl bg-emerald-600 flex items-center justify-center font-bold text-2xl text-white shrink-0 shadow-lg shadow-emerald-600/30">
+              <div className="w-14 h-14 rounded-2xl bg-emerald-600 flex items-center justify-center font-medium text-2xl text-white shrink-0 shadow-lg shadow-emerald-600/30">
                 3
               </div>
               <div>
-                <h3 className="text-xl font-bold text-white mb-2">Radiates Automatically to All 6 Engines</h3>
+                <h3 className="text-xl font-medium text-white mb-2">Radiates Automatically to All 6 Engines</h3>
                 <p className="text-slate-400 text-sm leading-relaxed">
                   Your AI Reel Studio, Photoshoot, Social CRM, and Ad Creator now produce 100% on-brand marketing without you ever re-typing instructions.
                 </p>
@@ -475,10 +538,10 @@ export default function BrandBrainPage() {
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-violet-600/15 blur-[150px] rounded-full pointer-events-none -z-10" />
 
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/10 border border-violet-500/20 text-violet-400 text-xs font-bold uppercase tracking-wider mb-6">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/10 border border-violet-500/20 text-violet-400 text-xs font-medium uppercase tracking-wider mb-6">
             <Sparkles className="w-3.5 h-3.5" /> Start Free Today
           </div>
-          <h2 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight mb-6 leading-tight">
+          <h2 className="text-4xl sm:text-5xl lg:text-6xl font-normal tracking-tight mb-6 leading-tight">
             Give Your Business a Digital Memory. Stop Treating AI Like a Blank Slate.
           </h2>
           <p className="text-slate-400 text-lg sm:text-xl mb-10 max-w-2xl mx-auto">
@@ -487,7 +550,7 @@ export default function BrandBrainPage() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Button
               size="lg"
-              className="w-full sm:w-auto h-16 px-10 text-lg rounded-full bg-violet-600 hover:bg-violet-500 text-white font-bold shadow-[0_0_40px_rgba(139,92,246,0.35)] transition-all hover:scale-105 border-0"
+              className="w-full sm:w-auto h-16 px-10 text-lg rounded-full bg-violet-600 hover:bg-violet-500 text-white font-medium shadow-[0_0_40px_rgba(139,92,246,0.35)] transition-all hover:scale-105 border-0"
               asChild
             >
               <Link href="/login/user">Setup Brand Brain Free</Link>
