@@ -448,45 +448,107 @@ export function FeatureExpansionSections({ feature }: { feature: FeatureKey }) {
         </div>
       </section>
 
-      <section className={`py-10 sm:py-14 ${sectionClass}`}>
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto mb-8 max-w-3xl text-center">
-            <p className={`mb-3 text-sm font-bold uppercase tracking-[0.18em] ${content.dark ? 'text-violet-300' : 'text-violet-700'}`}>
+      <section className={`py-10 sm:py-14 relative overflow-hidden ${sectionClass}`}>
+        {content.dark && (
+          <div className="absolute top-12 left-1/2 -translate-x-1/2 w-[720px] h-[240px] bg-gradient-to-r from-indigo-600/12 via-purple-600/10 to-cyan-600/10 blur-[120px] rounded-full pointer-events-none" />
+        )}
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
+          <div className="mx-auto mb-10 max-w-3xl text-center">
+            <p className={`mb-3 text-xs sm:text-sm font-medium uppercase tracking-[0.18em] ${content.dark ? 'text-violet-300' : 'text-violet-700'}`}>
               {content.eyebrow}
             </p>
-            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">{content.title}</h2>
-            <p className={`mt-5 text-base leading-7 sm:text-lg ${mutedTextClass}`}>{content.description}</p>
+            <h2 className="text-3xl font-medium tracking-tight sm:text-4xl lg:text-5xl leading-[1.15]">{content.title}</h2>
+            <p className={`mt-4 text-base leading-7 sm:text-lg font-normal ${mutedTextClass}`}>{content.description}</p>
           </div>
-          <div className="grid gap-5 md:grid-cols-3">
-            {content.benefits.map((benefit, index) => (
-              <article
-                key={benefit.title}
-                className={`group relative rounded-3xl p-6 sm:p-8 border transition-all duration-300 ease-out cursor-pointer hover:-translate-y-2 hover:shadow-2xl ${
-                  content.dark
-                    ? 'border-slate-800 bg-slate-900/60 hover:bg-slate-900 hover:border-indigo-500/50 hover:shadow-indigo-500/10'
-                    : 'border-slate-200 bg-white hover:border-indigo-300 hover:shadow-indigo-500/10'
-                }`}
-              >
-                <div className="flex items-center justify-between mb-5">
-                  <span className={`flex h-11 w-11 items-center justify-center rounded-2xl text-sm font-extrabold shadow-sm group-hover:scale-110 transition-all duration-300 ${
-                    content.dark 
-                      ? 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 group-hover:bg-indigo-600 group-hover:text-white' 
-                      : 'bg-indigo-100 text-indigo-700 border border-indigo-200 group-hover:bg-indigo-600 group-hover:text-white'
+          <div className="grid gap-6 md:grid-cols-3">
+            {content.benefits.map((benefit, index) => {
+              const cardThemes = [
+                {
+                  topBar: 'from-blue-400 via-indigo-500 to-violet-500',
+                  glow: content.dark ? 'bg-indigo-500/25' : 'bg-indigo-200/50',
+                  borderHover: content.dark ? 'hover:border-indigo-400/50 hover:shadow-indigo-500/15' : 'hover:border-indigo-300 hover:shadow-indigo-500/10',
+                  numBox: content.dark
+                    ? 'bg-indigo-500/15 text-indigo-300 border-indigo-400/30 group-hover:bg-gradient-to-br group-hover:from-blue-500 group-hover:to-indigo-600 group-hover:text-white group-hover:border-transparent'
+                    : 'bg-indigo-100 text-indigo-700 border-indigo-200 group-hover:bg-indigo-600 group-hover:text-white',
+                  pill: content.dark
+                    ? 'bg-indigo-500/10 text-indigo-300 border-indigo-500/25'
+                    : 'bg-indigo-50 text-indigo-700 border-indigo-200',
+                  titleHover: content.dark ? 'group-hover:text-indigo-300' : 'group-hover:text-indigo-600',
+                  dot: 'bg-indigo-400',
+                },
+                {
+                  topBar: 'from-fuchsia-400 via-purple-500 to-pink-500',
+                  glow: content.dark ? 'bg-purple-500/25' : 'bg-purple-200/50',
+                  borderHover: content.dark ? 'hover:border-purple-400/50 hover:shadow-purple-500/15' : 'hover:border-purple-300 hover:shadow-purple-500/10',
+                  numBox: content.dark
+                    ? 'bg-purple-500/15 text-purple-300 border-purple-400/30 group-hover:bg-gradient-to-br group-hover:from-purple-500 group-hover:to-pink-600 group-hover:text-white group-hover:border-transparent'
+                    : 'bg-purple-100 text-purple-700 border-purple-200 group-hover:bg-purple-600 group-hover:text-white',
+                  pill: content.dark
+                    ? 'bg-purple-500/10 text-purple-300 border-purple-500/25'
+                    : 'bg-purple-50 text-purple-700 border-purple-200',
+                  titleHover: content.dark ? 'group-hover:text-purple-300' : 'group-hover:text-purple-600',
+                  dot: 'bg-purple-400',
+                },
+                {
+                  topBar: 'from-cyan-400 via-teal-500 to-emerald-500',
+                  glow: content.dark ? 'bg-emerald-500/25' : 'bg-emerald-200/50',
+                  borderHover: content.dark ? 'hover:border-emerald-400/50 hover:shadow-emerald-500/15' : 'hover:border-emerald-300 hover:shadow-emerald-500/10',
+                  numBox: content.dark
+                    ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30 group-hover:bg-gradient-to-br group-hover:from-teal-500 group-hover:to-emerald-600 group-hover:text-white group-hover:border-transparent'
+                    : 'bg-emerald-100 text-emerald-700 border-emerald-200 group-hover:bg-emerald-600 group-hover:text-white',
+                  pill: content.dark
+                    ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/25'
+                    : 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                  titleHover: content.dark ? 'group-hover:text-emerald-300' : 'group-hover:text-emerald-600',
+                  dot: 'bg-emerald-400',
+                },
+              ];
+              const theme = cardThemes[index % cardThemes.length];
+
+              return (
+                <article
+                  key={benefit.title}
+                  className={`group relative overflow-hidden flex flex-col justify-between rounded-3xl p-6 sm:p-8 border transition-all duration-300 ease-out cursor-pointer hover:-translate-y-2 hover:shadow-2xl ${
+                    content.dark
+                      ? `border-slate-800/90 bg-gradient-to-br from-[#161c30] via-[#101625] to-[#0b0f1b] ${theme.borderHover}`
+                      : `border-slate-200 bg-gradient-to-br from-white via-slate-50/70 to-white shadow-sm ${theme.borderHover}`
+                  }`}
+                >
+                  {/* Top glowing accent hairline */}
+                  <div className={`absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r ${theme.topBar} opacity-65 group-hover:opacity-100 transition-opacity duration-300`} />
+
+                  {/* Soft corner radial glow */}
+                  <div className={`absolute -top-12 -right-12 w-36 h-36 rounded-full blur-3xl opacity-35 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none ${theme.glow}`} />
+
+                  <div className="relative z-10">
+                    <div className="flex items-center justify-between mb-6">
+                      <span className={`flex h-11 w-11 items-center justify-center rounded-2xl text-sm font-medium border shadow-sm group-hover:scale-110 transition-all duration-300 ${theme.numBox}`}>
+                        0{index + 1}
+                      </span>
+                      <span className={`text-[10px] font-medium uppercase tracking-wider px-3 py-1 rounded-full border transition-colors ${theme.pill}`}>
+                        Core Benefit
+                      </span>
+                    </div>
+                    <h3 className={`text-lg sm:text-xl font-medium transition-colors duration-300 ${
+                      content.dark ? `text-white ${theme.titleHover}` : `text-slate-900 ${theme.titleHover}`
+                    }`}>
+                      {benefit.title}
+                    </h3>
+                    <p className={`mt-3 leading-relaxed text-sm font-normal ${mutedTextClass}`}>{benefit.description}</p>
+                  </div>
+
+                  <div className={`relative z-10 mt-6 pt-4 border-t flex items-center justify-between text-xs font-medium ${
+                    content.dark ? 'border-white/10 text-slate-400 group-hover:text-slate-200' : 'border-slate-100 text-slate-500 group-hover:text-slate-800'
                   }`}>
-                    0{index + 1}
-                  </span>
-                  <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-800/50 text-slate-400 border border-slate-700/50 group-hover:border-indigo-500/30 group-hover:text-indigo-300 transition-colors">
-                    Core Benefit
-                  </span>
-                </div>
-                <h3 className={`text-xl font-bold transition-colors duration-300 ${
-                  content.dark ? 'text-white group-hover:text-indigo-300' : 'text-slate-900 group-hover:text-indigo-600'
-                }`}>
-                  {benefit.title}
-                </h3>
-                <p className={`mt-3 leading-7 text-sm sm:text-base ${mutedTextClass}`}>{benefit.description}</p>
-              </article>
-            ))}
+                    <span className="flex items-center gap-2">
+                      <span className={`w-1.5 h-1.5 rounded-full ${theme.dot}`} />
+                      <span>Built-in advantage</span>
+                    </span>
+                    <span className="group-hover:translate-x-1 transition-transform duration-300">→</span>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </div>
       </section>
