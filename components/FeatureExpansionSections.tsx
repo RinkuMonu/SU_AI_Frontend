@@ -381,7 +381,7 @@ export function FeatureExpansionSections({ feature }: { feature: FeatureKey }) {
             <span className="mb-3 inline-block text-xs font-medium uppercase tracking-[0.18em] text-indigo-300 sm:text-sm">
               Your campaign command center
             </span>
-            <h2 className="text-3xl font-medium tracking-tight sm:text-4xl md:text-5xl">
+            <h2 className="text-3xl font-normal tracking-tight sm:text-4xl md:text-5xl">
               Keep the plan, content, and next steps connected.
             </h2>
             <p className="mx-auto mt-4 max-w-2xl leading-7 text-slate-300">
@@ -457,7 +457,7 @@ export function FeatureExpansionSections({ feature }: { feature: FeatureKey }) {
             <p className={`mb-3 text-xs sm:text-sm font-medium uppercase tracking-[0.18em] ${content.dark ? 'text-violet-300' : 'text-violet-700'}`}>
               {content.eyebrow}
             </p>
-            <h2 className="text-3xl font-medium tracking-tight sm:text-4xl lg:text-5xl leading-[1.15]">{content.title}</h2>
+            <h2 className="text-3xl font-normal tracking-tight sm:text-4xl lg:text-5xl leading-[1.15]">{content.title}</h2>
             <p className={`mt-4 text-base leading-7 sm:text-lg font-normal ${mutedTextClass}`}>{content.description}</p>
           </div>
           <div className="grid gap-6 md:grid-cols-3">
@@ -564,7 +564,7 @@ export function FeatureExpansionSections({ feature }: { feature: FeatureKey }) {
             <p className="mb-3 text-sm font-medium uppercase tracking-[0.18em] text-white/90">
               A simple workflow
             </p>
-            <h2 className="text-3xl font-medium tracking-tight sm:text-4xl">From first step to finished work.</h2>
+            <h2 className="text-3xl font-normal tracking-tight sm:text-4xl">From first step to finished work.</h2>
           </div>
           <ol className="grid gap-5 md:grid-cols-3">
             {content.steps.map((step, index) => (
@@ -603,7 +603,7 @@ export function FeatureExpansionSections({ feature }: { feature: FeatureKey }) {
             <p className={`mb-3 text-sm font-medium uppercase tracking-[0.18em] ${content.dark ? 'text-violet-300' : 'text-violet-700'}`}>
               Frequently asked questions
             </p>
-            <h2 className="text-3xl font-medium tracking-tight sm:text-4xl">A few helpful details.</h2>
+            <h2 className="text-3xl font-normal tracking-tight sm:text-4xl">A few helpful details.</h2>
           </div>
           <div className="space-y-3">
             {content.faqs.map((faq) => (
