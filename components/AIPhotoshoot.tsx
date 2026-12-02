@@ -322,7 +322,7 @@ export function AIPhotoshoot() {
             </div>
 
             {/* Headline */}
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-slate-900 leading-[1.12] mb-3.5 tracking-tight">
+            <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[38px] xl:text-[42px] font-black text-slate-900 leading-[1.15] sm:leading-[1.12] mb-3.5 tracking-tight">
               Instant AI Photoshoot <br className="hidden sm:inline" />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-fuchsia-600 via-purple-600 to-indigo-600">
                 Snap Photo & Publish to Social
@@ -330,15 +330,15 @@ export function AIPhotoshoot() {
             </h2>
 
             {/* Subtitle */}
-            <p className="text-sm sm:text-base text-slate-600 mb-6 sm:mb-7 leading-relaxed font-medium max-w-xl">
+            <p className="text-[13px] min-[375px]:text-sm sm:text-base text-slate-600 mb-6 sm:mb-7 leading-relaxed font-medium max-w-xl">
               Snap a simple phone selfie or upload customer photo. Watch AI map 3D body contours, drape luxury designer clothes on your avatar, and publish 8K studio photography directly to Facebook, Instagram, and Social.
             </p>
 
             {/* Studio Card */}
-            <div className="w-full max-w-xl bg-white border border-slate-200/90 rounded-3xl p-5 sm:p-6 shadow-[0_12px_40px_rgba(217,70,239,0.06),0_2px_8px_rgba(0,0,0,0.02)] transition-all">
+            <div className="w-full max-w-xl bg-white border border-slate-200/90 rounded-3xl p-4 sm:p-5 lg:p-6 shadow-[0_12px_40px_rgba(217,70,239,0.06),0_2px_8px_rgba(0,0,0,0.02)] transition-all">
               
               {/* Studio Card Header */}
-              <div className="flex items-center justify-between mb-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
                 <label className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
                   <Shirt className="w-3.5 h-3.5 text-fuchsia-600" />
                   Virtual Try-On & Outfit Prompt

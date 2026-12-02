@@ -3,17 +3,20 @@
 import React, { useState, useRef, useEffect } from "react";
 import { ChevronDown, Check } from "lucide-react";
 import { useLanguage, SupportedLanguage } from "@/context/LanguageContext";
+import { cn } from "@/lib/utils";
 
 interface LanguageSelectorProps {
   className?: string;
   align?: "left" | "right";
   showLabel?: boolean;
+  variant?: "dark" | "light";
 }
 
 export function LanguageSelector({
   className = "",
   align = "right",
   showLabel = true,
+  variant = "dark",
 }: LanguageSelectorProps) {
   const { language, setLanguage, currentLanguageInfo, supportedLanguages, t } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
@@ -48,26 +51,39 @@ export function LanguageSelector({
     setIsOpen(false);
   };
 
+  const isLight = variant === "light";
+
   return (
-    <div className={`relative notranslate ${className}`} ref={containerRef}>
+    <div className={cn("relative notranslate", className)} ref={containerRef}>
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         aria-expanded={isOpen}
         aria-haspopup="listbox"
         aria-label="Select Language"
-        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border border-slate-200 bg-white text-slate-800 hover:bg-slate-50 hover:border-slate-300 transition-all cursor-pointer shadow-sm active:scale-[0.98]"
+        className={cn(
+          "inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full text-sm font-medium whitespace-nowrap border transition-all cursor-pointer active:scale-[0.98] backdrop-blur-md",
+          isLight
+            ? "border-slate-300 bg-slate-50/50 text-slate-800 hover:bg-slate-100 hover:text-slate-950"
+            : "border-white/20 bg-white/5 text-white hover:bg-white/10 hover:border-white/30"
+        )}
       >
         <span>
-          {showLabel && <span className="text-slate-500 font-medium">{t("lang_prefix", "Language:")} </span>}
-          <strong className="font-bold text-slate-900 notranslate">
+          {showLabel && (
+            <span className={cn("font-medium", isLight ? "text-slate-500" : "text-white/65")}>
+              {t("lang_prefix", "Language:")}{" "}
+            </span>
+          )}
+          <span className={cn("font-medium notranslate", isLight ? "text-slate-900" : "text-white")}>
             {currentLanguageInfo.shortName}
-          </strong>
+          </span>
         </span>
         <ChevronDown
-          className={`w-3.5 h-3.5 text-slate-500 transition-transform duration-200 ${
-            isOpen ? "rotate-180" : ""
-          }`}
+          className={cn(
+            "w-4 h-4 transition-transform duration-200",
+            isLight ? "text-slate-500" : "text-white/70",
+            isOpen && "rotate-180"
+          )}
         />
       </button>
 
@@ -75,11 +91,21 @@ export function LanguageSelector({
         <div
           role="listbox"
           aria-label="Language options"
-          className={`absolute ${
-            align === "right" ? "right-0" : "left-0"
-          } mt-2 w-52 max-h-72 overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-[0_12px_40px_rgba(0,0,0,0.18)] py-1.5 z-50 animate-in fade-in zoom-in-95 scrollbar-thin scrollbar-thumb-slate-300`}
+          data-lenis-prevent
+          className={cn(
+            "absolute mt-2 w-52 max-h-72 overflow-y-auto overscroll-contain rounded-2xl border py-1.5 z-50 animate-in fade-in zoom-in-95 scrollbar-thin",
+            align === "right" ? "right-0" : "left-0",
+            isLight
+              ? "border-slate-200 bg-white shadow-[0_12px_40px_rgba(0,0,0,0.14)] scrollbar-thumb-slate-300"
+              : "border-white/15 bg-[#190d35]/95 backdrop-blur-xl shadow-[0_16px_48px_rgba(7,3,20,0.65)] scrollbar-thumb-white/20"
+          )}
         >
-          <div className="px-3 py-1.5 text-[10px] font-bold tracking-wider uppercase text-slate-400 border-b border-slate-100 mb-1">
+          <div
+            className={cn(
+              "px-3 py-1.5 text-[10px] font-bold tracking-wider uppercase border-b mb-1",
+              isLight ? "text-slate-400 border-slate-100" : "text-white/50 border-white/10"
+            )}
+          >
             Regional & Vernacular ({supportedLanguages.length})
           </div>
           {supportedLanguages.map((item) => {
@@ -91,14 +117,26 @@ export function LanguageSelector({
                 role="option"
                 aria-selected={isSelected}
                 onClick={() => handleSelect(item.code)}
-                className={`w-full text-left px-3.5 py-2 text-xs flex items-center justify-between transition-colors cursor-pointer ${
+                className={cn(
+                  "w-full text-left px-3.5 py-2 text-sm flex items-center justify-between transition-colors cursor-pointer",
                   isSelected
-                    ? "bg-emerald-50 text-emerald-700 font-bold"
-                    : "text-slate-700 hover:bg-slate-100 hover:text-slate-900"
-                }`}
+                    ? isLight
+                      ? "bg-fuchsia-50 text-[#a028d9] font-semibold"
+                      : "bg-gradient-to-r from-[#FF7E38]/15 via-[#FF2E93]/20 to-[#C438FF]/20 text-white font-semibold"
+                    : isLight
+                      ? "text-slate-700 hover:bg-slate-100 hover:text-slate-900"
+                      : "text-white/80 hover:bg-white/10 hover:text-white"
+                )}
               >
                 <span className="notranslate">{item.name}</span>
-                {isSelected && <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />}
+                {isSelected && (
+                  <Check
+                    className={cn(
+                      "w-3.5 h-3.5 shrink-0",
+                      isLight ? "text-[#F0449B]" : "text-[#FC9A5D]"
+                    )}
+                  />
+                )}
               </button>
             );
           })}

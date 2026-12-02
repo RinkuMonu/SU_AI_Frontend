@@ -290,14 +290,6 @@ export default function PhotoshootPage() {
   } | null>(null);
   const [copiedPrompt, setCopiedPrompt] = useState(false);
 
-  useEffect(() => {
-    if (isPaused) return;
-    const interval = setInterval(() => {
-      triggerSlideChange((prev) => (prev + 1) % heroShowcaseSlides.length);
-    }, 4200);
-    return () => clearInterval(interval);
-  }, [isPaused]);
-
   const triggerSlideChange = (newIndexOrFn: number | ((prev: number) => number)) => {
     setIsFlashing(true);
     setTimeout(() => setIsFlashing(false), 350);
@@ -308,13 +300,25 @@ export default function PhotoshootPage() {
     }
   };
 
+  useEffect(() => {
+    if (isPaused) return;
+    const interval = setInterval(() => {
+      triggerSlideChange((prev) => (prev + 1) % heroShowcaseSlides.length);
+    }, 4200);
+    return () => clearInterval(interval);
+  }, [isPaused]);
+
   const handleSelectPreset = (preset: FashionPreset) => {
     setActivePreset(preset);
+    setInputType('custom');
+    setGeneratedResult(null);
     setSelectedCategory(preset.category.split(' ')[0]);
     setSelectedColor(preset.color);
     setSelectedGender(preset.gender);
     setSelectedPose(preset.pose);
     setSelectedBackground(preset.background);
+    setSelectedShotType(preset.shotType);
+    setSelectedView(preset.view);
     if (preset.id === 'saree') setSelectedStyle('traditional');
     else if (preset.id === 'kurti') setSelectedStyle('editorial');
     else if (preset.id === 'sherwani') setSelectedStyle('royal_heritage');
@@ -323,6 +327,7 @@ export default function PhotoshootPage() {
 
   const handleSelectProduct = (prod: typeof sampleCatalogProducts[0]) => {
     setSelectedProductId(prod.id);
+    setGeneratedResult(null);
     setSelectedCategory(prod.category);
     setSelectedColor(prod.color);
     setSelectedGender(prod.gender);
@@ -333,6 +338,7 @@ export default function PhotoshootPage() {
 
   const handleSimulatePhotoshoot = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
+    if (isSimulating) return;
     setIsSimulating(true);
     setSimStep(1);
 
@@ -343,11 +349,16 @@ export default function PhotoshootPage() {
       setIsSimulating(false);
       setSimStep(0);
 
-      let resultImg = '/images/fashion-photoshoot-hero.jpg';
-      if (selectedCategory === 'Kurti') resultImg = '/images/fashion-categories-showcase.jpg';
-      else if (selectedCategory === 'Sherwani') resultImg = '/images/fashion-categories-showcase.jpg';
-      else if (selectedCategory === 'Streetwear') resultImg = '/images/fashion-categories-showcase.jpg';
-      else if (selectedCategory === 'Lehenga') resultImg = '/images/royal-ethnic-banner.jpg';
+      let resultImg = activePreset.image || '/images/fashion-photoshoot-hero.jpg';
+      if (inputType === 'product') {
+        resultImg = sampleCatalogProducts.find((p) => p.id === selectedProductId)?.resultImage || resultImg;
+      } else if (selectedCategory === 'Saree') {
+        resultImg = '/images/fashion-photoshoot-hero.jpg';
+      } else if (selectedCategory === 'Lehenga') {
+        resultImg = '/images/royal-ethnic-banner.jpg';
+      } else if (['Kurti', 'Sherwani', 'Streetwear', 'Dress', 'Shirt'].includes(selectedCategory)) {
+        resultImg = '/images/fashion-categories-showcase.jpg';
+      }
 
       setGeneratedResult({
         image: resultImg,
@@ -381,62 +392,62 @@ export default function PhotoshootPage() {
         <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] bg-purple-900/20 blur-[160px] rounded-full pointer-events-none" />
         <div className="absolute top-10 right-0 w-[500px] h-[500px] bg-pink-900/15 blur-[150px] rounded-full pointer-events-none" />
 
-        <div className="max-w-5xl mx-auto px-4 text-center relative z-10 flex flex-col items-center">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 text-center relative z-10 flex flex-col items-center">
           
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-purple-500/20 mb-8 backdrop-blur-md shadow-lg shadow-purple-950/20">
-            <Sparkles className="w-4 h-4 text-purple-400" />
-            <span className="text-xs font-bold tracking-widest uppercase text-slate-200">
+          <div className="inline-flex flex-wrap items-center justify-center gap-2 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-white/5 border border-purple-500/20 mb-6 sm:mb-8 backdrop-blur-md shadow-lg shadow-purple-950/20 max-w-full">
+            <Sparkles className="w-4 h-4 text-purple-400 shrink-0" />
+            <span className="text-[11px] sm:text-xs font-bold tracking-widest uppercase text-slate-200">
               AI Photoshoot Studio • Virtual Model Photography
             </span>
-            <span className="bg-purple-500/20 text-purple-300 text-[10px] font-black uppercase px-2 py-0.5 rounded-full border border-purple-500/30">
+            <span className="bg-purple-500/20 text-purple-300 text-[10px] font-black uppercase px-2 py-0.5 rounded-full border border-purple-500/30 shrink-0">
               v2.0 Active
             </span>
           </div>
           
-          <h1 className="text-5xl md:text-7xl lg:text-[84px] font-black mb-6 tracking-tight leading-[1.02]">
+          <h1 className="text-3xl min-[375px]:text-[34px] sm:text-4xl md:text-5xl lg:text-[52px] xl:text-[58px] font-black mb-5 sm:mb-6 tracking-tight leading-[1.08]">
             From Raw Garment <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-400 to-amber-300 font-serif italic pr-2">
               To Runway Model.
             </span>
           </h1>
           
-          <p className="text-base md:text-xl text-slate-300 max-w-2xl mx-auto font-normal leading-relaxed mb-10">
+          <p className="text-sm sm:text-base lg:text-[17px] text-slate-300 max-w-2xl mx-auto font-normal leading-relaxed mb-8 sm:mb-10">
             Generate professional fashion photography for your clothing items. Turn folded sarees, kurtis, lehengas, and streetwear into high-fashion model shoots on diverse Indian models in 3 seconds — zero studio rent or model hiring costs.
           </p>
           
           {/* Key Value Highlights Bullets */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-10 w-full max-w-lg text-left">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-8 sm:mb-10 w-full max-w-lg text-left">
             {[
               'Indian Male & Female AI Fashion Models',
               'Sarees, Kurtis, Lehengas & Streetwear',
               'Standing, Walking & Editorial Poses',
               'Studio, Palace & Outdoor Environments'
             ].map((item, idx) => (
-              <div key={idx} className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-300">
+              <div key={idx} className="flex items-center gap-2 text-[13px] sm:text-sm font-semibold text-slate-300">
                 <CheckCircle2 className="w-4 h-4 text-purple-400 shrink-0" />
                 <span>{item}</span>
               </div>
             ))}
           </div>
 
-          <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
-            <Link href="/login/user" className="w-full sm:w-auto">
+          <div className="flex flex-col sm:flex-row sm:flex-nowrap items-stretch sm:items-center justify-center gap-3 sm:gap-4 w-full sm:w-auto max-w-full">
+            <Link href="/login/user" className="w-full sm:w-auto max-w-full shrink-0">
               <Button 
                 variant="default" 
                 size="lg" 
-                className="h-14 sm:h-16 px-9 text-base sm:text-lg rounded-full bg-gradient-to-r from-purple-600 via-pink-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 text-white font-bold shadow-xl shadow-purple-900/30 cursor-pointer w-full sm:w-auto border-0"
+                className="h-auto min-h-12 sm:h-13 py-3 sm:py-0 px-5 sm:px-7 text-sm sm:text-base rounded-full bg-gradient-to-r from-purple-600 via-pink-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 text-white font-bold shadow-xl shadow-purple-900/30 cursor-pointer w-full sm:w-auto max-w-full whitespace-normal sm:whitespace-nowrap text-center border-0"
               >
                 <span>Launch Fashion Photoshoot</span>
-                <ArrowRight className="w-5 h-5 ml-2" />
+                <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 ml-2 shrink-0" />
               </Button>
             </Link>
 
             <a 
               href="#interactive-simulator" 
-              className="inline-flex items-center justify-center h-14 sm:h-16 px-8 text-sm sm:text-base font-semibold text-slate-300 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-purple-400/40 rounded-full transition-all text-center w-full sm:w-auto"
+              className="inline-flex items-center justify-center min-h-12 sm:h-13 py-3 sm:py-0 px-5 sm:px-6 text-sm sm:text-base font-semibold text-slate-300 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-purple-400/40 rounded-full transition-all text-center w-full sm:w-auto max-w-full whitespace-normal sm:whitespace-nowrap shrink-0"
             >
-              <Eye className="w-4 h-4 mr-2 text-purple-400" />
-              Try Live Model Simulator
+              <Eye className="w-4 h-4 mr-2 text-purple-400 shrink-0" />
+              <span>Try Live Model Simulator</span>
             </a>
           </div>
         </div>
@@ -445,131 +456,135 @@ export default function PhotoshootPage() {
         <div 
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
-          className="w-full max-w-[94vw] lg:max-w-6xl mx-auto mt-8 sm:mt-10 relative z-10 rounded-[32px] sm:rounded-[44px] overflow-hidden border border-purple-500/30 shadow-[0_25px_90px_rgba(147,51,234,0.25)] bg-zinc-950 group select-none"
+          className="w-full max-w-[94vw] lg:max-w-6xl mx-auto mt-8 sm:mt-10 relative z-10 rounded-[28px] sm:rounded-[44px] overflow-hidden border border-purple-500/30 shadow-[0_25px_90px_rgba(147,51,234,0.25)] bg-zinc-950 group select-none flex flex-col"
         >
-          {/* Subtle Ambient Backing Vignette */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-black/35 z-10 pointer-events-none" />
-
-          {/* Camera Shutter Flash Effect */}
-          {isFlashing && (
-            <div className="absolute inset-0 bg-white/35 z-40 pointer-events-none animate-camera-flash" />
-          )}
-
-          {/* AI Scanning Laser Line (Animates across photo) */}
-          <div className="absolute top-0 bottom-0 w-1 bg-gradient-to-b from-transparent via-purple-400 to-transparent shadow-[0_0_20px_#c084fc] pointer-events-none z-20 animate-laser-scan">
-            <div className="absolute top-1/2 -translate-y-1/2 -left-1 w-3 h-3 rounded-full bg-purple-300 blur-[1px] animate-pulse" />
-          </div>
-
-          {/* Dynamic Images with Crossfade & Subtle Breathing Zoom Animation */}
-          <div className="relative w-full h-[420px] sm:h-[560px] md:h-[680px] overflow-hidden">
-            {heroShowcaseSlides.map((slide, idx) => {
-              const isActive = idx === heroSlideIndex;
-              return (
-                <div
-                  key={slide.id}
-                  className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
-                    isActive ? 'opacity-100 z-0' : 'opacity-0 pointer-events-none -z-10'
-                  }`}
-                >
-                  <img
-                    src={slide.image}
-                    alt={slide.title}
-                    className={`w-full h-full object-cover select-none transition-transform duration-[7000ms] ease-out ${
-                      isActive ? 'scale-[1.03] animate-float-subtle' : 'scale-100'
-                    }`}
-                  />
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Viewfinder HUD Overlays */}
-          <div className="absolute inset-4 sm:inset-6 border border-white/20 z-20 pointer-events-none rounded-2xl sm:rounded-3xl">
-            {/* Viewfinder Corners with Glowing Pulse */}
-            <div className="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-purple-400 animate-focus-pulse" />
-            <div className="absolute top-0 right-0 w-8 h-8 border-t-2 border-r-2 border-purple-400 animate-focus-pulse" />
-            <div className="absolute bottom-0 left-0 w-8 h-8 border-b-2 border-l-2 border-purple-400 animate-focus-pulse" />
-            <div className="absolute bottom-0 right-0 w-8 h-8 border-b-2 border-r-2 border-purple-400 animate-focus-pulse" />
-
-            {/* Central Animated Camera Reticle */}
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none opacity-60 sm:opacity-85">
-              <div className="relative w-20 h-20 sm:w-28 sm:h-28 flex items-center justify-center">
-                {/* Rotating Dashed Degree Ring */}
-                <div className="absolute inset-0 border border-dashed border-purple-400/50 rounded-full animate-reticle-spin" />
-                {/* Outer Focus Circle */}
-                <div className="w-12 h-12 sm:w-16 sm:h-16 border border-white/30 rounded-full flex items-center justify-center animate-focus-pulse">
-                  <div className="w-1.5 h-1.5 bg-purple-400 rounded-full animate-ping" />
-                </div>
-                {/* Center Crosshairs */}
-                <div className="absolute w-6 h-[1px] bg-purple-400/70" />
-                <div className="absolute h-6 w-[1px] bg-purple-400/70" />
-              </div>
-            </div>
-
-            {/* Dynamic AI Recognition Tags (Floating on active slide) */}
-            <div className="hidden md:block">
-              {currentHeroSlide.tags.map((tag, tIdx) => (
-                <div
-                  key={tIdx}
-                  style={{ top: tag.top, left: tag.left }}
-                  className="absolute pointer-events-none -translate-x-1/2 -translate-y-1/2 flex items-center gap-2 bg-black/80 backdrop-blur-md border border-purple-500/40 px-3 py-1 rounded-full text-[11px] font-semibold text-purple-200 shadow-lg shadow-purple-950/40 animate-float-subtle"
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-purple-400 animate-ping" />
-                  <span>{tag.text}</span>
-                </div>
-              ))}
-            </div>
-
-            {/* Top Left Rec Badge */}
-            <div className="absolute top-3 left-4 flex items-center gap-2 bg-black/75 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/15">
-              <span className="w-2.5 h-2.5 rounded-full bg-purple-500 animate-pulse" />
-              <span className="text-[11px] font-mono font-bold tracking-wider text-white">
+          {/* Top HUD Bar (stacked cleanly above image on mobile to prevent collisions & clipping) */}
+          <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 sm:p-0 bg-zinc-950/95 border-b border-white/10 sm:border-0 sm:bg-transparent sm:absolute sm:top-6 sm:left-8 sm:right-8 sm:z-30 sm:pointer-events-none">
+            <div className="flex items-center gap-2 bg-black/75 backdrop-blur-md px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full border border-white/15 max-w-full">
+              <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-purple-500 animate-pulse shrink-0" />
+              <span className="text-[10px] sm:text-[11px] font-mono font-bold tracking-wider text-white truncate">
                 LIVE AI FASHION PHOTO PREVIEW
               </span>
-              <span className="text-[10px] font-mono text-purple-400 font-semibold hidden sm:inline-block">
+              <span className="text-[10px] font-mono text-purple-400 font-semibold hidden md:inline-block shrink-0">
                 • 4K RAW
               </span>
             </div>
 
-            {/* Top Right Live Tag */}
-            <div className="absolute top-3 right-4 flex items-center gap-2 bg-black/80 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-purple-500/30 text-xs font-bold text-amber-300 shadow-md">
-              <Crown className="w-3.5 h-3.5 text-amber-400" />
-              <span>{currentHeroSlide.badge}</span>
+            <div className="flex items-center gap-1.5 sm:gap-2 bg-black/80 backdrop-blur-md px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full border border-purple-500/30 text-[11px] sm:text-xs font-bold text-amber-300 shadow-md max-w-full">
+              <Crown className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+              <span className="truncate">{currentHeroSlide.badge}</span>
+            </div>
+          </div>
+
+          <div className="relative w-full">
+            {/* Subtle Ambient Backing Vignette */}
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30 z-10 pointer-events-none" />
+
+            {/* Camera Shutter Flash Effect */}
+            {isFlashing && (
+              <div className="absolute inset-0 bg-white/35 z-40 pointer-events-none animate-camera-flash" />
+            )}
+
+            {/* AI Scanning Laser Line (Animates across photo) */}
+            <div className="absolute top-0 bottom-0 w-1 bg-gradient-to-b from-transparent via-purple-400 to-transparent shadow-[0_0_20px_#c084fc] pointer-events-none z-20 animate-laser-scan">
+              <div className="absolute top-1/2 -translate-y-1/2 -left-1 w-3 h-3 rounded-full bg-purple-300 blur-[1px] animate-pulse" />
             </div>
 
-            {/* Bottom Floating Lighting Pill & Interactive Selectors */}
-            <div className="absolute bottom-3 left-4 right-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pointer-events-auto">
-              <div className="hidden sm:flex items-center gap-3 bg-black/85 backdrop-blur-md px-4 py-2.5 rounded-xl border border-white/15 text-xs text-slate-300">
-                <span className="flex items-center gap-1.5 text-purple-400 font-bold">
-                  <Camera className="w-3.5 h-3.5" /> {currentHeroSlide.model}
-                </span>
-                <span className="text-slate-600">|</span>
-                <span className="font-mono text-slate-300">{currentHeroSlide.pose}</span>
-                <span className="text-slate-600">|</span>
-                <span className="text-slate-300 font-medium">{currentHeroSlide.set}</span>
-                <span className="text-slate-600">|</span>
-                <span className="text-emerald-400 font-semibold">Amazon &amp; Myntra Ready</span>
+            {/* Dynamic Images with Crossfade & Subtle Breathing Zoom Animation */}
+            <div className="relative w-full aspect-[16/10] sm:aspect-auto sm:h-[480px] md:h-[580px] lg:h-[620px] xl:h-[680px] overflow-hidden">
+              {heroShowcaseSlides.map((slide, idx) => {
+                const isActive = idx === heroSlideIndex;
+                return (
+                  <div
+                    key={slide.id}
+                    className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
+                      isActive ? 'opacity-100 z-0' : 'opacity-0 pointer-events-none -z-10'
+                    }`}
+                  >
+                    <img
+                      src={slide.image}
+                      alt={slide.title}
+                      className={`w-full h-full object-cover select-none transition-transform duration-[7000ms] ease-out ${
+                        isActive ? 'scale-[1.03] animate-float-subtle' : 'scale-100'
+                      }`}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Viewfinder HUD Frame & Reticle */}
+            <div className="absolute inset-2 sm:inset-6 border border-white/20 z-20 pointer-events-none rounded-xl sm:rounded-3xl">
+              {/* Viewfinder Corners with Glowing Pulse */}
+              <div className="absolute top-0 left-0 w-5 h-5 sm:w-8 sm:h-8 border-t-2 border-l-2 border-purple-400 animate-focus-pulse" />
+              <div className="absolute top-0 right-0 w-5 h-5 sm:w-8 sm:h-8 border-t-2 border-r-2 border-purple-400 animate-focus-pulse" />
+              <div className="absolute bottom-0 left-0 w-5 h-5 sm:w-8 sm:h-8 border-b-2 border-l-2 border-purple-400 animate-focus-pulse" />
+              <div className="absolute bottom-0 right-0 w-5 h-5 sm:w-8 sm:h-8 border-b-2 border-r-2 border-purple-400 animate-focus-pulse" />
+
+              {/* Central Animated Camera Reticle */}
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none opacity-55 sm:opacity-85">
+                <div className="relative w-16 h-16 sm:w-28 sm:h-28 flex items-center justify-center">
+                  {/* Rotating Dashed Degree Ring */}
+                  <div className="absolute inset-0 border border-dashed border-purple-400/50 rounded-full animate-reticle-spin" />
+                  {/* Outer Focus Circle */}
+                  <div className="w-10 h-10 sm:w-16 sm:h-16 border border-white/30 rounded-full flex items-center justify-center animate-focus-pulse">
+                    <div className="w-1.5 h-1.5 bg-purple-400 rounded-full animate-ping" />
+                  </div>
+                  {/* Center Crosshairs */}
+                  <div className="absolute w-5 sm:w-6 h-[1px] bg-purple-400/70" />
+                  <div className="absolute h-5 sm:h-6 w-[1px] bg-purple-400/70" />
+                </div>
               </div>
 
-              {/* Interactive Slide Controls & Thumbnail Selectors */}
-              <div className="flex items-center justify-end gap-1.5 bg-black/85 backdrop-blur-md p-1.5 rounded-xl border border-white/15 self-end">
-                {heroShowcaseSlides.map((slide, sIdx) => {
-                  const isSel = sIdx === heroSlideIndex;
-                  return (
-                    <button
-                      key={slide.id}
-                      onClick={() => triggerSlideChange(sIdx)}
-                      className={`px-3 py-1 text-[11px] font-bold rounded-lg transition-all cursor-pointer ${
-                        isSel
-                          ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-md shadow-purple-600/30'
-                          : 'text-slate-400 hover:text-white bg-white/5 hover:bg-white/10'
-                      }`}
-                    >
-                      {sIdx === 0 ? 'Saree' : sIdx === 1 ? 'Runway' : '4x Styles'}
-                    </button>
-                  );
-                })}
+              {/* Dynamic AI Recognition Tags (Floating on active slide) */}
+              <div className="hidden md:block">
+                {currentHeroSlide.tags.map((tag, tIdx) => (
+                  <div
+                    key={tIdx}
+                    style={{ top: tag.top, left: tag.left }}
+                    className="absolute pointer-events-none -translate-x-1/2 -translate-y-1/2 flex items-center gap-2 bg-black/80 backdrop-blur-md border border-purple-500/40 px-3 py-1 rounded-full text-[11px] font-semibold text-purple-200 shadow-lg shadow-purple-950/40 animate-float-subtle"
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-purple-400 animate-ping" />
+                    <span>{tag.text}</span>
+                  </div>
+                ))}
               </div>
+            </div>
+          </div>
+
+          {/* Bottom Floating Lighting Pill & Interactive Selectors */}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-3 p-2.5 sm:p-0 bg-zinc-950/95 border-t border-white/10 sm:border-0 sm:bg-transparent sm:absolute sm:bottom-6 sm:left-8 sm:right-8 sm:z-30 pointer-events-auto">
+            <div className="hidden sm:flex flex-wrap items-center gap-2 lg:gap-3 bg-black/85 backdrop-blur-md px-3.5 lg:px-4 py-2 lg:py-2.5 rounded-xl border border-white/15 text-[11px] lg:text-xs text-slate-300">
+              <span className="flex items-center gap-1.5 text-purple-400 font-bold">
+                <Camera className="w-3.5 h-3.5 shrink-0" /> {currentHeroSlide.model}
+              </span>
+              <span className="text-slate-600">|</span>
+              <span className="font-mono text-slate-300">{currentHeroSlide.pose}</span>
+              <span className="text-slate-600 hidden lg:inline">|</span>
+              <span className="text-slate-300 font-medium hidden lg:inline">{currentHeroSlide.set}</span>
+              <span className="text-slate-600 hidden xl:inline">|</span>
+              <span className="text-emerald-400 font-semibold hidden xl:inline">Amazon &amp; Myntra Ready</span>
+            </div>
+
+            {/* Interactive Slide Controls & Thumbnail Selectors */}
+            <div className="flex items-center justify-center sm:justify-end gap-1.5 bg-black/85 backdrop-blur-md p-1.5 rounded-xl border border-white/15 self-center sm:self-end">
+              {heroShowcaseSlides.map((slide, sIdx) => {
+                const isSel = sIdx === heroSlideIndex;
+                return (
+                  <button
+                    key={slide.id}
+                    type="button"
+                    onClick={() => triggerSlideChange(sIdx)}
+                    className={`px-3 py-1 text-[11px] font-bold rounded-lg transition-all cursor-pointer ${
+                      isSel
+                        ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-md shadow-purple-600/30'
+                        : 'text-slate-400 hover:text-white bg-white/5 hover:bg-white/10'
+                    }`}
+                  >
+                    {sIdx === 0 ? 'Saree' : sIdx === 1 ? 'Runway' : '4x Styles'}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>
@@ -578,22 +593,22 @@ export default function PhotoshootPage() {
       {/* 2. Key Stats Strip */}
       <section className="py-8 border-y border-white/10 bg-[#090b14] relative z-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 divide-x-0 md:divide-x divide-white/10 text-center">
-            <div className="flex flex-col items-center justify-center">
-              <h3 className="text-3xl sm:text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400 mb-2 tracking-tight">₹1.5L+</h3>
-              <p className="text-xs sm:text-[13px] font-bold text-slate-400 uppercase tracking-wider">Saved per Seasonal Shoot</p>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-8 divide-x-0 md:divide-x divide-white/10 text-center">
+            <div className="flex flex-col items-center justify-center p-1 sm:p-2 min-w-0">
+              <h3 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400 mb-1.5 sm:mb-2 tracking-tight">₹1.5L+</h3>
+              <p className="text-[11px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider">Saved per Seasonal Shoot</p>
             </div>
-            <div className="flex flex-col items-center justify-center">
-              <h3 className="text-3xl sm:text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400 mb-2 tracking-tight">3s</h3>
-              <p className="text-xs sm:text-[13px] font-bold text-slate-400 uppercase tracking-wider">Average Generation Time</p>
+            <div className="flex flex-col items-center justify-center p-1 sm:p-2 min-w-0">
+              <h3 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400 mb-1.5 sm:mb-2 tracking-tight">3s</h3>
+              <p className="text-[11px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider">Average Generation Time</p>
             </div>
-            <div className="flex flex-col items-center justify-center">
-              <h3 className="text-3xl sm:text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400 mb-2 tracking-tight">100%</h3>
-              <p className="text-xs sm:text-[13px] font-bold text-slate-400 uppercase tracking-wider">Commercial Rights &amp; Ownership</p>
+            <div className="flex flex-col items-center justify-center p-1 sm:p-2 min-w-0">
+              <h3 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400 mb-1.5 sm:mb-2 tracking-tight">100%</h3>
+              <p className="text-[11px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider">Commercial Rights &amp; Ownership</p>
             </div>
-            <div className="flex flex-col items-center justify-center">
-              <h3 className="text-3xl sm:text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400 mb-2 tracking-tight">10x</h3>
-              <p className="text-xs sm:text-[13px] font-bold text-slate-400 uppercase tracking-wider">Faster Catalog Production</p>
+            <div className="flex flex-col items-center justify-center p-1 sm:p-2 min-w-0">
+              <h3 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-pink-400 mb-1.5 sm:mb-2 tracking-tight">10x</h3>
+              <p className="text-[11px] sm:text-xs font-bold text-slate-400 uppercase tracking-wider">Faster Catalog Production</p>
             </div>
           </div>
         </div>
@@ -607,10 +622,10 @@ export default function PhotoshootPage() {
             <span className="text-purple-400 font-bold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
               The Real Magic
             </span>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white">
+            <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[40px] font-bold tracking-tight text-white leading-tight">
               Raw Garment to High-Fashion Runway
             </h2>
-            <p className="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto mt-3 font-normal">
+            <p className="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto mt-3 font-normal leading-relaxed">
               See how folded sarees or raw catalog clothing photos transform into magazine-worthy editorial fashion shoots with realistic Indian models, fabric drapes, and authentic jewelry.
             </p>
           </div>
@@ -625,33 +640,33 @@ export default function PhotoshootPage() {
           </div>
 
           {/* 3 Step Breakdown Below Transformation */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto mt-6">
-            <div className="p-6 rounded-2xl bg-[#0d101d] border border-white/10 hover:border-purple-500/40 transition-all">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 max-w-5xl mx-auto mt-6">
+            <div className="p-5 sm:p-6 rounded-2xl bg-[#0d101d] border border-white/10 hover:border-purple-500/40 transition-all">
               <div className="w-10 h-10 rounded-xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-purple-400 mb-4 font-black">
                 1
               </div>
-              <h4 className="text-base font-bold text-white mb-2">1. Select Garment or Color</h4>
-              <p className="text-xs sm:text-sm text-slate-400 leading-relaxed font-normal">
+              <h4 className="text-base sm:text-lg font-bold text-white mb-2">1. Select Garment or Color</h4>
+              <p className="text-[13px] sm:text-sm text-slate-400 leading-relaxed font-normal">
                 Choose custom clothing (e.g. Saree, Kurti, Lehenga, Shirt) with color/pattern details, or select directly from your uploaded products.
               </p>
             </div>
 
-            <div className="p-6 rounded-2xl bg-[#0d101d] border border-white/10 hover:border-purple-500/40 transition-all">
+            <div className="p-5 sm:p-6 rounded-2xl bg-[#0d101d] border border-white/10 hover:border-purple-500/40 transition-all">
               <div className="w-10 h-10 rounded-xl bg-pink-500/20 border border-pink-500/30 flex items-center justify-center text-pink-400 mb-4 font-black">
                 2
               </div>
-              <h4 className="text-base font-bold text-white mb-2">2. Model &amp; Style Settings</h4>
-              <p className="text-xs sm:text-sm text-slate-400 leading-relaxed font-normal">
+              <h4 className="text-base sm:text-lg font-bold text-white mb-2">2. Model &amp; Style Settings</h4>
+              <p className="text-[13px] sm:text-sm text-slate-400 leading-relaxed font-normal">
                 Pick model gender, style (Fashion, Bridal, Streetwear), pose (Standing, Walking, Sitting), and set environment (Studio, Palace, Cafe).
               </p>
             </div>
 
-            <div className="p-6 rounded-2xl bg-[#0d101d] border border-white/10 hover:border-purple-500/40 transition-all">
+            <div className="p-5 sm:p-6 rounded-2xl bg-[#0d101d] border border-white/10 hover:border-purple-500/40 transition-all">
               <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-400 mb-4 font-black">
                 3
               </div>
-              <h4 className="text-base font-bold text-white mb-2">3. Instant Fashion Render</h4>
-              <p className="text-xs sm:text-sm text-slate-400 leading-relaxed font-normal">
+              <h4 className="text-base sm:text-lg font-bold text-white mb-2">3. Instant Fashion Render</h4>
+              <p className="text-[13px] sm:text-sm text-slate-400 leading-relaxed font-normal">
                 AI synthesizes ray-traced lighting, natural skin tones, and authentic fabric draping in seconds. Download in 4K or publish to catalogs.
               </p>
             </div>
@@ -669,23 +684,24 @@ export default function PhotoshootPage() {
               <Camera className="w-3.5 h-3.5 text-purple-400" />
               Live Interactive Studio Flow
             </div>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white">
+            <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[40px] font-bold tracking-tight text-white leading-tight">
               Experience the Actual Photoshoot Workflow
             </h2>
-            <p className="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto mt-3 font-normal">
+            <p className="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto mt-3 font-normal leading-relaxed">
               Select custom clothing or catalog garments, configure Indian model gender &amp; styles, and run real-time AI fashion shoot generations right here.
             </p>
           </div>
 
           {/* Quick Preset Selector Buttons */}
-          <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 mb-10">
+          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-8 sm:mb-10">
             {fashionPresets.map((preset) => {
               const isSelected = activePreset.id === preset.id;
               return (
                 <button
                   key={preset.id}
+                  type="button"
                   onClick={() => handleSelectPreset(preset)}
-                  className={`inline-flex items-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                  className={`inline-flex items-center gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer max-w-full ${
                     isSelected
                       ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg shadow-purple-600/30 scale-105'
                       : 'bg-[#121626] text-slate-300 border border-white/10 hover:border-purple-400/50 hover:text-white'
@@ -699,125 +715,192 @@ export default function PhotoshootPage() {
           </div>
 
           {/* Two-Column Interactive Workspace: Left Form | Right Live Studio Preview */}
-          <div className="grid lg:grid-cols-12 gap-8 items-start max-w-6xl mx-auto">
+          <div className="grid lg:grid-cols-12 gap-6 sm:gap-8 items-start max-w-6xl mx-auto">
             
-            {/* Left: The Actual Fashion Photoshoot Form (Matching Screenshot 2 & dashboard) */}
-            <div className="lg:col-span-7 bg-[#0e1222] rounded-[28px] sm:rounded-[36px] border border-purple-500/30 shadow-2xl p-6 sm:p-8">
+            {/* Left: Interactive Fashion Photoshoot Form */}
+            <form
+              onSubmit={handleSimulatePhotoshoot}
+              className="lg:col-span-7 bg-[#0e1222] rounded-[28px] sm:rounded-[36px] border border-purple-500/30 shadow-2xl p-4 sm:p-7 lg:p-8 min-w-0"
+            >
               
-              <div className="space-y-7">
+              <div className="space-y-6 sm:space-y-7">
                 
-                {/* Form fields: Non-clickable preview of the dashboard interface */}
-                <div className="pointer-events-none select-none space-y-7 cursor-default">
+                {/* Form fields: Fully Interactive */}
+                <div className="space-y-6 sm:space-y-7">
                   {/* 1. Select Garment Section */}
                   <div className="space-y-4">
-                    <div className="flex items-center justify-between pb-3 border-b border-white/10">
+                    <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/10">
                       <label className="text-sm sm:text-base font-bold text-white flex items-center gap-2">
-                        <span className="w-6 h-6 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center text-xs font-black">1</span>
+                        <span className="w-6 h-6 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center text-xs font-black shrink-0">1</span>
                         Select Garment
                       </label>
                       
-                      <div className="flex bg-[#161a2e] p-1 rounded-xl border border-white/10">
+                      <div className="flex flex-wrap bg-[#161a2e] p-1 rounded-xl border border-white/10 max-w-full">
                         <button
                           type="button"
-                          tabIndex={-1}
-                          className="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-purple-600 text-white shadow-sm"
+                          onClick={() => {
+                            setInputType('custom');
+                            setGeneratedResult(null);
+                          }}
+                          className={`px-3 sm:px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
+                            inputType === 'custom'
+                              ? 'bg-purple-600 text-white shadow-sm'
+                              : 'text-slate-400 hover:text-white'
+                          }`}
                         >
                           Custom Clothing
                         </button>
                         <button
                           type="button"
-                          tabIndex={-1}
-                          className="px-3.5 py-1.5 text-xs font-semibold rounded-lg text-slate-400"
+                          onClick={() => {
+                            setInputType('product');
+                            setGeneratedResult(null);
+                          }}
+                          className={`px-3 sm:px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
+                            inputType === 'product'
+                              ? 'bg-purple-600 text-white shadow-sm'
+                              : 'text-slate-400 hover:text-white'
+                          }`}
                         >
                           My Products
                         </button>
                       </div>
                     </div>
 
-                    <div className="p-4 sm:p-5 border border-white/10 rounded-2xl bg-[#13172c] space-y-4">
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div className="space-y-2">
-                          <label className="text-xs font-semibold text-slate-300">Clothing Category</label>
-                          <select 
-                            disabled
-                            tabIndex={-1}
-                            className="w-full bg-[#1b203a] border border-white/15 rounded-xl px-3.5 py-2.5 text-white text-sm outline-none cursor-default opacity-90"
-                            value={selectedCategory}
-                            onChange={() => {}}
-                          >
-                            <option value="Saree">Saree</option>
-                            <option value="Kurti">Kurti / Anarkali</option>
-                            <option value="Lehenga">Lehenga / Bridal</option>
-                            <option value="Sherwani">Sherwani / Kurta</option>
-                            <option value="Streetwear">Streetwear Hoodie</option>
-                            <option value="Dress">Western Dress</option>
-                            <option value="Shirt">Shirt / T-Shirt</option>
-                          </select>
-                        </div>
-                        
-                        <div className="space-y-2">
-                          <label className="text-xs font-semibold text-slate-300">Color / Pattern</label>
-                          <input 
-                            type="text"
-                            readOnly
-                            tabIndex={-1}
-                            placeholder="e.g. Red, Multi-color, Floral print..."
-                            className="w-full bg-[#1b203a] border border-white/15 rounded-xl px-3.5 py-2.5 text-white text-sm outline-none cursor-default opacity-90"
-                            value={selectedColor}
-                            onChange={() => {}}
-                          />
-                        </div>
-                      </div>
-
-                      {/* Quick Color Suggestions */}
-                      <div className="pt-1">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-2">Quick Color Ideas:</span>
-                        <div className="flex flex-wrap gap-1.5">
-                          {[
-                            'Red and Gold Multi-color',
-                            'Pastel Floral Pink',
-                            'Midnight Blue & Gold',
-                            'Emerald Green Silk',
-                            'Electric Purple',
-                            'Black & Gold Zari'
-                          ].map((c) => (
-                            <span
-                              key={c}
-                              className={`text-[11px] px-2.5 py-1 rounded-md border ${
-                                selectedColor === c 
-                                  ? 'bg-purple-500/20 text-purple-300 border-purple-400/50' 
-                                  : 'bg-[#1b203a] text-slate-400 border-white/10'
-                              }`}
+                    {inputType === 'custom' ? (
+                      <div className="p-4 sm:p-5 border border-white/10 rounded-2xl bg-[#13172c] space-y-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          <div className="space-y-2">
+                            <label htmlFor="clothing-category" className="text-xs font-semibold text-slate-300 block">
+                              Clothing Category
+                            </label>
+                            <select 
+                              id="clothing-category"
+                              className="w-full bg-[#1b203a] border border-white/15 focus:border-purple-400 rounded-xl px-3.5 py-2.5 text-white text-sm outline-none cursor-pointer transition-colors"
+                              value={selectedCategory}
+                              onChange={(e) => {
+                                setSelectedCategory(e.target.value);
+                                setGeneratedResult(null);
+                              }}
                             >
-                              {c}
-                            </span>
-                          ))}
+                              <option value="Saree">Saree</option>
+                              <option value="Kurti">Kurti / Anarkali</option>
+                              <option value="Lehenga">Lehenga / Bridal</option>
+                              <option value="Sherwani">Sherwani / Kurta</option>
+                              <option value="Streetwear">Streetwear Hoodie</option>
+                              <option value="Dress">Western Dress</option>
+                              <option value="Shirt">Shirt / T-Shirt</option>
+                            </select>
+                          </div>
+                          
+                          <div className="space-y-2">
+                            <label htmlFor="clothing-color" className="text-xs font-semibold text-slate-300 block">
+                              Color / Pattern
+                            </label>
+                            <input 
+                              id="clothing-color"
+                              type="text"
+                              placeholder="e.g. Red, Multi-color, Floral print..."
+                              className="w-full bg-[#1b203a] border border-white/15 focus:border-purple-400 rounded-xl px-3.5 py-2.5 text-white text-sm outline-none transition-colors"
+                              value={selectedColor}
+                              onChange={(e) => {
+                                setSelectedColor(e.target.value);
+                                setGeneratedResult(null);
+                              }}
+                            />
+                          </div>
+                        </div>
+
+                        {/* Quick Color Suggestions */}
+                        <div className="pt-1">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-2">Quick Color Ideas:</span>
+                          <div className="flex flex-wrap gap-1.5">
+                            {[
+                              'Red and Gold Multi-color',
+                              'Pastel Floral Pink',
+                              'Midnight Blue & Gold',
+                              'Emerald Green Silk',
+                              'Electric Purple',
+                              'Black & Gold Zari'
+                            ].map((c) => (
+                              <button
+                                key={c}
+                                type="button"
+                                onClick={() => {
+                                  setSelectedColor(c);
+                                  setGeneratedResult(null);
+                                }}
+                                className={`text-[11px] px-2.5 py-1 rounded-md border transition-colors cursor-pointer ${
+                                  selectedColor === c 
+                                    ? 'bg-purple-500/20 text-purple-300 border-purple-400/50 font-semibold' 
+                                    : 'bg-[#1b203a] text-slate-400 border-white/10 hover:text-white hover:border-white/25'
+                                }`}
+                              >
+                                {c}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 text-xs text-purple-300 bg-purple-500/10 p-3 rounded-xl border border-purple-500/20">
+                          <Shirt className="w-4 h-4 text-purple-400 shrink-0" />
+                          <span>We will generate a highly realistic fashion photo based on the category and color you select!</span>
                         </div>
                       </div>
-
-                      <div className="flex items-center gap-2 text-xs text-purple-300 bg-purple-500/10 p-3 rounded-xl border border-purple-500/20">
-                        <Shirt className="w-4 h-4 text-purple-400 shrink-0" />
-                        <span>We will generate a highly realistic fashion photo based on the category and color you type!</span>
+                    ) : (
+                      <div className="p-4 sm:p-5 border border-white/10 rounded-2xl bg-[#13172c] space-y-3">
+                        <span className="text-xs font-semibold text-slate-300 block">
+                          Pick a Sample Product from Your Catalog:
+                        </span>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          {sampleCatalogProducts.map((prod) => {
+                            const isPicked = selectedProductId === prod.id;
+                            return (
+                              <button
+                                key={prod.id}
+                                type="button"
+                                onClick={() => handleSelectProduct(prod)}
+                                className={`p-3 rounded-xl border text-left transition-all cursor-pointer flex items-center gap-3 ${
+                                  isPicked
+                                    ? 'bg-purple-600/20 border-purple-400 text-white shadow-md shadow-purple-900/20'
+                                    : 'bg-[#1b203a] border-white/10 text-slate-300 hover:border-white/25'
+                                }`}
+                              >
+                                <img
+                                  src={prod.image}
+                                  alt={prod.name}
+                                  className="w-12 h-12 rounded-lg object-cover shrink-0 border border-white/10"
+                                />
+                                <div className="min-w-0">
+                                  <p className="text-xs font-bold text-white truncate">{prod.name}</p>
+                                  <p className="text-[11px] text-slate-400 truncate">{prod.category} • {prod.color}</p>
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
                       </div>
-                    </div>
+                    )}
                   </div>
 
                   {/* 2. Model & Style Settings Section */}
                   <div className="space-y-4 pt-5 border-t border-white/10">
                     <label className="text-sm sm:text-base font-bold text-white flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-lg bg-pink-500/20 text-pink-400 flex items-center justify-center text-xs font-black">2</span>
+                      <span className="w-6 h-6 rounded-lg bg-pink-500/20 text-pink-400 flex items-center justify-center text-xs font-black shrink-0">2</span>
                       Model &amp; Style Settings
                     </label>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <label className="text-xs font-semibold text-slate-300">Model Gender</label>
+                        <label htmlFor="model-gender" className="text-xs font-semibold text-slate-300 block">Model Gender</label>
                         <select 
-                          disabled
-                          tabIndex={-1}
-                          className="w-full bg-[#161a2e] border border-white/15 rounded-xl px-3.5 py-2.5 text-white text-sm outline-none cursor-default opacity-90"
+                          id="model-gender"
+                          className="w-full bg-[#161a2e] border border-white/15 focus:border-purple-400 rounded-xl px-3.5 py-2.5 text-white text-sm outline-none cursor-pointer transition-colors"
                           value={selectedGender}
-                          onChange={() => {}}
+                          onChange={(e) => {
+                            setSelectedGender(e.target.value as 'female' | 'male');
+                            setGeneratedResult(null);
+                          }}
                         >
                           <option value="female">Female Model</option>
                           <option value="male">Male Model</option>
@@ -825,13 +908,15 @@ export default function PhotoshootPage() {
                       </div>
 
                       <div className="space-y-2">
-                        <label className="text-xs font-semibold text-slate-300">Model Style</label>
+                        <label htmlFor="model-style" className="text-xs font-semibold text-slate-300 block">Model Style</label>
                         <select 
-                          disabled
-                          tabIndex={-1}
-                          className="w-full bg-[#161a2e] border border-white/15 rounded-xl px-3.5 py-2.5 text-white text-sm outline-none cursor-default opacity-90"
+                          id="model-style"
+                          className="w-full bg-[#161a2e] border border-white/15 focus:border-purple-400 rounded-xl px-3.5 py-2.5 text-white text-sm outline-none cursor-pointer transition-colors"
                           value={selectedStyle}
-                          onChange={() => {}}
+                          onChange={(e) => {
+                            setSelectedStyle(e.target.value);
+                            setGeneratedResult(null);
+                          }}
                         >
                           <option value="fashion">High Fashion Editorial</option>
                           <option value="traditional">Traditional Indian Bridal / Festive</option>
@@ -844,13 +929,15 @@ export default function PhotoshootPage() {
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <label className="text-xs font-semibold text-slate-300">Pose</label>
+                        <label htmlFor="model-pose" className="text-xs font-semibold text-slate-300 block">Pose</label>
                         <select 
-                          disabled
-                          tabIndex={-1}
-                          className="w-full bg-[#161a2e] border border-white/15 rounded-xl px-3.5 py-2.5 text-white text-sm outline-none cursor-default opacity-90"
+                          id="model-pose"
+                          className="w-full bg-[#161a2e] border border-white/15 focus:border-purple-400 rounded-xl px-3.5 py-2.5 text-white text-sm outline-none cursor-pointer transition-colors"
                           value={selectedPose}
-                          onChange={() => {}}
+                          onChange={(e) => {
+                            setSelectedPose(e.target.value);
+                            setGeneratedResult(null);
+                          }}
                         >
                           <option value="STANDING">STANDING</option>
                           <option value="WALKING">WALKING</option>
@@ -860,13 +947,15 @@ export default function PhotoshootPage() {
                       </div>
 
                       <div className="space-y-2">
-                        <label className="text-xs font-semibold text-slate-300">Background Environment</label>
+                        <label htmlFor="model-bg" className="text-xs font-semibold text-slate-300 block">Background Environment</label>
                         <select 
-                          disabled
-                          tabIndex={-1}
-                          className="w-full bg-[#161a2e] border border-white/15 rounded-xl px-3.5 py-2.5 text-white text-sm outline-none cursor-default opacity-90"
+                          id="model-bg"
+                          className="w-full bg-[#161a2e] border border-white/15 focus:border-purple-400 rounded-xl px-3.5 py-2.5 text-white text-sm outline-none cursor-pointer transition-colors"
                           value={selectedBackground}
-                          onChange={() => {}}
+                          onChange={(e) => {
+                            setSelectedBackground(e.target.value);
+                            setGeneratedResult(null);
+                          }}
                         >
                           <option value="STUDIO">STUDIO (Clean Softbox Lighting)</option>
                           <option value="HERITAGE PALACE">HERITAGE PALACE (Rajasthani Courtyard)</option>
@@ -879,13 +968,15 @@ export default function PhotoshootPage() {
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <label className="text-xs font-semibold text-slate-300">Shot Type</label>
+                        <label htmlFor="shot-type" className="text-xs font-semibold text-slate-300 block">Shot Type</label>
                         <select 
-                          disabled
-                          tabIndex={-1}
-                          className="w-full bg-[#161a2e] border border-white/15 rounded-xl px-3.5 py-2.5 text-white text-sm outline-none cursor-default opacity-90"
+                          id="shot-type"
+                          className="w-full bg-[#161a2e] border border-white/15 focus:border-purple-400 rounded-xl px-3.5 py-2.5 text-white text-sm outline-none cursor-pointer transition-colors"
                           value={selectedShotType}
-                          onChange={() => {}}
+                          onChange={(e) => {
+                            setSelectedShotType(e.target.value);
+                            setGeneratedResult(null);
+                          }}
                         >
                           <option value="FULL_BODY">FULL BODY</option>
                           <option value="UPPER_BODY">UPPER BODY (WAIST UP)</option>
@@ -894,13 +985,15 @@ export default function PhotoshootPage() {
                       </div>
 
                       <div className="space-y-2">
-                        <label className="text-xs font-semibold text-slate-300">Camera View</label>
+                        <label htmlFor="camera-view" className="text-xs font-semibold text-slate-300 block">Camera View</label>
                         <select 
-                          disabled
-                          tabIndex={-1}
-                          className="w-full bg-[#161a2e] border border-white/15 rounded-xl px-3.5 py-2.5 text-white text-sm outline-none cursor-default opacity-90"
+                          id="camera-view"
+                          className="w-full bg-[#161a2e] border border-white/15 focus:border-purple-400 rounded-xl px-3.5 py-2.5 text-white text-sm outline-none cursor-pointer transition-colors"
                           value={selectedView}
-                          onChange={() => {}}
+                          onChange={(e) => {
+                            setSelectedView(e.target.value);
+                            setGeneratedResult(null);
+                          }}
                         >
                           <option value="FRONT">FRONT VIEW</option>
                           <option value="SIDE">SIDE VIEW</option>
@@ -911,34 +1004,44 @@ export default function PhotoshootPage() {
                   </div>
                 </div>
 
-                {/* Generate Button: Clickable CTA that redirects directly to /login/user */}
-                <Link href="/login/user" className="w-full block pt-1">
+                {/* Generate Button: Triggers Live Simulation */}
+                <div className="pt-1">
                   <Button 
-                    type="button"
-                    className="w-full h-14 bg-gradient-to-r from-purple-600 via-pink-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 text-white rounded-2xl font-bold transition-all flex items-center justify-center gap-2 shadow-xl shadow-purple-600/30 text-base cursor-pointer border-0"
+                    type="submit"
+                    disabled={isSimulating}
+                    className="w-full h-auto min-h-13 sm:min-h-14 py-3 px-5 bg-gradient-to-r from-purple-600 via-pink-600 to-violet-600 hover:from-purple-700 hover:to-violet-700 text-white rounded-2xl font-bold transition-all flex items-center justify-center gap-2 shadow-xl shadow-purple-600/30 text-sm sm:text-base cursor-pointer border-0 whitespace-normal text-center disabled:opacity-70"
                   >
-                    <Camera className="w-5 h-5" />
-                    <span>Generate Fashion Photoshoot</span>
-                    <ArrowRight className="w-5 h-5 ml-1" />
+                    {isSimulating ? (
+                      <>
+                        <Loader2 className="w-5 h-5 animate-spin shrink-0" />
+                        <span>Synthesizing Runway Shoot...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Camera className="w-5 h-5 shrink-0" />
+                        <span>Generate Fashion Photoshoot</span>
+                        <ArrowRight className="w-5 h-5 ml-1 shrink-0" />
+                      </>
+                    )}
                   </Button>
-                </Link>
+                </div>
 
               </div>
 
-            </div>
+            </form>
 
             {/* Right: Live Interactive Render Output & Simulation HUD */}
-            <div className="lg:col-span-5 bg-[#0e1222] rounded-[28px] sm:rounded-[36px] border border-purple-500/30 shadow-2xl p-6 sm:p-7 flex flex-col justify-between h-full sticky top-28">
+            <div className="lg:col-span-5 bg-[#0e1222] rounded-[28px] sm:rounded-[36px] border border-purple-500/30 shadow-2xl p-4 sm:p-6 lg:p-7 flex flex-col justify-between lg:sticky lg:top-24 min-w-0">
               
               <div>
-                <div className="flex items-center justify-between pb-3.5 border-b border-white/10 mb-4">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-white/10 mb-4">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
                     <span className="text-xs font-bold uppercase tracking-wider text-white">
                       Live Studio Output View
                     </span>
                   </div>
-                  <span className="text-[11px] font-mono text-purple-400 bg-purple-500/10 px-2 py-0.5 rounded-full border border-purple-500/20">
+                  <span className="text-[11px] font-mono text-purple-400 bg-purple-500/10 px-2 py-0.5 rounded-full border border-purple-500/20 shrink-0">
                     4K RAY-TRACED
                   </span>
                 </div>
@@ -946,7 +1049,13 @@ export default function PhotoshootPage() {
                 {/* Visual Viewport with Simulation overlay */}
                 <div className="relative rounded-2xl overflow-hidden border border-white/15 bg-black aspect-[3/4] shadow-inner mb-4 group">
                   <img 
-                    src={generatedResult ? generatedResult.image : '/images/fashion-photoshoot-hero.jpg'} 
+                    src={
+                      generatedResult
+                        ? generatedResult.image
+                        : inputType === 'product'
+                        ? (sampleCatalogProducts.find((p) => p.id === selectedProductId)?.resultImage || activePreset.image)
+                        : activePreset.image
+                    } 
                     alt="AI Fashion Photoshoot Generation Result"
                     className={`w-full h-full object-cover transition-all duration-700 select-none ${
                       isSimulating ? 'blur-sm scale-105' : 'blur-0 scale-100'
@@ -986,15 +1095,15 @@ export default function PhotoshootPage() {
                   )}
 
                   {/* Floating Top Badge */}
-                  <div className="absolute top-3 left-3 bg-black/80 backdrop-blur-md px-3 py-1 rounded-full border border-white/15 flex items-center gap-1.5 z-20">
-                    <Crown className="w-3.5 h-3.5 text-amber-400" />
-                    <span className="text-[11px] font-bold text-white">
-                      {generatedResult ? generatedResult.title : `${selectedColor} ${selectedCategory}`}
+                  <div className="absolute top-3 left-3 right-3 sm:right-auto bg-black/80 backdrop-blur-md px-3 py-1 rounded-full border border-white/15 flex items-center gap-1.5 z-20 max-w-[calc(100%-24px)] w-fit">
+                    <Crown className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                    <span className="text-[11px] font-bold text-white truncate">
+                      {generatedResult ? generatedResult.title : `${selectedColor || 'Custom'} ${selectedCategory}`}
                     </span>
                   </div>
 
                   {/* Floating Bottom Specs Pill */}
-                  <div className="absolute bottom-3 left-3 right-3 bg-black/85 backdrop-blur-md p-2.5 rounded-xl border border-white/15 text-[11px] text-slate-300 flex items-center justify-between z-20">
+                  <div className="absolute bottom-3 left-3 right-3 bg-black/85 backdrop-blur-md p-2.5 rounded-xl border border-white/15 text-[10px] sm:text-[11px] text-slate-300 flex flex-wrap items-center justify-between gap-1.5 z-20">
                     <span className="text-purple-300 font-semibold">{selectedPose} • {selectedBackground.split(' ')[0]}</span>
                     <span className="text-emerald-400 font-bold">Drape: 99.4% Accurate</span>
                   </div>
@@ -1005,6 +1114,7 @@ export default function PhotoshootPage() {
                   <div className="flex items-center justify-between mb-1.5">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Generated Synthesis Prompt</span>
                     <button 
+                      type="button"
                       onClick={handleCopyPrompt}
                       className="inline-flex items-center gap-1 text-[11px] text-purple-400 hover:text-purple-300 cursor-pointer font-semibold"
                     >
@@ -1012,8 +1122,8 @@ export default function PhotoshootPage() {
                       <span>{copiedPrompt ? 'Copied' : 'Copy'}</span>
                     </button>
                   </div>
-                  <p className="text-[11px] text-slate-400 leading-relaxed font-mono">
-                    Indian {selectedGender} model wearing {selectedColor} {selectedCategory}, {selectedPose.toLowerCase()} in {selectedBackground.toLowerCase()} set, ray-traced soft lighting, 85mm f/1.4.
+                  <p className="text-[11px] sm:text-xs text-slate-400 leading-relaxed font-mono break-words">
+                    Indian {selectedGender} model wearing {selectedColor || 'custom'} {selectedCategory}, {selectedPose.toLowerCase()} in {selectedBackground.toLowerCase()} set, {selectedShotType.toLowerCase().replace('_', ' ')}, {selectedView.toLowerCase().replace('_', ' ')} view, ray-traced soft lighting, 85mm f/1.4.
                   </p>
                 </div>
               </div>
@@ -1021,13 +1131,13 @@ export default function PhotoshootPage() {
               {/* Bottom Dashboard Redirection Call-To-Action */}
               <div className="pt-3 border-t border-white/10 space-y-2.5">
                 <Link href="/login/user" className="w-full block">
-                  <Button className="w-full h-12 bg-white text-slate-900 hover:bg-slate-100 rounded-xl font-bold text-sm cursor-pointer border-0 shadow-lg flex items-center justify-center gap-2">
-                    <Sparkles className="w-4 h-4 text-purple-600" />
+                  <Button className="w-full h-auto min-h-12 py-2.5 px-4 bg-white text-slate-900 hover:bg-slate-100 rounded-xl font-bold text-xs sm:text-sm cursor-pointer border-0 shadow-lg flex items-center justify-center gap-2 whitespace-normal text-center">
+                    <Sparkles className="w-4 h-4 text-purple-600 shrink-0" />
                     <span>Launch Full Studio in Dashboard</span>
-                    <ArrowRight className="w-4 h-4 ml-1 text-purple-600" />
+                    <ArrowRight className="w-4 h-4 ml-1 text-purple-600 shrink-0" />
                   </Button>
                 </Link>
-                <p className="text-[10px] text-center text-slate-400">
+                <p className="text-[10px] sm:text-[11px] text-center text-slate-400">
                   Ready to batch generate full catalogs? Sign in to unlock high-res unmetered renders.
                 </p>
               </div>
@@ -1047,10 +1157,10 @@ export default function PhotoshootPage() {
             <span className="text-purple-400 font-bold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
               Indian Apparel Showcase
             </span>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white">
+            <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[40px] font-bold tracking-tight text-white leading-tight">
               Engineered for Every Garment Category
             </h2>
-            <p className="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto mt-3 font-normal">
+            <p className="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto mt-3 font-normal leading-relaxed">
               Whether you sell bridal Banarasi sarees, daily wear kurtis, regal groom sherwanis, or trendy streetwear, DhandaGrow AI produces flawless catalog aesthetics.
             </p>
           </div>
@@ -1065,7 +1175,7 @@ export default function PhotoshootPage() {
           </div>
 
           {/* 4 Category Detailed Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6 max-w-6xl mx-auto">
             {[
               {
                 title: 'Royal Sarees & Silks',
@@ -1098,7 +1208,7 @@ export default function PhotoshootPage() {
             ].map((item, idx) => (
               <div 
                 key={idx}
-                className="bg-[#0d101d] border border-white/10 rounded-2xl p-6 hover:border-purple-500/50 hover:bg-[#121626] transition-all flex flex-col justify-between"
+                className="bg-[#0d101d] border border-white/10 rounded-2xl p-5 sm:p-6 hover:border-purple-500/50 hover:bg-[#121626] transition-all flex flex-col justify-between"
               >
                 <div>
                   <span className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full inline-block border mb-3 ${item.badgeColor}`}>
@@ -1107,11 +1217,11 @@ export default function PhotoshootPage() {
                   <h3 className="text-base sm:text-lg font-bold text-white mb-2 leading-snug">
                     {item.title}
                   </h3>
-                  <p className="text-xs text-slate-400 leading-relaxed font-normal mb-4">
+                  <p className="text-[13px] sm:text-sm text-slate-400 leading-relaxed font-normal mb-4">
                     {item.desc}
                   </p>
                 </div>
-                <div className="pt-3 border-t border-white/10 text-[11px] text-purple-400 font-semibold">
+                <div className="pt-3 border-t border-white/10 text-[11px] sm:text-xs text-purple-400 font-semibold">
                   {item.category}
                 </div>
               </div>
@@ -1129,15 +1239,15 @@ export default function PhotoshootPage() {
             <span className="text-purple-400 font-bold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
               Virtual Model Intelligence
             </span>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white">
+            <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[40px] font-bold tracking-tight text-white leading-tight">
               Why Indian Brands Choose DhandaGrow
             </h2>
-            <p className="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto mt-3 font-normal">
+            <p className="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto mt-3 font-normal leading-relaxed">
               Eliminate model contracts, photographer schedules, and studio rent while getting magazine-quality imagery.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
             {[
               {
                 title: "Authentic Indian Skin Tones",
@@ -1172,15 +1282,15 @@ export default function PhotoshootPage() {
             ].map((feature, idx) => (
               <div 
                 key={idx}
-                className="p-7 rounded-2xl sm:rounded-3xl bg-[#0d101d] border border-white/10 hover:border-purple-500/40 hover:bg-[#121626] transition-all group"
+                className="p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-[#0d101d] border border-white/10 hover:border-purple-500/40 hover:bg-[#121626] transition-all group"
               >
                 <div className="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
                   {feature.icon}
                 </div>
-                <h3 className="text-lg sm:text-xl font-bold text-white mb-2.5 tracking-tight">
+                <h3 className="text-base sm:text-lg font-bold text-white mb-2.5 tracking-tight">
                   {feature.title}
                 </h3>
-                <p className="text-slate-400 leading-relaxed text-xs sm:text-sm font-normal">
+                <p className="text-slate-400 leading-relaxed text-[13px] sm:text-sm font-normal">
                   {feature.desc}
                 </p>
               </div>
@@ -1198,7 +1308,7 @@ export default function PhotoshootPage() {
             <span className="text-purple-400 font-bold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
               AI Photoshoot FAQs
             </span>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white">
+            <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[40px] font-bold tracking-tight text-white leading-tight">
               Frequently Asked Questions
             </h2>
           </div>
@@ -1213,7 +1323,7 @@ export default function PhotoshootPage() {
                 >
                   <button
                     onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                    className="w-full p-5 sm:p-6 text-left flex items-center justify-between gap-4 font-bold text-white hover:text-purple-400 transition-colors cursor-pointer"
+                    className="w-full p-4 sm:p-5 lg:p-6 text-left flex items-center justify-between gap-4 font-bold text-white hover:text-purple-400 transition-colors cursor-pointer"
                   >
                     <span className="text-sm sm:text-base leading-snug">
                       {faq.q}
@@ -1222,7 +1332,7 @@ export default function PhotoshootPage() {
                   </button>
 
                   {isOpen && (
-                    <div className="px-5 sm:px-6 pb-5 sm:pb-6 text-xs sm:text-sm text-slate-300 leading-relaxed font-normal border-t border-white/5 pt-3">
+                    <div className="px-4 sm:px-5 lg:px-6 pb-4 sm:pb-5 lg:pb-6 text-[13px] sm:text-sm text-slate-300 leading-relaxed font-normal border-t border-white/5 pt-3">
                       {faq.a}
                     </div>
                   )}
@@ -1238,29 +1348,29 @@ export default function PhotoshootPage() {
       <FeatureShowcaseSection feature="ai-photoshoot" />
       <section className="py-10 sm:py-14 bg-[#06080f] relative">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="rounded-[32px] sm:rounded-[44px] bg-gradient-to-br from-purple-950 via-[#120f26] to-[#070913] border border-purple-500/30 flex flex-col md:flex-row items-center justify-between p-10 sm:p-16 relative overflow-hidden shadow-2xl">
+          <div className="rounded-[28px] sm:rounded-[44px] bg-gradient-to-br from-purple-950 via-[#120f26] to-[#070913] border border-purple-500/30 flex flex-col lg:flex-row items-center justify-between gap-6 lg:gap-8 p-6 sm:p-10 md:p-14 xl:p-16 relative overflow-hidden shadow-2xl">
             {/* Ambient purple backlight */}
             <div className="absolute top-0 right-0 w-96 h-96 bg-purple-500/15 blur-[120px] rounded-full pointer-events-none -translate-y-1/2 translate-x-1/2" />
             
-            <div className="mb-8 md:mb-0 relative z-10 text-center md:text-left max-w-xl">
+            <div className="relative z-10 text-center lg:text-left max-w-xl">
               <span className="text-purple-400 font-bold text-xs uppercase tracking-wider block mb-2">
                 Zero Model Fees • Instant Indian Catalog
               </span>
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4 tracking-tight text-white leading-tight">
+              <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[40px] font-bold mb-4 tracking-tight text-white leading-tight">
                 Shoot your first fashion model campaign today.
               </h2>
-              <p className="text-slate-300 text-base sm:text-lg font-normal">
+              <p className="text-slate-300 text-sm sm:text-base font-normal leading-relaxed">
                 No physical studio, lighting crew, or model contracts. Generate high-fashion photography in 3 seconds with DhandaGrow AI.
               </p>
             </div>
             
-            <Link href="/login/user" className="relative z-10">
+            <Link href="/login/user" className="relative z-10 w-full sm:w-auto max-w-full shrink-0">
               <Button 
                 size="lg" 
-                className="h-14 sm:h-16 px-10 rounded-full bg-gradient-to-r from-purple-500 via-pink-500 to-violet-600 hover:from-purple-600 hover:to-violet-700 text-white font-bold text-base sm:text-lg flex items-center gap-2 border-0 shadow-[0_0_40px_rgba(168,85,247,0.35)] cursor-pointer"
+                className="h-auto min-h-13 sm:min-h-14 py-3 px-5 sm:px-8 rounded-full bg-gradient-to-r from-purple-500 via-pink-500 to-violet-600 hover:from-purple-600 hover:to-violet-700 text-white font-bold text-sm sm:text-base flex items-center justify-center gap-2 border-0 shadow-[0_0_40px_rgba(168,85,247,0.35)] cursor-pointer w-full sm:w-auto max-w-full whitespace-normal sm:whitespace-nowrap text-center"
               >
                 <span>Launch Fashion Photoshoot</span>
-                <ArrowRight className="w-5 h-5 ml-1" />
+                <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 ml-1 shrink-0" />
               </Button>
             </Link>
           </div>

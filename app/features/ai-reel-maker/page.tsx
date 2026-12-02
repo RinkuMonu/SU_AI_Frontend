@@ -39,6 +39,7 @@ interface ReelPreset {
   hook: string;
   scenes: {
     title: string;
+    timestamp: string;
     description: string;
     onScreenText: string;
   }[];
@@ -60,16 +61,19 @@ const reelPresets: ReelPreset[] = [
     scenes: [
       {
         title: 'Scene 1: Viral Hook',
+        timestamp: '0-5s',
         description: 'Dramatic close-up of gold zari border with festive sparkles & royal lighting',
         onScreenText: 'THIS DIWALI, SHINE BRIGHT! 🪔'
       },
       {
         title: 'Scene 2: Craftsmanship & Fabric',
+        timestamp: '5-20s',
         description: 'Smooth slow-motion drape showing pure silk weave and rich pallu details',
         onScreenText: 'PURE SILK • HANDLOOM WEAVE'
       },
       {
         title: 'Scene 3: Limited Festive Offer & CTA',
+        timestamp: '20-30s',
         description: 'Bold discount badge with Social order button and link in bio prompt',
         onScreenText: 'FLAT 40% OFF — TAP LINK IN BIO!'
       }
@@ -90,16 +94,19 @@ const reelPresets: ReelPreset[] = [
     scenes: [
       {
         title: 'Scene 1: Sizzling Steam Hook',
+        timestamp: '0-3s',
         description: 'Handi opening with rising aromatic saffron steam and tender meat pieces',
         onScreenText: 'WEEKEND BIRYANI CRAVINGS? 🥘'
       },
       {
         title: 'Scene 2: Thali Spread & Sides',
+        timestamp: '3-10s',
         description: 'Fast-paced rhythmic cut of Mirchi ka Salan, Raita, and hot Gulab Jamun',
         onScreenText: 'AUTHENTIC DUM COOKED'
       },
       {
         title: 'Scene 3: Direct Social / Zomato Callout',
+        timestamp: '10-15s',
         description: 'Instant discount code popup with 20-minute delivery guarantee badge',
         onScreenText: 'FLAT 25% OFF ONLINE 📲'
       }
@@ -120,16 +127,19 @@ const reelPresets: ReelPreset[] = [
     scenes: [
       {
         title: 'Scene 1: Premium Metallic Hook',
+        timestamp: '0-5s',
         description: 'Curved AMOLED screen turning on in dark neon lighting with fluid dial',
         onScreenText: 'BEST SMARTWATCH UNDER ₹2,999? ⌚'
       },
       {
         title: 'Scene 2: Core Feature Highlights',
+        timestamp: '5-20s',
         description: 'Split-screen showing 24/7 SpO2 tracking, Bluetooth calling & 10-day battery',
         onScreenText: 'AMOLED • BT CALLING • 10-DAY BATTERY'
       },
       {
         title: 'Scene 3: Flash Launch Bonus',
+        timestamp: '20-30s',
         description: 'Free extra silicone strap offer and zero downpayment EMI badge',
         onScreenText: 'LIMITED LAUNCH PRICE — BUY NOW!'
       }
@@ -150,16 +160,19 @@ const reelPresets: ReelPreset[] = [
     scenes: [
       {
         title: 'Scene 1: Relatable Skin Problem Hook',
+        timestamp: '0-3s',
         description: 'Dull tired skin closeup with bold text: "Tired of stubborn tan & wedding stress?"',
         onScreenText: 'GET GLASS SKIN IN 3 STEPS ✨'
       },
       {
         title: 'Scene 2: Hydra-Facial Treatment',
+        timestamp: '3-10s',
         description: 'Aesthetic soothing spa footage with gentle water jet & botanical serum',
         onScreenText: 'DEEP HYDRATION & DETOX'
       },
       {
         title: 'Scene 3: Radiant Bridal Glow & Booking CTA',
+        timestamp: '10-15s',
         description: 'Stunning radiant bride smile with Social booking button & slot timer',
         onScreenText: 'BOOK BRIDAL PACKAGE ONLINE 💖'
       }
@@ -219,86 +232,88 @@ export default function ReelMakerPage() {
         <div className="absolute top-1/3 right-10 w-96 h-96 bg-violet-200/30 rounded-full blur-3xl pointer-events-none" />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="grid lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+          <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
             
             {/* Left Content */}
-            <div className="lg:col-span-6 flex flex-col items-start">
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white shadow-sm border border-pink-200/80 mb-6">
-                <Video className="w-4 h-4 text-pink-500" />
+            <div className="lg:col-span-6 flex flex-col items-start min-w-0">
+              <div className="inline-flex flex-wrap items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-white shadow-sm border border-pink-200/80 mb-5 sm:mb-6 max-w-full">
+                <Video className="w-4 h-4 text-pink-500 shrink-0" />
                 <span className="text-xs sm:text-sm font-bold text-transparent bg-clip-text bg-gradient-to-r from-pink-600 via-rose-500 to-violet-600">
                   AI Viral Video Engine
                 </span>
               </div>
               
-              <h1 className="text-4xl sm:text-5xl lg:text-[62px] font-bold text-slate-900 mb-6 tracking-tight leading-[1.1]">
+              <h1 className="text-[28px] min-[375px]:text-3xl sm:text-4xl lg:text-[42px] xl:text-[48px] font-bold text-slate-900 mb-5 sm:mb-6 tracking-tight leading-[1.12]">
                 AI Reel Maker for <br />
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-pink-600 via-purple-600 to-violet-600">
                   High-Growth Brands
                 </span>
               </h1>
               
-              <p className="text-base sm:text-lg lg:text-xl text-slate-600 leading-relaxed font-normal mb-8 max-w-xl">
-                Turn simple product photos or prompts into viral Instagram Reels & YouTube Shorts in 60 seconds. Auto-synced Hinglish voiceovers, Alex Hormozi-style kinetic captions, and high-converting hooks.
+              <p className="text-sm sm:text-base lg:text-[17px] text-slate-600 leading-relaxed font-normal mb-7 sm:mb-8 max-w-xl">
+                Turn simple product photos or prompts into viral Instagram Reels &amp; YouTube Shorts in 60 seconds. Auto-synced Hinglish voiceovers, Alex Hormozi-style kinetic captions, and high-converting hooks.
               </p>
 
               {/* Feature Value Bullets */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-8 w-full max-w-lg">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-7 sm:mb-8 w-full max-w-lg">
                 {[
                   'Viral Hooks & 3-Scene Storyboard',
                   'Natural Regional & Hinglish Voices',
                   'Word-by-Word Kinetic Subtitles',
                   '1-Click Instagram & Facebook Export'
                 ].map((item, idx) => (
-                  <div key={idx} className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-700">
+                  <div key={idx} className="flex items-center gap-2 text-[13px] sm:text-sm font-semibold text-slate-700">
                     <CheckCircle2 className="w-4 h-4 text-pink-500 shrink-0" />
                     <span>{item}</span>
                   </div>
                 ))}
               </div>
               
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full sm:w-auto">
-                <Link href="/login/user">
+              <div className="flex flex-col sm:flex-row sm:flex-nowrap items-stretch sm:items-center gap-3 sm:gap-2.5 xl:gap-3 w-full max-w-full">
+                <Link href="/login/user" className="w-full sm:w-auto max-w-full shrink-0">
                   <Button 
                     variant="default" 
                     size="lg" 
-                    className="h-13 sm:h-14 px-8 text-base shadow-xl shadow-pink-500/25 group font-bold rounded-full bg-gradient-to-r from-pink-600 via-purple-600 to-violet-600 hover:from-pink-700 hover:to-violet-700 border-0 cursor-pointer w-full sm:w-auto"
+                    className="h-auto min-h-12 sm:h-12 py-3 sm:py-0 px-5 sm:px-6 lg:px-4 xl:px-6 text-sm lg:text-xs xl:text-sm shadow-xl shadow-pink-500/25 group font-bold rounded-full bg-gradient-to-r from-pink-600 via-purple-600 to-violet-600 hover:from-pink-700 hover:to-violet-700 border-0 cursor-pointer w-full sm:w-auto max-w-full whitespace-normal sm:whitespace-nowrap text-center"
                   >
-                    <span className="flex items-center gap-2 text-white">
-                      Create Your First Reel Free
+                    <span className="flex items-center justify-center gap-2 text-white">
+                      <span>Create Your First Reel Free</span>
                     </span>
-                    <ArrowRight className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform text-white" />
+                    <ArrowRight className="w-4 h-4 ml-1 shrink-0 group-hover:translate-x-1 transition-transform text-white" />
                   </Button>
                 </Link>
 
                 <a 
                   href="#reel-formats-showcase" 
-                  className="inline-flex items-center justify-center h-13 sm:h-14 px-7 text-sm sm:text-base font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 hover:border-slate-300 rounded-full transition-colors text-center"
+                  className="inline-flex items-center justify-center min-h-12 sm:h-12 py-3 sm:py-0 px-5 sm:px-5 lg:px-3.5 xl:px-5 text-sm lg:text-xs xl:text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 hover:border-slate-300 rounded-full transition-colors text-center w-full sm:w-auto max-w-full whitespace-normal sm:whitespace-nowrap shrink-0"
                 >
-                  Watch Sample Reels
+                  <span>Watch Sample Reels</span>
                 </a>
               </div>
             </div>
             
             {/* Right Hero Mockup */}
-            <div className="lg:col-span-6 relative">
-              <div className="relative rounded-[28px] sm:rounded-[36px] overflow-hidden border border-pink-200/60 shadow-[0_25px_70px_-15px_rgba(236,72,153,0.18)] bg-slate-900 group">
+            <div className="lg:col-span-6 relative min-w-0">
+              <div className="relative rounded-[28px] sm:rounded-[36px] overflow-hidden border border-pink-200/60 shadow-[0_25px_70px_-15px_rgba(236,72,153,0.18)] bg-slate-900 group flex flex-col">
+                {/* Floating Glass Badges (stacked cleanly above/below image on small mobile so hero image stays unobstructed) */}
+                <div className="flex items-center justify-between gap-2 p-2.5 bg-slate-900/95 border-b border-white/10 sm:border-0 sm:bg-transparent sm:p-0 sm:absolute sm:top-4 sm:left-4 sm:z-10 sm:pointer-events-none">
+                  <div className="bg-white/95 backdrop-blur-md border border-white/60 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full shadow-md flex items-center gap-2 max-w-full">
+                    <span className="w-2 h-2 rounded-full bg-pink-500 animate-pulse shrink-0" />
+                    <span className="text-[11px] sm:text-xs font-bold text-slate-800 truncate">
+                      Live 9:16 Reel Preview
+                    </span>
+                  </div>
+                </div>
+
                 <img 
                   src="/images/ai-reel-maker-hero.jpg" 
                   alt="DhandaGrow AI Reel Maker creating viral 9:16 Instagram Reel with Hinglish voiceover and multi-scene timeline" 
                   className="w-full h-auto object-cover group-hover:scale-[1.01] transition-transform duration-500 select-none"
                 />
 
-                {/* Floating Glass Badges */}
-                <div className="absolute top-4 left-4 bg-white/95 backdrop-blur-md border border-white/60 px-3.5 py-1.5 rounded-full shadow-md flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-pink-500 animate-pulse" />
-                  <span className="text-xs font-bold text-slate-800">
-                    Live 9:16 Reel Preview
-                  </span>
-                </div>
-
-                <div className="absolute bottom-4 right-4 bg-slate-900/90 backdrop-blur-md border border-white/20 px-4 py-2 rounded-xl shadow-lg flex items-center gap-2.5">
-                  <Flame className="w-4 h-4 text-orange-400" />
-                  <span className="text-xs font-bold text-white">
+                <div className="sm:absolute sm:bottom-4 sm:right-4 bg-slate-900 sm:bg-slate-900/90 backdrop-blur-md border-t sm:border border-white/20 px-3.5 py-2.5 sm:px-4 sm:py-2 rounded-b-[26px] sm:rounded-xl shadow-lg flex items-center justify-center sm:justify-start gap-2.5">
+                  <Flame className="w-4 h-4 text-orange-400 shrink-0" />
+                  <span className="text-[11px] sm:text-xs font-bold text-white">
                     4.2x Watch-Time Retention
                   </span>
                 </div>
@@ -312,22 +327,22 @@ export default function ReelMakerPage() {
       {/* 2. Stats Section */}
       <section className="py-8 border-y border-slate-100 bg-[#fffdfa] relative z-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 divide-x-0 md:divide-x divide-pink-100 text-center">
-            <div className="flex flex-col items-center justify-center">
-              <h3 className="text-3xl sm:text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-pink-600 to-violet-600 mb-2 tracking-tight">2M+</h3>
-              <p className="text-xs sm:text-[13px] font-bold text-slate-500 uppercase tracking-wider">Reels & Shorts Generated</p>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-8 divide-x-0 md:divide-x divide-pink-100 text-center">
+            <div className="flex flex-col items-center justify-center p-1 sm:p-2 min-w-0">
+              <h3 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-pink-600 to-violet-600 mb-1.5 sm:mb-2 tracking-tight">2M+</h3>
+              <p className="text-[11px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider">Reels &amp; Shorts Generated</p>
             </div>
-            <div className="flex flex-col items-center justify-center">
-              <h3 className="text-3xl sm:text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-pink-600 to-violet-600 mb-2 tracking-tight">4.8x</h3>
-              <p className="text-xs sm:text-[13px] font-bold text-slate-500 uppercase tracking-wider">Average Watch Time Boost</p>
+            <div className="flex flex-col items-center justify-center p-1 sm:p-2 min-w-0">
+              <h3 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-pink-600 to-violet-600 mb-1.5 sm:mb-2 tracking-tight">4.8x</h3>
+              <p className="text-[11px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider">Average Watch Time Boost</p>
             </div>
-            <div className="flex flex-col items-center justify-center">
-              <h3 className="text-3xl sm:text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-pink-600 to-violet-600 mb-2 tracking-tight">60s</h3>
-              <p className="text-xs sm:text-[13px] font-bold text-slate-500 uppercase tracking-wider">Average Generation Time</p>
+            <div className="flex flex-col items-center justify-center p-1 sm:p-2 min-w-0">
+              <h3 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-pink-600 to-violet-600 mb-1.5 sm:mb-2 tracking-tight">60s</h3>
+              <p className="text-[11px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider">Average Generation Time</p>
             </div>
-            <div className="flex flex-col items-center justify-center">
-              <h3 className="text-3xl sm:text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-pink-600 to-violet-600 mb-2 tracking-tight">100%</h3>
-              <p className="text-xs sm:text-[13px] font-bold text-slate-500 uppercase tracking-wider">Copyright-Safe Music</p>
+            <div className="flex flex-col items-center justify-center p-1 sm:p-2 min-w-0">
+              <h3 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-pink-600 to-violet-600 mb-1.5 sm:mb-2 tracking-tight">100%</h3>
+              <p className="text-[11px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider">Copyright-Safe Music</p>
             </div>
           </div>
         </div>
@@ -349,23 +364,23 @@ export default function ReelMakerPage() {
             <span className="text-pink-600 font-bold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
               Interactive Storyboard Simulator
             </span>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-slate-900 tracking-tight">
+            <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[40px] font-bold text-slate-900 tracking-tight leading-tight">
               Test DhandaGrow’s 3-Scene Reel Engine
             </h2>
-            <p className="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto mt-3">
+            <p className="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto mt-3 leading-relaxed">
               Click any business category below to see instant viral hooks, 3-scene storyboards, and AI Hinglish voiceover configurations.
             </p>
           </div>
 
           {/* Preset Selector Chips */}
-          <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 mb-6">
+          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-6">
             {reelPresets.map((preset) => {
               const isSelected = activePreset.id === preset.id;
               return (
                 <button
                   key={preset.id}
                   onClick={() => setActivePreset(preset)}
-                  className={`inline-flex items-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                  className={`inline-flex items-center gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer max-w-full ${
                     isSelected
                       ? 'bg-gradient-to-r from-pink-600 to-violet-600 text-white shadow-lg shadow-pink-600/25 scale-105'
                       : 'bg-white text-slate-700 border border-slate-200 hover:border-pink-300 hover:text-pink-600'
@@ -378,39 +393,39 @@ export default function ReelMakerPage() {
           </div>
 
           {/* Interactive Workspace Card */}
-          <div className="bg-white rounded-[28px] sm:rounded-[36px] border border-pink-200/80 shadow-xl shadow-pink-950/5 p-6 sm:p-10 max-w-5xl mx-auto">
+          <div className="bg-white rounded-[28px] sm:rounded-[36px] border border-pink-200/80 shadow-xl shadow-pink-950/5 p-4 sm:p-8 lg:p-10 max-w-5xl mx-auto overflow-hidden">
             
             {/* Top Config Row */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 rounded-2xl bg-[#fdf8fa] border border-pink-100 mb-8">
-              <div>
-                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Product</span>
-                <span className="text-xs sm:text-sm font-bold text-slate-800">{activePreset.productName}</span>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 p-3.5 sm:p-4 rounded-2xl bg-[#fdf8fa] border border-pink-100 mb-6 sm:mb-8">
+              <div className="min-w-0">
+                <span className="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Product</span>
+                <span className="text-xs sm:text-sm font-bold text-slate-800 break-words">{activePreset.productName}</span>
               </div>
-              <div>
-                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Objective</span>
-                <span className="text-xs sm:text-sm font-bold text-pink-600">{activePreset.objective}</span>
+              <div className="min-w-0">
+                <span className="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Objective</span>
+                <span className="text-xs sm:text-sm font-bold text-pink-600 break-words">{activePreset.objective}</span>
               </div>
-              <div>
-                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Duration</span>
-                <span className="text-xs sm:text-sm font-bold text-slate-800">{activePreset.duration} (Vertical 9:16)</span>
+              <div className="min-w-0">
+                <span className="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Duration</span>
+                <span className="text-xs sm:text-sm font-bold text-slate-800 break-words">{activePreset.duration} (Vertical 9:16)</span>
               </div>
-              <div>
-                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">AI Voice</span>
-                <span className="text-xs sm:text-sm font-bold text-purple-700">{activePreset.voiceArtist}</span>
+              <div className="min-w-0">
+                <span className="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider block">AI Voice</span>
+                <span className="text-xs sm:text-sm font-bold text-purple-700 break-words">{activePreset.voiceArtist}</span>
               </div>
             </div>
 
             {/* Split View: Left Hook & 3 Scenes | Right Caption & Action */}
-            <div className="grid md:grid-cols-12 gap-8 items-stretch">
+            <div className="grid md:grid-cols-12 gap-6 sm:gap-8 items-stretch">
               
               {/* Left: 3-Scene Storyboard */}
-              <div className="md:col-span-7 flex flex-col space-y-4">
+              <div className="md:col-span-7 flex flex-col space-y-4 min-w-0">
                 
                 {/* Hook Callout */}
-                <div className="p-4 rounded-2xl bg-gradient-to-r from-pink-500/10 via-purple-500/10 to-transparent border border-pink-200/80">
+                <div className="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-pink-500/10 via-purple-500/10 to-transparent border border-pink-200/80">
                   <div className="flex items-center gap-2 mb-1.5">
-                    <Flame className="w-4 h-4 text-pink-600" />
-                    <span className="text-xs font-bold text-pink-700 uppercase tracking-wider">
+                    <Flame className="w-4 h-4 text-pink-600 shrink-0" />
+                    <span className="text-[11px] sm:text-xs font-bold text-pink-700 uppercase tracking-wider">
                       Opening Hook (First 3 Seconds)
                     </span>
                   </div>
@@ -424,22 +439,22 @@ export default function ReelMakerPage() {
                   {activePreset.scenes.map((scene, idx) => (
                     <div 
                       key={idx}
-                      className="p-3.5 sm:p-4 rounded-xl bg-slate-50 border border-slate-100 flex items-start gap-3.5 hover:bg-white hover:shadow-xs transition-all"
+                      className="p-3.5 sm:p-4 rounded-xl bg-slate-50 border border-slate-100 flex items-start gap-3 sm:gap-3.5 hover:bg-white hover:shadow-xs transition-all"
                     >
                       <div className="w-7 h-7 rounded-lg bg-pink-100 flex items-center justify-center shrink-0 mt-0.5">
                         <span className="text-xs font-black text-pink-700">{idx + 1}</span>
                       </div>
-                      <div className="w-full">
-                        <div className="flex items-center justify-between mb-1">
-                          <h4 className="text-xs sm:text-sm font-bold text-slate-900">{scene.title}</h4>
-                          <span className="text-[10px] font-mono font-bold bg-slate-200/70 text-slate-700 px-2 py-0.5 rounded">
-                            {idx === 0 ? '0-5s' : idx === 1 ? '5-20s' : '20-30s'}
+                      <div className="w-full min-w-0">
+                        <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+                          <h4 className="text-[13px] sm:text-sm font-bold text-slate-900">{scene.title}</h4>
+                          <span className="text-[10px] sm:text-[11px] font-mono font-bold bg-slate-200/70 text-slate-700 px-2 py-0.5 rounded shrink-0">
+                            {scene.timestamp}
                           </span>
                         </div>
-                        <p className="text-xs text-slate-500 leading-relaxed font-normal mb-1.5">
+                        <p className="text-[13px] sm:text-sm text-slate-500 leading-relaxed font-normal mb-2">
                           {scene.description}
                         </p>
-                        <span className="inline-block text-[11px] font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-100/60">
+                        <span className="inline-block text-[11px] sm:text-xs font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-100/60 break-words max-w-full">
                           Text: {scene.onScreenText}
                         </span>
                       </div>
@@ -450,15 +465,15 @@ export default function ReelMakerPage() {
               </div>
 
               {/* Right: Caption, Hashtags & Action */}
-              <div className="md:col-span-5 flex flex-col justify-between bg-[#fffdfa] border border-pink-100 rounded-2xl sm:rounded-3xl p-6 sm:p-7">
+              <div className="md:col-span-5 flex flex-col justify-between bg-[#fffdfa] border border-pink-100 rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-7 min-w-0">
                 <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-bold text-pink-600 uppercase tracking-wider">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <span className="text-[11px] sm:text-xs font-bold text-pink-600 uppercase tracking-wider">
                       Auto-Generated Caption
                     </span>
                     <button
                       onClick={handleCopyCaption}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-pink-600 bg-white border border-slate-200 px-3 py-1 rounded-lg transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-pink-600 bg-white border border-slate-200 px-3 py-1 rounded-lg transition-colors cursor-pointer shrink-0"
                     >
                       {copiedCaption ? (
                         <>
@@ -474,13 +489,13 @@ export default function ReelMakerPage() {
                     </button>
                   </div>
 
-                  <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-normal bg-white p-4 rounded-xl border border-slate-100 mb-4 whitespace-pre-line">
+                  <p className="text-[13px] sm:text-sm text-slate-700 leading-relaxed font-normal bg-white p-3.5 sm:p-4 rounded-xl border border-slate-100 mb-4 whitespace-pre-line break-words">
                     {activePreset.caption}
                   </p>
 
                   <div className="mb-4">
                     <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-2">
-                      Trending Reel Audio & Tags
+                      Trending Reel Audio &amp; Tags
                     </span>
                     <div className="flex flex-wrap gap-1.5">
                       {activePreset.hashtags.map((tag, idx) => (
@@ -492,12 +507,12 @@ export default function ReelMakerPage() {
                   </div>
                 </div>
 
-                <div className="pt-4 border-t border-pink-100 flex items-center justify-between gap-3">
-                  <div className="text-xs text-slate-500 font-medium">
+                <div className="pt-4 border-t border-pink-100 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-3">
+                  <div className="text-xs sm:text-[13px] text-slate-500 font-medium">
                     Ready to render in full HD?
                   </div>
-                  <Link href="/login/user">
-                    <Button size="sm" className="bg-pink-600 hover:bg-pink-700 text-white font-bold rounded-full px-5 cursor-pointer shadow-md shadow-pink-500/20">
+                  <Link href="/login/user" className="w-full sm:w-auto">
+                    <Button size="sm" className="w-full sm:w-auto h-10 sm:h-9 bg-pink-600 hover:bg-pink-700 text-white font-bold rounded-full px-5 cursor-pointer shadow-md shadow-pink-500/20 text-xs sm:text-[13px]">
                       Create Full Reel
                     </Button>
                   </Link>
@@ -520,10 +535,10 @@ export default function ReelMakerPage() {
             <span className="text-pink-600 font-bold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
               Formats That Go Viral
             </span>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-slate-900 tracking-tight">
-              Curated for Instagram & YouTube Algorithms
+            <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[40px] font-bold text-slate-900 tracking-tight leading-tight">
+              Curated for Instagram &amp; YouTube Algorithms
             </h2>
-            <p className="text-slate-500 text-base max-w-2xl mx-auto mt-3 font-normal">
+            <p className="text-slate-500 text-sm sm:text-base max-w-2xl mx-auto mt-3 font-normal leading-relaxed">
               From festive sales and food cravings to tech unboxings and bridal transformations — formats engineered for maximum views.
             </p>
           </div>
@@ -538,7 +553,7 @@ export default function ReelMakerPage() {
           </div>
 
           {/* 4 Format Highlights Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
             {[
               {
                 title: 'Viral Hook + Flash Sale',
@@ -567,15 +582,15 @@ export default function ReelMakerPage() {
             ].map((item, idx) => (
               <div 
                 key={idx} 
-                className="bg-[#faf9f6] border border-pink-200/60 rounded-2xl p-6 hover:shadow-lg hover:border-pink-300 transition-all group"
+                className="bg-[#faf9f6] border border-pink-200/60 rounded-2xl p-5 sm:p-6 hover:shadow-lg hover:border-pink-300 transition-all group"
               >
                 <span className={`text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full inline-block mb-3 ${item.badgeColor}`}>
                   {item.badge}
                 </span>
-                <h3 className="font-serif text-lg font-bold text-slate-900 mb-2 leading-snug">
+                <h3 className="font-serif text-base sm:text-lg font-bold text-slate-900 mb-2 leading-snug">
                   {item.title}
                 </h3>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
+                <p className="text-[13px] sm:text-sm text-slate-600 leading-relaxed font-normal">
                   {item.desc}
                 </p>
               </div>
@@ -593,15 +608,15 @@ export default function ReelMakerPage() {
             <span className="text-violet-600 font-bold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
               Studio Walkthrough
             </span>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-slate-900 tracking-tight">
+            <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[40px] font-bold text-slate-900 tracking-tight leading-tight">
               Automated 3-Scene Production Pipeline
             </h2>
-            <p className="text-slate-500 text-base max-w-2xl mx-auto mt-3 font-normal">
+            <p className="text-slate-500 text-sm sm:text-base max-w-2xl mx-auto mt-3 font-normal leading-relaxed">
               From raw product photos to a finished 1080p vertical video with zero editing knowledge.
             </p>
           </div>
           
-          <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-16">
+          <div className="flex flex-col lg:flex-row items-center gap-8 sm:gap-12 lg:gap-14 xl:gap-16">
             
             {/* Left AI Editing Studio Visual */}
             <div className="w-full lg:w-1/2">
@@ -615,53 +630,53 @@ export default function ReelMakerPage() {
             </div>
             
             {/* Right Steps Walkthrough */}
-            <div className="w-full lg:w-1/2 flex flex-col space-y-8">
+            <div className="w-full lg:w-1/2 flex flex-col space-y-6 sm:space-y-8">
               
-              <div className="flex gap-5 items-start">
-                <div className="flex-shrink-0 w-12 h-12 rounded-2xl bg-pink-100 flex items-center justify-center shadow-xs">
-                  <span className="text-lg font-black text-pink-700">1</span>
+              <div className="flex gap-4 sm:gap-5 items-start">
+                <div className="flex-shrink-0 w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-pink-100 flex items-center justify-center shadow-xs">
+                  <span className="text-base sm:text-lg font-black text-pink-700">1</span>
                 </div>
-                <div>
-                  <h3 className="text-xl font-bold text-slate-900 mb-1.5">
+                <div className="min-w-0">
+                  <h3 className="text-base sm:text-lg font-bold text-slate-900 mb-1.5">
                     Pick a product or input a campaign idea
                   </h3>
-                  <p className="text-slate-600 text-sm leading-relaxed font-normal">
+                  <p className="text-slate-600 text-[13px] sm:text-sm leading-relaxed font-normal">
                     Select an item from your catalog or describe your offer. AI auto-detects your selling points and writes 3 attention-grabbing hooks.
                   </p>
                 </div>
               </div>
 
-              <div className="flex gap-5 items-start">
-                <div className="flex-shrink-0 w-12 h-12 rounded-2xl bg-violet-100 flex items-center justify-center shadow-xs">
-                  <span className="text-lg font-black text-violet-700">2</span>
+              <div className="flex gap-4 sm:gap-5 items-start">
+                <div className="flex-shrink-0 w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-violet-100 flex items-center justify-center shadow-xs">
+                  <span className="text-base sm:text-lg font-black text-violet-700">2</span>
                 </div>
-                <div>
-                  <h3 className="text-xl font-bold text-slate-900 mb-1.5">
-                    AI synthesizes voiceover & syncs kinetic text
+                <div className="min-w-0">
+                  <h3 className="text-base sm:text-lg font-bold text-slate-900 mb-1.5">
+                    AI synthesizes voiceover &amp; syncs kinetic text
                   </h3>
-                  <p className="text-slate-600 text-sm leading-relaxed font-normal">
+                  <p className="text-slate-600 text-[13px] sm:text-sm leading-relaxed font-normal">
                     Choose an emotional Indian voice (Hinglish, Hindi, Tamil, etc.). AI adds animated word-by-word kinetic captions with emoji highlights.
                   </p>
                 </div>
               </div>
 
-              <div className="flex gap-5 items-start">
-                <div className="flex-shrink-0 w-12 h-12 rounded-2xl bg-emerald-100 flex items-center justify-center shadow-xs">
-                  <span className="text-lg font-black text-emerald-700">3</span>
+              <div className="flex gap-4 sm:gap-5 items-start">
+                <div className="flex-shrink-0 w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-emerald-100 flex items-center justify-center shadow-xs">
+                  <span className="text-base sm:text-lg font-black text-emerald-700">3</span>
                 </div>
-                <div>
-                  <h3 className="text-xl font-bold text-slate-900 mb-1.5">
-                    Auto-publish to Instagram & YouTube Shorts
+                <div className="min-w-0">
+                  <h3 className="text-base sm:text-lg font-bold text-slate-900 mb-1.5">
+                    Auto-publish to Instagram &amp; YouTube Shorts
                   </h3>
-                  <p className="text-slate-600 text-sm leading-relaxed font-normal">
+                  <p className="text-slate-600 text-[13px] sm:text-sm leading-relaxed font-normal">
                     Export high-bitrate 1080p MP4 or schedule automatic publishing straight to your Instagram account with captions and viral hashtags included.
                   </p>
                 </div>
               </div>
 
-              <div className="pt-4">
-                <Link href="/login/user">
-                  <Button className="h-12 px-7 rounded-full bg-gradient-to-r from-pink-600 via-purple-600 to-violet-600 hover:from-pink-700 hover:to-violet-700 text-white font-bold shadow-lg shadow-pink-500/20 cursor-pointer">
+              <div className="pt-2 sm:pt-4">
+                <Link href="/login/user" className="inline-block w-full sm:w-auto max-w-full">
+                  <Button className="h-auto min-h-12 py-3 px-5 sm:px-7 text-sm sm:text-base w-full sm:w-auto max-w-full whitespace-normal text-center rounded-full bg-gradient-to-r from-pink-600 via-purple-600 to-violet-600 hover:from-pink-700 hover:to-violet-700 text-white font-bold shadow-lg shadow-pink-500/20 cursor-pointer">
                     Generate Your First Video Now
                   </Button>
                 </Link>
@@ -682,15 +697,15 @@ export default function ReelMakerPage() {
             <span className="text-pink-400 font-bold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
               Viral Growth Engine
             </span>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white tracking-tight mb-4">
+            <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[40px] font-bold text-white tracking-tight leading-tight mb-4">
               Built to Keep Audiences Hooked Till the Last Second
             </h2>
-            <p className="text-slate-400 text-base max-w-2xl mx-auto font-normal">
+            <p className="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto font-normal leading-relaxed">
               Every feature is tuned around retention metrics, share velocity, and organic algorithmic reach.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
             {[
               {
                 title: "Alex Hormozi-Style Kinetic Captions",
@@ -725,15 +740,15 @@ export default function ReelMakerPage() {
             ].map((feature, idx) => (
               <div 
                 key={idx} 
-                className="bg-white/5 border border-white/10 rounded-2xl sm:rounded-3xl p-7 hover:bg-white/[0.08] hover:border-pink-500/40 transition-all group"
+                className="bg-white/5 border border-white/10 rounded-2xl sm:rounded-3xl p-5 sm:p-7 hover:bg-white/[0.08] hover:border-pink-500/40 transition-all group"
               >
                 <div className="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
                   {feature.icon}
                 </div>
-                <h3 className="text-lg sm:text-xl font-bold text-white mb-2.5 tracking-tight">
+                <h3 className="text-base sm:text-lg font-bold text-white mb-2.5 tracking-tight">
                   {feature.title}
                 </h3>
-                <p className="text-slate-400 leading-relaxed text-xs sm:text-sm font-normal">
+                <p className="text-slate-400 leading-relaxed text-[13px] sm:text-sm font-normal">
                   {feature.desc}
                 </p>
               </div>
@@ -750,7 +765,7 @@ export default function ReelMakerPage() {
             <span className="text-pink-600 font-bold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
               Reel Creation FAQs
             </span>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-slate-900 tracking-tight">
+            <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[40px] font-bold text-slate-900 tracking-tight leading-tight">
               Frequently Asked Questions
             </h2>
           </div>
@@ -765,7 +780,7 @@ export default function ReelMakerPage() {
                 >
                   <button
                     onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                    className="w-full p-5 sm:p-6 text-left flex items-center justify-between gap-4 font-bold text-slate-900 hover:text-pink-600 transition-colors cursor-pointer"
+                    className="w-full p-4 sm:p-5 lg:p-6 text-left flex items-center justify-between gap-4 font-bold text-slate-900 hover:text-pink-600 transition-colors cursor-pointer"
                   >
                     <span className="text-sm sm:text-base leading-snug">
                       {faq.q}
@@ -774,7 +789,7 @@ export default function ReelMakerPage() {
                   </button>
 
                   {isOpen && (
-                    <div className="px-5 sm:px-6 pb-5 sm:pb-6 text-xs sm:text-sm text-slate-600 leading-relaxed font-normal border-t border-slate-100 pt-3">
+                    <div className="px-4 sm:px-5 lg:px-6 pb-4 sm:pb-5 lg:pb-6 text-[13px] sm:text-sm text-slate-600 leading-relaxed font-normal border-t border-slate-100 pt-3">
                       {faq.a}
                     </div>
                   )}
@@ -789,23 +804,23 @@ export default function ReelMakerPage() {
       {/* 8. Call To Action (CTA) */}
       <section className="py-10 sm:py-14 bg-white relative">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-gradient-to-br from-pink-600 via-purple-600 to-violet-700 rounded-[32px] sm:rounded-[44px] p-10 sm:p-16 text-center relative overflow-hidden shadow-2xl">
+          <div className="bg-gradient-to-br from-pink-600 via-purple-600 to-violet-700 rounded-[28px] sm:rounded-[44px] p-6 sm:p-12 md:p-16 text-center relative overflow-hidden shadow-2xl">
             <div className="absolute top-0 right-0 w-80 h-80 bg-white/10 blur-[100px] rounded-full pointer-events-none -translate-y-1/2 translate-x-1/2" />
             <div className="absolute bottom-0 left-0 w-80 h-80 bg-black/10 blur-[100px] rounded-full pointer-events-none translate-y-1/2 -translate-x-1/2" />
             
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-white mb-5 relative z-10 tracking-tight leading-tight">
-              Ready to Go Viral on Instagram & Shorts?
+            <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[40px] font-black text-white mb-5 relative z-10 tracking-tight leading-tight">
+              Ready to Go Viral on Instagram &amp; Shorts?
             </h2>
-            <p className="text-white/95 text-base sm:text-lg max-w-2xl mx-auto mb-8 relative z-10 font-normal">
+            <p className="text-white/95 text-sm sm:text-base max-w-2xl mx-auto mb-8 relative z-10 font-normal leading-relaxed">
               Join thousands of business founders and marketers who create studio-quality reels in seconds with DhandaGrow AI.
             </p>
             <div className="relative z-10 flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Link href="/login/user">
+              <Link href="/login/user" className="w-full sm:w-auto max-w-full">
                 <Button 
                   size="lg" 
-                  className="h-14 px-10 text-base font-bold rounded-full text-purple-900 bg-white hover:bg-slate-50 border-0 shadow-xl cursor-pointer"
+                  className="h-auto min-h-13 sm:min-h-14 py-3 px-5 sm:px-10 text-sm sm:text-base w-full sm:w-auto max-w-full whitespace-normal text-center font-bold rounded-full text-purple-900 bg-white hover:bg-slate-50 border-0 shadow-xl cursor-pointer"
                 >
-                  Generate Your First Reel Free
+                  <span>Generate Your First Reel Free</span>
                 </Button>
               </Link>
             </div>
