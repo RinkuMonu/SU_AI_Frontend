@@ -305,6 +305,7 @@ export interface IncomingCollaborationRequest {
   business_name: string;
   business_category?: string;
   business_logo?: string;
+  business_verified?: boolean;
   campaign_title: string;
   description: string;
   budget: number;
@@ -702,14 +703,21 @@ const influencerService = {
       const cleanedDescription = rawBrief.replace(/^\[Campaign:[^\]]+\]\s*/, '').trim();
       const appliedStatus = appliedCampaignMap.get(id);
 
+      const rawBusinessName = String(item.business_name || '').trim();
+      const safeBusinessName =
+        rawBusinessName && rawBusinessName.toLowerCase() !== 'unknown business'
+          ? rawBusinessName
+          : 'Registered Business Partner';
+
       return {
         id,
         campaign_id: id,
         business_id: item.business_id ? String(item.business_id) : undefined,
         business_user_id: item.business_user_id ? String(item.business_user_id) : undefined,
-        business_name: item.business_name || 'Business Partner',
+        business_name: safeBusinessName,
         business_category: item.business_category || undefined,
         business_logo: item.business_logo || undefined,
+        business_verified: Boolean(item.business_verified ?? item.is_verified),
         campaign_title: title,
         description: cleanedDescription,
         budget: Number(item.budget || 0),

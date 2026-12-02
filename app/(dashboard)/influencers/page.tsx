@@ -107,6 +107,8 @@ export default function InfluencersPage() {
   const [inviteTargetCreator, setInviteTargetCreator] = useState<TargetCreatorSummary | null>(null);
   const [updatingAppId, setUpdatingAppId] = useState<string | null>(null);
   const [openingChatId, setOpeningChatId] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const [refreshFeedback, setRefreshFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [locationOptions, setLocationOptions] = useState<string[]>([]);
   const [isLocationLoading, setIsLocationLoading] = useState(false);
   const [showLocationDropdown, setShowLocationDropdown] = useState(false);
@@ -378,6 +380,36 @@ export default function InfluencersPage() {
     fetchData(filters);
   };
 
+  const handleRefreshMarketplace = async () => {
+    if (loading || refreshing) return;
+    setRefreshing(true);
+    setRefreshFeedback(null);
+    try {
+      await fetchData(filters);
+      setRefreshFeedback({ type: 'success', text: 'Marketplace updated' });
+      window.setTimeout(() => setRefreshFeedback(null), 3000);
+    } catch {
+      setRefreshFeedback({ type: 'error', text: 'Refresh failed' });
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
+  useEffect(() => {
+    const intervalId = window.setInterval(() => {
+      if (
+        typeof document !== 'undefined' &&
+        document.visibilityState === 'visible' &&
+        !loading &&
+        !refreshing &&
+        !inviteModalOpen
+      ) {
+        void fetchData(filters);
+      }
+    }, 45000);
+    return () => window.clearInterval(intervalId);
+  });
+
   const openInviteModal = (inf: MarketplaceInfluencer) => {
     setInviteTargetCreator({
       id: inf.id,
@@ -426,8 +458,11 @@ export default function InfluencersPage() {
     const sortBy = appliedFilters.sort_by || filters.sort_by || 'followers_desc';
 
     const list = influencers.filter((inf) => {
+      const rawVerStatus = String((inf as { verification_status?: string }).verification_status || '').toUpperCase();
+      const isPendingReview = !inf.is_verified && (rawVerStatus === 'PENDING' || rawVerStatus === 'PENDING_REVIEW');
       if (verFilter === 'verified' && !inf.is_verified) return false;
-      if (verFilter === 'unverified' && inf.is_verified) return false;
+      if (verFilter === 'pending' && !isPendingReview) return false;
+      if (verFilter === 'unverified' && (inf.is_verified || isPendingReview)) return false;
       if (searchQ) {
         const hay = `${inf.fullName} ${inf.username} ${inf.category} ${inf.niche} ${inf.location} ${inf.bio || ''}`.toLowerCase();
         if (!hay.includes(searchQ)) return false;
@@ -1529,12 +1564,35 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
             Discover verified creators, send structured collaboration requests, execute agreements, and collaborate seamlessly.
           </p>
         </div>
-        <Link href="/messages" className="shrink-0">
-          <Button variant="outline" className="bg-white/5 border-white/15 hover:bg-white/10 text-white text-xs h-9 px-4 rounded-xl">
-            <MessageSquare className="w-4 h-4 mr-2 text-[#fc9a5d]" />
-            Creator Messages
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {refreshFeedback && (
+            <span
+              className={`text-[11px] font-medium px-2.5 py-1 rounded-full ${
+                refreshFeedback.type === 'success'
+                  ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                  : 'bg-red-500/15 text-red-300 border border-red-500/30'
+              }`}
+            >
+              {refreshFeedback.text}
+            </span>
+          )}
+          <Button
+            type="button"
+            variant="outline"
+            disabled={loading || refreshing}
+            onClick={handleRefreshMarketplace}
+            className="bg-white/5 border-white/15 hover:bg-white/10 text-white text-xs h-9 px-3.5 rounded-xl"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${(loading || refreshing) ? 'animate-spin text-brand-purple' : ''}`} />
+            {(loading || refreshing) ? 'Refreshing...' : 'Refresh'}
           </Button>
-        </Link>
+          <Link href="/messages" className="shrink-0">
+            <Button variant="outline" className="bg-white/5 border-white/15 hover:bg-white/10 text-white text-xs h-9 px-4 rounded-xl">
+              <MessageSquare className="w-4 h-4 mr-2 text-[#fc9a5d]" />
+              Creator Messages
+            </Button>
+          </Link>
+        </div>
       </div>
 
       {/* Tabs */}
@@ -1687,7 +1745,8 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                 className="w-full p-2 bg-white/5 border border-white/10 rounded-lg text-white text-sm focus:border-brand-purple focus:outline-none"
               >
                 <option value="all" className="bg-[#141522]">All Creators</option>
-                <option value="verified" className="bg-[#141522]">Verified Only</option>
+                <option value="verified" className="bg-[#141522]">Verified</option>
+                <option value="pending" className="bg-[#141522]">Pending Review</option>
                 <option value="unverified" className="bg-[#141522]">Unverified</option>
               </select>
             </div>
@@ -1867,11 +1926,28 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                                 {inf.fullName}
                               </h3>
                             </Link>
-                            {inf.is_verified && (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                                <ShieldCheck className="w-3 h-3" /> Verified
-                              </span>
-                            )}
+                            {(() => {
+                              const rawVer = String((inf as { verification_status?: string }).verification_status || '').toUpperCase();
+                              if (inf.is_verified) {
+                                return (
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                                    <ShieldCheck className="w-3 h-3" /> Verified
+                                  </span>
+                                );
+                              }
+                              if (rawVer === 'PENDING' || rawVer === 'PENDING_REVIEW') {
+                                return (
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                                    <Clock className="w-3 h-3" /> Pending Review
+                                  </span>
+                                );
+                              }
+                              return (
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/5 text-slate-300 border border-white/15">
+                                  Unverified
+                                </span>
+                              );
+                            })()}
                           </div>
                           <p className="text-xs text-[#fc9a5d] font-semibold">@{inf.username.replace(/^@+/, '')}</p>
                         </div>
@@ -1939,17 +2015,25 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                           </div>
                         )}
 
-                        {/* Connected Platforms */}
-                        {inf.connected_platforms && inf.connected_platforms.length > 0 && (
-                          <div className="flex flex-wrap items-center gap-1.5 mb-4">
-                            <span className="text-[11px] text-white/50">Platforms:</span>
-                            {inf.connected_platforms.map((p, idx) => (
-                              <span key={idx} className="text-[11px] font-semibold text-white/90 bg-white/10 px-2 py-0.5 rounded capitalize">
-                                {p}
-                              </span>
-                            ))}
-                          </div>
-                        )}
+                        {/* Social Connection Status & Platforms */}
+                        <div className="flex flex-wrap items-center gap-1.5 mb-4">
+                          <span
+                            className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
+                              inf.connected_platforms && inf.connected_platforms.length > 0
+                                ? 'bg-sky-500/10 text-sky-300 border-sky-500/25'
+                                : 'bg-white/5 text-slate-400 border-white/10'
+                            }`}
+                          >
+                            {inf.connected_platforms && inf.connected_platforms.length > 0
+                              ? `Social Connected (${inf.connected_platforms.length})`
+                              : 'Social Not Connected'}
+                          </span>
+                          {inf.connected_platforms?.map((p, idx) => (
+                            <span key={idx} className="text-[11px] font-semibold text-white/90 bg-white/10 px-2 py-0.5 rounded capitalize">
+                              {p}
+                            </span>
+                          ))}
+                        </div>
                       </div>
 
                       {/* Card Actions: View Profile + Invite to Collaborate + Quick AI Pitch */}

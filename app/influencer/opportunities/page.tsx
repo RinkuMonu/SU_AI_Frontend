@@ -24,6 +24,7 @@ import {
   Eye,
   Sparkles,
   BookmarkCheck,
+  RefreshCw,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -77,12 +78,15 @@ export default function InfluencerOpportunitiesPage() {
   // Incoming Collaboration Requests & Open Opportunities
   const [incomingRequests, setIncomingRequests] = useState<IncomingCollaborationRequest[]>([]);
   const [requestsLoading, setRequestsLoading] = useState(true);
+  const [refreshingRequests, setRefreshingRequests] = useState(false);
+  const [requestsRefreshStatus, setRequestsRefreshStatus] = useState<string | null>(null);
   const [requestsError, setRequestsError] = useState<string | null>(null);
 
   // Discover Businesses
   const [businesses, setBusinesses] = useState<RecommendedBusinessItem[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
   const [bizLoading, setBizLoading] = useState(true);
+  const [refreshingBusinesses, setRefreshingBusinesses] = useState(false);
   const [bizError, setBizError] = useState<string | null>(null);
   const [bizSearch, setBizSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
@@ -107,8 +111,13 @@ export default function InfluencerOpportunitiesPage() {
   const [responseError, setResponseError] = useState<string | null>(null);
   const [responseSuccess, setResponseSuccess] = useState<string | null>(null);
 
-  const loadIncomingRequests = useCallback(async () => {
-    setRequestsLoading(true);
+  const loadIncomingRequests = useCallback(async (isManual = false) => {
+    if (isManual) {
+      setRefreshingRequests(true);
+      setRequestsRefreshStatus(null);
+    } else {
+      setRequestsLoading(true);
+    }
     setRequestsError(null);
     try {
       const [invRes, oppRes] = await Promise.allSettled([
@@ -130,11 +139,15 @@ export default function InfluencerOpportunitiesPage() {
         for (const opp of oppRes.value.data.items as OpportunityItem[]) {
           if (seenIds.has(opp.id)) continue;
           seenIds.add(opp.id);
+          const rawBizName = String(opp.business?.name || "").trim();
           merged.push({
             id: opp.id,
             campaign_id: opp.campaign?.id || opp.id,
             business_id: opp.business?.id,
-            business_name: opp.business?.name || "Business Partner",
+            business_name:
+              rawBizName && rawBizName.toLowerCase() !== "unknown business"
+                ? rawBizName
+                : "Registered Business Partner",
             business_category: opp.business?.category,
             business_logo: opp.business?.logo,
             campaign_title: opp.campaign?.title || "Collaboration Opportunity",
@@ -151,6 +164,9 @@ export default function InfluencerOpportunitiesPage() {
 
       if (invRes.status === "rejected" && oppRes.status === "rejected") {
         setRequestsError("Could not load incoming collaboration requests from the server.");
+      } else if (isManual) {
+        setRequestsRefreshStatus("Updated");
+        window.setTimeout(() => setRequestsRefreshStatus(null), 2500);
       }
 
       setIncomingRequests(merged);
@@ -160,11 +176,16 @@ export default function InfluencerOpportunitiesPage() {
       );
     } finally {
       setRequestsLoading(false);
+      setRefreshingRequests(false);
     }
   }, []);
 
-  const loadBusinesses = useCallback(async () => {
-    setBizLoading(true);
+  const loadBusinesses = useCallback(async (isManual = false) => {
+    if (isManual) {
+      setRefreshingBusinesses(true);
+    } else {
+      setBizLoading(true);
+    }
     setBizError(null);
     try {
       const res = await influencerService.getRecommendedBusinesses({
@@ -184,6 +205,7 @@ export default function InfluencerOpportunitiesPage() {
       );
     } finally {
       setBizLoading(false);
+      setRefreshingBusinesses(false);
     }
   }, [selectedCategory, bizSearch, locationFilter]);
 
@@ -200,6 +222,23 @@ export default function InfluencerOpportunitiesPage() {
     }, 200);
     return () => window.clearTimeout(timer);
   }, [loadBusinesses]);
+
+  // Controlled polling for live request & business updates when tab is visible
+  useEffect(() => {
+    const intervalId = window.setInterval(() => {
+      if (
+        typeof document !== "undefined" &&
+        document.visibilityState === "visible" &&
+        !submittingResponse &&
+        !refreshingRequests &&
+        !refreshingBusinesses
+      ) {
+        void loadIncomingRequests(false);
+        void loadBusinesses(false);
+      }
+    }, 35000);
+    return () => window.clearInterval(intervalId);
+  }, [submittingResponse, refreshingRequests, refreshingBusinesses, loadIncomingRequests, loadBusinesses]);
 
   const handleToggleSaveBusiness = async (biz: RecommendedBusinessItem) => {
     const bizId = biz.business_id || biz.id;
@@ -334,7 +373,7 @@ export default function InfluencerOpportunitiesPage() {
 
       {/* SECTION 1: INCOMING COLLABORATION REQUESTS */}
       <section className="space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-bold text-white flex items-center gap-2">
               <Sparkles className="w-5 h-5 text-[#ec4899]" />
@@ -344,11 +383,31 @@ export default function InfluencerOpportunitiesPage() {
               Review campaign briefs sent by businesses and respond with Accept, Decline, or Negotiate.
             </p>
           </div>
-          {incomingRequests.length > 0 && (
-            <Badge className="bg-[#be32ff]/20 text-[#d877ff] border-[#be32ff]/30">
-              {incomingRequests.length} Request{incomingRequests.length === 1 ? "" : "s"}
-            </Badge>
-          )}
+          <div className="flex items-center gap-2">
+            {requestsRefreshStatus && (
+              <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                {requestsRefreshStatus}
+              </span>
+            )}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={refreshingRequests || requestsLoading}
+              onClick={() => void loadIncomingRequests(true)}
+              className="border-white/10 bg-white/5 hover:bg-white/10 text-white text-xs h-8"
+            >
+              <RefreshCw
+                className={`w-3.5 h-3.5 mr-1.5 ${refreshingRequests ? "animate-spin text-[#be32ff]" : ""}`}
+              />
+              {refreshingRequests ? "Refreshing..." : "Refresh"}
+            </Button>
+            {incomingRequests.length > 0 && (
+              <Badge className="bg-[#be32ff]/20 text-[#d877ff] border-[#be32ff]/30">
+                {incomingRequests.length} Request{incomingRequests.length === 1 ? "" : "s"}
+              </Badge>
+            )}
+          </div>
         </div>
 
         {requestsError && (
@@ -382,7 +441,7 @@ export default function InfluencerOpportunitiesPage() {
             <Briefcase className="w-9 h-9 text-neutral-500 mx-auto mb-2.5" />
             <h3 className="text-sm font-bold text-white">No Incoming Requests Yet</h3>
             <p className="text-xs text-neutral-400 mt-1 max-w-md mx-auto">
-              When businesses invite you to collaborate or post matching briefs, they will appear here.
+              No collaboration requests yet. When a business invites you to collaborate, its request will appear here.
             </p>
           </Card>
         ) : (
@@ -417,8 +476,11 @@ export default function InfluencerOpportunitiesPage() {
                           <h3 className="text-sm font-bold text-white truncate">
                             {req.campaign_title}
                           </h3>
-                          <p className="text-xs text-[#fc9a5d] truncate">
-                            {req.business_name}
+                          <p className="text-xs text-[#fc9a5d] truncate flex items-center gap-1">
+                            <span className="truncate">{req.business_name}</span>
+                            {req.business_verified && (
+                              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" aria-label="Verified Business" />
+                            )}
                             {req.business_category ? ` • ${req.business_category}` : ""}
                           </p>
                         </div>
@@ -531,11 +593,25 @@ export default function InfluencerOpportunitiesPage() {
               Explore verified public business profiles, filter by category or location, and save partners.
             </p>
           </div>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => setShowSavedOnly((v) => !v)}
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={refreshingBusinesses || bizLoading}
+              onClick={() => void loadBusinesses(true)}
+              className="rounded-xl text-xs h-9 border-white/10 bg-white/5 hover:bg-white/10 text-white"
+            >
+              <RefreshCw
+                className={`w-3.5 h-3.5 mr-1.5 ${refreshingBusinesses ? "animate-spin text-[#be32ff]" : ""}`}
+              />
+              {refreshingBusinesses ? "Refreshing..." : "Refresh"}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setShowSavedOnly((v) => !v)}
             className={`rounded-xl text-xs h-9 border-white/10 ${
               showSavedOnly
                 ? "bg-pink-500/20 text-pink-300 border-pink-500/40"
@@ -545,6 +621,7 @@ export default function InfluencerOpportunitiesPage() {
             <BookmarkCheck className="w-3.5 h-3.5 mr-1.5" />
             {showSavedOnly ? "Showing Saved Only" : "Saved Businesses"}
           </Button>
+          </div>
         </div>
 
         {/* Search & Filter Controls */}

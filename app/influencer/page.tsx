@@ -325,6 +325,9 @@ export default function InfluencerDashboard() {
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearchInput, setShowSearchInput] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [locationFilter, setLocationFilter] = useState('');
+  const [refreshingBusinesses, setRefreshingBusinesses] = useState(false);
+  const [businessRefreshFeedback, setBusinessRefreshFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [favorites, setFavorites] = useState<Record<string, boolean>>({});
   const [failedLogoIds, setFailedLogoIds] = useState<Record<string, boolean>>({});
   const [failedCoverIds, setFailedCoverIds] = useState<Record<string, boolean>>({});
@@ -565,6 +568,81 @@ export default function InfluencerDashboard() {
     }, 0);
     return () => window.clearTimeout(timer);
   }, [isAuthLoading, loadDashboardData]);
+
+  // Controlled background polling for live two-way updates when tab is visible
+  useEffect(() => {
+    if (isAuthLoading) return;
+    const intervalId = window.setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'visible' && !loading && !refreshing && !refreshingBusinesses) {
+        void loadDashboardData(true);
+      }
+    }, 45000);
+    return () => window.clearInterval(intervalId);
+  }, [isAuthLoading, loading, refreshing, refreshingBusinesses, loadDashboardData]);
+
+  const handleRefreshBusinesses = async () => {
+    if (refreshingBusinesses) return;
+    setRefreshingBusinesses(true);
+    setBusinessRefreshFeedback(null);
+    setOpportunitiesError(null);
+    try {
+      const [recBizRes, oppsRes] = await Promise.allSettled([
+        influencerService.getRecommendedBusinesses({ limit: 12 }),
+        influencerService.getOpportunities({ limit: 8 }),
+      ]);
+
+      const mergedMap = new Map<string, BusinessOpportunity>();
+      if (oppsRes.status === 'fulfilled' && oppsRes.value?.data?.items?.length) {
+        for (const item of oppsRes.value.data.items) {
+          const mapped = mapOpportunityItemToCard(item);
+          mergedMap.set(mapped.id, mapped);
+        }
+      }
+      if (recBizRes.status === 'fulfilled' && recBizRes.value?.data?.businesses?.length) {
+        const savedPatch: Record<string, boolean> = {};
+        for (const biz of recBizRes.value.data.businesses as RecommendedBusinessItem[]) {
+          const bizId = biz.business_id || biz.id;
+          if (userId && bizId === userId) continue;
+          if (biz.is_saved) savedPatch[bizId] = true;
+          if (!mergedMap.has(bizId)) {
+            mergedMap.set(bizId, {
+              id: bizId,
+              business_id: bizId,
+              business_name: biz.business_name,
+              business_logo: resolveAssetUrl(biz.logo_url),
+              campaign_title: biz.tagline || `${biz.business_name} Partnership`,
+              category: biz.category || 'Local Business',
+              location: normalizeTextValue(biz.location) || 'India',
+              format: 'Collaboration',
+              compensation_range: 'Open Brief',
+              budget_num: 0,
+              deliverables: [],
+              platforms: biz.social_links ? Object.keys(biz.social_links) : [],
+              description: biz.description || `Explore brand partnership opportunities with ${biz.business_name}.`,
+              is_verified: Boolean(biz.is_verified),
+              collaboration_type: 'Open',
+              is_applied: false,
+            });
+          }
+        }
+        if (Object.keys(savedPatch).length > 0) {
+          setFavorites((prev) => ({ ...prev, ...savedPatch }));
+        }
+      }
+
+      if (recBizRes.status === 'rejected' && oppsRes.status === 'rejected') {
+        throw new Error('Could not refresh business recommendations.');
+      }
+
+      setOpportunities(Array.from(mergedMap.values()));
+      setBusinessRefreshFeedback({ type: 'success', text: 'Updated with latest businesses' });
+      window.setTimeout(() => setBusinessRefreshFeedback(null), 3000);
+    } catch {
+      setBusinessRefreshFeedback({ type: 'error', text: 'Failed to refresh businesses' });
+    } finally {
+      setRefreshingBusinesses(false);
+    }
+  };
 
   // Banner Upload
   const handleBannerFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -861,6 +939,12 @@ export default function InfluencerDashboard() {
       if (!matchesCategoryFilter(opp.category, selectedCategory)) {
         return false;
       }
+      if (locationFilter.trim()) {
+        const locQ = locationFilter.trim().toLowerCase();
+        if (!(opp.location || '').toLowerCase().includes(locQ)) {
+          return false;
+        }
+      }
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
         const matchBiz = opp.business_name.toLowerCase().includes(q);
@@ -871,7 +955,7 @@ export default function InfluencerDashboard() {
       }
       return true;
     });
-  }, [opportunities, selectedCategory, searchQuery]);
+  }, [opportunities, selectedCategory, locationFilter, searchQuery]);
 
   // Real Notifications Built Strictly from Backend Events (No fake notifications)
   const notifications = useMemo<DashboardNotification[]>(() => {
@@ -1704,22 +1788,59 @@ export default function InfluencerDashboard() {
       <section className="space-y-4 sm:space-y-5 pt-2 sm:pt-4 min-w-0 w-full">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-0.5">
           <div className="space-y-1">
-            <h2 className="text-base sm:text-lg font-medium text-white tracking-tight flex items-center gap-2">
-              <Store className="w-5 h-5 text-[#f0449b]" />
-              Recommended Businesses &amp; Opportunities
-            </h2>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h2 className="text-base sm:text-lg font-medium text-white tracking-tight flex items-center gap-2">
+                <Store className="w-5 h-5 text-[#f0449b]" />
+                Recommended Businesses &amp; Opportunities
+              </h2>
+              <button
+                type="button"
+                onClick={handleRefreshBusinesses}
+                disabled={refreshingBusinesses}
+                title="Refresh recommended businesses"
+                aria-label="Refresh recommended businesses"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.04] hover:bg-white/10 border border-white/10 text-[11px] font-medium text-neutral-300 hover:text-white transition-colors disabled:opacity-50 cursor-pointer"
+              >
+                <RefreshCw className={`w-3 h-3 ${refreshingBusinesses ? 'animate-spin text-[#be32ff]' : ''}`} />
+                <span>{refreshingBusinesses ? 'Refreshing...' : 'Refresh'}</span>
+              </button>
+              {businessRefreshFeedback && (
+                <span
+                  className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${
+                    businessRefreshFeedback.type === 'success'
+                      ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                      : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
+                  }`}
+                >
+                  {businessRefreshFeedback.text}
+                </span>
+              )}
+            </div>
             <p className="text-xs text-neutral-400">
-              Commercial collaboration briefs from local boutiques, cafes, fitness clubs, and growing brands.
+              Commercial collaboration briefs and registered businesses on DhandaGrow AI.
             </p>
           </div>
 
-          <Link
-            href="/influencer/opportunities"
-            className="text-xs text-[#be32ff] hover:text-[#d87aff] font-medium flex items-center gap-1.5 self-start sm:self-auto transition-colors shrink-0"
-          >
-            <span>Explore All Businesses</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
+          <div className="flex items-center gap-3 self-start sm:self-auto shrink-0">
+            <div className="relative">
+              <MapPin className="w-3.5 h-3.5 text-neutral-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={locationFilter}
+                onChange={(e) => setLocationFilter(e.target.value)}
+                placeholder="Filter location..."
+                aria-label="Filter businesses by location"
+                className="h-8 w-36 sm:w-40 rounded-full bg-[#0e0f19] border border-white/10 pl-7 pr-3 text-xs text-white placeholder:text-neutral-500 focus:outline-none focus:border-[#be32ff]"
+              />
+            </div>
+            <Link
+              href="/influencer/opportunities"
+              className="text-xs text-[#be32ff] hover:text-[#d87aff] font-medium flex items-center gap-1.5 transition-colors shrink-0"
+            >
+              <span>Explore All Businesses</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
         </div>
 
         {/* Category Filter Pills */}
