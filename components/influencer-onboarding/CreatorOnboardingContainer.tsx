@@ -20,7 +20,7 @@ import { Loader2, AlertCircle } from "lucide-react";
 
 export const CreatorOnboardingContainer: React.FC = () => {
   const router = useRouter();
-  const { user, isLoading: isAuthLoading } = useAuth();
+  const { user, isLoading: isAuthLoading, refreshUser } = useAuth();
   const userId = user?.id || (user as any)?._id || (user as any)?.userId;
 
   const [data, setData] = useState<CreatorOnboardingData>(INITIAL_ONBOARDING_DATA);
@@ -189,7 +189,10 @@ export const CreatorOnboardingContainer: React.FC = () => {
     }
   };
 
-  const handleGoToDashboard = () => {
+  const handleGoToDashboard = async () => {
+    try {
+      await refreshUser();
+    } catch (_) {}
     router.replace("/influencer");
   };
 
@@ -242,7 +245,7 @@ export const CreatorOnboardingContainer: React.FC = () => {
         )}
 
         {/* Step Component Content */}
-        <main className="flex-1 flex flex-col justify-center">
+        <main className={`flex-1 flex flex-col ${currentStep === 1 ? "justify-start pt-2 sm:pt-3" : "justify-center"}`}>
           {currentStep === 1 && (
             <Step1Welcome onNext={handleStep1Next} />
           )}

@@ -33,6 +33,9 @@ type FeatureContent = {
   steps: ContentCard[];
   faqs: ContentCard[];
   dark?: boolean;
+  workflowGradient?: string;
+  accentLightTextClass?: string;
+  workflowPillHoverClass?: string;
 };
 
 const featureContent: Record<FeatureKey, FeatureContent> = {
@@ -76,6 +79,9 @@ const featureContent: Record<FeatureKey, FeatureContent> = {
       { title: 'Can I make videos in different languages?', description: 'Yes. Prepare localized scripts and select from the language options available in the video studio.' },
       { title: 'Do I need video-editing experience?', description: 'No. The guided workflow takes you from presenter and script selection to a generated video.' },
     ],
+    workflowGradient: 'linear-gradient(135deg, #1d4ed8, #2563eb 50%, #4f46e5)',
+    accentLightTextClass: 'text-blue-600',
+    workflowPillHoverClass: 'group-hover:text-blue-900',
   },
   analytics: {
     eyebrow: 'Your data, put to work',
@@ -381,10 +387,10 @@ export function FeatureExpansionSections({ feature }: { feature: FeatureKey }) {
             <span className="mb-3 inline-block text-xs font-medium uppercase tracking-[0.18em] text-indigo-300 sm:text-sm">
               Your campaign command center
             </span>
-            <h2 className="text-3xl font-normal tracking-tight sm:text-4xl md:text-5xl">
+            <h2 className="text-2xl min-[375px]:text-[26px] font-normal tracking-tight leading-tight sm:text-3xl md:text-4xl lg:text-[38px] xl:text-[44px] 2xl:text-5xl">
               Keep the plan, content, and next steps connected.
             </h2>
-            <p className="mx-auto mt-4 max-w-2xl leading-7 text-slate-300">
+            <p className="mx-auto mt-4 max-w-2xl text-xs sm:text-sm md:text-base lg:text-[17px] leading-relaxed sm:leading-7 text-slate-300">
               See the moving parts of a campaign together, from its objective and creative tasks to the signals worth reviewing.
             </p>
           </div>
@@ -454,11 +460,11 @@ export function FeatureExpansionSections({ feature }: { feature: FeatureKey }) {
         )}
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="mx-auto mb-10 max-w-3xl text-center">
-            <p className={`mb-3 text-xs sm:text-sm font-medium uppercase tracking-[0.18em] ${content.dark ? 'text-violet-300' : 'text-violet-700'}`}>
+            <p className={`mb-3 text-xs sm:text-sm font-medium uppercase tracking-[0.18em] ${content.dark ? 'text-violet-300' : (content.accentLightTextClass ?? 'text-violet-700')}`}>
               {content.eyebrow}
             </p>
-            <h2 className="text-3xl font-normal tracking-tight sm:text-4xl lg:text-5xl leading-[1.15]">{content.title}</h2>
-            <p className={`mt-4 text-base leading-7 sm:text-lg font-normal ${mutedTextClass}`}>{content.description}</p>
+            <h2 className="text-2xl min-[375px]:text-[26px] font-normal tracking-tight leading-tight sm:text-3xl md:text-4xl lg:text-[40px]">{content.title}</h2>
+            <p className={`mt-4 text-sm leading-relaxed sm:text-base sm:leading-7 font-normal ${mutedTextClass}`}>{content.description}</p>
           </div>
           <div className="grid gap-6 md:grid-cols-3">
             {content.benefits.map((benefit, index) => {
@@ -556,15 +562,15 @@ export function FeatureExpansionSections({ feature }: { feature: FeatureKey }) {
       <section
         className="py-10 text-white sm:py-14"
         style={{
-          backgroundImage: 'linear-gradient(to right, #fc9a5d, #f0449b, #be32ff, #7d36fa)',
+          backgroundImage: content.workflowGradient ?? 'linear-gradient(to right, #fc9a5d, #f0449b, #be32ff, #7d36fa)',
         }}
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto mb-8 max-w-2xl text-center">
-            <p className="mb-3 text-sm font-medium uppercase tracking-[0.18em] text-white/90">
+            <p className="mb-3 text-xs sm:text-sm font-medium uppercase tracking-[0.18em] text-white/90">
               A simple workflow
             </p>
-            <h2 className="text-3xl font-normal tracking-tight sm:text-4xl">From first step to finished work.</h2>
+            <h2 className="text-2xl min-[375px]:text-[26px] font-normal tracking-tight leading-tight sm:text-3xl md:text-4xl lg:text-[40px]">From first step to finished work.</h2>
           </div>
           <ol className="grid gap-5 md:grid-cols-3">
             {content.steps.map((step, index) => (
@@ -574,17 +580,17 @@ export function FeatureExpansionSections({ feature }: { feature: FeatureKey }) {
               >
                 <div className="absolute -top-12 -right-12 w-28 h-28 bg-white/10 rounded-full blur-2xl pointer-events-none group-hover:scale-150 transition-transform duration-500" />
                 <div className="flex items-center justify-between mb-5">
-                  <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium uppercase tracking-widest bg-white/20 border border-white/30 text-white shadow-xs group-hover:bg-white group-hover:text-purple-900 group-hover:scale-105 transition-all duration-300">
+                  <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium uppercase tracking-widest bg-white/20 border border-white/30 text-white shadow-xs group-hover:bg-white ${content.workflowPillHoverClass ?? 'group-hover:text-purple-900'} group-hover:scale-105 transition-all duration-300`}>
                     STEP 0{index + 1}
                   </span>
                   <span className="text-white/50 group-hover:text-white/90 text-xs font-mono font-medium transition-colors">
                     Phase {index + 1}
                   </span>
                 </div>
-                <h3 className="text-xl sm:text-2xl font-medium text-white tracking-tight group-hover:translate-x-1 transition-transform duration-300">
+                <h3 className="text-lg sm:text-xl font-medium text-white tracking-tight group-hover:translate-x-1 transition-transform duration-300">
                   {step.title}
                 </h3>
-                <p className="mt-3 leading-relaxed text-white/90 text-sm sm:text-base font-medium">
+                <p className="mt-2.5 leading-relaxed text-white/90 text-[13px] sm:text-sm font-medium">
                   {step.description}
                 </p>
                 <div className="mt-5 flex items-center gap-2 text-white/70 group-hover:text-white text-xs font-semibold uppercase tracking-wider transition-colors">
@@ -600,10 +606,10 @@ export function FeatureExpansionSections({ feature }: { feature: FeatureKey }) {
       <section className={`py-10 sm:py-14 ${sectionClass}`}>
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <div className="mb-6 text-center">
-            <p className={`mb-3 text-sm font-medium uppercase tracking-[0.18em] ${content.dark ? 'text-violet-300' : 'text-violet-700'}`}>
+            <p className={`mb-3 text-xs sm:text-sm font-medium uppercase tracking-[0.18em] ${content.dark ? 'text-violet-300' : (content.accentLightTextClass ?? 'text-violet-700')}`}>
               Frequently asked questions
             </p>
-            <h2 className="text-3xl font-normal tracking-tight sm:text-4xl">A few helpful details.</h2>
+            <h2 className="text-2xl min-[375px]:text-[26px] font-normal tracking-tight leading-tight sm:text-3xl md:text-4xl lg:text-[40px]">A few helpful details.</h2>
           </div>
           <div className="space-y-3">
             {content.faqs.map((faq) => (
@@ -615,10 +621,10 @@ export function FeatureExpansionSections({ feature }: { feature: FeatureKey }) {
                     : 'border-slate-200 bg-white hover:border-indigo-300 hover:shadow-md'
                 }`}
               >
-                <summary className="cursor-pointer pr-8 text-lg font-medium hover:text-indigo-400 transition-colors">
+                <summary className="cursor-pointer pr-6 sm:pr-8 text-base sm:text-lg font-medium hover:text-indigo-500 transition-colors">
                   {faq.title}
                 </summary>
-                <p className={`mt-3 leading-7 ${mutedTextClass}`}>{faq.description}</p>
+                <p className={`mt-2.5 text-[13px] sm:text-sm leading-relaxed ${mutedTextClass}`}>{faq.description}</p>
               </details>
             ))}
           </div>

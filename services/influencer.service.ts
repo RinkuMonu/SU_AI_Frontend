@@ -10,6 +10,7 @@ export interface InfluencerProfile {
   phone?: string;
   bio?: string;
   category?: string;
+  primary_niche?: string;
   niches?: string[];
   location?: string;
   languages?: string[];
@@ -20,19 +21,124 @@ export interface InfluencerProfile {
   youtube_url?: string;
   facebook_url?: string;
   linkedin_url?: string;
+  followers?: number;
   follower_count?: number;
   engagement_rate?: number;
   expectedPricePerPost?: number;
+  expected_rate?: number;
   portfolio?: any[];
   profile_image?: string;
+  profileImageUrl?: string;
+  avatar_url?: string;
   cover_image?: string;
+  coverImageUrl?: string;
   banner_image?: string;
   profile_completion?: number;
+  profileCompletion?: number;
   is_social_connected?: boolean;
   connected_platforms?: string[];
   social_accounts?: any;
+  onboarding_status?: string;
+  onboardingCompleted?: boolean;
+  status?: string;
+  created_at?: string;
+  updated_at?: string;
   ai_match_score?: number;
   ai_match_explanation?: string;
+}
+
+export interface DashboardCreatorProfile {
+  user_id: string;
+  full_name: string;
+  username: string;
+  profile_image: string;
+  bio: string;
+  primary_niche: string;
+  location: string;
+  gender: string;
+  verification_status: 'VERIFIED' | 'PENDING' | 'UNVERIFIED' | string;
+  social_accounts: Record<string, any>;
+  connected_platforms: string[];
+}
+
+export interface DashboardDealSummary {
+  id: string;
+  title: string;
+  business_name: string;
+  business_category?: string | null;
+  business_logo?: string | null;
+  business_location?: string | null;
+  budget: number;
+  budget_display: string;
+  status: string;
+  deadline?: string | null;
+  collaboration_type: string;
+}
+
+export interface DashboardBrandOffer {
+  id: string;
+  title: string;
+  business_id?: string | null;
+  business_name: string;
+  business_category?: string | null;
+  business_logo?: string | null;
+  business_location?: string | null;
+  niche: string[];
+  budget: number;
+  budget_display: string;
+  platforms: string[];
+  duration?: string | null;
+  deliverables: string[];
+  collaboration_type: string;
+  is_applied: boolean;
+  application_status?: string | null;
+}
+
+export interface DashboardEarningsSummary {
+  total_earnings: number;
+  pending_payout: number;
+  completed_deals_count: number;
+  currency: string;
+}
+
+export interface DashboardPerformanceMetrics {
+  total_reach: number;
+  engagement_rate: number;
+  completed_collaborations: number;
+  active_collaborations: number;
+  acceptance_rate: number;
+}
+
+export interface DashboardRecentActivityItem {
+  id: string;
+  activity_type: string;
+  title: string;
+  description: string;
+  timestamp: string;
+  meta?: Record<string, any>;
+}
+
+export interface InfluencerDashboardData {
+  profile: DashboardCreatorProfile;
+  verification_status: 'VERIFIED' | 'PENDING' | 'UNVERIFIED' | string;
+  social_account_status: Record<string, {
+    connected: boolean;
+    status: string;
+    platform_account_id?: string | null;
+    username?: string | null;
+  }>;
+  profile_completion: number;
+  active_collaborations_count: number;
+  collaboration_requests_count: number;
+  earnings: DashboardEarningsSummary;
+  recommended_business_opportunities: DashboardBrandOffer[];
+  available_brand_offers: DashboardBrandOffer[];
+  active_collaborations: DashboardDealSummary[];
+  active_deals: DashboardDealSummary[];
+  performance_metrics: DashboardPerformanceMetrics;
+  recent_activity: DashboardRecentActivityItem[];
+  unread_chat_count: number;
+  unread_message_count: number;
 }
 
 export interface Influencer {
@@ -431,22 +537,49 @@ const influencerService = {
     }
   },
 
-  getDashboardSummary: async (): Promise<{ success: boolean; data: DashboardSummary }> => {
+  getDashboard: async (): Promise<{ success: boolean; data: InfluencerDashboardData }> => {
+    const res = await api.get('/api/v1/influencer/dashboard');
+    return res.data;
+  },
+
+  getMyContentSubmissions: async (): Promise<{ success: boolean; data: any[] }> => {
     try {
-      const res = await api.get('/api/v1/influencers/dashboard/summary');
+      const res = await api.get('/api/v1/influencer/content');
       return res.data;
     } catch {
-      return {
-        success: true,
-        data: {
-          available_opportunities: 12,
-          new_opportunities: 3,
-          active_collaborations: 1,
-          completed_collaborations: 4,
-          total_earnings: 45000
-        }
-      };
+      return { success: false, data: [] };
     }
+  },
+
+  getDashboardSummary: async (): Promise<{ success: boolean; data: DashboardSummary }> => {
+    try {
+      const res = await api.get('/api/v1/influencer/dashboard');
+      const d = res.data?.data;
+      if (d) {
+        return {
+          success: true,
+          data: {
+            available_opportunities: d.recommended_business_opportunities?.length ?? 0,
+            new_opportunities: d.collaboration_requests_count ?? 0,
+            active_collaborations: d.active_collaborations_count ?? 0,
+            completed_collaborations: d.earnings?.completed_deals_count ?? 0,
+            total_earnings: d.earnings?.total_earnings ?? 0
+          }
+        };
+      }
+    } catch {
+      // Return zeroed summary rather than fabricated earnings
+    }
+    return {
+      success: false,
+      data: {
+        available_opportunities: 0,
+        new_opportunities: 0,
+        active_collaborations: 0,
+        completed_collaborations: 0,
+        total_earnings: 0
+      }
+    };
   },
 
   getOpportunities: async (filters: OpportunityFilters = {}): Promise<{ success: boolean; data: OpportunitiesResponse }> => {

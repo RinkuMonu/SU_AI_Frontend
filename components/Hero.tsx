@@ -40,13 +40,13 @@ export function Hero() {
           </div>
 
           {/* Main Heading */}
-          <h1 className=" text-[38px] min-[400px]:text-[42px] sm:text-[50px] md:text-[58px]  lg:text-[68px]  leading-[1.08] font-bold tracking-tight text-white mb-4 drop-shadow-lg">
+          <h1 className="text-[32px] min-[375px]:text-[36px] sm:text-[44px] md:text-[50px] lg:text-[54px] xl:text-[62px] 2xl:text-[68px] leading-[1.08] font-bold tracking-tight text-white mb-4 drop-shadow-lg">
             Grow your <br className="hidden sm:block" />
             business with <span className="text-gradient pr-2">AI.</span>
           </h1>
 
           {/* Subtitle */}
-          <p className="text-[14px] sm:text-base md:text-lg text-white/75 max-w-xl mb-6 sm:mb-7 font-medium leading-relaxed drop-shadow-md">
+          <p className="text-sm sm:text-base lg:text-[17px] xl:text-lg text-white/75 max-w-xl mb-6 sm:mb-7 font-medium leading-relaxed drop-shadow-md">
             All the tools you need to create, publish, automate and grow your business — powered by advanced AI.
           </p>
 

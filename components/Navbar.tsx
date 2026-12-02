@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
@@ -17,31 +17,77 @@ import { featuresMenu } from '@/data/features';
 import { LanguageSelector } from '@/components/ui/LanguageSelector';
 import { smoothScrollTo } from '@/lib/scroll';
 
+const DARK_FEATURE_PAGES = [
+  '/features/ai-ads',
+  '/features/ai-photoshoot',
+  '/features/analytics',
+  '/features/brand-brain',
+  '/features/catalogue',
+  '/features/crm',
+  '/features/marketing-agent',
+  '/features/uni-ai',
+  '/features/website-builder',
+] as const;
+
 interface NavbarProps {
   isLightPage?: boolean;
 }
 
+const emptySubscribe = () => () => {};
+
 export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isFeaturesOpen, setIsFeaturesOpen] = useState(false);
   const pathname = usePathname();
+  const [prevPathname, setPrevPathname] = useState(pathname);
+  const featuresRef = useRef<HTMLDivElement>(null);
+  const featuresButtonRef = useRef<HTMLButtonElement>(null);
+  const pointerInteractionRef = useRef(false);
+  const suppressFocusOpenRef = useRef(false);
 
-  const isDarkFeaturePage = pathname === '/features/ai-ads';
-  const isLightPage = !isDarkFeaturePage && (
+  if (pathname !== prevPathname) {
+    setPrevPathname(pathname);
+    setIsFeaturesOpen(false);
+    setIsMobileMenuOpen(false);
+  }
+
+  const closeMobileMenu = () => {
+    setIsMobileMenuOpen(false);
+  };
+
+  useEffect(() => {
+    if (!isFeaturesOpen) return;
+    const handlePointerDownOutside = (e: PointerEvent) => {
+      if (featuresRef.current && !featuresRef.current.contains(e.target as Node)) {
+        setIsFeaturesOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', handlePointerDownOutside);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDownOutside);
+    };
+  }, [isFeaturesOpen]);
+
+  const isDarkFeaturePage = DARK_FEATURE_PAGES.some(
+    (route) => pathname === route || pathname.startsWith(`${route}/`)
+  );
+  const isLightPage = propIsLightPage ?? (!isDarkFeaturePage && (
     pathname.startsWith('/legal') ||
     pathname === '/careers' ||
     pathname === '/contact' ||
     pathname.startsWith('/pricing') ||
     pathname.startsWith('/blog') ||
     pathname.startsWith('/features') ||
-    pathname === '/download' ||
-    pathname === '/pricing' ||
-    pathname.startsWith('/pricing')
-  );
+    pathname === '/download'
+  ));
 
   useEffect(() => {
-    setMounted(true);
     const handleScroll = () => {
       const scrollY = window.scrollY || document.documentElement.scrollTop || window.pageYOffset || 0;
       const hash = typeof window !== 'undefined' ? window.location.hash : '';
@@ -89,7 +135,9 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
     ? (isScrolled
       ? 'bg-white/95 backdrop-blur-xl border border-slate-200/90 shadow-xl shadow-black/8'
       : 'bg-white/85 backdrop-blur-md border border-slate-200/80 shadow-sm')
-    : 'bg-transparent border border-transparent';
+    : isMobileMenuOpen
+      ? 'bg-[#240f4d]/95 backdrop-blur-xl border border-white/15 shadow-lg lg:bg-transparent lg:border-transparent lg:shadow-none lg:backdrop-blur-none'
+      : 'bg-transparent border border-transparent';
 
   return (
     <header
@@ -121,22 +169,89 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
         {/* Desktop Nav */}
         <nav className="hidden lg:flex items-center gap-2 xl:gap-4">
           {/* Features Mega Menu Wrapper */}
-          <div className="group">
-            <Link
-              href="/#features"
-              onClick={(e) => handleAnchorClick(e, '/#features')}
-              className={cn('text-sm font-medium transition-colors flex items-center gap-1 py-2', textColorClass)}
+          <div
+            ref={featuresRef}
+            onPointerEnter={(e) => {
+              if (e.pointerType === 'mouse') {
+                setIsFeaturesOpen(true);
+              }
+            }}
+            onPointerLeave={(e) => {
+              if (e.pointerType === 'mouse') {
+                setIsFeaturesOpen(false);
+              }
+            }}
+            onFocus={() => {
+              if (suppressFocusOpenRef.current) {
+                suppressFocusOpenRef.current = false;
+                return;
+              }
+              if (!pointerInteractionRef.current) {
+                setIsFeaturesOpen(true);
+              }
+            }}
+            onBlur={(e) => {
+              pointerInteractionRef.current = false;
+              if (!featuresRef.current?.contains(e.relatedTarget as Node | null)) {
+                setIsFeaturesOpen(false);
+              }
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Escape' && isFeaturesOpen) {
+                e.stopPropagation();
+                setIsFeaturesOpen(false);
+                suppressFocusOpenRef.current = true;
+                featuresButtonRef.current?.focus();
+              }
+            }}
+          >
+            <button
+              ref={featuresButtonRef}
+              type="button"
+              aria-expanded={isFeaturesOpen}
+              aria-haspopup="true"
+              aria-controls="desktop-features-mega-menu"
+              onPointerDown={() => {
+                pointerInteractionRef.current = true;
+              }}
+              onPointerCancel={() => {
+                pointerInteractionRef.current = false;
+              }}
+              onClick={() => {
+                pointerInteractionRef.current = false;
+                setIsFeaturesOpen((prev) => !prev);
+              }}
+              className={cn(
+                'text-sm font-medium transition-colors flex items-center gap-1 py-2 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/70 rounded-full px-1',
+                textColorClass
+              )}
             >
               Features
-              <ChevronDown className="w-4 h-4 opacity-50 group-hover:opacity-100 group-hover:-rotate-180 transition-all duration-300" />
-            </Link>
+              <ChevronDown
+                className={cn(
+                  'w-4 h-4 transition-all duration-300',
+                  isFeaturesOpen ? 'opacity-100 -rotate-180' : 'opacity-50'
+                )}
+              />
+            </button>
 
             {/* Mega Menu Dropdown */}
-            <div className="absolute top-full left-1/2 -translate-x-1/2 pt-4 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 pointer-events-none group-hover:pointer-events-auto z-50">
+            <div
+              id="desktop-features-mega-menu"
+              className={cn(
+                'absolute top-full left-1/2 -translate-x-1/2 pt-4 transition-all duration-300 z-50',
+                isFeaturesOpen
+                  ? 'opacity-100 visible pointer-events-auto'
+                  : 'opacity-0 invisible pointer-events-none'
+              )}
+            >
               {/* Invisible bridge to keep hover active */}
               <div className="absolute -top-4 left-0 w-full h-8 bg-transparent" />
 
-              <div className="w-[1040px] max-w-[calc(100vw-32px)] bg-white rounded-3xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.12)] border border-slate-100 p-6 lg:p-7 grid grid-cols-5 gap-4 lg:gap-5">
+              <div
+                data-lenis-prevent
+                className="w-[1040px] max-w-[calc(100vw-32px)] max-h-[calc(100dvh-88px)] overflow-y-auto overscroll-contain bg-white rounded-3xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.12)] border border-slate-100 p-5 lg:p-7 grid grid-cols-5 gap-4 lg:gap-5 [scrollbar-width:thin] [scrollbar-color:rgba(100,116,139,0.35)_transparent]"
+              >
                 {featuresMenu.categories.map((category, idx) => (
                   <div key={idx} className="flex flex-col min-w-0">
                     <div className="flex items-center gap-2 mb-3 pb-3 border-b border-slate-100">
@@ -145,9 +260,14 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
                       </div>
                       <h3 className="font-semibold text-slate-900 text-sm tracking-tight">{category.title}</h3>
                     </div>
-                    <div className="flex flex-col gap-4">
+                    <div className="flex flex-col gap-3.5 lg:gap-4">
                       {category.items.map((item, itemIdx) => (
-                        <Link key={itemIdx} href={item.route} className="group/item flex items-start gap-2.5">
+                        <Link
+                          key={itemIdx}
+                          href={item.route}
+                          onClick={() => setIsFeaturesOpen(false)}
+                          className="group/item flex items-start gap-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/70 rounded-lg p-1 -m-1"
+                        >
                           <div className="w-8 h-8 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-400 group-hover/item:bg-indigo-50 group-hover/item:text-indigo-600 group-hover/item:border-indigo-100 transition-colors shrink-0 mt-0.5">
                             <item.icon className="w-4 h-4" />
                           </div>
@@ -165,7 +285,7 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
           </div>
 
           {/* Company Dropdown Wrapper */}
-          <div className="group relative">
+          <div className="group relative" onPointerEnter={() => setIsFeaturesOpen(false)}>
             <Link
               href="/about"
               className={cn('text-sm font-medium transition-colors flex items-center gap-1 py-1', textColorClass)}
@@ -222,7 +342,7 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
 
         {/* Desktop CTA */}
         <div className="hidden lg:flex items-center gap-2 sm:gap-2.5">
-          <LanguageSelector align="right" />
+          <LanguageSelector align="right" variant={isLightNav ? 'light' : 'dark'} />
           {mounted && user ? (
             <>
               <Button
@@ -275,13 +395,22 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
 
         {/* Mobile Menu Toggle */}
         <button
+          type="button"
           className={cn(
-            'lg:hidden flex items-center justify-center w-10 h-10 shrink-0 rounded-full  transition-colors',
-            isLightNav ? 'text-slate-700 hover:text-slate-950' : 'text-white/80 hover:text-white')}
-          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            'lg:hidden flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-full transition-colors cursor-pointer',
+            isLightNav ? 'text-slate-700 hover:text-slate-950' : 'text-white/85 hover:text-white'
+          )}
+          onClick={() => {
+            if (isMobileMenuOpen) {
+              closeMobileMenu();
+            } else {
+              setIsMobileMenuOpen(true);
+            }
+          }}
+          aria-expanded={isMobileMenuOpen}
           aria-label="Toggle Navigation Menu"
         >
-          {isMobileMenuOpen ? <X /> : <Menu />}
+          {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
       </div>
 
@@ -289,23 +418,30 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
       {isMobileMenuOpen && (
         <div
           data-lenis-prevent
-          className="lg:hidden absolute top-full left-2 right-2 sm:left-4 sm:right-4 mt-2 bg-[#111111]/95 backdrop-blur-xl border border-white/10 rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-2xl flex flex-col gap-5 sm:gap-6 max-h-[calc(100dvh-100px)] overflow-y-auto overscroll-contain"
+          className="lg:hidden absolute top-full left-3 right-3 sm:left-4 sm:right-4 md:left-6 md:right-6 mt-1.5 bg-gradient-to-b from-[#2a1059]/98 via-[#190c38]/98 to-[#0B1630]/98 backdrop-blur-2xl border border-white/15 rounded-2xl sm:rounded-3xl p-4 sm:p-5 md:p-6 shadow-[0_24px_64px_rgba(7,3,20,0.75)] flex flex-col gap-1 max-h-[calc(100dvh-76px)] overflow-y-auto overscroll-contain font-[family-name:var(--font-inter),var(--font-roboto),system-ui,sans-serif] [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.22)_transparent]"
         >
-          {/* Features Accordion */}
-          <div className="flex flex-col gap-4">
-            <span className="text-base sm:text-lg  font-medium text-white/90">
+          {/* Features */}
+          <div className="flex flex-col gap-3 pb-3">
+            <span className="text-sm sm:text-[15px] font-semibold text-white">
               Features
             </span>
-            <div className="pl-4 flex flex-col gap-5">
+            <div className="flex flex-col gap-4 pl-3">
               {featuresMenu.categories.map((category, idx) => (
-                <div key={idx} className="flex flex-col gap-3">
-                  <div className="flex items-center gap-2 text-[#fc9a5d]">
-                    <category.icon className="w-4 h-4" />
-                    <span className="text-sm font-semibold">{category.title}</span>
+                <div key={idx} className="flex flex-col gap-2">
+                  <div className="flex items-center gap-2">
+                    <category.icon className="w-4 h-4 shrink-0 text-[#F0449B]" />
+                    <span className="text-sm font-semibold tracking-tight bg-gradient-to-r from-[#FC9A5D] via-[#F0449B] to-[#BE32FF] bg-clip-text text-transparent">
+                      {category.title}
+                    </span>
                   </div>
-                  <div className="flex flex-col gap-3 pl-6 border-l border-white/10">
+                  <div className="flex flex-col gap-2 pl-5 border-l border-[#BE32FF]/35 ml-2">
                     {category.items.map((item, itemIdx) => (
-                      <Link key={itemIdx} href={item.route} onClick={() => setIsMobileMenuOpen(false)} className="text-white/70 hover:text-white text-sm">
+                      <Link
+                        key={itemIdx}
+                        href={item.route}
+                        onClick={closeMobileMenu}
+                        className="text-[13px] sm:text-sm font-normal text-white/80 hover:text-[#FC9A5D] py-0.5 leading-snug transition-colors"
+                      >
                         {item.name}
                       </Link>
                     ))}
@@ -316,11 +452,15 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
           </div>
 
           {/* Company */}
-          <div className="flex flex-col gap-2">
-            <span className="text-base sm:text-lg font-medium text-white/90">Company</span>
-            <div className="pl-4 flex flex-col gap-2 border-l border-white/10 ml-2">
-              <Link href="/about" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-2.5 text-white/70 hover:text-white text-sm">
-                <Building2 className="w-4 h-4 text-indigo-400" />
+          <div className="flex flex-col gap-2 py-3 border-t border-white/10">
+            <span className="text-sm sm:text-[15px] font-semibold text-white">Company</span>
+            <div className="pl-3 flex flex-col gap-1.5 border-l border-[#BE32FF]/35 ml-2">
+              <Link
+                href="/about"
+                onClick={closeMobileMenu}
+                className="flex items-center gap-2.5 text-white/75 hover:text-white text-[13px] sm:text-sm py-1 transition-colors"
+              >
+                <Building2 className="w-4 h-4 text-[#BE32FF] shrink-0" />
                 <span>About Us</span>
               </Link>
             </div>
@@ -329,63 +469,71 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
           <Link
             href="/#blog"
             onClick={(e) => {
-              setIsMobileMenuOpen(false);
+              closeMobileMenu();
               handleAnchorClick(e, '/#blog');
             }}
-            className="text-base sm:text-lg font-medium text-white/90 hover:text-white transition-colors"
+            className="py-2.5 text-sm sm:text-[15px] font-medium text-white/90 hover:text-white transition-colors border-t border-white/10"
           >
             Blog
           </Link>
           <Link
             href="/#pricing"
             onClick={(e) => {
-              setIsMobileMenuOpen(false);
+              closeMobileMenu();
               handleAnchorClick(e, '/#pricing');
             }}
-            className="text-base sm:text-lg font-medium text-white/90 hover:text-white transition-colors"
+            className="py-2.5 text-sm sm:text-[15px] font-medium text-white/90 hover:text-white transition-colors border-t border-white/10"
           >
             Pricing
           </Link>
           <Link
             href="/#contact"
             onClick={(e) => {
-              setIsMobileMenuOpen(false);
+              closeMobileMenu();
               handleAnchorClick(e, '/#contact');
             }}
-            className="text-base sm:text-lg font-medium text-white/90 hover:text-white transition-colors"
+            className="py-2.5 text-sm sm:text-[15px] font-medium text-white/90 hover:text-white transition-colors border-t border-white/10"
           >
             Contact
           </Link>
 
-          <div className="flex items-center justify-between py-2 border-t border-white/10">
-            <span className="text-sm font-medium text-white/80">Language</span>
-            <LanguageSelector align="right" />
+          <div className="flex items-center justify-between gap-3 py-3 border-t border-white/10">
+            <span className="text-sm sm:text-[15px] font-medium text-white/90">Language</span>
+            <LanguageSelector align="right" variant="dark" />
           </div>
-          <div className="flex flex-col sm:flex-row gap-3 mt-2">
+          <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3 pt-3 border-t border-white/10">
             {mounted && user ? (
               <>
-                <Button variant="outline" className="w-full" asChild>
-                  <Link href={destinationHref} onClick={() => setIsMobileMenuOpen(false)}>Dashboard</Link>
+                <Button
+                  variant="outline"
+                  className="w-full sm:flex-1 h-10 text-sm font-medium border-white/20 text-white bg-white/5 hover:bg-white/10"
+                  asChild
+                >
+                  <Link href={destinationHref} onClick={closeMobileMenu}>Dashboard</Link>
                 </Button>
                 <button
                   type="button"
                   onClick={() => {
-                    setIsMobileMenuOpen(false);
+                    closeMobileMenu();
                     logout();
                   }}
-                  className="w-full h-10 rounded-full border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 font-semibold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
+                  className="w-full sm:flex-1 h-10 rounded-full border border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 font-medium text-sm flex items-center justify-center gap-2 transition-all cursor-pointer"
                 >
                   <LogOut className="w-4 h-4" />
                   <span>Log Out</span>
                 </button>
               </>
             ) : (
-              <Button variant="outline" className="w-full" asChild>
-                <Link href={webHref} onClick={() => setIsMobileMenuOpen(false)}>Use on Web</Link>
+              <Button
+                variant="outline"
+                className="w-full sm:flex-1 h-10 text-sm font-medium border-white/20 text-white bg-white/5 hover:bg-white/10"
+                asChild
+              >
+                <Link href={webHref} onClick={closeMobileMenu}>Use on Web</Link>
               </Button>
             )}
-            <Button variant="default" className="w-full" asChild>
-              <Link href="/download" onClick={() => setIsMobileMenuOpen(false)}>Get the App</Link>
+            <Button variant="default" className="w-full sm:flex-1 h-10 text-sm font-medium" asChild>
+              <Link href="/download" onClick={closeMobileMenu}>Get the App</Link>
             </Button>
           </div>
         </div>
