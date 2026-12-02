@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Check, LogOut } from "lucide-react";
+import { ArrowLeft, Check, LogOut } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { Logo } from "@/components/ui/Logo";
 
@@ -9,12 +9,14 @@ interface CreatorStepperProps {
   currentStep: number; // 1 to 7
   onStepClick?: (step: number) => void;
   canNavigateToStep?: (step: number) => boolean;
+  onBack?: () => void;
 }
 
 export const CreatorStepper: React.FC<CreatorStepperProps> = ({
   currentStep,
   onStepClick,
   canNavigateToStep,
+  onBack,
 }) => {
   const { logout } = useAuth();
   const steps = [1, 2, 3, 4, 5, 6, 7];
@@ -24,6 +26,17 @@ export const CreatorStepper: React.FC<CreatorStepperProps> = ({
       {/* Top Header Row matching Option / Reference */}
       <div className={`flex items-center justify-between ${currentStep === 1 ? "pb-1 mb-1" : "pb-4 mb-5"}`}>
         <div className="flex items-center gap-3">
+          {currentStep >= 2 && currentStep <= 6 && onBack && (
+            <button
+              type="button"
+              onClick={onBack}
+              aria-label="Go back to previous step"
+              title="Back"
+              className="w-9 h-9 rounded-full bg-white/5 hover:bg-white/15 border border-white/15 hover:border-purple-400/50 text-slate-200 hover:text-white flex items-center justify-center transition-all duration-200 cursor-pointer hover:-translate-x-0.5 active:scale-95 shrink-0"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </button>
+          )}
           <Logo size="default" variant="horizontal" theme="dark" />
         </div>
 
