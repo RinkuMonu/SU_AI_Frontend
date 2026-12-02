@@ -29,7 +29,7 @@ export const CreatorStepper: React.FC<CreatorStepperProps> = ({
 
         <div className="flex items-center gap-2.5 sm:gap-3">
           {currentStep === 1 ? (
-            <span className="px-3.5 py-1.5 rounded-full text-xs font-medium uppercase tracking-wider bg-[#2D164D] text-[#E085FF] border border-[#A855F7]/40 shadow-sm">
+            <span className="px-4 py-1.5 rounded-full text-xs font-medium uppercase tracking-wider bg-gradient-to-r from-[#6D28D9] to-[#9333EA] text-white border border-purple-400/30 shadow-[0_0_20px_rgba(147,51,234,0.35)]">
               Creator Onboarding
             </span>
           ) : currentStep <= 6 ? (

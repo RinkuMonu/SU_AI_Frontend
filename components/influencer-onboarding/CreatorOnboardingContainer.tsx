@@ -213,12 +213,32 @@ export const CreatorOnboardingContainer: React.FC = () => {
 
   return (
     <div className="min-h-screen relative overflow-x-hidden bg-[#071023] text-white flex flex-col justify-between selection:bg-[#BE32FF] selection:text-white">
-      {/* Background ambient gradient glow matching design */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[350px] bg-gradient-to-b from-[#6B21A8]/20 via-[#BE32FF]/10 to-transparent blur-[140px] pointer-events-none -z-10" />
-      <div className="absolute bottom-0 right-1/4 w-[500px] h-[300px] bg-gradient-to-tl from-[#EC4899]/15 via-[#A855F7]/10 to-transparent blur-[120px] pointer-events-none -z-10" />
+      {currentStep === 1 ? (
+        <>
+          {/* Full-bleed Studio Hero Background matching reference */}
+          <div className="pointer-events-none absolute inset-0 overflow-hidden z-0">
+            <img
+              src="/images/creator-onboarding-studio.jpg"
+              alt=""
+              aria-hidden="true"
+              className="h-full w-full object-cover object-[75%_center] sm:object-right opacity-90"
+            />
+            {/* Seamless midnight-navy gradient blend on the left & top/bottom */}
+            <div className="absolute inset-0 bg-gradient-to-r from-[#071023] via-[#071023]/90 via-[44%] to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#071023]/75 via-transparent to-[#071023]/70" />
+            <div className="absolute bottom-0 left-0 w-[520px] h-[240px] bg-gradient-to-tr from-[#BE32FF]/35 via-[#EC4899]/20 to-transparent blur-[110px]" />
+          </div>
+        </>
+      ) : (
+        <>
+          {/* Background ambient gradient glow matching design */}
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[350px] bg-gradient-to-b from-[#6B21A8]/20 via-[#BE32FF]/10 to-transparent blur-[140px] pointer-events-none -z-10" />
+          <div className="absolute bottom-0 right-1/4 w-[500px] h-[300px] bg-gradient-to-tl from-[#EC4899]/15 via-[#A855F7]/10 to-transparent blur-[120px] pointer-events-none -z-10" />
+        </>
+      )}
 
       {/* Main Container */}
-      <div className={`w-full ${currentStep === 1 ? "max-w-6xl" : "max-w-4xl"} mx-auto px-4 sm:px-6 py-3 sm:py-4 flex-1 flex flex-col`}>
+      <div className={`relative z-10 w-full ${currentStep === 1 ? "max-w-7xl px-5 sm:px-10 lg:px-14 py-4 sm:py-5" : "max-w-4xl px-4 sm:px-6 py-3 sm:py-4"} mx-auto flex-1 flex flex-col`}>
         {/* Top Header & Horizontal Progress Tracker */}
         <CreatorStepper
           currentStep={currentStep}
