@@ -85,7 +85,8 @@ export const Step1Welcome: React.FC<Step1WelcomeProps> = ({ onNext }) => {
           <button
             type="button"
             onClick={onNext}
-            className="group relative overflow-hidden w-full sm:w-auto px-10 py-3.5 rounded-full bg-gradient-to-r from-[#A855F7] via-[#EC4899] to-[#F0449B] text-white font-medium text-sm shadow-[0_0_30px_rgba(236,72,153,0.5)] hover:shadow-[0_0_42px_rgba(236,72,153,0.8)] transition-all duration-300 flex items-center justify-center gap-2.5 cursor-pointer hover:scale-[1.04] active:scale-[0.98]"
+            style={{ background: "linear-gradient(90deg, #7d36fa 0%, #be32ff 33%, #f0449b 67%, #fc9a5d 100%)" }}
+            className="group relative overflow-hidden w-full sm:w-auto px-10 py-3.5 rounded-full text-white font-medium text-sm border border-white/20 shadow-[0_4px_25px_rgba(190,50,255,0.45)] hover:shadow-[0_6px_35px_rgba(240,68,155,0.65)] transition-all duration-300 flex items-center justify-center gap-2.5 cursor-pointer hover:scale-[1.04] active:scale-[0.98]"
           >
             <span className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/25 to-transparent" />
             <span className="relative z-10">Get Started</span>
