@@ -11,6 +11,7 @@ interface Step2ProfileProps {
   bio: string;
   location: string;
   gender: string;
+  isSaving?: boolean;
   onUpdate: (fields: {
     fullName?: string;
     username?: string;
@@ -19,7 +20,7 @@ interface Step2ProfileProps {
     location?: string;
     gender?: string;
   }) => void;
-  onNext: () => void;
+  onNext: () => void | Promise<void>;
   onBack: () => void;
 }
 
@@ -50,6 +51,7 @@ export const Step2Profile: React.FC<Step2ProfileProps> = ({
   bio,
   location,
   gender,
+  isSaving = false,
   onUpdate,
   onNext,
   onBack,
@@ -296,8 +298,14 @@ export const Step2Profile: React.FC<Step2ProfileProps> = ({
         </div>
       </div>
 
+      {errorMsg && (
+        <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-2">
+          <span>{errorMsg}</span>
+        </div>
+      )}
+
       {/* Footer Navigation */}
-      <div className="flex items-center justify-between pt-1">
+      <div className="relative z-50 flex items-center justify-between pt-1">
         <button
           type="button"
           onClick={onBack}
@@ -309,15 +317,15 @@ export const Step2Profile: React.FC<Step2ProfileProps> = ({
 
         <button
           type="button"
-          disabled={isValidatingUsername}
+          disabled={isValidatingUsername || isSaving}
           onClick={handleContinue}
           style={{ background: "linear-gradient(90deg, #7d36fa 0%, #be32ff 33%, #f0449b 67%, #fc9a5d 100%)" }}
           className="group px-8 py-3 rounded-full text-white font-medium text-xs sm:text-sm border border-white/20 flex items-center gap-2 cursor-pointer transition-all disabled:opacity-50 disabled:cursor-not-allowed hover:scale-[1.03] active:scale-[0.98]"
         >
-          {isValidatingUsername ? (
+          {isValidatingUsername || isSaving ? (
             <>
               <Loader2 className="w-4 h-4 animate-spin" />
-              <span>Checking Handle...</span>
+              <span>{isValidatingUsername ? "Checking Handle..." : "Saving..."}</span>
             </>
           ) : (
             <>

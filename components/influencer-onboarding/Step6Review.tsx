@@ -261,8 +261,14 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
         </div>
       </div>
 
+      {errorMsg && (
+        <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-normal text-center">
+          {errorMsg}
+        </div>
+      )}
+
       {/* Footer Navigation */}
-      <div className="flex items-center justify-between pt-2">
+      <div className="relative z-50 flex items-center justify-between pt-2">
         <button
           type="button"
           disabled={isSubmitting}

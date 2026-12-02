@@ -8,12 +8,14 @@ import {
   Info,
   Link as LinkIcon,
   Sparkles,
+  Loader2,
 } from "lucide-react";
 import { SocialAccountItem } from "./types";
 import { InstagramIcon, FacebookIcon, LinkedInIcon } from "@/components/social/SocialIcons";
 
 interface Step4SocialProps {
   socialAccounts: SocialAccountItem[];
+  isSaving?: boolean;
   onUpdate: (fields: { socialAccounts: SocialAccountItem[] }) => void;
   onNext: () => void;
   onBack: () => void;
@@ -57,6 +59,7 @@ const PLATFORMS: PlatformMeta[] = [
 
 export const Step4Social: React.FC<Step4SocialProps> = ({
   socialAccounts,
+  isSaving = false,
   onUpdate,
   onNext,
   onBack,
@@ -281,7 +284,7 @@ export const Step4Social: React.FC<Step4SocialProps> = ({
       </div>
 
       {/* Footer Navigation */}
-      <div className="flex items-center justify-between pt-2">
+      <div className="relative z-50 flex items-center justify-between pt-2">
         <button
           type="button"
           onClick={onBack}
@@ -294,20 +297,31 @@ export const Step4Social: React.FC<Step4SocialProps> = ({
         <div className="flex items-center gap-4">
           <button
             type="button"
+            disabled={isSaving}
             onClick={onNext}
-            className="text-xs font-normal text-slate-400 hover:text-white underline underline-offset-4 cursor-pointer transition-colors"
+            className="text-xs font-normal text-slate-400 hover:text-white underline underline-offset-4 cursor-pointer transition-colors disabled:opacity-50"
           >
             Skip for now
           </button>
 
           <button
             type="button"
+            disabled={isSaving}
             onClick={onNext}
             style={{ background: "linear-gradient(90deg, #7d36fa 0%, #be32ff 33%, #f0449b 67%, #fc9a5d 100%)" }}
-            className="group px-8 py-3 rounded-full text-white font-normal text-xs sm:text-sm border border-white/20 flex items-center gap-2 cursor-pointer transition-all hover:scale-[1.02] active:scale-[0.98]"
+            className="group px-8 py-3 rounded-full text-white font-normal text-xs sm:text-sm border border-white/20 flex items-center gap-2 cursor-pointer transition-all disabled:opacity-60 disabled:cursor-not-allowed hover:scale-[1.02] active:scale-[0.98]"
           >
-            <span>Continue</span>
-            <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+            {isSaving ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>Saving...</span>
+              </>
+            ) : (
+              <>
+                <span>Continue</span>
+                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+              </>
+            )}
           </button>
         </div>
       </div>

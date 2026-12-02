@@ -101,6 +101,8 @@ export const CreatorOnboardingContainer: React.FC = () => {
       const nextStep = 2;
       setData((prev) => ({ ...prev, step: nextStep }));
       await creatorOnboardingService.saveProgressStep(nextStep, userId);
+    } catch (_) {
+      // Progress sync is best-effort for Step 1 welcome transition
     } finally {
       setIsSaving(false);
     }
@@ -277,9 +279,9 @@ export const CreatorOnboardingContainer: React.FC = () => {
         )}
 
         {/* Step Component Content */}
-        <main className={`flex-1 flex flex-col ${currentStep === 1 ? "justify-start pt-0" : "justify-start pt-2 pb-12"}`}>
+        <main className={`relative z-20 flex-1 flex flex-col ${currentStep === 1 ? "justify-start pt-0 pb-10" : "justify-start pt-2 pb-24"}`}>
           {currentStep === 1 && (
-            <Step1Welcome onNext={handleStep1Next} />
+            <Step1Welcome onNext={handleStep1Next} isSaving={isSaving} />
           )}
 
           {currentStep === 2 && (
@@ -290,6 +292,7 @@ export const CreatorOnboardingContainer: React.FC = () => {
               bio={data.bio}
               location={data.location}
               gender={data.gender}
+              isSaving={isSaving}
               onUpdate={handleUpdate}
               onNext={handleStep2Next}
               onBack={handleBackStep}
@@ -300,6 +303,7 @@ export const CreatorOnboardingContainer: React.FC = () => {
             <Step3Niche
               selectedNiches={data.niches}
               customNiche={data.customNiche}
+              isSaving={isSaving}
               onUpdate={handleUpdate}
               onNext={handleStep3Next}
               onBack={handleBackStep}
@@ -309,6 +313,7 @@ export const CreatorOnboardingContainer: React.FC = () => {
           {currentStep === 4 && (
             <Step4Social
               socialAccounts={data.socialAccounts}
+              isSaving={isSaving}
               onUpdate={handleUpdate}
               onNext={handleStep4Next}
               onBack={handleBackStep}
@@ -318,6 +323,7 @@ export const CreatorOnboardingContainer: React.FC = () => {
           {currentStep === 5 && (
             <Step5Goals
               selectedGoals={data.goals}
+              isSaving={isSaving}
               onUpdate={handleUpdate}
               onNext={handleStep5Next}
               onBack={handleBackStep}
@@ -338,6 +344,21 @@ export const CreatorOnboardingContainer: React.FC = () => {
               creatorName={data.fullName}
               onGoToDashboard={handleGoToDashboard}
             />
+          )}
+
+          {/* Bottom-visible Save Error notice right below step content so it's never hidden above scroll */}
+          {saveError && (
+            <div className="max-w-2xl mx-auto w-full mt-4 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
+              <span className="flex-1">{saveError}</span>
+              <button
+                type="button"
+                onClick={() => setSaveError(null)}
+                className="text-rose-400 hover:text-white text-xs cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
           )}
         </main>
       </div>
