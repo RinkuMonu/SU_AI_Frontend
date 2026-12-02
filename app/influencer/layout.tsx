@@ -16,7 +16,6 @@ import {
   Menu, 
   X, 
   ShieldCheck,
-  ArrowLeft,
   Headphones
 } from 'lucide-react';
 import { useAuth } from '@/components/auth/AuthProvider';
@@ -198,17 +197,6 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
               </Link>
             );
           })}
-
-          {/* Switch to Business Hub (Single clean secondary link) */}
-          <div className="pt-4 mt-4 border-t border-white/5">
-            <Link
-              href="/dashboard"
-              className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-medium tracking-[0.035em] text-neutral-400 hover:text-white hover:bg-white/[0.04] transition-colors"
-            >
-              <ArrowLeft className="w-3.5 h-3.5 text-neutral-500" />
-              <span className="tracking-[0.035em]">Switch to Brand App</span>
-            </Link>
-          </div>
         </div>
 
         {/* Creator Identity & Logout */}
