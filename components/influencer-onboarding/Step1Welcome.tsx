@@ -15,8 +15,13 @@ export const Step1Welcome: React.FC<Step1WelcomeProps> = ({ onNext }) => {
         <div className="space-y-2.5">
           <h1 className="text-3xl sm:text-4xl lg:text-[46px] font-normal text-white tracking-tight leading-[1.12]">
             Become a{" "}
-            <span className="bg-gradient-to-r from-[#A855F7] via-[#EC4899] to-[#F0449B] bg-clip-text text-transparent block">
-              DhandaGrow Creator
+            <span className="block">
+              <span
+                style={{ backgroundImage: "linear-gradient(90deg, #7d36fa 0%, #be32ff 33%, #f0449b 67%, #fc9a5d 100%)" }}
+                className="inline-block bg-clip-text text-transparent drop-shadow-[0_0_24px_rgba(240,68,155,0.28)]"
+              >
+                DhandaGrow Creator
+              </span>
             </span>
           </h1>
           <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-md">

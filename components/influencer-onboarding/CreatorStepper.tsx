@@ -26,12 +26,12 @@ export const CreatorStepper: React.FC<CreatorStepperProps> = ({
       {/* Top Header Row matching Option / Reference */}
       <div className={`flex items-center justify-between ${currentStep === 1 ? "pb-1 mb-1" : "pb-4 mb-5"}`}>
         <div className="flex items-center gap-3">
-          {currentStep >= 2 && currentStep <= 6 && onBack && (
+          {currentStep >= 1 && currentStep <= 6 && onBack && (
             <button
               type="button"
               onClick={onBack}
-              aria-label="Go back to previous step"
-              title="Back"
+              aria-label={currentStep === 1 ? "Go back to role selection" : "Go back to previous step"}
+              title={currentStep === 1 ? "Back to Role Selection" : "Back"}
               className="w-9 h-9 rounded-full bg-white/5 hover:bg-white/15 border border-white/15 hover:border-purple-400/50 text-slate-200 hover:text-white flex items-center justify-center transition-all duration-200 cursor-pointer hover:-translate-x-0.5 active:scale-95 shrink-0"
             >
               <ArrowLeft className="w-4 h-4" />
@@ -58,11 +58,14 @@ export const CreatorStepper: React.FC<CreatorStepperProps> = ({
           <button
             type="button"
             onClick={logout}
-            className="flex items-center justify-center gap-2.5 px-6 sm:px-7 py-2 rounded-full bg-white/5 hover:bg-rose-500/15 border border-white/15 hover:border-rose-400/40 text-xs sm:text-sm font-medium tracking-wider text-slate-200 hover:text-rose-300 transition-all duration-200 cursor-pointer whitespace-nowrap hover:scale-[1.03] active:scale-[0.98]"
+            className="group relative overflow-hidden flex items-center justify-center gap-2 px-5 sm:px-6 py-2 rounded-full bg-gradient-to-r from-slate-900/90 via-[#1f1235]/90 to-rose-950/75 hover:from-rose-600/30 hover:via-pink-600/25 hover:to-purple-600/30 backdrop-blur-md border border-rose-400/35 hover:border-rose-400/75 text-xs sm:text-sm font-medium tracking-wide text-slate-100 hover:text-white shadow-[0_4px_18px_rgba(244,63,94,0.18)] hover:shadow-[0_6px_26px_rgba(244,63,94,0.4)] transition-all duration-300 cursor-pointer whitespace-nowrap hover:scale-[1.03] active:scale-[0.98]"
             title="Log out and return to mobile login"
           >
-            <LogOut className="w-4 h-4 shrink-0" />
-            <span>Log Out</span>
+            <span className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/15 to-transparent" />
+            <span className="relative z-10 w-5 h-5 rounded-full bg-rose-500/20 border border-rose-400/30 flex items-center justify-center text-rose-300 group-hover:text-rose-200 group-hover:bg-rose-500/35 transition-colors">
+              <LogOut className="w-3 h-3 shrink-0" />
+            </span>
+            <span className="relative z-10">Log Out</span>
           </button>
         </div>
       </div>
