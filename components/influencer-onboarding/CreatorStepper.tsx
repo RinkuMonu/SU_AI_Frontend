@@ -20,9 +20,9 @@ export const CreatorStepper: React.FC<CreatorStepperProps> = ({
   const steps = [1, 2, 3, 4, 5, 6, 7];
 
   return (
-    <div className={`w-full ${currentStep === 1 ? "pb-1" : "pb-4"}`}>
+    <div className={`w-full ${currentStep === 1 ? "pb-0" : "pb-4"}`}>
       {/* Top Header Row matching Option / Reference */}
-      <div className={`flex items-center justify-between pb-3.5 border-b border-white/10 ${currentStep === 1 ? "mb-2" : "mb-5"}`}>
+      <div className={`flex items-center justify-between ${currentStep === 1 ? "pb-1 mb-1" : "pb-4 mb-5"}`}>
         <div className="flex items-center gap-3">
           <Logo size="default" variant="horizontal" theme="dark" />
         </div>
@@ -45,11 +45,11 @@ export const CreatorStepper: React.FC<CreatorStepperProps> = ({
           <button
             type="button"
             onClick={logout}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 hover:bg-rose-500/10 border border-white/10 hover:border-rose-500/30 text-xs font-medium text-slate-300 hover:text-rose-400 transition-colors cursor-pointer"
+            className="flex items-center justify-center gap-2.5 px-6 sm:px-7 py-2 rounded-full bg-white/5 hover:bg-rose-500/15 border border-white/15 hover:border-rose-400/40 text-xs sm:text-sm font-medium tracking-wider text-slate-200 hover:text-rose-300 transition-all duration-200 cursor-pointer whitespace-nowrap hover:scale-[1.03] active:scale-[0.98]"
             title="Log out and return to mobile login"
           >
-            <LogOut className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Log Out</span>
+            <LogOut className="w-4 h-4 shrink-0" />
+            <span>Log Out</span>
           </button>
         </div>
       </div>
