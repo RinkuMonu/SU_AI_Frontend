@@ -218,7 +218,7 @@ export const CreatorOnboardingContainer: React.FC = () => {
       <div className="absolute bottom-0 right-1/4 w-[500px] h-[300px] bg-gradient-to-tl from-[#EC4899]/15 via-[#A855F7]/10 to-transparent blur-[120px] pointer-events-none -z-10" />
 
       {/* Main Container */}
-      <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 py-3 sm:py-4 flex-1 flex flex-col">
+      <div className={`w-full ${currentStep === 1 ? "max-w-6xl" : "max-w-4xl"} mx-auto px-4 sm:px-6 py-3 sm:py-4 flex-1 flex flex-col`}>
         {/* Top Header & Horizontal Progress Tracker */}
         <CreatorStepper
           currentStep={currentStep}
