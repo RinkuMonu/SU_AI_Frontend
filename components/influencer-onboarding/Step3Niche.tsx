@@ -95,7 +95,7 @@ export const Step3Niche: React.FC<Step3NicheProps> = ({
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto space-y-6 py-2 pb-6 animate-in fade-in duration-300">
+    <div className="w-full max-w-4xl mx-auto space-y-5 py-1 pb-4 animate-in fade-in duration-300">
       {/* Header */}
       <div className="text-center space-y-2">
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-400/25 text-[11px] font-normal uppercase tracking-wider text-purple-300">
@@ -122,7 +122,7 @@ export const Step3Niche: React.FC<Step3NicheProps> = ({
       )}
 
       {/* 3x3 Grid of 9 Larger Niche Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
         {NICHE_OPTIONS.map((item) => {
           const isSelected = selectedNiches.includes(item.id);
           const Icon = item.icon;
@@ -132,7 +132,7 @@ export const Step3Niche: React.FC<Step3NicheProps> = ({
               key={item.id}
               type="button"
               onClick={() => toggleNiche(item.id)}
-              className={`relative overflow-hidden flex flex-col items-center justify-center min-h-[156px] sm:min-h-[172px] p-6 sm:p-7 rounded-2xl border transition-all duration-300 text-center group cursor-pointer hover:-translate-y-1 ${
+              className={`relative overflow-hidden flex flex-col items-center justify-center min-h-[132px] sm:min-h-[144px] p-5 rounded-2xl border transition-all duration-300 text-center group cursor-pointer hover:-translate-y-1 ${
                 isSelected
                   ? "bg-gradient-to-br from-[#161b3d] via-[#0e1533] to-[#1a1030] border-purple-400/70"
                   : "bg-gradient-to-br from-[#101836]/90 via-[#0B132B]/90 to-[#090f24]/95 hover:from-[#141f45] hover:to-[#0d1633] border-white/10 hover:border-purple-400/35"
@@ -164,13 +164,13 @@ export const Step3Niche: React.FC<Step3NicheProps> = ({
 
               {/* Icon Container */}
               <div
-                className={`relative z-10 w-14 h-14 rounded-2xl flex items-center justify-center mb-3.5 transition-all duration-300 group-hover:scale-105 ${
+                className={`relative z-10 w-12 h-12 rounded-2xl flex items-center justify-center mb-3 transition-all duration-300 group-hover:scale-105 ${
                   isSelected
                     ? "bg-gradient-to-br from-[#7d36fa] via-[#be32ff] to-[#f0449b] text-white"
                     : "bg-[#121e46] border border-white/10 text-slate-300 group-hover:text-white group-hover:border-purple-400/30"
                 }`}
               >
-                <Icon className="w-6 h-6" />
+                <Icon className="w-5 h-5" />
               </div>
 
               {/* Title */}

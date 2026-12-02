@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { CreatorStepper } from "./CreatorStepper";
 import { Step1Welcome } from "./Step1Welcome";
@@ -211,17 +211,38 @@ export const CreatorOnboardingContainer: React.FC = () => {
   };
 
   const currentStep = data.step;
+  const containerRef = useRef<HTMLDivElement>(null);
 
-  // Smoothly scroll to top when switching between onboarding steps
+  // Reset scroll to top on step transitions & notify Lenis immediately
   useEffect(() => {
     if (isAuthLoading || isInitializing) return;
     if (typeof window === "undefined") return;
     const lenis = (window as any).__lenis || (window as any).lenis;
-    if (lenis && typeof lenis.scrollTo === "function") {
-      lenis.scrollTo(0, { duration: 0.7 });
+    if (lenis) {
+      if (typeof lenis.resize === "function") lenis.resize();
+      if (typeof lenis.scrollTo === "function") {
+        lenis.scrollTo(0, { immediate: true });
+      }
     } else {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: "auto" });
     }
+  }, [currentStep, isAuthLoading, isInitializing]);
+
+  // Keep Lenis scroll bounds accurate whenever step content resizes (e.g. toggling custom niche input)
+  useEffect(() => {
+    if (typeof window === "undefined" || !containerRef.current) return;
+    const el = containerRef.current;
+    const resizeLenis = () => {
+      const lenis = (window as any).__lenis || (window as any).lenis;
+      if (lenis && typeof lenis.resize === "function") {
+        lenis.resize();
+      }
+    };
+    resizeLenis();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => resizeLenis());
+    observer.observe(el);
+    return () => observer.disconnect();
   }, [currentStep, isAuthLoading, isInitializing]);
 
   if (isAuthLoading || isInitializing) {
@@ -238,7 +259,10 @@ export const CreatorOnboardingContainer: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen relative overflow-x-clip bg-[#071023] text-white flex flex-col justify-between selection:bg-[#BE32FF] selection:text-white">
+    <div
+      ref={containerRef}
+      className="min-h-screen relative overflow-x-clip bg-[#071023] text-white flex flex-col justify-between selection:bg-[#BE32FF] selection:text-white"
+    >
       {currentStep === 1 ? (
         <>
           {/* Full-bleed Studio Hero Background matching reference */}
@@ -291,7 +315,7 @@ export const CreatorOnboardingContainer: React.FC = () => {
         )}
 
         {/* Step Component Content */}
-        <main className={`relative z-20 flex-1 flex flex-col ${currentStep === 1 ? "justify-start pt-0 pb-10" : "justify-start pt-2 pb-24"}`}>
+        <main className={`relative z-20 flex-1 flex flex-col ${currentStep === 1 ? "justify-start pt-0 pb-10" : "justify-start pt-1 pb-14"}`}>
           {currentStep === 1 && (
             <Step1Welcome onNext={handleStep1Next} isSaving={isSaving} />
           )}

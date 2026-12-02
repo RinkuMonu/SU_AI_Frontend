@@ -24,7 +24,7 @@ export const CreatorStepper: React.FC<CreatorStepperProps> = ({
   return (
     <div className={`relative z-30 w-full ${currentStep === 1 ? "pb-0" : "pb-4"}`}>
       {/* Top Header Row matching Option / Reference */}
-      <div className={`relative z-30 flex items-center justify-between ${currentStep === 1 ? "pb-1 mb-1" : "pb-4 mb-5"}`}>
+      <div className={`relative z-30 flex items-center justify-between ${currentStep === 1 ? "pb-1 mb-1" : "pb-3 mb-4"}`}>
         <div className="flex items-center gap-3">
           {onBack && (
             <button
@@ -72,7 +72,7 @@ export const CreatorStepper: React.FC<CreatorStepperProps> = ({
 
       {/* 7-Step Horizontal Stepper (shown for steps 2 to 6) */}
       {currentStep >= 2 && currentStep <= 6 && (
-        <div className="relative z-20 max-w-2xl mx-auto mb-7 px-5 py-3.5 rounded-2xl bg-[#0B132B]/75 backdrop-blur-xl border border-white/10 shadow-xl">
+        <div className="relative z-20 max-w-2xl mx-auto mb-5 px-5 py-3 rounded-2xl bg-[#0B132B]/75 backdrop-blur-xl border border-white/10 shadow-xl">
           <div className="relative">
             {/* Background track */}
             <div className="pointer-events-none absolute top-4 left-5 right-5 h-[2px] bg-white/10 rounded-full -z-0" />
