@@ -46,11 +46,11 @@ export const CreatorStepper: React.FC<CreatorStepperProps> = ({
               Creator Onboarding
             </span>
           ) : currentStep <= 6 ? (
-            <span className="text-xs sm:text-sm font-semibold text-slate-300">
-              Step <span className="text-white font-bold">{currentStep}</span> of 7
+            <span className="px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs sm:text-sm font-medium text-slate-300">
+              Step <span className="text-white font-medium">{currentStep}</span> of 7
             </span>
           ) : (
-            <span className="px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+            <span className="px-3.5 py-1.5 rounded-full text-xs font-medium uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
               Account Ready
             </span>
           )}
@@ -72,45 +72,73 @@ export const CreatorStepper: React.FC<CreatorStepperProps> = ({
 
       {/* 7-Step Horizontal Stepper (shown for steps 2 to 6) */}
       {currentStep >= 2 && currentStep <= 6 && (
-        <div className="relative max-w-xl mx-auto px-4 mb-6">
-          {/* Background track */}
-          <div className="absolute top-1/2 -translate-y-1/2 left-8 right-8 h-[2px] bg-white/10 -z-0" />
+        <div className="max-w-2xl mx-auto mb-7 px-5 py-3.5 rounded-2xl bg-[#0B132B]/75 backdrop-blur-xl border border-white/10 shadow-xl">
+          <div className="relative">
+            {/* Background track */}
+            <div className="absolute top-4 left-5 right-5 h-[2px] bg-white/10 rounded-full -z-0" />
 
-          {/* Active progress track */}
-          <div
-            className="absolute top-1/2 -translate-y-1/2 left-8 h-[2px] bg-gradient-to-r from-[#A855F7] to-[#EC4899] shadow-[0_0_12px_rgba(236,72,153,0.55)] transition-all duration-300 -z-0"
-            style={{ width: `calc(${((currentStep - 1) / (steps.length - 1)) * 100}% * 0.85)` }}
-          />
+            {/* Active progress track */}
+            <div
+              className="absolute top-4 left-5 h-[2px] rounded-full transition-all duration-500 -z-0"
+              style={{
+                width: `calc(${((currentStep - 1) / (steps.length - 1)) * 100}% * 0.9)`,
+                background: "linear-gradient(90deg, #7d36fa 0%, #be32ff 33%, #f0449b 67%, #fc9a5d 100%)",
+              }}
+            />
 
-          {/* Circles */}
-          <div className="flex items-center justify-between relative z-10">
-            {steps.map((s) => {
-              const isCompleted = s < currentStep;
-              const isCurrent = s === currentStep;
-              const isClickable = canNavigateToStep ? canNavigateToStep(s) : s < currentStep;
+            {/* Step Nodes + Labels */}
+            <div className="flex items-start justify-between relative z-10">
+              {[
+                { num: 1, label: "Intro" },
+                { num: 2, label: "Profile" },
+                { num: 3, label: "Niche" },
+                { num: 4, label: "Socials" },
+                { num: 5, label: "Goals" },
+                { num: 6, label: "Review" },
+                { num: 7, label: "Ready" },
+              ].map(({ num: s, label }) => {
+                const isCompleted = s < currentStep;
+                const isCurrent = s === currentStep;
+                const isClickable = canNavigateToStep ? canNavigateToStep(s) : s < currentStep;
 
-              return (
-                <button
-                  key={s}
-                  type="button"
-                  disabled={!isClickable}
-                  onClick={() => onStepClick && isClickable && onStepClick(s)}
-                  className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-200 ${
-                    isCurrent
-                      ? "bg-gradient-to-r from-[#A855F7] to-[#EC4899] text-white shadow-[0_0_15px_rgba(236,72,153,0.6)] ring-2 ring-[#EC4899]/40 scale-110"
-                      : isCompleted
-                      ? "bg-gradient-to-r from-[#7C3AED] to-[#A855F7] text-white shadow-sm"
-                      : "bg-[#0E1838] text-slate-400 border border-white/15"
-                  } ${isClickable ? "cursor-pointer hover:scale-105" : "cursor-default"}`}
-                >
-                  {isCompleted ? (
-                    <Check className="w-3.5 h-3.5 text-white stroke-[3]" />
-                  ) : (
-                    <span>{s}</span>
-                  )}
-                </button>
-              );
-            })}
+                return (
+                  <div key={s} className="flex flex-col items-center gap-1.5 min-w-[36px] sm:min-w-[52px]">
+                    <button
+                      type="button"
+                      disabled={!isClickable}
+                      onClick={() => onStepClick && isClickable && onStepClick(s)}
+                      className={`relative w-8 h-8 rounded-full flex items-center justify-center text-xs font-medium transition-all duration-300 ${
+                        isCurrent
+                          ? "bg-gradient-to-r from-[#A855F7] via-[#EC4899] to-[#FC9A5D] text-white ring-4 ring-[#EC4899]/20 scale-110"
+                          : isCompleted
+                          ? "bg-gradient-to-r from-[#7C3AED] to-[#A855F7] text-white shadow-sm"
+                          : "bg-[#0E1838] text-slate-400 border border-white/15"
+                      } ${isClickable ? "cursor-pointer hover:scale-105 hover:border-purple-400/50" : "cursor-default"}`}
+                    >
+                      {isCurrent && (
+                        <span className="pointer-events-none absolute inset-0 rounded-full border border-white/40 animate-ping opacity-25" />
+                      )}
+                      {isCompleted ? (
+                        <Check className="w-3.5 h-3.5 text-white stroke-[2.5]" />
+                      ) : (
+                        <span>{s}</span>
+                      )}
+                    </button>
+                    <span
+                      className={`hidden sm:block text-[10px] font-medium tracking-wide transition-colors ${
+                        isCurrent
+                          ? "text-pink-300"
+                          : isCompleted
+                          ? "text-purple-300/90"
+                          : "text-slate-500"
+                      }`}
+                    >
+                      {label}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       )}
