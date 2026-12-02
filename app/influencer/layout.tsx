@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { 
@@ -42,18 +42,30 @@ const resolveAvatarUrl = (url?: string | null) => {
   return `${cleanBase}${trimmed.startsWith('/') ? '' : '/'}${trimmed}`;
 };
 
+const emptySubscribe = () => () => {};
+
+interface LayoutUserExtras {
+  id?: string;
+  _id?: string;
+  firstName?: string;
+  username?: string;
+  profileImageUrl?: string;
+  image?: string;
+}
+
 export default function InfluencerLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { logout, user } = useAuth();
-  const userId = user?.id || (user as any)?._id;
+  const userExtras = user as (typeof user & LayoutUserExtras) | null;
+  const userId = userExtras?.id || userExtras?._id;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
   const [profile, setProfile] = useState<InfluencerProfile | null>(null);
-  const [unreadChatCount, setUnreadChatCount] = useState<number>(3);
+  const [unreadChatCount, setUnreadChatCount] = useState<number>(0);
   const [isVerified, setIsVerified] = useState(false);
+  const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
 
   useEffect(() => {
-    setMounted(true);
     // Instant fallback from local onboarding cache if available
     try {
       creatorOnboardingService.loadOnboardingData(user).then((local) => {
@@ -63,7 +75,7 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
             full_name: local.fullName,
             username: local.username,
             profile_image: local.profileImage
-          } as any));
+          } as InfluencerProfile));
         }
       }).catch(() => {});
     } catch {}
@@ -74,14 +86,20 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
       }
     }).catch(() => {});
 
-    // Load unread chat count
+    // Load social verification status & real dashboard unread chat count
     influencerSocialService.getStatus().then((s) => {
       setIsVerified(Boolean(s && s.total_verified > 0));
     }).catch(() => setIsVerified(false));
 
-    chatService.getTotalUnreadCount(userId).then((count) => {
-      setUnreadChatCount(count > 0 ? count : 3);
-    }).catch(() => {});
+    influencerService.getDashboard().then((res) => {
+      if (res?.success && res.data && typeof res.data.unread_chat_count === 'number') {
+        setUnreadChatCount(res.data.unread_chat_count);
+      }
+    }).catch(() => {
+      chatService.getTotalUnreadCount(userId).then((count) => {
+        setUnreadChatCount(count || 0);
+      }).catch(() => {});
+    });
   }, [user, userId, pathname]);
 
   // STRICT 8 NAVIGATION ITEMS SPECIFIED BY REQUIREMENT B
@@ -97,9 +115,12 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
   ];
 
   const cleanFullName = profile?.fullName || profile?.full_name || (user?.fullName && !user.fullName.startsWith('User ') ? user.fullName : (user?.name && !user.name.startsWith('User ') ? user.name : ''));
-  const displayName = mounted ? (cleanFullName || (user as any)?.firstName || 'Sejal Gupta') : 'Sejal Gupta';
-  const cleanUsername = profile?.username || (user as any)?.username;
+  const displayName = mounted ? (cleanFullName || userExtras?.firstName || 'Creator') : 'Creator';
+  const cleanUsername = profile?.username || userExtras?.username;
   const displaySubtitle = mounted ? (cleanUsername ? `@${cleanUsername.replace(/^@/, '')}` : (user?.email || user?.phone || user?.phone_number || 'Creator Partner')) : 'Creator Partner';
+  const rawAvatar = profile?.profile_image || userExtras?.profileImageUrl || userExtras?.image;
+  const resolvedSidebarAvatar = resolveAvatarUrl(rawAvatar);
+  const avatarError = Boolean(resolvedSidebarAvatar && failedAvatarUrl === resolvedSidebarAvatar);
   const userInitial = displayName.charAt(0).toUpperCase();
   const isChats = pathname?.startsWith('/influencer/chats');
   const isPortfolio = pathname === '/influencer/portfolio';
@@ -196,19 +217,18 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
               className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#fc9a5d] via-[#f0449b] to-[#be32ff] p-0.5 shadow-md shrink-0 overflow-hidden"
             >
               <div className="w-full h-full bg-[#0b0c13] rounded-[9px] flex items-center justify-center overflow-hidden">
-                {(profile?.profile_image || (user as any)?.profileImageUrl || (user as any)?.image) ? (
+                {!avatarError && resolvedSidebarAvatar ? (
                   <img 
-                    src={resolveAvatarUrl(profile?.profile_image || (user as any)?.profileImageUrl || (user as any)?.image)} 
+                    src={resolvedSidebarAvatar} 
                     alt={displayName} 
                     className="w-full h-full object-cover"
                     onError={(e) => {
                       const target = e.currentTarget;
-                      const raw = profile?.profile_image || (user as any)?.profileImageUrl || (user as any)?.image;
-                      if (!target.dataset.triedLocalhost && raw && raw.startsWith('/')) {
+                      if (!target.dataset.triedLocalhost && rawAvatar && rawAvatar.startsWith('/')) {
                         target.dataset.triedLocalhost = 'true';
-                        target.src = `http://localhost:8000${raw}`;
+                        target.src = `http://localhost:8000${rawAvatar}`;
                       } else {
-                        target.src = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80';
+                        setFailedAvatarUrl(resolvedSidebarAvatar);
                       }
                     }}
                   />
