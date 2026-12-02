@@ -66,8 +66,20 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
   const [isVerified, setIsVerified] = useState(false);
   const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
   const [showSignupSnackbar, setShowSignupSnackbar] = useState(false);
+  const [snackbarBarActive, setSnackbarBarActive] = useState(false);
 
   const snackbarDismissKey = `dhandagrow_creator_signup_snackbar_dismissed_${userId || 'default'}`;
+
+  const handleDismissSnackbar = React.useCallback(() => {
+    setShowSignupSnackbar(false);
+    setSnackbarBarActive(false);
+    try {
+      if (typeof window !== 'undefined') {
+        sessionStorage.removeItem('dhandagrow_creator_signup_snackbar');
+        localStorage.setItem(snackbarDismissKey, '1');
+      }
+    } catch {}
+  }, [snackbarDismissKey]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -80,15 +92,25 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
     } catch {}
   }, [pathname, snackbarDismissKey]);
 
-  const handleDismissSnackbar = () => {
-    setShowSignupSnackbar(false);
-    try {
-      if (typeof window !== 'undefined') {
-        sessionStorage.removeItem('dhandagrow_creator_signup_snackbar');
-        localStorage.setItem(snackbarDismissKey, '1');
-      }
-    } catch {}
-  };
+  useEffect(() => {
+    if (!showSignupSnackbar) {
+      setSnackbarBarActive(false);
+      return;
+    }
+
+    const startTimer = window.setTimeout(() => {
+      setSnackbarBarActive(true);
+    }, 40);
+
+    const closeTimer = window.setTimeout(() => {
+      handleDismissSnackbar();
+    }, 4500);
+
+    return () => {
+      window.clearTimeout(startTimer);
+      window.clearTimeout(closeTimer);
+    };
+  }, [showSignupSnackbar, handleDismissSnackbar]);
 
   useEffect(() => {
     // Instant fallback from local onboarding cache if available
@@ -149,6 +171,51 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
   const userInitial = displayName.charAt(0).toUpperCase();
   const isChats = pathname?.startsWith('/influencer/chats');
   const isPortfolio = pathname === '/influencer/portfolio';
+
+  const renderSignupSnackbar = (wrapperClassName: string) => {
+    if (!showSignupSnackbar) return null;
+    return (
+      <div
+        role="status"
+        aria-live="polite"
+        className={`relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0e241f] via-[#0b132b] to-[#141028] border border-emerald-400/40 px-3.5 py-3 shadow-[0_14px_38px_rgba(0,0,0,0.65)] backdrop-blur-xl animate-in fade-in slide-in-from-bottom-3 duration-300 ${wrapperClassName}`}
+      >
+        <div className="flex items-start gap-2.5 pb-1">
+          <div className="w-7 h-7 rounded-lg bg-emerald-500/15 border border-emerald-400/35 flex items-center justify-center shrink-0 mt-0.5">
+            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-xs font-normal text-white leading-tight">
+              Sign Up Successful!
+            </p>
+            <p className="text-[11px] font-normal text-slate-300 mt-0.5 leading-snug">
+              Welcome to your Creator Dashboard.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleDismissSnackbar}
+            aria-label="Dismiss notification"
+            className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
+        {/* Animated bottom progress line: shrinks from blue to green then auto-closes */}
+        <div className="absolute inset-x-0 bottom-0 h-[3px] bg-white/10 overflow-hidden">
+          <div
+            style={{
+              width: snackbarBarActive ? '0%' : '100%',
+              backgroundColor: snackbarBarActive ? '#22c55e' : '#3b82f6',
+              transition: 'width 4450ms linear, background-color 4450ms linear',
+            }}
+            className="h-full rounded-full"
+          />
+        </div>
+      </div>
+    );
+  };
 
   return (
     <div className={`min-h-screen bg-[#08090d] text-white antialiased selection:bg-[#be32ff]/30 relative ${isChats ? 'h-[100dvh] overflow-hidden md:h-auto md:overflow-visible' : ''}`}>
@@ -235,36 +302,7 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
         </div>
 
         {/* Bottom Side-Panel Signup Successful Snackbar */}
-        {showSignupSnackbar && (
-          <div
-            role="status"
-            aria-live="polite"
-            className="mx-3 mb-2.5 relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0e241f] via-[#0b132b] to-[#141028] border border-emerald-400/45 px-3.5 py-3 shadow-lg animate-in fade-in slide-in-from-bottom-3 duration-300"
-          >
-            <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-emerald-400 via-teal-400 to-[#be32ff]" />
-            <div className="flex items-start gap-2.5">
-              <div className="w-7 h-7 rounded-lg bg-emerald-500/15 border border-emerald-400/35 flex items-center justify-center shrink-0 mt-0.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-xs font-normal text-white leading-tight">
-                  Sign Up Successful!
-                </p>
-                <p className="text-[11px] font-normal text-slate-300 mt-0.5 leading-snug">
-                  Welcome to your Creator Dashboard.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={handleDismissSnackbar}
-                aria-label="Dismiss notification"
-                className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
-        )}
+        {renderSignupSnackbar('mx-3 mb-2.5')}
 
         {/* Creator Identity & Logout */}
         <div className="p-3 border-t border-white/10 bg-[#07080d]/90 space-y-2">
@@ -384,36 +422,7 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
       </div>
 
       {/* Mobile Bottom-Left Signup Successful Snackbar */}
-      {showSignupSnackbar && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="md:hidden fixed bottom-4 left-4 right-4 z-50 overflow-hidden rounded-2xl bg-gradient-to-r from-[#0e241f] via-[#0b132b] to-[#141028] border border-emerald-400/45 px-4 py-3 shadow-[0_14px_38px_rgba(0,0,0,0.65)] backdrop-blur-xl animate-in fade-in slide-in-from-bottom-4 duration-300"
-        >
-          <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-emerald-400 via-teal-400 to-[#be32ff]" />
-          <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-400/35 flex items-center justify-center shrink-0 mt-0.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-normal text-white leading-tight">
-                Sign Up Successful!
-              </p>
-              <p className="text-xs font-normal text-slate-300 mt-1 leading-snug">
-                Welcome to your Creator Dashboard.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={handleDismissSnackbar}
-              aria-label="Dismiss notification"
-              className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        </div>
-      )}
+      {renderSignupSnackbar('md:hidden fixed bottom-4 left-4 right-4 z-50')}
     </div>
   );
 }
