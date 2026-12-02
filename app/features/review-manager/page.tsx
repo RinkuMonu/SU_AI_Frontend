@@ -11,37 +11,37 @@ export default function ReviewManagerPage() {
       <Navbar />
       
       {/* Hero Section */}
-      <section className="pt-20 sm:pt-24 lg:pt-24 pb-12 lg:pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto flex flex-col lg:flex-row items-center gap-16 relative">
-        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-amber-400/10 blur-[100px] rounded-full -z-10" />
+      <section className="pt-24 sm:pt-28 lg:pt-28 pb-12 lg:pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto flex flex-col lg:flex-row items-center gap-10 lg:gap-16 relative overflow-x-clip">
+        <div className="absolute top-0 right-0 w-[320px] sm:w-[500px] h-[320px] sm:h-[500px] bg-amber-400/10 blur-[100px] rounded-full pointer-events-none -z-10" />
         
-        <div className="w-full lg:w-1/2 relative z-10">
-           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-100 border border-amber-200 mb-6">
-              <Star className="w-4 h-4 text-amber-600 fill-amber-600" />
+        <div className="w-full lg:w-1/2 relative z-10 min-w-0">
+           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-100 border border-amber-200 mb-5 sm:mb-6">
+              <Star className="w-4 h-4 text-amber-600 fill-amber-600 shrink-0" />
               <span className="text-xs font-bold text-amber-700 uppercase tracking-wider">AI Review Manager</span>
             </div>
             
-            <h1 className="text-5xl md:text-6xl lg:text-7xl font-extrabold mb-6 tracking-tight text-slate-900 leading-[1.05]">
+            <h1 className="text-3xl min-[375px]:text-4xl sm:text-5xl lg:text-[54px] font-bold mb-4 sm:mb-5 tracking-tight text-slate-900 leading-[1.1]">
               Own your <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-500 to-orange-600">reputation.</span>
             </h1>
             
-            <p className="text-lg md:text-xl text-slate-600 leading-relaxed mb-10 font-medium max-w-lg">
+            <p className="text-sm sm:text-base md:text-lg text-slate-600 leading-relaxed mb-7 sm:mb-9 font-normal max-w-lg">
               Manage your Google My Business, Trustpilot, and Facebook reviews on autopilot. The AI drafts personalized, SEO-optimized replies to 5-star reviews and intelligently escalates negative feedback.
             </p>
             
-            <div className="flex flex-col sm:flex-row gap-4">
-              <Button size="lg" className="h-16 px-10 text-lg rounded-full bg-slate-900 hover:bg-slate-800 text-white font-bold shadow-xl border-0" asChild>
+            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
+              <Button size="lg" className="w-full sm:w-auto h-12 sm:h-14 px-7 sm:px-9 text-sm sm:text-base rounded-full bg-slate-900 hover:bg-slate-800 text-white font-semibold shadow-xl border-0" asChild>
                 <a href="/download">Connect Google My Business</a>
               </Button>
             </div>
             
             {/* Social Proof */}
-            <div className="mt-12 flex items-center gap-6 p-4 bg-white rounded-2xl border border-slate-200 shadow-sm inline-flex">
-              <div className="flex -space-x-3">
-                 <div className="w-10 h-10 rounded-full border-2 border-white bg-slate-200 overflow-hidden"><img src="https://i.pravatar.cc/150?img=12" /></div>
-                 <div className="w-10 h-10 rounded-full border-2 border-white bg-slate-200 overflow-hidden"><img src="https://i.pravatar.cc/150?img=32" /></div>
-                 <div className="w-10 h-10 rounded-full border-2 border-white bg-slate-200 overflow-hidden"><img src="https://i.pravatar.cc/150?img=47" /></div>
+            <div className="mt-8 sm:mt-10 inline-flex flex-wrap items-center gap-4 p-3.5 sm:p-4 bg-white rounded-2xl border border-slate-200 shadow-sm max-w-full">
+              <div className="flex -space-x-3 shrink-0">
+                 <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border-2 border-white bg-slate-200 overflow-hidden"><img src="https://i.pravatar.cc/150?img=12" alt="Customer avatar" className="w-full h-full object-cover" /></div>
+                 <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border-2 border-white bg-slate-200 overflow-hidden"><img src="https://i.pravatar.cc/150?img=32" alt="Customer avatar" className="w-full h-full object-cover" /></div>
+                 <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border-2 border-white bg-slate-200 overflow-hidden"><img src="https://i.pravatar.cc/150?img=47" alt="Customer avatar" className="w-full h-full object-cover" /></div>
               </div>
-              <div className="flex flex-col">
+              <div className="flex flex-col min-w-0">
                  <div className="flex items-center text-amber-500">
                     <Star className="w-4 h-4 fill-current" />
                     <Star className="w-4 h-4 fill-current" />
@@ -49,68 +49,70 @@ export default function ReviewManagerPage() {
                     <Star className="w-4 h-4 fill-current" />
                     <Star className="w-4 h-4 fill-current" />
                  </div>
-                 <span className="text-xs font-bold text-slate-700">"Saved me 10 hours a week."</span>
+                 <span className="text-xs font-semibold text-slate-700 mt-0.5">&quot;Saved me 10 hours a week.&quot;</span>
               </div>
             </div>
         </div>
         
         {/* Review Mockups UI */}
-        <div className="w-full lg:w-1/2 flex flex-col gap-6 relative">
+        <div className="w-full lg:w-1/2 flex flex-col gap-5 sm:gap-6 relative min-w-0">
            
            {/* Positive Review */}
-           <div className="bg-white rounded-3xl p-6 shadow-xl border border-slate-100 transform translate-x-4">
-             <div className="flex justify-between items-start mb-4">
-               <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700 font-bold">JD</div>
-                  <div>
-                    <h4 className="font-bold text-sm">John Doe</h4>
-                    <span className="text-xs text-slate-500">Local Guide • 2 days ago</span>
+           <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-xl border border-slate-100 lg:translate-x-4">
+             <div className="flex justify-between items-start gap-2 mb-3.5 sm:mb-4">
+               <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700 font-bold text-xs sm:text-sm shrink-0">JD</div>
+                  <div className="min-w-0">
+                    <h4 className="font-semibold text-sm text-slate-900 truncate">John Doe</h4>
+                    <span className="text-xs text-slate-500 block truncate">Local Guide • 2 days ago</span>
                   </div>
                </div>
-               <div className="flex items-center gap-1 text-amber-500"><Star className="w-4 h-4 fill-current"/><Star className="w-4 h-4 fill-current"/><Star className="w-4 h-4 fill-current"/><Star className="w-4 h-4 fill-current"/><Star className="w-4 h-4 fill-current"/></div>
+               <div className="flex items-center gap-0.5 sm:gap-1 text-amber-500 shrink-0"><Star className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-current"/><Star className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-current"/><Star className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-current"/><Star className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-current"/><Star className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-current"/></div>
              </div>
-             <p className="text-slate-700 text-sm mb-4 leading-relaxed">
+             <p className="text-slate-700 text-xs sm:text-sm mb-3.5 sm:mb-4 leading-relaxed">
                Amazing experience at the store today! The staff was incredibly helpful and I found exactly what I was looking for. Will definitely be coming back.
              </p>
              
              {/* AI Reply */}
-             <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100 ml-6 relative">
-               <div className="absolute -left-3 top-4 w-6 h-6 bg-amber-100 rounded-full border-2 border-white flex items-center justify-center">
+             <div className="bg-slate-50 rounded-2xl p-3.5 sm:p-4 border border-slate-100 ml-3 sm:ml-6 relative">
+               <div className="absolute -left-3 top-3.5 sm:top-4 w-6 h-6 bg-amber-100 rounded-full border-2 border-white flex items-center justify-center">
                  <Sparkles className="w-3 h-3 text-amber-600" />
                </div>
-               <p className="text-xs font-bold text-slate-900 mb-1">Response from Owner (Auto-Drafted)</p>
-               <p className="text-sm text-slate-600 leading-relaxed">
-                 Thank you so much for the 5-star review, John! We're thrilled to hear you had a great experience with our staff. We look forward to seeing you again soon at DhandaGrow!
+               <p className="text-xs font-semibold text-slate-900 mb-1">Response from Owner (Auto-Drafted)</p>
+               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                 Thank you so much for the 5-star review, John! We&apos;re thrilled to hear you had a great experience with our staff. We look forward to seeing you again soon at DhandaGrow!
                </p>
                <div className="flex items-center gap-2 mt-3">
-                 <Button size="sm" className="h-7 text-xs bg-emerald-500 hover:bg-emerald-600 text-white"><ThumbsUp className="w-3 h-3 mr-1" /> Approve & Post</Button>
+                 <Button size="sm" className="h-8 px-3.5 text-xs bg-emerald-500 hover:bg-emerald-600 text-white cursor-pointer"><ThumbsUp className="w-3 h-3 mr-1" /> Approve &amp; Post</Button>
                </div>
              </div>
            </div>
 
            {/* Negative Review Flag */}
-           <div className="bg-white rounded-3xl p-6 shadow-xl border border-red-100 transform -translate-x-4">
-             <div className="flex justify-between items-start mb-4">
-               <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center text-red-700 font-bold">SM</div>
-                  <div>
-                    <h4 className="font-bold text-sm">Sarah M.</h4>
-                    <span className="text-xs text-slate-500">1 review • Just now</span>
+           <div className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-xl border border-red-100 lg:-translate-x-4">
+             <div className="flex justify-between items-start gap-2 mb-3.5 sm:mb-4">
+               <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-red-100 flex items-center justify-center text-red-700 font-bold text-xs sm:text-sm shrink-0">SM</div>
+                  <div className="min-w-0">
+                    <h4 className="font-semibold text-sm text-slate-900 truncate">Sarah M.</h4>
+                    <span className="text-xs text-slate-500 block truncate">1 review • Just now</span>
                   </div>
                </div>
-               <div className="flex items-center gap-1 text-amber-500"><Star className="w-4 h-4 fill-current"/><Star className="w-4 h-4 text-slate-200"/><Star className="w-4 h-4 text-slate-200"/><Star className="w-4 h-4 text-slate-200"/><Star className="w-4 h-4 text-slate-200"/></div>
+               <div className="flex items-center gap-0.5 sm:gap-1 text-amber-500 shrink-0"><Star className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-current"/><Star className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-200"/><Star className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-200"/><Star className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-200"/><Star className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-200"/></div>
              </div>
-             <p className="text-slate-700 text-sm mb-4 leading-relaxed">
+             <p className="text-slate-700 text-xs sm:text-sm mb-3.5 sm:mb-4 leading-relaxed">
                I waited for 30 minutes and no one attended to me. Very disappointing service.
              </p>
              
-             <div className="bg-red-50 rounded-2xl p-3 border border-red-100 flex items-center gap-3">
-               <ShieldAlert className="w-5 h-5 text-red-500" />
-               <div className="flex-1">
-                 <p className="text-xs font-bold text-red-800">Critical Alert: Poor Service Flag</p>
-                 <p className="text-[10px] text-red-600">AI paused auto-reply and escalated to Manager.</p>
+             <div className="bg-red-50 rounded-2xl p-3 sm:p-3.5 border border-red-100 flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3">
+               <div className="flex items-start gap-2.5 flex-1 min-w-0">
+                 <ShieldAlert className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />
+                 <div className="min-w-0">
+                   <p className="text-xs font-semibold text-red-800">Critical Alert: Poor Service Flag</p>
+                   <p className="text-[11px] text-red-600 leading-snug mt-0.5">AI paused auto-reply and escalated to Manager.</p>
+                 </div>
                </div>
-               <Button size="sm" variant="outline" className="h-7 text-xs border-red-200 text-red-700 bg-white">Handle Manually</Button>
+               <Button size="sm" variant="outline" className="w-full sm:w-auto h-8 px-3.5 text-xs border-red-200 text-red-700 bg-white hover:bg-red-100/60 shrink-0 cursor-pointer">Handle Manually</Button>
              </div>
            </div>
            
@@ -122,13 +124,13 @@ export default function ReviewManagerPage() {
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[250px] bg-gradient-to-r from-amber-100/30 via-rose-100/20 to-emerald-100/30 blur-[110px] rounded-full pointer-events-none" />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-           <div className="text-center mb-14 sm:mb-16">
+           <div className="text-center mb-10 sm:mb-14">
              <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-700 text-xs font-semibold uppercase tracking-wider mb-4 shadow-2xs">
                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
                <span>Core Capabilities</span>
              </div>
-             <h2 className="text-3xl md:text-5xl font-bold tracking-tight mb-4 text-slate-900">Why managing reviews matters.</h2>
-             <p className="text-slate-500 text-lg max-w-2xl mx-auto">Replying to reviews isn&apos;t just polite—it&apos;s the #1 driver for local SEO and customer trust.</p>
+             <h2 className="text-2xl sm:text-3xl md:text-[36px] font-semibold tracking-tight mb-3 text-slate-900 leading-tight">Why managing reviews matters.</h2>
+             <p className="text-slate-500 text-sm sm:text-base max-w-2xl mx-auto">Replying to reviews isn&apos;t just polite—it&apos;s the #1 driver for local SEO and customer trust.</p>
            </div>
 
            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
@@ -244,14 +246,14 @@ export default function ReviewManagerPage() {
       {/* CTA */}
       <FeatureShowcaseSection feature="review-manager" />
       <FeatureExpansionSections feature="review-manager" />
-      <section className="py-10 sm:py-12 bg-slate-900 text-center">
-         <div className="max-w-4xl mx-auto px-4">
-           <HeartHandshake className="w-12 h-12 sm:w-14 sm:h-14 text-amber-500 mx-auto mb-4" />
-           <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white mb-4">Build a 5-Star Brand.</h2>
-           <p className="text-lg sm:text-xl text-slate-400 mb-6 sm:mb-7">Protect your online reputation without spending hours writing replies.</p>
+      <section className="py-12 sm:py-16 bg-slate-900 text-center">
+         <div className="max-w-4xl mx-auto px-4 sm:px-6">
+           <HeartHandshake className="w-11 h-11 sm:w-14 sm:h-14 text-amber-500 mx-auto mb-4" />
+           <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-white mb-3">Build a 5-Star Brand.</h2>
+           <p className="text-sm sm:text-lg text-slate-400 mb-6 sm:mb-7 max-w-xl mx-auto">Protect your online reputation without spending hours writing replies.</p>
            <Button
              size="lg"
-             className="h-14 sm:h-15 px-10 sm:px-12 text-base sm:text-lg rounded-full text-white font-bold shadow-[0_0_35px_rgba(240,68,155,0.4)] hover:opacity-95 transition-all hover:scale-[1.02] border-0"
+             className="w-full sm:w-auto h-12 sm:h-14 px-8 sm:px-10 text-sm sm:text-base rounded-full text-white font-semibold shadow-[0_0_35px_rgba(240,68,155,0.4)] hover:opacity-95 transition-all hover:scale-[1.02] border-0"
              style={{
                background: "linear-gradient(90deg, #fc9a5d 0%, #f0449b 35%, #be32ff 70%, #7d36fa 100%)",
              }}

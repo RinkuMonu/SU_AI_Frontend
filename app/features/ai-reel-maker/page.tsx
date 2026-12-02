@@ -294,7 +294,7 @@ export default function ReelMakerPage() {
             
             {/* Right Hero Mockup */}
             <div className="lg:col-span-6 relative min-w-0">
-              <div className="relative rounded-[28px] sm:rounded-[36px] overflow-hidden border border-pink-200/60 shadow-[0_25px_70px_-15px_rgba(236,72,153,0.18)] bg-slate-900 group flex flex-col">
+              <div className="max-w-[360px] sm:max-w-[440px] lg:max-w-[480px] mx-auto relative rounded-[24px] sm:rounded-[32px] overflow-hidden border border-pink-200/60 shadow-[0_25px_70px_-15px_rgba(236,72,153,0.18)] bg-slate-900 group flex flex-col">
                 {/* Floating Glass Badges (stacked cleanly above/below image on small mobile so hero image stays unobstructed) */}
                 <div className="flex items-center justify-between gap-2 p-2.5 bg-slate-900/95 border-b border-white/10 sm:border-0 sm:bg-transparent sm:p-0 sm:absolute sm:top-4 sm:left-4 sm:z-10 sm:pointer-events-none">
                   <div className="bg-white/95 backdrop-blur-md border border-white/60 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full shadow-md flex items-center gap-2 max-w-full">
@@ -544,11 +544,11 @@ export default function ReelMakerPage() {
           </div>
 
           {/* Master Formats Collage Image */}
-          <div className="mb-8 rounded-[28px] sm:rounded-[36px] overflow-hidden border border-pink-200/70 shadow-2xl shadow-pink-950/10 group">
+          <div className="max-w-[360px] sm:max-w-xl md:max-w-3xl lg:max-w-4xl mx-auto mb-8 rounded-[24px] sm:rounded-[32px] overflow-hidden border border-pink-200/70 shadow-2xl shadow-pink-950/10 group">
             <img 
               src="/images/ai-reel-formats-showcase.jpg" 
               alt="Viral Instagram Reel formats for Indian businesses: Festive fashion, gourmet biryani, tech review, and bridal glow" 
-              className="w-full h-auto object-cover group-hover:scale-[1.01] transition-transform duration-500 select-none"
+              className="w-full h-auto object-contain group-hover:scale-[1.01] transition-transform duration-500 select-none"
             />
           </div>
 
@@ -559,40 +559,60 @@ export default function ReelMakerPage() {
                 title: 'Viral Hook + Flash Sale',
                 desc: 'Pattern-interrupting opening hook with bold kinetic text to stop fast-scrolling shoppers within the first 1.5 seconds.',
                 badge: '26.3K Likes',
-                badgeColor: 'bg-rose-100 text-rose-800'
+                badgeColor: 'bg-rose-100 text-rose-800 border-rose-200',
+                cardHover: 'hover:border-rose-300 hover:shadow-rose-500/10',
+                topBar: 'from-rose-400 via-pink-500 to-orange-500',
+                glow: 'bg-rose-400/20',
+                titleHover: 'group-hover:text-rose-600'
               },
               {
                 title: 'Sizzling Culinary Teaser',
                 desc: 'Mouthwatering sensory close-ups paired with upbeat regional music to trigger instant weekend cravings and delivery orders.',
                 badge: '34.2K Likes',
-                badgeColor: 'bg-amber-100 text-amber-800'
+                badgeColor: 'bg-amber-100 text-amber-800 border-amber-200',
+                cardHover: 'hover:border-amber-300 hover:shadow-amber-500/10',
+                topBar: 'from-amber-400 via-orange-500 to-yellow-500',
+                glow: 'bg-amber-400/20',
+                titleHover: 'group-hover:text-amber-600'
               },
               {
                 title: 'Gadget & Tech Teardown',
                 desc: 'Curiosity-driven comparisons, pricing reveals, and feature breakdowns that generate massive comment section debate.',
                 badge: '31.9K Likes',
-                badgeColor: 'bg-blue-100 text-blue-800'
+                badgeColor: 'bg-blue-100 text-blue-800 border-blue-200',
+                cardHover: 'hover:border-blue-300 hover:shadow-blue-500/10',
+                topBar: 'from-blue-400 via-indigo-500 to-sky-500',
+                glow: 'bg-blue-400/20',
+                titleHover: 'group-hover:text-blue-600'
               },
               {
                 title: 'Before & After Transformation',
                 desc: 'Social-proof transformations for salons, skincare, fitness, and home decor with high save and share velocity.',
                 badge: '41.5K Likes',
-                badgeColor: 'bg-purple-100 text-purple-800'
+                badgeColor: 'bg-purple-100 text-purple-800 border-purple-200',
+                cardHover: 'hover:border-purple-300 hover:shadow-purple-500/10',
+                topBar: 'from-purple-400 via-fuchsia-500 to-pink-500',
+                glow: 'bg-purple-400/20',
+                titleHover: 'group-hover:text-purple-600'
               }
             ].map((item, idx) => (
               <div 
                 key={idx} 
-                className="bg-[#faf9f6] border border-pink-200/60 rounded-2xl p-5 sm:p-6 hover:shadow-lg hover:border-pink-300 transition-all group"
+                className={`group relative overflow-hidden bg-[#faf9f6] hover:bg-white border border-pink-200/60 rounded-2xl p-5 sm:p-6 shadow-sm hover:-translate-y-1.5 hover:shadow-xl transition-all duration-300 ease-out ${item.cardHover}`}
               >
-                <span className={`text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full inline-block mb-3 ${item.badgeColor}`}>
-                  {item.badge}
-                </span>
-                <h3 className="font-serif text-base sm:text-lg font-bold text-slate-900 mb-2 leading-snug">
-                  {item.title}
-                </h3>
-                <p className="text-[13px] sm:text-sm text-slate-600 leading-relaxed font-normal">
-                  {item.desc}
-                </p>
+                <div className={`absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r ${item.topBar} opacity-55 group-hover:opacity-100 transition-opacity duration-300`} />
+                <div className={`absolute -top-12 -right-12 w-32 h-32 rounded-full blur-3xl opacity-30 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none ${item.glow}`} />
+                <div className="relative z-10">
+                  <span className={`text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full inline-block border mb-3 ${item.badgeColor}`}>
+                    {item.badge}
+                  </span>
+                  <h3 className={`font-serif text-base sm:text-lg font-semibold text-slate-900 mb-2 leading-snug transition-colors duration-300 ${item.titleHover}`}>
+                    {item.title}
+                  </h3>
+                  <p className="text-[13px] sm:text-sm text-slate-600 leading-relaxed font-normal">
+                    {item.desc}
+                  </p>
+                </div>
               </div>
             ))}
           </div>
@@ -620,7 +640,7 @@ export default function ReelMakerPage() {
             
             {/* Left AI Editing Studio Visual */}
             <div className="w-full lg:w-1/2">
-              <div className="relative rounded-[28px] sm:rounded-[36px] overflow-hidden shadow-2xl border border-slate-200/80 group">
+              <div className="max-w-[360px] sm:max-w-[440px] lg:max-w-[480px] mx-auto relative rounded-[24px] sm:rounded-[32px] overflow-hidden shadow-2xl border border-slate-200/80 group">
                 <img 
                   src="/images/ai-reel-maker-workflow.jpg" 
                   alt="AI Reel Maker production studio with 3-scene storyboard, voiceover waveform, and Social order CTA" 
@@ -710,47 +730,98 @@ export default function ReelMakerPage() {
               {
                 title: "Alex Hormozi-Style Kinetic Captions",
                 desc: "Eye-catching word-by-word animated subtitles with dynamic color changes and emojis that keep mute-browsers reading.",
-                icon: <Subtitles className="w-6 h-6 text-[#fc9a5d]" />
+                badge: "Kinetic Text",
+                icon: <Subtitles className="w-5 h-5" />,
+                cardHover: "hover:border-amber-500/40 hover:shadow-amber-500/10",
+                topBar: "from-amber-400 via-orange-500 to-yellow-500",
+                glow: "bg-amber-500/20",
+                iconWrap: "bg-amber-500/10 border-amber-500/25 text-[#fc9a5d] group-hover:bg-amber-500/20",
+                badgeClass: "bg-amber-500/10 text-amber-300 border-amber-500/25",
+                titleHover: "group-hover:text-amber-300"
               },
               {
                 title: "50+ Indian Regional AI Voices",
                 desc: "High-energy, authentic voices across Hindi, Hinglish, Tamil, Telugu, Marathi, Bengali, and English with zero robotic flatness.",
-                icon: <Mic2 className="w-6 h-6 text-[#f0449b]" />
+                badge: "50+ Voices",
+                icon: <Mic2 className="w-5 h-5" />,
+                cardHover: "hover:border-pink-500/40 hover:shadow-pink-500/10",
+                topBar: "from-pink-400 via-rose-500 to-fuchsia-500",
+                glow: "bg-pink-500/20",
+                iconWrap: "bg-pink-500/10 border-pink-500/25 text-[#f0449b] group-hover:bg-pink-500/20",
+                badgeClass: "bg-pink-500/10 text-pink-300 border-pink-500/25",
+                titleHover: "group-hover:text-pink-300"
               },
               {
                 title: "Dynamic B-Roll & Footage Matching",
                 desc: "AI intelligently cuts between macro product shots, lifestyle scenes, and animated call-to-actions to maximize visual motion.",
-                icon: <Layers className="w-6 h-6 text-[#be32ff]" />
+                badge: "Smart Cuts",
+                icon: <Layers className="w-5 h-5" />,
+                cardHover: "hover:border-purple-500/40 hover:shadow-purple-500/10",
+                topBar: "from-purple-400 via-fuchsia-500 to-indigo-500",
+                glow: "bg-purple-500/20",
+                iconWrap: "bg-purple-500/10 border-purple-500/25 text-[#be32ff] group-hover:bg-purple-500/20",
+                badgeClass: "bg-purple-500/10 text-purple-300 border-purple-500/25",
+                titleHover: "group-hover:text-purple-300"
               },
               {
                 title: "Beat-Synced Background Audio",
                 desc: "Thousands of royalty-free, trending audio tracks auto-synced to cut precisely on the beat drops and scene transitions.",
-                icon: <Music className="w-6 h-6 text-blue-400" />
+                badge: "Audio Sync",
+                icon: <Music className="w-5 h-5" />,
+                cardHover: "hover:border-blue-500/40 hover:shadow-blue-500/10",
+                topBar: "from-blue-400 via-sky-500 to-indigo-500",
+                glow: "bg-blue-500/20",
+                iconWrap: "bg-blue-500/10 border-blue-500/25 text-blue-400 group-hover:bg-blue-500/20",
+                badgeClass: "bg-blue-500/10 text-blue-300 border-blue-500/25",
+                titleHover: "group-hover:text-blue-300"
               },
               {
                 title: "1-Click Multi-Platform Resizing",
                 desc: "Seamless 9:16 vertical exports ready for Instagram Reels, YouTube Shorts, and Facebook Video Ads without letterboxing.",
-                icon: <Video className="w-6 h-6 text-emerald-400" />
+                badge: "9:16 Export",
+                icon: <Video className="w-5 h-5" />,
+                cardHover: "hover:border-emerald-500/40 hover:shadow-emerald-500/10",
+                topBar: "from-emerald-400 via-teal-500 to-emerald-500",
+                glow: "bg-emerald-500/20",
+                iconWrap: "bg-emerald-500/10 border-emerald-500/25 text-emerald-400 group-hover:bg-emerald-500/20",
+                badgeClass: "bg-emerald-500/10 text-emerald-300 border-emerald-500/25",
+                titleHover: "group-hover:text-emerald-300"
               },
               {
                 title: "Direct Social Order CTAs",
                 desc: "Overlay custom Social contact stickers, discount vouchers, and bio link animations directly on the closing screen.",
-                icon: <Share2 className="w-6 h-6 text-pink-400" />
+                badge: "Direct CTA",
+                icon: <Share2 className="w-5 h-5" />,
+                cardHover: "hover:border-rose-500/40 hover:shadow-rose-500/10",
+                topBar: "from-rose-400 via-pink-500 to-orange-500",
+                glow: "bg-rose-500/20",
+                iconWrap: "bg-rose-500/10 border-rose-500/25 text-pink-400 group-hover:bg-rose-500/20",
+                badgeClass: "bg-rose-500/10 text-rose-300 border-rose-500/25",
+                titleHover: "group-hover:text-rose-300"
               }
             ].map((feature, idx) => (
               <div 
                 key={idx} 
-                className="bg-white/5 border border-white/10 rounded-2xl sm:rounded-3xl p-5 sm:p-7 hover:bg-white/[0.08] hover:border-pink-500/40 transition-all group"
+                className={`group relative overflow-hidden bg-gradient-to-br from-[#171d31] via-[#121726] to-[#0d111d] border border-white/10 rounded-2xl sm:rounded-3xl p-5 sm:p-7 shadow-lg hover:-translate-y-1.5 hover:shadow-2xl transition-all duration-300 ease-out ${feature.cardHover}`}
               >
-                <div className="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
-                  {feature.icon}
+                <div className={`absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r ${feature.topBar} opacity-55 group-hover:opacity-100 transition-opacity duration-300`} />
+                <div className={`absolute -top-12 -right-12 w-36 h-36 rounded-full blur-3xl opacity-35 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none ${feature.glow}`} />
+                <div className="relative z-10">
+                  <div className="flex items-start justify-between gap-3 mb-5">
+                    <div className={`w-12 h-12 rounded-2xl border flex items-center justify-center shrink-0 shadow-sm group-hover:scale-110 group-hover:-rotate-3 transition-all duration-300 ease-out ${feature.iconWrap}`}>
+                      {feature.icon}
+                    </div>
+                    <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium border ${feature.badgeClass}`}>
+                      {feature.badge}
+                    </span>
+                  </div>
+                  <h3 className={`text-base sm:text-lg font-semibold text-white mb-2 tracking-tight transition-colors duration-300 ${feature.titleHover}`}>
+                    {feature.title}
+                  </h3>
+                  <p className="text-slate-400 leading-relaxed text-[13px] sm:text-sm font-normal">
+                    {feature.desc}
+                  </p>
                 </div>
-                <h3 className="text-base sm:text-lg font-bold text-white mb-2.5 tracking-tight">
-                  {feature.title}
-                </h3>
-                <p className="text-slate-400 leading-relaxed text-[13px] sm:text-sm font-normal">
-                  {feature.desc}
-                </p>
               </div>
             ))}
           </div>

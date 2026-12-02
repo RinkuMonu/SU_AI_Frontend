@@ -251,17 +251,17 @@ const INITIAL_LEADS: Lead[] = [
     inquiry: 'Do you deliver organic ayurvedic skin care bundles in Indiranagar within 24 hours? Also want to know return policy.',
     category: 'Beauty & Skincare',
     dealValue: 4299,
-    aiScore: 78,
-    aiTag: '💬 Warm Prospect',
-    aiTagColor: 'bg-teal-500/10 text-teal-600 border-teal-500/20',
-    aiSummary: 'Customer on product checkout page with cart value ₹4,299. Inquiring about fast hyperlocal delivery and return terms before completing payment.',
+    aiScore: 95,
+    aiTag: '💸 Instant UPI Cleared',
+    aiTagColor: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
+    aiSummary: 'Customer completed ₹4,299 checkout for organic ayurvedic skin care bundle in Indiranagar via Razorpay UPI with GLOW10.',
     chatSnippet: [
       { sender: 'customer', text: 'Do you deliver organic ayurvedic skin care bundles in Indiranagar within 24 hours?', time: '11:02 AM' },
       { sender: 'ai', text: 'Yes Ananya! Orders placed before 2 PM are delivered same-day in Indiranagar with hassle-free 7-day money back assurance.', time: '11:03 AM' }
     ],
-    suggestedReply: 'Use coupon code GLOW10 for an instant ₹430 discount at checkout. Click here to complete your order securely via UPI or Card.',
-    stage: 'qualifying',
-    timeAgo: '1h 15m ago',
+    suggestedReply: 'Payment confirmed Ananya! Order #DG-412 is packed for same-day Indiranagar delivery before 6 PM.',
+    stage: 'won',
+    timeAgo: '1h ago',
     avatarBg: 'bg-gradient-to-br from-emerald-500 to-teal-600',
     avatarText: 'AV'
   },
@@ -275,7 +275,7 @@ const INITIAL_LEADS: Lead[] = [
     category: 'Corporate Gifting',
     dealValue: 75000,
     aiScore: 98,
-    aiTag: '🏆 Won & Paid via UPI',
+    aiTag: '💸 Instant UPI Cleared',
     aiTagColor: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
     aiSummary: 'High-ticket B2B inquiry. 150 corporate units requested. Budget confirmed at ₹75,000+. 50% advance cleared instantly via Razorpay UPI QR.',
     chatSnippet: [
@@ -465,49 +465,49 @@ export default function LeadsCRMPage() {
           </div>
 
           {/* Stats Bar */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-5 rounded-2xl bg-slate-900/70 border border-slate-800/80 backdrop-blur-xl max-w-4xl mx-auto shadow-2xl">
-            <div className="flex flex-col items-center justify-center p-3 border-r border-slate-800/80 last:border-0">
-              <span className="text-2xl sm:text-3xl font-medium text-white tracking-tight">0 Sec</span>
-              <span className="text-xs text-slate-400 mt-1 font-medium">AI Instant Lead Response</span>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-0 sm:gap-2 p-3 sm:p-5 rounded-2xl bg-slate-900/70 border border-slate-800/80 backdrop-blur-xl max-w-4xl mx-auto shadow-2xl">
+            <div className="flex flex-col items-center justify-center p-3 border-r border-b md:border-b-0 border-slate-800/80">
+              <span className="text-xl sm:text-3xl font-medium text-white tracking-tight">0 Sec</span>
+              <span className="text-[11px] sm:text-xs text-slate-400 mt-1 font-medium text-center">AI Instant Lead Response</span>
             </div>
-            <div className="flex flex-col items-center justify-center p-3 border-r border-slate-800/80 last:border-0">
-              <span className="text-2xl sm:text-3xl font-medium text-teal-400 tracking-tight">3.8x</span>
-              <span className="text-xs text-slate-400 mt-1 font-medium">Higher Lead-to-Sale Rate</span>
+            <div className="flex flex-col items-center justify-center p-3 border-b md:border-b-0 md:border-r border-slate-800/80">
+              <span className="text-xl sm:text-3xl font-medium text-teal-400 tracking-tight">3.8x</span>
+              <span className="text-[11px] sm:text-xs text-slate-400 mt-1 font-medium text-center">Higher Lead-to-Sale Rate</span>
             </div>
-            <div className="flex flex-col items-center justify-center p-3 border-r border-slate-800/80 last:border-0">
-              <span className="text-2xl sm:text-3xl font-medium text-emerald-400 tracking-tight">6 Channels</span>
-              <span className="text-xs text-slate-400 mt-1 font-medium">All Social Media Ingestion</span>
+            <div className="flex flex-col items-center justify-center p-3 border-r border-slate-800/80">
+              <span className="text-xl sm:text-3xl font-medium text-emerald-400 tracking-tight">6 Channels</span>
+              <span className="text-[11px] sm:text-xs text-slate-400 mt-1 font-medium text-center">All Social Media Ingestion</span>
             </div>
             <div className="flex flex-col items-center justify-center p-3">
-              <span className="text-2xl sm:text-3xl font-medium text-cyan-300 tracking-tight">₹18.4L+</span>
-              <span className="text-xs text-slate-400 mt-1 font-medium">Monthly Won Revenue</span>
+              <span className="text-xl sm:text-3xl font-medium text-cyan-300 tracking-tight">₹18.4L+</span>
+              <span className="text-[11px] sm:text-xs text-slate-400 mt-1 font-medium text-center">Monthly Won Revenue</span>
             </div>
           </div>
         </div>
 
         {/* View Switcher Tabs */}
-        <div id="pipeline-demo" className="mt-16 flex items-center justify-center gap-3">
+        <div id="pipeline-demo" className="mt-10 sm:mt-16 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 sm:gap-3 max-w-sm sm:max-w-none mx-auto">
           <button
             onClick={() => setActiveTab('simulator')}
-            className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium flex items-center gap-2 transition-all ${
+            className={`px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium flex items-center justify-center gap-2 whitespace-nowrap transition-all cursor-pointer ${
               activeTab === 'simulator'
                 ? 'bg-teal-500 text-slate-950 shadow-[0_0_20px_rgba(20,184,166,0.4)]'
                 : 'bg-slate-900/90 text-slate-400 hover:text-white border border-slate-800'
             }`}
           >
-            <Sparkles className="w-4 h-4" />
-            Interactive Live Pipeline Simulator
+            <Sparkles className="w-4 h-4 shrink-0" />
+            <span>Interactive Live Pipeline Simulator</span>
           </button>
           <button
             onClick={() => setActiveTab('dashboard')}
-            className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium flex items-center gap-2 transition-all ${
+            className={`px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium flex items-center justify-center gap-2 whitespace-nowrap transition-all cursor-pointer ${
               activeTab === 'dashboard'
                 ? 'bg-teal-500 text-slate-950 shadow-[0_0_20px_rgba(20,184,166,0.4)]'
                 : 'bg-slate-900/90 text-slate-400 hover:text-white border border-slate-800'
             }`}
           >
-            <Eye className="w-4 h-4" />
-            HD SaaS Dashboard Preview
+            <Eye className="w-4 h-4 shrink-0" />
+            <span>HD SaaS Dashboard Preview</span>
           </button>
         </div>
 
@@ -603,273 +603,166 @@ export default function LeadsCRMPage() {
                 </div>
               </div>
 
-              {/* Kanban Grid + Live Drawer Split */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[580px]">
-                {/* 4-Column Pipeline (8 Cols) */}
-                <div className="lg:col-span-8 p-4 sm:p-6 overflow-x-auto border-b lg:border-b-0 lg:border-r border-slate-800">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 min-w-[700px] md:min-w-0">
-                    {/* Column 1: New Leads */}
-                    <div className="flex flex-col gap-3">
-                      <div className="flex items-center justify-between pb-2 border-b border-slate-800">
-                        <div className="flex items-center gap-2 font-medium text-xs uppercase tracking-wider text-blue-400">
-                          <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
-                          New Inquiries
-                        </div>
-                        <span className="text-xs px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-400 font-mono font-medium">
-                          {filteredLeads.filter(l => l.stage === 'new').length}
-                        </span>
-                      </div>
-                      <div className="flex flex-col gap-3">
-                        {filteredLeads
-                          .filter(l => l.stage === 'new')
-                          .map(lead => (
-                            <div
-                              key={lead.id}
-                              onClick={() => setSelectedLead(lead)}
-                              className={`p-3.5 rounded-xl border transition-all cursor-pointer relative group ${
-                                selectedLead.id === lead.id
-                                  ? 'bg-slate-800 border-teal-500 shadow-[0_0_20px_rgba(20,184,166,0.25)]'
-                                  : 'bg-slate-900/90 border-slate-800 hover:border-slate-700 hover:bg-slate-850'
-                              }`}
-                            >
-                              <div className="flex items-center justify-between mb-2">
-                                <div className="flex items-center gap-2">
-                                  <div className={`w-7 h-7 rounded-full ${lead.avatarBg} text-white font-medium text-[10px] flex items-center justify-center shrink-0`}>
-                                    {lead.avatarText}
-                                  </div>
+              {/* 4-Column Pipeline + Compact Live Inspector */}
+              <div className="flex flex-col">
+                {/* 4-Column Pipeline (Full Width, Balanced Height) */}
+                <div className="p-4 sm:p-5 border-b border-slate-800">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 items-stretch">
+                    {(
+                      [
+                        {
+                          id: 'new' as const,
+                          label: 'New Inquiries',
+                          dotClass: 'bg-blue-500 animate-pulse',
+                          titleClass: 'text-blue-400',
+                          badgeClass: 'bg-blue-500/10 text-blue-400',
+                        },
+                        {
+                          id: 'qualifying' as const,
+                          label: 'AI Qualifying',
+                          dotClass: 'bg-purple-500 animate-pulse',
+                          titleClass: 'text-purple-400',
+                          badgeClass: 'bg-purple-500/10 text-purple-400',
+                        },
+                        {
+                          id: 'contacted' as const,
+                          label: 'In Discussion',
+                          dotClass: 'bg-amber-500',
+                          titleClass: 'text-amber-400',
+                          badgeClass: 'bg-amber-500/10 text-amber-400',
+                        },
+                        {
+                          id: 'won' as const,
+                          label: 'Won & Paid (UPI)',
+                          dotClass: 'bg-emerald-500',
+                          titleClass: 'text-emerald-400',
+                          badgeClass: 'bg-emerald-500/10 text-emerald-400',
+                        },
+                      ]
+                    ).map(col => {
+                      const stageLeads = filteredLeads.filter(l => l.stage === col.id);
+                      const isWonCol = col.id === 'won';
+
+                      return (
+                        <div key={col.id} className="flex flex-col gap-2.5 min-w-0">
+                          <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-800">
+                            <div className={`flex items-center gap-2 font-medium text-xs uppercase tracking-wider truncate ${col.titleClass}`}>
+                              <span className={`w-2 h-2 rounded-full shrink-0 ${col.dotClass}`} />
+                              <span className="truncate">{col.label}</span>
+                            </div>
+                            <span className={`text-xs px-2 py-0.5 rounded-full font-mono font-medium shrink-0 ${col.badgeClass}`}>
+                              {stageLeads.length}
+                            </span>
+                          </div>
+
+                          <div className="flex flex-col gap-2.5 flex-1">
+                            {stageLeads.map(lead => {
+                              const isSelected = selectedLead.id === lead.id;
+                              return (
+                                <div
+                                  key={lead.id}
+                                  onClick={() => setSelectedLead(lead)}
+                                  className={`p-3 rounded-xl border transition-all cursor-pointer relative group flex flex-col justify-between ${
+                                    isSelected
+                                      ? 'bg-slate-800 border-teal-500 shadow-[0_0_20px_rgba(20,184,166,0.22)]'
+                                      : isWonCol
+                                        ? 'bg-emerald-950/20 border-emerald-500/30 hover:border-emerald-500/60'
+                                        : 'bg-slate-900/90 border-slate-800 hover:border-slate-700'
+                                  }`}
+                                >
                                   <div>
-                                    <p className="font-medium text-xs text-white leading-tight">{lead.name}</p>
-                                    <p className="text-[10px] text-slate-400">{lead.city}</p>
+                                    <div className="flex items-center justify-between gap-2 mb-2">
+                                      <div className="flex items-center gap-2 min-w-0">
+                                        <div className={`w-7 h-7 rounded-full ${lead.avatarBg} text-white font-medium text-[10px] flex items-center justify-center shrink-0`}>
+                                          {lead.avatarText}
+                                        </div>
+                                        <div className="min-w-0">
+                                          <p className="font-medium text-xs text-white leading-tight truncate">{lead.name}</p>
+                                          <p className="text-[10px] text-slate-400 truncate">
+                                            {col.id === 'qualifying' ? lead.category : lead.city}
+                                          </p>
+                                        </div>
+                                      </div>
+                                      <span className={`text-[10px] whitespace-nowrap shrink-0 ${isWonCol ? 'text-emerald-400 font-medium' : 'text-slate-500'}`}>
+                                        {isWonCol ? 'PAID' : lead.timeAgo}
+                                      </span>
+                                    </div>
+
+                                    <div className="mb-2">{getChannelBadge(lead.channel)}</div>
+
+                                    <div className={`text-[10px] font-medium px-2 py-0.5 rounded border inline-block mb-2 ${lead.aiTagColor}`}>
+                                      {col.id === 'new' || col.id === 'qualifying'
+                                        ? `${lead.aiTag} (${lead.aiScore}%)`
+                                        : lead.aiTag}
+                                    </div>
+
+                                    <p className="text-[11px] text-slate-300 line-clamp-2 italic mb-2 min-h-[32px]">
+                                      &quot;{lead.inquiry}&quot;
+                                    </p>
+                                  </div>
+
+                                  <div className={`flex items-center justify-between pt-2 border-t text-[11px] ${isWonCol ? 'border-emerald-500/20' : 'border-slate-800/80'}`}>
+                                    <span className={`font-medium ${isWonCol ? 'text-emerald-400' : 'text-teal-300'}`}>
+                                      ₹{lead.dealValue.toLocaleString('en-IN')}
+                                    </span>
+                                    {isWonCol ? (
+                                      <span className="text-[10px] text-slate-400 flex items-center gap-1 whitespace-nowrap">
+                                        Receipt Sent <Check className="w-3 h-3 text-emerald-400" />
+                                      </span>
+                                    ) : (
+                                      <span className="text-[10px] text-slate-400 group-hover:text-teal-400 flex items-center gap-1 whitespace-nowrap transition-colors">
+                                        View details <ChevronRight className="w-3 h-3" />
+                                      </span>
+                                    )}
                                   </div>
                                 </div>
-                                <span className="text-[10px] text-slate-500">{lead.timeAgo}</span>
+                              );
+                            })}
+
+                            {stageLeads.length === 0 && (
+                              <div className="p-4 rounded-xl border border-dashed border-slate-800 text-center text-xs text-slate-500 bg-slate-900/30">
+                                {isWonCol
+                                  ? 'Auto-moves here upon payment link confirmation'
+                                  : 'No leads matching selected channel filter'}
                               </div>
-
-                              <div className="mb-2">{getChannelBadge(lead.channel)}</div>
-
-                              <div className={`text-[10px] font-medium px-2 py-0.5 rounded border inline-block mb-2 ${lead.aiTagColor}`}>
-                                {lead.aiTag} ({lead.aiScore}%)
-                              </div>
-
-                              <p className="text-[11px] text-slate-300 line-clamp-2 italic mb-2">
-                                "{lead.inquiry}"
-                              </p>
-
-                              <div className="flex items-center justify-between pt-2 border-t border-slate-800/80 text-[11px]">
-                                <span className="font-medium text-teal-300">₹{lead.dealValue.toLocaleString('en-IN')}</span>
-                                <span className="text-[10px] text-slate-400 group-hover:text-teal-400 flex items-center gap-1 transition-colors">
-                                  View details <ChevronRight className="w-3 h-3" />
-                                </span>
-                              </div>
-                            </div>
-                          ))}
-                      </div>
-                    </div>
-
-                    {/* Column 2: Qualifying */}
-                    <div className="flex flex-col gap-3">
-                      <div className="flex items-center justify-between pb-2 border-b border-slate-800">
-                        <div className="flex items-center gap-2 font-medium text-xs uppercase tracking-wider text-purple-400">
-                          <span className="w-2 h-2 rounded-full bg-purple-500 animate-pulse" />
-                          AI Qualifying
+                            )}
+                          </div>
                         </div>
-                        <span className="text-xs px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-400 font-mono font-medium">
-                          {filteredLeads.filter(l => l.stage === 'qualifying').length}
-                        </span>
-                      </div>
-                      <div className="flex flex-col gap-3">
-                        {filteredLeads
-                          .filter(l => l.stage === 'qualifying')
-                          .map(lead => (
-                            <div
-                              key={lead.id}
-                              onClick={() => setSelectedLead(lead)}
-                              className={`p-3.5 rounded-xl border transition-all cursor-pointer relative group ${
-                                selectedLead.id === lead.id
-                                  ? 'bg-slate-800 border-teal-500 shadow-[0_0_20px_rgba(20,184,166,0.25)]'
-                                  : 'bg-slate-900/90 border-slate-800 hover:border-slate-700'
-                              }`}
-                            >
-                              <div className="flex items-center justify-between mb-2">
-                                <div className="flex items-center gap-2">
-                                  <div className={`w-7 h-7 rounded-full ${lead.avatarBg} text-white font-medium text-[10px] flex items-center justify-center shrink-0`}>
-                                    {lead.avatarText}
-                                  </div>
-                                  <div>
-                                    <p className="font-medium text-xs text-white leading-tight">{lead.name}</p>
-                                    <p className="text-[10px] text-slate-400">{lead.category}</p>
-                                  </div>
-                                </div>
-                                <span className="text-[10px] text-slate-500">{lead.timeAgo}</span>
-                              </div>
-
-                              <div className="mb-2">{getChannelBadge(lead.channel)}</div>
-
-                              <div className={`text-[10px] font-medium px-2 py-0.5 rounded border inline-block mb-2 ${lead.aiTagColor}`}>
-                                {lead.aiTag} ({lead.aiScore}%)
-                              </div>
-
-                              <p className="text-[11px] text-slate-300 line-clamp-2 italic mb-2">
-                                "{lead.inquiry}"
-                              </p>
-
-                              <div className="flex items-center justify-between pt-2 border-t border-slate-800/80 text-[11px]">
-                                <span className="font-medium text-teal-300">₹{lead.dealValue.toLocaleString('en-IN')}</span>
-                                <span className="text-[10px] text-slate-400 group-hover:text-teal-400 flex items-center gap-1 transition-colors">
-                                  View details <ChevronRight className="w-3 h-3" />
-                                </span>
-                              </div>
-                            </div>
-                          ))}
-                      </div>
-                    </div>
-
-                    {/* Column 3: Contacted */}
-                    <div className="flex flex-col gap-3">
-                      <div className="flex items-center justify-between pb-2 border-b border-slate-800">
-                        <div className="flex items-center gap-2 font-medium text-xs uppercase tracking-wider text-amber-400">
-                          <span className="w-2 h-2 rounded-full bg-amber-500" />
-                          In Discussion
-                        </div>
-                        <span className="text-xs px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 font-mono font-medium">
-                          {filteredLeads.filter(l => l.stage === 'contacted').length}
-                        </span>
-                      </div>
-                      <div className="flex flex-col gap-3">
-                        {filteredLeads
-                          .filter(l => l.stage === 'contacted')
-                          .map(lead => (
-                            <div
-                              key={lead.id}
-                              onClick={() => setSelectedLead(lead)}
-                              className={`p-3.5 rounded-xl border transition-all cursor-pointer relative group ${
-                                selectedLead.id === lead.id
-                                  ? 'bg-slate-800 border-teal-500 shadow-[0_0_20px_rgba(20,184,166,0.25)]'
-                                  : 'bg-slate-900/90 border-slate-800 hover:border-slate-700'
-                              }`}
-                            >
-                              <div className="flex items-center justify-between mb-2">
-                                <div className="flex items-center gap-2">
-                                  <div className={`w-7 h-7 rounded-full ${lead.avatarBg} text-white font-medium text-[10px] flex items-center justify-center shrink-0`}>
-                                    {lead.avatarText}
-                                  </div>
-                                  <div>
-                                    <p className="font-medium text-xs text-white leading-tight">{lead.name}</p>
-                                    <p className="text-[10px] text-slate-400">{lead.city}</p>
-                                  </div>
-                                </div>
-                                <span className="text-[10px] text-slate-500">{lead.timeAgo}</span>
-                              </div>
-
-                              <div className="mb-2">{getChannelBadge(lead.channel)}</div>
-
-                              <div className={`text-[10px] font-medium px-2 py-0.5 rounded border inline-block mb-2 ${lead.aiTagColor}`}>
-                                {lead.aiTag}
-                              </div>
-
-                              <p className="text-[11px] text-slate-300 line-clamp-2 italic mb-2">
-                                "{lead.inquiry}"
-                              </p>
-
-                              <div className="flex items-center justify-between pt-2 border-t border-slate-800/80 text-[11px]">
-                                <span className="font-medium text-teal-300">₹{lead.dealValue.toLocaleString('en-IN')}</span>
-                                <span className="text-[10px] text-slate-400 group-hover:text-teal-400 flex items-center gap-1 transition-colors">
-                                  View details <ChevronRight className="w-3 h-3" />
-                                </span>
-                              </div>
-                            </div>
-                          ))}
-                      </div>
-                    </div>
-
-                    {/* Column 4: Won / Paid */}
-                    <div className="flex flex-col gap-3">
-                      <div className="flex items-center justify-between pb-2 border-b border-slate-800">
-                        <div className="flex items-center gap-2 font-medium text-xs uppercase tracking-wider text-emerald-400">
-                          <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                          Won & Paid (UPI)
-                        </div>
-                        <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 font-mono font-medium">
-                          {filteredLeads.filter(l => l.stage === 'won').length}
-                        </span>
-                      </div>
-                      <div className="flex flex-col gap-3">
-                        {filteredLeads
-                          .filter(l => l.stage === 'won')
-                          .map(lead => (
-                            <div
-                              key={lead.id}
-                              onClick={() => setSelectedLead(lead)}
-                              className={`p-3.5 rounded-xl border transition-all cursor-pointer relative group bg-emerald-950/20 border-emerald-500/30 hover:border-emerald-500/60`}
-                            >
-                              <div className="flex items-center justify-between mb-2">
-                                <div className="flex items-center gap-2">
-                                  <div className={`w-7 h-7 rounded-full ${lead.avatarBg} text-white font-medium text-[10px] flex items-center justify-center shrink-0`}>
-                                    {lead.avatarText}
-                                  </div>
-                                  <div>
-                                    <p className="font-medium text-xs text-white leading-tight">{lead.name}</p>
-                                    <p className="text-[10px] text-slate-400">{lead.city}</p>
-                                  </div>
-                                </div>
-                                <span className="text-[10px] text-emerald-400 font-medium">PAID</span>
-                              </div>
-
-                              <div className="mb-2">{getChannelBadge(lead.channel)}</div>
-
-                              <div className="text-[10px] font-medium px-2 py-0.5 rounded border inline-block mb-2 bg-emerald-500/20 text-emerald-300 border-emerald-500/30">
-                                💸 Instant UPI Cleared
-                              </div>
-
-                              <div className="flex items-center justify-between pt-2 border-t border-emerald-500/20 text-[11px]">
-                                <span className="font-medium text-emerald-400">₹{lead.dealValue.toLocaleString('en-IN')}</span>
-                                <span className="text-[10px] text-slate-400 flex items-center gap-1">
-                                  Receipt Sent <Check className="w-3 h-3 text-emerald-400" />
-                                </span>
-                              </div>
-                            </div>
-                          ))}
-
-                        {/* Drop zone placeholder */}
-                        <div className="p-4 rounded-xl border border-dashed border-slate-800 text-center text-xs text-slate-500 bg-slate-900/30">
-                          Auto-moves here upon payment link confirmation
-                        </div>
-                      </div>
-                    </div>
+                      );
+                    })}
                   </div>
                 </div>
 
-                {/* Lead Intelligence & Action Drawer (4 Cols) */}
-                <div className="lg:col-span-4 p-5 sm:p-6 bg-slate-900/95 flex flex-col justify-between">
-                  <div>
-                    {/* Drawer Header */}
-                    <div className="flex items-start justify-between pb-4 border-b border-slate-800 mb-4">
-                      <div className="flex items-center gap-3">
-                        <div className={`w-11 h-11 rounded-2xl ${selectedLead.avatarBg} text-white font-medium text-sm flex items-center justify-center shadow-md`}>
+                {/* Compact Lead Intelligence & Action Bar */}
+                <div className="p-4 sm:p-5 bg-slate-900/95 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
+                  {/* Profile + AI Score (4 Cols) */}
+                  <div className="lg:col-span-4 flex flex-col justify-between gap-3">
+                    <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-800">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className={`w-10 h-10 rounded-xl ${selectedLead.avatarBg} text-white font-medium text-sm flex items-center justify-center shadow-md shrink-0`}>
                           {selectedLead.avatarText}
                         </div>
-                        <div>
-                          <h4 className="font-medium text-white text-base leading-tight">{selectedLead.name}</h4>
-                          <p className="text-xs text-slate-400 font-mono mt-0.5">{selectedLead.channelHandle}</p>
+                        <div className="min-w-0">
+                          <h4 className="font-medium text-white text-sm sm:text-base leading-tight truncate">{selectedLead.name}</h4>
+                          <p className="text-[11px] text-slate-400 font-mono mt-0.5 truncate">{selectedLead.channelHandle}</p>
                           <div className="mt-1">{getChannelBadge(selectedLead.channel)}</div>
                         </div>
                       </div>
-                      <div className="text-right">
-                        <span className="text-xs text-slate-400 block font-medium">Estimated Deal</span>
-                        <span className="text-lg font-medium text-white">₹{selectedLead.dealValue.toLocaleString('en-IN')}</span>
+                      <div className="text-right shrink-0">
+                        <span className="text-[11px] text-slate-400 block font-medium">Estimated Deal</span>
+                        <span className="text-base sm:text-lg font-medium text-white">₹{selectedLead.dealValue.toLocaleString('en-IN')}</span>
                       </div>
                     </div>
 
-                    {/* AI Scoring Meter */}
-                    <div className="p-3.5 rounded-xl bg-slate-800/90 border border-slate-700/80 mb-4">
-                      <div className="flex items-center justify-between mb-2">
+                    <div className="p-3 rounded-xl bg-slate-800/90 border border-slate-700/80 flex-1 flex flex-col justify-center">
+                      <div className="flex items-center justify-between mb-1.5">
                         <div className="flex items-center gap-1.5">
-                          <Sparkles className="w-4 h-4 text-teal-400" />
-                          <span className="text-xs font-medium text-white uppercase tracking-wider">AI Intent Score</span>
+                          <Sparkles className="w-3.5 h-3.5 text-teal-400" />
+                          <span className="text-[11px] font-medium text-white uppercase tracking-wider">AI Intent Score</span>
                         </div>
-                        <span className="text-sm font-medium text-teal-300 font-mono">{selectedLead.aiScore}% Ready</span>
+                        <span className="text-xs font-medium text-teal-300 font-mono">{selectedLead.aiScore}% Ready</span>
                       </div>
-                      <div className="w-full bg-slate-700 h-2 rounded-full overflow-hidden">
+                      <div className="w-full bg-slate-700 h-1.5 rounded-full overflow-hidden">
                         <div
                           className="bg-gradient-to-r from-teal-400 via-emerald-400 to-cyan-300 h-full rounded-full transition-all duration-500"
                           style={{ width: `${selectedLead.aiScore}%` }}
@@ -879,50 +772,54 @@ export default function LeadsCRMPage() {
                         <span className="font-medium text-teal-300">AI Analysis:</span> {selectedLead.aiSummary}
                       </p>
                     </div>
+                  </div>
 
-                    {/* Live Conversation Thread */}
-                    <div className="mb-4">
-                      <div className="flex items-center justify-between text-xs font-medium text-slate-400 mb-2">
-                        <span>Recent Interaction Thread</span>
-                        <span className="text-[10px] text-teal-400">Live Sync</span>
-                      </div>
-                      <div className="p-3 rounded-xl bg-slate-950/80 border border-slate-800 max-h-44 overflow-y-auto flex flex-col gap-2.5 text-xs">
-                        {selectedLead.chatSnippet.map((chat, idx) => (
-                          <div
-                            key={idx}
-                            className={`p-2.5 rounded-xl max-w-[85%] leading-relaxed ${
-                              chat.sender === 'customer'
-                                ? 'bg-slate-800 text-slate-200 self-start rounded-tl-sm'
-                                : chat.sender === 'ai'
-                                ? 'bg-teal-950/70 border border-teal-500/30 text-teal-200 self-end rounded-tr-sm'
-                                : 'bg-blue-950/70 border border-blue-500/30 text-blue-200 self-end rounded-tr-sm'
-                            }`}
-                          >
-                            <div className="flex items-center justify-between gap-3 text-[9px] opacity-75 mb-1 font-medium">
-                              <span>{chat.sender === 'customer' ? selectedLead.name : chat.sender === 'ai' ? '🤖 UNI AI Agent' : '👤 Sales Rep'}</span>
-                              <span>{chat.time}</span>
-                            </div>
-                            <p className="text-[11px]">{chat.text}</p>
-                          </div>
-                        ))}
-                      </div>
+                  {/* Live Conversation Thread (4 Cols) */}
+                  <div className="lg:col-span-4 flex flex-col">
+                    <div className="flex items-center justify-between text-xs font-medium text-slate-400 mb-2">
+                      <span>Recent Interaction Thread</span>
+                      <span className="text-[10px] text-teal-400">Live Sync</span>
                     </div>
+                    <div className="p-3 rounded-xl bg-slate-950/80 border border-slate-800 flex-1 max-h-48 overflow-y-auto flex flex-col gap-2 text-xs">
+                      {selectedLead.chatSnippet.map((chat, idx) => (
+                        <div
+                          key={idx}
+                          className={`p-2.5 rounded-xl max-w-[88%] leading-relaxed ${
+                            chat.sender === 'customer'
+                              ? 'bg-slate-800 text-slate-200 self-start rounded-tl-sm'
+                              : chat.sender === 'ai'
+                              ? 'bg-teal-950/70 border border-teal-500/30 text-teal-200 self-end rounded-tr-sm'
+                              : 'bg-blue-950/70 border border-blue-500/30 text-blue-200 self-end rounded-tr-sm'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-3 text-[9px] opacity-75 mb-1 font-medium">
+                            <span>{chat.sender === 'customer' ? selectedLead.name : chat.sender === 'ai' ? '🤖 UNI AI Agent' : '👤 Sales Rep'}</span>
+                            <span>{chat.time}</span>
+                          </div>
+                          <p className="text-[11px]">{chat.text}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
 
-                    {/* AI Suggested Response */}
-                    <div className="p-3.5 rounded-xl bg-teal-950/30 border border-teal-500/30 mb-4">
-                      <div className="flex items-center justify-between text-[11px] font-medium text-teal-400 mb-1.5">
-                        <span className="flex items-center gap-1.5">
-                          <Bot className="w-3.5 h-3.5" /> AI Recommended Next Step
-                        </span>
-                        <span className="text-[10px] bg-teal-500/20 px-1.5 py-0.5 rounded text-teal-300">1-Click</span>
+                  {/* AI Suggested Response + Stage Controls (4 Cols) */}
+                  <div className="lg:col-span-4 flex flex-col justify-between gap-3">
+                    <div className="p-3 rounded-xl bg-teal-950/30 border border-teal-500/30 flex-1 flex flex-col justify-between">
+                      <div>
+                        <div className="flex items-center justify-between text-[11px] font-medium text-teal-400 mb-1.5">
+                          <span className="flex items-center gap-1.5">
+                            <Bot className="w-3.5 h-3.5" /> AI Recommended Next Step
+                          </span>
+                          <span className="text-[10px] bg-teal-500/20 px-1.5 py-0.5 rounded text-teal-300">1-Click</span>
+                        </div>
+                        <p className="text-xs text-slate-200 italic mb-3 leading-relaxed">
+                          &quot;{selectedLead.suggestedReply}&quot;
+                        </p>
                       </div>
-                      <p className="text-xs text-slate-200 italic mb-3 leading-relaxed">
-                        "{selectedLead.suggestedReply}"
-                      </p>
                       <div className="flex gap-2">
                         <Button
                           size="sm"
-                          className="flex-1 h-8 text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg gap-1.5"
+                          className="flex-1 h-8 text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg gap-1.5 cursor-pointer"
                           onClick={() => {
                             window.open(`https://wa.me/?text=${encodeURIComponent(selectedLead.suggestedReply)}`, '_blank');
                           }}
@@ -932,7 +829,7 @@ export default function LeadsCRMPage() {
                         <Button
                           size="sm"
                           variant="outline"
-                          className="h-8 text-xs font-medium border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg gap-1.5"
+                          className="h-8 text-xs font-medium border-slate-700 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg gap-1.5 cursor-pointer"
                           onClick={() => handleCopyUPI(selectedLead.dealValue)}
                         >
                           {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <QrCode className="w-3.5 h-3.5 text-teal-400" />}
@@ -940,42 +837,41 @@ export default function LeadsCRMPage() {
                         </Button>
                       </div>
                     </div>
-                  </div>
 
-                  {/* Stage Advancement Quick Controls */}
-                  <div className="pt-3 border-t border-slate-800">
-                    <p className="text-[11px] text-slate-400 font-medium mb-2">Advance Stage:</p>
-                    <div className="grid grid-cols-3 gap-2">
-                      <button
-                        onClick={() => moveStage(selectedLead.id, 'qualifying')}
-                        className={`text-[10px] py-1.5 px-2 rounded-lg font-medium transition-colors ${
-                          selectedLead.stage === 'qualifying'
-                            ? 'bg-purple-600 text-white'
-                            : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-                        }`}
-                      >
-                        AI Qualify
-                      </button>
-                      <button
-                        onClick={() => moveStage(selectedLead.id, 'contacted')}
-                        className={`text-[10px] py-1.5 px-2 rounded-lg font-medium transition-colors ${
-                          selectedLead.stage === 'contacted'
-                            ? 'bg-amber-600 text-white'
-                            : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-                        }`}
-                      >
-                        In Discussion
-                      </button>
-                      <button
-                        onClick={() => moveStage(selectedLead.id, 'won')}
-                        className={`text-[10px] py-1.5 px-2 rounded-lg font-medium transition-colors ${
-                          selectedLead.stage === 'won'
-                            ? 'bg-emerald-600 text-white'
-                            : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
-                        }`}
-                      >
-                        Mark as Won 🏆
-                      </button>
+                    <div className="pt-2 border-t border-slate-800">
+                      <p className="text-[11px] text-slate-400 font-medium mb-1.5">Advance Stage:</p>
+                      <div className="grid grid-cols-3 gap-2">
+                        <button
+                          onClick={() => moveStage(selectedLead.id, 'qualifying')}
+                          className={`text-[10px] py-1.5 px-2 rounded-lg font-medium transition-colors cursor-pointer ${
+                            selectedLead.stage === 'qualifying'
+                              ? 'bg-purple-600 text-white'
+                              : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                          }`}
+                        >
+                          AI Qualify
+                        </button>
+                        <button
+                          onClick={() => moveStage(selectedLead.id, 'contacted')}
+                          className={`text-[10px] py-1.5 px-2 rounded-lg font-medium transition-colors cursor-pointer ${
+                            selectedLead.stage === 'contacted'
+                              ? 'bg-amber-600 text-white'
+                              : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                          }`}
+                        >
+                          In Discussion
+                        </button>
+                        <button
+                          onClick={() => moveStage(selectedLead.id, 'won')}
+                          className={`text-[10px] py-1.5 px-2 rounded-lg font-medium transition-colors cursor-pointer ${
+                            selectedLead.stage === 'won'
+                              ? 'bg-emerald-600 text-white'
+                              : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                          }`}
+                        >
+                          Mark as Won 🏆
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -1038,7 +934,7 @@ export default function LeadsCRMPage() {
                   <div>
                     <h4 className="font-medium text-white text-sm mb-1">2. Multilingual AI Scoring & Intent Detection</h4>
                     <p className="text-xs text-slate-400 leading-relaxed">
-                      AI reads Hinglish, Hindi, and English across platforms, detecting budget, purchase urgency, and timeline, tagging "Hot", "Warm", or "Cold" within milliseconds.
+                      AI reads Hinglish, Hindi, and English across platforms, detecting budget, purchase urgency, and timeline, tagging &quot;Hot&quot;, &quot;Warm&quot;, or &quot;Cold&quot; within milliseconds.
                     </p>
                   </div>
                 </div>
@@ -1050,7 +946,7 @@ export default function LeadsCRMPage() {
                   <div>
                     <h4 className="font-medium text-white text-sm mb-1">3. Direct UPI & Catalogue Checkout</h4>
                     <p className="text-xs text-slate-400 leading-relaxed">
-                      Send product cards and dynamic Razorpay / BHIM UPI payment links directly inside chat. Once paid, the lead automatically moves to "Won".
+                      Send product cards and dynamic Razorpay / BHIM UPI payment links directly inside chat. Once paid, the lead automatically moves to &quot;Won&quot;.
                     </p>
                   </div>
                 </div>
@@ -1346,7 +1242,7 @@ export default function LeadsCRMPage() {
               Traditional CRMs Weren’t Built for Modern Social Media Selling.
             </h2>
             <p className="text-slate-400 text-base">
-              Traditional enterprise CRMs cost ₹30,000/month, don't ingest YouTube or Instagram comments, and require complex configurations. DhandaGrow AI connects all 6 platforms in 60 seconds.
+              Traditional enterprise CRMs cost ₹30,000/month, don&apos;t ingest YouTube or Instagram comments, and require complex configurations. DhandaGrow AI connects all 6 platforms in 60 seconds.
             </p>
           </div>
 
@@ -1411,16 +1307,16 @@ export default function LeadsCRMPage() {
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/10 border border-teal-500/20 text-teal-400 text-xs font-medium uppercase tracking-wider mb-6">
             <Sparkles className="w-3.5 h-3.5" /> Start Free Today
           </div>
-          <h2 className="text-4xl sm:text-5xl lg:text-6xl font-normal tracking-tight mb-6 leading-tight">
-            Stop Losing Sales in Your DMs & Comments. Start Closing Them with AI.
+          <h2 className="text-2xl sm:text-4xl lg:text-5xl font-normal tracking-tight mb-5 leading-tight">
+            Stop Losing Sales in Your DMs &amp; Comments. Start Closing Them with AI.
           </h2>
-          <p className="text-slate-400 text-lg sm:text-xl mb-10 max-w-2xl mx-auto">
-            Join hundreds of Indian brands, boutiques, and agencies scaling with DhandaGrow AI Leads CRM across YouTube, Facebook, LinkedIn, Twitter, Instagram & Social.
+          <p className="text-slate-400 text-sm sm:text-lg mb-8 max-w-2xl mx-auto">
+            Join hundreds of Indian brands, boutiques, and agencies scaling with DhandaGrow AI Leads CRM across YouTube, Facebook, LinkedIn, Twitter, Instagram &amp; Social.
           </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
             <Button
               size="lg"
-              className="w-full sm:w-auto h-16 px-10 text-lg rounded-full text-white font-medium shadow-[0_0_40px_rgba(240,68,155,0.4)] transition-all hover:scale-105 border-0 hover:opacity-95"
+              className="w-full sm:w-auto h-12 sm:h-14 px-8 sm:px-10 text-sm sm:text-base rounded-full text-white font-medium shadow-[0_0_40px_rgba(240,68,155,0.4)] transition-all hover:scale-105 border-0 hover:opacity-95"
               style={{
                 background: "linear-gradient(90deg, #fc9a5d 0%, #f0449b 35%, #be32ff 70%, #7d36fa 100%)",
               }}
@@ -1431,7 +1327,7 @@ export default function LeadsCRMPage() {
             <Button
               size="lg"
               variant="outline"
-              className="w-full sm:w-auto h-16 px-8 text-lg rounded-full border-slate-700 bg-slate-900/80 text-white hover:bg-slate-800"
+              className="w-full sm:w-auto h-12 sm:h-14 px-7 sm:px-8 text-sm sm:text-base rounded-full border-slate-700 bg-slate-900/80 text-white hover:bg-slate-800"
               asChild
             >
               <Link href="/features/marketing-agent">Explore Marketing AI</Link>

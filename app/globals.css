@@ -112,11 +112,11 @@ html {
 html.lenis,
 html.lenis body {
   height: auto;
-  scroll-behavior: smooth;
+  scroll-behavior: auto !important;
 }
 
 .lenis.lenis-smooth {
-  scroll-behavior: smooth;
+  scroll-behavior: auto !important;
 }
 
 .lenis.lenis-smooth [data-lenis-prevent] {
@@ -172,7 +172,7 @@ main {
   }
 }
 
-html:focus-within {
+html:not(.lenis):focus-within {
   scroll-behavior: smooth;
 }
 

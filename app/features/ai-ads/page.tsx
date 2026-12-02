@@ -136,16 +136,31 @@ export default function AIAdsPage() {
   const [copiedText, setCopiedText] = useState(false);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
-  const handleCopyAdCopy = () => {
+  const handleCopyAdCopy = async () => {
     const textToCopy = `Headline: ${activePreset.headline}\n\nPrimary Text:\n${activePreset.primaryText[selectedLang]}\n\nOffer: ${activePreset.discountBadge} - ${activePreset.offerPrice} (M.R.P ${activePreset.originalPrice})\nCTA: ${activePreset.ctaText}\n\nBadges: ${activePreset.badges.join(' | ')}`;
-    navigator.clipboard.writeText(textToCopy);
-    setCopiedText(true);
-    setTimeout(() => setCopiedText(false), 2200);
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(textToCopy);
+      } else {
+        const textarea = document.createElement('textarea');
+        textarea.value = textToCopy;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+      }
+      setCopiedText(true);
+      setTimeout(() => setCopiedText(false), 2200);
+    } catch {
+      // Clipboard access denied or unavailable
+    }
   };
 
   const handleShareSocial = () => {
     const text = `*${activePreset.headline}*\n\n${activePreset.primaryText[selectedLang]}\n\n👉 *Offer Price:* ${activePreset.offerPrice} (~${activePreset.originalPrice}~)\n🔥 *Deal:* ${activePreset.discountBadge}\n\n🚚 ${activePreset.badges.join(' • ')}`;
-    window.open(`https://api.social.com/send?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   };
 
   return (
@@ -169,19 +184,19 @@ export default function AIAdsPage() {
                 <span className="text-xs font-bold text-emerald-300 uppercase tracking-wider">
                   AI Advertisement Maker for Bharat
                 </span>
-                <span className="bg-emerald-500/20 text-emerald-200 text-[10px] font-black uppercase px-2 py-0.5 rounded-full border border-emerald-500/30">
+                <span className="bg-emerald-500/20 text-emerald-200 text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full border border-emerald-500/30">
                   v2.0 Active
                 </span>
               </div>
 
-              <h1 className="text-4xl sm:text-5xl lg:text-[58px] font-bold text-white mb-5 tracking-tight leading-[1.08]">
+              <h1 className="text-2xl min-[375px]:text-[28px] sm:text-4xl lg:text-[44px] font-semibold text-white mb-4 tracking-tight leading-[1.15]">
                 High-ROAS Ad Creatives <br />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 font-serif italic">
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 font-serif italic font-medium">
                   in 3 Seconds Flat.
                 </span>
               </h1>
 
-              <p className="text-base sm:text-lg text-slate-300 leading-relaxed font-normal mb-8 max-w-xl">
+              <p className="text-sm sm:text-base md:text-[17px] text-slate-300 leading-relaxed font-normal mb-7 max-w-xl">
                 Stop burning ad spend on generic Canva banners that get ignored. Generate high-converting Meta, Instagram, Google, and Social Click-to-Chat ads with automatic price slash badges, Indian trust triggers, and persuasive Hinglish hooks.
               </p>
 
@@ -226,43 +241,43 @@ export default function AIAdsPage() {
                 </a>
               </div>
 
-              <div className="mt-6 flex items-center gap-4 text-xs text-slate-400 font-medium">
+              <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-400 font-medium">
                 <span className="flex items-center gap-1.5">
-                  <ShieldCheck className="w-4 h-4 text-emerald-400" /> Meta Approved
+                  <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" /> Meta Approved
                 </span>
-                <span>•</span>
+                <span className="hidden sm:inline">•</span>
                 <span className="flex items-center gap-1.5">
-                  <Zap className="w-4 h-4 text-amber-400" /> ~3s Generation
+                  <Zap className="w-4 h-4 text-amber-400 shrink-0" /> ~3s Generation
                 </span>
-                <span>•</span>
+                <span className="hidden sm:inline">•</span>
                 <span className="flex items-center gap-1.5">
-                  <Store className="w-4 h-4 text-cyan-400" /> Brand Kit Sync
+                  <Store className="w-4 h-4 text-cyan-400 shrink-0" /> Brand Kit Sync
                 </span>
               </div>
             </div>
 
             {/* Right Column: Hero Ad Studio Mockup */}
-            <div className="lg:col-span-6 relative">
-              <div className="relative rounded-[28px] sm:rounded-[36px] overflow-hidden border border-emerald-500/30 bg-[#0d1322] shadow-[0_20px_70px_rgba(16,185,129,0.18)] p-4 sm:p-5 group">
+            <div className="lg:col-span-6 relative min-w-0">
+              <div className="relative rounded-[24px] sm:rounded-[36px] overflow-hidden border border-emerald-500/30 bg-[#0d1322] shadow-[0_20px_70px_rgba(16,185,129,0.18)] p-3.5 sm:p-5 group">
                 
                 {/* Header Bar */}
-                <div className="flex items-center justify-between pb-3 mb-3 border-b border-white/10">
-                  <div className="flex items-center gap-2">
-                    <div className="w-3 h-3 rounded-full bg-rose-500" />
-                    <div className="w-3 h-3 rounded-full bg-amber-500" />
-                    <div className="w-3 h-3 rounded-full bg-emerald-500" />
-                    <span className="ml-2 text-xs font-mono text-slate-400">DhandaGrow-Meta-AdStudio.ai</span>
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-white/10">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-rose-500 shrink-0" />
+                    <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-amber-500 shrink-0" />
+                    <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-emerald-500 shrink-0" />
+                    <span className="ml-1 sm:ml-2 text-[11px] sm:text-xs font-mono text-slate-400 truncate">DhandaGrow-Meta-AdStudio.ai</span>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/30 flex items-center gap-1">
-                      <Flame className="w-3 h-3" /> 4.8x ROAS Winner
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/30 flex items-center gap-1 whitespace-nowrap">
+                      <Flame className="w-3 h-3 shrink-0" /> 4.8x ROAS Winner
                     </span>
                   </div>
                 </div>
 
                 {/* Ad Preview Card Visual */}
                 <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-slate-950">
-                  <div className="relative aspect-[4/3] sm:aspect-[16/10] overflow-hidden">
+                  <div className="relative aspect-[4/5] min-[440px]:aspect-[4/3] sm:aspect-[16/10] overflow-hidden">
                     <img 
                       src="/images/product-banarasi-saree.jpg" 
                       alt="DhandaGrow AI Advertisement Maker generating high-converting Banarasi Saree ad creative" 
@@ -270,29 +285,31 @@ export default function AIAdsPage() {
                     />
 
                     {/* Floating Ad Overlays */}
-                    <div className="absolute top-3 left-3 bg-rose-600 text-white font-black text-xs px-3 py-1 rounded-lg shadow-lg flex items-center gap-1.5 uppercase tracking-wider">
-                      <Percent className="w-3.5 h-3.5" /> FLAT 60% OFF
-                    </div>
+                    <div className="absolute top-3 left-3 right-3 flex flex-wrap items-start justify-between gap-2 pointer-events-none">
+                      <div className="bg-rose-600 text-white font-semibold text-[10px] sm:text-xs px-2.5 sm:px-3 py-1 rounded-lg shadow-lg flex items-center gap-1.5 uppercase tracking-wider">
+                        <Percent className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" /> FLAT 60% OFF
+                      </div>
 
-                    <div className="absolute top-3 right-3 bg-black/85 backdrop-blur-md border border-white/20 text-amber-300 font-bold text-xs px-3 py-1 rounded-lg shadow-md flex items-center gap-1">
-                      <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" /> 4.9 (1,240+ Reviews)
+                      <div className="bg-black/85 backdrop-blur-md border border-white/20 text-amber-300 font-semibold text-[10px] sm:text-xs px-2.5 sm:px-3 py-1 rounded-lg shadow-md flex items-center gap-1">
+                        <Star className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-amber-400 text-amber-400 shrink-0" /> 4.9 (1,240+ Reviews)
+                      </div>
                     </div>
 
                     {/* Price & COD Banner */}
-                    <div className="absolute bottom-3 left-3 right-3 bg-black/85 backdrop-blur-md border border-white/15 p-3 rounded-xl flex items-center justify-between gap-3">
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-base sm:text-lg font-black text-white">₹1,999</span>
-                          <span className="text-xs line-through text-slate-400">₹4,999</span>
-                          <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/20 px-2 py-0.5 rounded">
+                    <div className="absolute bottom-3 left-3 right-3 bg-black/85 backdrop-blur-md border border-white/15 p-2.5 sm:p-3 rounded-xl flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 sm:gap-3">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                          <span className="text-sm sm:text-base font-semibold text-white">₹1,999</span>
+                          <span className="text-[11px] sm:text-xs line-through text-slate-400">₹4,999</span>
+                          <span className="text-[10px] font-semibold text-emerald-400 bg-emerald-500/20 px-2 py-0.5 rounded whitespace-nowrap">
                             COD Available
                           </span>
                         </div>
-                        <p className="text-[11px] text-slate-300 truncate max-w-[220px]">Pure Handloom Banarasi Silk · Free Shipping</p>
+                        <p className="text-[11px] text-slate-300 truncate">Pure Handloom Banarasi Silk · Free Shipping</p>
                       </div>
 
-                      <div className="shrink-0 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs px-3.5 py-2 rounded-lg flex items-center gap-1.5 shadow-md shadow-emerald-500/25">
-                        <MessageCircle className="w-3.5 h-3.5" />
+                      <div className="shrink-0 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-[11px] sm:text-xs px-3 sm:px-3.5 py-2 rounded-lg flex items-center gap-1.5 shadow-md shadow-emerald-500/25 whitespace-nowrap">
+                        <MessageCircle className="w-3.5 h-3.5 shrink-0" />
                         <span>Order via Social Media</span>
                       </div>
                     </div>
@@ -302,16 +319,16 @@ export default function AIAdsPage() {
                 {/* Sub-bar stats */}
                 <div className="mt-4 grid grid-cols-3 gap-2 text-center pt-2">
                   <div className="p-2.5 rounded-xl bg-white/5 border border-white/5">
-                    <p className="text-[10px] font-bold text-slate-400 uppercase">CTR Lift</p>
-                    <p className="text-base font-black text-emerald-400">+340%</p>
+                    <p className="text-[10px] font-semibold text-slate-400 uppercase">CTR Lift</p>
+                    <p className="text-sm sm:text-base font-semibold text-emerald-400">+340%</p>
                   </div>
                   <div className="p-2.5 rounded-xl bg-white/5 border border-white/5">
-                    <p className="text-[10px] font-bold text-slate-400 uppercase">Cost Per Lead</p>
-                    <p className="text-base font-black text-white">₹8.50</p>
+                    <p className="text-[10px] font-semibold text-slate-400 uppercase">Cost Per Lead</p>
+                    <p className="text-sm sm:text-base font-semibold text-white">₹8.50</p>
                   </div>
                   <div className="p-2.5 rounded-xl bg-white/5 border border-white/5">
-                    <p className="text-[10px] font-bold text-slate-400 uppercase">Meta Sync</p>
-                    <p className="text-base font-black text-cyan-400">Instant</p>
+                    <p className="text-[10px] font-semibold text-slate-400 uppercase">Meta Sync</p>
+                    <p className="text-sm sm:text-base font-semibold text-cyan-400">Instant</p>
                   </div>
                 </div>
 
@@ -327,20 +344,20 @@ export default function AIAdsPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 divide-x-0 md:divide-x divide-white/10 text-center">
             <div className="flex flex-col items-center justify-center p-2">
-              <h3 className="text-3xl sm:text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400 mb-1.5 tracking-tight">4.8x</h3>
-              <p className="text-xs sm:text-[13px] font-bold text-slate-400 uppercase tracking-wider">Average Meta Ads ROAS</p>
+              <h3 className="text-2xl sm:text-3xl font-semibold text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400 mb-1 tracking-tight">4.8x</h3>
+              <p className="text-[11px] sm:text-xs font-medium text-slate-400 uppercase tracking-wider">Average Meta Ads ROAS</p>
             </div>
             <div className="flex flex-col items-center justify-center p-2">
-              <h3 className="text-3xl sm:text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400 mb-1.5 tracking-tight">₹8.50</h3>
-              <p className="text-xs sm:text-[13px] font-bold text-slate-400 uppercase tracking-wider">Avg. Direct Lead Cost</p>
+              <h3 className="text-2xl sm:text-3xl font-semibold text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400 mb-1 tracking-tight">₹8.50</h3>
+              <p className="text-[11px] sm:text-xs font-medium text-slate-400 uppercase tracking-wider">Avg. Direct Lead Cost</p>
             </div>
             <div className="flex flex-col items-center justify-center p-2">
-              <h3 className="text-3xl sm:text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400 mb-1.5 tracking-tight">50,000+</h3>
-              <p className="text-xs sm:text-[13px] font-bold text-slate-400 uppercase tracking-wider">Bharat Ads Generated</p>
+              <h3 className="text-2xl sm:text-3xl font-semibold text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400 mb-1 tracking-tight">50,000+</h3>
+              <p className="text-[11px] sm:text-xs font-medium text-slate-400 uppercase tracking-wider">Bharat Ads Generated</p>
             </div>
             <div className="flex flex-col items-center justify-center p-2">
-              <h3 className="text-3xl sm:text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400 mb-1.5 tracking-tight">~3s</h3>
-              <p className="text-xs sm:text-[13px] font-bold text-slate-400 uppercase tracking-wider">Multi-Format Render Time</p>
+              <h3 className="text-2xl sm:text-3xl font-semibold text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400 mb-1 tracking-tight">~3s</h3>
+              <p className="text-[11px] sm:text-xs font-medium text-slate-400 uppercase tracking-wider">Multi-Format Render Time</p>
             </div>
           </div>
         </div>
@@ -351,11 +368,11 @@ export default function AIAdsPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           
           <div className="text-center mb-6 sm:mb-8">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 text-emerald-400 text-xs font-bold uppercase tracking-wider mb-2.5 border border-emerald-500/20">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 text-emerald-400 text-xs font-semibold uppercase tracking-wider mb-2.5 border border-emerald-500/20">
               <Sparkles className="w-3.5 h-3.5" />
               Live Interactive Ad Simulator
             </div>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white tracking-tight">
+            <h2 className="text-2xl sm:text-3xl md:text-[36px] font-semibold text-white tracking-tight leading-tight">
               Test DhandaGrow High-ROAS Ad Engine
             </h2>
             <p className="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto mt-2.5">
@@ -385,20 +402,20 @@ export default function AIAdsPage() {
           </div>
 
           {/* Simulator Workspace Card */}
-          <div className="bg-[#0f172a] rounded-[28px] sm:rounded-[36px] border border-emerald-500/30 p-6 sm:p-8 max-w-5xl mx-auto shadow-2xl">
+          <div className="bg-[#0f172a] rounded-[24px] sm:rounded-[36px] border border-emerald-500/30 p-4 sm:p-6 md:p-8 max-w-5xl mx-auto shadow-2xl">
             
             {/* Top Workspace Controls: Format & Language */}
-            <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 pb-5 mb-5 border-b border-white/10">
+            <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 pb-5 mb-5 border-b border-white/10">
               
               {/* Ad Format Selector */}
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider mr-1">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2 min-w-0">
+                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider shrink-0">
                   Format:
                 </span>
-                <div className="inline-flex bg-[#1e293b] p-1 rounded-xl">
+                <div className="flex flex-wrap sm:inline-flex bg-[#1e293b] p-1 rounded-xl gap-1">
                   <button
                     onClick={() => setSelectedFormat('feed')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                       selectedFormat === 'feed'
                         ? 'bg-emerald-500 text-slate-950 shadow-xs'
                         : 'text-slate-400 hover:text-white'
@@ -408,7 +425,7 @@ export default function AIAdsPage() {
                   </button>
                   <button
                     onClick={() => setSelectedFormat('story')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                       selectedFormat === 'story'
                         ? 'bg-emerald-500 text-slate-950 shadow-xs'
                         : 'text-slate-400 hover:text-white'
@@ -418,7 +435,7 @@ export default function AIAdsPage() {
                   </button>
                   <button
                     onClick={() => setSelectedFormat('social')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                       selectedFormat === 'social'
                         ? 'bg-emerald-500 text-slate-950 shadow-xs'
                         : 'text-slate-400 hover:text-white'
@@ -430,14 +447,14 @@ export default function AIAdsPage() {
               </div>
 
               {/* Language Switcher */}
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider mr-1">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2 min-w-0">
+                <span className="text-xs font-bold text-slate-400 uppercase tracking-wider shrink-0">
                   Language:
                 </span>
-                <div className="inline-flex bg-[#1e293b] p-1 rounded-xl">
+                <div className="flex flex-wrap sm:inline-flex bg-[#1e293b] p-1 rounded-xl gap-1">
                   <button
                     onClick={() => setSelectedLang('hinglish')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                       selectedLang === 'hinglish'
                         ? 'bg-emerald-500 text-slate-950 shadow-xs'
                         : 'text-slate-400 hover:text-white'
@@ -447,7 +464,7 @@ export default function AIAdsPage() {
                   </button>
                   <button
                     onClick={() => setSelectedLang('hindi')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                       selectedLang === 'hindi'
                         ? 'bg-emerald-500 text-slate-950 shadow-xs'
                         : 'text-slate-400 hover:text-white'
@@ -457,7 +474,7 @@ export default function AIAdsPage() {
                   </button>
                   <button
                     onClick={() => setSelectedLang('english')}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                       selectedLang === 'english'
                         ? 'bg-emerald-500 text-slate-950 shadow-xs'
                         : 'text-slate-400 hover:text-white'
@@ -474,37 +491,52 @@ export default function AIAdsPage() {
             <div className="grid md:grid-cols-12 gap-6 items-stretch">
               
               {/* Left Column: Visual Ad Card Preview */}
-              <div className="md:col-span-6 flex flex-col justify-between">
-                <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-black group">
-                  <div className={`relative overflow-hidden ${selectedFormat === 'story' ? 'aspect-[9/16] max-h-[460px] mx-auto' : 'aspect-[4/3] sm:aspect-[4/5]'}`}>
+              <div className="md:col-span-6 flex flex-col justify-between min-w-0">
+                <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-black group p-0 flex items-center justify-center">
+                  <div
+                    className={`relative overflow-hidden ${
+                      selectedFormat === 'story'
+                        ? 'aspect-[9/16] w-full max-w-[260px] mx-auto my-2 rounded-xl border border-white/10'
+                        : 'aspect-[4/5] w-full'
+                    }`}
+                  >
                     <img 
                       src={activePreset.image} 
                       alt={activePreset.productName}
                       className="w-full h-full object-cover group-hover:scale-[1.01] transition-transform duration-500 select-none"
                     />
 
-                    {/* Top Discount Badge */}
-                    <div className="absolute top-3 left-3 bg-rose-600 text-white font-black text-xs px-3 py-1 rounded-lg shadow-lg flex items-center gap-1">
-                      <Percent className="w-3 h-3" /> {activePreset.discountBadge}
-                    </div>
+                    {/* Top Discount & Format Badges */}
+                    <div className="absolute top-3 left-3 right-3 flex flex-wrap items-start justify-between gap-2">
+                      <div className="bg-rose-600 text-white font-semibold text-[11px] sm:text-xs px-2.5 sm:px-3 py-1 rounded-lg shadow-lg flex items-center gap-1">
+                        <Percent className="w-3 h-3 shrink-0" /> {activePreset.discountBadge}
+                      </div>
 
-                    {/* Format Tag */}
-                    <div className="absolute top-3 right-3 bg-black/80 backdrop-blur-md border border-white/20 text-emerald-400 text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md">
-                      {selectedFormat === 'feed' ? 'Meta Feed 4:5' : selectedFormat === 'story' ? 'Story 9:16' : 'Click-to-Social'}
+                      <div className="bg-black/80 backdrop-blur-md border border-white/20 text-emerald-400 text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-md whitespace-nowrap">
+                        {selectedFormat === 'feed' ? 'Meta Feed 4:5' : selectedFormat === 'story' ? 'Story 9:16' : 'Click-to-Social'}
+                      </div>
                     </div>
 
                     {/* Bottom Floating Price Strip */}
-                    <div className="absolute bottom-3 left-3 right-3 bg-[#0d1322]/90 backdrop-blur-md border border-white/15 p-3 rounded-xl">
-                      <div className="flex items-center justify-between mb-1.5">
-                        <div className="flex items-baseline gap-2">
-                          <span className="text-lg font-black text-white">{activePreset.offerPrice}</span>
-                          <span className="text-xs text-slate-400 line-through">{activePreset.originalPrice}</span>
+                    <div className="absolute bottom-3 left-3 right-3 bg-[#0d1322]/90 backdrop-blur-md border border-white/15 p-3 rounded-xl space-y-2">
+                      <div>
+                        <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1">
+                          <div className="flex items-baseline gap-2">
+                            <span className="text-base font-semibold text-white">{activePreset.offerPrice}</span>
+                            <span className="text-xs text-slate-400 line-through">{activePreset.originalPrice}</span>
+                          </div>
+                          <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/20 px-2 py-0.5 rounded whitespace-nowrap">
+                            Cash on Delivery
+                          </span>
                         </div>
-                        <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/20 px-2 py-0.5 rounded">
-                          Cash on Delivery
-                        </span>
+                        <p className="text-xs font-bold text-slate-200 truncate">{activePreset.productName}</p>
                       </div>
-                      <p className="text-xs font-bold text-slate-200 truncate">{activePreset.productName}</p>
+                      {selectedFormat === 'social' && (
+                        <div className="flex items-center justify-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-1.5 text-[11px] font-bold text-slate-950">
+                          <MessageCircle className="w-3.5 h-3.5 shrink-0" />
+                          <span>{activePreset.ctaText}</span>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -550,7 +582,7 @@ export default function AIAdsPage() {
                       ) : (
                         <>
                           <Copy className="w-3.5 h-3.5" />
-                          <span>Copy Copy</span>
+                          <span>Copy Ad Copy</span>
                         </>
                       )}
                     </button>
@@ -604,23 +636,23 @@ export default function AIAdsPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <div className="text-center mb-6 sm:mb-8">
-            <span className="text-emerald-400 font-bold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
+            <span className="text-emerald-400 font-semibold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
               Multi-Placement Mastery
             </span>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white tracking-tight">
+            <h2 className="text-2xl sm:text-3xl md:text-[36px] font-semibold text-white tracking-tight leading-tight">
               One Campaign Idea · Ready for Every Screen
             </h2>
-            <p className="text-slate-400 text-base max-w-2xl mx-auto mt-2.5 font-normal">
+            <p className="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto mt-2.5 font-normal">
               Whether you are running Instagram Feed ads, high-converting Social Click-to-Chat campaigns, or Google Display banners — DhandaGrow formats everything automatically.
             </p>
           </div>
 
           {/* Master Ad Collage Image */}
-          <div className="mb-8 rounded-[28px] sm:rounded-[36px] overflow-hidden border border-emerald-500/30 shadow-2xl group bg-slate-950 max-w-6xl mx-auto">
+          <div className="mb-8 rounded-[24px] sm:rounded-[32px] overflow-hidden border border-emerald-500/30 shadow-2xl group bg-slate-950 max-w-4xl mx-auto">
             <img 
               src="/images/ai-marketing-workspace.jpg" 
               alt="DhandaGrow AI Advertisement Maker multi-format ad engine for Indian businesses" 
-              className="w-full h-auto object-cover group-hover:scale-[1.01] transition-transform duration-500 select-none"
+              className="w-full aspect-[4/3] sm:aspect-auto sm:max-h-[380px] object-cover group-hover:scale-[1.01] transition-transform duration-500 select-none"
             />
           </div>
 
@@ -631,36 +663,54 @@ export default function AIAdsPage() {
                 title: 'Meta Feed Ads (4:5)',
                 desc: 'Pattern-interrupting borders, price drop tags, and bold typography optimized for maximum thumb-stop rate in Instagram & Facebook feeds.',
                 tag: 'High Conversion',
-                badgeColor: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
+                badgeColor: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+                cardHover: 'hover:border-emerald-500/45 hover:shadow-emerald-500/15',
+                topBar: 'from-emerald-400 via-teal-500 to-emerald-500',
+                glow: 'bg-emerald-500/20',
+                titleHover: 'group-hover:text-emerald-300',
               },
               {
                 title: 'Click-to-Social Ads',
                 desc: 'Pre-filled message hooks sending buyers straight into Customer chat for direct closing, COD verification, and instant upselling.',
                 tag: 'Lowest CPA',
-                badgeColor: 'bg-teal-500/20 text-teal-300 border-teal-500/30'
+                badgeColor: 'bg-teal-500/15 text-teal-300 border-teal-500/30',
+                cardHover: 'hover:border-teal-500/45 hover:shadow-teal-500/15',
+                topBar: 'from-teal-400 via-cyan-500 to-emerald-500',
+                glow: 'bg-teal-500/20',
+                titleHover: 'group-hover:text-teal-300',
               },
               {
                 title: 'Story & Reel Ads (9:16)',
                 desc: 'Full-screen vertical motion cards with animated swipe-up stickers, flash timer urgency, and mobile-first layouts.',
                 tag: 'Viral Reach',
-                badgeColor: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/30'
+                badgeColor: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
+                cardHover: 'hover:border-cyan-500/45 hover:shadow-cyan-500/15',
+                topBar: 'from-cyan-400 via-sky-500 to-blue-500',
+                glow: 'bg-cyan-500/20',
+                titleHover: 'group-hover:text-cyan-300',
               },
               {
                 title: 'Google Performance Max',
                 desc: 'Auto-cutout product photos placed on clean high-contrast studio podiums with 300 DPI clarity for Google Shopping & Display.',
                 tag: 'Search & Display',
-                badgeColor: 'bg-blue-500/20 text-blue-300 border-blue-500/30'
+                badgeColor: 'bg-blue-500/15 text-blue-300 border-blue-500/30',
+                cardHover: 'hover:border-blue-500/45 hover:shadow-blue-500/15',
+                topBar: 'from-blue-400 via-indigo-500 to-cyan-500',
+                glow: 'bg-blue-500/20',
+                titleHover: 'group-hover:text-blue-300',
               }
             ].map((item, idx) => (
               <div 
                 key={idx} 
-                className="bg-[#0f172a] border border-white/10 rounded-2xl p-6 hover:border-emerald-500/50 hover:bg-[#131d33] transition-all flex flex-col justify-between group"
+                className={`group relative overflow-hidden bg-gradient-to-br from-[#131b30] via-[#0f172a] to-[#0b101d] border border-white/10 rounded-2xl p-6 shadow-lg hover:-translate-y-1.5 hover:shadow-2xl transition-all duration-300 ease-out flex flex-col justify-between ${item.cardHover}`}
               >
-                <div>
-                  <span className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full inline-block border mb-3 ${item.badgeColor}`}>
+                <div className={`absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r ${item.topBar} opacity-55 group-hover:opacity-100 transition-opacity duration-300`} />
+                <div className={`absolute -top-12 -right-12 w-32 h-32 rounded-full blur-3xl opacity-30 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none ${item.glow}`} />
+                <div className="relative z-10">
+                  <span className={`text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full inline-block border mb-3 ${item.badgeColor}`}>
                     {item.tag}
                   </span>
-                  <h3 className="text-base sm:text-lg font-bold text-white mb-2 leading-snug group-hover:text-emerald-400 transition-colors">
+                  <h3 className={`text-base sm:text-lg font-semibold text-white mb-2 leading-snug transition-colors duration-300 ${item.titleHover}`}>
                     {item.title}
                   </h3>
                   <p className="text-xs sm:text-sm text-slate-400 leading-relaxed font-normal">
@@ -679,60 +729,62 @@ export default function AIAdsPage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <div className="text-center mb-6 sm:mb-8">
-            <span className="text-emerald-400 font-bold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
+            <span className="text-emerald-400 font-semibold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
               The Performance Advantage
             </span>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white tracking-tight">
+            <h2 className="text-2xl sm:text-3xl md:text-[36px] font-semibold text-white tracking-tight leading-tight">
               Why Indian Merchants Choose DhandaGrow
             </h2>
-            <p className="text-slate-400 text-base max-w-2xl mx-auto mt-2.5 font-normal">
+            <p className="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto mt-2.5 font-normal">
               Compare how DhandaGrow AI Advertisement Maker outclasses expensive performance agencies and generic international Canva templates.
             </p>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse bg-[#0d1322] rounded-3xl overflow-hidden shadow-2xl border border-emerald-500/30">
+          <div className="rounded-3xl overflow-hidden shadow-2xl border border-emerald-500/30 bg-[#0d1322]">
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[640px] text-left border-collapse">
               <thead>
                 <tr className="bg-slate-950 text-white text-xs sm:text-sm">
-                  <th className="p-4 sm:p-5 font-bold">Feature / Requirement</th>
-                  <th className="p-4 sm:p-5 font-semibold text-slate-400">Freelance / Ad Agency</th>
-                  <th className="p-4 sm:p-5 font-semibold text-slate-400">Generic Canva / DIY</th>
-                  <th className="p-4 sm:p-5 font-bold text-emerald-400 bg-emerald-950/60">DhandaGrow AI Ad Maker</th>
+                  <th className="p-4 sm:p-5 font-semibold">Feature / Requirement</th>
+                  <th className="p-4 sm:p-5 font-medium text-slate-400">Freelance / Ad Agency</th>
+                  <th className="p-4 sm:p-5 font-medium text-slate-400">Generic Canva / DIY</th>
+                  <th className="p-4 sm:p-5 font-semibold text-emerald-400 bg-emerald-950/60">DhandaGrow AI Ad Maker</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/10 text-xs sm:text-sm text-slate-300">
                 <tr>
-                  <td className="p-4 sm:p-5 font-bold text-white">Ad Creative Turnaround</td>
+                  <td className="p-4 sm:p-5 font-medium text-white">Ad Creative Turnaround</td>
                   <td className="p-4 sm:p-5 text-slate-400">3 – 5 Days</td>
                   <td className="p-4 sm:p-5 text-slate-400">2 – 3 Hours manual editing</td>
-                  <td className="p-4 sm:p-5 font-black text-emerald-400 bg-emerald-500/10">⚡ Under 3 Seconds</td>
+                  <td className="p-4 sm:p-5 font-semibold text-emerald-400 bg-emerald-500/10">⚡ Under 3 Seconds</td>
                 </tr>
                 <tr>
-                  <td className="p-4 sm:p-5 font-bold text-white">Monthly Retainer Cost</td>
+                  <td className="p-4 sm:p-5 font-medium text-white">Monthly Retainer Cost</td>
                   <td className="p-4 sm:p-5 text-slate-400">₹25,000 – ₹50,000 / mo</td>
                   <td className="p-4 sm:p-5 text-slate-400">₹4,000 subscription + manual time</td>
-                  <td className="p-4 sm:p-5 font-black text-emerald-400 bg-emerald-500/10">Included in DhandaGrow</td>
+                  <td className="p-4 sm:p-5 font-semibold text-emerald-400 bg-emerald-500/10">Included in DhandaGrow</td>
                 </tr>
                 <tr>
-                  <td className="p-4 sm:p-5 font-bold text-white">Hinglish &amp; Bharat Copy Nuance</td>
+                  <td className="p-4 sm:p-5 font-medium text-white">Hinglish &amp; Bharat Copy Nuance</td>
                   <td className="p-4 sm:p-5 text-slate-400">Hit or miss copywriters</td>
                   <td className="p-4 sm:p-5 text-slate-400">Zero (Manual typing only)</td>
-                  <td className="p-4 sm:p-5 font-black text-emerald-400 bg-emerald-500/10">Native High-ROAS Nuance</td>
+                  <td className="p-4 sm:p-5 font-semibold text-emerald-400 bg-emerald-500/10">Native High-ROAS Nuance</td>
                 </tr>
                 <tr>
-                  <td className="p-4 sm:p-5 font-bold text-white">Price Slash &amp; COD Badging</td>
+                  <td className="p-4 sm:p-5 font-medium text-white">Price Slash &amp; COD Badging</td>
                   <td className="p-4 sm:p-5 text-slate-400">Manual revisions required</td>
                   <td className="p-4 sm:p-5 text-slate-400">Manual layout alignment</td>
-                  <td className="p-4 sm:p-5 font-black text-emerald-400 bg-emerald-500/10">100% Automated Stamping</td>
+                  <td className="p-4 sm:p-5 font-semibold text-emerald-400 bg-emerald-500/10">100% Automated Stamping</td>
                 </tr>
                 <tr>
-                  <td className="p-4 sm:p-5 font-bold text-white">1-Click Direct Lead Setup</td>
+                  <td className="p-4 sm:p-5 font-medium text-white">1-Click Direct Lead Setup</td>
                   <td className="p-4 sm:p-5 text-slate-400">Complex URL tracking setup</td>
                   <td className="p-4 sm:p-5 text-slate-400">Not supported</td>
-                  <td className="p-4 sm:p-5 font-black text-emerald-400 bg-emerald-500/10">Instant Pre-filled Hook</td>
+                  <td className="p-4 sm:p-5 font-semibold text-emerald-400 bg-emerald-500/10">Instant Pre-filled Hook</td>
                 </tr>
               </tbody>
             </table>
+            </div>
           </div>
 
         </div>
@@ -743,13 +795,13 @@ export default function AIAdsPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <div className="text-center mb-6 sm:mb-8">
-            <span className="text-emerald-400 font-bold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
+            <span className="text-emerald-400 font-semibold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
               Engineered for High ROAS
             </span>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white tracking-tight">
+            <h2 className="text-2xl sm:text-3xl md:text-[36px] font-semibold text-white tracking-tight leading-tight">
               Enterprise Ad Tools Built for Indian Merchants
             </h2>
-            <p className="text-slate-400 text-base max-w-2xl mx-auto mt-2.5 font-normal">
+            <p className="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto mt-2.5 font-normal">
               Everything you need to launch, test, and scale winning campaigns on Meta and Google without graphic designers.
             </p>
           </div>
@@ -759,47 +811,98 @@ export default function AIAdsPage() {
               {
                 title: "Automated 5-Angle A/B Testing",
                 desc: "AI produces 5 psychologically distinct ad angles (FOMO, Price Drop, Social Proof, Curiosity, Direct) so you find winning creative fast.",
-                icon: <SplitSquareHorizontal className="w-6 h-6 text-emerald-400" />
+                badge: "A/B Engine",
+                icon: <SplitSquareHorizontal className="w-5 h-5" />,
+                cardHover: "hover:border-emerald-500/40 hover:shadow-emerald-500/10",
+                topBar: "from-emerald-400 via-teal-500 to-emerald-500",
+                glow: "bg-emerald-500/20",
+                iconWrap: "bg-emerald-500/10 border-emerald-500/25 text-emerald-400 group-hover:bg-emerald-500/20",
+                badgeClass: "bg-emerald-500/10 text-emerald-300 border-emerald-500/25",
+                titleHover: "group-hover:text-emerald-300"
               },
               {
                 title: "100+ Indian Festival Campaigns",
                 desc: "Pre-calibrated templates for Diwali, Holi, Navratri, Eid, Rakhi, and Wedding Bonanza with gold borders and festive lighting.",
-                icon: <Sparkles className="w-6 h-6 text-amber-400" />
+                badge: "Festive AI",
+                icon: <Sparkles className="w-5 h-5" />,
+                cardHover: "hover:border-amber-500/40 hover:shadow-amber-500/10",
+                topBar: "from-amber-400 via-orange-500 to-yellow-500",
+                glow: "bg-amber-500/20",
+                iconWrap: "bg-amber-500/10 border-amber-500/25 text-amber-400 group-hover:bg-amber-500/20",
+                badgeClass: "bg-amber-500/10 text-amber-300 border-amber-500/25",
+                titleHover: "group-hover:text-amber-300"
               },
               {
                 title: "Auto-Logo & Brand Color Stamping",
                 desc: "AI Brand Brain automatically places your brand logo, font pairing, and signature color scheme on every generated creative.",
-                icon: <Layers className="w-6 h-6 text-cyan-400" />
+                badge: "Brand Sync",
+                icon: <Layers className="w-5 h-5" />,
+                cardHover: "hover:border-cyan-500/40 hover:shadow-cyan-500/10",
+                topBar: "from-cyan-400 via-sky-500 to-blue-500",
+                glow: "bg-cyan-500/20",
+                iconWrap: "bg-cyan-500/10 border-cyan-500/25 text-cyan-400 group-hover:bg-cyan-500/20",
+                badgeClass: "bg-cyan-500/10 text-cyan-300 border-cyan-500/25",
+                titleHover: "group-hover:text-cyan-300"
               },
               {
                 title: "Click-to-Direct Lead Funnel",
                 desc: "Send buyers straight to Customer chat with pre-filled message hooks and sync inquiries directly with DhandaGrow Leads CRM.",
-                icon: <MessageCircle className="w-6 h-6 text-emerald-400" />
+                badge: "Auto Sync",
+                icon: <MessageCircle className="w-5 h-5" />,
+                cardHover: "hover:border-emerald-500/40 hover:shadow-emerald-500/10",
+                topBar: "from-emerald-400 via-green-500 to-teal-500",
+                glow: "bg-emerald-500/20",
+                iconWrap: "bg-emerald-500/10 border-emerald-500/25 text-emerald-400 group-hover:bg-emerald-500/20",
+                badgeClass: "bg-emerald-500/10 text-emerald-300 border-emerald-500/25",
+                titleHover: "group-hover:text-emerald-300"
               },
               {
                 title: "Multi-Platform Smart Resize",
                 desc: "One click to resize and re-layout your creative across Meta Feed (4:5), Stories/Reels (9:16), and Google Display banners.",
-                icon: <Target className="w-6 h-6 text-blue-400" />
+                badge: "Multi-Format",
+                icon: <Target className="w-5 h-5" />,
+                cardHover: "hover:border-blue-500/40 hover:shadow-blue-500/10",
+                topBar: "from-blue-400 via-indigo-500 to-sky-500",
+                glow: "bg-blue-500/20",
+                iconWrap: "bg-blue-500/10 border-blue-500/25 text-blue-400 group-hover:bg-blue-500/20",
+                badgeClass: "bg-blue-500/10 text-blue-300 border-blue-500/25",
+                titleHover: "group-hover:text-blue-300"
               },
               {
                 title: "100% Commercial Rights & 4K Quality",
                 desc: "Download full 300 DPI print-ready and ad-network-ready creatives with zero watermark and complete commercial ownership.",
-                icon: <ShieldCheck className="w-6 h-6 text-teal-400" />
+                badge: "4K Export",
+                icon: <ShieldCheck className="w-5 h-5" />,
+                cardHover: "hover:border-teal-500/40 hover:shadow-teal-500/10",
+                topBar: "from-teal-400 via-emerald-400 to-cyan-400",
+                glow: "bg-teal-500/20",
+                iconWrap: "bg-teal-500/10 border-teal-500/25 text-teal-400 group-hover:bg-teal-500/20",
+                badgeClass: "bg-teal-500/10 text-teal-300 border-teal-500/25",
+                titleHover: "group-hover:text-teal-300"
               }
             ].map((feature, idx) => (
               <div 
                 key={idx} 
-                className="bg-[#0e1424] border border-white/10 rounded-2xl sm:rounded-3xl p-6 sm:p-7 hover:border-emerald-500/40 hover:bg-[#12192e] transition-all group"
+                className={`group relative overflow-hidden bg-gradient-to-br from-[#171d31] via-[#121726] to-[#0d111d] border border-white/10 rounded-2xl sm:rounded-3xl p-6 sm:p-7 shadow-lg hover:-translate-y-1.5 hover:shadow-2xl transition-all duration-300 ease-out ${feature.cardHover}`}
               >
-                <div className="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
-                  {feature.icon}
+                <div className={`absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r ${feature.topBar} opacity-55 group-hover:opacity-100 transition-opacity duration-300`} />
+                <div className={`absolute -top-12 -right-12 w-36 h-36 rounded-full blur-3xl opacity-35 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none ${feature.glow}`} />
+                <div className="relative z-10">
+                  <div className="flex items-start justify-between gap-3 mb-5">
+                    <div className={`w-12 h-12 rounded-2xl border flex items-center justify-center shrink-0 shadow-sm group-hover:scale-110 group-hover:-rotate-3 transition-all duration-300 ease-out ${feature.iconWrap}`}>
+                      {feature.icon}
+                    </div>
+                    <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium border ${feature.badgeClass}`}>
+                      {feature.badge}
+                    </span>
+                  </div>
+                  <h3 className={`text-base sm:text-lg font-semibold text-white mb-2 tracking-tight transition-colors duration-300 ${feature.titleHover}`}>
+                    {feature.title}
+                  </h3>
+                  <p className="text-slate-400 leading-relaxed text-xs sm:text-sm font-normal">
+                    {feature.desc}
+                  </p>
                 </div>
-                <h3 className="text-lg sm:text-xl font-bold text-white mb-2.5 tracking-tight group-hover:text-emerald-400 transition-colors">
-                  {feature.title}
-                </h3>
-                <p className="text-slate-400 leading-relaxed text-xs sm:text-sm font-normal">
-                  {feature.desc}
-                </p>
               </div>
             ))}
           </div>
@@ -812,10 +915,10 @@ export default function AIAdsPage() {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <div className="text-center mb-6 sm:mb-8">
-            <span className="text-emerald-400 font-bold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
+            <span className="text-emerald-400 font-semibold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
               Common Questions
             </span>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white tracking-tight">
+            <h2 className="text-2xl sm:text-3xl md:text-[36px] font-semibold text-white tracking-tight leading-tight">
               Frequently Asked Questions
             </h2>
           </div>
@@ -830,7 +933,7 @@ export default function AIAdsPage() {
                 >
                   <button
                     onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                    className="w-full p-5 sm:p-6 text-left flex items-center justify-between gap-4 font-bold text-white hover:text-emerald-400 transition-colors cursor-pointer"
+                    className="w-full p-5 sm:p-6 text-left flex items-center justify-between gap-4 font-semibold text-white hover:text-emerald-400 transition-colors cursor-pointer"
                   >
                     <span className="text-sm sm:text-base leading-snug">
                       {faq.q}
@@ -852,29 +955,29 @@ export default function AIAdsPage() {
       </section>
 
       {/* 8. Feature Showcase Section Integration */}
-      <FeatureShowcaseSection feature="ai-ads" />
+      <FeatureShowcaseSection feature="ai-ads" dark />
 
       {/* 9. High-Converting Call To Action (CTA) */}
       <section className="py-10 sm:py-14 bg-[#070b14] relative">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-gradient-to-br from-emerald-600 via-teal-700 to-slate-900 rounded-[32px] sm:rounded-[44px] p-8 sm:p-14 text-center relative overflow-hidden shadow-2xl border border-emerald-500/30">
+          <div className="bg-gradient-to-br from-emerald-600 via-teal-700 to-slate-900 rounded-[28px] sm:rounded-[44px] p-6 sm:p-14 text-center relative overflow-hidden shadow-2xl border border-emerald-500/30">
             <div className="absolute top-0 right-0 w-80 h-80 bg-white/10 blur-[100px] rounded-full pointer-events-none -translate-y-1/2 translate-x-1/2" />
             <div className="absolute bottom-0 left-0 w-80 h-80 bg-emerald-500/10 blur-[100px] rounded-full pointer-events-none translate-y-1/2 -translate-x-1/2" />
             
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-white mb-4 relative z-10 tracking-tight leading-tight">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold text-white mb-4 relative z-10 tracking-tight leading-tight">
               Ready to Supercharge Your Ad ROAS?
             </h2>
-            <p className="text-white/95 text-base sm:text-lg max-w-2xl mx-auto mb-8 relative z-10 font-normal">
+            <p className="text-white/95 text-sm sm:text-base md:text-[17px] max-w-2xl mx-auto mb-8 relative z-10 font-normal">
               Join thousands of Indian D2C brands, retail merchants, and performance marketers who save hours every week creating winning ads with DhandaGrow AI.
             </p>
             <div className="relative z-10 flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Link href="/login/user">
+              <Link href="/login/user" className="w-full sm:w-auto">
                 <Button 
                   size="lg" 
-                  className="h-14 px-10 text-base font-bold rounded-full text-slate-950 bg-emerald-400 hover:bg-emerald-300 border-0 shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer"
+                  className="w-full sm:w-auto h-auto min-h-13 sm:h-14 px-6 sm:px-10 py-3.5 text-sm sm:text-base font-bold rounded-full text-slate-950 bg-emerald-400 hover:bg-emerald-300 border-0 shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 cursor-pointer"
                 >
-                  <Sparkles className="w-5 h-5 text-slate-950 mr-2" />
-                  Launch AI Ad Studio for Free
+                  <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-slate-950 mr-2 shrink-0" />
+                  <span>Launch AI Ad Studio for Free</span>
                 </Button>
               </Link>
             </div>

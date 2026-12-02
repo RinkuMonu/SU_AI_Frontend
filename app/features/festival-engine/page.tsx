@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
@@ -20,8 +20,6 @@ import {
   ArrowRight, 
   Play, 
   Pause, 
-  Volume2, 
-  VolumeX, 
   Copy, 
   Check, 
   ShoppingBag, 
@@ -378,10 +376,40 @@ export default function FestivalEnginePage() {
 
   const selectedPreset = festivalPresets.find(f => f.id === selectedFestivalId) || festivalPresets[0];
 
-  const handleCopyCaption = (text: string) => {
-    navigator.clipboard.writeText(text);
-    setIsCopied(true);
-    setTimeout(() => setIsCopied(false), 2000);
+  useEffect(() => {
+    if (!isPlayingReel) return;
+    const timer = setInterval(() => {
+      setActiveReelScene((prev) => (prev + 1) % selectedPreset.reelInfo.scenes.length);
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [isPlayingReel, selectedPreset.reelInfo.scenes.length]);
+
+  const handleSelectHeroFestival = (id: string) => {
+    setSelectedFestivalId(id);
+    setActiveReelScene(0);
+    setIsPlayingReel(false);
+    document.getElementById('interactive-simulator')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const handleCopyCaption = async (text: string) => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+      }
+      setIsCopied(true);
+      setTimeout(() => setIsCopied(false), 2000);
+    } catch {
+      // Clipboard access denied or unavailable
+    }
   };
 
   return (
@@ -395,65 +423,71 @@ export default function FestivalEnginePage() {
         <div className="absolute top-1/4 right-1/4 w-[500px] h-[500px] bg-amber-500/15 blur-[120px] rounded-full pointer-events-none translate-x-1/2 -translate-y-1/2" />
         
         <div className="relative z-10">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-amber-100 via-orange-100 to-rose-100 border border-amber-200 mb-6 mx-auto shadow-sm">
-            <Flame className="w-4 h-4 text-orange-600 animate-pulse" />
+          <div className="inline-flex flex-wrap items-center justify-center gap-2 max-w-full px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-gradient-to-r from-amber-100 via-orange-100 to-rose-100 border border-amber-200 mb-6 mx-auto shadow-sm">
+            <Flame className="w-4 h-4 text-orange-600 animate-pulse shrink-0" />
             <span className="text-xs font-bold text-orange-800 uppercase tracking-wider">Indian Festival Engine</span>
             <span className="bg-orange-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">100+ Festivals</span>
           </div>
           
-          <h1 className="text-5xl md:text-7xl font-extrabold mb-6 tracking-tight text-slate-900 leading-[1.1]">
+          <h1 className="text-2xl min-[375px]:text-[28px] sm:text-4xl lg:text-[46px] font-semibold mb-5 tracking-tight text-slate-900 leading-[1.15]">
             Never miss a <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 via-rose-500 to-purple-600">Festival</span> again.
           </h1>
           
-          <p className="text-lg md:text-xl text-slate-600 leading-relaxed mb-10 font-medium max-w-3xl mx-auto">
-            AI automatically tracks all 100+ Indian festivals, generates complete 10-day multi-channel marketing campaigns (Social Posts, Reels, Social Blasts & Meta Ads), and prepares your store before the festive shopping rush begins.
+          <p className="text-sm sm:text-base md:text-[17px] text-slate-600 leading-relaxed mb-7 sm:mb-9 font-normal max-w-3xl mx-auto">
+            AI automatically tracks all 100+ Indian festivals, generates complete 10-day multi-channel marketing campaigns (Social Posts, Reels, Social Blasts &amp; Meta Ads), and prepares your store before the festive shopping rush begins.
           </p>
           
-          <div className="flex flex-wrap items-center justify-center gap-4">
-            <Button size="lg" className="h-16 px-10 text-lg rounded-full bg-gradient-to-r from-orange-500 via-rose-500 to-purple-600 hover:from-orange-600 hover:to-purple-700 text-white font-bold shadow-xl shadow-orange-500/25 border-0 flex items-center gap-2 transition-transform hover:scale-105" asChild>
+          <div className="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3 sm:gap-4">
+            <Button size="lg" className="w-full sm:w-auto h-auto min-h-13 sm:h-14 px-6 sm:px-9 py-3.5 text-sm sm:text-base rounded-full bg-gradient-to-r from-orange-500 via-rose-500 to-purple-600 hover:from-orange-600 hover:to-purple-700 text-white font-semibold shadow-xl shadow-orange-500/25 border-0 flex items-center justify-center gap-2 transition-transform hover:scale-105" asChild>
               <Link href="/login/user">
-                Launch Festival Engine <PartyPopper className="w-5 h-5" />
+                <span>Launch Festival Engine</span> <PartyPopper className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
               </Link>
             </Button>
-            <Button size="lg" variant="outline" className="h-16 px-8 text-base rounded-full border-slate-300 hover:bg-slate-100 text-slate-700 font-semibold" asChild>
-              <a href="#interactive-simulator">
-                Test Festival Demo <Sparkles className="w-4 h-4 ml-2 text-amber-500" />
-              </a>
-            </Button>
+            <a
+              href="#interactive-simulator"
+              className="inline-flex items-center justify-center whitespace-nowrap w-full sm:w-auto h-auto min-h-13 sm:h-14 px-6 sm:px-8 py-3.5 text-sm sm:text-base rounded-full bg-transparent hover:bg-transparent border border-slate-300 hover:border-slate-400 text-slate-700 hover:text-slate-900 hover:shadow-lg hover:shadow-slate-900/15 font-medium transition-all"
+            >
+              <span>Test Festival Demo</span>
+              <Sparkles className="w-4 h-4 ml-2 text-amber-500 shrink-0" />
+            </a>
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-6 text-xs text-slate-500 font-medium">
-            <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-emerald-600" /> Pre-loaded 100+ Indian festivals</span>
-            <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-emerald-600" /> 10-Day Automated Campaign Blueprint</span>
-            <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-emerald-600" /> Social + Instagram + Ads Ready</span>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2.5 text-xs text-slate-500 font-medium">
+            <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /> Pre-loaded 100+ Indian festivals</span>
+            <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /> 10-Day Automated Campaign Blueprint</span>
+            <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /> Social + Instagram + Ads Ready</span>
           </div>
         </div>
 
         {/* Masonry Mockup with Authentic Festive Posters */}
-        <div className="mt-16 md:mt-24 relative z-10 w-full max-w-6xl mx-auto">
+        <div className="mt-10 sm:mt-14 md:mt-16 relative z-10 w-full max-w-5xl mx-auto">
           {/* Connecting Festive Gradient Line */}
-          <div className="absolute top-1/2 left-0 w-full h-1 bg-gradient-to-r from-orange-300 via-rose-300 to-purple-300 rounded-full opacity-60 -z-10" />
+          <div className="hidden md:block absolute top-1/2 left-0 w-full h-1 bg-gradient-to-r from-orange-300 via-rose-300 to-purple-300 rounded-full opacity-60 -z-10" />
           
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 md:gap-5 items-center">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 md:gap-4 items-center">
             
             {/* Card 1: Navratri */}
             <div 
-              className="bg-[#121422] p-2.5 rounded-2xl shadow-2xl border border-white/10 rotate-[-2deg] hover:rotate-0 hover:scale-105 transition-all duration-300 group cursor-pointer text-left"
-              onClick={() => setSelectedFestivalId('navratri')}
+              className="w-full max-w-[360px] sm:max-w-none mx-auto bg-white p-2 rounded-2xl shadow-xl shadow-slate-900/10 border border-slate-200/90 md:rotate-[-2deg] md:hover:rotate-0 hover:scale-[1.02] md:hover:scale-105 transition-all duration-300 group cursor-pointer text-left"
+              onClick={() => handleSelectHeroFestival('navratri')}
             >
-              <div className="aspect-[4/3] bg-slate-950 rounded-xl overflow-hidden relative">
+              <div className="aspect-[4/3] md:aspect-[16/10] bg-slate-100 rounded-xl overflow-hidden relative">
                 <img 
                   src="/images/festivals/navratri.png" 
                   alt="Navratri Festival" 
                   className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" 
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#121422] via-[#121422]/40 to-transparent flex flex-col justify-end p-3">
-                  <h3 className="text-white font-extrabold text-base md:text-lg leading-tight">Navratri</h3>
-                  <p className="text-slate-300 text-[11px] font-medium mt-0.5">2026-09-21 · -25 days away</p>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent flex flex-col justify-end p-3 sm:p-2.5">
+                  <h3 className="text-white font-semibold text-base md:text-sm lg:text-base leading-tight">Navratri</h3>
+                  <p className="text-slate-200 text-[11px] md:text-[10px] lg:text-[11px] font-medium mt-0.5">21 Sep – 03 Oct · 15 Days Left</p>
                 </div>
               </div>
-              <div className="pt-2.5">
-                <Button className="w-full h-10 rounded-xl bg-gradient-to-r from-purple-600 via-fuchsia-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-bold text-xs shadow-lg shadow-purple-500/20 flex items-center justify-center gap-1.5" asChild>
+              <div className="pt-2">
+                <Button
+                  className="w-full h-9 rounded-xl bg-gradient-to-r from-purple-600 via-fuchsia-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-semibold text-xs shadow-lg shadow-purple-500/20 flex items-center justify-center gap-1.5"
+                  asChild
+                  onClick={(e) => e.stopPropagation()}
+                >
                   <Link href="/login/user">
                     <Sparkles className="w-3.5 h-3.5" /> Generate Content
                   </Link>
@@ -463,22 +497,26 @@ export default function FestivalEnginePage() {
 
             {/* Card 2: Diwali */}
             <div 
-              className="bg-[#121422] p-2.5 rounded-2xl shadow-2xl border border-amber-500/30 translate-y-4 rotate-[1deg] hover:rotate-0 hover:scale-105 transition-all duration-300 group cursor-pointer text-left"
-              onClick={() => setSelectedFestivalId('diwali')}
+              className="w-full max-w-[360px] sm:max-w-none mx-auto bg-white p-2 rounded-2xl shadow-xl shadow-slate-900/10 border border-amber-200/90 md:translate-y-4 md:rotate-[1deg] md:hover:rotate-0 hover:scale-[1.02] md:hover:scale-105 transition-all duration-300 group cursor-pointer text-left"
+              onClick={() => handleSelectHeroFestival('diwali')}
             >
-              <div className="aspect-[4/3] bg-slate-950 rounded-xl overflow-hidden relative">
+              <div className="aspect-[4/3] md:aspect-[16/10] bg-slate-100 rounded-xl overflow-hidden relative">
                 <img 
                   src="/images/festivals/diwali.png" 
                   alt="Diwali Festival" 
                   className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" 
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#121422] via-[#121422]/40 to-transparent flex flex-col justify-end p-3">
-                  <h3 className="text-white font-extrabold text-base md:text-lg leading-tight">Diwali</h3>
-                  <p className="text-slate-300 text-[11px] font-medium mt-0.5">2026-10-09 · -7 days away</p>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent flex flex-col justify-end p-3 sm:p-2.5">
+                  <h3 className="text-white font-semibold text-base md:text-sm lg:text-base leading-tight">Diwali</h3>
+                  <p className="text-slate-200 text-[11px] md:text-[10px] lg:text-[11px] font-medium mt-0.5">24 Oct 2026 · 8 Days Left</p>
                 </div>
               </div>
-              <div className="pt-2.5">
-                <Button className="w-full h-10 rounded-xl bg-gradient-to-r from-purple-600 via-fuchsia-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-bold text-xs shadow-lg shadow-pink-500/20 flex items-center justify-center gap-1.5" asChild>
+              <div className="pt-2">
+                <Button
+                  className="w-full h-9 rounded-xl bg-gradient-to-r from-purple-600 via-fuchsia-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-semibold text-xs shadow-lg shadow-pink-500/20 flex items-center justify-center gap-1.5"
+                  asChild
+                  onClick={(e) => e.stopPropagation()}
+                >
                   <Link href="/login/user">
                     <Sparkles className="w-3.5 h-3.5" /> Generate Content
                   </Link>
@@ -488,22 +526,26 @@ export default function FestivalEnginePage() {
 
             {/* Card 3: Dhanteras */}
             <div 
-              className="bg-[#121422] p-2.5 rounded-2xl shadow-2xl border border-white/10 -translate-y-2 rotate-[-2deg] hover:rotate-0 hover:scale-105 transition-all duration-300 group cursor-pointer text-left"
-              onClick={() => setSelectedFestivalId('dhanteras')}
+              className="w-full max-w-[360px] sm:max-w-none mx-auto bg-white p-2 rounded-2xl shadow-xl shadow-slate-900/10 border border-slate-200/90 md:-translate-y-2 md:rotate-[-2deg] md:hover:rotate-0 hover:scale-[1.02] md:hover:scale-105 transition-all duration-300 group cursor-pointer text-left"
+              onClick={() => handleSelectHeroFestival('dhanteras')}
             >
-              <div className="aspect-[4/3] bg-slate-950 rounded-xl overflow-hidden relative">
+              <div className="aspect-[4/3] md:aspect-[16/10] bg-slate-100 rounded-xl overflow-hidden relative">
                 <img 
                   src="/images/festivals/dhanteras.png" 
                   alt="Dhanteras Festival" 
                   className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" 
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#121422] via-[#121422]/40 to-transparent flex flex-col justify-end p-3">
-                  <h3 className="text-white font-extrabold text-base md:text-lg leading-tight">Dhanteras</h3>
-                  <p className="text-slate-300 text-[11px] font-medium mt-0.5">2026-10-08 · -8 days away</p>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent flex flex-col justify-end p-3 sm:p-2.5">
+                  <h3 className="text-white font-semibold text-base md:text-sm lg:text-base leading-tight">Dhanteras</h3>
+                  <p className="text-slate-200 text-[11px] md:text-[10px] lg:text-[11px] font-medium mt-0.5">03 Oct 2026 · Pre-Bookings Active</p>
                 </div>
               </div>
-              <div className="pt-2.5">
-                <Button className="w-full h-10 rounded-xl bg-gradient-to-r from-purple-600 via-fuchsia-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-bold text-xs shadow-lg shadow-purple-500/20 flex items-center justify-center gap-1.5" asChild>
+              <div className="pt-2">
+                <Button
+                  className="w-full h-9 rounded-xl bg-gradient-to-r from-purple-600 via-fuchsia-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-semibold text-xs shadow-lg shadow-purple-500/20 flex items-center justify-center gap-1.5"
+                  asChild
+                  onClick={(e) => e.stopPropagation()}
+                >
                   <Link href="/login/user">
                     <Sparkles className="w-3.5 h-3.5" /> Generate Content
                   </Link>
@@ -513,22 +555,26 @@ export default function FestivalEnginePage() {
 
             {/* Card 4: Holi */}
             <div 
-              className="bg-[#121422] p-2.5 rounded-2xl shadow-2xl border border-white/10 translate-y-3 rotate-[3deg] hover:rotate-0 hover:scale-105 transition-all duration-300 group cursor-pointer text-left"
-              onClick={() => setSelectedFestivalId('holi')}
+              className="w-full max-w-[360px] sm:max-w-none mx-auto bg-white p-2 rounded-2xl shadow-xl shadow-slate-900/10 border border-slate-200/90 md:translate-y-3 md:rotate-[3deg] md:hover:rotate-0 hover:scale-[1.02] md:hover:scale-105 transition-all duration-300 group cursor-pointer text-left"
+              onClick={() => handleSelectHeroFestival('holi')}
             >
-              <div className="aspect-[4/3] bg-slate-950 rounded-xl overflow-hidden relative">
+              <div className="aspect-[4/3] md:aspect-[16/10] bg-slate-100 rounded-xl overflow-hidden relative">
                 <img 
                   src="/images/festivals/holi.png" 
                   alt="Holi Festival" 
                   className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" 
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#121422] via-[#121422]/40 to-transparent flex flex-col justify-end p-3">
-                  <h3 className="text-white font-extrabold text-base md:text-lg leading-tight">Holi</h3>
-                  <p className="text-slate-300 text-[11px] font-medium mt-0.5">2027-03-14 · 14 days away</p>
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent flex flex-col justify-end p-3 sm:p-2.5">
+                  <h3 className="text-white font-semibold text-base md:text-sm lg:text-base leading-tight">Holi</h3>
+                  <p className="text-slate-200 text-[11px] md:text-[10px] lg:text-[11px] font-medium mt-0.5">14 Mar 2027 · 14 Days Advance</p>
                 </div>
               </div>
-              <div className="pt-2.5">
-                <Button className="w-full h-10 rounded-xl bg-gradient-to-r from-purple-600 via-fuchsia-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-bold text-xs shadow-lg shadow-pink-500/20 flex items-center justify-center gap-1.5" asChild>
+              <div className="pt-2">
+                <Button
+                  className="w-full h-9 rounded-xl bg-gradient-to-r from-purple-600 via-fuchsia-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-semibold text-xs shadow-lg shadow-pink-500/20 flex items-center justify-center gap-1.5"
+                  asChild
+                  onClick={(e) => e.stopPropagation()}
+                >
                   <Link href="/login/user">
                     <Sparkles className="w-3.5 h-3.5" /> Generate Content
                   </Link>
@@ -544,15 +590,15 @@ export default function FestivalEnginePage() {
       <section id="interactive-simulator" className="py-24 bg-white border-y border-slate-200/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold uppercase tracking-wider mb-4">
+          <div className="text-center max-w-3xl mx-auto mb-14">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-semibold uppercase tracking-wider mb-4">
               <Bot className="w-3.5 h-3.5 text-amber-600" />
               Live Interactive Campaign Simulator
             </div>
-            <h2 className="text-3xl md:text-5xl font-extrabold text-slate-900 tracking-tight">
+            <h2 className="text-2xl sm:text-3xl md:text-[36px] font-semibold text-slate-900 tracking-tight leading-tight">
               Pick a Festival. Watch AI Build Your Complete 10-Day Campaign.
             </h2>
-            <p className="mt-4 text-base md:text-lg text-slate-600">
+            <p className="mt-3 text-sm sm:text-base text-slate-600">
               In your actual DhandaGrow dashboard, AI monitors the Indian calendar, prepares banners, reels, ad copy, and Direct messages, and schedules them with zero stress.
             </p>
           </div>
@@ -588,7 +634,7 @@ export default function FestivalEnginePage() {
           </div>
 
           {/* 10-Day Campaign Blueprint Tracker */}
-          <div className="mb-12 p-6 rounded-3xl bg-slate-50 border border-slate-200">
+          <div className="mb-12 p-4 sm:p-6 rounded-3xl bg-slate-50 border border-slate-200">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
               <div>
                 <span className="text-xs font-bold uppercase tracking-wider text-orange-600 bg-orange-100 px-2.5 py-1 rounded-full">
@@ -598,41 +644,41 @@ export default function FestivalEnginePage() {
                   {selectedPreset.name} 10-Day Marketing Blueprint
                 </h3>
               </div>
-              <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 bg-white px-3 py-1.5 rounded-full border border-slate-200 w-max">
-                <Clock className="w-3.5 h-3.5 text-amber-500" />
+              <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 bg-white px-3 py-1.5 rounded-full border border-slate-200 w-fit max-w-full">
+                <Clock className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                 <span>{selectedPreset.daysBadge}</span>
               </div>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
               <div className="bg-white p-3.5 rounded-2xl border border-slate-200">
                 <span className="text-[10px] font-extrabold text-slate-400 uppercase">Day 1</span>
-                <p className="text-xs font-bold text-slate-900 mt-0.5">Teaser Poster</p>
-                <p className="text-[11px] text-slate-500 mt-1">Announce dates & build festive anticipation</p>
+                <p className="text-xs font-bold text-slate-900 mt-0.5">{selectedPreset.name} Teaser</p>
+                <p className="text-[11px] text-slate-500 mt-1">Announce {selectedPreset.offerBadge} &amp; build festive anticipation</p>
                 <span className="inline-block mt-2 text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Ready</span>
               </div>
               <div className="bg-white p-3.5 rounded-2xl border border-slate-200">
                 <span className="text-[10px] font-extrabold text-slate-400 uppercase">Day 3</span>
                 <p className="text-xs font-bold text-slate-900 mt-0.5">Catalogue Drop</p>
-                <p className="text-[11px] text-slate-500 mt-1">Pre-order discount for early shoppers</p>
+                <p className="text-[11px] text-slate-500 mt-1">Pre-order perks for {selectedPreset.businessName}</p>
                 <span className="inline-block mt-2 text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Ready</span>
               </div>
               <div className="bg-white p-3.5 rounded-2xl border border-slate-200">
                 <span className="text-[10px] font-extrabold text-slate-400 uppercase">Day 5</span>
                 <p className="text-xs font-bold text-slate-900 mt-0.5">VIP Social</p>
-                <p className="text-[11px] text-slate-500 mt-1">Direct offer broadcast to existing customers</p>
+                <p className="text-[11px] text-slate-500 mt-1">Direct offer broadcast to past buyers in {selectedPreset.city}</p>
                 <span className="inline-block mt-2 text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Ready</span>
               </div>
               <div className="bg-white p-3.5 rounded-2xl border border-slate-200">
                 <span className="text-[10px] font-extrabold text-slate-400 uppercase">Day 8</span>
                 <p className="text-xs font-bold text-slate-900 mt-0.5">Countdown Reel</p>
-                <p className="text-[11px] text-slate-500 mt-1">High-energy festive reel with fast delivery hook</p>
+                <p className="text-[11px] text-slate-500 mt-1">{selectedPreset.reelInfo.title}</p>
                 <span className="inline-block mt-2 text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Ready</span>
               </div>
-              <div className="bg-white p-3.5 rounded-2xl border border-slate-200">
+              <div className="bg-white p-3.5 rounded-2xl border border-slate-200 sm:col-span-2 lg:col-span-1">
                 <span className="text-[10px] font-extrabold text-slate-400 uppercase">Day 10</span>
                 <p className="text-xs font-bold text-slate-900 mt-0.5">Warm Greetings</p>
-                <p className="text-[11px] text-slate-500 mt-1">Heartfelt wishes card with brand logo</p>
+                <p className="text-[11px] text-slate-500 mt-1">Heartfelt {selectedPreset.name} wishes card with brand logo</p>
                 <span className="inline-block mt-2 text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Ready</span>
               </div>
             </div>
@@ -691,8 +737,8 @@ export default function FestivalEnginePage() {
               {activeChannelTab === 'post' && (
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                   <div className="lg:col-span-5 flex justify-center">
-                    <div className="w-full max-w-sm rounded-2xl overflow-hidden border border-slate-200 shadow-xl bg-slate-950 relative group">
-                      <div className="relative aspect-square">
+                    <div className="w-full max-w-[340px] sm:max-w-[320px] rounded-2xl overflow-hidden border border-slate-200 shadow-xl bg-slate-950 relative group">
+                      <div className="relative aspect-[4/3] sm:aspect-[5/4]">
                         <img 
                           src={selectedPreset.bannerImage} 
                           alt={selectedPreset.headline}
@@ -774,7 +820,7 @@ export default function FestivalEnginePage() {
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                   <div className="lg:col-span-5 flex justify-center">
                     {/* Realistic Reel Player Mockup */}
-                    <div className="w-[280px] sm:w-[300px] aspect-[9/16] rounded-3xl bg-slate-950 border-4 border-slate-800 shadow-2xl relative overflow-hidden flex flex-col justify-between p-4 text-white">
+                    <div className="w-full max-w-[270px] sm:max-w-[260px] aspect-[9/16] rounded-3xl bg-slate-950 border-4 border-slate-800 shadow-2xl relative overflow-hidden flex flex-col justify-between p-3.5 sm:p-4 text-white">
                       {/* Background Visual */}
                       <img 
                         src={selectedPreset.bannerImage} 
@@ -784,22 +830,24 @@ export default function FestivalEnginePage() {
                       <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/90" />
 
                       {/* Reel Top Bar */}
-                      <div className="relative z-10 flex items-center justify-between text-xs font-semibold">
-                        <div className="flex items-center gap-1.5 bg-black/60 backdrop-blur-md px-3 py-1 rounded-full border border-white/20">
-                          <Film className="w-3.5 h-3.5 text-rose-400" />
+                      <div className="relative z-10 flex items-center justify-between gap-2 text-xs font-semibold">
+                        <div className="flex items-center gap-1.5 bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/20">
+                          <Film className="w-3.5 h-3.5 text-rose-400 shrink-0" />
                           <span>Reels • Scene {activeReelScene + 1}/3</span>
                         </div>
                         <button 
-                          onClick={() => setIsPlayingReel(!isPlayingReel)}
-                          className="w-8 h-8 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center hover:bg-white/30"
+                          type="button"
+                          aria-label={isPlayingReel ? 'Pause Reel Preview' : 'Play Reel Preview'}
+                          onClick={() => setIsPlayingReel((prev) => !prev)}
+                          className="w-8 h-8 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center hover:bg-white/30 cursor-pointer shrink-0"
                         >
-                          {isPlayingReel ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+                          {isPlayingReel ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
                         </button>
                       </div>
 
                       {/* On-Screen Text Overlay */}
-                      <div className="relative z-10 my-auto text-center px-3">
-                        <div className="inline-block bg-gradient-to-r from-orange-500 to-rose-600 text-white font-black text-sm px-3.5 py-1.5 rounded-xl shadow-lg mb-2">
+                      <div className="relative z-10 my-auto text-center px-2 sm:px-3">
+                        <div className="inline-block bg-gradient-to-r from-orange-500 to-rose-600 text-white font-black text-xs sm:text-sm px-3 sm:px-3.5 py-1.5 rounded-xl shadow-lg mb-2">
                           {selectedPreset.reelInfo.scenes[activeReelScene].on_screen_text}
                         </div>
                         <p className="text-[11px] text-slate-200 drop-shadow-md">
@@ -809,15 +857,15 @@ export default function FestivalEnginePage() {
 
                       {/* Bottom Info & Audio */}
                       <div className="relative z-10 space-y-2">
-                        <div className="flex items-center gap-2">
-                          <div className="w-7 h-7 rounded-full bg-orange-500 font-bold flex items-center justify-center text-xs">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <div className="w-7 h-7 rounded-full bg-orange-500 font-bold flex items-center justify-center text-xs shrink-0">
                             DG
                           </div>
-                          <span className="text-xs font-bold">{selectedPreset.businessName}</span>
+                          <span className="text-xs font-bold truncate">{selectedPreset.businessName}</span>
                         </div>
 
                         <div className="flex items-center gap-2 text-[10px] text-slate-300 bg-white/10 backdrop-blur-md px-2.5 py-1 rounded-lg">
-                          <Music className="w-3 h-3 text-pink-400 animate-spin" />
+                          <Music className={`w-3 h-3 text-pink-400 shrink-0 ${isPlayingReel ? 'animate-spin' : ''}`} />
                           <span className="truncate">{selectedPreset.reelInfo.music}</span>
                         </div>
 
@@ -900,22 +948,22 @@ export default function FestivalEnginePage() {
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                   <div className="lg:col-span-5 flex justify-center">
                     {/* Realistic Customer Chat Box */}
-                    <div className="w-full max-w-sm rounded-3xl bg-[#EFEAE2] border-4 border-slate-300 shadow-xl overflow-hidden text-left">
+                    <div className="w-full max-w-[340px] sm:max-w-[330px] rounded-3xl bg-[#EFEAE2] border-4 border-slate-300 shadow-xl overflow-hidden text-left">
                       {/* Social Header */}
-                      <div className="bg-[#075E54] text-white p-3.5 flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-full bg-emerald-600 flex items-center justify-center font-bold text-sm">
+                      <div className="bg-[#075E54] text-white p-3 flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-full bg-emerald-600 flex items-center justify-center font-bold text-sm shrink-0">
                           {selectedPreset.emoji}
                         </div>
-                        <div className="flex-1">
-                          <p className="text-xs font-bold leading-tight">{selectedPreset.businessName}</p>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-xs font-bold leading-tight truncate">{selectedPreset.businessName}</p>
                           <p className="text-[10px] text-emerald-200">Official Business Broadcast</p>
                         </div>
                       </div>
 
                       {/* Chat Messages */}
-                      <div className="p-4 space-y-3 min-h-[320px] flex flex-col justify-end bg-[radial-gradient(#d4cbbe_1px,transparent_1px)] [background-size:16px_16px]">
-                        <div className="bg-white p-3.5 rounded-2xl rounded-tl-none shadow-sm max-w-[90%] border border-slate-200">
-                          <div className="aspect-[4/3] rounded-lg overflow-hidden mb-2 relative">
+                      <div className="p-3.5 space-y-3 min-h-[260px] flex flex-col justify-end bg-[radial-gradient(#d4cbbe_1px,transparent_1px)] [background-size:16px_16px]">
+                        <div className="bg-white p-3 rounded-2xl rounded-tl-none shadow-sm max-w-[92%] border border-slate-200">
+                          <div className="aspect-[4/3] sm:aspect-[16/10] rounded-lg overflow-hidden mb-2 relative">
                             <img src={selectedPreset.bannerImage} alt="Social Offer" className="w-full h-full object-cover" />
                             <span className="absolute bottom-1 right-1 bg-black/70 text-white text-[9px] px-1.5 py-0.5 rounded font-mono">
                               Offer Poster
@@ -967,14 +1015,14 @@ export default function FestivalEnginePage() {
                       </pre>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
                         <p className="text-xs text-slate-500">Average Open Rate</p>
-                        <p className="text-lg font-black text-slate-900 mt-0.5">94% within 2 Hours</p>
+                        <p className="text-base font-semibold text-slate-900 mt-0.5">94% within 2 Hours</p>
                       </div>
                       <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
                         <p className="text-xs text-slate-500">Automated Reply Bot</p>
-                        <p className="text-lg font-black text-slate-900 mt-0.5">Instant Product Links</p>
+                        <p className="text-base font-semibold text-slate-900 mt-0.5">Instant Product Links</p>
                       </div>
                     </div>
 
@@ -994,25 +1042,25 @@ export default function FestivalEnginePage() {
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                   <div className="lg:col-span-5 flex justify-center">
                     {/* Realistic Ad Card Mockup */}
-                    <div className="w-full max-w-sm rounded-2xl bg-white border border-slate-200 shadow-xl overflow-hidden text-left">
-                      <div className="p-3.5 flex items-center justify-between border-b border-slate-100">
-                        <div className="flex items-center gap-2">
-                          <div className="w-8 h-8 rounded-full bg-gradient-to-r from-orange-500 to-rose-500 text-white font-bold flex items-center justify-center text-xs">
+                    <div className="w-full max-w-[340px] sm:max-w-[320px] rounded-2xl bg-white border border-slate-200 shadow-xl overflow-hidden text-left">
+                      <div className="p-3 flex items-center justify-between border-b border-slate-100">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <div className="w-8 h-8 rounded-full bg-gradient-to-r from-orange-500 to-rose-500 text-white font-bold flex items-center justify-center text-xs shrink-0">
                             {selectedPreset.emoji}
                           </div>
-                          <div>
-                            <p className="text-xs font-bold text-slate-900">{selectedPreset.businessName}</p>
+                          <div className="min-w-0">
+                            <p className="text-xs font-semibold text-slate-900 truncate">{selectedPreset.businessName}</p>
                             <p className="text-[10px] text-slate-400">Sponsored • Festive Special</p>
                           </div>
                         </div>
-                        <span className="text-[10px] text-blue-600 font-bold bg-blue-50 px-2 py-0.5 rounded">Meta Ad</span>
+                        <span className="text-[10px] text-blue-600 font-semibold bg-blue-50 px-2 py-0.5 rounded shrink-0">Meta Ad</span>
                       </div>
 
-                      <div className="p-3 text-xs text-slate-700">
+                      <div className="p-2.5 text-xs text-slate-700">
                         {selectedPreset.headline}
                       </div>
 
-                      <div className="relative aspect-square bg-slate-900">
+                      <div className="relative aspect-[4/3] sm:aspect-[5/4] bg-slate-900">
                         <img src={selectedPreset.bannerImage} alt="Ad creative" className="w-full h-full object-cover" />
                         <span className="absolute top-2 left-2 bg-rose-600 text-white text-[10px] font-bold px-2 py-0.5 rounded">
                           {selectedPreset.offerBadge}
@@ -1046,25 +1094,25 @@ export default function FestivalEnginePage() {
 
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                       <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200">
-                        <span className="text-[10px] font-bold text-amber-800 uppercase">Target ROAS</span>
-                        <p className="text-xl font-black text-amber-950 mt-1">{selectedPreset.adMetrics.roas}</p>
+                        <span className="text-[10px] font-semibold text-amber-800 uppercase">Target ROAS</span>
+                        <p className="text-lg font-semibold text-amber-950 mt-1">{selectedPreset.adMetrics.roas}</p>
                       </div>
                       <div className="p-3.5 rounded-2xl bg-blue-50 border border-blue-200">
-                        <span className="text-[10px] font-bold text-blue-800 uppercase">Est. Reach</span>
-                        <p className="text-xl font-black text-blue-950 mt-1">{selectedPreset.adMetrics.reach}</p>
+                        <span className="text-[10px] font-semibold text-blue-800 uppercase">Est. Reach</span>
+                        <p className="text-lg font-semibold text-blue-950 mt-1">{selectedPreset.adMetrics.reach}</p>
                       </div>
                       <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200">
-                        <span className="text-[10px] font-bold text-emerald-800 uppercase">Click-Through</span>
-                        <p className="text-xl font-black text-emerald-950 mt-1">{selectedPreset.adMetrics.ctr}</p>
+                        <span className="text-[10px] font-semibold text-emerald-800 uppercase">Click-Through</span>
+                        <p className="text-lg font-semibold text-emerald-950 mt-1">{selectedPreset.adMetrics.ctr}</p>
                       </div>
                       <div className="p-3.5 rounded-2xl bg-purple-50 border border-purple-200">
-                        <span className="text-[10px] font-bold text-purple-800 uppercase">Avg. Orders</span>
-                        <p className="text-xl font-black text-purple-950 mt-1">{selectedPreset.adMetrics.conversions}</p>
+                        <span className="text-[10px] font-semibold text-purple-800 uppercase">Avg. Orders</span>
+                        <p className="text-lg font-semibold text-purple-950 mt-1">{selectedPreset.adMetrics.conversions}</p>
                       </div>
                     </div>
 
                     <div className="pt-2">
-                      <Button className="h-12 px-6 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold" asChild>
+                      <Button className="h-11 px-6 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold" asChild>
                         <Link href="/login/user">
                           Launch Meta Ad Campaign <ArrowRight className="w-4 h-4 ml-2" />
                         </Link>
@@ -1081,42 +1129,46 @@ export default function FestivalEnginePage() {
       </section>
 
       {/* 12-Month Indian Festive Calendar Matrix */}
-      <section className="py-24 bg-[#FFFDF7]">
+      <section className="py-20 bg-[#FFFDF7]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-bold uppercase tracking-wider mb-4">
+          <div className="text-center max-w-3xl mx-auto mb-14">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-semibold uppercase tracking-wider mb-4">
               <Calendar className="w-3.5 h-3.5 text-rose-600" />
-              Annual Indian Retail & Festival Calendar
+              Annual Indian Retail &amp; Festival Calendar
             </div>
-            <h2 className="text-3xl md:text-5xl font-extrabold text-slate-900 tracking-tight">
+            <h2 className="text-2xl sm:text-3xl md:text-[36px] font-semibold text-slate-900 tracking-tight leading-tight">
               Pre-Loaded With 100+ Festivals Across All 12 Months
             </h2>
-            <p className="mt-4 text-base md:text-lg text-slate-600">
+            <p className="mt-3 text-sm sm:text-base text-slate-600">
               National celebrations, harvest festivals, state observances, and religious moments are pre-configured. Your brand is always ready weeks before everyone else.
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
             {annualCalendar.map((item) => (
-              <div key={item.month} className="p-5 rounded-2xl bg-white border border-slate-200 shadow-sm hover:shadow-md transition-shadow">
-                <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
-                  <span className="text-base font-black text-slate-900">{item.month}</span>
-                  <span className="text-[10px] font-bold text-orange-600 bg-orange-50 px-2 py-0.5 rounded-full">
-                    {item.festivals.length} Occasions
-                  </span>
-                </div>
-                <div className="space-y-2.5">
-                  {item.festivals.map((f, i) => (
-                    <div key={i} className="text-left">
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-slate-800">{f.name}</span>
-                        <span className="text-[10px] font-mono text-slate-400">{f.date}</span>
+              <div key={item.month} className="group relative overflow-hidden p-5 rounded-2xl bg-white border border-slate-200 shadow-sm hover:-translate-y-1 hover:shadow-xl hover:border-orange-300 hover:shadow-orange-500/10 transition-all duration-300 ease-out">
+                <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-orange-400 via-rose-500 to-amber-400 opacity-50 group-hover:opacity-100 transition-opacity duration-300" />
+                <div className="absolute -top-10 -right-10 w-24 h-24 rounded-full blur-2xl bg-orange-400/15 opacity-25 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none" />
+                <div className="relative z-10">
+                  <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
+                    <span className="text-base font-semibold text-slate-900 group-hover:text-orange-600 transition-colors">{item.month}</span>
+                    <span className="text-[10px] font-semibold text-orange-600 bg-orange-50 px-2 py-0.5 rounded-full border border-orange-200/70">
+                      {item.festivals.length} Occasions
+                    </span>
+                  </div>
+                  <div className="space-y-2.5">
+                    {item.festivals.map((f, i) => (
+                      <div key={i} className="text-left">
+                        <div className="flex items-start justify-between gap-2">
+                          <span className="text-xs font-medium text-slate-800">{f.name}</span>
+                          <span className="text-[10px] font-mono text-slate-400 shrink-0">{f.date}</span>
+                        </div>
+                        <span className="text-[10px] text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded font-medium inline-block mt-0.5">
+                          {f.tag}
+                        </span>
                       </div>
-                      <span className="text-[10px] text-amber-700 bg-amber-50 px-1.5 py-0.2 rounded font-medium inline-block mt-0.5">
-                        {f.tag}
-                      </span>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
               </div>
             ))}
@@ -1125,37 +1177,64 @@ export default function FestivalEnginePage() {
       </section>
 
       {/* Core Benefits Features Section */}
-      <section className="py-24 bg-white border-y border-slate-200">
+      <section className="py-20 bg-white border-y border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            <div className="p-8 rounded-3xl bg-amber-50/50 border border-amber-100">
-              <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center mb-6 shadow-sm text-orange-500">
-                <Calendar className="w-6 h-6" />
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+            <div className="group relative overflow-hidden p-6 sm:p-8 rounded-3xl bg-amber-50/50 border border-amber-200/70 shadow-sm hover:-translate-y-1.5 hover:shadow-xl hover:border-amber-400 hover:shadow-amber-500/10 transition-all duration-300 ease-out">
+              <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-amber-400 via-orange-500 to-yellow-500 opacity-55 group-hover:opacity-100 transition-opacity duration-300" />
+              <div className="absolute -top-12 -right-12 w-36 h-36 rounded-full blur-3xl bg-amber-400/20 opacity-30 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none" />
+              <div className="relative z-10">
+                <div className="flex items-start justify-between gap-3 mb-5">
+                  <div className="w-12 h-12 bg-white border border-amber-200/80 rounded-2xl flex items-center justify-center shadow-sm text-orange-500 group-hover:scale-110 group-hover:-rotate-3 transition-all duration-300 ease-out">
+                    <Calendar className="w-5 h-5" />
+                  </div>
+                  <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium bg-amber-100/80 text-amber-800 border border-amber-200">
+                    14-Day Alert
+                  </span>
+                </div>
+                <h3 className="text-lg font-semibold text-slate-900 mb-2.5 group-hover:text-orange-600 transition-colors duration-300">Advance Countdown Engine</h3>
+                <p className="text-slate-600 leading-relaxed text-sm">
+                  AI notifies you 14 days in advance before every festival. You review, approve, and schedule full campaigns while competitors are still scrambling last minute.
+                </p>
               </div>
-              <h3 className="text-xl font-bold text-slate-900 mb-3">Advance Countdown Engine</h3>
-              <p className="text-slate-600 leading-relaxed text-sm">
-                AI notifies you 14 days in advance before every festival. You review, approve, and schedule full campaigns while competitors are still scrambling last minute.
-              </p>
             </div>
 
-            <div className="p-8 rounded-3xl bg-rose-50/50 border border-rose-100">
-              <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center mb-6 shadow-sm text-rose-500">
-                <Sparkles className="w-6 h-6" />
+            <div className="group relative overflow-hidden p-6 sm:p-8 rounded-3xl bg-rose-50/50 border border-rose-200/70 shadow-sm hover:-translate-y-1.5 hover:shadow-xl hover:border-rose-400 hover:shadow-rose-500/10 transition-all duration-300 ease-out">
+              <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-rose-400 via-pink-500 to-fuchsia-500 opacity-55 group-hover:opacity-100 transition-opacity duration-300" />
+              <div className="absolute -top-12 -right-12 w-36 h-36 rounded-full blur-3xl bg-rose-400/20 opacity-30 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none" />
+              <div className="relative z-10">
+                <div className="flex items-start justify-between gap-3 mb-5">
+                  <div className="w-12 h-12 bg-white border border-rose-200/80 rounded-2xl flex items-center justify-center shadow-sm text-rose-500 group-hover:scale-110 group-hover:-rotate-3 transition-all duration-300 ease-out">
+                    <Sparkles className="w-5 h-5" />
+                  </div>
+                  <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium bg-rose-100/80 text-rose-800 border border-rose-200">
+                    Brand Kit
+                  </span>
+                </div>
+                <h3 className="text-lg font-semibold text-slate-900 mb-2.5 group-hover:text-rose-600 transition-colors duration-300">Custom Branded Templates</h3>
+                <p className="text-slate-600 leading-relaxed text-sm">
+                  No generic greeting clipart. The engine embeds your real business name, logo, phone number, address, and product offers directly onto 4K festive posters.
+                </p>
               </div>
-              <h3 className="text-xl font-bold text-slate-900 mb-3">Custom Branded Templates</h3>
-              <p className="text-slate-600 leading-relaxed text-sm">
-                No generic greeting clipart. The engine embeds your real business name, logo, phone number, address, and product offers directly onto 4K festive posters.
-              </p>
             </div>
 
-            <div className="p-8 rounded-3xl bg-purple-50/50 border border-purple-100">
-              <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center mb-6 shadow-sm text-purple-500">
-                <Share2 className="w-6 h-6" />
+            <div className="group relative overflow-hidden p-6 sm:p-8 rounded-3xl bg-purple-50/50 border border-purple-200/70 shadow-sm hover:-translate-y-1.5 hover:shadow-xl hover:border-purple-400 hover:shadow-purple-500/10 transition-all duration-300 ease-out md:col-span-2 lg:col-span-1">
+              <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-purple-400 via-violet-500 to-indigo-500 opacity-55 group-hover:opacity-100 transition-opacity duration-300" />
+              <div className="absolute -top-12 -right-12 w-36 h-36 rounded-full blur-3xl bg-purple-400/20 opacity-30 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none" />
+              <div className="relative z-10">
+                <div className="flex items-start justify-between gap-3 mb-5">
+                  <div className="w-12 h-12 bg-white border border-purple-200/80 rounded-2xl flex items-center justify-center shadow-sm text-purple-500 group-hover:scale-110 group-hover:-rotate-3 transition-all duration-300 ease-out">
+                    <Share2 className="w-5 h-5" />
+                  </div>
+                  <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium bg-purple-100/80 text-purple-800 border border-purple-200">
+                    1-Tap Sync
+                  </span>
+                </div>
+                <h3 className="text-lg font-semibold text-slate-900 mb-2.5 group-hover:text-purple-600 transition-colors duration-300">1-Click Multi-Channel Sync</h3>
+                <p className="text-slate-600 leading-relaxed text-sm">
+                  Send festive wishes and sale offers straight to your customer Social broadcast list, schedule Instagram reels, and launch Meta Ads in just one tap.
+                </p>
               </div>
-              <h3 className="text-xl font-bold text-slate-900 mb-3">1-Click Multi-Channel Sync</h3>
-              <p className="text-slate-600 leading-relaxed text-sm">
-                Send festive wishes and sale offers straight to your customer Social broadcast list, schedule Instagram reels, and launch Meta Ads in just one tap.
-              </p>
             </div>
           </div>
         </div>
@@ -1166,22 +1245,22 @@ export default function FestivalEnginePage() {
       <FeatureExpansionSections feature="festival-engine" />
 
       {/* Bottom CTA */}
-      <section className="py-24 bg-gradient-to-b from-[#FFFDF7] to-amber-50/50">
+      <section className="py-20 bg-gradient-to-b from-[#FFFDF7] to-amber-50/50">
         <div className="max-w-4xl mx-auto px-4 text-center">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-orange-100 text-orange-800 text-xs font-bold mb-6">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-orange-100 text-orange-800 text-xs font-semibold mb-6">
             <Flame className="w-4 h-4 text-orange-600" />
-            Join 10,000+ Indian Retailers & Brands
+            Join 10,000+ Indian Retailers &amp; Brands
           </div>
-          <h2 className="text-4xl md:text-5xl font-extrabold text-slate-900 mb-6 tracking-tight">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold text-slate-900 mb-5 tracking-tight leading-tight">
             Never lose festival sales to last-minute rush again.
           </h2>
-          <p className="text-lg text-slate-600 mb-10 max-w-2xl mx-auto">
+          <p className="text-sm sm:text-base md:text-[17px] text-slate-600 mb-9 max-w-2xl mx-auto">
             Prepare your store for the upcoming Indian festival season with AI-powered campaigns that build customer loyalty and multiply your festive revenue.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
-            <Button size="lg" className="h-16 px-12 text-lg rounded-full bg-gradient-to-r from-orange-500 via-rose-500 to-purple-600 hover:from-orange-600 hover:to-purple-700 text-white font-bold shadow-xl border-0" asChild>
+            <Button size="lg" className="w-full sm:w-auto h-auto min-h-13 sm:h-14 px-6 sm:px-10 py-3.5 text-sm sm:text-base rounded-full bg-gradient-to-r from-orange-500 via-rose-500 to-purple-600 hover:from-orange-600 hover:to-purple-700 text-white font-semibold shadow-xl border-0" asChild>
               <Link href="/login/user">
-                Start Festival Engine Now <PartyPopper className="w-5 h-5 ml-2" />
+                <span>Start Festival Engine Now</span> <PartyPopper className="w-5 h-5 ml-2 shrink-0" />
               </Link>
             </Button>
           </div>
