@@ -245,7 +245,7 @@ export const CreatorOnboardingContainer: React.FC = () => {
         )}
 
         {/* Step Component Content */}
-        <main className="flex-1 flex flex-col justify-center">
+        <main className={`flex-1 flex flex-col ${currentStep === 1 ? "justify-start pt-2 sm:pt-3" : "justify-center"}`}>
           {currentStep === 1 && (
             <Step1Welcome onNext={handleStep1Next} />
           )}

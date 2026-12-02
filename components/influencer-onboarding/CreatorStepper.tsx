@@ -20,16 +20,16 @@ export const CreatorStepper: React.FC<CreatorStepperProps> = ({
   const steps = [1, 2, 3, 4, 5, 6, 7];
 
   return (
-    <div className="w-full pb-4">
+    <div className={`w-full ${currentStep === 1 ? "pb-1" : "pb-4"}`}>
       {/* Top Header Row matching Option / Reference */}
-      <div className="flex items-center justify-between pb-4 border-b border-white/10 mb-5">
+      <div className={`flex items-center justify-between pb-3.5 border-b border-white/10 ${currentStep === 1 ? "mb-2" : "mb-5"}`}>
         <div className="flex items-center gap-3">
           <Logo size="default" variant="horizontal" theme="dark" />
         </div>
 
         <div className="flex items-center gap-2.5 sm:gap-3">
           {currentStep === 1 ? (
-            <span className="px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-[#2D164D] text-[#E085FF] border border-[#A855F7]/40 shadow-sm">
+            <span className="px-3.5 py-1.5 rounded-full text-xs font-medium uppercase tracking-wider bg-[#2D164D] text-[#E085FF] border border-[#A855F7]/40 shadow-sm">
               Creator Onboarding
             </span>
           ) : currentStep <= 6 ? (
