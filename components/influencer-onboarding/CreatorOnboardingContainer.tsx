@@ -226,7 +226,6 @@ export const CreatorOnboardingContainer: React.FC = () => {
             {/* Seamless midnight-navy gradient blend on the left & top/bottom */}
             <div className="absolute inset-0 bg-gradient-to-r from-[#071023] via-[#071023]/90 via-[44%] to-transparent" />
             <div className="absolute inset-0 bg-gradient-to-b from-[#071023]/75 via-transparent to-[#071023]/70" />
-            <div className="absolute bottom-0 left-0 w-[520px] h-[240px] bg-gradient-to-tr from-[#BE32FF]/35 via-[#EC4899]/20 to-transparent blur-[110px]" />
           </div>
         </>
       ) : (

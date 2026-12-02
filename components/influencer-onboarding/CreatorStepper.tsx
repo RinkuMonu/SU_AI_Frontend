@@ -42,7 +42,7 @@ export const CreatorStepper: React.FC<CreatorStepperProps> = ({
 
         <div className="flex items-center gap-2.5 sm:gap-3">
           {currentStep === 1 ? (
-            <span className="px-4 py-1.5 rounded-full text-xs font-medium uppercase tracking-wider bg-gradient-to-r from-[#6D28D9] to-[#9333EA] text-white border border-purple-400/30 shadow-[0_0_20px_rgba(147,51,234,0.35)]">
+            <span className="px-4 py-1.5 rounded-full text-xs font-medium uppercase tracking-wider bg-gradient-to-r from-[#6D28D9] to-[#9333EA] text-white border border-purple-400/30">
               Creator Onboarding
             </span>
           ) : currentStep <= 6 ? (
@@ -58,7 +58,7 @@ export const CreatorStepper: React.FC<CreatorStepperProps> = ({
           <button
             type="button"
             onClick={logout}
-            className="group relative overflow-hidden flex items-center justify-center gap-2 px-5 sm:px-6 py-2 rounded-full bg-gradient-to-r from-slate-900/90 via-[#1f1235]/90 to-rose-950/75 hover:from-rose-600/30 hover:via-pink-600/25 hover:to-purple-600/30 backdrop-blur-md border border-rose-400/35 hover:border-rose-400/75 text-xs sm:text-sm font-medium tracking-wide text-slate-100 hover:text-white shadow-[0_4px_18px_rgba(244,63,94,0.18)] hover:shadow-[0_6px_26px_rgba(244,63,94,0.4)] transition-all duration-300 cursor-pointer whitespace-nowrap hover:scale-[1.03] active:scale-[0.98]"
+            className="group relative overflow-hidden flex items-center justify-center gap-2 px-5 sm:px-6 py-2 rounded-full bg-gradient-to-r from-slate-900/90 via-[#1f1235]/90 to-rose-950/75 hover:from-rose-600/30 hover:via-pink-600/25 hover:to-purple-600/30 backdrop-blur-md border border-rose-400/35 hover:border-rose-400/75 text-xs sm:text-sm font-medium tracking-wide text-slate-100 hover:text-white transition-all duration-300 cursor-pointer whitespace-nowrap hover:scale-[1.03] active:scale-[0.98]"
             title="Log out and return to mobile login"
           >
             <span className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/15 to-transparent" />
