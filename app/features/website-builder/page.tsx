@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/button';
 import { FeatureExpansionSections } from '@/components/FeatureExpansionSections';
 import { FeatureShowcaseSection } from '@/components/FeatureShowcaseSection';
 import { VoiceInputButton } from '@/components/ui/VoiceInput';
+import { useAuth } from '@/components/auth/AuthProvider';
+import { getDashboardRouteForRole } from '@/lib/role-routing';
 import { 
   Globe, 
   Wand2, 
@@ -174,11 +176,21 @@ const websitePresets: WebsitePreset[] = [
 ];
 
 export default function WebsiteBuilderPage() {
+  const { user } = useAuth();
+  const [mounted, setMounted] = useState(false);
   const [selectedPresetId, setSelectedPresetId] = useState('ethnic-boutique');
   const [deviceMode, setDeviceMode] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
   const [activeLanguage, setActiveLanguage] = useState<'English' | 'Hindi' | 'Hinglish'>('English');
   const [chatInput, setChatInput] = useState('');
   const [isCopied, setIsCopied] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const ctaHref = (mounted && user)
+    ? getDashboardRouteForRole(user.role)
+    : '/login/user';
 
   const activePreset = websitePresets.find(p => p.id === selectedPresetId) || websitePresets[0];
 
@@ -199,32 +211,32 @@ export default function WebsiteBuilderPage() {
         <div className="absolute top-1/3 right-1/4 w-[450px] h-[450px] bg-indigo-600/15 blur-[120px] rounded-full pointer-events-none translate-x-1/2 -translate-y-1/2" />
 
         <div className="relative z-10 max-w-4xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 text-xs font-bold uppercase tracking-wider mb-8 shadow-sm">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 text-xs font-medium uppercase tracking-wider mb-8 shadow-sm">
             <Globe className="w-4 h-4 text-blue-400" />
             <span>Conversational AI Website Builder</span>
-            <span className="bg-blue-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">
+            <span className="bg-blue-600 text-white text-[10px] font-medium px-2 py-0.5 rounded-full">
               60s Setup
             </span>
           </div>
 
-          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight text-white leading-[1.08] mb-6">
+          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-semibold tracking-tight text-white leading-[1.08] mb-6">
             Build your business website{' '}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-400">
               just by talking to AI.
             </span>
           </h1>
 
-          <p className="text-base sm:text-lg md:text-xl text-slate-300 leading-relaxed font-medium mb-10 max-w-3xl mx-auto">
+          <p className="text-base sm:text-lg md:text-xl text-slate-300 leading-relaxed font-normal mb-10 max-w-3xl mx-auto">
             No drag-and-drop complexity. No coding required. Simply tell DhandaGrow AI about your store in Hindi or English, and watch it generate a complete, responsive, SEO-ready website with online catalogue & Social ordering.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-4">
-            <Button size="lg" className="h-16 px-10 text-lg rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-bold shadow-xl shadow-blue-500/25 border-0 flex items-center gap-2 transition-transform hover:scale-105" asChild>
-              <Link href="/login/user">
+            <Button size="lg" className="h-16 px-10 text-lg rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold shadow-xl shadow-blue-500/25 border-0 flex items-center gap-2 transition-transform hover:scale-105" asChild>
+              <Link href={ctaHref}>
                 <Wand2 className="w-5 h-5" /> Create Your Website Free
               </Link>
             </Button>
-            <Button size="lg" variant="outline" className="h-16 px-8 text-base rounded-full border-slate-700 bg-slate-900/60 hover:bg-slate-800 text-white font-semibold" asChild>
+            <Button size="lg" variant="outline" className="h-16 px-8 text-base rounded-full border-slate-700 bg-slate-900/60 hover:bg-slate-800 text-white font-medium" asChild>
               <a href="#interactive-website-editor">
                 Try Live Editor Simulator <Sparkles className="w-4 h-4 ml-2 text-blue-400" />
               </a>
@@ -248,11 +260,11 @@ export default function WebsiteBuilderPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <div className="text-center max-w-3xl mx-auto mb-12">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-500/10 text-blue-400 text-xs font-bold uppercase tracking-wider mb-3 border border-blue-500/20 shadow-xs">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-500/10 text-blue-400 text-xs font-medium uppercase tracking-wider mb-3 border border-blue-500/20 shadow-xs">
               <Sparkles className="w-3.5 h-3.5 text-blue-400" />
               Two-Pane Live Editor
             </div>
-            <h2 className="text-3xl md:text-5xl font-extrabold text-white tracking-tight">
+            <h2 className="text-3xl md:text-5xl font-semibold text-white tracking-tight">
               Chat on the Left. Watch Website Build on the Right.
             </h2>
             <p className="mt-3.5 text-sm md:text-base text-slate-400 leading-relaxed">
@@ -523,23 +535,18 @@ export default function WebsiteBuilderPage() {
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-2 sm:gap-4">
-                      <span className="hidden sm:inline text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer transition-colors">
+                    <div className="flex items-center gap-2 sm:gap-4 select-none pointer-events-none">
+                      <span className="hidden sm:inline text-xs font-semibold text-slate-600 cursor-default">
                         Catalog
                       </span>
-                      <span className="hidden sm:inline text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer transition-colors">
+                      <span className="hidden sm:inline text-xs font-semibold text-slate-600 cursor-default">
                         Offers
                       </span>
-                      <Button 
-                        size="sm" 
-                        className="h-8 px-3.5 text-[11px] font-bold text-white rounded-full shadow-sm border-0 hover:opacity-95 active:scale-95 transition-all cursor-pointer"
-                        style={{ backgroundColor: activePreset.primaryColor }}
-                        asChild
+                      <span
+                        className="h-8 px-3.5 text-[11px] font-bold text-white rounded-full bg-gradient-to-r from-[#FF7E38] via-[#FF2E93] to-[#C438FF] shadow-[0_4px_20px_rgba(255,46,147,0.35)] border border-white/20 inline-flex items-center justify-center cursor-default"
                       >
-                        <Link href="/login/user">
-                          Order Now
-                        </Link>
-                      </Button>
+                        Order Now
+                      </span>
                     </div>
                   </nav>
 
@@ -562,27 +569,17 @@ export default function WebsiteBuilderPage() {
                         <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed font-medium">
                           {activePreset.heroSubtitle}
                         </p>
-                        <div className="pt-2 flex flex-wrap items-center gap-2.5">
-                          <Button 
-                            size="sm" 
-                            className="h-8 sm:h-9 px-4 text-xs font-bold text-white rounded-xl shadow-md border-0 hover:opacity-95 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer"
-                            style={{ backgroundColor: activePreset.primaryColor }}
-                            asChild
+                        <div className="pt-2 flex flex-wrap items-center gap-2.5 pointer-events-none select-none">
+                          <span
+                            className="h-8 sm:h-9 px-4 text-xs font-bold text-white rounded-full bg-gradient-to-r from-[#FF7E38] via-[#FF2E93] to-[#C438FF] shadow-[0_4px_20px_rgba(255,46,147,0.35)] border border-white/20 inline-flex items-center justify-center cursor-default"
                           >
-                            <Link href="/login/user">
-                              {activePreset.heroCta}
-                            </Link>
-                          </Button>
-                          <Button 
-                            size="sm" 
-                            variant="outline" 
-                            className="h-8 sm:h-9 px-3.5 text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-xl shadow-xs hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center gap-1.5 cursor-pointer"
-                            asChild
+                            {activePreset.heroCta}
+                          </span>
+                          <span
+                            className="h-8 sm:h-9 px-3.5 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full shadow-xs inline-flex items-center gap-1.5 cursor-default"
                           >
-                            <Link href="/login/user">
-                              <MessageCircle className="w-3.5 h-3.5 text-emerald-600 fill-emerald-600/20" /> WhatsApp Order
-                            </Link>
-                          </Button>
+                            <MessageCircle className="w-3.5 h-3.5 text-emerald-600 fill-emerald-600/20" /> WhatsApp Order
+                          </span>
                         </div>
                       </div>
 
@@ -617,22 +614,22 @@ export default function WebsiteBuilderPage() {
                         </div>
                         <p className="text-[11px] text-slate-500 mt-0.5">Curated selections with instant 1-tap checkout</p>
                       </div>
-                      <Link href="/login/user" className="text-xs font-bold hover:underline hidden sm:inline-flex items-center gap-1" style={{ color: activePreset.primaryColor }}>
+                      <span className="text-xs font-bold hidden sm:inline-flex items-center gap-1 cursor-default select-none pointer-events-none" style={{ color: activePreset.primaryColor }}>
                         View All ➔
-                      </Link>
+                      </span>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
                       {activePreset.items.map((item, idx) => (
                         <div 
                           key={idx} 
-                          className="group flex flex-col justify-between h-full bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-xl hover:border-slate-300 hover:-translate-y-1 transition-all duration-300 overflow-hidden cursor-pointer"
+                          className="group flex flex-col justify-between h-full bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden cursor-default"
                         >
                           <div className="aspect-[4/3] bg-slate-100 overflow-hidden relative">
                             <img 
                               src={item.image} 
                               alt={item.title} 
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
+                              className="w-full h-full object-cover" 
                             />
                             <div className="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent pointer-events-none" />
                             <span 
@@ -648,7 +645,7 @@ export default function WebsiteBuilderPage() {
 
                           <div className="p-3.5 flex flex-col flex-1 justify-between gap-3">
                             <div>
-                              <h4 className="font-bold text-xs sm:text-sm text-slate-900 group-hover:text-blue-600 transition-colors line-clamp-1">
+                              <h4 className="font-bold text-xs sm:text-sm text-slate-900 line-clamp-1">
                                 {item.title}
                               </h4>
                               <p className="text-[11px] text-slate-500 mt-1 line-clamp-2 leading-relaxed min-h-[32px]">
@@ -656,16 +653,11 @@ export default function WebsiteBuilderPage() {
                               </p>
                             </div>
 
-                            <Button 
-                              size="sm" 
-                              className="w-full h-8 text-[11px] font-bold rounded-xl text-white flex items-center justify-center gap-1.5 shadow-2xs hover:brightness-110 active:scale-[0.98] transition-all border-0"
-                              style={{ backgroundColor: activePreset.primaryColor }}
-                              asChild
+                            <div
+                              className="w-full h-8 text-[11px] font-bold rounded-full bg-gradient-to-r from-[#FF7E38] via-[#FF2E93] to-[#C438FF] shadow-[0_4px_20px_rgba(255,46,147,0.35)] border border-white/20 text-white flex items-center justify-center gap-1.5 select-none pointer-events-none cursor-default"
                             >
-                              <Link href="/login/user">
-                                <ShoppingBag className="w-3.5 h-3.5" /> Quick Buy
-                              </Link>
-                            </Button>
+                              <ShoppingBag className="w-3.5 h-3.5" /> Quick Buy
+                            </div>
                           </div>
                         </div>
                       ))}
@@ -706,11 +698,11 @@ export default function WebsiteBuilderPage() {
       {/* 4-Step How It Works (Project-aligned) */}
       <section className="py-24 bg-[#0A0D14] border-b border-slate-800">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-400 text-xs font-bold uppercase tracking-wider mb-4 border border-indigo-500/20">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-400 text-xs font-medium uppercase tracking-wider mb-4 border border-indigo-500/20">
             <Clock className="w-3.5 h-3.5 text-indigo-400" />
             Zero Learning Curve
           </div>
-          <h2 className="text-3xl md:text-5xl font-extrabold tracking-tight mb-4 text-white">
+          <h2 className="text-3xl md:text-5xl font-semibold tracking-tight mb-4 text-white">
             From Conversation to Live Website in 4 Steps
           </h2>
           <p className="text-slate-400 text-base md:text-lg max-w-2xl mx-auto mb-16">
@@ -720,40 +712,40 @@ export default function WebsiteBuilderPage() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6 relative">
             
             <div className="bg-[#121726] p-6 rounded-3xl border border-slate-800 text-left relative hover:border-slate-700 transition-colors">
-              <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center text-white font-black text-sm mb-4 shadow-lg shadow-blue-500/30">
+              <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center text-white font-semibold text-sm mb-4 shadow-lg shadow-blue-500/30">
                 1
               </div>
-              <h3 className="text-base font-bold text-white mb-2">Speak or Type</h3>
+              <h3 className="text-base font-medium text-white mb-2">Speak or Type</h3>
               <p className="text-slate-400 text-xs leading-relaxed">
                 Tell the AI your shop name, products, city, and pricing in English, Hindi, or Hinglish via voice or text.
               </p>
             </div>
 
             <div className="bg-[#121726] p-6 rounded-3xl border border-slate-800 text-left relative hover:border-slate-700 transition-colors">
-              <div className="w-10 h-10 bg-indigo-600 rounded-full flex items-center justify-center text-white font-black text-sm mb-4 shadow-lg shadow-indigo-500/30">
+              <div className="w-10 h-10 bg-indigo-600 rounded-full flex items-center justify-center text-white font-semibold text-sm mb-4 shadow-lg shadow-indigo-500/30">
                 2
               </div>
-              <h3 className="text-base font-bold text-white mb-2">AI Builds Full Site</h3>
+              <h3 className="text-base font-medium text-white mb-2">AI Builds Full Site</h3>
               <p className="text-slate-400 text-xs leading-relaxed">
                 The engine writes compelling headlines, formats product cards, pairs brand colors, and generates responsive code.
               </p>
             </div>
 
             <div className="bg-[#121726] p-6 rounded-3xl border border-slate-800 text-left relative hover:border-slate-700 transition-colors">
-              <div className="w-10 h-10 bg-purple-600 rounded-full flex items-center justify-center text-white font-black text-sm mb-4 shadow-lg shadow-purple-500/30">
+              <div className="w-10 h-10 bg-purple-600 rounded-full flex items-center justify-center text-white font-semibold text-sm mb-4 shadow-lg shadow-purple-500/30">
                 3
               </div>
-              <h3 className="text-base font-bold text-white mb-2">Chat to Revise</h3>
+              <h3 className="text-base font-medium text-white mb-2">Chat to Revise</h3>
               <p className="text-slate-400 text-xs leading-relaxed">
                 Want to change something? Just chat: &ldquo;Make button green&rdquo; or &ldquo;Add 20% discount offer banner&rdquo; and it updates live.
               </p>
             </div>
 
             <div className="bg-[#121726] p-6 rounded-3xl border border-slate-800 text-left relative hover:border-slate-700 transition-colors">
-              <div className="w-10 h-10 bg-emerald-600 rounded-full flex items-center justify-center text-white font-black text-sm mb-4 shadow-lg shadow-emerald-500/30">
+              <div className="w-10 h-10 bg-emerald-600 rounded-full flex items-center justify-center text-white font-semibold text-sm mb-4 shadow-lg shadow-emerald-500/30">
                 4
               </div>
-              <h3 className="text-base font-bold text-white mb-2">Publish or Download</h3>
+              <h3 className="text-base font-medium text-white mb-2">Publish or Download</h3>
               <p className="text-slate-400 text-xs leading-relaxed">
                 Go live instantly on your free `.dhandagrow.site` subdomain, connect a custom domain, or download the clean HTML/CSS ZIP.
               </p>
@@ -764,10 +756,12 @@ export default function WebsiteBuilderPage() {
       </section>
 
       {/* Grid Features */}
-      <section className="py-24 bg-[#0E131F]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-5xl font-extrabold tracking-tight mb-4 text-white">
+      <section className="py-24 bg-[#0E131F] relative overflow-hidden">
+        <div className="absolute top-12 left-1/2 -translate-x-1/2 w-[720px] h-[260px] bg-gradient-to-r from-blue-600/10 via-purple-600/10 to-emerald-600/10 blur-[120px] rounded-full pointer-events-none" />
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div className="text-center mb-14 sm:mb-16">
+            <h2 className="text-3xl md:text-5xl font-semibold tracking-tight mb-4 text-white">
               Everything built-in for Indian small businesses.
             </h2>
             <p className="text-slate-400 text-base md:text-lg max-w-2xl mx-auto">
@@ -776,59 +770,147 @@ export default function WebsiteBuilderPage() {
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            
-            <div className="bg-[#121726] p-8 rounded-3xl border border-slate-800 hover:border-slate-700 transition-colors text-left">
-              <MessageCircle className="w-8 h-8 text-emerald-400 mb-5" />
-              <h3 className="text-lg font-bold text-white mb-2">1-Click Social Ordering</h3>
-              <p className="text-slate-400 text-xs leading-relaxed">
-                Every product card includes an instant Social button that sends the exact product name, size, and price directly to your Social Business chat.
-              </p>
-            </div>
-            
-            <div className="bg-[#121726] p-8 rounded-3xl border border-slate-800 hover:border-slate-700 transition-colors text-left">
-              <Smartphone className="w-8 h-8 text-blue-400 mb-5" />
-              <h3 className="text-lg font-bold text-white mb-2">100% Mobile Responsive</h3>
-              <p className="text-slate-400 text-xs leading-relaxed">
-                Over 85% of Indian retail customers shop via smartphones. Your AI-generated website looks flawlessly tailored on iPhones, Androids, and tablets.
-              </p>
-            </div>
+            {[
+              {
+                title: '1-Click Social Ordering',
+                badge: 'Instant Checkout',
+                description:
+                  'Every product card includes an instant Social button that sends the exact product name, size, and price directly to your Social Business chat.',
+                Icon: MessageCircle,
+                cardClass: 'border-slate-800/90 hover:border-emerald-500/40 hover:shadow-emerald-500/10',
+                topBar: 'from-emerald-400 via-teal-500 to-emerald-500',
+                glow: 'bg-emerald-500/20',
+                iconWrap: 'bg-emerald-500/10 border-emerald-500/25 text-emerald-400 group-hover:bg-emerald-500/20',
+                badgeClass: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/25',
+                titleHover: 'group-hover:text-emerald-300',
+                footer: 'Direct order flow in 1 tap',
+                dot: 'bg-emerald-400',
+              },
+              {
+                title: '100% Mobile Responsive',
+                badge: 'Mobile-First',
+                description:
+                  'Over 85% of Indian retail customers shop via smartphones. Your AI-generated website looks flawlessly tailored on iPhones, Androids, and tablets.',
+                Icon: Smartphone,
+                cardClass: 'border-slate-800/90 hover:border-blue-500/40 hover:shadow-blue-500/10',
+                topBar: 'from-blue-400 via-sky-500 to-indigo-500',
+                glow: 'bg-blue-500/20',
+                iconWrap: 'bg-blue-500/10 border-blue-500/25 text-blue-400 group-hover:bg-blue-500/20',
+                badgeClass: 'bg-blue-500/10 text-blue-300 border-blue-500/25',
+                titleHover: 'group-hover:text-blue-300',
+                footer: 'Pixel-perfect on every screen size',
+                dot: 'bg-blue-400',
+              },
+              {
+                title: 'Built-in Local Google SEO',
+                badge: 'Schema Ready',
+                description:
+                  'The AI automatically inserts local schema markup, meta titles, geo-tags, and structured data so local customers searching Google find your shop first.',
+                Icon: Search,
+                cardClass: 'border-slate-800/90 hover:border-indigo-500/40 hover:shadow-indigo-500/10',
+                topBar: 'from-indigo-400 via-violet-500 to-purple-500',
+                glow: 'bg-indigo-500/20',
+                iconWrap: 'bg-indigo-500/10 border-indigo-500/25 text-indigo-400 group-hover:bg-indigo-500/20',
+                badgeClass: 'bg-indigo-500/10 text-indigo-300 border-indigo-500/25',
+                titleHover: 'group-hover:text-indigo-300',
+                footer: 'Auto geo-tags & local search boost',
+                dot: 'bg-indigo-400',
+              },
+              {
+                title: 'Full Code Ownership (ZIP Export)',
+                badge: 'Zero Lock-In',
+                description:
+                  'No vendor lock-in. Export clean, human-readable HTML, Tailwind CSS, and asset files in a single `.zip` file to host anywhere you want.',
+                Icon: Download,
+                cardClass: 'border-slate-800/90 hover:border-purple-500/40 hover:shadow-purple-500/10',
+                topBar: 'from-purple-400 via-fuchsia-500 to-pink-500',
+                glow: 'bg-purple-500/20',
+                iconWrap: 'bg-purple-500/10 border-purple-500/25 text-purple-400 group-hover:bg-purple-500/20',
+                badgeClass: 'bg-purple-500/10 text-purple-300 border-purple-500/25',
+                titleHover: 'group-hover:text-purple-300',
+                footer: 'Clean HTML & Tailwind export',
+                dot: 'bg-purple-400',
+              },
+              {
+                title: 'Direct CRM Lead Capture',
+                badge: 'Auto Sync',
+                description:
+                  'Inquiries and contact forms automatically stream into your DhandaGrow Leads CRM, notifying you instantly with contact details.',
+                Icon: Zap,
+                cardClass: 'border-slate-800/90 hover:border-amber-500/40 hover:shadow-amber-500/10',
+                topBar: 'from-amber-400 via-orange-500 to-yellow-500',
+                glow: 'bg-amber-500/20',
+                iconWrap: 'bg-amber-500/10 border-amber-500/25 text-amber-400 group-hover:bg-amber-500/20',
+                badgeClass: 'bg-amber-500/10 text-amber-300 border-amber-500/25',
+                titleHover: 'group-hover:text-amber-300',
+                footer: 'Instant lead alerts & pipeline sync',
+                dot: 'bg-amber-400',
+              },
+              {
+                title: 'Sub-Second Load Time',
+                badge: '100/100 Speed',
+                description:
+                  'Built on modern edge infrastructure with zero bloated plugins for maximum speed and Google PageSpeed 100/100 rating.',
+                Icon: Gauge,
+                cardClass: 'border-emerald-500/35 hover:border-emerald-400/60 hover:shadow-emerald-500/15',
+                topBar: 'from-emerald-400 via-teal-400 to-cyan-400',
+                glow: 'bg-emerald-500/25',
+                iconWrap: 'bg-emerald-500/15 border-emerald-400/30 text-emerald-400 group-hover:bg-emerald-500/25',
+                badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30',
+                titleHover: 'group-hover:text-emerald-300',
+                isHighlight: true,
+              },
+            ].map((card) => {
+              const Icon = card.Icon;
+              return (
+                <div
+                  key={card.title}
+                  className={`group relative overflow-hidden flex flex-col justify-between p-7 rounded-3xl bg-gradient-to-br from-[#171d31] via-[#121726] to-[#0d111d] border shadow-lg hover:-translate-y-1.5 hover:shadow-2xl transition-all duration-300 ease-out text-left ${card.cardClass}`}
+                >
+                  {/* Top subtle gradient accent */}
+                  <div className={`absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r ${card.topBar} opacity-55 group-hover:opacity-100 transition-opacity duration-300`} />
 
-            <div className="bg-[#121726] p-8 rounded-3xl border border-slate-800 hover:border-slate-700 transition-colors text-left">
-              <Search className="w-8 h-8 text-indigo-400 mb-5" />
-              <h3 className="text-lg font-bold text-white mb-2">Built-in Local Google SEO</h3>
-              <p className="text-slate-400 text-xs leading-relaxed">
-                The AI automatically inserts local schema markup, meta titles, geo-tags, and structured data so local customers searching Google find your shop first.
-              </p>
-            </div>
+                  {/* Soft corner ambient glow */}
+                  <div className={`absolute -top-12 -right-12 w-36 h-36 rounded-full blur-3xl opacity-35 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none ${card.glow}`} />
 
-            <div className="bg-[#121726] p-8 rounded-3xl border border-slate-800 hover:border-slate-700 transition-colors text-left">
-              <Download className="w-8 h-8 text-purple-400 mb-5" />
-              <h3 className="text-lg font-bold text-white mb-2">Full Code Ownership (ZIP Export)</h3>
-              <p className="text-slate-400 text-xs leading-relaxed">
-                No vendor lock-in. Export clean, human-readable HTML, Tailwind CSS, and asset files in a single `.zip` file to host anywhere you want.
-              </p>
-            </div>
+                  <div className="relative z-10">
+                    <div className="flex items-start justify-between gap-3 mb-5">
+                      <div className={`w-12 h-12 rounded-2xl border flex items-center justify-center shrink-0 shadow-sm group-hover:scale-110 group-hover:-rotate-3 transition-all duration-300 ease-out ${card.iconWrap}`}>
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium border ${card.badgeClass}`}>
+                        {card.badge}
+                      </span>
+                    </div>
 
-            <div className="bg-[#121726] p-8 rounded-3xl border border-slate-800 hover:border-slate-700 transition-colors text-left">
-              <Zap className="w-8 h-8 text-amber-400 mb-5" />
-              <h3 className="text-lg font-bold text-white mb-2">Direct CRM Lead Capture</h3>
-              <p className="text-slate-400 text-xs leading-relaxed">
-                Inquiries and contact forms automatically stream into your DhandaGrow Leads CRM, notifying you instantly with contact details.
-              </p>
-            </div>
-            
-            <div className="bg-gradient-to-br from-emerald-950/40 via-[#121726] to-slate-900 p-8 rounded-3xl border border-emerald-500/30 text-left">
-              <Gauge className="w-8 h-8 text-emerald-400 mb-5" />
-              <h3 className="text-lg font-bold text-white mb-2">Sub-Second Load Time</h3>
-              <p className="text-slate-400 text-xs leading-relaxed mb-4">
-                Built on modern edge infrastructure with zero bloated plugins for maximum speed and Google PageSpeed 100/100 rating.
-              </p>
-              <div className="flex gap-2">
-                <div className="bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded text-[11px] font-bold font-mono">Performance: 100</div>
-                <div className="bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded text-[11px] font-bold font-mono">SEO: 100</div>
-              </div>
-            </div>
-            
+                    <h3 className={`text-lg font-medium text-white mb-2 transition-colors duration-300 ${card.titleHover}`}>
+                      {card.title}
+                    </h3>
+                    <p className="text-slate-400 text-[13px] leading-relaxed">
+                      {card.description}
+                    </p>
+                  </div>
+
+                  {card.isHighlight ? (
+                    <div className="relative z-10 flex flex-wrap gap-2 mt-5 pt-4 border-t border-white/10">
+                      <div className="bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-2.5 py-1 rounded-lg text-[11px] font-medium font-mono">
+                        Performance: 100
+                      </div>
+                      <div className="bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-2.5 py-1 rounded-lg text-[11px] font-medium font-mono">
+                        SEO: 100
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="relative z-10 mt-5 pt-4 border-t border-white/5 flex items-center gap-2">
+                      <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${card.dot}`} />
+                      <span className="text-[11px] font-medium text-slate-300/80">
+                        {card.footer}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -840,18 +922,18 @@ export default function WebsiteBuilderPage() {
       {/* Bottom CTA */}
       <section className="py-24 bg-gradient-to-b from-[#0E131F] to-[#0A0D14] text-center border-t border-slate-800">
         <div className="max-w-4xl mx-auto px-4">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-500/10 text-blue-400 text-xs font-bold mb-6 border border-blue-500/20">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-500/10 text-blue-400 text-xs font-medium mb-6 border border-blue-500/20">
             <Globe className="w-4 h-4" />
             <span>Join 10,000+ Indian Businesses Online</span>
           </div>
-          <h2 className="text-4xl md:text-5xl font-extrabold text-white tracking-tight mb-6">
+          <h2 className="text-4xl md:text-5xl font-semibold text-white tracking-tight mb-6">
             Stop losing customers to outdated websites.
           </h2>
           <p className="text-slate-400 text-lg max-w-2xl mx-auto mb-10">
             Create your complete business website in 60 seconds. Talk to the AI, customize your catalogue, and publish live today.
           </p>
-          <Button size="lg" className="h-16 px-12 text-lg rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-bold shadow-xl shadow-blue-500/25 border-0" asChild>
-            <Link href="/login/user">
+          <Button size="lg" className="h-16 px-12 text-lg rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold shadow-xl shadow-blue-500/25 border-0" asChild>
+            <Link href={ctaHref}>
               Build Your Website Now <ArrowRight className="w-5 h-5 ml-2" />
             </Link>
           </Button>

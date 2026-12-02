@@ -148,16 +148,16 @@ export default function CataloguePage() {
           {/* Eyebrow badge */}
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 mb-6 backdrop-blur-md shadow-[0_0_20px_rgba(16,185,129,0.2)]">
             <Bot className="w-4 h-4 text-emerald-400 animate-pulse" />
-            <span className="text-xs font-bold uppercase tracking-wider">
+            <span className="text-xs font-medium uppercase tracking-wider">
               DhandaGrow AI • Smart Product Catalogue
             </span>
             <span className="hidden sm:inline-block w-1 h-1 rounded-full bg-emerald-400" />
-            <span className="hidden sm:inline-block text-[11px] text-emerald-200/80 font-medium">
+            <span className="hidden sm:inline-block text-[11px] text-emerald-200/80 font-normal">
               Real-Time Omnichannel Sync
             </span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1] text-white mb-6">
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight leading-[1.1] text-white mb-6">
             Turn Phone Snaps into High-Converting Catalogues.{' '}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400">
               Auto-Sync Across Social, Web & CRM.
@@ -170,20 +170,20 @@ export default function CataloguePage() {
 
           {/* Channels Connected Bar */}
           <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-10">
-            <span className="text-xs text-slate-400 font-semibold mr-1">Natively Synchronizing:</span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs font-bold text-emerald-400">
+            <span className="text-xs text-slate-400 font-normal mr-1">Natively Synchronizing:</span>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs font-medium text-emerald-400">
               <Smartphone className="w-3.5 h-3.5" /> Social Shop
             </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-500/10 border border-pink-500/20 text-xs font-bold text-pink-400">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-500/10 border border-pink-500/20 text-xs font-medium text-pink-400">
               <Share2 className="w-3.5 h-3.5" /> Instagram DMs
             </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-500/10 border border-teal-500/20 text-xs font-bold text-teal-400">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-500/10 border border-teal-500/20 text-xs font-medium text-teal-400">
               <Globe className="w-3.5 h-3.5" /> Web Storefront
             </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-xs font-bold text-blue-400">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-xs font-medium text-blue-400">
               <Package className="w-3.5 h-3.5" /> Leads CRM
             </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-xs font-bold text-purple-400">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-xs font-medium text-purple-400">
               <QrCode className="w-3.5 h-3.5" /> UPI & Razorpay
             </span>
           </div>
@@ -192,7 +192,7 @@ export default function CataloguePage() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16">
             <Button
               size="lg"
-              className="w-full sm:w-auto h-14 px-8 text-base rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold shadow-[0_0_30px_rgba(16,185,129,0.35)] transition-all hover:scale-105 border-0"
+              className="w-full sm:w-auto h-14 px-8 text-base rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-medium shadow-[0_0_30px_rgba(16,185,129,0.35)] transition-all hover:scale-105 border-0"
               asChild
             >
               <Link href="/download">
@@ -214,20 +214,20 @@ export default function CataloguePage() {
           {/* Metrics Pill Grid */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 max-w-4xl mx-auto rounded-2xl bg-slate-900/60 border border-slate-800/80 p-3 backdrop-blur-xl">
             <div className="flex flex-col items-center justify-center p-3 border-r border-slate-800/80 last:border-0">
-              <span className="text-2xl sm:text-3xl font-extrabold text-emerald-400 tracking-tight">&lt; 5 Sec</span>
-              <span className="text-xs text-slate-400 mt-1 font-medium">AI Photo to Listing</span>
+              <span className="text-2xl sm:text-3xl font-medium text-emerald-400 tracking-tight">&lt; 5 Sec</span>
+              <span className="text-xs text-slate-400 mt-1 font-normal">AI Photo to Listing</span>
             </div>
             <div className="flex flex-col items-center justify-center p-3 border-r border-slate-800/80 last:border-0">
-              <span className="text-2xl sm:text-3xl font-extrabold text-teal-400 tracking-tight">100% Realtime</span>
-              <span className="text-xs text-slate-400 mt-1 font-medium">Omnichannel Stock Lock</span>
+              <span className="text-2xl sm:text-3xl font-medium text-teal-400 tracking-tight">100% Realtime</span>
+              <span className="text-xs text-slate-400 mt-1 font-normal">Omnichannel Stock Lock</span>
             </div>
             <div className="flex flex-col items-center justify-center p-3 border-r border-slate-800/80 last:border-0">
-              <span className="text-2xl sm:text-3xl font-extrabold text-cyan-400 tracking-tight">₹0 Studio</span>
-              <span className="text-xs text-slate-400 mt-1 font-medium">DSLR Expenses Saved</span>
+              <span className="text-2xl sm:text-3xl font-medium text-cyan-400 tracking-tight">₹0 Studio</span>
+              <span className="text-xs text-slate-400 mt-1 font-normal">DSLR Expenses Saved</span>
             </div>
             <div className="flex flex-col items-center justify-center p-3">
-              <span className="text-2xl sm:text-3xl font-extrabold text-purple-300 tracking-tight">3.8x Faster</span>
-              <span className="text-xs text-slate-400 mt-1 font-medium">In-Chat UPI Conversions</span>
+              <span className="text-2xl sm:text-3xl font-medium text-purple-300 tracking-tight">3.8x Faster</span>
+              <span className="text-xs text-slate-400 mt-1 font-normal">In-Chat UPI Conversions</span>
             </div>
           </div>
         </div>
@@ -237,7 +237,7 @@ export default function CataloguePage() {
           {/* Header Controls (Pure Display) */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-800/80">
             <div>
-              <h3 className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+              <h3 className="text-lg sm:text-xl font-medium text-white flex items-center gap-2">
                 <Package className="w-5 h-5 text-emerald-400" />
                 Live Master Inventory Cockpit (1,240 SKUs)
               </h3>
@@ -247,7 +247,7 @@ export default function CataloguePage() {
             </div>
 
             {/* Read-only Status Indicator */}
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-semibold text-slate-300">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-medium text-slate-300">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
               <span>Omnichannel Sync Active (100% Live)</span>
             </div>
@@ -265,7 +265,7 @@ export default function CataloguePage() {
             ].map((cat, i) => (
               <span
                 key={i}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-medium whitespace-nowrap ${
                   cat.active
                     ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
                     : 'bg-slate-900/60 text-slate-400 border border-slate-800'
@@ -296,19 +296,19 @@ export default function CataloguePage() {
 
                   {/* Top Badges */}
                   <div className="absolute top-3 left-3 flex items-center gap-1.5">
-                    <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border backdrop-blur-md ${product.badgeColor}`}>
+                    <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium border backdrop-blur-md ${product.badgeColor}`}>
                       {product.badge}
                     </span>
                   </div>
 
                   <div className="absolute top-3 right-3">
-                    <span className="px-2 py-0.5 rounded-full bg-slate-950/80 border border-slate-700 text-[10px] font-bold text-slate-300 backdrop-blur-md">
+                    <span className="px-2 py-0.5 rounded-full bg-slate-950/80 border border-slate-700 text-[10px] font-medium text-slate-300 backdrop-blur-md">
                       SKU: {product.sku}
                     </span>
                   </div>
 
                   {/* AI Quality Score */}
-                  <div className="absolute bottom-2 left-3 flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/30 text-[11px] font-bold text-emerald-300 backdrop-blur-md">
+                  <div className="absolute bottom-2 left-3 flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-500/20 border border-emerald-500/30 text-[11px] font-medium text-emerald-300 backdrop-blur-md">
                     <Sparkles className="w-3 h-3 text-emerald-400" />
                     AI Score: {product.aiScore}%
                   </div>
@@ -317,48 +317,48 @@ export default function CataloguePage() {
                 {/* Card Body */}
                 <div className="p-4 flex-1 flex flex-col justify-between">
                   <div>
-                    <h4 className="font-bold text-white text-sm line-clamp-1 mb-0.5">
+                    <h4 className="font-medium text-white text-sm line-clamp-1 mb-0.5">
                       {product.name}
                     </h4>
-                    <p className="text-[11px] text-slate-400 mb-2 font-medium">
+                    <p className="text-[11px] text-slate-400 mb-2 font-normal">
                       {product.hindiName}
                     </p>
 
                     {/* Price & MRP */}
                     <div className="flex items-baseline gap-2 mb-3">
-                      <span className="text-lg font-extrabold text-emerald-400">
+                      <span className="text-lg font-medium text-emerald-400">
                         ₹{product.price.toLocaleString('en-IN')}
                       </span>
                       <span className="text-xs text-slate-500 line-through">
                         ₹{product.originalPrice.toLocaleString('en-IN')}
                       </span>
-                      <span className="text-[10px] font-bold text-emerald-500 bg-emerald-500/10 px-1.5 py-0.5 rounded">
+                      <span className="text-[10px] font-medium text-emerald-500 bg-emerald-500/10 px-1.5 py-0.5 rounded">
                         {Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)}% OFF
                       </span>
                     </div>
 
                     {/* Live Stock Display (Pure Static Read-only - No clickable buttons) */}
                     <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-950/80 border border-slate-800/80 mb-3">
-                      <span className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
+                      <span className="text-xs font-normal text-slate-300 flex items-center gap-1.5">
                         <Package className="w-3.5 h-3.5 text-slate-400" />
                         Live Stock:
                       </span>
-                      <span className="text-xs font-bold px-2.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                      <span className="text-xs font-medium px-2.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                         {product.stock} pcs in stock
                       </span>
                     </div>
 
                     {/* Live Synced Channels Pulsing Indicator */}
                     <div className="flex items-center justify-between text-[11px] text-slate-400 mb-4 px-1">
-                      <span className="font-medium text-slate-500">Live Synced:</span>
+                      <span className="font-normal text-slate-500">Live Synced:</span>
                       <div className="flex items-center gap-2">
-                        <span className="flex items-center gap-1 text-[10px] text-emerald-400 font-semibold">
+                        <span className="flex items-center gap-1 text-[10px] text-emerald-400 font-medium">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" /> WA
                         </span>
-                        <span className="flex items-center gap-1 text-[10px] text-pink-400 font-semibold">
+                        <span className="flex items-center gap-1 text-[10px] text-pink-400 font-medium">
                           <span className="w-1.5 h-1.5 rounded-full bg-pink-400 animate-pulse" /> IG
                         </span>
-                        <span className="flex items-center gap-1 text-[10px] text-teal-400 font-semibold">
+                        <span className="flex items-center gap-1 text-[10px] text-teal-400 font-medium">
                           <span className="w-1.5 h-1.5 rounded-full bg-teal-400 animate-pulse" /> Web
                         </span>
                       </div>
@@ -367,10 +367,10 @@ export default function CataloguePage() {
 
                   {/* Card Bottom Meta (Read-only Display Tags - Nothing Clickable) */}
                   <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-800">
-                    <div className="py-2 px-2.5 rounded-xl bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 text-xs font-semibold flex items-center justify-center gap-1.5">
+                    <div className="py-2 px-2.5 rounded-xl bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 text-xs font-medium flex items-center justify-center gap-1.5">
                       <QrCode className="w-3.5 h-3.5 text-emerald-400" /> UPI QR Active
                     </div>
-                    <div className="py-2 px-2.5 rounded-xl bg-slate-800/80 text-slate-300 border border-slate-700/60 text-xs font-semibold flex items-center justify-center gap-1.5">
+                    <div className="py-2 px-2.5 rounded-xl bg-slate-800/80 text-slate-300 border border-slate-700/60 text-xs font-medium flex items-center justify-center gap-1.5">
                       <Wand2 className="w-3.5 h-3.5 text-teal-400" /> AI Copy Synced
                     </div>
                   </div>
@@ -385,10 +385,10 @@ export default function CataloguePage() {
       <section className="pt-14 pb-6 lg:pt-16 lg:pb-8 bg-[#04070D] border-t border-slate-800/80 relative overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-10 lg:mb-12">
-            <span className="text-xs font-bold text-emerald-400 uppercase tracking-widest block mb-3">
+            <span className="text-xs font-medium text-emerald-400 uppercase tracking-widest block mb-3">
               Zero Double-Selling • 100% Real-time
             </span>
-            <h2 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight mb-4">
+            <h2 className="text-3xl sm:text-5xl font-normal text-white tracking-tight mb-4">
               How the Omnichannel Stock Sync Engine Works.
             </h2>
             <p className="text-slate-400 text-base sm:text-lg">
@@ -406,9 +406,9 @@ export default function CataloguePage() {
                     <Smartphone className="w-6 h-6" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-white text-sm">Social Business Shop</h4>
+                    <h4 className="font-medium text-white text-sm">Social Business Shop</h4>
                     <p className="text-xs text-slate-400 mt-0.5">Automated carts & in-chat orders</p>
-                    <span className="inline-flex items-center gap-1 text-[10px] text-emerald-400 font-bold mt-1">
+                    <span className="inline-flex items-center gap-1 text-[10px] text-emerald-400 font-medium mt-1">
                       <RefreshCw className="w-3 h-3 animate-spin" /> Live Synced (12ms)
                     </span>
                   </div>
@@ -419,9 +419,9 @@ export default function CataloguePage() {
                     <Share2 className="w-6 h-6" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-white text-sm">Instagram DM Catalogue</h4>
+                    <h4 className="font-medium text-white text-sm">Instagram DM Catalogue</h4>
                     <p className="text-xs text-slate-400 mt-0.5">Story tag & Reel purchase links</p>
-                    <span className="inline-flex items-center gap-1 text-[10px] text-pink-400 font-bold mt-1">
+                    <span className="inline-flex items-center gap-1 text-[10px] text-pink-400 font-medium mt-1">
                       <RefreshCw className="w-3 h-3 animate-spin" /> Live Synced (18ms)
                     </span>
                   </div>
@@ -430,7 +430,7 @@ export default function CataloguePage() {
 
               {/* Center: DhandaGrow AI Central Truth Hub */}
               <div className="relative p-7 rounded-3xl bg-gradient-to-b from-slate-900 via-slate-950 to-slate-900 border-2 border-emerald-500/50 shadow-[0_0_50px_rgba(16,185,129,0.25)] flex flex-col items-center text-center">
-                <div className="absolute -top-3 px-3 py-1 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider">
+                <div className="absolute -top-3 px-3 py-1 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-medium uppercase tracking-wider">
                   Single Source of Truth
                 </div>
 
@@ -438,13 +438,13 @@ export default function CataloguePage() {
                   <Package className="w-10 h-10" />
                 </div>
 
-                <h3 className="font-extrabold text-xl text-white">DhandaGrow Master Catalog</h3>
+                <h3 className="font-medium text-xl text-white">DhandaGrow Master Catalog</h3>
                 <p className="text-xs text-slate-400 mt-1 mb-4">1,240 Active Products Synchronized</p>
 
                 <div className="w-full p-3 rounded-xl bg-slate-950 border border-slate-800 text-left text-xs space-y-2">
                   <div className="flex justify-between items-center">
-                    <span className="text-slate-300 font-medium">Banarasi Silk Saree #402:</span>
-                    <span className="text-emerald-400 font-bold">14 units</span>
+                    <span className="text-slate-300 font-normal">Banarasi Silk Saree #402:</span>
+                    <span className="text-emerald-400 font-medium">14 units</span>
                   </div>
                   <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
                     <div className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 w-3/4 animate-pulse" />
@@ -460,9 +460,9 @@ export default function CataloguePage() {
                     <Globe className="w-6 h-6" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-white text-sm">Live Web Storefront</h4>
+                    <h4 className="font-medium text-white text-sm">Live Web Storefront</h4>
                     <p className="text-xs text-slate-400 mt-0.5">Google Merchant & SEO indexed</p>
-                    <span className="inline-flex items-center gap-1 text-[10px] text-teal-400 font-bold mt-1">
+                    <span className="inline-flex items-center gap-1 text-[10px] text-teal-400 font-medium mt-1">
                       <RefreshCw className="w-3 h-3 animate-spin" /> Live Synced (14ms)
                     </span>
                   </div>
@@ -473,9 +473,9 @@ export default function CataloguePage() {
                     <CreditCard className="w-6 h-6" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-white text-sm">Razorpay & UPI Gateway</h4>
+                    <h4 className="font-medium text-white text-sm">Razorpay & UPI Gateway</h4>
                     <p className="text-xs text-slate-400 mt-0.5">Dynamic QR & instant settlement</p>
-                    <span className="inline-flex items-center gap-1 text-[10px] text-purple-400 font-bold mt-1">
+                    <span className="inline-flex items-center gap-1 text-[10px] text-purple-400 font-medium mt-1">
                       <CheckCircle2 className="w-3 h-3" /> Auto-Deducts on Pay
                     </span>
                   </div>
@@ -490,10 +490,10 @@ export default function CataloguePage() {
       <section className="pt-6 pb-16 lg:pt-8 lg:pb-20 bg-[#070B14]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-10 lg:mb-12">
-            <span className="text-xs font-bold text-emerald-400 uppercase tracking-widest block mb-3">
+            <span className="text-xs font-medium text-emerald-400 uppercase tracking-widest block mb-3">
               Engineered for Indian Retailers & D2C Brands
             </span>
-            <h2 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight mb-4">
+            <h2 className="text-3xl sm:text-5xl font-normal text-white tracking-tight mb-4">
               Everything Needed to Run a High-Volume Catalogue.
             </h2>
             <p className="text-slate-400 text-base sm:text-lg">
@@ -507,7 +507,7 @@ export default function CataloguePage() {
               <div className="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
                 <Wand2 className="w-6 h-6" />
               </div>
-              <h3 className="text-xl font-bold text-white mb-2">1-Click AI Photoshoot</h3>
+              <h3 className="text-xl font-medium text-white mb-2">1-Click AI Photoshoot</h3>
               <p className="text-sm text-slate-400 leading-relaxed">
                 Take raw phone photos on any table or bed. DhandaGrow AI removes clutter, irons out wrinkles, and showcases apparel or jewellery on virtual Indian models in royal palace settings.
               </p>
@@ -518,7 +518,7 @@ export default function CataloguePage() {
               <div className="w-12 h-12 rounded-xl bg-teal-500/10 text-teal-400 border border-teal-500/20 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
                 <Bot className="w-6 h-6" />
               </div>
-              <h3 className="text-xl font-bold text-white mb-2">Multilingual AI Copywriter</h3>
+              <h3 className="text-xl font-medium text-white mb-2">Multilingual AI Copywriter</h3>
               <p className="text-sm text-slate-400 leading-relaxed">
                 AI writes high-converting product descriptions in natural Hinglish, Hindi, and English. Automatically extracts fabrics, wash care instructions, and festive hashtags.
               </p>
@@ -529,7 +529,7 @@ export default function CataloguePage() {
               <div className="w-12 h-12 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
                 <RefreshCw className="w-6 h-6" />
               </div>
-              <h3 className="text-xl font-bold text-white mb-2">Omnichannel Stock Lock</h3>
+              <h3 className="text-xl font-medium text-white mb-2">Omnichannel Stock Lock</h3>
               <p className="text-sm text-slate-400 leading-relaxed">
                 When a customer buys your last bridal saree on Social Media, stock decrements instantly on your Website and Instagram Shop, preventing embarrassing double sales.
               </p>
@@ -540,7 +540,7 @@ export default function CataloguePage() {
               <div className="w-12 h-12 rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/20 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
                 <QrCode className="w-6 h-6" />
               </div>
-              <h3 className="text-xl font-bold text-white mb-2">1-Tap UPI QR In-Chat</h3>
+              <h3 className="text-xl font-medium text-white mb-2">1-Tap UPI QR In-Chat</h3>
               <p className="text-sm text-slate-400 leading-relaxed">
                 Every product automatically generates a unique checkout link with Google Pay, PhonePe, and Paytm support. Send it into any chat to collect instant advance payment.
               </p>
@@ -551,7 +551,7 @@ export default function CataloguePage() {
               <div className="w-12 h-12 rounded-xl bg-pink-500/10 text-pink-400 border border-pink-500/20 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
                 <Flame className="w-6 h-6" />
               </div>
-              <h3 className="text-xl font-bold text-white mb-2">Festive Price Drops & Nudges</h3>
+              <h3 className="text-xl font-medium text-white mb-2">Festive Price Drops & Nudges</h3>
               <p className="text-sm text-slate-400 leading-relaxed">
                 Apply 15% Diwali or Wedding Season discounts across 500 products with one click. Automated nudges notify leads who inquired about those items earlier.
               </p>
@@ -562,7 +562,7 @@ export default function CataloguePage() {
               <div className="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
                 <Tag className="w-6 h-6" />
               </div>
-              <h3 className="text-xl font-bold text-white mb-2">Predictive Restock Alerts</h3>
+              <h3 className="text-xl font-medium text-white mb-2">Predictive Restock Alerts</h3>
               <p className="text-sm text-slate-400 leading-relaxed">
                 Receive proactive Instant alerts when fast-moving items dip below safety thresholds, forecasting supplier reorder times before peak wedding rush.
               </p>
@@ -580,10 +580,10 @@ export default function CataloguePage() {
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-emerald-500/10 blur-[150px] rounded-full pointer-events-none -z-10" />
 
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-bold uppercase tracking-wider mb-6">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-medium uppercase tracking-wider mb-6">
             <Sparkles className="w-3.5 h-3.5" /> Start Free Today
           </div>
-          <h2 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight mb-6 leading-tight">
+          <h2 className="text-4xl sm:text-5xl lg:text-6xl font-normal tracking-tight mb-6 leading-tight">
             Stop Managing Products in Messy Excel. Let DhandaGrow AI Run Your Catalogue.
           </h2>
           <p className="text-slate-400 text-lg sm:text-xl mb-10 max-w-2xl mx-auto">
@@ -592,7 +592,7 @@ export default function CataloguePage() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Button
               size="lg"
-              className="w-full sm:w-auto h-16 px-10 text-lg rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold shadow-[0_0_40px_rgba(16,185,129,0.35)] transition-all hover:scale-105 border-0"
+              className="w-full sm:w-auto h-16 px-10 text-lg rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-medium shadow-[0_0_40px_rgba(16,185,129,0.35)] transition-all hover:scale-105 border-0"
               asChild
             >
               <Link href="/download">Launch Smart Catalogue Free</Link>
