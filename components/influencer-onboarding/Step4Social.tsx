@@ -9,6 +9,7 @@ import {
   Link as LinkIcon,
   Sparkles,
   Loader2,
+  Check,
 } from "lucide-react";
 import { SocialAccountItem } from "./types";
 import { InstagramIcon, FacebookIcon, LinkedInIcon } from "@/components/social/SocialIcons";
@@ -111,20 +112,6 @@ export const Step4Social: React.FC<Step4SocialProps> = ({
     });
   };
 
-  const handleHandleChange = (
-    platformName: SocialAccountItem["platform"],
-    rawHandle: string,
-    prefix: string
-  ) => {
-    const clean = rawHandle.replace(/^@/, "").trim();
-    updateAccount(platformName, {
-      handle: clean,
-      url: clean ? `${prefix}${clean}` : "",
-      connected: clean.length > 0 ? true : getAccount(platformName).connected,
-      isVerified: false, // Never mark verified purely based on manually entered text
-    });
-  };
-
   return (
     <div className="w-full max-w-2xl mx-auto space-y-6 py-2 pb-6 animate-in fade-in duration-300">
       {/* Header */}
@@ -201,50 +188,48 @@ export const Step4Social: React.FC<Step4SocialProps> = ({
                         {p.name}
                       </h3>
                       {isConnected && (
-                        <span className="px-2 py-0.5 rounded-full bg-purple-500/15 border border-purple-400/30 text-[10px] font-normal text-purple-200">
-                          Added
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-[10px] font-normal text-emerald-300">
+                          Connected
                         </span>
                       )}
                     </div>
                     <p className="text-xs font-normal text-slate-400 truncate mt-0.5">
-                      {account.handle ? (
-                        <span className="text-slate-300 font-mono">@{account.handle}</span>
-                      ) : (
-                        p.description
-                      )}
+                      {p.description}
                     </p>
                   </div>
                 </div>
 
-                {/* Right: Username Input & Toggle Switch */}
+                {/* Right: Green Connect / Connected Button & Toggle Switch */}
                 <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
-                  <div className="relative flex-1 sm:flex-initial">
-                    <span className="text-xs text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
-                      @
-                    </span>
-                    <input
-                      type="text"
-                      value={account.handle}
-                      onChange={(e) =>
-                        handleHandleChange(p.platform, e.target.value, p.urlPrefix)
-                      }
-                      placeholder={p.placeholder}
-                      className="w-full sm:w-48 h-10 pl-7 pr-3 rounded-xl bg-[#071023]/90 border border-white/10 hover:border-white/20 text-xs font-normal text-white placeholder:text-slate-500 focus:outline-none focus:border-[#BE32FF] transition-all font-mono"
-                    />
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleToggle(p.platform)}
+                    className={`h-10 px-5 rounded-full text-xs sm:text-sm font-normal flex items-center justify-center gap-1.5 border transition-all duration-200 cursor-pointer active:scale-[0.98] ${
+                      isConnected
+                        ? "bg-gradient-to-r from-emerald-500 to-green-500 border-emerald-300/50 text-white hover:brightness-105"
+                        : "bg-emerald-500/15 hover:bg-emerald-500/25 border-emerald-400/40 text-emerald-300 hover:text-emerald-200"
+                    }`}
+                  >
+                    {isConnected ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                        <span>Connected</span>
+                      </>
+                    ) : (
+                      <>
+                        <LinkIcon className="w-3.5 h-3.5" />
+                        <span>Connect</span>
+                      </>
+                    )}
+                  </button>
 
                   {/* Toggle Switch */}
                   <button
                     type="button"
                     onClick={() => handleToggle(p.platform)}
                     aria-label={`Toggle ${p.name}`}
-                    style={
-                      isConnected
-                        ? { background: "linear-gradient(90deg, #7d36fa 0%, #be32ff 50%, #f0449b 100%)" }
-                        : undefined
-                    }
                     className={`w-11 h-6 rounded-full transition-colors relative p-0.5 cursor-pointer shrink-0 ${
-                      isConnected ? "" : "bg-slate-700/70"
+                      isConnected ? "bg-emerald-500" : "bg-slate-700/70"
                     }`}
                   >
                     <div
@@ -256,12 +241,12 @@ export const Step4Social: React.FC<Step4SocialProps> = ({
                 </div>
               </div>
 
-              {/* Status Note: Never claim verified on manual inputs */}
-              {account.handle && (
+              {/* Status Note when marked connected */}
+              {isConnected && (
                 <div className="relative z-10 mt-3 pt-2.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] font-normal text-slate-400">
-                  <span className="flex items-center gap-1.5 truncate">
-                    <LinkIcon className="w-3 h-3 text-[#BE32FF] shrink-0" />
-                    <span className="truncate">{account.url || "Handle configured"}</span>
+                  <span className="flex items-center gap-1.5 text-emerald-300/90">
+                    <Check className="w-3 h-3 text-emerald-400 shrink-0" />
+                    <span>{p.name} selected for Creator Dashboard</span>
                   </span>
                   <span className="text-amber-300/90 font-normal shrink-0">
                     OAuth verification pending

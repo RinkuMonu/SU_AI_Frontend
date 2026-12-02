@@ -46,9 +46,7 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
     }
   };
 
-  const connectedPlatforms = data.socialAccounts.filter(
-    (a) => a.connected && a.handle.trim()
-  );
+  const connectedPlatforms = data.socialAccounts.filter((a) => a.connected);
 
   return (
     <div className="w-full max-w-2xl mx-auto space-y-6 py-2 pb-6 animate-in fade-in duration-300">
@@ -176,12 +174,14 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
                       key={p.platform}
                       className="px-2.5 py-1 rounded-full bg-[#0E1838] border border-white/10 text-xs font-normal text-white capitalize flex items-center gap-1.5"
                     >
-                      <span className="text-[10px] text-[#EC4899]">●</span>
-                      <span>{p.platform}: @{p.handle}</span>
+                      <span className="text-[10px] text-emerald-400">●</span>
+                      <span>
+                        {p.handle ? `${p.platform}: @${p.handle}` : p.platform}
+                      </span>
                       {p.isVerified ? (
                         <span className="text-[10px] text-emerald-400 font-normal">(Verified)</span>
                       ) : (
-                        <span className="text-[10px] text-amber-300/80 font-normal">(Pending)</span>
+                        <span className="text-[10px] text-emerald-300/90 font-normal">(Connected)</span>
                       )}
                     </span>
                   ))}
