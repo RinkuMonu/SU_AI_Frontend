@@ -20,28 +20,38 @@ export const Step7Success: React.FC<Step7SuccessProps> = ({
   onGoToDashboard,
 }) => {
   return (
-    <div className="max-w-xl mx-auto py-4 space-y-7 text-center animate-in zoom-in-95 duration-500">
-      {/* Starburst Glowing Badge */}
-      <div className="flex justify-center pt-2">
-        <div className="relative">
-          {/* Ambient Glow */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#A855F7] to-[#EC4899] rounded-full blur-2xl opacity-50 scale-125" />
-
-          {/* Scalloped Starburst shape */}
-          <div className="relative w-24 h-24 rounded-[32px] bg-gradient-to-tr from-[#A855F7] via-[#BE32FF] to-[#EC4899] flex items-center justify-center shadow-[0_0_40px_rgba(190,50,255,0.6)] rotate-6 hover:rotate-0 transition-transform">
-            <div className="w-16 h-16 rounded-[22px] bg-gradient-to-br from-white/30 to-white/10 backdrop-blur-sm flex items-center justify-center -rotate-6">
-              <Check className="w-9 h-9 text-white stroke-[3.5]" />
+    <div className="w-full max-w-3xl mx-auto py-4 pb-8 space-y-7 text-center animate-in fade-in duration-500">
+      {/* Crisp Orbital Success Emblem */}
+      <div className="flex flex-col items-center gap-4 pt-1">
+        <div className="relative flex items-center justify-center">
+          <div className="absolute -inset-2 rounded-[28px] border border-purple-400/25" />
+          <div
+            style={{ background: "linear-gradient(135deg, #7d36fa 0%, #be32ff 35%, #f0449b 70%, #fc9a5d 100%)" }}
+            className="relative w-20 h-20 rounded-3xl flex items-center justify-center border border-white/20 transition-transform duration-300 hover:scale-105"
+          >
+            <div className="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-sm flex items-center justify-center">
+              <Check className="w-7 h-7 text-white stroke-[2.5]" />
             </div>
           </div>
         </div>
+
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-400/25 text-[11px] font-normal uppercase tracking-wider text-emerald-300">
+          <Sparkles className="w-3 h-3 text-emerald-400" /> Profile Activated
+        </span>
       </div>
 
       {/* Heading & Subtitle */}
-      <div className="space-y-2 px-4">
-        <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-          Your Creator Account is Ready!
+      <div className="space-y-2.5 px-4">
+        <h2 className="text-2xl sm:text-4xl font-normal text-white tracking-tight">
+          Your Creator Account is{" "}
+          <span
+            style={{ backgroundImage: "linear-gradient(90deg, #7d36fa 0%, #be32ff 33%, #f0449b 67%, #fc9a5d 100%)" }}
+            className="inline-block bg-clip-text text-transparent"
+          >
+            Ready!
+          </span>
         </h2>
-        <p className="text-xs sm:text-sm text-slate-300 max-w-md mx-auto leading-relaxed">
+        <p className="text-xs sm:text-sm font-normal text-slate-300 max-w-lg mx-auto leading-relaxed">
           {creatorName ? `Welcome aboard, ${creatorName}! ` : ""}
           Start exploring brand collaborations, create amazing content with AI, and
           grow your influence on DhandaGrow.
@@ -49,41 +59,61 @@ export const Step7Success: React.FC<Step7SuccessProps> = ({
       </div>
 
       {/* 3 Horizontal Feature Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-2">
-        {/* Deal 1 */}
-        <div className="bg-[#0B132B] border border-white/10 rounded-2xl p-4 flex flex-col items-center justify-center text-center hover:border-[#BE32FF]/40 transition-colors group">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#A855F7]/30 to-[#EC4899]/20 text-white flex items-center justify-center mb-2.5 group-hover:scale-110 transition-transform">
-            <Handshake className="w-5 h-5 text-[#EC4899]" />
-          </div>
-          <span className="text-xs font-bold text-white">Find Brand Deals</span>
-        </div>
-
-        {/* Deal 2 */}
-        <div className="bg-[#0B132B] border border-white/10 rounded-2xl p-4 flex flex-col items-center justify-center text-center hover:border-[#BE32FF]/40 transition-colors group">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#A855F7]/30 to-[#EC4899]/20 text-white flex items-center justify-center mb-2.5 group-hover:scale-110 transition-transform">
-            <PlaySquare className="w-5 h-5 text-[#BE32FF]" />
-          </div>
-          <span className="text-xs font-bold text-white">Create Reels with AI</span>
-        </div>
-
-        {/* Deal 3 */}
-        <div className="bg-[#0B132B] border border-white/10 rounded-2xl p-4 flex flex-col items-center justify-center text-center hover:border-[#BE32FF]/40 transition-colors group">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#A855F7]/30 to-[#EC4899]/20 text-white flex items-center justify-center mb-2.5 group-hover:scale-110 transition-transform">
-            <TrendingUp className="w-5 h-5 text-[#A855F7]" />
-          </div>
-          <span className="text-xs font-bold text-white">Track Earnings</span>
-        </div>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 pt-1">
+        {[
+          {
+            title: "Find Brand Deals",
+            subtitle: "Match with verified campaigns",
+            icon: Handshake,
+            iconColor: "text-pink-300",
+          },
+          {
+            title: "Create Reels with AI",
+            subtitle: "Viral scripts, hooks & captions",
+            icon: PlaySquare,
+            iconColor: "text-purple-300",
+          },
+          {
+            title: "Track Earnings",
+            subtitle: "Live payouts & audience metrics",
+            icon: TrendingUp,
+            iconColor: "text-amber-300",
+          },
+        ].map((card) => {
+          const CardIcon = card.icon;
+          return (
+            <div
+              key={card.title}
+              className="group relative overflow-hidden bg-gradient-to-br from-[#101836]/90 via-[#0B132B]/90 to-[#090f24]/95 backdrop-blur-xl border border-white/10 hover:border-purple-400/35 rounded-2xl p-5 sm:p-6 flex flex-col items-center justify-center text-center transition-all duration-300 hover:-translate-y-1"
+            >
+              <div
+                className="absolute inset-x-0 top-0 h-[2px] opacity-0 group-hover:opacity-80 transition-opacity duration-300"
+                style={{ background: "linear-gradient(90deg, #7d36fa 0%, #be32ff 33%, #f0449b 67%, #fc9a5d 100%)" }}
+              />
+              <div className="w-12 h-12 rounded-2xl bg-[#121e46] border border-white/10 group-hover:border-purple-400/30 flex items-center justify-center mb-3.5 group-hover:scale-105 transition-transform duration-300">
+                <CardIcon className={`w-5 h-5 ${card.iconColor}`} />
+              </div>
+              <span className="text-sm sm:text-base font-normal text-white tracking-tight">
+                {card.title}
+              </span>
+              <span className="mt-1 text-xs font-normal text-slate-400 group-hover:text-slate-300 transition-colors">
+                {card.subtitle}
+              </span>
+            </div>
+          );
+        })}
       </div>
 
       {/* Primary Action Button */}
-      <div className="pt-4">
+      <div className="pt-2">
         <button
           type="button"
           onClick={onGoToDashboard}
-          className="w-full sm:w-auto px-10 py-3.5 rounded-full bg-gradient-to-r from-[#A855F7] via-[#BE32FF] to-[#EC4899] hover:opacity-95 text-white font-black text-sm shadow-[0_0_30px_rgba(236,72,153,0.5)] flex items-center justify-center gap-2.5 mx-auto cursor-pointer transition-all hover:scale-[1.03]"
+          style={{ background: "linear-gradient(90deg, #7d36fa 0%, #be32ff 33%, #f0449b 67%, #fc9a5d 100%)" }}
+          className="group w-full sm:w-auto px-9 py-3.5 rounded-full text-white font-normal text-sm border border-white/20 flex items-center justify-center gap-2.5 mx-auto cursor-pointer transition-all hover:scale-[1.02] active:scale-[0.98]"
         >
           <span>Go to Creator Dashboard</span>
-          <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+          <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
         </button>
       </div>
     </div>
