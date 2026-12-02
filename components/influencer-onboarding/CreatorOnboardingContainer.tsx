@@ -181,6 +181,12 @@ export const CreatorOnboardingContainer: React.FC = () => {
     setSaveError(null);
     const res = await creatorOnboardingService.completeOnboarding(data, userId);
     if (res.success) {
+      try {
+        if (typeof window !== "undefined") {
+          sessionStorage.setItem("dhandagrow_creator_signup_snackbar", "1");
+          localStorage.removeItem(`dhandagrow_creator_signup_snackbar_dismissed_${userId || "default"}`);
+        }
+      } catch (_) {}
       // ONLY now upon verified backend completion, advance to Step 7 Celebration!
       setData((prev) => ({
         ...prev,
@@ -198,6 +204,7 @@ export const CreatorOnboardingContainer: React.FC = () => {
     try {
       if (typeof window !== "undefined") {
         sessionStorage.setItem("dhandagrow_creator_signup_snackbar", "1");
+        localStorage.removeItem(`dhandagrow_creator_signup_snackbar_dismissed_${userId || "default"}`);
       }
     } catch (_) {}
     router.replace("/influencer");
