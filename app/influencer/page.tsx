@@ -1011,7 +1011,7 @@ export default function InfluencerDashboard() {
   const perfMetrics = dashboard?.performance_metrics;
 
   return (
-    <div className="space-y-6 sm:space-y-7 animate-in fade-in duration-300 font-sans pb-12 w-full max-w-full min-w-0 overflow-x-hidden">
+    <div className="space-y-5 sm:space-y-6 animate-in fade-in duration-300 font-sans pb-12 w-full max-w-full min-w-0 overflow-x-clip">
       {/* Hidden File Input for Banner Upload */}
       <input
         type="file"
@@ -1020,6 +1020,217 @@ export default function InfluencerDashboard() {
         accept="image/png,image/jpeg,image/webp"
         className="hidden"
       />
+
+      {/* Top Dashboard Header */}
+      <header className="relative z-30 flex items-center justify-between gap-3 px-4 sm:px-5 py-3 rounded-2xl bg-[#0e0f19]/90 border border-white/10 backdrop-blur-xl shadow-lg">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-gradient-to-r from-[#be32ff] to-[#f0449b] shrink-0" />
+            <h2 className="text-sm sm:text-base font-medium text-white tracking-tight truncate">
+              Creator Dashboard
+            </h2>
+          </div>
+          <p className="text-[11px] text-neutral-400 font-normal truncate hidden sm:block pl-4">
+            Manage collaborations, opportunities, and notifications
+          </p>
+        </div>
+
+        {/* Right Header Icons: Search, Notifications, Profile Avatar */}
+        <div className="flex items-center gap-2.5 shrink-0">
+          {/* Expandable Search */}
+          <div className="relative flex items-center">
+            {showSearchInput ? (
+              <div className="relative animate-in fade-in duration-200">
+                <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-neutral-400" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search businesses..."
+                  aria-label="Search recommended businesses"
+                  className="w-36 sm:w-52 h-9 pl-8 pr-7 rounded-full bg-black/70 border border-white/20 text-xs text-white placeholder:text-neutral-400 focus:outline-none focus:border-[#be32ff] backdrop-blur-md"
+                  autoFocus
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowSearchInput(false);
+                    setSearchQuery('');
+                  }}
+                  aria-label="Clear search"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-white cursor-pointer"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setShowSearchInput(true)}
+                className="w-9 h-9 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-neutral-300 hover:text-white transition-colors cursor-pointer shrink-0"
+                title="Search opportunities"
+                aria-label="Search opportunities"
+              >
+                <Search className="w-4 h-4" />
+              </button>
+            )}
+          </div>
+
+          {/* Notification Bell + Interactive Dropdown Panel */}
+          <div className="relative" ref={notificationRef}>
+            <button
+              type="button"
+              onClick={() => setShowNotifications((prev) => !prev)}
+              aria-expanded={showNotifications}
+              aria-haspopup="true"
+              aria-label="Notifications"
+              className="w-9 h-9 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-neutral-300 hover:text-white transition-colors relative shrink-0 cursor-pointer"
+              title="Notifications"
+            >
+              <Bell className="w-4 h-4" />
+              {unreadNotificationCount > 0 && (
+                <span
+                  aria-label={`${unreadNotificationCount} unread notifications`}
+                  className="min-w-[16px] h-4 px-1 rounded-full bg-[#f0449b] text-[9px] font-semibold text-white flex items-center justify-center absolute -top-1 -right-1 ring-2 ring-[#0e0f19]"
+                >
+                  {unreadNotificationCount > 9 ? '9+' : unreadNotificationCount}
+                </span>
+              )}
+            </button>
+
+            {showNotifications && (
+              <div
+                role="region"
+                aria-label="Notifications panel"
+                className="absolute right-0 mt-2 w-80 sm:w-96 max-w-[calc(100vw-2rem)] rounded-2xl bg-[#0e0f19] border border-white/15 shadow-2xl shadow-black/70 overflow-hidden z-50 animate-in fade-in slide-in-from-top-2 duration-150"
+              >
+                <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between gap-2 bg-white/[0.02]">
+                  <div className="flex items-center gap-2">
+                    <Bell className="w-4 h-4 text-[#f0449b]" />
+                    <h3 className="text-xs font-semibold text-white">Notifications</h3>
+                    {unreadNotificationCount > 0 && (
+                      <span className="px-1.5 py-0.5 rounded-full bg-[#f0449b]/20 text-[#f0449b] border border-[#f0449b]/30 text-[10px] font-medium">
+                        {unreadNotificationCount} new
+                      </span>
+                    )}
+                  </div>
+                  {notifications.length > 0 && unreadNotificationCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={markAllNotificationsRead}
+                      className="text-[11px] text-purple-300 hover:text-white font-medium flex items-center gap-1 cursor-pointer transition-colors"
+                    >
+                      <CheckCheck className="w-3 h-3" />
+                      <span>Mark all read</span>
+                    </button>
+                  )}
+                </div>
+
+                <div className="max-h-80 overflow-y-auto divide-y divide-white/5 custom-scrollbar">
+                  {loading ? (
+                    <div className="p-4 space-y-3">
+                      {[1, 2, 3].map((idx) => (
+                        <div key={idx} className="flex items-start gap-2.5">
+                          <div className="w-7 h-7 rounded-lg bg-white/10 animate-pulse shrink-0" />
+                          <div className="flex-1 space-y-1.5">
+                            <div className="h-3 w-3/4 rounded bg-white/10 animate-pulse" />
+                            <div className="h-2.5 w-full rounded bg-white/5 animate-pulse" />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : notifications.length === 0 ? (
+                    <div className="py-8 px-4 text-center space-y-1.5">
+                      <Bell className="w-7 h-7 text-neutral-600 mx-auto" />
+                      <p className="text-xs font-medium text-white">All caught up</p>
+                      <p className="text-[11px] text-neutral-400">
+                        No new notifications right now. Collaboration offers and updates will show here.
+                      </p>
+                    </div>
+                  ) : (
+                    notifications.map((notif) => {
+                      const isRead = Boolean(readNotificationIds[notif.id]);
+                      return (
+                        <Link
+                          key={notif.id}
+                          href={notif.href}
+                          onClick={() => {
+                            markNotificationRead(notif.id);
+                            setShowNotifications(false);
+                          }}
+                          className={`flex items-start gap-3 p-3.5 hover:bg-white/[0.04] transition-colors ${
+                            isRead ? 'opacity-70' : 'bg-purple-500/[0.04]'
+                          }`}
+                        >
+                          <div className="w-7 h-7 rounded-lg bg-purple-500/15 border border-purple-500/30 flex items-center justify-center shrink-0 mt-0.5">
+                            {notif.type === 'message' ? (
+                              <MessageSquare className="w-3.5 h-3.5 text-[#be32ff]" />
+                            ) : notif.type === 'offer' ? (
+                              <Sparkles className="w-3.5 h-3.5 text-[#f0449b]" />
+                            ) : (
+                              <Briefcase className="w-3.5 h-3.5 text-emerald-400" />
+                            )}
+                          </div>
+                          <div className="min-w-0 flex-1 space-y-0.5">
+                            <div className="flex items-center justify-between gap-2">
+                              <p className="text-xs font-medium text-white truncate">{notif.title}</p>
+                              {!isRead && <span className="w-2 h-2 rounded-full bg-[#f0449b] shrink-0" />}
+                            </div>
+                            <p className="text-[11px] text-neutral-400 line-clamp-2">{notif.description}</p>
+                            <span className="text-[10px] text-neutral-500 block pt-0.5">
+                              {formatRelativeTime(notif.timestamp)}
+                            </span>
+                          </div>
+                        </Link>
+                      );
+                    })
+                  )}
+                </div>
+
+                <div className="px-4 py-2.5 border-t border-white/10 bg-white/[0.02] flex items-center justify-between">
+                  <Link
+                    href="/influencer/notifications"
+                    onClick={() => setShowNotifications(false)}
+                    className="text-[11px] font-medium text-[#be32ff] hover:text-[#d87aff] flex items-center gap-1 transition-colors"
+                  >
+                    <span>View all notifications</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => setShowNotifications(false)}
+                    className="text-[11px] text-neutral-400 hover:text-white cursor-pointer"
+                  >
+                    Close
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Profile Avatar Thumbnail */}
+          <Link
+            href="/influencer/profile"
+            className="w-9 h-9 rounded-full p-0.5 bg-gradient-to-tr from-[#fc9a5d] via-[#f0449b] to-[#be32ff] shadow-md shrink-0 cursor-pointer hover:scale-105 transition-transform"
+            title="Edit Profile"
+          >
+            <div className="w-full h-full rounded-full bg-[#0b0c13] overflow-hidden flex items-center justify-center">
+              {resolvedAvatarUrl && !avatarLoadError ? (
+                <img
+                  src={resolvedAvatarUrl}
+                  alt={displayName || 'Creator avatar'}
+                  className="w-full h-full object-cover"
+                  onError={() => setAvatarLoadError(true)}
+                />
+              ) : (
+                <span className="text-xs font-semibold text-white">
+                  {(displayName || 'C').charAt(0).toUpperCase()}
+                </span>
+              )}
+            </div>
+          </Link>
+        </div>
+      </header>
 
       {/* Error Notice Banner (when dashboard API fails) */}
       {dashboardError && (
@@ -1113,199 +1324,6 @@ export default function InfluencerDashboard() {
               <Camera className="w-3.5 h-3.5 text-[#f0449b]" />
               <span className="whitespace-nowrap">Change Banner</span>
             </button>
-
-            {/* Expandable Search */}
-            <div className="relative flex items-center">
-              {showSearchInput ? (
-                <div className="relative animate-in fade-in duration-200">
-                  <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-neutral-400" />
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search businesses..."
-                    aria-label="Search recommended businesses"
-                    className="w-32 sm:w-44 h-8 sm:h-9 pl-7 pr-6 rounded-full bg-black/80 border border-white/20 text-xs text-white placeholder:text-neutral-400 focus:outline-none focus:border-[#be32ff] backdrop-blur-md"
-                    autoFocus
-                  />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setShowSearchInput(false);
-                      setSearchQuery('');
-                    }}
-                    aria-label="Clear search"
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-white cursor-pointer"
-                  >
-                    <X className="w-3 h-3" />
-                  </button>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => setShowSearchInput(true)}
-                  className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-neutral-300 hover:text-white transition-colors cursor-pointer shrink-0"
-                  title="Search opportunities"
-                  aria-label="Search opportunities"
-                >
-                  <Search className="w-3.5 h-3.5" />
-                </button>
-              )}
-            </div>
-
-            {/* Notification Bell + Interactive Dropdown Panel */}
-            <div className="relative" ref={notificationRef}>
-              <button
-                type="button"
-                onClick={() => setShowNotifications((prev) => !prev)}
-                aria-expanded={showNotifications}
-                aria-haspopup="true"
-                aria-label="Notifications"
-                className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-neutral-300 hover:text-white transition-colors relative shrink-0 cursor-pointer"
-                title="Notifications"
-              >
-                <Bell className="w-3.5 h-3.5" />
-                {unreadNotificationCount > 0 && (
-                  <span
-                    aria-label={`${unreadNotificationCount} unread notifications`}
-                    className="min-w-[16px] h-4 px-1 rounded-full bg-[#f0449b] text-[9px] font-semibold text-white flex items-center justify-center absolute -top-1 -right-1 ring-2 ring-[#0d0722]"
-                  >
-                    {unreadNotificationCount > 9 ? '9+' : unreadNotificationCount}
-                  </span>
-                )}
-              </button>
-
-              {showNotifications && (
-                <div
-                  role="region"
-                  aria-label="Notifications panel"
-                  className="absolute right-0 mt-2 w-80 sm:w-96 max-w-[calc(100vw-2rem)] rounded-2xl bg-[#0e0f19] border border-white/15 shadow-2xl shadow-black/70 overflow-hidden z-50 animate-in fade-in slide-in-from-top-2 duration-150"
-                >
-                  <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between gap-2 bg-white/[0.02]">
-                    <div className="flex items-center gap-2">
-                      <Bell className="w-4 h-4 text-[#f0449b]" />
-                      <h3 className="text-xs font-semibold text-white">Notifications</h3>
-                      {unreadNotificationCount > 0 && (
-                        <span className="px-1.5 py-0.5 rounded-full bg-[#f0449b]/20 text-[#f0449b] border border-[#f0449b]/30 text-[10px] font-medium">
-                          {unreadNotificationCount} new
-                        </span>
-                      )}
-                    </div>
-                    {notifications.length > 0 && unreadNotificationCount > 0 && (
-                      <button
-                        type="button"
-                        onClick={markAllNotificationsRead}
-                        className="text-[11px] text-purple-300 hover:text-white font-medium flex items-center gap-1 cursor-pointer transition-colors"
-                      >
-                        <CheckCheck className="w-3 h-3" />
-                        <span>Mark all read</span>
-                      </button>
-                    )}
-                  </div>
-
-                  <div className="max-h-80 overflow-y-auto divide-y divide-white/5 custom-scrollbar">
-                    {loading ? (
-                      <div className="p-4 space-y-3">
-                        {[1, 2, 3].map((idx) => (
-                          <div key={idx} className="flex items-start gap-2.5">
-                            <div className="w-7 h-7 rounded-lg bg-white/10 animate-pulse shrink-0" />
-                            <div className="flex-1 space-y-1.5">
-                              <div className="h-3 w-3/4 rounded bg-white/10 animate-pulse" />
-                              <div className="h-2.5 w-full rounded bg-white/5 animate-pulse" />
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    ) : notifications.length === 0 ? (
-                      <div className="py-8 px-4 text-center space-y-1.5">
-                        <Bell className="w-7 h-7 text-neutral-600 mx-auto" />
-                        <p className="text-xs font-medium text-white">All caught up</p>
-                        <p className="text-[11px] text-neutral-400">
-                          No new notifications right now. Collaboration offers and updates will show here.
-                        </p>
-                      </div>
-                    ) : (
-                      notifications.map((notif) => {
-                        const isRead = Boolean(readNotificationIds[notif.id]);
-                        return (
-                          <Link
-                            key={notif.id}
-                            href={notif.href}
-                            onClick={() => {
-                              markNotificationRead(notif.id);
-                              setShowNotifications(false);
-                            }}
-                            className={`flex items-start gap-3 p-3.5 hover:bg-white/[0.04] transition-colors ${
-                              isRead ? 'opacity-70' : 'bg-purple-500/[0.04]'
-                            }`}
-                          >
-                            <div className="w-7 h-7 rounded-lg bg-purple-500/15 border border-purple-500/30 flex items-center justify-center shrink-0 mt-0.5">
-                              {notif.type === 'message' ? (
-                                <MessageSquare className="w-3.5 h-3.5 text-[#be32ff]" />
-                              ) : notif.type === 'offer' ? (
-                                <Sparkles className="w-3.5 h-3.5 text-[#f0449b]" />
-                              ) : (
-                                <Briefcase className="w-3.5 h-3.5 text-emerald-400" />
-                              )}
-                            </div>
-                            <div className="min-w-0 flex-1 space-y-0.5">
-                              <div className="flex items-center justify-between gap-2">
-                                <p className="text-xs font-medium text-white truncate">{notif.title}</p>
-                                {!isRead && <span className="w-2 h-2 rounded-full bg-[#f0449b] shrink-0" />}
-                              </div>
-                              <p className="text-[11px] text-neutral-400 line-clamp-2">{notif.description}</p>
-                              <span className="text-[10px] text-neutral-500 block pt-0.5">
-                                {formatRelativeTime(notif.timestamp)}
-                              </span>
-                            </div>
-                          </Link>
-                        );
-                      })
-                    )}
-                  </div>
-
-                  <div className="px-4 py-2.5 border-t border-white/10 bg-white/[0.02] flex items-center justify-between">
-                    <Link
-                      href="/influencer/notifications"
-                      onClick={() => setShowNotifications(false)}
-                      className="text-[11px] font-medium text-[#be32ff] hover:text-[#d87aff] flex items-center gap-1 transition-colors"
-                    >
-                      <span>View all notifications</span>
-                      <ArrowRight className="w-3 h-3" />
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => setShowNotifications(false)}
-                      className="text-[11px] text-neutral-400 hover:text-white cursor-pointer"
-                    >
-                      Close
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Profile Avatar Thumbnail */}
-            <Link
-              href="/influencer/profile"
-              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full p-0.5 bg-gradient-to-tr from-[#fc9a5d] via-[#f0449b] to-[#be32ff] shadow-md shrink-0 cursor-pointer hover:scale-105 transition-transform"
-              title="Edit Profile"
-            >
-              <div className="w-full h-full rounded-full bg-[#0b0c13] overflow-hidden flex items-center justify-center">
-                {resolvedAvatarUrl && !avatarLoadError ? (
-                  <img
-                    src={resolvedAvatarUrl}
-                    alt={displayName || 'Creator avatar'}
-                    className="w-full h-full object-cover"
-                    onError={() => setAvatarLoadError(true)}
-                  />
-                ) : (
-                  <span className="text-[11px] font-semibold text-white">
-                    {(displayName || 'C').charAt(0).toUpperCase()}
-                  </span>
-                )}
-              </div>
-            </Link>
           </div>
         </div>
 
