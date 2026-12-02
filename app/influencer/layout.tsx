@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useSyncExternalStore } from 'react';
+import React, { useState, useEffect, useSyncExternalStore, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { 
@@ -67,6 +67,24 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
   const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
   const [showSignupSnackbar, setShowSignupSnackbar] = useState(false);
   const [snackbarBarActive, setSnackbarBarActive] = useState(false);
+  const contentWrapperRef = useRef<HTMLDivElement>(null);
+
+  // Sync Lenis scroll dimensions whenever dashboard content loads or changes height
+  useEffect(() => {
+    if (typeof window === 'undefined' || !contentWrapperRef.current) return;
+    const el = contentWrapperRef.current;
+    const resizeLenis = () => {
+      const lenis = (window as any).__lenis || (window as any).lenis;
+      if (lenis && typeof lenis.resize === 'function') {
+        lenis.resize();
+      }
+    };
+    resizeLenis();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => resizeLenis());
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [pathname]);
 
   const snackbarDismissKey = `dhandagrow_creator_signup_snackbar_dismissed_${userId || 'default'}`;
 
@@ -415,7 +433,10 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
       )}
 
       {/* Main Content Area */}
-      <div className={`w-full md:pl-64 flex flex-col bg-[#08090d] min-w-0 ${isChats ? 'h-[calc(100dvh-4rem)] md:h-auto md:min-h-screen overflow-hidden md:overflow-x-hidden' : 'min-h-screen overflow-x-hidden'}`}>
+      <div
+        ref={contentWrapperRef}
+        className={`w-full md:pl-64 flex flex-col bg-[#08090d] min-w-0 ${isChats ? 'h-[calc(100dvh-4rem)] md:h-auto md:min-h-screen overflow-hidden md:overflow-x-clip' : 'min-h-screen overflow-x-clip'}`}
+      >
         <main className={`flex-1 w-full max-w-7xl mx-auto min-w-0 flex flex-col ${isChats ? 'p-0 sm:p-5 md:p-6 h-full' : isPortfolio ? 'p-3 sm:p-5 md:p-6 pb-1 sm:pb-2' : 'p-3 sm:p-5 md:p-6'}`}>
           {children}
         </main>

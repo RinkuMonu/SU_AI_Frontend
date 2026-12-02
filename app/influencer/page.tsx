@@ -1654,7 +1654,7 @@ export default function InfluencerDashboard() {
         </div>
 
         {/* Category Filter Pills */}
-        <div className="w-full max-w-full overflow-x-auto py-1 flex items-center gap-2 text-xs min-w-0 scrollbar-none">
+        <div className="w-full max-w-full overflow-x-auto custom-scrollbar py-1 pb-2 flex items-center gap-2 text-xs min-w-0">
           {SMB_CATEGORIES.map((cat) => (
             <button
               key={cat}
