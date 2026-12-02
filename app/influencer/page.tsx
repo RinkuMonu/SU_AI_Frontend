@@ -46,7 +46,9 @@ import influencerService, {
   InfluencerProfile,
   InfluencerDashboardData,
   DashboardBrandOffer,
-  OpportunityItem
+  OpportunityItem,
+  InfluencerNotificationItem,
+  RecommendedBusinessItem
 } from '@/services/influencer.service';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { creatorOnboardingService } from '@/services/creator-onboarding.service';
@@ -331,6 +333,7 @@ export default function InfluencerDashboard() {
   // Notification Panel States
   const [showNotifications, setShowNotifications] = useState(false);
   const [readNotificationIds, setReadNotificationIds] = useState<Record<string, boolean>>({});
+  const [serverNotifications, setServerNotifications] = useState<InfluencerNotificationItem[]>([]);
 
   // Banner Customization States
   const [bannerImage, setBannerImage] = useState<string>('');
@@ -402,6 +405,8 @@ export default function InfluencerDashboard() {
         profileRes,
         socialRes,
         oppsRes,
+        recBizRes,
+        notifRes,
         hiringRes,
         contentRes
       ] = await Promise.allSettled([
@@ -409,6 +414,8 @@ export default function InfluencerDashboard() {
         influencerService.getMyProfile(),
         influencerSocialService.getStatus(),
         influencerService.getOpportunities({ limit: 8 }),
+        influencerService.getRecommendedBusinesses({ limit: 8 }),
+        influencerService.getNotifications(1, 15),
         marketplaceService.getMyHiringRequests(),
         influencerService.getMyContentSubmissions()
       ]);
@@ -486,11 +493,51 @@ export default function InfluencerDashboard() {
           mergedMap.set(mapped.id, existing ? { ...existing, ...mapped, description: mapped.description || existing.description } : mapped);
         }
       }
+      if (recBizRes.status === 'fulfilled' && recBizRes.value?.data?.businesses?.length) {
+        const savedFavPatch: Record<string, boolean> = {};
+        for (const biz of recBizRes.value.data.businesses as RecommendedBusinessItem[]) {
+          const bizId = biz.business_id || biz.id;
+          if (biz.is_saved) savedFavPatch[bizId] = true;
+          if (!mergedMap.has(bizId)) {
+            mergedMap.set(bizId, {
+              id: bizId,
+              business_id: bizId,
+              business_name: biz.business_name,
+              business_logo: resolveAssetUrl(biz.logo_url),
+              campaign_title: biz.tagline || `${biz.business_name} Partnership`,
+              category: biz.category || 'Local Business',
+              location: normalizeTextValue(biz.location) || 'India',
+              format: 'Collaboration',
+              compensation_range: 'Open Brief',
+              budget_num: 0,
+              deliverables: [],
+              platforms: biz.social_links ? Object.keys(biz.social_links) : [],
+              description: biz.description || `Explore brand partnership opportunities with ${biz.business_name}.`,
+              is_verified: Boolean(biz.is_verified),
+              collaboration_type: 'Open',
+              is_applied: false,
+            });
+          }
+        }
+        if (Object.keys(savedFavPatch).length > 0) {
+          setFavorites((prev) => ({ ...prev, ...savedFavPatch }));
+        }
+      }
+
+      if (notifRes.status === 'fulfilled' && Array.isArray(notifRes.value?.notifications)) {
+        setServerNotifications(notifRes.value.notifications);
+        const serverReads: Record<string, boolean> = {};
+        for (const n of notifRes.value.notifications) {
+          if (n.is_read) serverReads[`srv-${n.id}`] = true;
+        }
+        setReadNotificationIds((prev) => ({ ...prev, ...serverReads }));
+      }
 
       if (
         mergedMap.size === 0 &&
         dashboardRes.status === 'rejected' &&
-        (oppsRes.status === 'rejected' || !oppsRes.value?.success)
+        (oppsRes.status === 'rejected' || !oppsRes.value?.success) &&
+        recBizRes.status === 'rejected'
       ) {
         setOpportunitiesError('Could not load business opportunities right now.');
       }
@@ -600,9 +647,13 @@ export default function InfluencerDashboard() {
     }
   };
 
-  const toggleFavorite = (oppId: string) => {
+  const toggleFavorite = async (oppId: string) => {
+    const matched = opportunities.find((o) => o.id === oppId);
+    const bizId = matched?.business_id || oppId;
+    const currentlySaved = Boolean(favorites[oppId]);
+
     setFavorites((prev) => {
-      const updated = { ...prev, [oppId]: !prev[oppId] };
+      const updated = { ...prev, [oppId]: !currentlySaved };
       if (typeof window !== 'undefined') {
         try {
           localStorage.setItem(`creator_favorites_${userId || 'guest'}`, JSON.stringify(updated));
@@ -610,6 +661,19 @@ export default function InfluencerDashboard() {
       }
       return updated;
     });
+
+    if (bizId) {
+      try {
+        if (currentlySaved) {
+          await influencerService.unsaveBusiness(bizId);
+        } else {
+          await influencerService.saveBusiness(bizId);
+        }
+      } catch {
+        // Revert optimistic state if backend rejects
+        setFavorites((prev) => ({ ...prev, [oppId]: currentlySaved }));
+      }
+    }
   };
 
   const handleOpenPitch = (opp: BusinessOpportunity) => {
@@ -634,26 +698,21 @@ export default function InfluencerDashboard() {
       setSubmittingPitch(true);
       setPitchError(null);
 
-      await chatService.connectDealToChat(
-        {
-          id: selectedOpp.id,
-          business_name: selectedOpp.business_name,
-          business_logo: selectedOpp.business_logo,
-          campaign_name: selectedOpp.campaign_title,
-          budget: typeof proposedBudget === 'number' ? proposedBudget : selectedOpp.budget_num,
-          deliverables: selectedOpp.deliverables,
-          initial_pitch: pitchMessage.trim()
-        },
-        userId
-      );
+      await influencerService.applyForOpportunity(selectedOpp.id, {
+        pitch_message: pitchMessage.trim(),
+        proposed_budget: typeof proposedBudget === 'number' ? proposedBudget : selectedOpp.budget_num || undefined,
+        deliverables: selectedOpp.deliverables,
+      });
 
       setPitchSuccess(true);
+      await loadDashboardData(true);
       setTimeout(() => {
         setShowPitchModal(false);
-        router.push(`/influencer/chats?brand=${encodeURIComponent(selectedOpp.business_name)}`);
+        router.push('/influencer/opportunities');
       }, 1200);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to submit proposal.';
+      const detail = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail;
+      const msg = detail || (err instanceof Error ? err.message : 'Failed to submit proposal.');
       setPitchError(msg);
     } finally {
       setSubmittingPitch(false);
@@ -818,6 +877,29 @@ export default function InfluencerDashboard() {
   const notifications = useMemo<DashboardNotification[]>(() => {
     const items: DashboardNotification[] = [];
 
+    for (const sn of serverNotifications) {
+      const lowerType = (sn.type || '').toLowerCase();
+      items.push({
+        id: `srv-${sn.id}`,
+        title: sn.title || 'Marketplace Notification',
+        description: sn.message || '',
+        timestamp: sn.created_at || '',
+        href:
+          sn.action_url ||
+          (lowerType.includes('chat') || lowerType.includes('message')
+            ? '/influencer/chats'
+            : lowerType.includes('collab') || lowerType.includes('offer')
+            ? '/influencer/opportunities'
+            : '/influencer/notifications'),
+        type:
+          lowerType.includes('chat') || lowerType.includes('message')
+            ? 'message'
+            : lowerType.includes('offer') || lowerType.includes('invite')
+            ? 'offer'
+            : 'collaboration',
+      });
+    }
+
     for (const hr of hiringRequests) {
       items.push({
         id: `hr-${hr.id || hr.hiring_request_id}`,
@@ -829,7 +911,7 @@ export default function InfluencerDashboard() {
       });
     }
 
-    if (dashboard?.recent_activity?.length) {
+    if (dashboard?.recent_activity?.length && serverNotifications.length === 0) {
       for (const act of dashboard.recent_activity) {
         items.push({
           id: `act-${act.id}`,
@@ -854,8 +936,8 @@ export default function InfluencerDashboard() {
     }
 
     items.sort((a, b) => new Date(b.timestamp || 0).getTime() - new Date(a.timestamp || 0).getTime());
-    return items.slice(0, 10);
-  }, [hiringRequests, dashboard, unreadChatCount]);
+    return items.slice(0, 12);
+  }, [serverNotifications, hiringRequests, dashboard, unreadChatCount]);
 
   const unreadNotificationCount = useMemo(
     () => notifications.filter((n) => !readNotificationIds[n.id]).length,
@@ -872,6 +954,10 @@ export default function InfluencerDashboard() {
       }
       return updated;
     });
+    if (id.startsWith('srv-')) {
+      const rawId = id.slice(4);
+      influencerService.markNotificationRead(rawId).catch(() => {});
+    }
   };
 
   const markAllNotificationsRead = () => {
@@ -885,6 +971,7 @@ export default function InfluencerDashboard() {
         localStorage.setItem(`creator_read_notifications_${userId || 'guest'}`, JSON.stringify(updated));
       } catch {}
     }
+    influencerService.markAllNotificationsRead().catch(() => {});
   };
 
   // Real Recent Activity Timeline Strictly from Real Data (No fake items)

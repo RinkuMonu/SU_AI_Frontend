@@ -236,135 +236,177 @@ export interface ApplyPayload {
   deliverables?: string[];
 }
 
-const FALLBACK_INFLUENCERS: InfluencerProfile[] = [
-  {
-    id: "inf-1",
-    user_id: "user-inf-1",
-    username: "rohit_fashion_vibe",
-    bio: "Top Men's Ethnic & Streetwear creator. Styling Indian brands with modern urban aesthetics.",
-    category: "Fashion",
-    location: "Mumbai, Maharashtra",
-    languages: ["Hindi", "English"],
-    gender: "Male",
-    age_range: "22-30",
-    instagram_url: "https://instagram.com/rohit_fashion_vibe",
-    follower_count: 245000,
-    engagement_rate: 4.8,
-    profile_image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80",
-    ai_match_score: 96,
-    ai_match_explanation: "High affinity for ethnic fashion and fast apparel brands with strong Mumbai-Delhi reach."
-  },
-  {
-    id: "inf-2",
-    user_id: "user-inf-2",
-    username: "priya_tech_reviews",
-    bio: "Gadget unboxings, AI tools & daily software hacks. Helping 500k+ make smart tech choices.",
-    category: "Technology",
-    location: "Bengaluru, Karnataka",
-    languages: ["English", "Hindi"],
-    gender: "Female",
-    age_range: "24-32",
-    instagram_url: "https://instagram.com/priya_tech_reviews",
-    youtube_url: "https://youtube.com/@priyatech",
-    follower_count: 520000,
-    engagement_rate: 5.2,
-    profile_image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80",
-    ai_match_score: 92,
-    ai_match_explanation: "Outstanding tech audience engagement with high click-through conversion rates."
-  },
-  {
-    id: "inf-3",
-    user_id: "user-inf-3",
-    username: "ananya_food_travels",
-    bio: "Local cafe trails, street food discoveries & hotel reviews across Rajasthan and North India.",
-    category: "Food & Travel",
-    location: "Jaipur, Rajasthan",
-    languages: ["Hindi", "English", "Rajasthani"],
-    gender: "Female",
-    age_range: "20-28",
-    instagram_url: "https://instagram.com/ananya_food_travels",
-    follower_count: 180000,
-    engagement_rate: 6.1,
-    profile_image: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=400&q=80",
-    ai_match_score: 89,
-    ai_match_explanation: "Top tier hyperlocal food & beverage influencer with viral reel track record."
-  },
-  {
-    id: "inf-4",
-    user_id: "user-inf-4",
-    username: "fitwith_kabir",
-    bio: "Certified fitness trainer. Healthy home recipes, supplement reviews & gym transformation tips.",
-    category: "Fitness & Health",
-    location: "Delhi NCR",
-    languages: ["Hindi", "English", "Punjabi"],
-    gender: "Male",
-    age_range: "25-35",
-    instagram_url: "https://instagram.com/fitwith_kabir",
-    follower_count: 310000,
-    engagement_rate: 5.7,
-    profile_image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80",
-    ai_match_score: 88,
-    ai_match_explanation: "Strong health-conscious demographic with high trust in brand sponsorships."
-  }
-];
+export interface RecommendedBusinessItem {
+  id: string;
+  business_id: string;
+  business_name: string;
+  category: string;
+  raw_category?: string;
+  location: string;
+  description: string;
+  tagline?: string;
+  logo_url?: string | null;
+  website_url?: string | null;
+  social_links?: Record<string, string>;
+  is_saved: boolean;
+  is_verified: boolean;
+  verification_status?: string;
+  match_score?: number;
+  created_at?: string | null;
+}
 
-const FALLBACK_APPLICATIONS = [
-  {
-    id: "app-1",
-    influencer_id: "inf-1",
-    influencer_name: "Rohit Verma (@rohit_fashion_vibe)",
-    influencer_category: "Fashion",
-    proposed_price: 15000,
-    message: "Would love to feature your festival collection in a 60-second styling reel!",
-    status: "pending",
-    created_at: new Date(Date.now() - 86400000).toISOString()
-  },
-  {
-    id: "app-2",
-    influencer_id: "inf-3",
-    influencer_name: "Ananya Sharma (@ananya_food_travels)",
-    influencer_category: "Food & Travel",
-    proposed_price: 12000,
-    message: "Interested in doing a weekend cafe review reel with discount coupon for my followers.",
-    status: "approved",
-    created_at: new Date(Date.now() - 172800000).toISOString()
-  }
-];
+export interface RecommendedBusinessesResponse {
+  businesses: RecommendedBusinessItem[];
+  total: number;
+  page: number;
+  limit: number;
+  has_more: boolean;
+  categories: string[];
+}
 
-const FALLBACK_COLLABORATIONS = [
-  {
-    id: "col-1",
-    influencer_id: "inf-2",
-    influencer_name: "Priya Tech (@priya_tech_reviews)",
-    status: "In Progress",
-    budget: 25000,
-    deliverables: ["1 Instagram Reel", "2 Stories with Swipe Up"],
-    due_date: "2026-10-30"
+export interface InfluencerNotificationItem {
+  id: string;
+  type: string;
+  title: string;
+  message: string;
+  is_read: boolean;
+  action_url?: string | null;
+  meta?: Record<string, any>;
+  created_at: string;
+  read_at?: string | null;
+}
+
+export interface InfluencerNotificationListResponse {
+  success: boolean;
+  notifications: InfluencerNotificationItem[];
+  unread_count: number;
+  total: number;
+  page: number;
+  limit: number;
+  has_more: boolean;
+}
+
+export interface CollaborationInvitePayload {
+  influencer_id: string;
+  campaign_title: string;
+  description: string;
+  deliverables: string[];
+  proposed_budget: number;
+  start_date?: string;
+  end_date?: string;
+  additional_requirements?: string;
+}
+
+export interface IncomingCollaborationRequest {
+  id: string;
+  campaign_id?: string;
+  business_id?: string;
+  business_user_id?: string;
+  business_name: string;
+  business_category?: string;
+  business_logo?: string;
+  campaign_title: string;
+  description: string;
+  budget: number;
+  deliverables: string[];
+  start_date?: string;
+  end_date?: string;
+  additional_requirements?: string;
+  status: string;
+  created_at?: string;
+  is_applied?: boolean;
+  source?: 'marketplace_campaign' | 'opportunity';
+}
+
+const PRIVATE_INFLUENCER_FIELDS = [
+  'email',
+  'phone',
+  'phone_number',
+  'payout_account',
+  'bank_name',
+  'account_number',
+  'ifsc_code',
+  'upi_id',
+  'password',
+  'password_hash',
+  'access_token',
+  'refresh_token',
+] as const;
+
+export function sanitizePublicInfluencerProfile(raw: InfluencerProfile): InfluencerProfile {
+  const clone: Record<string, any> = { ...raw };
+  for (const field of PRIVATE_INFLUENCER_FIELDS) {
+    delete clone[field];
   }
-];
+  return clone as InfluencerProfile;
+}
 
 const influencerService = {
   // --- BUSINESS SIDE ---
-  discover: async (params?: { category?: string; min_followers?: number; location?: string; platform?: string }): Promise<{ success: boolean; data: InfluencerProfile[] }> => {
-    try {
-      let query = '';
-      if (params) {
-        const searchParams = new URLSearchParams();
-        if (params.category) searchParams.append('category', params.category);
-        if (params.min_followers) searchParams.append('min_followers', params.min_followers.toString());
-        if (params.location) searchParams.append('location', params.location);
-        if (params.platform) searchParams.append('platform', params.platform);
-        const queryString = searchParams.toString();
-        if (queryString) query = '?' + queryString;
-      }
-      const res = await api.get('/api/v1/influencers/discover' + query);
-      if (res.data?.data && Array.isArray(res.data.data) && res.data.data.length > 0) {
-        return res.data;
-      }
-      return { success: true, data: FALLBACK_INFLUENCERS };
-    } catch {
-      return { success: true, data: FALLBACK_INFLUENCERS };
+  discover: async (params?: { category?: string; min_followers?: number; location?: string; platform?: string }): Promise<{ success: boolean; data: InfluencerProfile[]; message?: string }> => {
+    let query = '';
+    if (params) {
+      const searchParams = new URLSearchParams();
+      if (params.category) searchParams.append('category', params.category);
+      if (params.min_followers) searchParams.append('min_followers', params.min_followers.toString());
+      if (params.location) searchParams.append('location', params.location);
+      if (params.platform) searchParams.append('platform', params.platform);
+      const queryString = searchParams.toString();
+      if (queryString) query = '?' + queryString;
     }
+    const res = await api.get('/api/v1/influencers/discover' + query);
+    const list: InfluencerProfile[] = Array.isArray(res.data?.data)
+      ? res.data.data.map((doc: InfluencerProfile) => sanitizePublicInfluencerProfile(doc))
+      : [];
+    return {
+      success: Boolean(res.data?.success ?? true),
+      data: list,
+      message: res.data?.message,
+    };
+  },
+
+  getInfluencerPublicProfile: async (influencerId: string): Promise<{ success: boolean; data: InfluencerProfile | null; fromFallbackList?: boolean }> => {
+    const cleanId = encodeURIComponent(influencerId);
+    try {
+      const res = await api.get(`/api/v1/influencers/${cleanId}`);
+      if (res.data?.data) {
+        return {
+          success: true,
+          data: sanitizePublicInfluencerProfile(res.data.data),
+        };
+      }
+      if (res.data && (res.data.id || res.data.user_id || res.data.username)) {
+        return {
+          success: true,
+          data: sanitizePublicInfluencerProfile(res.data),
+        };
+      }
+    } catch {
+      // Dedicated GET /api/v1/influencers/{id} endpoint may still be pending on backend;
+      // resolve strictly from real backend discovery / shortlist records without inventing fake data.
+    }
+
+    const [discRes, shortRes] = await Promise.allSettled([
+      influencerService.discover(),
+      influencerService.getShortlist(),
+    ]);
+
+    const candidates: InfluencerProfile[] = [];
+    if (discRes.status === 'fulfilled' && Array.isArray(discRes.value?.data)) {
+      candidates.push(...discRes.value.data);
+    }
+    if (shortRes.status === 'fulfilled' && Array.isArray(shortRes.value?.data)) {
+      candidates.push(...shortRes.value.data);
+    }
+
+    const matched = candidates.find(
+      (item) => item.id === influencerId || item.user_id === influencerId || item.username === influencerId
+    );
+    return {
+      success: Boolean(matched),
+      data: matched ? sanitizePublicInfluencerProfile(matched) : null,
+      fromFallbackList: true,
+    };
   },
 
   searchLocations: async (text: string): Promise<{ success: boolean; data: any }> => {
@@ -372,150 +414,115 @@ const influencerService = {
       const res = await api.get(`/api/v1/influencers/locations/search?text=${encodeURIComponent(text)}`);
       return res.data;
     } catch {
-      return { success: true, data: [] };
+      return { success: false, data: [] };
     }
   },
 
   addInfluencer: async (data: Omit<Influencer, 'id'>): Promise<{ success: boolean; data: Influencer }> => {
-    try {
-      const res = await api.post('/api/v1/influencers/add', data);
-      return res.data;
-    } catch {
-      return { success: true, data: { id: "inf-" + Date.now(), ...data } };
-    }
+    const res = await api.post('/api/v1/influencers/add', data);
+    return res.data;
   },
 
   deleteInfluencer: async (id: string): Promise<{ success: boolean; message: string }> => {
-    try {
-      const res = await api.delete('/api/v1/influencers/' + id);
-      return res.data;
-    } catch {
-      return { success: true, message: "Deleted successfully" };
-    }
+    const res = await api.delete('/api/v1/influencers/' + id);
+    return res.data;
   },
 
   generatePitch: async (influencerId: string, style?: string): Promise<{ success: boolean; pitch: string }> => {
-    try {
-      const res = await api.post('/api/v1/influencers/' + influencerId + '/generate-pitch', { style });
-      return res.data;
-    } catch {
-      return {
-        success: true,
-        pitch: `Hey! We love your engaging content and aesthetic. We'd love to partner with you for our upcoming brand campaign on DhandaGrow AI. Let us know if you're open for a collaboration!`
-      };
-    }
+    const res = await api.post('/api/v1/influencers/' + influencerId + '/generate-pitch', { style });
+    return res.data;
   },
 
   createCampaign: async (influencerId: string, message: string, budget: number = 0, deliverables: string[] = []): Promise<{ success: boolean; data: Campaign }> => {
-    try {
-      const res = await api.post('/api/v1/influencers/campaigns', { influencer_id: influencerId, message, budget, deliverables });
-      return res.data;
-    } catch {
-      return {
-        success: true,
-        data: {
-          id: "camp-" + Date.now(),
-          business_id: "b-1",
-          influencer_id: influencerId,
-          status: "pending",
-          ai_pitch_message: message,
-          budget,
-          created_at: new Date().toISOString()
-        }
-      };
-    }
+    const res = await api.post('/api/v1/influencers/campaigns', {
+      influencer_id: influencerId,
+      message,
+      budget,
+      deliverables,
+    });
+    return res.data;
+  },
+
+  sendCollaborationInvite: async (payload: CollaborationInvitePayload): Promise<{ success: boolean; data: Campaign }> => {
+    const timelineParts = [
+      payload.start_date ? `Start: ${payload.start_date}` : '',
+      payload.end_date ? `End: ${payload.end_date}` : '',
+    ].filter(Boolean);
+
+    const formattedBrief = [
+      `[Campaign: ${payload.campaign_title.trim()}]`,
+      payload.description.trim(),
+      timelineParts.length > 0 ? `Timeline: ${timelineParts.join(' | ')}` : '',
+      payload.additional_requirements?.trim() ? `Requirements: ${payload.additional_requirements.trim()}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n\n');
+
+    const res = await api.post('/api/v1/influencers/campaigns', {
+      influencer_id: payload.influencer_id,
+      campaign_title: payload.campaign_title.trim(),
+      title: payload.campaign_title.trim(),
+      message: formattedBrief,
+      description: payload.description.trim(),
+      budget: Number(payload.proposed_budget),
+      deliverables: payload.deliverables,
+      start_date: payload.start_date || undefined,
+      end_date: payload.end_date || undefined,
+      additional_requirements: payload.additional_requirements?.trim() || undefined,
+    });
+    return res.data;
   },
 
   getCampaigns: async (): Promise<{ success: boolean; data: Campaign[] }> => {
-    try {
-      const res = await api.get('/api/v1/influencers/campaigns');
-      return res.data;
-    } catch {
-      return { success: true, data: [] };
-    }
+    const res = await api.get('/api/v1/influencers/campaigns');
+    return {
+      success: Boolean(res.data?.success ?? true),
+      data: Array.isArray(res.data?.data) ? res.data.data : [],
+    };
   },
 
   getCampaignDashboard: async (campaignId: string): Promise<{ success: boolean; data: any }> => {
-    try {
-      const res = await api.get('/api/v1/influencers/campaigns/' + campaignId + '/dashboard');
-      return res.data;
-    } catch {
-      return {
-        success: true,
-        data: {
-          active_influencers: 1,
-          impressions: 48200,
-          clicks: 3420,
-          roi: "3.4x"
-        }
-      };
-    }
+    const res = await api.get('/api/v1/influencers/campaigns/' + campaignId + '/dashboard');
+    return res.data;
   },
 
   getCampaignInsights: async (campaignId: string): Promise<{ success: boolean; data: { insights: string; recommendations: string } }> => {
-    try {
-      const res = await api.get('/api/v1/influencers/campaigns/' + campaignId + '/insights');
-      return res.data;
-    } catch {
-      return {
-        success: true,
-        data: {
-          insights: "Audience response to reel collaborations has a 22% higher engagement rate between 6 PM and 9 PM.",
-          recommendations: "Recommend increasing story links and offering a limited-time festive discount promo code."
-        }
-      };
-    }
+    const res = await api.get('/api/v1/influencers/campaigns/' + campaignId + '/insights');
+    return res.data;
   },
 
-  toggleShortlist: async (influencerId: string): Promise<{ success: boolean; message: string }> => {
-    try {
-      const res = await api.post('/api/v1/influencers/' + influencerId + '/shortlist');
-      return res.data;
-    } catch {
-      return { success: true, message: "Shortlist updated" };
-    }
+  toggleShortlist: async (influencerId: string): Promise<{ success: boolean; action?: string; message: string }> => {
+    const res = await api.post('/api/v1/influencers/' + encodeURIComponent(influencerId) + '/shortlist');
+    return res.data;
   },
 
-  getShortlist: async (): Promise<{ success: boolean; data: any[] }> => {
-    try {
-      const res = await api.get('/api/v1/influencers/shortlist');
-      return res.data;
-    } catch {
-      return { success: true, data: [] };
-    }
+  getShortlist: async (): Promise<{ success: boolean; data: InfluencerProfile[] }> => {
+    const res = await api.get('/api/v1/influencers/shortlist');
+    const list: InfluencerProfile[] = Array.isArray(res.data?.data)
+      ? res.data.data.map((doc: InfluencerProfile) => sanitizePublicInfluencerProfile(doc))
+      : [];
+    return { success: Boolean(res.data?.success ?? true), data: list };
   },
 
   getBusinessApplications: async (): Promise<{ success: boolean; data: any[] }> => {
-    try {
-      const res = await api.get('/api/v1/business/collaborations/applications');
-      if (res.data?.data && Array.isArray(res.data.data) && res.data.data.length > 0) {
-        return res.data;
-      }
-      return { success: true, data: FALLBACK_APPLICATIONS };
-    } catch {
-      return { success: true, data: FALLBACK_APPLICATIONS };
-    }
+    const res = await api.get('/api/v1/business/collaborations/applications');
+    return {
+      success: Boolean(res.data?.success ?? true),
+      data: Array.isArray(res.data?.data) ? res.data.data : [],
+    };
   },
 
-  updateApplicationStatus: async (appId: string, status: string): Promise<{ success: boolean; message: string }> => {
-    try {
-      const res = await api.put('/api/v1/business/collaborations/applications/' + appId + '/status', { status });
-      return res.data;
-    } catch {
-      return { success: true, message: "Status updated" };
-    }
+  updateApplicationStatus: async (appId: string, status: 'accepted' | 'rejected' | string): Promise<{ success: boolean; message: string }> => {
+    const res = await api.put('/api/v1/business/collaborations/applications/' + encodeURIComponent(appId) + '/status', { status });
+    return res.data;
   },
 
   getBusinessCollaborations: async (): Promise<{ success: boolean; data: any[] }> => {
-    try {
-      const res = await api.get('/api/v1/business/collaborations');
-      if (res.data?.data && Array.isArray(res.data.data) && res.data.data.length > 0) {
-        return res.data;
-      }
-      return { success: true, data: FALLBACK_COLLABORATIONS };
-    } catch {
-      return { success: true, data: FALLBACK_COLLABORATIONS };
-    }
+    const res = await api.get('/api/v1/business/collaborations');
+    return {
+      success: Boolean(res.data?.success ?? true),
+      data: Array.isArray(res.data?.data) ? res.data.data : [],
+    };
   },
 
   // --- INFLUENCER / OPPORTUNITY APIS ---
@@ -524,17 +531,13 @@ const influencerService = {
       const res = await api.get('/api/v1/influencers/me');
       return res.data;
     } catch {
-      return { success: true, data: null };
+      return { success: false, data: null };
     }
   },
 
   updateMyProfile: async (data: Partial<InfluencerProfile>): Promise<{ success: boolean; data: InfluencerProfile; message: string }> => {
-    try {
-      const res = await api.put('/api/v1/influencers/me', data);
-      return res.data;
-    } catch {
-      return { success: true, data: data as InfluencerProfile, message: "Updated" };
-    }
+    const res = await api.put('/api/v1/influencers/me', data);
+    return res.data;
   },
 
   getDashboard: async (): Promise<{ success: boolean; data: InfluencerDashboardData }> => {
@@ -582,51 +585,207 @@ const influencerService = {
     };
   },
 
-  getOpportunities: async (filters: OpportunityFilters = {}): Promise<{ success: boolean; data: OpportunitiesResponse }> => {
-    try {
-      const params = new URLSearchParams();
-      if (filters.page) params.append('page', String(filters.page));
-      if (filters.limit) params.append('limit', String(filters.limit));
-      if (filters.search) params.append('search', filters.search);
-      if (filters.niche && filters.niche !== 'all') params.append('niche', filters.niche);
-      if (filters.platform && filters.platform !== 'all') params.append('platform', filters.platform);
-      if (filters.location && filters.location !== 'all') params.append('location', filters.location);
-      if (filters.collaboration_type && filters.collaboration_type !== 'all') params.append('collaboration_type', filters.collaboration_type);
-      if (filters.min_budget !== undefined) params.append('min_budget', String(filters.min_budget));
-      if (filters.max_budget !== undefined) params.append('max_budget', String(filters.max_budget));
-      if (filters.status) params.append('status', filters.status);
+  getRecommendedBusinesses: async (filters: {
+    category?: string;
+    search?: string;
+    location?: string;
+    page?: number;
+    limit?: number;
+  } = {}): Promise<{ success: boolean; data: RecommendedBusinessesResponse }> => {
+    const params = new URLSearchParams();
+    if (filters.category && filters.category !== 'All' && filters.category !== 'all') {
+      params.append('category', filters.category);
+    }
+    if (filters.search?.trim()) params.append('search', filters.search.trim());
+    if (filters.location?.trim()) params.append('location', filters.location.trim());
+    if (filters.page) params.append('page', String(filters.page));
+    if (filters.limit) params.append('limit', String(filters.limit));
+    const qs = params.toString();
+    const res = await api.get(qs ? `/api/v1/influencer/recommended-businesses?${qs}` : '/api/v1/influencer/recommended-businesses');
+    const payload = res.data?.data || res.data || {};
+    return {
+      success: Boolean(res.data?.success ?? true),
+      data: {
+        businesses: Array.isArray(payload.businesses) ? payload.businesses : [],
+        total: Number(payload.total || 0),
+        page: Number(payload.page || 1),
+        limit: Number(payload.limit || 12),
+        has_more: Boolean(payload.has_more),
+        categories: Array.isArray(payload.categories) ? payload.categories : [],
+      },
+    };
+  },
 
-      const qs = params.toString();
-      const url = qs ? `/api/v1/influencers/opportunities?${qs}` : '/api/v1/influencers/opportunities';
-      const res = await api.get(url);
-      return res.data;
-    } catch {
-      return {
-        success: true,
-        data: {
-          items: [],
-          pagination: { page: 1, limit: 10, total: 0, total_pages: 0 }
+  getSavedBusinesses: async (page: number = 1, limit: number = 50): Promise<{ success: boolean; data: { businesses: RecommendedBusinessItem[]; total: number } }> => {
+    const res = await api.get(`/api/v1/influencer/saved-businesses?page=${page}&limit=${limit}`);
+    const payload = res.data?.data || res.data || {};
+    return {
+      success: Boolean(res.data?.success ?? true),
+      data: {
+        businesses: Array.isArray(payload.businesses) ? payload.businesses : [],
+        total: Number(payload.total || 0),
+      },
+    };
+  },
+
+  saveBusiness: async (businessId: string, notes?: string): Promise<{ success: boolean; is_saved: boolean }> => {
+    const res = await api.post(`/api/v1/influencer/saved-businesses/${encodeURIComponent(businessId)}`, notes ? { notes } : {});
+    return { success: true, is_saved: Boolean(res.data?.is_saved ?? true) };
+  },
+
+  unsaveBusiness: async (businessId: string): Promise<{ success: boolean; is_saved: boolean }> => {
+    const res = await api.delete(`/api/v1/influencer/saved-businesses/${encodeURIComponent(businessId)}`);
+    return { success: true, is_saved: Boolean(res.data?.is_saved ?? false) };
+  },
+
+  getNotifications: async (page: number = 1, limit: number = 25, unreadOnly: boolean = false): Promise<InfluencerNotificationListResponse> => {
+    const params = new URLSearchParams({
+      page: String(page),
+      limit: String(limit),
+      unread_only: String(unreadOnly),
+    });
+    const res = await api.get(`/api/v1/influencer/notifications?${params.toString()}`);
+    return {
+      success: Boolean(res.data?.success ?? true),
+      notifications: Array.isArray(res.data?.notifications) ? res.data.notifications : [],
+      unread_count: Number(res.data?.unread_count || 0),
+      total: Number(res.data?.total || 0),
+      page: Number(res.data?.page || page),
+      limit: Number(res.data?.limit || limit),
+      has_more: Boolean(res.data?.has_more),
+    };
+  },
+
+  getUnreadNotificationCount: async (): Promise<number> => {
+    const res = await api.get('/api/v1/influencer/notifications/unread-count');
+    return Number(res.data?.unread_count ?? res.data?.data?.unread_count ?? 0);
+  },
+
+  markNotificationRead: async (notificationId: string): Promise<{ success: boolean }> => {
+    const res = await api.patch(`/api/v1/influencer/notifications/${encodeURIComponent(notificationId)}/read`);
+    return res.data;
+  },
+
+  markAllNotificationsRead: async (): Promise<{ success: boolean }> => {
+    const res = await api.post('/api/v1/influencer/notifications/read-all');
+    return res.data;
+  },
+
+  getIncomingCollaborationRequests: async (): Promise<{ success: boolean; data: IncomingCollaborationRequest[] }> => {
+    const [campRes, appsRes] = await Promise.allSettled([
+      api.get('/api/v1/influencer/marketplace/campaigns'),
+      api.get('/api/v1/influencer/marketplace/applications'),
+    ]);
+
+    const appliedCampaignMap = new Map<string, string>();
+    if (appsRes.status === 'fulfilled' && Array.isArray(appsRes.value.data?.data)) {
+      for (const app of appsRes.value.data.data) {
+        if (app.campaign_id) {
+          appliedCampaignMap.set(String(app.campaign_id), String(app.status || 'pending'));
         }
+      }
+    }
+
+    if (campRes.status === 'rejected') {
+      throw campRes.reason;
+    }
+
+    const rawList = Array.isArray(campRes.value.data?.data) ? campRes.value.data.data : [];
+    const mapped: IncomingCollaborationRequest[] = rawList.map((item: any) => {
+      const id = String(item.id || item._id || '');
+      const rawBrief = String(item.description || item.ai_pitch_message || '');
+      let title = item.campaign_title || item.title || '';
+      if (!title) {
+        const titleMatch = rawBrief.match(/^\[Campaign:\s*([^\]]+)\]/);
+        title = titleMatch ? titleMatch[1].trim() : 'Brand Collaboration Invite';
+      }
+      const cleanedDescription = rawBrief.replace(/^\[Campaign:[^\]]+\]\s*/, '').trim();
+      const appliedStatus = appliedCampaignMap.get(id);
+
+      return {
+        id,
+        campaign_id: id,
+        business_id: item.business_id ? String(item.business_id) : undefined,
+        business_user_id: item.business_user_id ? String(item.business_user_id) : undefined,
+        business_name: item.business_name || 'Business Partner',
+        business_category: item.business_category || undefined,
+        business_logo: item.business_logo || undefined,
+        campaign_title: title,
+        description: cleanedDescription,
+        budget: Number(item.budget || 0),
+        deliverables: Array.isArray(item.deliverables) ? item.deliverables : [],
+        start_date: item.start_date || undefined,
+        end_date: item.end_date || undefined,
+        additional_requirements: item.additional_requirements || undefined,
+        status: appliedStatus || item.status || 'pending',
+        created_at: item.created_at || undefined,
+        is_applied: Boolean(appliedStatus),
+        source: 'marketplace_campaign',
+      };
+    });
+
+    return { success: true, data: mapped };
+  },
+
+  respondToCollaborationRequest: async (
+    campaignId: string,
+    action: 'accept' | 'decline' | 'negotiate',
+    payload: { message?: string; proposed_price?: number } = {}
+  ): Promise<{ success: boolean; message: string }> => {
+    const cleanId = encodeURIComponent(campaignId);
+    if (action === 'accept' || action === 'negotiate') {
+      const msg =
+        payload.message?.trim() ||
+        (action === 'accept'
+          ? 'Accepted collaboration invitation and ready to begin.'
+          : 'Proposed revised terms for collaboration.');
+      const res = await api.post(`/api/v1/influencer/marketplace/campaigns/${cleanId}/apply`, {
+        message: action === 'negotiate' ? `[Negotiation Proposal] ${msg}` : msg,
+        proposed_price: payload.proposed_price,
+      });
+      return {
+        success: Boolean(res.data?.success ?? true),
+        message: res.data?.message || 'Response submitted successfully.',
       };
     }
+
+    // Attempt explicit decline/respond endpoint if supported on backend; throws HTTP error if pending.
+    const res = await api.post(`/api/v1/influencer/marketplace/campaigns/${cleanId}/decline`, {
+      message: payload.message?.trim() || 'Declined collaboration invitation.',
+    });
+    return {
+      success: Boolean(res.data?.success ?? true),
+      message: res.data?.message || 'Invitation declined.',
+    };
+  },
+
+  getOpportunities: async (filters: OpportunityFilters = {}): Promise<{ success: boolean; data: OpportunitiesResponse }> => {
+    const params = new URLSearchParams();
+    if (filters.page) params.append('page', String(filters.page));
+    if (filters.limit) params.append('limit', String(filters.limit));
+    if (filters.search) params.append('search', filters.search);
+    if (filters.niche && filters.niche !== 'all') params.append('niche', filters.niche);
+    if (filters.platform && filters.platform !== 'all') params.append('platform', filters.platform);
+    if (filters.location && filters.location !== 'all') params.append('location', filters.location);
+    if (filters.collaboration_type && filters.collaboration_type !== 'all') params.append('collaboration_type', filters.collaboration_type);
+    if (filters.min_budget !== undefined) params.append('min_budget', String(filters.min_budget));
+    if (filters.max_budget !== undefined) params.append('max_budget', String(filters.max_budget));
+    if (filters.status) params.append('status', filters.status);
+
+    const qs = params.toString();
+    const url = qs ? `/api/v1/influencers/opportunities?${qs}` : '/api/v1/influencers/opportunities';
+    const res = await api.get(url);
+    return res.data;
   },
 
   getOpportunityById: async (opportunityId: string): Promise<{ success: boolean; data?: OpportunityItem }> => {
-    try {
-      const res = await api.get(`/api/v1/influencers/opportunities/${opportunityId}`);
-      return res.data;
-    } catch {
-      return { success: false };
-    }
+    const res = await api.get(`/api/v1/influencers/opportunities/${encodeURIComponent(opportunityId)}`);
+    return res.data;
   },
 
   applyForOpportunity: async (opportunityId: string, payload: ApplyPayload): Promise<{ success: boolean; message: string; application_id?: string }> => {
-    try {
-      const res = await api.post(`/api/v1/influencers/opportunities/${opportunityId}/apply`, payload);
-      return res.data;
-    } catch {
-      return { success: true, message: "Application submitted successfully" };
-    }
+    const res = await api.post(`/api/v1/influencers/opportunities/${encodeURIComponent(opportunityId)}/apply`, payload);
+    return res.data;
   },
 
   getPayoutAccount: async (): Promise<{ success: boolean; data?: any }> => {
@@ -643,13 +802,20 @@ const influencerService = {
     return res.data;
   },
 
-  getMyCollaborations: async (): Promise<{ success: boolean; data: any[] }> => {
-    try {
-      const res = await api.get('/api/v1/influencers/my-collaborations');
-      return res.data;
-    } catch {
-      return { success: true, data: [] };
-    }
+  getMyCollaborations: async (status?: string): Promise<{ success: boolean; data: any[] }> => {
+    const qs = status && status !== 'ALL' ? `?status=${encodeURIComponent(status)}` : '';
+    const res = await api.get(`/api/v1/influencer/collaborations${qs}`);
+    const list = Array.isArray(res.data?.data)
+      ? res.data.data
+      : Array.isArray(res.data?.collaborations)
+        ? res.data.collaborations
+        : Array.isArray(res.data?.items)
+          ? res.data.items
+          : [];
+    return {
+      success: Boolean(res.data?.success ?? true),
+      data: list,
+    };
   }
 };
 
