@@ -218,7 +218,7 @@ export const CreatorOnboardingContainer: React.FC = () => {
       <div className="absolute bottom-0 right-1/4 w-[500px] h-[300px] bg-gradient-to-tl from-[#EC4899]/15 via-[#A855F7]/10 to-transparent blur-[120px] pointer-events-none -z-10" />
 
       {/* Main Container */}
-      <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 py-5 sm:py-7 flex-1 flex flex-col">
+      <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 py-3 sm:py-4 flex-1 flex flex-col">
         {/* Top Header & Horizontal Progress Tracker */}
         <CreatorStepper
           currentStep={currentStep}
@@ -245,7 +245,7 @@ export const CreatorOnboardingContainer: React.FC = () => {
         )}
 
         {/* Step Component Content */}
-        <main className={`flex-1 flex flex-col ${currentStep === 1 ? "justify-start pt-2 sm:pt-3" : "justify-center"}`}>
+        <main className={`flex-1 flex flex-col ${currentStep === 1 ? "justify-start pt-0" : "justify-center"}`}>
           {currentStep === 1 && (
             <Step1Welcome onNext={handleStep1Next} />
           )}
