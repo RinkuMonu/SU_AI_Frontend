@@ -309,10 +309,10 @@ export const Step2Profile: React.FC<Step2ProfileProps> = ({
 
         <button
           type="button"
-          disabled={!isValid || isValidatingUsername}
+          disabled={isValidatingUsername}
           onClick={handleContinue}
           style={{ background: "linear-gradient(90deg, #7d36fa 0%, #be32ff 33%, #f0449b 67%, #fc9a5d 100%)" }}
-          className="group px-8 py-3 rounded-full text-white font-medium text-xs sm:text-sm border border-white/20 flex items-center gap-2 cursor-pointer transition-all disabled:opacity-40 disabled:cursor-not-allowed hover:scale-[1.03] active:scale-[0.98]"
+          className="group px-8 py-3 rounded-full text-white font-medium text-xs sm:text-sm border border-white/20 flex items-center gap-2 cursor-pointer transition-all disabled:opacity-50 disabled:cursor-not-allowed hover:scale-[1.03] active:scale-[0.98]"
         >
           {isValidatingUsername ? (
             <>

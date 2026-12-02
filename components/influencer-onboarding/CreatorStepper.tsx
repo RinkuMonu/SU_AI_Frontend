@@ -22,17 +22,17 @@ export const CreatorStepper: React.FC<CreatorStepperProps> = ({
   const steps = [1, 2, 3, 4, 5, 6, 7];
 
   return (
-    <div className={`w-full ${currentStep === 1 ? "pb-0" : "pb-4"}`}>
+    <div className={`relative z-30 w-full ${currentStep === 1 ? "pb-0" : "pb-4"}`}>
       {/* Top Header Row matching Option / Reference */}
-      <div className={`flex items-center justify-between ${currentStep === 1 ? "pb-1 mb-1" : "pb-4 mb-5"}`}>
+      <div className={`relative z-30 flex items-center justify-between ${currentStep === 1 ? "pb-1 mb-1" : "pb-4 mb-5"}`}>
         <div className="flex items-center gap-3">
-          {currentStep >= 1 && currentStep <= 6 && onBack && (
+          {onBack && (
             <button
               type="button"
               onClick={onBack}
               aria-label={currentStep === 1 ? "Go back to role selection" : "Go back to previous step"}
               title={currentStep === 1 ? "Back to Role Selection" : "Back"}
-              className="w-9 h-9 rounded-full bg-white/5 hover:bg-white/15 border border-white/15 hover:border-purple-400/50 text-slate-200 hover:text-white flex items-center justify-center transition-all duration-200 cursor-pointer hover:-translate-x-0.5 active:scale-95 shrink-0"
+              className="relative z-10 w-9 h-9 rounded-full bg-white/5 hover:bg-white/15 border border-white/15 hover:border-purple-400/50 text-slate-200 hover:text-white flex items-center justify-center transition-all duration-200 cursor-pointer hover:-translate-x-0.5 active:scale-95 shrink-0"
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
@@ -72,14 +72,14 @@ export const CreatorStepper: React.FC<CreatorStepperProps> = ({
 
       {/* 7-Step Horizontal Stepper (shown for steps 2 to 6) */}
       {currentStep >= 2 && currentStep <= 6 && (
-        <div className="max-w-2xl mx-auto mb-7 px-5 py-3.5 rounded-2xl bg-[#0B132B]/75 backdrop-blur-xl border border-white/10 shadow-xl">
+        <div className="relative z-20 max-w-2xl mx-auto mb-7 px-5 py-3.5 rounded-2xl bg-[#0B132B]/75 backdrop-blur-xl border border-white/10 shadow-xl">
           <div className="relative">
             {/* Background track */}
-            <div className="absolute top-4 left-5 right-5 h-[2px] bg-white/10 rounded-full -z-0" />
+            <div className="pointer-events-none absolute top-4 left-5 right-5 h-[2px] bg-white/10 rounded-full -z-0" />
 
             {/* Active progress track */}
             <div
-              className="absolute top-4 left-5 h-[2px] rounded-full transition-all duration-500 -z-0"
+              className="pointer-events-none absolute top-4 left-5 h-[2px] rounded-full transition-all duration-500 -z-0"
               style={{
                 width: `calc(${((currentStep - 1) / (steps.length - 1)) * 100}% * 0.9)`,
                 background: "linear-gradient(90deg, #7d36fa 0%, #be32ff 33%, #f0449b 67%, #fc9a5d 100%)",
