@@ -99,12 +99,12 @@ export const Step3Niche: React.FC<Step3NicheProps> = ({
           <Sparkles className="w-3 h-3 text-pink-400" /> Content Categories
         </span>
         <h2 className="text-2xl sm:text-3xl font-normal text-white tracking-tight">
-          Choose{" "}
+          Choose Your{" "}
           <span
             style={{ backgroundImage: "linear-gradient(90deg, #7d36fa 0%, #be32ff 33%, #f0449b 67%, #fc9a5d 100%)" }}
             className="inline-block bg-clip-text text-transparent"
           >
-            Your Niche
+            Niche
           </span>
         </h2>
         <p className="text-xs sm:text-sm font-normal text-slate-400">
