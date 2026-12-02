@@ -48,16 +48,16 @@ export default function UNIAIPage() {
           {/* Eyebrow badge */}
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 mb-6 backdrop-blur-md shadow-[0_0_20px_rgba(6,182,212,0.25)]">
             <Bot className="w-4 h-4 text-cyan-400 animate-pulse" />
-            <span className="text-xs font-bold uppercase tracking-wider">
+            <span className="text-xs font-medium uppercase tracking-wider">
               DhandaGrow AI • UNI AI™
             </span>
             <span className="hidden sm:inline-block w-1 h-1 rounded-full bg-cyan-400" />
-            <span className="hidden sm:inline-block text-[11px] text-cyan-200/80 font-medium">
+            <span className="hidden sm:inline-block text-[11px] text-cyan-200/80 font-normal">
               Autonomous AI Co-Founder
             </span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1] text-white mb-6">
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight leading-[1.1] text-white mb-6">
             Speak in Hinglish.{' '}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-teal-300 to-violet-400">
               Watch Your Business Run Autonomously.
@@ -70,17 +70,17 @@ export default function UNIAIPage() {
 
           {/* Core Command Modules Bar */}
           <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-10">
-            <span className="text-xs text-slate-400 font-semibold mr-1">Command Capabilities:</span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-xs font-bold text-cyan-300">
+            <span className="text-xs text-slate-400 font-normal mr-1">Command Capabilities:</span>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-xs font-medium text-cyan-300">
               <Mic className="w-3.5 h-3.5" /> Hinglish Voice Commands
             </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-500/10 border border-violet-500/20 text-xs font-bold text-violet-300">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-violet-500/10 border border-violet-500/20 text-xs font-medium text-violet-300">
               <Zap className="w-3.5 h-3.5" /> 6-Engine Orchestration
             </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs font-bold text-emerald-300">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs font-medium text-emerald-300">
               <MessageCircle className="w-3.5 h-3.5" /> Morning Social Briefs
             </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-500/10 border border-pink-500/20 text-xs font-bold text-pink-300">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-500/10 border border-pink-500/20 text-xs font-medium text-pink-300">
               <QrCode className="w-3.5 h-3.5" /> Dynamic UPI Tracking
             </span>
           </div>
@@ -89,7 +89,7 @@ export default function UNIAIPage() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16">
             <Button
               size="lg"
-              className="w-full sm:w-auto h-14 px-8 text-base rounded-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold shadow-[0_0_30px_rgba(6,182,212,0.35)] transition-all hover:scale-105 border-0"
+              className="w-full sm:w-auto h-14 px-8 text-base rounded-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-medium shadow-[0_0_30px_rgba(6,182,212,0.35)] transition-all hover:scale-105 border-0"
               asChild
             >
               <Link href="/login/user">
@@ -112,20 +112,20 @@ export default function UNIAIPage() {
           {/* Metrics Pill Grid */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 max-w-4xl mx-auto rounded-2xl bg-slate-900/60 border border-slate-800/80 p-3 backdrop-blur-xl">
             <div className="flex flex-col items-center justify-center p-3 border-r border-slate-800/80 last:border-0">
-              <span className="text-2xl sm:text-3xl font-extrabold text-cyan-400 tracking-tight">&lt; 3 Sec</span>
-              <span className="text-xs text-slate-400 mt-1 font-medium">Speech-to-Execution</span>
+              <span className="text-2xl sm:text-3xl font-medium text-cyan-400 tracking-tight">&lt; 3 Sec</span>
+              <span className="text-xs text-slate-400 mt-1 font-normal">Speech-to-Execution</span>
             </div>
             <div className="flex flex-col items-center justify-center p-3 border-r border-slate-800/80 last:border-0">
-              <span className="text-2xl sm:text-3xl font-extrabold text-violet-400 tracking-tight">6 Engines</span>
-              <span className="text-xs text-slate-400 mt-1 font-medium">Simultaneous Swarm</span>
+              <span className="text-2xl sm:text-3xl font-medium text-violet-400 tracking-tight">6 Engines</span>
+              <span className="text-xs text-slate-400 mt-1 font-normal">Simultaneous Swarm</span>
             </div>
             <div className="flex flex-col items-center justify-center p-3 border-r border-slate-800/80 last:border-0">
-              <span className="text-2xl sm:text-3xl font-extrabold text-emerald-400 tracking-tight">100% Hinglish</span>
-              <span className="text-xs text-slate-400 mt-1 font-medium">Voice & Audio Native</span>
+              <span className="text-2xl sm:text-3xl font-medium text-emerald-400 tracking-tight">100% Hinglish</span>
+              <span className="text-xs text-slate-400 mt-1 font-normal">Voice & Audio Native</span>
             </div>
             <div className="flex flex-col items-center justify-center p-3">
-              <span className="text-2xl sm:text-3xl font-extrabold text-teal-300 tracking-tight">4.2x Faster</span>
-              <span className="text-xs text-slate-400 mt-1 font-medium">Campaign Go-Live</span>
+              <span className="text-2xl sm:text-3xl font-medium text-teal-300 tracking-tight">4.2x Faster</span>
+              <span className="text-xs text-slate-400 mt-1 font-normal">Campaign Go-Live</span>
             </div>
           </div>
         </div>
@@ -134,7 +134,7 @@ export default function UNIAIPage() {
         <div id="uni-showcase" className="mt-16 flex flex-wrap items-center justify-center gap-3">
           <button
             onClick={() => setActiveTab('cockpit')}
-            className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold flex items-center gap-2 transition-all ${
+            className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium flex items-center gap-2 transition-all ${
               activeTab === 'cockpit'
                 ? 'bg-cyan-500 text-slate-950 shadow-[0_0_20px_rgba(6,182,212,0.4)]'
                 : 'bg-slate-900/90 text-slate-400 hover:text-white border border-slate-800'
@@ -145,7 +145,7 @@ export default function UNIAIPage() {
           </button>
           <button
             onClick={() => setActiveTab('architecture')}
-            className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold flex items-center gap-2 transition-all ${
+            className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium flex items-center gap-2 transition-all ${
               activeTab === 'architecture'
                 ? 'bg-cyan-500 text-slate-950 shadow-[0_0_20px_rgba(6,182,212,0.4)]'
                 : 'bg-slate-900/90 text-slate-400 hover:text-white border border-slate-800'
@@ -156,7 +156,7 @@ export default function UNIAIPage() {
           </button>
           <button
             onClick={() => setActiveTab('execution')}
-            className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold flex items-center gap-2 transition-all ${
+            className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium flex items-center gap-2 transition-all ${
               activeTab === 'execution'
                 ? 'bg-cyan-500 text-slate-950 shadow-[0_0_20px_rgba(6,182,212,0.4)]'
                 : 'bg-slate-900/90 text-slate-400 hover:text-white border border-slate-800'
@@ -213,10 +213,10 @@ export default function UNIAIPage() {
             /* Live Voice Execution Ripple (Pure Non-Clickable Display Showcase) */
             <div className="p-6 sm:p-10 select-none pointer-events-none">
               <div className="text-center max-w-2xl mx-auto mb-10">
-                <span className="text-xs font-bold text-cyan-400 uppercase tracking-widest block mb-2">
+                <span className="text-xs font-medium text-cyan-400 uppercase tracking-widest block mb-2">
                   1 Voice Command • 4 Simultaneous Executions
                 </span>
-                <h3 className="text-2xl sm:text-3xl font-extrabold text-white">
+                <h3 className="text-2xl sm:text-3xl font-normal text-white">
                   The UNI AI Execution Ripple
                 </h3>
               </div>
@@ -227,10 +227,10 @@ export default function UNIAIPage() {
                   <Mic className="w-6 h-6 animate-pulse" />
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
+                  <span className="text-[10px] font-medium uppercase tracking-wider text-slate-400 block mb-0.5">
                     User Voice Note (Hinglish):
                   </span>
-                  <p className="text-sm sm:text-base font-semibold text-white">
+                  <p className="text-sm sm:text-base font-medium text-white">
                     "UNI, agle hafte Dhanteras jewellery aur bridal Banarasi saree par 15% discount ke sath Meta ads, Social broadcast aur landing page schedule kardo!"
                   </p>
                 </div>
@@ -242,11 +242,11 @@ export default function UNIAIPage() {
                   <div className="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-400 border border-rose-500/20 flex items-center justify-center mb-3">
                     <Video className="w-5 h-5" />
                   </div>
-                  <h4 className="font-bold text-white text-sm mb-1">1. AI Reel Maker</h4>
+                  <h4 className="font-medium text-white text-sm mb-1">1. AI Reel Maker</h4>
                   <p className="text-xs text-slate-400 leading-relaxed">
                     Rendered 3 viral 9:16 Instagram Reels with festive Hindi voiceover, dynamic subtitles, and beat-sync music.
                   </p>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-rose-400 mt-3">
+                  <span className="inline-flex items-center gap-1 text-[10px] font-medium text-rose-400 mt-3">
                     <CheckCircle2 className="w-3 h-3" /> 3 Reels Scheduled
                   </span>
                 </div>
@@ -255,11 +255,11 @@ export default function UNIAIPage() {
                   <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center mb-3">
                     <MessageCircle className="w-5 h-5" />
                   </div>
-                  <h4 className="font-bold text-white text-sm mb-1">2. Social AI</h4>
+                  <h4 className="font-medium text-white text-sm mb-1">2. Social AI</h4>
                   <p className="text-xs text-slate-400 leading-relaxed">
                     Prepared 340 personalized broadcast messages with festive product cards and instant UPI checkout QR links.
                   </p>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-400 mt-3">
+                  <span className="inline-flex items-center gap-1 text-[10px] font-medium text-emerald-400 mt-3">
                     <CheckCircle2 className="w-3 h-3" /> Ready to Broadcast
                   </span>
                 </div>
@@ -268,11 +268,11 @@ export default function UNIAIPage() {
                   <div className="w-10 h-10 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 flex items-center justify-center mb-3">
                     <Globe className="w-5 h-5" />
                   </div>
-                  <h4 className="font-bold text-white text-sm mb-1">3. Storefront Sale</h4>
+                  <h4 className="font-medium text-white text-sm mb-1">3. Storefront Sale</h4>
                   <p className="text-xs text-slate-400 leading-relaxed">
                     Automatically updated live prices, applied 15% discount banner, and locked stock across 65 bridal jewellery SKUs.
                   </p>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-cyan-400 mt-3">
+                  <span className="inline-flex items-center gap-1 text-[10px] font-medium text-cyan-400 mt-3">
                     <CheckCircle2 className="w-3 h-3" /> Live Storefront
                   </span>
                 </div>
@@ -281,11 +281,11 @@ export default function UNIAIPage() {
                   <div className="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-400 border border-purple-500/20 flex items-center justify-center mb-3">
                     <LineChart className="w-5 h-5" />
                   </div>
-                  <h4 className="font-bold text-white text-sm mb-1">4. CRM Tracking</h4>
+                  <h4 className="font-medium text-white text-sm mb-1">4. CRM Tracking</h4>
                   <p className="text-xs text-slate-400 leading-relaxed">
                     Set up multi-channel lead tracking and assigned sales reps to close inbound buyer DMs with automated follow-ups.
                   </p>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-bold text-purple-400 mt-3">
+                  <span className="inline-flex items-center gap-1 text-[10px] font-medium text-purple-400 mt-3">
                     <CheckCircle2 className="w-3 h-3" /> Active Listening
                   </span>
                 </div>
@@ -299,10 +299,10 @@ export default function UNIAIPage() {
       <section className="py-20 lg:py-28 bg-[#04070D] border-t border-slate-800/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
-            <span className="text-xs font-bold text-cyan-400 uppercase tracking-widest block mb-3">
+            <span className="text-xs font-medium text-cyan-400 uppercase tracking-widest block mb-3">
               Autonomous Business Command
             </span>
-            <h2 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight mb-4">
+            <h2 className="text-3xl sm:text-5xl font-normal text-white tracking-tight mb-4">
               More Than a Chatbot. A True Digital Co-Founder.
             </h2>
             <p className="text-slate-400 text-base sm:text-lg">
@@ -311,71 +311,134 @@ export default function UNIAIPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {/* Feature 1 */}
-            <div className="p-7 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-cyan-500/40 transition-all group">
-              <div className="w-12 h-12 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
-                <Mic className="w-6 h-6" />
-              </div>
-              <h3 className="text-xl font-bold text-white mb-2">Voice-First Hinglish Native</h3>
-              <p className="text-sm text-slate-400 leading-relaxed">
-                Send voice notes while traveling or in your showroom. UNI understands casual Indian business vocabulary, festive dates, and Hindi idioms seamlessly.
-              </p>
-            </div>
+            {[
+              {
+                title: 'Voice-First Hinglish Native',
+                badge: 'Hinglish Voice AI',
+                description:
+                  'Send voice notes while traveling or in your showroom. UNI understands casual Indian business vocabulary, festive dates, and Hindi idioms seamlessly.',
+                Icon: Mic,
+                cardClass: 'border-cyan-500/25 hover:border-cyan-400/55 hover:shadow-cyan-500/15',
+                topBar: 'from-cyan-400 via-sky-400 to-teal-400',
+                glow: 'bg-cyan-500/20',
+                iconWrap: 'bg-cyan-500/15 border-cyan-400/30 text-cyan-400 group-hover:bg-cyan-500/25',
+                badgeClass: 'bg-cyan-500/15 text-cyan-300 border-cyan-400/30',
+                titleHover: 'group-hover:text-cyan-300',
+                footer: 'Understands Hindi & Hinglish voice notes',
+                dot: 'bg-cyan-400',
+              },
+              {
+                title: 'Multi-Agent Swarm Controller',
+                badge: '6-Engine Swarm',
+                description:
+                  'UNI commands the AI Reel Maker, Photoshoots, Ad Generator, and Leads CRM. One instruction triggers a coordinated multi-channel rollout.',
+                Icon: Zap,
+                cardClass: 'border-violet-500/25 hover:border-violet-400/55 hover:shadow-violet-500/15',
+                topBar: 'from-violet-400 via-purple-400 to-fuchsia-400',
+                glow: 'bg-violet-500/20',
+                iconWrap: 'bg-violet-500/15 border-violet-400/30 text-violet-400 group-hover:bg-violet-500/25',
+                badgeClass: 'bg-violet-500/15 text-violet-300 border-violet-400/30',
+                titleHover: 'group-hover:text-violet-300',
+                footer: 'Runs Reels, Ads & CRM in parallel',
+                dot: 'bg-violet-400',
+              },
+              {
+                title: 'Proactive Social Morning Briefs',
+                badge: 'Daily Briefs',
+                description:
+                  'UNI alerts you before you even ask: "Good morning! Yesterday\'s reel drove 14 inquiries and ₹34,000 in sales. Should I boost it today with ₹500 ad spend?"',
+                Icon: MessageCircle,
+                cardClass: 'border-emerald-500/25 hover:border-emerald-400/55 hover:shadow-emerald-500/15',
+                topBar: 'from-emerald-400 via-teal-400 to-cyan-400',
+                glow: 'bg-emerald-500/20',
+                iconWrap: 'bg-emerald-500/15 border-emerald-400/30 text-emerald-400 group-hover:bg-emerald-500/25',
+                badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30',
+                titleHover: 'group-hover:text-emerald-300',
+                footer: 'Proactive sales & boost alerts',
+                dot: 'bg-emerald-400',
+              },
+              {
+                title: 'Direct UPI & Revenue Attribution',
+                badge: 'Rupee Tracking',
+                description:
+                  'Unlike ChatGPT which only writes copy, UNI tracks the entire money flow from reel view to customer Customer chat and Razorpay UPI settlement.',
+                Icon: QrCode,
+                cardClass: 'border-pink-500/25 hover:border-pink-400/55 hover:shadow-pink-500/15',
+                topBar: 'from-pink-400 via-fuchsia-400 to-rose-400',
+                glow: 'bg-pink-500/20',
+                iconWrap: 'bg-pink-500/15 border-pink-400/30 text-pink-400 group-hover:bg-pink-500/25',
+                badgeClass: 'bg-pink-500/15 text-pink-300 border-pink-400/30',
+                titleHover: 'group-hover:text-pink-300',
+                footer: 'Full funnel from Reel to Razorpay UPI',
+                dot: 'bg-pink-400',
+              },
+              {
+                title: 'Strategic Profit Planning',
+                badge: 'Growth Math',
+                description:
+                  'Ask UNI: "How do I double my online saree orders for Karwa Chauth?" and get a mathematical plan covering photoshoot sets, ad budget, and DM follow-ups.',
+                Icon: TrendingUp,
+                cardClass: 'border-amber-500/25 hover:border-amber-400/55 hover:shadow-amber-500/15',
+                topBar: 'from-amber-400 via-orange-400 to-yellow-400',
+                glow: 'bg-amber-500/20',
+                iconWrap: 'bg-amber-500/15 border-amber-400/30 text-amber-400 group-hover:bg-amber-500/25',
+                badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-400/30',
+                titleHover: 'group-hover:text-amber-300',
+                footer: 'Actionable budget & order roadmaps',
+                dot: 'bg-amber-400',
+              },
+              {
+                title: 'Emergency Pause & Flash Sales',
+                badge: 'Instant Control',
+                description:
+                  'If an item runs out of stock, say: "UNI, pause the Banarasi saree ads and launch an emergency 24-hr flash sale on velvet mojaris instead."',
+                Icon: ShieldCheck,
+                cardClass: 'border-teal-500/25 hover:border-teal-400/55 hover:shadow-teal-500/15',
+                topBar: 'from-teal-400 via-emerald-400 to-cyan-400',
+                glow: 'bg-teal-500/20',
+                iconWrap: 'bg-teal-500/15 border-teal-400/30 text-teal-400 group-hover:bg-teal-500/25',
+                badgeClass: 'bg-teal-500/15 text-teal-300 border-teal-400/30',
+                titleHover: 'group-hover:text-teal-300',
+                footer: '1-sentence ad pause & flash offers',
+                dot: 'bg-teal-400',
+              },
+            ].map((card) => {
+              const Icon = card.Icon;
+              return (
+                <div
+                  key={card.title}
+                  className={`group relative overflow-hidden flex flex-col justify-between p-7 rounded-3xl bg-gradient-to-br from-[#171d31] via-[#121726] to-[#0d111d] border shadow-lg hover:-translate-y-1.5 hover:shadow-2xl transition-all duration-300 ease-out text-left ${card.cardClass}`}
+                >
+                  <div className={`absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r ${card.topBar} opacity-55 group-hover:opacity-100 transition-opacity duration-300`} />
+                  <div className={`absolute -top-12 -right-12 w-36 h-36 rounded-full blur-3xl opacity-35 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none ${card.glow}`} />
 
-            {/* Feature 2 */}
-            <div className="p-7 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-violet-500/40 transition-all group">
-              <div className="w-12 h-12 rounded-xl bg-violet-500/10 text-violet-400 border border-violet-500/20 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
-                <Zap className="w-6 h-6" />
-              </div>
-              <h3 className="text-xl font-bold text-white mb-2">Multi-Agent Swarm Controller</h3>
-              <p className="text-sm text-slate-400 leading-relaxed">
-                UNI commands the AI Reel Maker, Photoshoots, Ad Generator, and Leads CRM. One instruction triggers a coordinated multi-channel rollout.
-              </p>
-            </div>
+                  <div className="relative z-10">
+                    <div className="flex items-start justify-between gap-3 mb-5">
+                      <div className={`w-12 h-12 rounded-2xl border flex items-center justify-center shrink-0 shadow-sm group-hover:scale-110 group-hover:-rotate-3 transition-all duration-300 ease-out ${card.iconWrap}`}>
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium border ${card.badgeClass}`}>
+                        {card.badge}
+                      </span>
+                    </div>
 
-            {/* Feature 3 */}
-            <div className="p-7 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-emerald-500/40 transition-all group">
-              <div className="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
-                <MessageCircle className="w-6 h-6" />
-              </div>
-              <h3 className="text-xl font-bold text-white mb-2">Proactive Social Morning Briefs</h3>
-              <p className="text-sm text-slate-400 leading-relaxed">
-                UNI alerts you before you even ask: "Good morning! Yesterday's reel drove 14 inquiries and ₹34,000 in sales. Should I boost it today with ₹500 ad spend?"
-              </p>
-            </div>
+                    <h3 className={`text-lg font-medium text-white mb-2 transition-colors duration-300 ${card.titleHover}`}>
+                      {card.title}
+                    </h3>
+                    <p className="text-slate-400 text-[13px] leading-relaxed">
+                      {card.description}
+                    </p>
+                  </div>
 
-            {/* Feature 4 */}
-            <div className="p-7 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-pink-500/40 transition-all group">
-              <div className="w-12 h-12 rounded-xl bg-pink-500/10 text-pink-400 border border-pink-500/20 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
-                <QrCode className="w-6 h-6" />
-              </div>
-              <h3 className="text-xl font-bold text-white mb-2">Direct UPI & Revenue Attribution</h3>
-              <p className="text-sm text-slate-400 leading-relaxed">
-                Unlike ChatGPT which only writes copy, UNI tracks the entire money flow from reel view to customer Customer chat and Razorpay UPI settlement.
-              </p>
-            </div>
-
-            {/* Feature 5 */}
-            <div className="p-7 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-amber-500/40 transition-all group">
-              <div className="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
-                <TrendingUp className="w-6 h-6" />
-              </div>
-              <h3 className="text-xl font-bold text-white mb-2">Strategic Profit Planning</h3>
-              <p className="text-sm text-slate-400 leading-relaxed">
-                Ask UNI: "How do I double my online saree orders for Karwa Chauth?" and get a mathematical plan covering photoshoot sets, ad budget, and DM follow-ups.
-              </p>
-            </div>
-
-            {/* Feature 6 */}
-            <div className="p-7 rounded-2xl bg-slate-900/70 border border-slate-800 hover:border-teal-500/40 transition-all group">
-              <div className="w-12 h-12 rounded-xl bg-teal-500/10 text-teal-400 border border-teal-500/20 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
-                <ShieldCheck className="w-6 h-6" />
-              </div>
-              <h3 className="text-xl font-bold text-white mb-2">Emergency Pause & Flash Sales</h3>
-              <p className="text-sm text-slate-400 leading-relaxed">
-                If an item runs out of stock, say: "UNI, pause the Banarasi saree ads and launch an emergency 24-hr flash sale on velvet mojaris instead."
-              </p>
-            </div>
+                  <div className="relative z-10 mt-5 pt-4 border-t border-white/5 flex items-center gap-2">
+                    <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${card.dot}`} />
+                    <span className="text-[11px] font-medium text-slate-300/80">
+                      {card.footer}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -389,10 +452,10 @@ export default function UNIAIPage() {
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-cyan-500/15 blur-[150px] rounded-full pointer-events-none -z-10" />
 
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-xs font-bold uppercase tracking-wider mb-6">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-xs font-medium uppercase tracking-wider mb-6">
             <Sparkles className="w-3.5 h-3.5" /> Start Free Today
           </div>
-          <h2 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight mb-6 leading-tight">
+          <h2 className="text-4xl sm:text-5xl lg:text-6xl font-normal tracking-tight mb-6 leading-tight">
             Talk to UNI AI Today. Experience the Future of Business Management.
           </h2>
           <p className="text-slate-400 text-lg sm:text-xl mb-10 max-w-2xl mx-auto">
@@ -401,7 +464,7 @@ export default function UNIAIPage() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Button
               size="lg"
-              className="w-full sm:w-auto h-16 px-10 text-lg rounded-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold shadow-[0_0_40px_rgba(6,182,212,0.35)] transition-all hover:scale-105 border-0"
+              className="w-full sm:w-auto h-16 px-10 text-lg rounded-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-medium shadow-[0_0_40px_rgba(6,182,212,0.35)] transition-all hover:scale-105 border-0"
               asChild
             >
               <Link href="/login/user">Launch UNI AI Free</Link>

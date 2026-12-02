@@ -175,10 +175,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
 
       // If already on onboarding, let them stay unless complete
-      if (isOnboardingRoute || isCreatorOnboardingRoute) {
+      if (isOnboardingRoute) {
         if (isOnboardingComplete && role !== 'admin') {
           router.replace(getDashboardRouteForRole(role));
         }
+        return;
+      }
+      if (isCreatorOnboardingRoute) {
+        // Creator onboarding manages its own completion flow via CreatorOnboardingContainer
         return;
       }
 

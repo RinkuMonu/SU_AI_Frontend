@@ -101,21 +101,22 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
   const cleanUsername = profile?.username || (user as any)?.username;
   const displaySubtitle = mounted ? (cleanUsername ? `@${cleanUsername.replace(/^@/, '')}` : (user?.email || user?.phone || user?.phone_number || 'Creator Partner')) : 'Creator Partner';
   const userInitial = displayName.charAt(0).toUpperCase();
+  const isChats = pathname?.startsWith('/influencer/chats');
+  const isPortfolio = pathname === '/influencer/portfolio';
 
   return (
-    <div className="min-h-screen bg-[#08090d] text-white antialiased selection:bg-[#be32ff]/30 relative">
+    <div className={`min-h-screen bg-[#08090d] text-white antialiased selection:bg-[#be32ff]/30 relative ${isChats ? 'h-[100dvh] overflow-hidden md:h-auto md:overflow-visible' : ''}`}>
       {/* Mobile Top Header */}
-      <header className="md:hidden flex items-center justify-between px-4 h-16 border-b border-white/10 bg-[#0d0e15]/95 backdrop-blur-md sticky top-0 z-40">
+      <header className="md:hidden flex items-center justify-between px-4 h-16 border-b border-white/10 bg-[#0d0e15]/95 backdrop-blur-md sticky top-0 z-40 shrink-0">
         <Link href="/influencer" className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#FC9A5D] via-[#F0449B] to-[#BE32FF] p-0.5 shadow-md shadow-purple-500/30">
-            <div className="w-full h-full bg-[#0B0C13] rounded-[10px] flex items-center justify-center font-black text-xs text-transparent bg-clip-text bg-gradient-to-tr from-[#FC9A5D] to-[#BE32FF]">
-              DG
-            </div>
-          </div>
-          <div>
-            <span className="font-extrabold text-sm text-white tracking-tight">DhandaGrow</span>
-            <span className="text-[10px] font-bold text-[#f0449b] ml-1">AI</span>
-          </div>
+          <img
+            src="/images/dhandagrow-text-logo.png"
+            alt="DhandaGrow AI"
+            className="h-7 w-auto max-w-[150px] object-contain select-none"
+          />
+          <span className="text-[10px] font-bold text-[#f0449b] px-1.5 py-0.5 rounded-md bg-[#f0449b]/10 border border-[#f0449b]/20">
+            Creator Hub
+          </span>
         </Link>
         <button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -129,21 +130,15 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
       <aside className="w-64 border-r border-white/10 bg-[#0b0c13] flex-col hidden md:flex fixed top-0 left-0 h-full z-30 shadow-2xl">
         {/* Brand Header */}
         <div className="h-20 flex items-center justify-between px-5 border-b border-white/10 bg-gradient-to-b from-white/[0.02] to-transparent">
-          <Link href="/influencer" className="flex items-center gap-2.5 min-w-0 group">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#FC9A5D] via-[#F0449B] to-[#BE32FF] p-0.5 shadow-lg shadow-purple-500/20 group-hover:scale-105 transition-transform">
-              <div className="w-full h-full bg-[#0B0C13] rounded-[10px] flex items-center justify-center">
-                <span className="font-black text-xs text-transparent bg-clip-text bg-gradient-to-tr from-[#FC9A5D] via-[#F0449B] to-[#BE32FF]">
-                  DG
-                </span>
-              </div>
-            </div>
-            <div className="leading-tight min-w-0">
-              <div className="flex items-center gap-1">
-                <span className="font-extrabold text-sm text-white tracking-tight">DhandaGrow</span>
-                <span className="text-[10px] font-black text-[#f0449b]">AI</span>
-              </div>
-              <p className="text-[10px] font-medium text-neutral-400 tracking-wider">Creator Hub</p>
-            </div>
+          <Link href="/influencer" className="flex flex-col justify-center min-w-0 group">
+            <img
+              src="/images/dhandagrow-text-logo.png"
+              alt="DhandaGrow AI"
+              className="h-8 w-auto max-w-[195px] object-contain select-none group-hover:opacity-90 transition-opacity"
+            />
+            <span className="text-[10px] font-semibold text-neutral-400 tracking-wider pl-0.5 mt-0.5">
+              Creator Hub
+            </span>
           </Link>
         </div>
 
@@ -156,20 +151,20 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
               <Link
                 key={item.name}
                 href={item.href}
-                className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl transition-all duration-200 text-xs font-semibold group ${
+                className={`flex items-center justify-between px-4 py-2.5 rounded-xl transition-all duration-200 text-[13px] font-medium tracking-[0.035em] group ${
                   isActive
                     ? "bg-gradient-to-r from-[#BE32FF] to-[#EC4899] text-white shadow-[0_0_20px_rgba(190,50,255,0.4)]"
                     : "text-neutral-300 hover:text-white hover:bg-white/[0.05]"
                 }`}
               >
-                <div className="flex items-center gap-3 min-w-0">
+                <div className="flex items-center gap-3.5 min-w-0">
                   <Icon className={`w-4 h-4 shrink-0 transition-colors ${
                     isActive ? "text-white" : "text-neutral-400 group-hover:text-white"
                   }`} />
-                  <span className="truncate">{item.name}</span>
+                  <span className="truncate tracking-[0.035em]">{item.name}</span>
                 </div>
                 {item.badge !== undefined && item.badge !== null && Number(item.badge) > 0 && (
-                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                  <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${
                     isActive 
                       ? "bg-white text-[#be32ff] shadow" 
                       : "bg-[#f0449b] text-white shadow-[0_0_10px_rgba(240,68,155,0.5)]"
@@ -185,10 +180,10 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
           <div className="pt-4 mt-4 border-t border-white/5">
             <Link
               href="/dashboard"
-              className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-neutral-400 hover:text-white hover:bg-white/[0.04] transition-colors"
+              className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl text-xs font-medium tracking-[0.035em] text-neutral-400 hover:text-white hover:bg-white/[0.04] transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5 text-neutral-500" />
-              <span>Switch to Brand App</span>
+              <span className="tracking-[0.035em]">Switch to Brand App</span>
             </Link>
           </div>
         </div>
@@ -245,9 +240,15 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
         <div className="md:hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex">
           <div className="w-72 bg-[#0b0c13] h-full border-r border-white/10 flex flex-col p-4 animate-in slide-in-from-left duration-200">
             <div className="flex items-center justify-between pb-4 border-b border-white/10">
-              <Link href="/influencer" className="flex items-center gap-2">
-                <span className="font-extrabold text-sm text-white">DhandaGrow AI</span>
-                <span className="text-[10px] text-[#f0449b]">Creator Hub</span>
+              <Link href="/influencer" className="flex flex-col justify-center">
+                <img
+                  src="/images/dhandagrow-text-logo.png"
+                  alt="DhandaGrow AI"
+                  className="h-7 w-auto max-w-[160px] object-contain select-none"
+                />
+                <span className="text-[10px] font-semibold text-neutral-400 tracking-wider pl-0.5 mt-0.5">
+                  Creator Hub
+                </span>
               </Link>
               <button
                 onClick={() => setMobileMenuOpen(false)}
@@ -265,18 +266,18 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
                     key={item.name}
                     href={item.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold ${
+                    className={`flex items-center justify-between px-4 py-2.5 rounded-xl text-[13px] font-medium tracking-[0.035em] ${
                       isActive
                         ? "bg-gradient-to-r from-[#BE32FF] to-[#EC4899] text-white shadow-md"
                         : "text-neutral-300 hover:text-white hover:bg-white/5"
                     }`}
                   >
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-3.5">
                       <Icon className="w-4 h-4 text-white" />
-                      <span>{item.name}</span>
+                      <span className="tracking-[0.035em]">{item.name}</span>
                     </div>
                     {item.badge !== undefined && item.badge !== null && Number(item.badge) > 0 && (
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-[#be32ff]">
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white text-[#be32ff]">
                         {item.badge}
                       </span>
                     )}
@@ -299,8 +300,8 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
       )}
 
       {/* Main Content Area */}
-      <div className="w-full md:pl-64 flex flex-col min-h-screen bg-[#08090d] min-w-0 overflow-x-hidden">
-        <main className="flex-1 p-3 sm:p-5 md:p-6 w-full max-w-7xl mx-auto min-w-0">
+      <div className={`w-full md:pl-64 flex flex-col bg-[#08090d] min-w-0 ${isChats ? 'h-[calc(100dvh-4rem)] md:h-auto md:min-h-screen overflow-hidden md:overflow-x-hidden' : 'min-h-screen overflow-x-hidden'}`}>
+        <main className={`flex-1 w-full max-w-7xl mx-auto min-w-0 flex flex-col ${isChats ? 'p-0 sm:p-5 md:p-6 h-full' : isPortfolio ? 'p-3 sm:p-5 md:p-6 pb-1 sm:pb-2' : 'p-3 sm:p-5 md:p-6'}`}>
           {children}
         </main>
       </div>

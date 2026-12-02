@@ -272,12 +272,12 @@ export function FeatureShowcaseSection({ feature }: { feature: FeatureShowcaseKe
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <header className="mx-auto mb-6 max-w-4xl text-center sm:mb-8">
           <span
-            className="mb-3 inline-block text-xs font-bold uppercase tracking-[0.18em] sm:text-sm"
+            className="mb-3 inline-block text-xs font-medium uppercase tracking-[0.18em] sm:text-sm"
             style={{ color: content.accent }}
           >
             {content.eyebrow}
           </span>
-          <h2 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl md:text-5xl">
+          <h2 className="text-3xl font-medium tracking-tight text-slate-900 sm:text-4xl md:text-5xl">
             {content.title}
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base sm:leading-7">
@@ -320,12 +320,12 @@ export function FeatureShowcaseSection({ feature }: { feature: FeatureShowcaseKe
                       background: `radial-gradient(circle at ${index % 2 === 0 ? '80% 20%' : '20% 80%'}, ${content.accent} 0%, transparent 55%), linear-gradient(${135 + index * 18}deg, #10172d, #30114a 65%, #111827)`,
                     }}
                   >
-                    <span className="relative z-10 w-fit rounded-full border border-white/30 bg-black/20 px-2 py-1 text-[7px] font-bold uppercase tracking-[0.14em] text-white/90 sm:text-[8px]">
+                    <span className="relative z-10 w-fit rounded-full border border-white/30 bg-black/20 px-2 py-1 text-[7px] font-medium uppercase tracking-[0.14em] text-white/90 sm:text-[8px]">
                       {item.category}
                     </span>
                     <div className="pointer-events-none absolute -right-6 top-1/4 h-24 w-24 rounded-full border border-white/20 sm:h-36 sm:w-36" aria-hidden="true" />
                     <div className="pointer-events-none absolute -right-1 top-1/3 h-16 w-16 rounded-full border border-white/20 sm:h-24 sm:w-24" aria-hidden="true" />
-                    <h3 className="relative z-10 max-w-[13ch] text-base font-extrabold leading-tight tracking-tight sm:text-xl">
+                    <h3 className="relative z-10 max-w-[13ch] text-base font-medium leading-tight tracking-tight sm:text-xl">
                       {item.title}
                     </h3>
                   </div>
@@ -353,9 +353,9 @@ export function FeatureShowcaseSection({ feature }: { feature: FeatureShowcaseKe
               >
                 {item.category}
               </span>
-              <h3 className="font-serif text-base font-bold leading-snug text-slate-900 sm:text-lg">{item.title}</h3>
+              <h3 className="font-serif text-base font-medium leading-snug text-slate-900 sm:text-lg">{item.title}</h3>
               <p className="mt-2 text-xs leading-relaxed text-slate-600 sm:text-sm">{item.description}</p>
-              <span className="mt-4 block text-[10px] font-bold uppercase tracking-wider text-slate-400">Concept 0{index + 1}</span>
+              <span className="mt-4 block text-[10px] font-medium uppercase tracking-wider text-slate-400">Concept 0{index + 1}</span>
             </article>
           ))}
         </div>

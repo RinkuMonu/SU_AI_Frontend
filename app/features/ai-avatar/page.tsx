@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { Button } from '@/components/ui/button';
@@ -20,59 +21,62 @@ export default function AIAvatarPage() {
             </span>
           </div>
           
-          <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold text-slate-900 mb-6 tracking-tight leading-[1.1]">
-            Your Brand's <br/>
+          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-slate-900 mb-5 sm:mb-6 tracking-tight leading-[1.1]">
+            Your Brand&apos;s <br/>
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">New Face.</span>
           </h1>
           
-          <p className="text-xl md:text-[22px] text-slate-600 leading-relaxed max-w-lg font-medium mb-8">
+          <p className="text-base sm:text-xl md:text-[22px] text-slate-600 leading-relaxed max-w-lg font-medium mb-7 sm:mb-8">
             Create professional presenter videos in minutes. Just type your script, choose an AI actor (or clone yourself!), and let our engine generate a studio-quality video with perfect lip-sync.
           </p>
           
-          <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
-            <Button size="lg" className="h-14 px-8 text-base rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-lg shadow-blue-500/30 hover:shadow-xl hover:shadow-blue-500/50 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 border-0 flex items-center gap-2 cursor-pointer group" asChild>
-              <a href="/download">
-                Create First Video <Play className="w-4 h-4 fill-current group-hover:translate-x-1 transition-transform duration-300" />
-              </a>
-            </Button>
-            <Button size="lg" variant="outline" className="h-14 px-8 text-base rounded-2xl bg-white hover:bg-slate-50 text-slate-800 hover:text-blue-600 border-2 border-slate-200 hover:border-blue-300 shadow-sm hover:shadow-lg hover:shadow-blue-500/10 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 font-bold flex items-center gap-2 cursor-pointer" asChild>
-              <a href="/features/ai-reel-maker">
-                View Reels Example
-              </a>
-            </Button>
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 w-full sm:w-auto">
+            <Link
+              href="/download"
+              className="w-full sm:w-auto h-12 sm:h-14 px-6 sm:px-8 text-sm sm:text-base rounded-xl sm:rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-lg shadow-blue-500/30 hover:shadow-xl hover:shadow-blue-500/50 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer group"
+            >
+              <span>Create First Video</span>
+              <Play className="w-4 h-4 fill-current shrink-0 group-hover:translate-x-1 transition-transform duration-300" />
+            </Link>
+            <Link
+              href="/features/ai-reel-maker"
+              className="w-full sm:w-auto h-12 sm:h-14 px-7 text-sm sm:text-base font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 hover:border-slate-300 rounded-xl sm:rounded-2xl shadow-sm hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer text-center"
+            >
+              <span>View Reels Example</span>
+            </Link>
           </div>
         </div>
 
         {/* Custom Video Player Mockup */}
         <div className="w-full lg:w-1/2 relative">
           <div className="absolute -inset-4 bg-gradient-to-br from-blue-500/20 to-purple-500/20 blur-2xl rounded-[40px] z-0" />
-          <div className="relative z-10 bg-white rounded-[32px] p-3 shadow-2xl border border-slate-100">
-            <div className="relative aspect-video rounded-3xl overflow-hidden bg-slate-900 group cursor-pointer">
+          <div className="relative z-10 bg-white rounded-[24px] sm:rounded-[32px] p-2.5 sm:p-3 shadow-2xl border border-slate-100">
+            <div className="relative aspect-video rounded-2xl sm:rounded-3xl overflow-hidden bg-slate-900 group cursor-pointer">
               {/* Fake Video Thumbnail */}
               <img src="/images/about-analytics.jpg" alt="AI Avatar" className="w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-700" />
               
               {/* Play Button Overlay */}
               <div className="absolute inset-0 flex items-center justify-center">
-                <div className="w-20 h-20 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center border border-white/30 shadow-[0_0_40px_rgba(0,0,0,0.3)] group-hover:scale-110 transition-transform">
-                  <Play className="w-8 h-8 text-white fill-white ml-1" />
+                <div className="w-14 h-14 sm:w-20 sm:h-20 bg-white/20 backdrop-blur-md rounded-full flex items-center justify-center border border-white/30 shadow-[0_0_40px_rgba(0,0,0,0.3)] group-hover:scale-110 transition-transform">
+                  <Play className="w-6 h-6 sm:w-8 sm:h-8 text-white fill-white ml-0.5 sm:ml-1" />
                 </div>
               </div>
 
               {/* Lower Thirds UI */}
-              <div className="absolute bottom-6 left-6 right-6 flex items-end justify-between">
-                <div className="bg-white/90 backdrop-blur px-4 py-3 rounded-2xl shadow-lg">
-                  <p className="text-sm font-bold text-slate-900 leading-tight">"Welcome to DhandaGrow!"</p>
-                  <div className="flex items-center gap-2 mt-2">
+              <div className="absolute bottom-3 left-3 right-3 sm:bottom-6 sm:left-6 sm:right-6 flex items-end justify-between gap-2">
+                <div className="bg-white/95 backdrop-blur px-3 py-2 sm:px-4 sm:py-3 rounded-xl sm:rounded-2xl shadow-lg min-w-0">
+                  <p className="text-xs sm:text-sm font-bold text-slate-900 leading-tight">&ldquo;Welcome to DhandaGrow!&rdquo;</p>
+                  <div className="flex items-center gap-2 mt-1.5 sm:mt-2">
                      <div className="flex gap-1">
                        {[...Array(5)].map((_, i) => (
-                         <div key={i} className="w-1 h-3 bg-blue-500 rounded-full animate-pulse" style={{ animationDelay: `${i * 0.1}s` }} />
+                         <div key={i} className="w-1 h-2.5 sm:h-3 bg-blue-500 rounded-full animate-pulse" style={{ animationDelay: `${i * 0.1}s` }} />
                        ))}
                      </div>
-                     <span className="text-xs font-semibold text-slate-500 uppercase">Hindi (India)</span>
+                     <span className="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase">Hindi (India)</span>
                   </div>
                 </div>
-                <div className="w-10 h-10 bg-black/50 backdrop-blur rounded-full flex items-center justify-center border border-white/20">
-                  <Volume2 className="w-4 h-4 text-white" />
+                <div className="w-8 h-8 sm:w-10 sm:h-10 bg-black/50 backdrop-blur rounded-full flex items-center justify-center border border-white/20 shrink-0">
+                  <Volume2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" />
                 </div>
               </div>
             </div>
@@ -171,7 +175,7 @@ export default function AIAvatarPage() {
              </div>
              <div className="w-full md:w-80 bg-slate-900 rounded-xl p-4 border border-slate-700 shrink-0">
                <div className="text-sm text-slate-300 font-mono">
-                 "Namaste! Are you looking to grow your business online? DhandaGrow can help you..."
+                 &ldquo;Namaste! Are you looking to grow your business online? DhandaGrow can help you...&rdquo;
                  <span className="w-2 h-4 inline-block bg-indigo-500 ml-1 animate-pulse" />
                </div>
              </div>

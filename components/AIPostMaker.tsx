@@ -2,18 +2,18 @@
 
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
-import { 
-  Sparkles, 
-  Wand2, 
-  Layers, 
-  Heart, 
-  MessageCircle, 
-  Share2, 
-  Bookmark, 
-  CheckCircle2, 
-  Radio, 
-  Send, 
-  PartyPopper, 
+import {
+  Sparkles,
+  Wand2,
+  Layers,
+  Heart,
+  MessageCircle,
+  Share2,
+  Bookmark,
+  CheckCircle2,
+  Radio,
+  Send,
+  PartyPopper,
   Check,
   Palette
 } from 'lucide-react';
@@ -156,26 +156,26 @@ const KEYBOARD_ROWS = [
 export function AIPostMaker() {
   const [activePresetIndex, setActivePresetIndex] = useState<number>(0);
   const [displayedText, setDisplayedText] = useState<string>('');
-  
+
   // Phase state machine:
   // typing -> tap_button -> generating -> showing_post -> publishing -> published_popup -> next preset
   const [phase, setPhase] = useState<PostMakerPhase>('typing');
-  
+
   const [generatingProgress, setGeneratingProgress] = useState<number>(0);
   const [generatingStage, setGeneratingStage] = useState<string>('');
-  
+
   const [publishedChannels, setPublishedChannels] = useState<string[]>([]);
   const [publishingProgress, setPublishingProgress] = useState<number>(0);
 
   const activePreset = POST_PRESETS[activePresetIndex];
 
   // Derived active key for virtual keyboard glow - No separate setState needed!
-  const activeKey = 
-    phase === 'tap_button' 
-      ? 'Return' 
+  const activeKey =
+    phase === 'tap_button'
+      ? 'Return'
       : phase === 'typing' && displayedText.length > 0
-      ? (displayedText[displayedText.length - 1] === ' ' ? 'space' : displayedText[displayedText.length - 1].toUpperCase())
-      : '';
+        ? (displayedText[displayedText.length - 1] === ' ' ? 'space' : displayedText[displayedText.length - 1].toUpperCase())
+        : '';
 
   // Self-running autonomous loop with bulletproof timer tracking
   useEffect(() => {
@@ -320,34 +320,34 @@ export function AIPostMaker() {
 
   return (
     <section id="ai-posts" className="pt-6 sm:pt-8 lg:pt-10 pb-12 sm:pb-16 bg-gradient-to-b from-[#f8f9fe] via-white to-[#f9faff] border-b border-slate-100 relative overflow-hidden select-none scroll-mt-20">
-      
+
       {/* Ambient Radial Glows */}
       <div className="absolute top-1/4 left-1/4 w-[500px] h-[350px] bg-cyan-100/40 blur-[130px] rounded-full pointer-events-none" />
       <div className="absolute bottom-10 right-1/4 w-[520px] h-[360px] bg-indigo-100/40 blur-[130px] rounded-full pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        
+
         {/* Main 2-Column Showcase: Left = Device Preview, Right = Content Studio Panel */}
         <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          
+
           {/* ============================================================
               LEFT COLUMN: Device Mockup with Virtual Keyboard & Backlight Glow
               "isme device proive left side m aaye"
              ============================================================ */}
           <div className="lg:col-span-6 flex flex-col items-center justify-start w-full order-2 lg:order-1 relative group">
-            
+
             {/* Ambient Backlight Glow behind device */}
             <div className="absolute -inset-4 bg-gradient-to-tr from-cyan-500/20 via-blue-500/10 to-indigo-500/20 rounded-[50px] blur-2xl -z-10 opacity-70 group-hover:opacity-100 transition-opacity duration-700" />
 
             {/* Tablet Chassis with subtle hover float */}
             <div className="relative w-full max-w-[430px] sm:max-w-[470px] bg-slate-900 rounded-[40px] p-3 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.35),0_0_0_1px_rgba(255,255,255,0.15)] ring-1 ring-slate-800 transform transition-transform duration-700 hover:scale-[1.01]">
-              
+
               {/* Outer Bezel */}
               <div className="absolute inset-0 rounded-[40px] border-2 border-white/20 pointer-events-none" />
 
               {/* Inner Tablet Display */}
               <div className="relative w-full aspect-[4/5] rounded-[32px] overflow-hidden bg-slate-950 flex flex-col justify-between">
-                
+
                 {/* 1. Tablet Top Status Bar */}
                 <div className="pt-2 px-4 flex items-center justify-between z-30 pointer-events-none text-white/80">
                   <span className="text-[11px] font-bold">10:42 AM</span>
@@ -359,11 +359,11 @@ export function AIPostMaker() {
 
                 {/* 2. Main Content Canvas */}
                 <div className="relative flex-1 w-full h-full flex flex-col justify-center items-center p-3 overflow-hidden">
-                  
+
                   {/* (A) WORKSPACE CANVAS during TYPING & TAP_BUTTON */}
                   {(phase === 'typing' || phase === 'tap_button') && (
                     <div className="w-full max-w-[360px] h-full flex flex-col justify-start items-center pt-2 text-center animate-fadeIn">
-                      
+
                       {/* Top Canvas Header Bar */}
                       <div className="w-full bg-slate-900/90 border border-white/10 rounded-2xl p-3 mb-2 flex items-center justify-between shadow-lg">
                         <div className="flex items-center gap-2">
@@ -383,7 +383,7 @@ export function AIPostMaker() {
                       {/* Creative Draft Wireframe Blueprint */}
                       <div className="w-full flex-1 max-h-[160px] sm:max-h-[180px] rounded-2xl border-2 border-dashed border-cyan-500/40 bg-cyan-950/20 p-4 flex flex-col items-center justify-center relative overflow-hidden">
                         <div className="absolute inset-0 bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:16px_16px] opacity-20" />
-                        
+
                         <div className="relative z-10 flex flex-col items-center">
                           <div className="w-10 h-10 rounded-2xl bg-slate-900/90 border border-cyan-400/40 flex items-center justify-center mb-2 shadow-lg shadow-cyan-500/20">
                             <Palette className="w-5 h-5 text-cyan-400 animate-pulse" />
@@ -403,7 +403,7 @@ export function AIPostMaker() {
                   {/* (B) GENERATED POST MOCKUP (Visible during showing_post, publishing, published_popup) */}
                   {(phase === 'showing_post' || phase === 'publishing' || phase === 'published_popup') && (
                     <div className="w-full max-w-[360px] bg-white rounded-2xl overflow-hidden shadow-2xl border border-slate-200/80 transition-all duration-700 scale-100 opacity-100 animate-fadeIn">
-                      
+
                       {/* Post Header */}
                       <div className="px-3 py-2 flex items-center justify-between border-b border-slate-100 bg-slate-50/50">
                         <div className="flex items-center gap-2">
@@ -469,13 +469,12 @@ export function AIPostMaker() {
                     "make it with preview devices keyyboard and type prompt and keybord bnd ho jayegaa"
                    ============================================================ */}
                 <div
-                  className={`absolute inset-x-0 bottom-0 bg-slate-900/98 backdrop-blur-2xl border-t border-white/15 p-2.5 pb-4 transition-transform duration-500 ease-in-out z-40 ${
-                    phase === 'typing' || phase === 'tap_button'
-                      ? 'translate-y-0 opacity-100'
-                      : 'translate-y-full opacity-0 pointer-events-none'
-                  }`}
+                  className={`absolute inset-x-0 bottom-0 bg-slate-900/98 backdrop-blur-2xl border-t border-white/15 p-2.5 pb-4 transition-transform duration-500 ease-in-out z-40 ${phase === 'typing' || phase === 'tap_button'
+                    ? 'translate-y-0 opacity-100'
+                    : 'translate-y-full opacity-0 pointer-events-none'
+                    }`}
                 >
-                  
+
                   {/* Prompt Text Bar above keyboard - FULL PROMPT DISPLAYED WITH ZERO TRUNCATE */}
                   <div className="mb-2.5 px-3 py-2 bg-slate-800/95 rounded-xl border border-white/20 text-left shadow-inner flex flex-col justify-between">
                     <div className="flex items-center justify-between mb-1">
@@ -509,21 +508,19 @@ export function AIPostMaker() {
                           return (
                             <div
                               key={key}
-                              className={`h-7 sm:h-8 flex items-center justify-center rounded-md text-[10px] sm:text-xs font-bold transition-all duration-100 ${
-                                isWide
-                                  ? key === 'space'
-                                    ? 'w-36 bg-slate-700/80 text-white/80'
-                                    : key === 'Return'
+                              className={`h-7 sm:h-8 flex items-center justify-center rounded-md text-[10px] sm:text-xs font-bold transition-all duration-100 ${isWide
+                                ? key === 'space'
+                                  ? 'w-36 bg-slate-700/80 text-white/80'
+                                  : key === 'Return'
                                     ? phase === 'tap_button'
                                       ? 'px-3 bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 font-black shadow-lg shadow-cyan-500/50 scale-105'
                                       : 'px-2.5 bg-slate-700/90 text-white/90'
                                     : 'px-2.5 bg-slate-700/90 text-white/90'
-                                  : 'w-7 sm:w-8 bg-slate-800 text-white'
-                              } ${
-                                isPressed && key !== 'Return'
+                                : 'w-7 sm:w-8 bg-slate-800 text-white'
+                                } ${isPressed && key !== 'Return'
                                   ? 'bg-gradient-to-tr from-cyan-400 to-blue-500 text-slate-950 scale-105 shadow-md shadow-cyan-500/40 font-black'
                                   : 'border border-white/10 shadow-xs'
-                              }`}
+                                }`}
                             >
                               {key}
                             </div>
@@ -542,7 +539,7 @@ export function AIPostMaker() {
                    ============================================================ */}
                 {phase === 'generating' && (
                   <div className="absolute inset-0 z-40 bg-slate-950/90 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center text-white animate-fadeIn pointer-events-none">
-                    
+
                     {/* Pulsing AI Generator Icon */}
                     <div className="relative w-20 h-20 mx-auto mb-4 flex items-center justify-center">
                       <div className="absolute inset-0 rounded-3xl bg-gradient-to-tr from-cyan-500 via-blue-600 to-indigo-600 blur-lg opacity-40 animate-pulse" />
@@ -581,7 +578,7 @@ export function AIPostMaker() {
                    ============================================================ */}
                 {phase === 'publishing' && (
                   <div className="absolute inset-0 z-40 bg-slate-950/85 backdrop-blur-md flex flex-col justify-between p-5 text-white animate-fadeIn pointer-events-none">
-                    
+
                     {/* Header */}
                     <div className="pt-4 text-center">
                       <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 text-[10px] font-bold uppercase tracking-wider mb-1.5">
@@ -603,11 +600,10 @@ export function AIPostMaker() {
                         return (
                           <div
                             key={channel.id}
-                            className={`p-2 rounded-xl border transition-all duration-300 flex items-center justify-between ${
-                              isDone
-                                ? 'bg-white/10 border-emerald-500/50 shadow-xs'
-                                : 'bg-white/5 border-white/10'
-                            }`}
+                            className={`p-2 rounded-xl border transition-all duration-300 flex items-center justify-between ${isDone
+                              ? 'bg-white/10 border-emerald-500/50 shadow-xs'
+                              : 'bg-white/5 border-white/10'
+                              }`}
                           >
                             <div className="flex items-center gap-2">
                               <div className={`w-7 h-7 rounded-lg bg-gradient-to-tr ${channel.gradient} flex items-center justify-center shrink-0`}>
@@ -620,22 +616,22 @@ export function AIPostMaker() {
                                 )}
                                 {channel.id === 'facebook' && (
                                   <svg className="w-3.5 h-3.5 fill-white" viewBox="0 0 24 24">
-                                    <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+                                    <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
                                   </svg>
                                 )}
                                 {channel.id === 'linkedin' && (
                                   <svg className="w-3.5 h-3.5 fill-white" viewBox="0 0 24 24">
-                                    <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+                                    <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
                                   </svg>
                                 )}
                                 {channel.id === 'twitter' && (
                                   <svg className="w-3.5 h-3.5 fill-white" viewBox="0 0 24 24">
-                                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                                   </svg>
                                 )}
                                 {channel.id === 'pinterest' && (
                                   <svg className="w-3.5 h-3.5 fill-white" viewBox="0 0 24 24">
-                                    <path d="M12 0C5.373 0 0 5.373 0 12c0 5.084 3.163 9.426 7.627 11.174-.105-.949-.2-2.405.042-3.441.218-.937 1.407-5.965 1.407-5.965s-.359-.719-.359-1.782c0-1.668.967-2.914 2.171-2.914 1.023 0 1.518.769 1.518 1.69 0 1.029-.655 2.568-.994 3.995-.283 1.194.599 2.169 1.777 2.169 2.133 0 3.772-2.249 3.772-5.495 0-2.873-2.064-4.882-5.012-4.882-3.414 0-5.418 2.561-5.418 5.207 0 1.031.397 2.138.893 2.738a.36.36 0 0 1 .083.345l-.333 1.36c-.053.22-.174.267-.402.161-1.499-.698-2.436-2.889-2.436-4.649 0-3.785 2.75-7.262 7.929-7.262 4.163 0 7.398 2.967 7.398 6.931 0 4.136-2.607 7.464-6.227 7.464-1.216 0-2.359-.631-2.75-1.378l-.748 2.853c-.271 1.043-1.002 2.35-1.492 3.146C9.57 23.812 10.763 24 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0z"/>
+                                    <path d="M12 0C5.373 0 0 5.373 0 12c0 5.084 3.163 9.426 7.627 11.174-.105-.949-.2-2.405.042-3.441.218-.937 1.407-5.965 1.407-5.965s-.359-.719-.359-1.782c0-1.668.967-2.914 2.171-2.914 1.023 0 1.518.769 1.518 1.69 0 1.029-.655 2.568-.994 3.995-.283 1.194.599 2.169 1.777 2.169 2.133 0 3.772-2.249 3.772-5.495 0-2.873-2.064-4.882-5.012-4.882-3.414 0-5.418 2.561-5.418 5.207 0 1.031.397 2.138.893 2.738a.36.36 0 0 1 .083.345l-.333 1.36c-.053.22-.174.267-.402.161-1.499-.698-2.436-2.889-2.436-4.649 0-3.785 2.75-7.262 7.929-7.262 4.163 0 7.398 2.967 7.398 6.931 0 4.136-2.607 7.464-6.227 7.464-1.216 0-2.359-.631-2.75-1.378l-.748 2.853c-.271 1.043-1.002 2.35-1.492 3.146C9.57 23.812 10.763 24 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0z" />
                                   </svg>
                                 )}
                               </div>
@@ -690,9 +686,9 @@ export function AIPostMaker() {
                    ============================================================ */}
                 {phase === 'published_popup' && (
                   <div className="absolute inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex flex-col items-center justify-center p-4 text-center text-white animate-fadeIn pointer-events-none">
-                    
+
                     <div className="w-full max-w-[340px] bg-gradient-to-b from-slate-900/95 to-black/95 border border-emerald-500/40 rounded-3xl p-5 shadow-[0_20px_50px_rgba(16,185,129,0.25)] relative overflow-hidden">
-                      
+
                       {/* Top Accent Glow */}
                       <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400" />
                       <div className="absolute -top-12 left-1/2 -translate-x-1/2 w-24 h-24 bg-emerald-500/25 blur-2xl rounded-full" />
@@ -770,7 +766,7 @@ export function AIPostMaker() {
               "and conetntent right side m with animation ke sath"
              ============================================================ */}
           <div className="lg:col-span-6 flex flex-col items-start z-10 pointer-events-none select-none cursor-default pt-1 sm:pt-2 order-1 lg:order-2">
-            
+
             {/* Top Badge */}
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200/90 shadow-2xs mb-3 sm:mb-4 animate-fadeIn">
               <Palette className="w-4 h-4 text-cyan-600" />
@@ -794,14 +790,14 @@ export function AIPostMaker() {
 
             {/* Studio Card */}
             <div className="w-full max-w-xl bg-white border border-slate-200/90 rounded-3xl p-5 sm:p-6 shadow-[0_12px_40px_rgba(14,165,233,0.06),0_2px_8px_rgba(0,0,0,0.02)] transition-all">
-              
+
               {/* Studio Card Header */}
               <div className="flex items-center justify-between mb-2.5">
                 <label className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
                   <Wand2 className="w-3.5 h-3.5 text-blue-600" />
                   Campaign Post Prompt
                 </label>
-                
+
                 {/* Category Chip */}
                 <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-cyan-50 text-cyan-700 border border-cyan-200/70">
                   {activePreset.category}
@@ -827,11 +823,10 @@ export function AIPostMaker() {
                   return (
                     <div
                       key={preset.id}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
-                        isActive
-                          ? 'bg-blue-600 text-white shadow-sm shadow-blue-500/20'
-                          : 'bg-slate-100 text-slate-600 border border-slate-200/60'
-                      }`}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${isActive
+                        ? 'bg-blue-600 text-white shadow-sm shadow-blue-500/20'
+                        : 'bg-slate-100 text-slate-600 border border-slate-200/60'
+                        }`}
                     >
                       <span>{preset.label}</span>
                     </div>
@@ -841,17 +836,16 @@ export function AIPostMaker() {
 
               {/* Auto-Tapping Generate Button */}
               <div
-                className={`w-full py-3.5 px-6 rounded-2xl font-black text-sm flex items-center justify-center gap-2.5 transition-all duration-300 shadow-md ${
-                  phase === 'tap_button'
-                    ? 'scale-[0.98] ring-4 ring-cyan-300 bg-gradient-to-r from-cyan-600 via-blue-600 to-indigo-600 text-white shadow-cyan-500/30'
-                    : phase === 'generating'
+                className={`w-full py-3.5 px-6 rounded-2xl font-black text-sm flex items-center justify-center gap-2.5 transition-all duration-300 shadow-md ${phase === 'tap_button'
+                  ? 'scale-[0.98] ring-4 ring-cyan-300 bg-gradient-to-r from-cyan-600 via-blue-600 to-indigo-600 text-white shadow-cyan-500/30'
+                  : phase === 'generating'
                     ? 'bg-slate-900 text-white shadow-slate-900/10'
                     : phase === 'publishing'
-                    ? 'bg-blue-600 text-white shadow-blue-500/20'
-                    : phase === 'published_popup'
-                    ? 'bg-emerald-600 text-white shadow-emerald-500/20'
-                    : 'bg-gradient-to-r from-cyan-600 via-blue-600 to-indigo-600 text-white'
-                }`}
+                      ? 'bg-blue-600 text-white shadow-blue-500/20'
+                      : phase === 'published_popup'
+                        ? 'bg-emerald-600 text-white shadow-emerald-500/20'
+                        : 'bg-gradient-to-r from-cyan-600 via-blue-600 to-indigo-600 text-white'
+                  }`}
               >
                 {phase === 'tap_button' ? (
                   <>

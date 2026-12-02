@@ -28,7 +28,14 @@ import {
   ShieldCheck,
   Clock,
   Info,
-  Circle
+  Circle,
+  Mic,
+  MicOff,
+  Volume2,
+  VolumeX,
+  Bell,
+  BellOff,
+  Trash2
 } from 'lucide-react';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { chatService, ChatConversation, ChatMessageItem, ChatAttachment } from '@/services/chat.service';
@@ -62,10 +69,25 @@ function InfluencerChatsContent() {
   // Mobile state (true = in chat thread, false = viewing inbox list)
   const [mobileInThread, setMobileInThread] = useState(false);
 
+  // Call modal states
+  const [showCallModal, setShowCallModal] = useState(false);
+  const [callStatus, setCallStatus] = useState<'ringing' | 'connected' | 'ended'>('ringing');
+  const [callDuration, setCallDuration] = useState(0);
+  const [isCallMuted, setIsCallMuted] = useState(false);
+  const [isSpeakerOn, setIsSpeakerOn] = useState(false);
+
+  // Three-dots more menu states
+  const [showMoreMenu, setShowMoreMenu] = useState(false);
+  const [isMutedNotifications, setIsMutedNotifications] = useState(false);
+  const [showBrandInfoModal, setShowBrandInfoModal] = useState(false);
+
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const chatInputRef = useRef<HTMLInputElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const emojiPickerRef = useRef<HTMLDivElement>(null);
   const emojiButtonRef = useRef<HTMLButtonElement>(null);
+  const moreMenuRef = useRef<HTMLDivElement>(null);
+  const moreMenuButtonRef = useRef<HTMLButtonElement>(null);
 
   // Close emoji picker when tapping outside or message box
   useEffect(() => {
@@ -90,6 +112,69 @@ function InfluencerChatsContent() {
       document.removeEventListener('touchstart', handleOutsideClick);
     };
   }, [showEmojiPicker]);
+
+  // Close three dots dropdown menu when clicking outside
+  useEffect(() => {
+    if (!showMoreMenu) return;
+
+    const handleOutsideClick = (event: MouseEvent | TouchEvent) => {
+      const target = event.target as Node;
+      if (
+        moreMenuRef.current &&
+        !moreMenuRef.current.contains(target) &&
+        moreMenuButtonRef.current &&
+        !moreMenuButtonRef.current.contains(target)
+      ) {
+        setShowMoreMenu(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('touchstart', handleOutsideClick);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('touchstart', handleOutsideClick);
+    };
+  }, [showMoreMenu]);
+
+  // Handle call timer and ringing state
+  useEffect(() => {
+    let ringingTimer: NodeJS.Timeout;
+
+    if (showCallModal) {
+      setCallStatus('ringing');
+      setCallDuration(0);
+      setIsCallMuted(false);
+      setIsSpeakerOn(false);
+
+      ringingTimer = setTimeout(() => {
+        setCallStatus('connected');
+      }, 2400);
+    } else {
+      setCallStatus('ended');
+      setCallDuration(0);
+    }
+
+    return () => {
+      clearTimeout(ringingTimer);
+    };
+  }, [showCallModal]);
+
+  useEffect(() => {
+    let interval: NodeJS.Timeout;
+    if (showCallModal && callStatus === 'connected') {
+      interval = setInterval(() => {
+        setCallDuration((prev) => prev + 1);
+      }, 1000);
+    }
+    return () => clearInterval(interval);
+  }, [showCallModal, callStatus]);
+
+  const formatCallTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  };
 
   // Load profile and conversations on mount
   useEffect(() => {
@@ -232,6 +317,34 @@ function InfluencerChatsContent() {
     }
   };
 
+  // Handle native file input selection (opens OS file explorer)
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const sizeFormatted = file.size > 1024 * 1024
+      ? `${(file.size / (1024 * 1024)).toFixed(1)} MB`
+      : `${Math.max(1, Math.round(file.size / 1024))} KB`;
+
+    let attType: 'file' | 'image' | 'audio' | 'campaign_brief' = 'file';
+    if (file.type.startsWith('image/')) {
+      attType = 'image';
+    } else if (file.type.startsWith('audio/')) {
+      attType = 'audio';
+    }
+
+    setPendingAttachment({
+      id: `att-${Date.now()}`,
+      name: file.name,
+      url: URL.createObjectURL(file),
+      type: attType,
+      size: sizeFormatted
+    });
+
+    // Reset input value so re-selecting the exact same file will still trigger onChange
+    e.target.value = '';
+  };
+
   // Quick replies
   const quickReplies = [
     "Hi! I'm interested in this campaign! ✨",
@@ -250,17 +363,17 @@ function InfluencerChatsContent() {
   };
 
   return (
-    <div className="flex flex-col h-[calc(100vh-4.5rem)] md:h-[calc(100vh-3rem)] max-w-7xl mx-auto rounded-2xl md:rounded-3xl border border-white/10 bg-[#08090d] overflow-hidden shadow-2xl">
+    <div className="flex flex-col h-full md:h-[calc(100vh-3rem)] max-w-7xl mx-auto rounded-none md:rounded-3xl border-0 md:border border-white/10 bg-[#08090d] overflow-hidden shadow-2xl overscroll-none w-full">
       
       {/* Split-Screen Container */}
-      <div className="flex flex-1 min-h-0 overflow-hidden relative">
+      <div className="flex flex-1 min-h-0 overflow-hidden relative w-full">
 
         {/* ========================================================
             LEFT COLUMN: CONVERSATION LIST (Desktop + Mobile list)
            ======================================================== */}
         <div 
           className={`
-            w-full md:w-80 lg:w-96 border-r border-white/10 bg-[#0c0d15] flex flex-col shrink-0 transition-all duration-300
+            w-full md:w-80 lg:w-96 border-r border-white/10 bg-[#0c0d15] flex flex-col shrink-0 h-full overflow-hidden transition-all duration-300
             ${mobileInThread ? 'hidden md:flex' : 'flex'}
           `}
         >
@@ -276,11 +389,11 @@ function InfluencerChatsContent() {
                   <ArrowLeft className="w-4 h-4" />
                 </Link>
                 <div className="flex items-center gap-2">
-                  <h1 className="text-base sm:text-lg font-black text-white tracking-tight">
+                  <h1 className="text-base sm:text-lg font-medium text-white tracking-tight">
                     Chats
                   </h1>
                   {totalUnread > 0 && (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-[#f0449b] text-white shadow-sm shadow-pink-500/30">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#f0449b] text-white shadow-sm shadow-pink-500/30">
                       {totalUnread}
                     </span>
                   )}
@@ -330,13 +443,13 @@ function InfluencerChatsContent() {
               </div>
             )}
 
-            {/* Category Filter Pills (Exact Option 3 Styling) */}
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none text-[11px] font-bold">
+            {/* Category Filter Pills (Horizontally Expanded) */}
+            <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none text-xs font-medium touch-pan-x overscroll-contain w-full max-w-full min-w-0 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
               {/* All */}
               <button
                 type="button"
                 onClick={() => setActiveCategory('all')}
-                className={`px-3 py-1 rounded-full transition-all cursor-pointer whitespace-nowrap ${
+                className={`px-5 py-1.5 rounded-full transition-all cursor-pointer whitespace-nowrap text-xs font-medium shrink-0 ${
                   activeCategory === 'all'
                     ? 'bg-[#f0449b] text-white shadow-md shadow-pink-500/20'
                     : 'bg-white/5 text-neutral-400 hover:text-white hover:bg-white/10'
@@ -349,7 +462,7 @@ function InfluencerChatsContent() {
               <button
                 type="button"
                 onClick={() => setActiveCategory('brands')}
-                className={`px-3 py-1 rounded-full transition-all cursor-pointer whitespace-nowrap ${
+                className={`px-5 py-1.5 rounded-full transition-all cursor-pointer whitespace-nowrap text-xs font-medium shrink-0 ${
                   activeCategory === 'brands'
                     ? 'bg-[#f0449b] text-white shadow-md shadow-pink-500/20'
                     : 'bg-white/5 text-neutral-400 hover:text-white hover:bg-white/10'
@@ -362,7 +475,7 @@ function InfluencerChatsContent() {
               <button
                 type="button"
                 onClick={() => setActiveCategory('collaborations')}
-                className={`px-3 py-1 rounded-full transition-all cursor-pointer whitespace-nowrap ${
+                className={`px-5 py-1.5 rounded-full transition-all cursor-pointer whitespace-nowrap text-xs font-medium shrink-0 ${
                   activeCategory === 'collaborations'
                     ? 'bg-[#f0449b] text-white shadow-md shadow-pink-500/20'
                     : 'bg-white/5 text-neutral-400 hover:text-white hover:bg-white/10'
@@ -375,20 +488,20 @@ function InfluencerChatsContent() {
               <button
                 type="button"
                 onClick={() => setActiveCategory('unread')}
-                className={`px-3 py-1 rounded-full transition-all cursor-pointer whitespace-nowrap flex items-center gap-1 ${
+                className={`px-5 py-1.5 rounded-full transition-all cursor-pointer whitespace-nowrap text-xs font-medium shrink-0 flex items-center gap-1 ${
                   activeCategory === 'unread'
                     ? 'bg-[#f0449b] text-white shadow-md shadow-pink-500/20'
                     : 'bg-white/5 text-neutral-400 hover:text-white hover:bg-white/10'
                 }`}
               >
                 <span>Unread</span>
-                {totalUnread > 0 && <span>({totalUnread})</span>}
+                {totalUnread > 0 && <span className="text-[11px]">({totalUnread})</span>}
               </button>
             </div>
           </div>
 
           {/* Conversation List */}
-          <div className="flex-1 overflow-y-auto divide-y divide-white/5 scrollbar-thin scrollbar-thumb-white/10">
+          <div className="flex-1 overflow-y-auto divide-y divide-white/5 scrollbar-thin scrollbar-thumb-white/10 overscroll-contain touch-pan-y">
             {loading ? (
               <div className="p-4 space-y-3">
                 {[1, 2, 3, 4].map(i => (
@@ -404,13 +517,13 @@ function InfluencerChatsContent() {
             ) : filteredConversations.length === 0 ? (
               <div className="p-8 text-center space-y-2">
                 <MessageSquare className="w-8 h-8 text-neutral-500 mx-auto" />
-                <p className="text-xs font-bold text-white">No chats found</p>
-                <p className="text-[11px] text-neutral-400">
+                <p className="text-xs font-medium text-white">No chats found</p>
+                <p className="text-[11px] text-neutral-400 font-normal">
                   {searchQuery ? 'Try another search keyword' : 'Apply to brand deals to initiate conversations'}
                 </p>
                 <Link
                   href="/influencer/brand-deals"
-                  className="inline-block mt-2 px-3 py-1.5 rounded-full bg-[#be32ff]/20 hover:bg-[#be32ff]/30 text-[#d87aff] text-xs font-bold transition-colors"
+                  className="inline-block mt-2 px-3.5 py-1.5 rounded-full bg-[#be32ff]/20 hover:bg-[#be32ff]/30 text-[#d87aff] text-xs font-medium transition-colors"
                 >
                   Explore Brand Deals
                 </Link>
@@ -434,6 +547,8 @@ function InfluencerChatsContent() {
                         <img
                           src={conv.business_logo}
                           alt={conv.business_name}
+                          loading="lazy"
+                          decoding="async"
                           className="w-11 h-11 rounded-full object-cover border border-white/10 shadow-sm"
                           onError={(e) => {
                             const target = e.currentTarget;
@@ -446,7 +561,7 @@ function InfluencerChatsContent() {
                       {/* Fallback avatar initial if image missing */}
                       <div
                         style={{ display: conv.business_logo ? 'none' : 'flex' }}
-                        className="w-11 h-11 rounded-full bg-gradient-to-tr from-purple-700 to-pink-600 items-center justify-center font-black text-sm text-white border border-white/10"
+                        className="w-11 h-11 rounded-full bg-gradient-to-tr from-purple-700 to-pink-600 items-center justify-center font-medium text-sm text-white border border-white/10"
                       >
                         {conv.business_name.charAt(0)}
                       </div>
@@ -464,34 +579,34 @@ function InfluencerChatsContent() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between gap-1 mb-0.5">
                         <div className="flex items-center gap-1.5 min-w-0">
-                          <span className={`text-xs font-bold truncate ${isActive ? 'text-white' : 'text-neutral-200 group-hover:text-white'}`}>
+                          <span className={`text-xs font-medium truncate ${isActive ? 'text-white' : 'text-neutral-200 group-hover:text-white'}`}>
                             {conv.business_name}
                           </span>
                           {conv.is_verified && (
                             <CheckCircle2 className="w-3.5 h-3.5 text-[#38bdf8] shrink-0 fill-[#38bdf8]/10" />
                           )}
                         </div>
-                        <span className="text-[10px] text-neutral-400 shrink-0 font-medium">
+                        <span className="text-[10px] text-neutral-400 shrink-0 font-normal">
                           {conv.last_message_at}
                         </span>
                       </div>
 
                       {/* Campaign tag if exists */}
                       {conv.campaign_name && (
-                        <div className="text-[10px] text-[#be32ff] truncate font-medium mb-0.5">
+                        <div className="text-[10px] text-[#be32ff] truncate font-normal mb-0.5">
                           {conv.campaign_name}
                         </div>
                       )}
 
                       {/* Last Message Snippet */}
-                      <p className={`text-[11px] truncate leading-snug ${conv.unread_count > 0 ? 'text-white font-semibold' : 'text-neutral-400'}`}>
+                      <p className={`text-[11px] truncate leading-snug ${conv.unread_count > 0 ? 'text-white font-medium' : 'text-neutral-400'}`}>
                         {conv.last_message}
                       </p>
                     </div>
 
                     {/* Unread badge */}
                     {conv.unread_count > 0 && (
-                      <span className="self-center px-1.5 py-0.5 rounded-full text-[10px] font-black bg-[#f0449b] text-white shrink-0 shadow-sm shadow-pink-500/30">
+                      <span className="self-center px-1.5 py-0.5 rounded-full text-[10px] font-medium bg-[#f0449b] text-white shrink-0 shadow-sm shadow-pink-500/30">
                         {conv.unread_count}
                       </span>
                     )}
@@ -507,20 +622,20 @@ function InfluencerChatsContent() {
            ======================================================== */}
         <div 
           className={`
-            flex-1 bg-[#090a12] flex flex-col min-w-0
+            flex-1 bg-[#090a12] flex flex-col min-w-0 h-full overflow-hidden
             ${mobileInThread ? 'flex' : 'hidden md:flex'}
           `}
         >
           {activeConversation ? (
             <>
               {/* Active Conversation Top Bar */}
-              <div className="h-16 px-4 border-b border-white/10 bg-[#0c0d17]/80 backdrop-blur-md flex items-center justify-between shrink-0">
-                <div className="flex items-center gap-3 min-w-0">
+              <div className="h-14 sm:h-16 px-3.5 sm:px-4 border-b border-white/10 bg-[#0c0d17]/90 backdrop-blur-md flex items-center justify-between shrink-0">
+                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                   {/* Mobile Back Button */}
                   <button
                     type="button"
                     onClick={() => setMobileInThread(false)}
-                    className="md:hidden p-2 rounded-xl bg-white/5 hover:bg-white/10 text-neutral-300 hover:text-white transition-colors"
+                    className="md:hidden p-2 rounded-xl bg-white/5 hover:bg-white/10 text-neutral-300 hover:text-white transition-colors shrink-0"
                   >
                     <ArrowLeft className="w-4 h-4" />
                   </button>
@@ -530,7 +645,7 @@ function InfluencerChatsContent() {
                     <img
                       src={activeConversation.business_logo}
                       alt={activeConversation.business_name}
-                      className="w-10 h-10 rounded-full object-cover border border-white/10"
+                      className="w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover border border-white/10"
                     />
                     {activeConversation.is_online && (
                       <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-[#090a12]" />
@@ -540,77 +655,169 @@ function InfluencerChatsContent() {
                   {/* Brand Details */}
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <h2 className="text-xs sm:text-sm font-black text-white truncate">
+                      <h2 className="text-xs sm:text-sm font-medium text-white truncate">
                         {activeConversation.business_name}
                       </h2>
                       {activeConversation.is_verified && (
                         <CheckCircle2 className="w-3.5 h-3.5 text-[#38bdf8] shrink-0 fill-[#38bdf8]/10" />
                       )}
                     </div>
-                    <p className="text-[10px] text-neutral-400 truncate">
+                    <p className="text-[10px] text-neutral-400 truncate font-normal">
                       {activeConversation.business_category || 'Brand Partner'} &bull; Active Now
                     </p>
                   </div>
                 </div>
 
                 {/* Right Actions */}
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1 relative">
                   {/* Toggle Campaign Info Drawer */}
                   {activeConversation.campaign_name && (
                     <button
                       type="button"
                       onClick={() => setShowCampaignDetails(!showCampaignDetails)}
-                      className={`h-8 px-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors ${showCampaignDetails ? 'bg-[#be32ff]/20 text-[#d87aff] border border-[#be32ff]/40' : 'bg-white/5 hover:bg-white/10 text-neutral-300'}`}
+                      className={`h-8 px-2 sm:px-2.5 rounded-xl text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer ${showCampaignDetails ? 'bg-[#be32ff]/20 text-[#d87aff] border border-[#be32ff]/40' : 'bg-white/5 hover:bg-white/10 text-neutral-300'}`}
+                      title="Campaign Brief"
                     >
-                      <Briefcase className="w-3.5 h-3.5" />
+                      <Briefcase className="w-3.5 h-3.5 shrink-0" />
                       <span className="hidden sm:inline">Campaign Brief</span>
                     </button>
                   )}
 
-                  {/* Simulated Audio Call */}
+                  {/* Dedicated Voice Call Action */}
                   <button
                     type="button"
-                    onClick={() => alert(`Connecting voice call with ${activeConversation.business_name} representative...`)}
-                    className="p-2 rounded-xl hover:bg-white/10 text-neutral-400 hover:text-white transition-colors"
-                    title="Audio call"
+                    onClick={() => setShowCallModal(true)}
+                    className="p-2 rounded-xl hover:bg-white/10 text-neutral-300 hover:text-white transition-colors shrink-0 cursor-pointer active:scale-95"
+                    title="Voice Call Representative"
                   >
-                    <Phone className="w-4 h-4" />
+                    <Phone className="w-4 h-4 text-emerald-400" />
                   </button>
 
-                  {/* More options */}
-                  <button
-                    type="button"
-                    onClick={() => setShowCampaignDetails(!showCampaignDetails)}
-                    className="p-2 rounded-xl hover:bg-white/10 text-neutral-400 hover:text-white transition-colors"
-                    title="Conversation details"
-                  >
-                    <MoreVertical className="w-4 h-4" />
-                  </button>
+                  {/* Three-dots Menu Action & Dropdown */}
+                  <div className="relative">
+                    <button
+                      ref={moreMenuButtonRef}
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setShowMoreMenu((prev) => !prev);
+                      }}
+                      className={`p-2 rounded-xl transition-colors shrink-0 cursor-pointer ${showMoreMenu ? 'bg-white/15 text-white' : 'hover:bg-white/10 text-neutral-300 hover:text-white'}`}
+                      title="More Options"
+                    >
+                      <MoreVertical className="w-4 h-4" />
+                    </button>
+
+                    {/* Contextual Dropdown Menu */}
+                    {showMoreMenu && (
+                      <div
+                        ref={moreMenuRef}
+                        className="absolute right-0 top-full mt-2 w-56 rounded-2xl bg-[#141525]/95 border border-white/15 shadow-2xl py-1.5 z-50 animate-in fade-in zoom-in-95 duration-150 backdrop-blur-xl divide-y divide-white/5"
+                      >
+                        <div className="py-1">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setShowMoreMenu(false);
+                              setShowBrandInfoModal(true);
+                            }}
+                            className="w-full px-3.5 py-2 flex items-center gap-2.5 text-xs text-neutral-200 hover:text-white hover:bg-white/5 transition-colors cursor-pointer text-left"
+                          >
+                            <Building2 className="w-4 h-4 text-purple-400 shrink-0" />
+                            <span>View Brand Profile</span>
+                          </button>
+
+                          {activeConversation.campaign_name && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setShowMoreMenu(false);
+                                setShowCampaignDetails((prev) => !prev);
+                              }}
+                              className="w-full px-3.5 py-2 flex items-center gap-2.5 text-xs text-neutral-200 hover:text-white hover:bg-white/5 transition-colors cursor-pointer text-left"
+                            >
+                              <Briefcase className="w-4 h-4 text-[#fc9a5d] shrink-0" />
+                              <span>{showCampaignDetails ? 'Hide Campaign Brief' : 'View Campaign Brief'}</span>
+                            </button>
+                          )}
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setShowMoreMenu(false);
+                              setIsMutedNotifications((prev) => !prev);
+                            }}
+                            className="w-full px-3.5 py-2 flex items-center gap-2.5 text-xs text-neutral-200 hover:text-white hover:bg-white/5 transition-colors cursor-pointer text-left"
+                          >
+                            {isMutedNotifications ? (
+                              <>
+                                <Bell className="w-4 h-4 text-emerald-400 shrink-0" />
+                                <span>Unmute Notifications</span>
+                              </>
+                            ) : (
+                              <>
+                                <BellOff className="w-4 h-4 text-neutral-400 shrink-0" />
+                                <span>Mute Notifications</span>
+                              </>
+                            )}
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setShowMoreMenu(false);
+                              setShowCallModal(true);
+                            }}
+                            className="w-full px-3.5 py-2 flex items-center gap-2.5 text-xs text-neutral-200 hover:text-white hover:bg-white/5 transition-colors cursor-pointer text-left"
+                          >
+                            <Phone className="w-4 h-4 text-emerald-400 shrink-0" />
+                            <span>Audio Call</span>
+                          </button>
+                        </div>
+
+                        <div className="py-1">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setShowMoreMenu(false);
+                              if (window.confirm("Clear this conversation's messages?")) {
+                                setMessages([]);
+                              }
+                            }}
+                            className="w-full px-3.5 py-2 flex items-center gap-2.5 text-xs text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 transition-colors cursor-pointer text-left"
+                          >
+                            <Trash2 className="w-4 h-4 shrink-0" />
+                            <span>Clear Chat Messages</span>
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
 
               {/* Linked Campaign Info Bar (Collapsible or Banner) */}
               {activeConversation.campaign_name && (
-                <div className={`border-b border-white/10 bg-[#121320] px-4 py-2.5 transition-all text-xs ${showCampaignDetails ? 'block' : 'hidden sm:block'}`}>
+                <div className={`border-b border-white/10 bg-[#121320] px-3.5 sm:px-4 py-2 sm:py-2.5 transition-all text-xs shrink-0 ${showCampaignDetails ? 'block' : 'hidden sm:block'}`}>
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded-md bg-[#be32ff]/20 text-[#d87aff] font-bold text-[10px] border border-[#be32ff]/30">
+                      <span className="px-2 py-0.5 rounded-md bg-[#be32ff]/20 text-[#d87aff] font-medium text-[10px] border border-[#be32ff]/30">
                         {activeConversation.campaign_status || 'Active Deal'}
                       </span>
-                      <span className="font-bold text-white truncate">
+                      <span className="font-medium text-white truncate">
                         {activeConversation.campaign_name}
                       </span>
                     </div>
 
                     <div className="flex items-center gap-3 text-[11px] text-neutral-300">
                       {activeConversation.campaign_budget && (
-                        <span className="font-black text-emerald-400">
+                        <span className="font-medium text-emerald-400">
                           ₹{activeConversation.campaign_budget.toLocaleString('en-IN')} Payout
                         </span>
                       )}
                       <Link
                         href="/influencer/collaborations"
-                        className="text-[#be32ff] hover:text-[#d87aff] font-bold flex items-center gap-0.5"
+                        className="text-[#be32ff] hover:text-[#d87aff] font-medium flex items-center gap-0.5"
                       >
                         <span>Collaborations</span>
                         <ChevronRight className="w-3 h-3" />
@@ -637,11 +844,11 @@ function InfluencerChatsContent() {
                 onClick={() => {
                   if (showEmojiPicker) setShowEmojiPicker(false);
                 }}
-                className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4 scrollbar-thin scrollbar-thumb-white/10"
+                className="flex-1 overflow-y-auto p-3.5 sm:p-5 space-y-3.5 sm:space-y-4 scrollbar-thin scrollbar-thumb-white/10 overscroll-contain touch-pan-y"
               >
                 {/* Date separator */}
                 <div className="flex items-center justify-center my-2">
-                  <span className="px-3 py-1 rounded-full bg-white/5 text-[10px] font-semibold text-neutral-400 border border-white/5">
+                  <span className="px-3 py-1 rounded-full bg-white/5 text-[10px] font-medium text-neutral-400 border border-white/5">
                     Today
                   </span>
                 </div>
@@ -651,7 +858,7 @@ function InfluencerChatsContent() {
                     <div className="w-12 h-12 rounded-full bg-purple-500/10 border border-purple-500/20 flex items-center justify-center">
                       <Sparkles className="w-6 h-6 text-[#be32ff]" />
                     </div>
-                    <h3 className="text-sm font-bold text-white">Start the conversation</h3>
+                    <h3 className="text-sm font-medium text-white">Start the conversation</h3>
                     <p className="text-xs text-neutral-400 max-w-sm">
                       Pitch your creative concepts, ask questions about campaign briefs, or agree on deliverables.
                     </p>
@@ -686,14 +893,14 @@ function InfluencerChatsContent() {
                         >
                           {/* Sender name for business */}
                           {!isMe && (
-                            <span className="text-[10px] font-bold text-neutral-400 block">
+                            <span className="text-[10px] font-medium text-neutral-400 block">
                               {msg.sender_name}
                             </span>
                           )}
 
                           {/* Message Body */}
                           {msg.text && (
-                            <p className="text-xs leading-relaxed whitespace-pre-wrap select-text">
+                            <p className="text-xs leading-relaxed whitespace-pre-wrap select-text break-words [word-break:break-word]">
                               {msg.text}
                             </p>
                           )}
@@ -709,7 +916,7 @@ function InfluencerChatsContent() {
                                   <div className="flex items-center gap-2 min-w-0">
                                     <FileText className="w-4 h-4 text-[#fc9a5d] shrink-0" />
                                     <div className="min-w-0">
-                                      <p className="text-[11px] font-bold text-white truncate">{att.name}</p>
+                                      <p className="text-[11px] font-medium text-white truncate">{att.name}</p>
                                       {att.size && <span className="text-[9px] text-neutral-400">{att.size}</span>}
                                     </div>
                                   </div>
@@ -749,13 +956,13 @@ function InfluencerChatsContent() {
               </div>
 
               {/* Quick Suggestion Chips */}
-              <div className="px-4 py-1.5 bg-[#0c0d17]/60 border-t border-white/5 overflow-x-auto scrollbar-none flex items-center gap-1.5">
+              <div className="px-3 sm:px-4 py-1.5 bg-[#0c0d17]/60 border-t border-white/5 overflow-x-auto scrollbar-none flex items-center gap-1.5 touch-pan-x overscroll-contain shrink-0">
                 {quickReplies.map((qr, idx) => (
                   <button
                     key={idx}
                     type="button"
                     onClick={() => handleSendMessage(qr)}
-                    className="px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] font-semibold text-neutral-300 hover:text-white whitespace-nowrap transition-colors"
+                    className="px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] font-medium text-neutral-300 hover:text-white whitespace-nowrap transition-colors"
                   >
                     {qr}
                   </button>
@@ -764,10 +971,10 @@ function InfluencerChatsContent() {
 
               {/* Attachment Preview Chip */}
               {pendingAttachment && (
-                <div className="px-4 py-2 bg-[#141525] border-t border-white/10 flex items-center justify-between text-xs">
+                <div className="px-3.5 sm:px-4 py-2 bg-[#141525] border-t border-white/10 flex items-center justify-between text-xs shrink-0">
                   <div className="flex items-center gap-2">
                     <FileText className="w-4 h-4 text-[#fc9a5d]" />
-                    <span className="font-bold text-white">{pendingAttachment.name}</span>
+                    <span className="font-medium text-white">{pendingAttachment.name}</span>
                     <span className="text-[10px] text-neutral-400">({pendingAttachment.size})</span>
                   </div>
                   <button
@@ -781,12 +988,12 @@ function InfluencerChatsContent() {
               )}
 
               {/* Bottom Message Input Bar */}
-              <div className="p-3 sm:p-4 border-t border-white/10 bg-[#0c0d17] relative">
+              <div className="p-2.5 sm:p-4 pb-[max(0.65rem,env(safe-area-inset-bottom))] border-t border-white/10 bg-[#0c0d17] relative shrink-0">
                 {/* Emoji Picker Popup */}
                 {showEmojiPicker && (
                   <div 
                     ref={emojiPickerRef}
-                    className="absolute bottom-16 left-4 p-2.5 rounded-2xl bg-[#161726] border border-white/15 shadow-xl flex items-center gap-2 z-20 animate-in fade-in slide-in-from-bottom-2"
+                    className="absolute bottom-16 left-3 right-3 sm:right-auto sm:left-4 p-2.5 rounded-2xl bg-[#161726] border border-white/15 shadow-xl flex items-center justify-around sm:justify-start gap-1.5 sm:gap-2 z-20 animate-in fade-in slide-in-from-bottom-2"
                   >
                     {quickEmojis.map((emoji) => (
                       <button
@@ -812,21 +1019,20 @@ function InfluencerChatsContent() {
                   }}
                   className="flex items-center gap-2"
                 >
+                  {/* Native Hidden File Input for File Explorer */}
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    className="hidden"
+                    onChange={handleFileSelect}
+                  />
+
                   {/* Attachment Button */}
                   <button
                     type="button"
-                    onClick={() => {
-                      // Attach sample creator media kit
-                      setPendingAttachment({
-                        id: `att-${Date.now()}`,
-                        name: 'SejalGupta_MediaKit_2026.pdf',
-                        url: '#',
-                        type: 'campaign_brief',
-                        size: '2.1 MB'
-                      });
-                    }}
+                    onClick={() => fileInputRef.current?.click()}
                     className="p-2.5 rounded-xl hover:bg-white/10 text-neutral-400 hover:text-white transition-colors cursor-pointer shrink-0"
-                    title="Attach file or brief"
+                    title="Attach file"
                   >
                     <Paperclip className="w-4 h-4" />
                   </button>
@@ -881,14 +1087,14 @@ function InfluencerChatsContent() {
                 <MessageSquare className="w-8 h-8 text-[#be32ff]" />
               </div>
               <div className="space-y-1 max-w-sm">
-                <h2 className="text-lg font-black text-white">Your Conversations Start Here</h2>
+                <h2 className="text-lg font-medium text-white">Your Conversations Start Here</h2>
                 <p className="text-xs text-neutral-400 leading-relaxed">
                   Select a brand from the list on the left to review messages, negotiate sponsorship rates, or submit campaign deliverables.
                 </p>
               </div>
               <Link
                 href="/influencer/brand-deals"
-                className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-white font-bold text-xs shadow-lg shadow-purple-500/30 hover:scale-105 transition-transform"
+                className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-white font-medium text-xs shadow-lg shadow-purple-500/30 hover:scale-105 transition-transform"
               >
                 Explore Brand Deals &rarr;
               </Link>
@@ -897,6 +1103,177 @@ function InfluencerChatsContent() {
         </div>
 
       </div>
+
+      {/* ========================================================
+          VOICE CALL MODAL (Simulated Encrypted Call)
+         ======================================================== */}
+      {showCallModal && activeConversation && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200">
+          <div className="w-full max-w-sm rounded-3xl bg-[#0e0f1a] border border-white/15 p-6 shadow-2xl flex flex-col items-center text-center relative overflow-hidden">
+            {/* Ambient background glow */}
+            <div className="absolute -top-24 -left-24 w-48 h-48 bg-[#be32ff]/20 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute -bottom-24 -right-24 w-48 h-48 bg-[#f0449b]/20 rounded-full blur-3xl pointer-events-none" />
+
+            {/* Top Close Button */}
+            <button
+              type="button"
+              onClick={() => setShowCallModal(false)}
+              className="absolute top-4 right-4 p-2 rounded-full bg-white/5 hover:bg-white/10 text-neutral-400 hover:text-white transition-colors cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+
+            {/* Shield / Security header */}
+            <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[10px] font-medium text-emerald-400 mb-6">
+              <ShieldCheck className="w-3.5 h-3.5" />
+              <span>Encrypted Voice Call</span>
+            </div>
+
+            {/* Brand Avatar with pulsating call rings */}
+            <div className="relative my-4 flex items-center justify-center">
+              {callStatus === 'ringing' && (
+                <>
+                  <div className="absolute w-28 h-28 rounded-full border border-purple-500/40 animate-ping opacity-75" />
+                  <div className="absolute w-36 h-36 rounded-full border border-pink-500/20 animate-pulse" />
+                </>
+              )}
+              {callStatus === 'connected' && (
+                <div className="absolute w-28 h-28 rounded-full bg-gradient-to-tr from-[#fc9a5d]/30 via-[#f0449b]/30 to-[#be32ff]/30 animate-pulse" />
+              )}
+              <img
+                src={activeConversation.business_logo}
+                alt={activeConversation.business_name}
+                className="w-20 h-20 rounded-full object-cover border-2 border-white/20 shadow-xl relative z-10"
+              />
+            </div>
+
+            {/* Brand Name & Details */}
+            <h3 className="text-base font-medium text-white mt-2">
+              {activeConversation.business_name}
+            </h3>
+            <p className="text-xs text-neutral-400 mt-0.5">
+              {activeConversation.business_category || 'Brand Partner'}
+            </p>
+
+            {/* Status & Timer */}
+            <div className="mt-3">
+              {callStatus === 'ringing' ? (
+                <span className="text-xs font-medium text-neutral-400 flex items-center gap-1.5 justify-center">
+                  <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
+                  Ringing...
+                </span>
+              ) : (
+                <span className="text-xs font-mono font-medium text-emerald-400 flex items-center gap-1.5 justify-center">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                  {formatCallTime(callDuration)}
+                </span>
+              )}
+            </div>
+
+            {/* In-Call Controls */}
+            <div className="flex items-center justify-center gap-4 mt-8 w-full">
+              {/* Mute Button */}
+              <button
+                type="button"
+                onClick={() => setIsCallMuted(!isCallMuted)}
+                className={`w-12 h-12 rounded-full flex items-center justify-center transition-all cursor-pointer ${isCallMuted ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30' : 'bg-white/10 hover:bg-white/15 text-white'}`}
+                title={isCallMuted ? 'Unmute' : 'Mute'}
+              >
+                {isCallMuted ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
+              </button>
+
+              {/* End Call Button */}
+              <button
+                type="button"
+                onClick={() => setShowCallModal(false)}
+                className="w-14 h-14 rounded-full bg-rose-600 hover:bg-rose-500 text-white flex items-center justify-center shadow-lg shadow-rose-600/30 transition-transform active:scale-95 cursor-pointer"
+                title="End call"
+              >
+                <Phone className="w-6 h-6 rotate-[135deg]" />
+              </button>
+
+              {/* Speaker Button */}
+              <button
+                type="button"
+                onClick={() => setIsSpeakerOn(!isSpeakerOn)}
+                className={`w-12 h-12 rounded-full flex items-center justify-center transition-all cursor-pointer ${isSpeakerOn ? 'bg-purple-500/20 text-[#be32ff] border border-purple-500/30' : 'bg-white/10 hover:bg-white/15 text-white'}`}
+                title={isSpeakerOn ? 'Speaker Off' : 'Speaker On'}
+              >
+                {isSpeakerOn ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================
+          BRAND PROFILE & INFO MODAL
+         ======================================================== */}
+      {showBrandInfoModal && activeConversation && (
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200">
+          <div className="w-full max-w-md rounded-3xl bg-[#0f101d] border border-white/15 p-6 shadow-2xl relative">
+            <button
+              type="button"
+              onClick={() => setShowBrandInfoModal(false)}
+              className="absolute top-4 right-4 p-2 rounded-full bg-white/5 hover:bg-white/10 text-neutral-400 hover:text-white transition-colors cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+
+            <div className="flex items-center gap-3.5 mb-5">
+              <img
+                src={activeConversation.business_logo}
+                alt={activeConversation.business_name}
+                className="w-14 h-14 rounded-full object-cover border border-white/10"
+              />
+              <div>
+                <div className="flex items-center gap-1.5">
+                  <h3 className="text-base font-medium text-white">{activeConversation.business_name}</h3>
+                  {activeConversation.is_verified && <CheckCircle2 className="w-4 h-4 text-[#38bdf8]" />}
+                </div>
+                <p className="text-xs text-neutral-400">{activeConversation.business_category || 'Verified Brand'}</p>
+              </div>
+            </div>
+
+            <div className="space-y-3 text-xs bg-white/5 p-4 rounded-2xl border border-white/5">
+              <div className="flex justify-between items-center py-1 border-b border-white/5">
+                <span className="text-neutral-400">Partner Status</span>
+                <span className="font-medium text-emerald-400">Active &bull; Verified Partner</span>
+              </div>
+              {activeConversation.campaign_name && (
+                <div className="flex justify-between items-center py-1 border-b border-white/5">
+                  <span className="text-neutral-400">Current Campaign</span>
+                  <span className="font-medium text-[#d87aff]">{activeConversation.campaign_name}</span>
+                </div>
+              )}
+              {activeConversation.campaign_budget && (
+                <div className="flex justify-between items-center py-1 border-b border-white/5">
+                  <span className="text-neutral-400">Campaign Payout</span>
+                  <span className="font-medium text-emerald-400">₹{activeConversation.campaign_budget.toLocaleString('en-IN')}</span>
+                </div>
+              )}
+              <div className="flex justify-between items-center py-1">
+                <span className="text-neutral-400">Messaging Support</span>
+                <span className="text-white">Direct End-to-End</span>
+              </div>
+            </div>
+
+            <div className="mt-5 flex gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowBrandInfoModal(false);
+                  setShowCallModal(true);
+                }}
+                className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-white font-medium text-xs flex items-center justify-center gap-2 cursor-pointer shadow-lg hover:opacity-95 transition-opacity"
+              >
+                <Phone className="w-3.5 h-3.5" />
+                <span>Call Representative</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

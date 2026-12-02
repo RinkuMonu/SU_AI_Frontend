@@ -19,6 +19,7 @@ import {
   Tag, 
   ArrowLeft,
   ChevronRight,
+  ChevronDown,
   ShieldCheck,
   Check,
   MapPin,
@@ -101,7 +102,7 @@ export const BUSINESS_OPPORTUNITIES: BusinessOpportunity[] = [
     business_name: 'Ozone Fitness Club & Spa',
     business_logo: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=150&q=80',
     campaign_title: 'Holistic Strength & Recovery Transformation',
-    cover_image: 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=600&q=80',
+    cover_image: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?auto=format&fit=crop&w=800&q=80',
     category: 'Fitness and Gyms',
     location: 'Tonk Road, Jaipur',
     distance: '4.1 km away',
@@ -273,10 +274,10 @@ export default function OpportunitiesPage() {
   });
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-12 animate-in fade-in duration-300">
+    <div className="space-y-6 max-w-7xl mx-auto pb-12 animate-in fade-in duration-300 w-full min-w-0 max-w-full">
       
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between pb-4 border-b border-white/10 gap-4">
+      <div className="flex flex-col md:flex-row md:items-center justify-between pb-4 border-b border-white/10 gap-4 min-w-0 w-full">
         <div>
           <div className="flex items-center gap-2 mb-1">
             <Link
@@ -285,7 +286,7 @@ export default function OpportunitiesPage() {
             >
               <ArrowLeft className="w-4 h-4" />
             </Link>
-            <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center gap-2">
+            <h1 className="text-xl sm:text-2xl font-medium text-white tracking-tight flex items-center gap-2">
               <Briefcase className="w-6 h-6 text-[#f0449b]" />
               Opportunities Marketplace
             </h1>
@@ -296,16 +297,16 @@ export default function OpportunitiesPage() {
         </div>
 
         {/* Quick Links */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5 shrink-0">
           <Link
             href="/influencer/collaborations"
-            className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-white transition-colors"
+            className="px-5 py-2.5 sm:px-6 sm:py-2.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-xs sm:text-sm font-medium text-white transition-colors whitespace-nowrap shrink-0 inline-flex items-center justify-center"
           >
             My Collaborations
           </Link>
           <Link
             href="/influencer/chats"
-            className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-xs font-bold text-white shadow-md shadow-purple-500/20 hover:opacity-90 transition-opacity"
+            className="px-5 py-2.5 sm:px-6 sm:py-2.5 rounded-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-xs sm:text-sm font-medium text-white shadow-md shadow-purple-500/20 hover:opacity-90 transition-opacity whitespace-nowrap shrink-0 inline-flex items-center justify-center"
           >
             Open Chats
           </Link>
@@ -313,10 +314,10 @@ export default function OpportunitiesPage() {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="space-y-3">
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+      <div className="space-y-3 w-full min-w-0 max-w-full">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full min-w-0">
           {/* Search Input */}
-          <div className="relative flex-1">
+          <div className="relative flex-1 min-w-0">
             <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-500" />
             <input
               type="text"
@@ -336,26 +337,29 @@ export default function OpportunitiesPage() {
           </div>
 
           {/* Compensation Select */}
-          <select
-            value={selectedCompensation}
-            onChange={(e) => setSelectedCompensation(e.target.value)}
-            className="h-11 px-3.5 rounded-xl bg-[#0c0d15] border border-white/10 text-xs font-bold text-neutral-300 focus:outline-none focus:border-[#be32ff] cursor-pointer"
-          >
-            <option value="All">All Compensation</option>
-            <option value="under15">Under ₹15,000</option>
-            <option value="15to25">₹15,000 – ₹25,000</option>
-            <option value="above25">Above ₹25,000</option>
-          </select>
+          <div className="relative w-full sm:w-auto shrink-0">
+            <select
+              value={selectedCompensation}
+              onChange={(e) => setSelectedCompensation(e.target.value)}
+              className="w-full sm:w-auto h-11 pl-4 pr-10 rounded-xl bg-[#0c0d15] border border-white/10 text-xs font-medium text-neutral-300 focus:outline-none focus:border-[#be32ff] cursor-pointer appearance-none transition-colors"
+            >
+              <option value="All">All Compensation</option>
+              <option value="under15">Under ₹15,000</option>
+              <option value="15to25">₹15,000 – ₹25,000</option>
+              <option value="above25">Above ₹25,000</option>
+            </select>
+            <ChevronDown className="w-4 h-4 text-neutral-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          </div>
         </div>
 
         {/* Category Pills (SMB Categories) */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none text-xs font-bold">
+        <div className="w-full max-w-full overflow-x-auto pb-1.5 flex items-center gap-2 min-w-0 scrollbar-none text-xs font-medium [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {BUSINESS_CATEGORIES.map(cat => (
             <button
               key={cat}
               type="button"
               onClick={() => setSelectedCategory(cat)}
-              className={`px-4 py-1.5 rounded-full transition-all cursor-pointer whitespace-nowrap ${
+              className={`px-4 py-1.5 rounded-full transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                 selectedCategory === cat
                   ? 'bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-white shadow-md shadow-pink-500/20'
                   : 'bg-[#0e0f19] text-neutral-400 hover:text-white border border-white/5 hover:border-white/15'
@@ -368,11 +372,11 @@ export default function OpportunitiesPage() {
       </div>
 
       {/* Grid of Opportunities */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 w-full min-w-0">
         {filteredOpps.length === 0 ? (
           <div className="col-span-full py-16 text-center space-y-3 rounded-2xl bg-[#0c0d15] border border-white/10">
             <Store className="w-12 h-12 text-neutral-600 mx-auto" />
-            <h3 className="text-base font-bold text-white">No Opportunities Found</h3>
+            <h3 className="text-base font-medium text-white">No Opportunities Found</h3>
             <p className="text-xs text-neutral-400">
               Try adjusting your search keywords or switching category filters.
             </p>
@@ -384,32 +388,34 @@ export default function OpportunitiesPage() {
             return (
               <div
                 key={opp.id}
-                className="rounded-2xl bg-[#0d0e17] border border-white/10 hover:border-purple-500/30 transition-all p-4 flex flex-col justify-between group shadow-lg"
+                className="rounded-2xl bg-[#0d0e17] border border-white/10 hover:border-purple-500/30 transition-all p-4 flex flex-col justify-between group shadow-lg min-w-0 w-full overflow-hidden"
               >
                 <div>
                   {/* Top: Business Logo + Name + Category + Save Heart */}
                   <div className="flex items-center justify-between pb-3">
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex items-center gap-2.5 min-w-0">
                       <img
                         src={opp.business_logo}
                         alt={opp.business_name}
-                        className="w-9 h-9 rounded-full object-cover border border-white/10 shadow-sm"
+                        loading="lazy"
+                        decoding="async"
+                        className="w-9 h-9 rounded-full object-cover border border-white/10 shadow-sm shrink-0"
                       />
-                      <div>
+                      <div className="min-w-0">
                         <div className="flex items-center gap-1">
-                          <span className="text-xs font-black text-white">{opp.business_name}</span>
+                          <span className="text-xs font-medium text-white truncate">{opp.business_name}</span>
                           {opp.is_verified && (
-                            <CheckCircle2 className="w-3.5 h-3.5 text-[#38bdf8]" />
+                            <CheckCircle2 className="w-3.5 h-3.5 text-[#38bdf8] shrink-0" />
                           )}
                         </div>
-                        <span className="text-[10px] text-neutral-400 block">{opp.category}</span>
+                        <span className="text-[10px] text-neutral-400 block truncate">{opp.category}</span>
                       </div>
                     </div>
 
                     <button
                       type="button"
                       onClick={() => toggleSave(opp.id)}
-                      className="p-1.5 rounded-full hover:bg-white/10 text-neutral-400 hover:text-rose-400 transition-colors cursor-pointer"
+                      className="p-1.5 rounded-full hover:bg-white/10 text-neutral-400 hover:text-rose-400 transition-colors cursor-pointer shrink-0"
                       title={isSaved ? 'Remove from saved' : 'Save opportunity'}
                     >
                       <Heart className={`w-4 h-4 ${isSaved ? 'text-rose-500 fill-rose-500' : ''}`} />
@@ -417,32 +423,34 @@ export default function OpportunitiesPage() {
                   </div>
 
                   {/* Campaign Image Cover */}
-                  <div className="relative h-36 rounded-xl overflow-hidden mb-3 border border-white/5">
+                  <div className="relative h-44 rounded-xl overflow-hidden mb-3 border border-white/10 bg-neutral-900 w-full min-w-0">
                     <img
                       src={opp.cover_image}
                       alt={opp.campaign_title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-500"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
                     
                     {/* Location Badge on cover */}
-                    <span className="absolute bottom-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-black/70 backdrop-blur-md text-[10px] font-bold text-white border border-white/10 flex items-center gap-1">
-                      <MapPin className="w-3 h-3 text-[#f0449b]" />
-                      <span>{opp.location} {opp.distance ? `• ${opp.distance}` : ''}</span>
+                    <span className="absolute bottom-2.5 left-2.5 max-w-[85%] px-2.5 py-0.5 rounded-full bg-black/70 backdrop-blur-md text-[10px] font-medium text-white border border-white/10 flex items-center gap-1 truncate">
+                      <MapPin className="w-3 h-3 text-[#f0449b] shrink-0" />
+                      <span className="truncate">{opp.location} {opp.distance ? `• ${opp.distance}` : ''}</span>
                     </span>
 
                     {/* Deadline Badge */}
-                    <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-purple-900/80 backdrop-blur-md text-[10px] font-bold text-purple-200 border border-purple-500/30">
+                    <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-purple-900/80 backdrop-blur-md text-[10px] font-medium text-purple-200 border border-purple-500/30 shrink-0">
                       {opp.deadline}
                     </span>
                   </div>
 
                   {/* Title & Description */}
                   <div className="space-y-1.5">
-                    <h3 className="text-sm font-bold text-white group-hover:text-purple-300 transition-colors">
+                    <h3 className="text-sm font-medium text-white group-hover:text-purple-300 transition-colors">
                       {opp.campaign_title}
                     </h3>
-                    <p className="text-[11px] text-neutral-400 line-clamp-2 leading-relaxed">
+                    <p className="text-[11px] text-neutral-400 line-clamp-2 leading-relaxed font-normal">
                       {opp.description}
                     </p>
                   </div>
@@ -460,12 +468,12 @@ export default function OpportunitiesPage() {
                   {/* Compensation Range */}
                   <div className="pt-3 flex items-center justify-between">
                     <div>
-                      <span className="text-[10px] text-neutral-400 font-medium block">Expected Compensation</span>
-                      <span className="text-xs font-black text-white">
+                      <span className="text-[10px] text-neutral-400 font-normal block">Expected Compensation</span>
+                      <span className="text-xs font-medium text-white">
                         {opp.compensation_range}
                       </span>
                     </div>
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
                       {opp.collaboration_type}
                     </span>
                   </div>
@@ -476,7 +484,7 @@ export default function OpportunitiesPage() {
                   <button
                     type="button"
                     onClick={() => handleOpenPitch(opp)}
-                    className="w-full h-9 rounded-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] hover:opacity-95 text-white font-bold text-xs shadow-md shadow-purple-500/20 flex items-center justify-center gap-1.5 transition-all cursor-pointer hover:scale-[1.02]"
+                    className="w-full h-9 rounded-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] hover:opacity-95 text-white font-medium text-xs shadow-md shadow-purple-500/20 flex items-center justify-center gap-1.5 transition-all cursor-pointer hover:scale-[1.02]"
                   >
                     <span>Collaborate Now</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -493,11 +501,11 @@ export default function OpportunitiesPage() {
         <Dialog open={!!selectedOpp} onOpenChange={() => setSelectedOpp(null)}>
           <DialogContent className="sm:max-w-md bg-[#0e0f19] border border-white/10 text-white rounded-2xl p-6">
             <DialogHeader className="space-y-1">
-              <DialogTitle className="text-base sm:text-lg font-black flex items-center gap-2">
+              <DialogTitle className="text-base sm:text-lg font-medium flex items-center gap-2">
                 <Sparkles className="w-5 h-5 text-[#f0449b]" />
                 Collaborate with {selectedOpp.business_name}
               </DialogTitle>
-              <DialogDescription className="text-xs text-neutral-400">
+              <DialogDescription className="text-xs text-neutral-400 font-normal">
                 {selectedOpp.campaign_title} &bull; Expected: {selectedOpp.compensation_range}
               </DialogDescription>
             </DialogHeader>
@@ -507,33 +515,42 @@ export default function OpportunitiesPage() {
                 <div className="w-12 h-12 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 mx-auto flex items-center justify-center">
                   <Check className="w-6 h-6 stroke-[3]" />
                 </div>
-                <h3 className="text-sm font-bold text-white">Collaboration Proposal Sent!</h3>
-                <p className="text-xs text-neutral-400">
+                <h3 className="text-sm font-medium text-white">Collaboration Proposal Sent!</h3>
+                <p className="text-xs text-neutral-400 font-normal">
                   Opening your chat thread with {selectedOpp.business_name}...
                 </p>
               </div>
             ) : (
-              <div className="space-y-4 pt-2">
+              <div className="space-y-4.5 pt-3">
                 {/* Proposed Compensation */}
                 <div>
-                  <label className="text-[11px] font-bold text-neutral-300 block mb-1">
+                  <label className="text-[11px] font-medium text-neutral-300 block mb-2.5">
                     Your Proposed Compensation (₹ INR)
                   </label>
                   <input
                     type="number"
+                    min={0}
                     value={proposedBudget}
-                    onChange={(e) => setProposedBudget(e.target.value)}
-                    className="w-full h-10 px-3.5 rounded-xl bg-white/5 border border-white/10 text-xs sm:text-sm text-white focus:outline-none focus:border-[#be32ff]"
+                    onKeyDown={(e) => {
+                      if (e.key === '-' || e.key === 'e' || e.key === 'E' || e.key === '+') {
+                        e.preventDefault();
+                      }
+                    }}
+                    onChange={(e) => {
+                      const clean = e.target.value.replace(/[-+eE]/g, '');
+                      setProposedBudget(clean);
+                    }}
+                    className="w-full h-11 px-4 rounded-xl bg-white/5 border border-white/10 text-xs sm:text-sm text-white focus:outline-none focus:border-[#be32ff]"
                     placeholder="Enter amount in ₹"
                   />
-                  <span className="text-[10px] text-neutral-500 mt-1 block">
+                  <span className="text-[10px] text-neutral-500 mt-1.5 block font-normal">
                     Recommended range: {selectedOpp.compensation_range}
                   </span>
                 </div>
 
                 {/* Proposal Message */}
                 <div>
-                  <label className="text-[11px] font-bold text-neutral-300 block mb-1">
+                  <label className="text-[11px] font-medium text-neutral-300 block mb-2.5">
                     Your Creative Concept &amp; Pitch
                   </label>
                   <textarea
@@ -547,7 +564,7 @@ export default function OpportunitiesPage() {
 
                 {/* Deliverables Confirmation */}
                 <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5 text-[11px] space-y-1">
-                  <span className="text-neutral-400 font-semibold block">Deliverables Required:</span>
+                  <span className="text-neutral-400 font-medium block">Deliverables Required:</span>
                   {selectedOpp.deliverables.map((deliv, idx) => (
                     <div key={idx} className="flex items-center gap-1.5 text-neutral-300">
                       <Check className="w-3 h-3 text-[#be32ff]" />
@@ -561,7 +578,7 @@ export default function OpportunitiesPage() {
                   type="button"
                   onClick={handleSubmitPitch}
                   disabled={submittingPitch || !pitchMessage.trim()}
-                  className="w-full h-10 rounded-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] hover:opacity-95 disabled:opacity-40 text-white font-bold text-xs shadow-lg shadow-purple-500/20 flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="w-full h-10 rounded-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] hover:opacity-95 disabled:opacity-40 text-white font-medium text-xs shadow-lg shadow-purple-500/20 flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>{submittingPitch ? 'Sending Proposal...' : 'Send Proposal & Message Business'}</span>

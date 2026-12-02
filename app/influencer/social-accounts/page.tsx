@@ -201,11 +201,11 @@ function SocialAccountsContent() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-5 border-b border-white/10 gap-4">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#be32ff]/15 border border-[#be32ff]/30 text-[#d87aff] text-xs font-bold uppercase tracking-wider mb-2">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#be32ff]/15 border border-[#be32ff]/30 text-[#d87aff] text-xs font-medium uppercase tracking-wider mb-2">
             <Sparkles className="w-3.5 h-3.5" />
             <span>Channel Verification &amp; Reach</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white flex items-center gap-2.5">
+          <h1 className="text-2xl sm:text-3xl font-medium text-white flex items-center gap-2.5">
             <Share2 className="w-7 h-7 text-[#be32ff]" /> Connected Social Accounts
           </h1>
           <p className="text-xs sm:text-sm text-neutral-400 mt-1 max-w-2xl">
@@ -232,7 +232,7 @@ function SocialAccountsContent() {
       {/* Notifications */}
       {statusNotification && (
         <div
-          className={`p-4 rounded-2xl text-xs font-semibold flex items-center justify-between gap-3 ${
+          className={`p-4 rounded-2xl text-xs font-medium flex items-center justify-between gap-3 ${
             statusNotification.type === 'success'
               ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-300'
               : 'bg-rose-500/15 border border-rose-500/30 text-rose-300'
@@ -269,7 +269,7 @@ function SocialAccountsContent() {
             <ShieldCheck className="w-5 h-5" />
           </div>
           <div>
-            <h4 className="text-xs font-bold text-white uppercase tracking-wider">
+            <h4 className="text-xs font-medium text-white tracking-wider">
               Authoritative Verification Standards
             </h4>
             <p className="text-[11px] text-neutral-300 mt-0.5">
@@ -322,11 +322,31 @@ function SocialAccountsContent() {
                   {/* Top Bar: Icon & Name */}
                   <div className="flex items-start justify-between">
                     <div className="flex items-center gap-3">
-                      <div className={`w-11 h-11 rounded-2xl bg-gradient-to-tr ${p.gradient} flex items-center justify-center text-white shadow-lg`}>
-                        <Icon className="w-5 h-5" />
-                      </div>
+                      {p.id === 'instagram' ? (
+                        <img
+                          src="/images/instagram-logo.webp"
+                          alt="Instagram"
+                          className="w-11 h-11 rounded-2xl object-cover shadow-lg shrink-0"
+                        />
+                      ) : p.id === 'facebook' ? (
+                        <img
+                          src="/images/facebook-logo.webp"
+                          alt="Facebook"
+                          className="w-11 h-11 rounded-full object-cover shadow-lg shrink-0"
+                        />
+                      ) : p.id === 'linkedin' ? (
+                        <img
+                          src="/images/linkedin-logo.webp"
+                          alt="LinkedIn"
+                          className="w-11 h-11 rounded-2xl object-cover shadow-lg shrink-0"
+                        />
+                      ) : (
+                        <div className={`w-11 h-11 rounded-2xl bg-gradient-to-tr ${p.gradient} flex items-center justify-center text-white shadow-lg shrink-0`}>
+                          <Icon className="w-5 h-5" />
+                        </div>
+                      )}
                       <div>
-                        <h3 className="text-base font-bold text-white">{p.name}</h3>
+                        <h3 className="text-base font-medium text-white">{p.name}</h3>
                         <p className="text-[11px] text-neutral-400">
                           {p.id === 'instagram' ? 'Reels & Media' : p.id === 'facebook' ? 'Pages & Groups' : 'Professional & B2B'}
                         </p>
@@ -335,12 +355,12 @@ function SocialAccountsContent() {
 
                     {/* Verification Status Pill */}
                     {isOAuthVerified ? (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
                         <CheckCircle2 className="w-3 h-3 text-emerald-400" />
                         <span>Verified</span>
                       </span>
                     ) : hasManualUrl ? (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30" title="Manual URL - OAuth verification pending">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30" title="Manual URL - OAuth verification pending">
                         <AlertCircle className="w-3 h-3 text-amber-400" />
                         <span>Unverified</span>
                       </span>
@@ -357,7 +377,7 @@ function SocialAccountsContent() {
                     <div className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2 text-xs">
                       <div className="flex items-center justify-between">
                         <span className="text-neutral-400 text-[11px]">Verified Handle:</span>
-                        <span className="text-emerald-300 font-bold truncate max-w-[150px]">
+                        <span className="text-emerald-300 font-medium truncate max-w-[150px]">
                           {verifiedHandle || 'Verified Account'}
                         </span>
                       </div>
@@ -415,7 +435,7 @@ function SocialAccountsContent() {
                       variant="outline"
                       disabled={isDisconnecting}
                       onClick={() => handleDisconnect(p.id)}
-                      className="w-full h-10 rounded-xl border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-semibold cursor-pointer transition-all"
+                      className="w-full h-10 rounded-xl border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-medium cursor-pointer transition-all"
                     >
                       {isDisconnecting ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" />
@@ -430,7 +450,7 @@ function SocialAccountsContent() {
                         size="sm"
                         disabled={isConnecting}
                         onClick={() => handleConnectOAuth(p.id)}
-                        className="w-full h-10 rounded-xl bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] hover:opacity-95 text-white font-bold text-xs shadow-lg shadow-purple-500/20 cursor-pointer transition-all flex items-center justify-center gap-1.5"
+                        className="w-full h-10 rounded-xl bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] hover:opacity-95 text-white font-medium text-xs shadow-lg shadow-purple-500/20 cursor-pointer transition-all flex items-center justify-center gap-1.5"
                       >
                         {isConnecting ? (
                           <>
@@ -469,7 +489,7 @@ function SocialAccountsContent() {
         <Dialog open={!!manualPlatform} onOpenChange={() => setManualPlatform(null)}>
           <DialogContent className="bg-[#0e0f17] border-white/10 text-white max-w-md rounded-3xl">
             <DialogHeader>
-              <DialogTitle className="text-base font-bold capitalize flex items-center gap-2">
+              <DialogTitle className="text-base font-medium capitalize flex items-center gap-2">
                 <LinkIcon className="w-5 h-5 text-purple-400" /> Enter {manualPlatform} Profile Link
               </DialogTitle>
               <DialogDescription className="text-xs text-neutral-400">
@@ -478,7 +498,7 @@ function SocialAccountsContent() {
             </DialogHeader>
 
             <div className="space-y-3 py-2 text-xs">
-              <label className="text-neutral-300 font-semibold block">
+              <label className="text-neutral-300 font-medium block">
                 {manualPlatform.toUpperCase()} Profile URL or Handle:
               </label>
               <Input
@@ -511,7 +531,7 @@ function SocialAccountsContent() {
                 size="sm"
                 disabled={isSavingManual}
                 onClick={handleSaveManual}
-                className="bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-white text-xs font-bold h-10 px-5 rounded-xl"
+                className="bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-white text-xs font-medium h-10 px-5 rounded-xl"
               >
                 {isSavingManual ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" /> : null}
                 Save Link

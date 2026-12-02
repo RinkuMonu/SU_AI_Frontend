@@ -1671,6 +1671,8 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                           <img
                             src={inf.profile_image || `https://api.dicebear.com/7.x/avataaars/svg?seed=${inf.username}`}
                             alt={inf.fullName}
+                            loading="lazy"
+                            decoding="async"
                             className="w-full h-full object-cover"
                           />
                         </div>
@@ -3445,7 +3447,18 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
               </div>
               <div>
                 <label className="text-white/60 mb-1 block">Followers</label>
-                <input type="number" value={newInfluencer.followers_count || ''} onChange={e => setNewInfluencer({ ...newInfluencer, followers_count: Number(e.target.value) })} className="w-full p-2 bg-white/5 border border-white/10 rounded text-white" placeholder="25000" />
+                <input
+                  type="number"
+                  min={0}
+                  onKeyDown={(e) => { if (e.key === '-' || e.key === 'e' || e.key === 'E' || e.key === '+') e.preventDefault(); }}
+                  value={newInfluencer.followers_count || ''}
+                  onChange={e => {
+                    const clean = e.target.value.replace(/[-+eE]/g, '');
+                    setNewInfluencer({ ...newInfluencer, followers_count: clean ? Math.max(0, Number(clean)) : 0 });
+                  }}
+                  className="w-full p-2 bg-white/5 border border-white/10 rounded text-white"
+                  placeholder="25000"
+                />
               </div>
             </div>
           </div>
@@ -3486,7 +3499,17 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
             </div>
             <div>
               <label className="text-white/70 block mb-1">Budget (₹)</label>
-              <input type="number" value={pitchBudget} onChange={e => setPitchBudget(e.target.value)} className="w-full p-2 bg-white/5 border border-white/10 rounded text-white" />
+              <input
+                type="number"
+                min={0}
+                onKeyDown={(e) => { if (e.key === '-' || e.key === 'e' || e.key === 'E' || e.key === '+') e.preventDefault(); }}
+                value={pitchBudget}
+                onChange={e => {
+                  const clean = e.target.value.replace(/[-+eE]/g, '');
+                  setPitchBudget(clean);
+                }}
+                className="w-full p-2 bg-white/5 border border-white/10 rounded text-white"
+              />
             </div>
           </div>
           <DialogFooter>
