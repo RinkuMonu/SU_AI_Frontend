@@ -413,11 +413,11 @@ export default function FestivalEnginePage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#FFFDF7] text-slate-900 font-sans selection:bg-amber-500/30">
+    <main className="min-h-screen overflow-x-clip bg-[#FFFDF7] text-slate-900 font-sans selection:bg-amber-500/30">
       <Navbar />
 
       {/* Hero Section */}
-      <section className="relative pt-20 sm:pt-24 lg:pt-24 pb-12 lg:pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto overflow-hidden text-center">
+      <section className="relative pt-24 sm:pt-28 lg:pt-28 pb-12 lg:pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto overflow-hidden text-center">
         {/* Festive Background Glows */}
         <div className="absolute top-1/4 left-1/4 w-[550px] h-[550px] bg-rose-500/10 blur-[120px] rounded-full pointer-events-none -translate-x-1/2 -translate-y-1/2" />
         <div className="absolute top-1/4 right-1/4 w-[500px] h-[500px] bg-amber-500/15 blur-[120px] rounded-full pointer-events-none translate-x-1/2 -translate-y-1/2" />

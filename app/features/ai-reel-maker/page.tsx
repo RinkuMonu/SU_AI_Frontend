@@ -222,11 +222,11 @@ export default function ReelMakerPage() {
   };
 
   return (
-    <main className="min-h-screen bg-white selection:bg-pink-600 selection:text-white">
+    <main className="min-h-screen overflow-x-clip bg-white selection:bg-pink-600 selection:text-white">
       <Navbar />
       
       {/* 1. Hero Section */}
-      <section className="pt-20 sm:pt-24 lg:pt-24 pb-10 lg:pb-14 overflow-hidden relative bg-gradient-to-b from-[#fdf8fa] via-white to-white">
+      <section className="pt-24 sm:pt-28 lg:pt-28 pb-10 lg:pb-14 overflow-hidden relative bg-gradient-to-b from-[#fdf8fa] via-white to-white">
         {/* Subtle Decorative Gradient Glows */}
         <div className="absolute top-0 left-1/4 w-96 h-96 bg-pink-200/30 rounded-full blur-3xl pointer-events-none -translate-y-1/2" />
         <div className="absolute top-1/3 right-10 w-96 h-96 bg-violet-200/30 rounded-full blur-3xl pointer-events-none" />

@@ -164,11 +164,11 @@ export default function AIAdsPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#070b14] text-white selection:bg-emerald-500 selection:text-black font-sans">
+    <main className="min-h-screen overflow-x-clip bg-[#070b14] text-white selection:bg-emerald-500 selection:text-black font-sans">
       <Navbar />
 
       {/* 1. High-Performance Hero Section */}
-      <section className="pt-20 sm:pt-24 lg:pt-24 pb-10 lg:pb-14 overflow-hidden relative bg-gradient-to-b from-[#060911] via-[#090e1c] to-[#070b14]">
+      <section className="pt-24 sm:pt-28 lg:pt-28 pb-10 lg:pb-14 overflow-hidden relative bg-gradient-to-b from-[#060911] via-[#090e1c] to-[#070b14]">
         {/* Ambient atmospheric glows */}
         <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-emerald-500/10 blur-[140px] rounded-full pointer-events-none -translate-y-1/2" />
         <div className="absolute top-1/3 right-10 w-[500px] h-[500px] bg-blue-500/10 blur-[130px] rounded-full pointer-events-none" />

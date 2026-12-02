@@ -194,7 +194,7 @@ export default function AnalyticsPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#0A0D14] text-white font-sans selection:bg-cyan-500/30">
+    <main className="min-h-screen overflow-x-clip bg-[#0A0D14] text-white font-sans selection:bg-cyan-500/30">
       <Navbar />
 
       {/* Hero Section */}

@@ -206,7 +206,7 @@ export default function CataloguePage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#070B14] text-slate-100 font-sans selection:bg-emerald-500 selection:text-black">
+    <main className="min-h-screen overflow-x-clip bg-[#070B14] text-slate-100 font-sans selection:bg-emerald-500 selection:text-black">
       <Navbar />
 
       {/* Hero Section */}

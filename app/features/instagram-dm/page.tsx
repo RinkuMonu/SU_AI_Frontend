@@ -7,7 +7,7 @@ import { MessageCircle, Sparkles, Users, Smartphone, ShieldCheck, Zap } from 'lu
 
 export default function InstagramDMPage() {
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-900 font-sans selection:bg-pink-500/30">
+    <main className="min-h-screen overflow-x-clip bg-slate-50 text-slate-900 font-sans selection:bg-pink-500/30">
       <Navbar />
       
       {/* Hero Section */}

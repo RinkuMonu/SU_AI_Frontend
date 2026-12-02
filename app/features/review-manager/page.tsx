@@ -7,7 +7,7 @@ import { Star, ShieldAlert, HeartHandshake, TrendingUp, Sparkles, MessageSquareR
 
 export default function ReviewManagerPage() {
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-900 font-sans selection:bg-amber-500/30">
+    <main className="min-h-screen overflow-x-clip bg-slate-50 text-slate-900 font-sans selection:bg-amber-500/30">
       <Navbar />
       
       {/* Hero Section */}

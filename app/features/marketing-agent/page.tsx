@@ -233,11 +233,11 @@ export default function MarketingAgentPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#070B14] text-slate-100 font-sans selection:bg-indigo-500 selection:text-white">
+    <main className="min-h-screen overflow-x-clip bg-[#070B14] text-slate-100 font-sans selection:bg-indigo-500 selection:text-white">
       <Navbar />
 
       {/* 1. Hero Section - Shifted Up with Balanced Padding */}
-      <section className="relative pt-20 sm:pt-24 lg:pt-24 pb-12 lg:pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto overflow-hidden">
+      <section className="relative pt-24 sm:pt-28 lg:pt-28 pb-12 lg:pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto overflow-hidden">
         {/* Glow ambient background lights */}
         <div className="absolute top-10 left-1/2 -translate-x-1/2 w-[750px] h-[550px] bg-gradient-to-tr from-indigo-600/25 via-purple-600/20 to-blue-500/20 blur-[150px] rounded-full pointer-events-none -z-10" />
         <div className="absolute top-1/3 right-10 w-[450px] h-[450px] bg-cyan-500/15 blur-[130px] rounded-full pointer-events-none -z-10" />

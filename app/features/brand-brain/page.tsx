@@ -37,11 +37,11 @@ export default function BrandBrainPage() {
   const [activeTab, setActiveTab] = useState<'cockpit' | 'architecture' | 'memory'>('cockpit');
 
   return (
-    <main className="min-h-screen bg-[#070B14] text-slate-100 font-sans selection:bg-violet-500 selection:text-white">
+    <main className="min-h-screen overflow-x-clip bg-[#070B14] text-slate-100 font-sans selection:bg-violet-500 selection:text-white">
       <Navbar />
 
       {/* Hero Section */}
-      <section className="relative pt-20 sm:pt-24 lg:pt-24 pb-12 lg:pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto overflow-hidden">
+      <section className="relative pt-24 sm:pt-28 lg:pt-28 pb-12 lg:pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto overflow-hidden">
         {/* Glow ambient background lights */}
         <div className="absolute top-10 left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-gradient-to-tr from-violet-600/25 via-fuchsia-600/15 to-emerald-500/20 blur-[150px] rounded-full pointer-events-none -z-10" />
         <div className="absolute top-1/3 right-10 w-[400px] h-[400px] bg-cyan-500/15 blur-[120px] rounded-full pointer-events-none -z-10" />
@@ -269,7 +269,7 @@ export default function BrandBrainPage() {
                   <div className="space-y-3 text-xs text-slate-300">
                     <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800">
                       <span className="text-slate-400 block mb-1">Standard Greeting Style:</span>
-                      <span className="text-fuchsia-300 italic">"Namaste Ji! 🙏 Welcome to our festive boutique collection."</span>
+                      <span className="text-fuchsia-300 italic">&quot;Namaste Ji! 🙏 Welcome to our festive boutique collection.&quot;</span>
                     </div>
                     <div className="flex items-center justify-between p-2.5 rounded-xl bg-slate-950 border border-slate-800">
                       <span>Tone Classification:</span>
@@ -534,23 +534,23 @@ export default function BrandBrainPage() {
       <FeatureExpansionSections feature="brand-brain" />
 
       {/* Bottom CTA */}
-      <section className="py-24 bg-gradient-to-b from-[#070B14] to-[#04070D] text-center text-white relative overflow-hidden">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-violet-600/15 blur-[150px] rounded-full pointer-events-none -z-10" />
+      <section className="py-14 sm:py-20 lg:py-24 bg-gradient-to-b from-[#070B14] to-[#04070D] text-center text-white relative overflow-hidden">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[320px] h-[240px] sm:w-[600px] sm:h-[400px] bg-violet-600/15 blur-[150px] rounded-full pointer-events-none -z-10" />
 
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/10 border border-violet-500/20 text-violet-400 text-xs font-medium uppercase tracking-wider mb-6">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/10 border border-violet-500/20 text-violet-400 text-xs font-medium uppercase tracking-wider mb-5 sm:mb-6">
             <Sparkles className="w-3.5 h-3.5" /> Start Free Today
           </div>
-          <h2 className="text-4xl sm:text-5xl lg:text-6xl font-normal tracking-tight mb-6 leading-tight">
+          <h2 className="text-2xl sm:text-4xl lg:text-5xl font-normal tracking-tight mb-5 sm:mb-6 leading-tight">
             Give Your Business a Digital Memory. Stop Treating AI Like a Blank Slate.
           </h2>
-          <p className="text-slate-400 text-lg sm:text-xl mb-10 max-w-2xl mx-auto">
+          <p className="text-slate-400 text-base sm:text-lg lg:text-xl mb-8 sm:mb-10 max-w-2xl mx-auto">
             Train your DhandaGrow Brand Brain™ in 60 seconds and experience 100% brand-consistent marketing.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Button
               size="lg"
-              className="w-full sm:w-auto h-16 px-10 text-lg rounded-full bg-violet-600 hover:bg-violet-500 text-white font-medium shadow-[0_0_40px_rgba(139,92,246,0.35)] transition-all hover:scale-105 border-0"
+              className="w-full sm:w-auto h-13 sm:h-16 px-8 sm:px-10 text-base sm:text-lg rounded-full bg-violet-600 hover:bg-violet-500 text-white font-medium shadow-[0_0_40px_rgba(139,92,246,0.35)] transition-all hover:scale-105 border-0"
               asChild
             >
               <Link href="/login/user">Setup Brand Brain Free</Link>

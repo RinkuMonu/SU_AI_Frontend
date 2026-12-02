@@ -378,11 +378,11 @@ export default function LeadsCRMPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#070B14] text-slate-100 font-sans selection:bg-teal-500 selection:text-black">
+    <main className="min-h-screen overflow-x-clip bg-[#070B14] text-slate-100 font-sans selection:bg-teal-500 selection:text-black">
       <Navbar />
 
       {/* Hero Section */}
-      <section className="relative pt-20 sm:pt-24 lg:pt-24 pb-12 lg:pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto overflow-hidden">
+      <section className="relative pt-24 sm:pt-28 lg:pt-28 pb-12 lg:pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto overflow-hidden">
         {/* Glow ambient background lights */}
         <div className="absolute top-10 left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-gradient-to-tr from-teal-500/20 via-emerald-500/15 to-purple-600/20 blur-[140px] rounded-full pointer-events-none -z-10" />
         <div className="absolute top-1/3 right-10 w-[400px] h-[400px] bg-cyan-500/15 blur-[120px] rounded-full pointer-events-none -z-10" />

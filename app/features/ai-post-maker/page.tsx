@@ -334,11 +334,11 @@ export default function PostmakerPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#faf8f5] selection:bg-purple-600 selection:text-white text-slate-900">
+    <main className="min-h-screen overflow-x-clip bg-[#faf8f5] selection:bg-purple-600 selection:text-white text-slate-900">
       <Navbar />
       
       {/* 1. Hero Section */}
-      <section className="pt-20 sm:pt-24 lg:pt-24 pb-10 lg:pb-14 overflow-hidden relative bg-gradient-to-b from-[#faf6f0] via-[#ffffff] to-[#faf8f5]">
+      <section className="pt-24 sm:pt-28 lg:pt-28 pb-10 lg:pb-14 overflow-hidden relative bg-gradient-to-b from-[#faf6f0] via-[#ffffff] to-[#faf8f5]">
         {/* Ambient Decorative Backdrops */}
         <div className="absolute top-10 left-1/4 w-[500px] h-[500px] bg-purple-200/40 rounded-full blur-[120px] pointer-events-none -translate-y-1/2" />
         <div className="absolute top-1/3 right-10 w-[450px] h-[450px] bg-orange-200/40 rounded-full blur-[100px] pointer-events-none" />

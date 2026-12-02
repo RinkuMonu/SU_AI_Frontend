@@ -250,7 +250,7 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
 
               <div
                 data-lenis-prevent
-                className="w-[1040px] max-w-[calc(100vw-32px)] max-h-[calc(100dvh-88px)] overflow-y-auto overscroll-contain bg-gradient-to-b from-[#2a1059]/98 via-[#190c38]/98 to-[#0B1630]/98 backdrop-blur-2xl rounded-3xl shadow-[0_24px_64px_rgba(7,3,20,0.75)] border border-white/15 p-5 lg:p-7 grid grid-cols-5 gap-4 lg:gap-5 [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.22)_transparent]"
+                className="w-[1040px] max-w-[calc(100vw-32px)] max-h-[calc(100dvh-88px)] overflow-y-auto overscroll-contain bg-gradient-to-br from-[#431d8c]/92 via-[#34166e]/92 to-[#2e1563]/90 backdrop-blur-2xl rounded-3xl shadow-[0_24px_64px_rgba(7,3,20,0.45)] border border-white/20 p-5 lg:p-7 grid grid-cols-5 gap-4 lg:gap-5 [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.22)_transparent]"
               >
                 {featuresMenu.categories.map((category, idx) => (
                   <div key={idx} className="flex flex-col min-w-0">
@@ -299,7 +299,7 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
               {/* Invisible bridge to keep hover active */}
               <div className="absolute -top-4 left-0 w-full h-8 bg-transparent" />
 
-              <div className="w-[280px] bg-gradient-to-b from-[#2a1059]/98 via-[#190c38]/98 to-[#0B1630]/98 backdrop-blur-2xl rounded-2xl shadow-[0_24px_64px_rgba(7,3,20,0.75)] border border-white/15 p-3 flex flex-col">
+              <div className="w-[280px] bg-gradient-to-br from-[#431d8c]/92 via-[#34166e]/92 to-[#2e1563]/90 backdrop-blur-2xl rounded-2xl shadow-[0_24px_64px_rgba(7,3,20,0.45)] border border-white/20 p-3 flex flex-col">
                 <Link href="/about" className="group/item flex items-start gap-3 p-2.5 rounded-xl border border-transparent hover:bg-white/[0.06] hover:border-[#BE32FF]/30 transition-all">
                   <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#FC9A5D]/20 via-[#F0449B]/20 to-[#BE32FF]/20 border border-[#F0449B]/35 flex items-center justify-center text-[#F0449B] group-hover/item:bg-gradient-to-br group-hover/item:from-[#FC9A5D] group-hover/item:to-[#BE32FF] group-hover/item:text-white transition-all shrink-0 shadow-2xs">
                     <Building2 className="w-4 h-4" />

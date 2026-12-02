@@ -107,6 +107,7 @@ html {
   scroll-padding-top: 5rem;
   scrollbar-width: thin;
   scrollbar-color: #BE32FF rgba(11, 22, 48, 0.3);
+  overflow-x: clip;
 }
 
 html.lenis,
@@ -133,6 +134,7 @@ body {
   font-family: var(--font-sans, system-ui, sans-serif);
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
+  overflow-x: clip;
 }
 
 main {
@@ -364,6 +366,11 @@ html:not(.lenis):focus-within {
 }
 
 /* Antigravity Micro-Animations */
+@keyframes progress {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
 @keyframes shimmerSweep {
   0% { transform: translateX(-150%) skewX(-20deg); }
   100% { transform: translateX(250%) skewX(-20deg); }

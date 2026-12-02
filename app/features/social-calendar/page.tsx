@@ -109,7 +109,7 @@ export default function SocialCalendarPage() {
   };
 
   return (
-    <main className="min-h-screen bg-white text-slate-900 font-sans selection:bg-orange-500/20">
+    <main className="min-h-screen overflow-x-clip bg-white text-slate-900 font-sans selection:bg-orange-500/20">
       <Navbar />
 
       {/* Notion-style Clean Hero */}

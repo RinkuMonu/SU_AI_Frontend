@@ -383,11 +383,11 @@ export default function PhotoshootPage() {
   const currentHeroSlide = heroShowcaseSlides[heroSlideIndex];
 
   return (
-    <main className="min-h-screen bg-[#06080f] text-white selection:bg-purple-600/40 selection:text-white font-sans">
+    <main className="min-h-screen overflow-x-clip bg-[#06080f] text-white selection:bg-purple-600/40 selection:text-white font-sans">
       <Navbar />
       
       {/* 1. Cinematic Hero Section */}
-      <section className="relative pt-20 sm:pt-24 lg:pt-24 pb-10 lg:pb-14 overflow-hidden flex flex-col items-center justify-center">
+      <section className="relative pt-24 sm:pt-28 lg:pt-28 pb-10 lg:pb-14 overflow-hidden flex flex-col items-center justify-center">
         {/* Ambient atmospheric glows */}
         <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] bg-purple-900/20 blur-[160px] rounded-full pointer-events-none" />
         <div className="absolute top-10 right-0 w-[500px] h-[500px] bg-pink-900/15 blur-[150px] rounded-full pointer-events-none" />
