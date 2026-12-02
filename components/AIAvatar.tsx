@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { 
   Sparkles, 
-  Wand2, 
   Radio, 
   Send, 
   PartyPopper, 
@@ -12,9 +11,7 @@ import {
   UserCheck,
   Volume2,
   Mic,
-  Languages,
-  Film,
-  Play
+  Languages
 } from 'lucide-react';
 
 interface AvatarPreset {
@@ -183,18 +180,17 @@ export function AIAvatar() {
     const preset = AVATAR_PRESETS[activePresetIndex];
     const targetText = preset.script;
 
-    // Reset state for new preset cycle
-    setDisplayedText('');
-    setPhase('typing');
-    setGeneratingProgress(0);
-    setPublishedChannels([]);
-    setPublishingProgress(0);
-
     let charIdx = 0;
 
     // STEP 1: Auto-type avatar script (recursive safeTimeout avoids setInterval flooding)
     const typeNextChar = () => {
       if (isCancelled) return;
+      if (charIdx === 0) {
+        setPhase('typing');
+        setGeneratingProgress(0);
+        setPublishedChannels([]);
+        setPublishingProgress(0);
+      }
       charIdx++;
       setDisplayedText(targetText.slice(0, charIdx));
 
@@ -275,6 +271,11 @@ export function AIAvatar() {
 
                                 // Show celebration modal for 2.8 seconds, then cycle to next preset
                                 safeTimeout(() => {
+                                  setDisplayedText('');
+                                  setPhase('typing');
+                                  setGeneratingProgress(0);
+                                  setPublishedChannels([]);
+                                  setPublishingProgress(0);
                                   setActivePresetIndex((prev) => (prev + 1) % AVATAR_PRESETS.length);
                                 }, 2800);
 
@@ -737,7 +738,7 @@ export function AIAvatar() {
             </div>
 
             {/* Headline */}
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-black text-slate-900 leading-[1.12] mb-3.5 tracking-tight animate-fadeIn">
+            <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[40px] xl:text-[44px] font-black text-slate-900 leading-[1.15] mb-3.5 tracking-tight animate-fadeIn">
               Instant AI Avatar <br className="hidden sm:inline" />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600">
                 Type Script & Watch It Speak
@@ -745,15 +746,15 @@ export function AIAvatar() {
             </h2>
 
             {/* Subtitle */}
-            <p className="text-sm sm:text-base text-slate-600 mb-6 sm:mb-7 leading-relaxed font-medium max-w-xl animate-fadeIn">
+            <p className="text-sm sm:text-base lg:text-[17px] text-slate-600 mb-6 sm:mb-7 leading-relaxed font-medium max-w-xl animate-fadeIn">
               Create photorealistic AI brand spokespersons and founder pitch videos without camera, crew, or studio. Auto-sync speech in Hindi, Hinglish, or English, and publish in 1-click across social channels.
             </p>
 
             {/* Studio Card */}
-            <div className="w-full max-w-xl bg-white border border-slate-200/90 rounded-3xl p-5 sm:p-6 shadow-[0_12px_40px_rgba(99,102,241,0.06),0_2px_8px_rgba(0,0,0,0.02)] transition-all">
+            <div className="w-full max-w-xl bg-white border border-slate-200/90 rounded-3xl p-4 sm:p-5 lg:p-6 shadow-[0_12px_40px_rgba(99,102,241,0.06),0_2px_8px_rgba(0,0,0,0.02)] transition-all">
               
               {/* Studio Card Header */}
-              <div className="flex items-center justify-between mb-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
                 <label className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
                   <Mic className="w-3.5 h-3.5 text-indigo-600" />
                   Spokesperson Script & Speech
@@ -767,7 +768,7 @@ export function AIAvatar() {
 
               {/* Textarea Mockup showing FULL Script */}
               <div className="relative mb-3.5">
-                <div className="w-full min-h-[96px] p-4 bg-slate-50/80 border border-slate-200 rounded-2xl text-slate-900 text-sm font-medium leading-relaxed shadow-inner">
+                <div className="w-full min-h-[96px] p-3.5 sm:p-4 bg-slate-50/80 border border-slate-200 rounded-2xl text-slate-900 text-[13px] sm:text-sm font-medium leading-relaxed shadow-inner">
                   <p className="break-words">
                     {displayedText}
                     {phase === 'typing' && (
@@ -778,18 +779,18 @@ export function AIAvatar() {
               </div>
 
               {/* Voice & Language Selection Bar */}
-              <div className="flex items-center justify-between p-2.5 bg-slate-50 rounded-2xl border border-slate-200/80 mb-4">
-                <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-lg bg-indigo-100 flex items-center justify-center text-indigo-600">
+              <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 bg-slate-50 rounded-2xl border border-slate-200/80 mb-4">
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className="w-7 h-7 rounded-lg bg-indigo-100 flex items-center justify-center text-indigo-600 shrink-0">
                     <Languages className="w-4 h-4" />
                   </div>
-                  <div className="text-left">
-                    <p className="text-xs font-bold text-slate-900">{activePreset.voiceName}</p>
-                    <p className="text-[10px] text-slate-500 font-medium">{activePreset.voiceLanguage}</p>
+                  <div className="text-left min-w-0">
+                    <p className="text-xs font-bold text-slate-900 truncate">{activePreset.voiceName}</p>
+                    <p className="text-[10px] text-slate-500 font-medium truncate">{activePreset.voiceLanguage}</p>
                   </div>
                 </div>
 
-                <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+                <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/60 shrink-0">
                   ⚡ 60fps Lip-Sync
                 </span>
               </div>
@@ -801,7 +802,7 @@ export function AIAvatar() {
                   return (
                     <div
                       key={preset.id}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
+                      className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1.5 ${
                         isActive
                           ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-500/20'
                           : 'bg-slate-100 text-slate-600 border border-slate-200/60'
@@ -815,7 +816,7 @@ export function AIAvatar() {
 
               {/* Auto-Tapping Generate Button */}
               <div
-                className={`w-full py-3.5 px-6 rounded-2xl font-black text-sm flex items-center justify-center gap-2.5 transition-all duration-300 shadow-md ${
+                className={`w-full py-3 sm:py-3.5 px-4 sm:px-6 rounded-2xl font-black text-xs sm:text-sm text-center flex items-center justify-center gap-2 transition-all duration-300 shadow-md ${
                   phase === 'tap_button'
                     ? 'scale-[0.98] ring-4 ring-indigo-300 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white shadow-indigo-500/30'
                     : phase === 'generating'
@@ -829,45 +830,47 @@ export function AIAvatar() {
               >
                 {phase === 'tap_button' ? (
                   <>
-                    <Sparkles className="w-4 h-4 animate-spin text-indigo-200" />
+                    <Sparkles className="w-4 h-4 animate-spin text-indigo-200 shrink-0" />
                     <span>Auto-Tapping Generate...</span>
                   </>
                 ) : phase === 'generating' ? (
                   <>
-                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin shrink-0" />
                     <span>Rendering Lip-Sync Video ({generatingProgress}%)...</span>
                   </>
                 ) : phase === 'publishing' ? (
                   <>
-                    <Send className="w-4 h-4 animate-bounce" />
+                    <Send className="w-4 h-4 animate-bounce shrink-0" />
                     <span>Publishing Across Channels ({publishingProgress}%)...</span>
                   </>
                 ) : phase === 'published_popup' ? (
                   <>
-                    <PartyPopper className="w-4 h-4 text-emerald-200 animate-pulse" />
+                    <PartyPopper className="w-4 h-4 text-emerald-200 animate-pulse shrink-0" />
                     <span>AI Avatar Live on YouTube, Instagram & FB!</span>
                   </>
                 ) : phase === 'playing' ? (
                   <>
-                    <Radio className="w-4 h-4 text-emerald-300 animate-pulse" />
+                    <Radio className="w-4 h-4 text-emerald-300 animate-pulse shrink-0" />
                     <span>Avatar Speaking Live Video</span>
                   </>
                 ) : (
                   <>
-                    <Sparkles className="w-4 h-4" />
+                    <Sparkles className="w-4 h-4 shrink-0" />
                     <span>Generate AI Avatar Video</span>
                   </>
                 )}
               </div>
 
               {/* Status Footer */}
-              <div className="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-slate-500">
-                <span className="flex items-center gap-1.5">
-                  <span className={`w-2 h-2 rounded-full ${phase === 'published_popup' ? 'bg-emerald-500' : phase === 'publishing' ? 'bg-purple-500 animate-ping' : 'bg-indigo-500 animate-pulse'}`} />
-                  {phase === 'publishing' ? '1-Click Multi-Channel Sync' : phase === 'published_popup' ? 'Live on 5 Channels' : 'Target: ' + activePreset.targetAudience}
+              <div className="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-slate-500">
+                <span className="flex items-center gap-1.5 min-w-0">
+                  <span className={`w-2 h-2 rounded-full shrink-0 ${phase === 'published_popup' ? 'bg-emerald-500' : phase === 'publishing' ? 'bg-purple-500 animate-ping' : 'bg-indigo-500 animate-pulse'}`} />
+                  <span className="truncate">
+                    {phase === 'publishing' ? '1-Click Multi-Channel Sync' : phase === 'published_popup' ? 'Live on 5 Channels' : 'Target: ' + activePreset.targetAudience}
+                  </span>
                 </span>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">Shorts</span>
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">Reels</span>
                   <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">Social</span>
@@ -878,17 +881,17 @@ export function AIAvatar() {
             </div>
 
             {/* Feature Trust Badges */}
-            <div className="grid grid-cols-3 gap-3 w-full max-w-xl mt-5">
-              <div className="bg-white border border-slate-200/80 rounded-2xl p-3 text-center shadow-xs">
-                <p className="text-base sm:text-lg font-black text-slate-900">Hindi & Eng</p>
+            <div className="grid grid-cols-1 min-[400px]:grid-cols-3 gap-2.5 sm:gap-3 w-full max-w-xl mt-5">
+              <div className="bg-white border border-slate-200/80 rounded-2xl p-2.5 sm:p-3 text-center shadow-xs">
+                <p className="text-sm sm:text-base lg:text-lg font-black text-slate-900">Hindi & Eng</p>
                 <p className="text-[11px] font-semibold text-slate-500">Multi-Language Audio</p>
               </div>
-              <div className="bg-white border border-slate-200/80 rounded-2xl p-3 text-center shadow-xs">
-                <p className="text-base sm:text-lg font-black text-slate-900">60fps Neural</p>
+              <div className="bg-white border border-slate-200/80 rounded-2xl p-2.5 sm:p-3 text-center shadow-xs">
+                <p className="text-sm sm:text-base lg:text-lg font-black text-slate-900">60fps Neural</p>
                 <p className="text-[11px] font-semibold text-slate-500">Perfect Lip-Sync</p>
               </div>
-              <div className="bg-white border border-slate-200/80 rounded-2xl p-3 text-center shadow-xs">
-                <p className="text-base sm:text-lg font-black text-slate-900">Zero Camera</p>
+              <div className="bg-white border border-slate-200/80 rounded-2xl p-2.5 sm:p-3 text-center shadow-xs">
+                <p className="text-sm sm:text-base lg:text-lg font-black text-slate-900">Zero Camera</p>
                 <p className="text-[11px] font-semibold text-slate-500">No Studio / Actor</p>
               </div>
             </div>
