@@ -211,8 +211,19 @@ export const CreatorOnboardingContainer: React.FC = () => {
 
   const currentStep = data.step;
 
+  // Smoothly scroll to top when switching between onboarding steps
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const lenis = (window as any).__lenis || (window as any).lenis;
+    if (lenis && typeof lenis.scrollTo === "function") {
+      lenis.scrollTo(0, { duration: 0.7 });
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [currentStep]);
+
   return (
-    <div className="min-h-screen relative overflow-x-hidden bg-[#071023] text-white flex flex-col justify-between selection:bg-[#BE32FF] selection:text-white">
+    <div className="min-h-screen relative overflow-x-clip bg-[#071023] text-white flex flex-col justify-between selection:bg-[#BE32FF] selection:text-white">
       {currentStep === 1 ? (
         <>
           {/* Full-bleed Studio Hero Background matching reference */}
@@ -331,7 +342,7 @@ export const CreatorOnboardingContainer: React.FC = () => {
       </div>
 
       {/* Subtle bottom decorative purple-pink wavy accent bar */}
-      <div className="h-1 w-full bg-gradient-to-r from-transparent via-[#BE32FF]/40 to-transparent opacity-60" />
+      <div className="pointer-events-none h-1 w-full bg-gradient-to-r from-transparent via-[#BE32FF]/40 to-transparent opacity-60" />
     </div>
   );
 };
