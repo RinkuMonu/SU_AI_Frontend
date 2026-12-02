@@ -16,7 +16,8 @@ import {
   Menu, 
   X, 
   ShieldCheck,
-  ArrowLeft
+  ArrowLeft,
+  CheckCircle2
 } from 'lucide-react';
 import { useAuth } from '@/components/auth/AuthProvider';
 import influencerService, { InfluencerProfile } from '@/services/influencer.service';
@@ -64,6 +65,26 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
   const [unreadChatCount, setUnreadChatCount] = useState<number>(0);
   const [isVerified, setIsVerified] = useState(false);
   const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
+  const [showSignupSnackbar, setShowSignupSnackbar] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const shouldShow = sessionStorage.getItem('dhandagrow_creator_signup_snackbar');
+      if (shouldShow === '1') {
+        sessionStorage.removeItem('dhandagrow_creator_signup_snackbar');
+        setShowSignupSnackbar(true);
+      }
+    } catch {}
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!showSignupSnackbar) return;
+    const timer = window.setTimeout(() => {
+      setShowSignupSnackbar(false);
+    }, 5500);
+    return () => window.clearTimeout(timer);
+  }, [showSignupSnackbar]);
 
   useEffect(() => {
     // Instant fallback from local onboarding cache if available
@@ -325,6 +346,38 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
           {children}
         </main>
       </div>
+
+      {/* Bottom-Left Signup Successful Snackbar */}
+      {showSignupSnackbar && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-4 left-4 sm:bottom-5 sm:left-4 z-50 w-[calc(100%-2rem)] sm:w-[296px] overflow-hidden rounded-2xl bg-gradient-to-r from-[#0e241f] via-[#0b132b] to-[#141028] border border-emerald-400/40 px-4 py-3.5 shadow-[0_14px_38px_rgba(0,0,0,0.65)] backdrop-blur-xl animate-in fade-in slide-in-from-bottom-4 duration-300"
+        >
+          <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-emerald-400 via-teal-400 to-[#be32ff]" />
+          <div className="flex items-start gap-3">
+            <div className="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-400/35 flex items-center justify-center shrink-0 mt-0.5">
+              <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-normal text-white leading-tight">
+                Sign Up Successful!
+              </p>
+              <p className="text-xs font-normal text-slate-300 mt-1 leading-snug">
+                Welcome to your Creator Dashboard.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowSignupSnackbar(false)}
+              aria-label="Dismiss notification"
+              className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

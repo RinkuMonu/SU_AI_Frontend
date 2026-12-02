@@ -195,6 +195,11 @@ export const CreatorOnboardingContainer: React.FC = () => {
     try {
       await refreshUser();
     } catch (_) {}
+    try {
+      if (typeof window !== "undefined") {
+        sessionStorage.setItem("dhandagrow_creator_signup_snackbar", "1");
+      }
+    } catch (_) {}
     router.replace("/influencer");
   };
 
