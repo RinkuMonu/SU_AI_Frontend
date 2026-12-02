@@ -196,6 +196,20 @@ export const CreatorOnboardingContainer: React.FC = () => {
     router.replace("/influencer");
   };
 
+  const currentStep = data.step;
+
+  // Smoothly scroll to top when switching between onboarding steps
+  useEffect(() => {
+    if (isAuthLoading || isInitializing) return;
+    if (typeof window === "undefined") return;
+    const lenis = (window as any).__lenis || (window as any).lenis;
+    if (lenis && typeof lenis.scrollTo === "function") {
+      lenis.scrollTo(0, { duration: 0.7 });
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [currentStep, isAuthLoading, isInitializing]);
+
   if (isAuthLoading || isInitializing) {
     return (
       <div className="min-h-screen bg-[#071023] flex items-center justify-center text-white">
@@ -208,19 +222,6 @@ export const CreatorOnboardingContainer: React.FC = () => {
       </div>
     );
   }
-
-  const currentStep = data.step;
-
-  // Smoothly scroll to top when switching between onboarding steps
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const lenis = (window as any).__lenis || (window as any).lenis;
-    if (lenis && typeof lenis.scrollTo === "function") {
-      lenis.scrollTo(0, { duration: 0.7 });
-    } else {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-  }, [currentStep]);
 
   return (
     <div className="min-h-screen relative overflow-x-clip bg-[#071023] text-white flex flex-col justify-between selection:bg-[#BE32FF] selection:text-white">
