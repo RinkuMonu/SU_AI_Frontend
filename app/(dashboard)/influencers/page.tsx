@@ -357,6 +357,9 @@ export default function InfluencersPage() {
       ]);
 
       setInfluencers(infRes.data?.items || []);
+      if (infRes && infRes.success === false && (infRes as { message?: string }).message) {
+        setDiscoverError((infRes as { message?: string }).message || null);
+      }
       setAppliedFilters({ ...activeFilters });
       setCurrentPage(1);
       setHiringRequests(hiringRes.data || []);

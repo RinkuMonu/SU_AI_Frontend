@@ -17,6 +17,7 @@ import {
   Briefcase,
   Eye,
   MapPin,
+  RefreshCw,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -53,6 +54,7 @@ interface CollaborationRecord {
   end_date?: string | null;
   deadline?: string | null;
   created_at?: string;
+  direction?: "business" | "influencer";
 }
 
 const STATUS_FILTERS = [
@@ -133,6 +135,11 @@ export default function InfluencerCollaborationsPage() {
           end_date: (c.end_date as string | null | undefined) || null,
           deadline: (c.deadline as string | null | undefined) || null,
           created_at: c.created_at as string | undefined,
+          direction:
+            String(c.initiated_by || c.direction || c.origin || "").toLowerCase() === "influencer" ||
+            Boolean(c.application_id && !c.collaboration_id)
+              ? "influencer"
+              : "business",
         };
       });
       setCollaborations(normalized);
@@ -209,6 +216,17 @@ export default function InfluencerCollaborationsPage() {
           </p>
         </div>
         <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={loading}
+            onClick={() => void loadCollaborations()}
+            className="h-9 px-3.5 rounded-xl border-white/15 bg-white/5 text-xs text-white"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${loading ? "animate-spin text-[#be32ff]" : ""}`} />
+            {loading ? "Refreshing..." : "Refresh"}
+          </Button>
           <Link href="/influencer/opportunities">
             <Button
               size="sm"
@@ -340,11 +358,18 @@ export default function InfluencerCollaborationsPage() {
                         </p>
                       </div>
                     </div>
-                    <Badge
-                      className={`text-[10px] shrink-0 ${getStatusBadgeStyle(displayStatus)}`}
-                    >
-                      {displayStatus}
-                    </Badge>
+                    <div className="flex flex-col items-end gap-1 shrink-0">
+                      <Badge
+                        className={`text-[10px] ${getStatusBadgeStyle(displayStatus)}`}
+                      >
+                        {displayStatus}
+                      </Badge>
+                      <span className="text-[10px] text-neutral-400">
+                        {col.direction === "influencer"
+                          ? "Sent by Influencer"
+                          : "Sent by Business"}
+                      </span>
+                    </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-3 bg-white/[0.02] border border-white/5 rounded-xl p-3 text-xs">

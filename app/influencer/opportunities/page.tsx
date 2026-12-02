@@ -40,6 +40,7 @@ import {
 } from "@/components/ui/dialog";
 import influencerService, {
   IncomingCollaborationRequest,
+  SentCollaborationRequest,
   RecommendedBusinessItem,
   OpportunityItem,
 } from "@/services/influencer.service";
@@ -75,12 +76,27 @@ const formatStatusBadgeClass = (status: string) => {
 };
 
 export default function InfluencerOpportunitiesPage() {
-  // Incoming Collaboration Requests & Open Opportunities
+  // Incoming vs Sent Collaboration Requests
+  const [requestTab, setRequestTab] = useState<"received" | "sent">("received");
   const [incomingRequests, setIncomingRequests] = useState<IncomingCollaborationRequest[]>([]);
+  const [sentRequests, setSentRequests] = useState<SentCollaborationRequest[]>([]);
   const [requestsLoading, setRequestsLoading] = useState(true);
   const [refreshingRequests, setRefreshingRequests] = useState(false);
   const [requestsRefreshStatus, setRequestsRefreshStatus] = useState<string | null>(null);
   const [requestsError, setRequestsError] = useState<string | null>(null);
+
+  // Influencer-to-Business Send Request Modal
+  const [sendBizTarget, setSendBizTarget] = useState<RecommendedBusinessItem | null>(null);
+  const [sendTitle, setSendTitle] = useState("");
+  const [sendMessage, setSendMessage] = useState("");
+  const [sendCollabType, setSendCollabType] = useState("Paid");
+  const [sendBudget, setSendBudget] = useState("");
+  const [sendDeliverables, setSendDeliverables] = useState("1 Instagram Reel, 2 Stories");
+  const [sendTimeline, setSendTimeline] = useState("");
+  const [sendAdditional, setSendAdditional] = useState("");
+  const [sendingBizReq, setSendingBizReq] = useState(false);
+  const [sendBizError, setSendBizError] = useState<string | null>(null);
+  const [sendBizSuccess, setSendBizSuccess] = useState<string | null>(null);
 
   // Discover Businesses
   const [businesses, setBusinesses] = useState<RecommendedBusinessItem[]>([]);
@@ -120,10 +136,15 @@ export default function InfluencerOpportunitiesPage() {
     }
     setRequestsError(null);
     try {
-      const [invRes, oppRes] = await Promise.allSettled([
+      const [invRes, oppRes, sentRes] = await Promise.allSettled([
         influencerService.getIncomingCollaborationRequests(),
         influencerService.getOpportunities({ limit: 20 }),
+        influencerService.getSentCollaborationRequests(),
       ]);
+
+      if (sentRes.status === "fulfilled" && Array.isArray(sentRes.value?.data)) {
+        setSentRequests(sentRes.value.data);
+      }
 
       const merged: IncomingCollaborationRequest[] = [];
       const seenIds = new Set<string>();
@@ -371,16 +392,16 @@ export default function InfluencerOpportunitiesPage() {
         </Link>
       </div>
 
-      {/* SECTION 1: INCOMING COLLABORATION REQUESTS */}
+      {/* SECTION 1: TWO-WAY COLLABORATION REQUESTS (RECEIVED VS SENT) */}
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-bold text-white flex items-center gap-2">
               <Sparkles className="w-5 h-5 text-[#ec4899]" />
-              Incoming Collaboration Requests
+              Collaboration Requests
             </h2>
             <p className="text-xs text-neutral-400">
-              Review campaign briefs sent by businesses and respond with Accept, Decline, or Negotiate.
+              Manage invitations received from businesses and requests you have sent.
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -402,12 +423,39 @@ export default function InfluencerOpportunitiesPage() {
               />
               {refreshingRequests ? "Refreshing..." : "Refresh"}
             </Button>
-            {incomingRequests.length > 0 && (
-              <Badge className="bg-[#be32ff]/20 text-[#d877ff] border-[#be32ff]/30">
-                {incomingRequests.length} Request{incomingRequests.length === 1 ? "" : "s"}
-              </Badge>
-            )}
           </div>
+        </div>
+
+        {/* Two Separate Request Tabs */}
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setRequestTab("received")}
+            className={`px-4 py-2 rounded-xl text-xs font-semibold border transition-colors flex items-center gap-2 ${
+              requestTab === "received"
+                ? "bg-gradient-to-r from-[#be32ff] to-[#ec4899] text-white border-transparent"
+                : "bg-[#0e0f17] text-neutral-300 border-white/10 hover:bg-white/5"
+            }`}
+          >
+            <span>Requests Received</span>
+            <span className="px-2 py-0.5 rounded-full text-[10px] bg-black/30">
+              {incomingRequests.length}
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setRequestTab("sent")}
+            className={`px-4 py-2 rounded-xl text-xs font-semibold border transition-colors flex items-center gap-2 ${
+              requestTab === "sent"
+                ? "bg-gradient-to-r from-[#be32ff] to-[#ec4899] text-white border-transparent"
+                : "bg-[#0e0f17] text-neutral-300 border-white/10 hover:bg-white/5"
+            }`}
+          >
+            <span>Requests Sent</span>
+            <span className="px-2 py-0.5 rounded-full text-[10px] bg-black/30">
+              {sentRequests.length}
+            </span>
+          </button>
         </div>
 
         {requestsError && (
@@ -436,6 +484,68 @@ export default function InfluencerOpportunitiesPage() {
               />
             ))}
           </div>
+        ) : requestTab === "sent" ? (
+          sentRequests.length === 0 ? (
+            <Card className="bg-[#0e0f17] border-white/10 rounded-2xl p-8 text-center">
+              <Send className="w-9 h-9 text-neutral-500 mx-auto mb-2.5" />
+              <h3 className="text-sm font-bold text-white">No Sent Requests Yet</h3>
+              <p className="text-xs text-neutral-400 mt-1 max-w-md mx-auto">
+                Click &quot;Send Request&quot; on any registered business below to initiate a collaboration proposal.
+              </p>
+            </Card>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {sentRequests.map((sReq) => (
+                <Card
+                  key={sReq.id}
+                  className="bg-[#0e0f17] border-white/10 rounded-2xl p-5 flex flex-col justify-between gap-4"
+                >
+                  <div className="space-y-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <h3 className="text-sm font-bold text-white truncate">
+                          {sReq.campaign_title}
+                        </h3>
+                        <p className="text-xs text-[#fc9a5d] truncate">
+                          To: {sReq.business_name}
+                        </p>
+                      </div>
+                      <Badge
+                        className={`text-[10px] capitalize shrink-0 ${formatStatusBadgeClass(
+                          sReq.status
+                        )}`}
+                      >
+                        {String(sReq.status || "pending").replace(/_/g, " ")}
+                      </Badge>
+                    </div>
+                    {sReq.message && (
+                      <p className="text-xs text-neutral-300 line-clamp-2">{sReq.message}</p>
+                    )}
+                    <div className="grid grid-cols-2 gap-2 text-xs text-neutral-400 bg-white/[0.02] border border-white/5 rounded-xl p-3">
+                      <div>
+                        <span className="block text-[10px] text-neutral-500">
+                          Proposed Budget
+                        </span>
+                        <span className="font-bold text-white">
+                          {sReq.proposed_budget > 0
+                            ? `₹${sReq.proposed_budget.toLocaleString("en-IN")}`
+                            : "Open"}
+                        </span>
+                      </div>
+                      <div>
+                        <span className="block text-[10px] text-neutral-500">Sent</span>
+                        <span className="text-neutral-200">
+                          {sReq.created_at
+                            ? new Date(sReq.created_at).toLocaleDateString()
+                            : "Recently"}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          )
         ) : incomingRequests.length === 0 ? (
           <Card className="bg-[#0e0f17] border-white/10 rounded-2xl p-8 text-center">
             <Briefcase className="w-9 h-9 text-neutral-500 mx-auto mb-2.5" />
@@ -793,15 +903,21 @@ export default function InfluencerOpportunitiesPage() {
                     >
                       <Eye className="w-3.5 h-3.5 mr-1.5" /> View Profile
                     </Button>
-                    {matchingReq && (
-                      <Button
-                        size="sm"
-                        onClick={() => openResponseConfirm(matchingReq, "accept")}
-                        className="flex-1 bg-gradient-to-r from-[#be32ff] to-[#ec4899] text-white text-xs h-8 border-0"
-                      >
-                        <Send className="w-3.5 h-3.5 mr-1.5" /> Express Interest
-                      </Button>
-                    )}
+                    <Button
+                      size="sm"
+                      onClick={() => {
+                        setSendBizError(null);
+                        setSendBizSuccess(null);
+                        setSendTitle("");
+                        setSendMessage("");
+                        setSendBudget("");
+                        setSendBizTarget(biz);
+                      }}
+                      className="flex-1 bg-gradient-to-r from-[#be32ff] to-[#ec4899] text-white text-xs h-8 border-0"
+                    >
+                      <Send className="w-3.5 h-3.5 mr-1.5" />
+                      {matchingReq ? "Respond" : "Send Request"}
+                    </Button>
                   </div>
                 </Card>
               );
@@ -1126,6 +1242,211 @@ export default function InfluencerOpportunitiesPage() {
               )}
             </Button>
           </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Influencer-to-Business Send Collaboration Request Modal */}
+      <Dialog
+        open={Boolean(sendBizTarget)}
+        onOpenChange={(open) => !sendingBizReq && !open && setSendBizTarget(null)}
+      >
+        <DialogContent className="bg-[#0e0f17] border border-white/10 text-white max-w-lg max-h-[90vh] overflow-y-auto custom-scrollbar">
+          {sendBizTarget && (
+            <>
+              <DialogHeader>
+                <DialogTitle className="text-lg font-bold text-white flex items-center gap-2">
+                  <Send className="w-4 h-4 text-[#be32ff]" />
+                  Send Collaboration Request
+                </DialogTitle>
+                <DialogDescription className="text-xs text-[#fc9a5d]">
+                  To {sendBizTarget.business_name} • {sendBizTarget.category}
+                </DialogDescription>
+              </DialogHeader>
+
+              {sendBizError && (
+                <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-200 flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+                  <span>{sendBizError}</span>
+                </div>
+              )}
+              {sendBizSuccess && (
+                <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-200 flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <span>{sendBizSuccess}</span>
+                </div>
+              )}
+
+              <div className="space-y-3 py-1 text-xs">
+                <div className="space-y-1">
+                  <label className="font-semibold text-neutral-300">
+                    Collaboration Title *
+                  </label>
+                  <Input
+                    value={sendTitle}
+                    onChange={(e) => setSendTitle(e.target.value)}
+                    placeholder="e.g., Festive Product Showcase Reel"
+                    className="bg-[#151724] border-white/10 text-white text-xs"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="font-semibold text-neutral-300">
+                    Introduction &amp; Proposal *
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={sendMessage}
+                    onChange={(e) => setSendMessage(e.target.value)}
+                    placeholder="Introduce your audience, creative concept, and why you fit this brand..."
+                    className="w-full rounded-xl bg-[#151724] border border-white/10 px-3 py-2 text-xs text-white placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-[#be32ff]/50"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <label className="font-semibold text-neutral-300">
+                      Collaboration Type
+                    </label>
+                    <select
+                      value={sendCollabType}
+                      onChange={(e) => setSendCollabType(e.target.value)}
+                      className="w-full bg-[#151724] border border-white/10 rounded-md px-2.5 py-2 text-xs text-white"
+                    >
+                      <option value="Paid">Paid</option>
+                      <option value="Barter">Barter</option>
+                      <option value="Hybrid">Paid + Product</option>
+                    </select>
+                  </div>
+                  <div className="space-y-1">
+                    <label className="font-semibold text-neutral-300">
+                      Proposed Budget (₹)
+                    </label>
+                    <Input
+                      type="number"
+                      min={0}
+                      value={sendBudget}
+                      onChange={(e) => setSendBudget(e.target.value)}
+                      placeholder="e.g., 10000"
+                      className="bg-[#151724] border-white/10 text-white text-xs"
+                    />
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <label className="font-semibold text-neutral-300">Deliverables</label>
+                    <Input
+                      value={sendDeliverables}
+                      onChange={(e) => setSendDeliverables(e.target.value)}
+                      placeholder="Comma-separated deliverables"
+                      className="bg-[#151724] border-white/10 text-white text-xs"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="font-semibold text-neutral-300">
+                      Proposed Timeline
+                    </label>
+                    <Input
+                      value={sendTimeline}
+                      onChange={(e) => setSendTimeline(e.target.value)}
+                      placeholder="e.g., Next 2 weeks"
+                      className="bg-[#151724] border-white/10 text-white text-xs"
+                    />
+                  </div>
+                </div>
+                <div className="space-y-1">
+                  <label className="font-semibold text-neutral-300">
+                    Additional Requirements (Optional)
+                  </label>
+                  <Input
+                    value={sendAdditional}
+                    onChange={(e) => setSendAdditional(e.target.value)}
+                    placeholder="Any specific notes..."
+                    className="bg-[#151724] border-white/10 text-white text-xs"
+                  />
+                </div>
+              </div>
+
+              <DialogFooter>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={sendingBizReq}
+                  onClick={() => setSendBizTarget(null)}
+                  className="border-white/10 bg-white/5 text-white text-xs"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="button"
+                  disabled={sendingBizReq || Boolean(sendBizSuccess)}
+                  onClick={async () => {
+                    if (!sendTitle.trim() || sendTitle.trim().length < 3) {
+                      setSendBizError("Please enter a collaboration title.");
+                      return;
+                    }
+                    if (!sendMessage.trim() || sendMessage.trim().length < 10) {
+                      setSendBizError("Please enter a proposal message (at least 10 characters).");
+                      return;
+                    }
+                    const bizId = sendBizTarget.business_id || sendBizTarget.id;
+                    const alreadySent = sentRequests.some(
+                      (r) =>
+                        r.business_id === bizId &&
+                        ["pending", "requested", "applied"].includes(r.status.toLowerCase())
+                    );
+                    if (alreadySent) {
+                      setSendBizError("You already have a pending request with this business.");
+                      return;
+                    }
+                    setSendingBizReq(true);
+                    setSendBizError(null);
+                    try {
+                      await influencerService.sendInfluencerCollaborationRequest({
+                        business_id: bizId,
+                        collaboration_title: sendTitle.trim(),
+                        message: sendMessage.trim(),
+                        collaboration_type: sendCollabType,
+                        proposed_budget: Number(sendBudget || 0),
+                        deliverables: sendDeliverables
+                          .split(",")
+                          .map((s) => s.trim())
+                          .filter(Boolean),
+                        timeline: sendTimeline.trim() || undefined,
+                        additional_requirements: sendAdditional.trim() || undefined,
+                      });
+                      setSendBizSuccess("Collaboration request sent.");
+                      await loadIncomingRequests(true);
+                      window.setTimeout(() => {
+                        setSendBizTarget(null);
+                        setRequestTab("sent");
+                      }, 1000);
+                    } catch (err: unknown) {
+                      const detail = (
+                        err as { response?: { data?: { detail?: string } } }
+                      )?.response?.data?.detail;
+                      setSendBizError(
+                        detail ||
+                          "Unable to submit direct request (endpoint may be pending on backend)."
+                      );
+                    } finally {
+                      setSendingBizReq(false);
+                    }
+                  }}
+                  className="bg-gradient-to-r from-[#be32ff] to-[#ec4899] text-white text-xs border-0"
+                >
+                  {sendingBizReq ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />
+                      Sending...
+                    </>
+                  ) : (
+                    <>
+                      <Send className="w-3.5 h-3.5 mr-1.5" />
+                      Send Request
+                    </>
+                  )}
+                </Button>
+              </DialogFooter>
+            </>
+          )}
         </DialogContent>
       </Dialog>
     </div>

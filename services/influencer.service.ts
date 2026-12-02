@@ -319,6 +319,33 @@ export interface IncomingCollaborationRequest {
   source?: 'marketplace_campaign' | 'opportunity';
 }
 
+export interface SentCollaborationRequest {
+  id: string;
+  campaign_id?: string;
+  business_id?: string;
+  business_name: string;
+  business_logo?: string;
+  campaign_title: string;
+  message: string;
+  proposed_budget: number;
+  deliverables: string[];
+  timeline?: string;
+  status: string;
+  created_at?: string;
+}
+
+export interface InfluencerToBusinessRequestPayload {
+  business_id: string;
+  campaign_id?: string;
+  collaboration_title: string;
+  message: string;
+  collaboration_type: string;
+  proposed_budget: number;
+  deliverables: string[];
+  timeline?: string;
+  additional_requirements?: string;
+}
+
 const PRIVATE_INFLUENCER_FIELDS = [
   'email',
   'phone',
@@ -733,6 +760,67 @@ const influencerService = {
     });
 
     return { success: true, data: mapped };
+  },
+
+  getSentCollaborationRequests: async (): Promise<{ success: boolean; data: SentCollaborationRequest[] }> => {
+    const res = await api.get('/api/v1/influencer/marketplace/applications');
+    const rawList = Array.isArray(res.data?.data) ? res.data.data : [];
+    const mapped: SentCollaborationRequest[] = rawList.map((app: any) => {
+      const rawBizName = String(app.business_name || '').trim();
+      return {
+        id: String(app.id || app._id || ''),
+        campaign_id: app.campaign_id ? String(app.campaign_id) : undefined,
+        business_id: app.business_id ? String(app.business_id) : undefined,
+        business_name:
+          rawBizName && rawBizName.toLowerCase() !== 'unknown business'
+            ? rawBizName
+            : 'Registered Business Partner',
+        business_logo: app.business_logo || undefined,
+        campaign_title: app.campaign_title || app.campaign_name || 'Collaboration Proposal',
+        message: String(app.message || ''),
+        proposed_budget: Number(app.proposed_price ?? app.proposed_budget ?? 0),
+        deliverables: Array.isArray(app.deliverables) ? app.deliverables : [],
+        timeline: app.timeline || undefined,
+        status: String(app.status || 'pending'),
+        created_at: app.created_at || undefined,
+      };
+    });
+    return { success: true, data: mapped };
+  },
+
+  sendInfluencerCollaborationRequest: async (
+    payload: InfluencerToBusinessRequestPayload
+  ): Promise<{ success: boolean; message: string }> => {
+    if (payload.campaign_id) {
+      const res = await api.post(
+        `/api/v1/influencer/marketplace/campaigns/${encodeURIComponent(payload.campaign_id)}/apply`,
+        {
+          message: `[${payload.collaboration_title}] (${payload.collaboration_type}) ${payload.message}`,
+          proposed_price: payload.proposed_budget,
+        }
+      );
+      return {
+        success: Boolean(res.data?.success ?? true),
+        message: res.data?.message || 'Collaboration request sent.',
+      };
+    }
+
+    const res = await api.post('/api/v1/influencer/collaborations/request', {
+      business_id: payload.business_id,
+      title: payload.collaboration_title,
+      campaign_title: payload.collaboration_title,
+      message: payload.message,
+      collaboration_type: payload.collaboration_type,
+      proposed_budget: payload.proposed_budget,
+      proposed_price: payload.proposed_budget,
+      deliverables: payload.deliverables,
+      timeline: payload.timeline,
+      additional_requirements: payload.additional_requirements,
+    });
+    return {
+      success: Boolean(res.data?.success ?? true),
+      message: res.data?.message || 'Collaboration request sent.',
+    };
   },
 
   respondToCollaborationRequest: async (
