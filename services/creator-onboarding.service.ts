@@ -19,6 +19,11 @@ const getAuthToken = (): string | null => {
   return token.replace(/^Bearer\s+/i, '').trim();
 };
 
+const getAuthHeaders = (): Record<string, string> => {
+  const token = getAuthToken();
+  return token ? { Authorization: `Bearer ${token}` } : {};
+};
+
 export interface InfluencerOnboardingStatusResult {
   status: 'NOT_STARTED' | 'IN_PROGRESS' | 'COMPLETED';
   currentStep: number;
@@ -75,20 +80,9 @@ export const creatorOnboardingService = {
    * Returns whether onboarding is completed, current saved step, and target route.
    */
   async getInfluencerOnboardingStatus(): Promise<InfluencerOnboardingStatusResult> {
-    const token = getAuthToken();
-    if (!token) {
-      return {
-        status: 'NOT_STARTED',
-        currentStep: 1,
-        completedSteps: [],
-        isCompleted: false,
-        targetRoute: '/onboarding/influencer',
-      };
-    }
-
     try {
       const res = await api.get('/api/v1/influencer/onboarding', {
-        headers: { Authorization: `Bearer ${token}` },
+        headers: getAuthHeaders(),
         validateStatus: () => true,
       });
       const data = res?.data;
@@ -125,21 +119,18 @@ export const creatorOnboardingService = {
    */
   async loadOnboardingData(user?: any): Promise<CreatorOnboardingData> {
     const userId = user?.id || user?._id || user?.userId;
-    const token = getAuthToken();
     let backendState: any = null;
 
-    if (token) {
-      try {
-        const res = await api.get('/api/v1/influencer/onboarding', {
-          headers: { Authorization: `Bearer ${token}` },
-          validateStatus: () => true,
-        });
-        if (res && res.status === 200 && res.data && (res.data.success || res.data.onboarding_status)) {
-          backendState = res.data;
-        }
-      } catch (_) {
-        // Silently fall back
+    try {
+      const res = await api.get('/api/v1/influencer/onboarding', {
+        headers: getAuthHeaders(),
+        validateStatus: () => true,
+      });
+      if (res && res.status === 200 && res.data && (res.data.success || res.data.onboarding_status)) {
+        backendState = res.data;
       }
+    } catch (_) {
+      // Silently fall back
     }
 
     const rawStatus = String(backendState?.onboarding_status || 'NOT_STARTED').toUpperCase();
@@ -230,18 +221,14 @@ export const creatorOnboardingService = {
    * Upload profile image to backend /api/v1/influencer/onboarding/avatar
    */
   async uploadAvatar(file: File): Promise<string> {
-    const token = getAuthToken();
-    if (!token) {
-      return URL.createObjectURL(file);
-    }
-
     const formData = new FormData();
     formData.append('file', file);
+    const authHeaders = getAuthHeaders();
     try {
       const res = await api.post('/api/v1/influencer/onboarding/avatar', formData, {
-        headers: { 
+        headers: {
           'Content-Type': 'multipart/form-data',
-          Authorization: `Bearer ${token}`,
+          ...authHeaders,
         },
         validateStatus: () => true,
       });
@@ -252,9 +239,9 @@ export const creatorOnboardingService = {
 
     try {
       const res2 = await api.post('/api/v1/users/me/avatar', formData, {
-        headers: { 
+        headers: {
           'Content-Type': 'multipart/form-data',
-          Authorization: `Bearer ${token}`,
+          ...authHeaders,
         },
         validateStatus: () => true,
       });
@@ -315,8 +302,6 @@ export const creatorOnboardingService = {
    */
   async saveProfileStep(data: Partial<CreatorOnboardingData>, userId?: string) {
     this.saveLocalDraft(data, userId);
-    const token = getAuthToken();
-    if (!token) return;
 
     const payload: Record<string, any> = {};
     if (data.fullName !== undefined) payload.full_name = data.fullName.trim();
@@ -328,9 +313,12 @@ export const creatorOnboardingService = {
 
     if (Object.keys(payload).length > 0) {
       const res = await api.patch('/api/v1/influencer/onboarding/profile', payload, {
-        headers: { Authorization: `Bearer ${token}` },
+        headers: getAuthHeaders(),
         validateStatus: () => true,
       });
+      if (res && res.status === 401) {
+        throw new Error("You must be logged in to save your creator profile.");
+      }
       if (res && res.status >= 400 && res.data?.detail) {
         throw new Error(res.data.detail);
       }
@@ -342,8 +330,6 @@ export const creatorOnboardingService = {
    */
   async saveNichesStep(data: Partial<CreatorOnboardingData>, userId?: string) {
     this.saveLocalDraft(data, userId);
-    const token = getAuthToken();
-    if (!token) return;
 
     if (data.niches !== undefined) {
       const res = await api.patch('/api/v1/influencer/onboarding/niches', {
@@ -351,9 +337,12 @@ export const creatorOnboardingService = {
         primary_niche: data.niches[0] || 'Fashion & Style',
         custom_niche: data.customNiche || null,
       }, {
-        headers: { Authorization: `Bearer ${token}` },
+        headers: getAuthHeaders(),
         validateStatus: () => true,
       });
+      if (res && res.status === 401) {
+        throw new Error("You must be logged in to save your niches.");
+      }
       if (res && res.status >= 400 && res.data?.detail) {
         throw new Error(res.data.detail);
       }
@@ -365,8 +354,6 @@ export const creatorOnboardingService = {
    */
   async saveSocialAccountsStep(data: Partial<CreatorOnboardingData>, userId?: string) {
     this.saveLocalDraft(data, userId);
-    const token = getAuthToken();
-    if (!token) return;
 
     if (data.socialAccounts !== undefined) {
       const payload: Record<string, any> = {};
@@ -380,9 +367,12 @@ export const creatorOnboardingService = {
         };
       });
       const res = await api.patch('/api/v1/influencer/onboarding/social-accounts', payload, {
-        headers: { Authorization: `Bearer ${token}` },
+        headers: getAuthHeaders(),
         validateStatus: () => true,
       });
+      if (res && res.status === 401) {
+        throw new Error("You must be logged in to save social accounts.");
+      }
       if (res && res.status >= 400 && res.data?.detail) {
         throw new Error(res.data.detail);
       }
@@ -394,16 +384,17 @@ export const creatorOnboardingService = {
    */
   async saveGoalsStep(data: Partial<CreatorOnboardingData>, userId?: string) {
     this.saveLocalDraft(data, userId);
-    const token = getAuthToken();
-    if (!token) return;
 
     if (data.goals !== undefined) {
       const res = await api.patch('/api/v1/influencer/onboarding/goals', {
         goals: data.goals,
       }, {
-        headers: { Authorization: `Bearer ${token}` },
+        headers: getAuthHeaders(),
         validateStatus: () => true,
       });
+      if (res && res.status === 401) {
+        throw new Error("You must be logged in to save creator goals.");
+      }
       if (res && res.status >= 400 && res.data?.detail) {
         throw new Error(res.data.detail);
       }
@@ -415,8 +406,6 @@ export const creatorOnboardingService = {
    */
   async saveProgressStep(stepNumber: number, userId?: string) {
     this.saveLocalDraft({ step: stepNumber }, userId);
-    const token = getAuthToken();
-    if (!token) return;
 
     const completedSteps = Array.from({ length: Math.max(stepNumber - 1, 0) }, (_, i) => i + 1);
 
@@ -424,7 +413,7 @@ export const creatorOnboardingService = {
       current_step: Math.min(Math.max(stepNumber, 1), 6),
       completed_steps: completedSteps,
     }, {
-      headers: { Authorization: `Bearer ${token}` },
+      headers: getAuthHeaders(),
       validateStatus: () => true,
     });
   },
@@ -433,12 +422,7 @@ export const creatorOnboardingService = {
    * Finalize Creator Onboarding (Step 7)
    */
   async completeOnboarding(data: CreatorOnboardingData, userId?: string): Promise<{ success: boolean; message?: string }> {
-    const token = getAuthToken();
-    if (!token) {
-      throw new Error("You must be logged in to finalize creator onboarding.");
-    }
-
-    // 1. Ensure all steps are progressively committed to backend
+    // 1. Ensure all steps are progressively committed to backend (works with both httpOnly cookies and Bearer tokens)
     await this.saveProfileStep(data, userId);
     await this.saveNichesStep(data, userId);
     await this.saveSocialAccountsStep(data, userId);
@@ -446,9 +430,13 @@ export const creatorOnboardingService = {
 
     // 2. Call backend complete endpoint
     const res = await api.post('/api/v1/influencer/onboarding/complete', {}, {
-      headers: { Authorization: `Bearer ${token}` },
+      headers: getAuthHeaders(),
       validateStatus: () => true,
     });
+
+    if (res && res.status === 401) {
+      throw new Error("You must be logged in to finalize creator onboarding.");
+    }
 
     if (res && res.status === 200 && (res.data?.success || res.data?.onboarding_status === 'COMPLETED')) {
       if (typeof window !== 'undefined') {
