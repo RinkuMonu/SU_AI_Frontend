@@ -242,6 +242,7 @@ export const CreatorOnboardingContainer: React.FC = () => {
         {/* Top Header & Horizontal Progress Tracker */}
         <CreatorStepper
           currentStep={currentStep}
+          onBack={handleBackStep}
           onStepClick={(s) => {
             if (s < currentStep) {
               handleGoToStep(s);
