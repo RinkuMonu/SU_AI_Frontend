@@ -15,11 +15,13 @@ import {
   ArrowRight,
   ArrowLeft,
   Check,
+  Loader2,
 } from "lucide-react";
 
 interface Step3NicheProps {
   selectedNiches: string[];
   customNiche?: string;
+  isSaving?: boolean;
   onUpdate: (fields: { niches: string[]; customNiche?: string }) => void;
   onNext: () => void;
   onBack: () => void;
@@ -47,6 +49,7 @@ const NICHE_OPTIONS: NicheOption[] = [
 export const Step3Niche: React.FC<Step3NicheProps> = ({
   selectedNiches,
   customNiche = "",
+  isSaving = false,
   onUpdate,
   onNext,
   onBack,
@@ -222,8 +225,14 @@ export const Step3Niche: React.FC<Step3NicheProps> = ({
         ))}
       </div>
 
+      {errorMsg && (
+        <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-normal text-center">
+          {errorMsg}
+        </div>
+      )}
+
       {/* Footer Navigation */}
-      <div className="flex items-center justify-between pt-2">
+      <div className="relative z-50 flex items-center justify-between pt-2">
         <button
           type="button"
           onClick={onBack}
@@ -235,12 +244,22 @@ export const Step3Niche: React.FC<Step3NicheProps> = ({
 
         <button
           type="button"
+          disabled={isSaving}
           onClick={handleContinue}
           style={{ background: "linear-gradient(90deg, #7d36fa 0%, #be32ff 33%, #f0449b 67%, #fc9a5d 100%)" }}
-          className="group px-8 py-3 rounded-full text-white font-normal text-xs sm:text-sm border border-white/20 flex items-center gap-2 cursor-pointer transition-all hover:scale-[1.02] active:scale-[0.98]"
+          className="group px-8 py-3 rounded-full text-white font-normal text-xs sm:text-sm border border-white/20 flex items-center gap-2 cursor-pointer transition-all disabled:opacity-60 disabled:cursor-not-allowed hover:scale-[1.02] active:scale-[0.98]"
         >
-          <span>Continue</span>
-          <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+          {isSaving ? (
+            <>
+              <Loader2 className="w-4 h-4 animate-spin" />
+              <span>Saving...</span>
+            </>
+          ) : (
+            <>
+              <span>Continue</span>
+              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+            </>
+          )}
         </button>
       </div>
     </div>

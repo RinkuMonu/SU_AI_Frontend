@@ -105,7 +105,7 @@ export const Step7Success: React.FC<Step7SuccessProps> = ({
       </div>
 
       {/* Primary Action Button */}
-      <div className="pt-2">
+      <div className="relative z-50 pt-2">
         <button
           type="button"
           onClick={onGoToDashboard}
