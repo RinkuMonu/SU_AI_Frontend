@@ -486,13 +486,13 @@ export default function TransactionReportPage() {
               <span>Billing &amp; Plans</span>
             </Link>
             <span>/</span>
-            <span className="text-white font-medium">Transaction &amp; AutoPay Report</span>
+            <span className="text-white font-normal">Transaction &amp; AutoPay Report</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white flex items-center gap-2.5">
+          <h1 className="text-2xl sm:text-3xl font-normal tracking-tight text-white flex items-center gap-2.5">
             <CreditCard className="w-7 h-7 text-[#f0449b]" />
             <span>Transaction &amp; AutoPay Report</span>
           </h1>
-          <p className="text-xs text-text-muted mt-1">
+          <p className="text-xs text-text-muted mt-1 font-normal">
             Real-time payment audit log and recurring AutoPay mandate settlement ledger across all plans.
           </p>
         </div>
@@ -501,7 +501,7 @@ export default function TransactionReportPage() {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/subscription"
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-text-muted hover:text-white bg-surface border border-border hover:border-brand-purple/40 transition-all cursor-pointer shadow-sm"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-normal text-text-muted hover:text-white bg-surface border border-border hover:border-brand-purple/40 transition-all cursor-pointer shadow-sm"
           >
             <Crown className="w-3.5 h-3.5 text-brand-purple" />
             <span>Plan</span>
@@ -509,7 +509,7 @@ export default function TransactionReportPage() {
 
           <Link
             href="/subscription/transactions"
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-white bg-brand-purple/20 border border-brand-purple/50 shadow-sm transition-all"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-normal text-white bg-brand-purple/20 border border-brand-purple/50 shadow-sm transition-all"
           >
             <FileText className="w-3.5 h-3.5 text-brand-purple" />
             <span>Transaction &amp; AutoPay</span>
@@ -517,7 +517,7 @@ export default function TransactionReportPage() {
 
           <Link
             href="/subscription/credits"
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-text-muted hover:text-white bg-surface border border-border hover:border-brand-purple/40 transition-all cursor-pointer shadow-sm"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-normal text-text-muted hover:text-white bg-surface border border-border hover:border-brand-purple/40 transition-all cursor-pointer shadow-sm"
           >
             <Zap className="w-3.5 h-3.5 text-brand-purple fill-brand-purple" />
             <span>Credit</span>
@@ -563,18 +563,18 @@ export default function TransactionReportPage() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <Card className="bg-[#0f1015] border-white/10 shadow-md">
           <CardContent className="p-4 sm:p-5">
-            <span className="text-xs font-medium text-text-muted">Total Orders</span>
-            <div className="text-2xl font-bold text-white mt-1">{stats.totalCount}</div>
+            <span className="text-xs font-normal text-text-muted">Total Orders</span>
+            <div className="text-2xl font-normal text-white mt-1">{stats.totalCount}</div>
             <span className="text-[11px] text-text-muted mt-0.5 block">Lifetime payment requests</span>
           </CardContent>
         </Card>
 
         <Card className="bg-[#0f1015] border-white/10 shadow-md">
           <CardContent className="p-4 sm:p-5">
-            <span className="text-xs font-medium text-text-muted">Successful Payments</span>
-            <div className="text-2xl font-bold text-emerald-400 mt-1 flex items-center gap-1.5">
+            <span className="text-xs font-normal text-text-muted">Successful Payments</span>
+            <div className="text-2xl font-normal text-emerald-400 mt-1 flex items-center gap-1.5">
               <span>{stats.successCount}</span>
-              <span className="text-xs font-semibold text-text-muted">
+              <span className="text-xs font-normal text-text-muted">
                 (₹{stats.totalSpent.toLocaleString("en-IN", { minimumFractionDigits: 2 })})
               </span>
             </div>
@@ -584,8 +584,8 @@ export default function TransactionReportPage() {
 
         <Card className="bg-[#0f1015] border-white/10 shadow-md">
           <CardContent className="p-4 sm:p-5">
-            <span className="text-xs font-medium text-text-muted">Purchased Credits</span>
-            <div className="text-2xl font-bold text-brand-purple mt-1 flex items-center gap-1.5">
+            <span className="text-xs font-normal text-text-muted">Purchased Credits</span>
+            <div className="text-2xl font-normal text-brand-purple mt-1 flex items-center gap-1.5">
               <Zap className="w-5 h-5 fill-brand-purple text-brand-purple" />
               <span>{stats.totalCredits}</span>
             </div>
@@ -595,10 +595,10 @@ export default function TransactionReportPage() {
 
         <Card className="bg-[#0f1015] border-white/10 shadow-md">
           <CardContent className="p-4 sm:p-5">
-            <span className="text-xs font-medium text-text-muted">Cancelled &amp; Failed</span>
-            <div className="text-2xl font-bold text-amber-400 mt-1 flex items-center gap-1.5">
+            <span className="text-xs font-normal text-text-muted">Cancelled &amp; Failed</span>
+            <div className="text-2xl font-normal text-amber-400 mt-1 flex items-center gap-1.5">
               <span>{stats.cancelledCount + stats.failedCount}</span>
-              <span className="text-xs text-text-muted">
+              <span className="text-xs text-text-muted font-normal">
                 ({stats.cancelledCount} canc. / {stats.failedCount} fail)
               </span>
             </div>
@@ -635,7 +635,7 @@ export default function TransactionReportPage() {
                   setStatusFilter(st);
                   setCurrentPage(1);
                 }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-normal transition-all cursor-pointer whitespace-nowrap ${
                   statusFilter === st
                     ? "bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-white shadow-md"
                     : "text-text-muted hover:text-white"
@@ -650,7 +650,7 @@ export default function TransactionReportPage() {
           <button
             type="button"
             onClick={() => setSortOrder(sortOrder === "desc" ? "asc" : "desc")}
-            className="flex items-center justify-center gap-1.5 px-3 py-2 bg-white/[0.04] border border-white/10 rounded-xl text-xs font-semibold text-text-muted hover:text-white transition-colors cursor-pointer shrink-0"
+            className="flex items-center justify-center gap-1.5 px-3 py-2 bg-white/[0.04] border border-white/10 rounded-xl text-xs font-normal text-text-muted hover:text-white transition-colors cursor-pointer shrink-0"
           >
             <ArrowUpDown className="w-3.5 h-3.5" />
             <span>{sortOrder === "desc" ? "Newest First" : "Oldest First"}</span>
@@ -754,7 +754,7 @@ export default function TransactionReportPage() {
         ) : filteredTransactions.length === 0 ? (
           <div className="py-20 px-4 text-center space-y-3">
             <CreditCard className="w-10 h-10 text-text-muted/40 mx-auto" />
-            <p className="text-sm text-white font-semibold">No transactions found</p>
+            <p className="text-sm text-white font-normal">No transactions found</p>
             <p className="text-xs text-text-muted max-w-sm mx-auto">
               {searchTerm || statusFilter !== "ALL" || paymentModeFilter !== "ALL" || dateFrom || dateTo
                 ? "No payment records match your search criteria or selected filters."
@@ -776,16 +776,16 @@ export default function TransactionReportPage() {
             <table className="w-full text-xs text-left text-text-muted">
               <thead className="text-[11px] uppercase bg-white/[0.03] text-text-muted border-b border-white/10 tracking-wider">
                 <tr>
-                  <th className="px-4 py-3.5 font-semibold text-center w-12">S.No.</th>
-                  <th className="px-4 py-3.5 font-semibold">Transaction ID</th>
-                  <th className="px-4 py-3.5 font-semibold">Plan Name</th>
-                  <th className="px-4 py-3.5 font-semibold">Amount</th>
-                  <th className="px-4 py-3.5 font-semibold">Payment Mode</th>
-                  <th className="px-4 py-3.5 font-semibold">Payment Gateway</th>
-                  <th className="px-4 py-3.5 font-semibold">Date</th>
-                  <th className="px-4 py-3.5 font-semibold">Time</th>
-                  <th className="px-4 py-3.5 font-semibold text-center">Status</th>
-                  <th className="px-4 py-3.5 font-semibold text-right">Action</th>
+                  <th className="px-4 py-3.5 font-normal text-center w-12">S.No.</th>
+                  <th className="px-4 py-3.5 font-normal">Transaction ID</th>
+                  <th className="px-4 py-3.5 font-normal">Plan Name</th>
+                  <th className="px-4 py-3.5 font-normal">Amount</th>
+                  <th className="px-4 py-3.5 font-normal">Payment Mode</th>
+                  <th className="px-4 py-3.5 font-normal">Payment Gateway</th>
+                  <th className="px-4 py-3.5 font-normal">Date</th>
+                  <th className="px-4 py-3.5 font-normal">Time</th>
+                  <th className="px-4 py-3.5 font-normal text-center">Status</th>
+                  <th className="px-4 py-3.5 font-normal text-right">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/5">
@@ -817,7 +817,7 @@ export default function TransactionReportPage() {
                       {/* 2. Transaction ID */}
                       <td className="px-4 py-3.5 font-mono text-[11px] text-gray-200">
                         <div className="flex items-center gap-1.5">
-                          <span className="font-semibold text-purple-300">{displayId}</span>
+                          <span className="font-normal text-purple-300">{displayId}</span>
                           <button
                             type="button"
                             onClick={() => handleCopy(displayId)}
@@ -839,10 +839,10 @@ export default function TransactionReportPage() {
                       </td>
 
                       {/* 3. Plan Name */}
-                      <td className="px-4 py-3.5 font-semibold text-white">
+                      <td className="px-4 py-3.5 font-normal text-white">
                         <div>{tx.plan_name || tx.plan_id || "Subscription Plan"}</div>
                         {tx.purchased_credits ? (
-                          <div className="text-[10px] text-[#f0449b] font-medium flex items-center gap-1 mt-0.5">
+                          <div className="text-[10px] text-[#f0449b] font-normal flex items-center gap-1 mt-0.5">
                             <Zap className="w-2.5 h-2.5 fill-[#f0449b]" />
                             <span>{tx.purchased_credits} credits</span>
                           </div>
@@ -850,7 +850,7 @@ export default function TransactionReportPage() {
                       </td>
 
                       {/* 4. Amount */}
-                      <td className="px-4 py-3.5 font-bold text-white text-sm whitespace-nowrap">
+                      <td className="px-4 py-3.5 font-normal text-white text-sm whitespace-nowrap">
                         ₹{(tx.amount || 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
                       </td>
 
@@ -879,7 +879,7 @@ export default function TransactionReportPage() {
                       {/* 9. Payment Status */}
                       <td className="px-4 py-3.5 whitespace-nowrap text-center">
                         <span
-                          className={`px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider inline-flex items-center gap-1 ${
+                          className={`px-2.5 py-1 rounded-full text-[10px] font-normal uppercase tracking-wider inline-flex items-center gap-1 ${
                             isSuccess
                               ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
                               : isPending
@@ -966,14 +966,14 @@ export default function TransactionReportPage() {
           <div className="p-4 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-text-muted">
             <div>
               Showing{" "}
-              <strong className="text-white">
+              <span className="text-white">
                 {(currentPage - 1) * pageSize + 1}
-              </strong>{" "}
+              </span>{" "}
               to{" "}
-              <strong className="text-white">
+              <span className="text-white">
                 {Math.min(currentPage * pageSize, filteredTransactions.length)}
-              </strong>{" "}
-              of <strong className="text-white">{filteredTransactions.length}</strong> transactions
+              </span>{" "}
+              of <span className="text-white">{filteredTransactions.length}</span> transactions
               {filteredTransactions.length !== transactions.length && (
                 <span className="text-neutral-500 ml-1">
                   (filtered from {transactions.length} total)
@@ -992,7 +992,7 @@ export default function TransactionReportPage() {
                 <ChevronLeft className="w-4 h-4" />
               </Button>
 
-              <span className="px-3 py-1 font-semibold text-white">
+              <span className="px-3 py-1 font-normal text-white">
                 Page {currentPage} of {totalPages}
               </span>
 
@@ -1023,7 +1023,7 @@ export default function TransactionReportPage() {
                   <CreditCard className="w-4 h-4 text-[#f0449b]" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-white text-base">Transaction Details</h3>
+                  <h3 className="font-normal text-white text-base">Transaction Details</h3>
                   <p className="text-[11px] text-text-muted">
                     Order Ref: {selectedTxForDetails.order_id || selectedTxForDetails.id}
                   </p>
@@ -1045,7 +1045,7 @@ export default function TransactionReportPage() {
               <div className="flex items-center justify-between p-4 rounded-2xl bg-white/[0.03] border border-white/10">
                 <div>
                   <span className="text-[11px] text-text-muted block">Transaction Amount</span>
-                  <span className="text-2xl font-extrabold text-white mt-0.5 block">
+                  <span className="text-2xl font-normal text-white mt-0.5 block">
                     ₹{(selectedTxForDetails.amount || 0).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
                   </span>
                   <span className="text-[10px] text-text-muted uppercase">
@@ -1055,7 +1055,7 @@ export default function TransactionReportPage() {
 
                 <div>
                   <span
-                    className={`px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5 ${
+                    className={`px-3 py-1.5 rounded-full text-xs font-normal uppercase tracking-wider inline-flex items-center gap-1.5 ${
                       selectedTxForDetails.status === "success"
                         ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
                         : selectedTxForDetails.status === "pending" || selectedTxForDetails.status === "initiated"
@@ -1082,7 +1082,7 @@ export default function TransactionReportPage() {
               {/* Failure Reason Alert (if failed/cancelled) */}
               {(selectedTxForDetails.status === "failed" || selectedTxForDetails.status === "cancelled") && (
                 <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-xl text-red-300">
-                  <div className="flex items-center gap-1.5 font-bold text-red-400">
+                  <div className="flex items-center gap-1.5 font-normal text-red-400">
                     <AlertCircle className="w-4 h-4 shrink-0" />
                     <span>Transaction Not Completed</span>
                   </div>
@@ -1094,64 +1094,64 @@ export default function TransactionReportPage() {
 
               {/* Customer Information */}
               <div className="space-y-2">
-                <span className="text-[11px] font-bold text-neutral-400 uppercase tracking-wider block">
+                <span className="text-[11px] font-normal text-neutral-400 uppercase tracking-wider block">
                   Customer Details
                 </span>
                 <div className="grid grid-cols-2 gap-2.5 p-3 rounded-xl bg-white/[0.02] border border-white/5">
                   <div>
                     <span className="text-text-muted text-[10px] block">Customer Name</span>
-                    <span className="text-white font-medium">{user?.name || user?.full_name || "Account User"}</span>
+                    <span className="text-white font-normal">{user?.name || user?.full_name || "Account User"}</span>
                   </div>
                   <div>
                     <span className="text-text-muted text-[10px] block">Email Address</span>
-                    <span className="text-white font-medium truncate block">{user?.email || "N/A"}</span>
+                    <span className="text-white font-normal truncate block">{user?.email || "N/A"}</span>
                   </div>
                   <div>
                     <span className="text-text-muted text-[10px] block">Phone Number</span>
-                    <span className="text-white font-medium">{user?.phone || user?.phone_number || "N/A"}</span>
+                    <span className="text-white font-normal">{user?.phone || user?.phone_number || "N/A"}</span>
                   </div>
                   <div>
                     <span className="text-text-muted text-[10px] block">Account Status</span>
-                    <span className="text-emerald-400 font-medium">Verified Active</span>
+                    <span className="text-emerald-400 font-normal">Verified Active</span>
                   </div>
                 </div>
               </div>
 
               {/* Plan & Subscription Details */}
               <div className="space-y-2">
-                <span className="text-[11px] font-bold text-neutral-400 uppercase tracking-wider block">
+                <span className="text-[11px] font-normal text-neutral-400 uppercase tracking-wider block">
                   Subscription Plan Details
                 </span>
                 <div className="grid grid-cols-2 gap-2.5 p-3 rounded-xl bg-white/[0.02] border border-white/5">
                   <div>
                     <span className="text-text-muted text-[10px] block">Purchased Plan</span>
-                    <span className="text-white font-bold">
+                    <span className="text-white font-normal">
                       {selectedTxForDetails.plan_name || selectedTxForDetails.plan_id || "Subscription Plan"}
                     </span>
                   </div>
                   <div>
                     <span className="text-text-muted text-[10px] block">Billing Cycle</span>
-                    <span className="text-white font-medium">
+                    <span className="text-white font-normal">
                       {selectedTxForDetails.billing_cycle || "Monthly / Standard"}
                     </span>
                   </div>
                   <div>
                     <span className="text-text-muted text-[10px] block">AI Credits Included</span>
-                    <span className="text-[#f0449b] font-bold flex items-center gap-1 mt-0.5">
+                    <span className="text-[#f0449b] font-normal flex items-center gap-1 mt-0.5">
                       <Zap className="w-3 h-3 fill-[#f0449b]" />
                       <span>{selectedTxForDetails.purchased_credits || 0} credits</span>
                     </span>
                   </div>
                   <div>
                     <span className="text-text-muted text-[10px] block">Gateway Settlement</span>
-                    <span className="text-white font-medium">Auto-activated</span>
+                    <span className="text-white font-normal">Auto-activated</span>
                   </div>
                 </div>
               </div>
 
               {/* Payment Gateway & Transaction IDs */}
               <div className="space-y-2">
-                <span className="text-[11px] font-bold text-neutral-400 uppercase tracking-wider block">
+                <span className="text-[11px] font-normal text-neutral-400 uppercase tracking-wider block">
                   Payment Gateway Information
                 </span>
                 <div className="space-y-2 p-3 rounded-xl bg-white/[0.02] border border-white/5">
@@ -1229,7 +1229,7 @@ export default function TransactionReportPage() {
               <Button
                 size="sm"
                 onClick={() => handleDownloadReceipt(selectedTxForDetails)}
-                className="bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] hover:brightness-110 text-white text-xs font-bold shadow-md cursor-pointer flex items-center gap-1.5"
+                className="bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] hover:brightness-110 text-white text-xs font-normal shadow-md cursor-pointer flex items-center gap-1.5"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Download Official Receipt</span>
