@@ -32,6 +32,104 @@ export interface BrandKitToggleCardProps {
   className?: string;
 }
 
+function AnimatedBrandSwitch({
+  enabled,
+  onToggle,
+  showLabel = true,
+}: {
+  enabled: boolean;
+  onToggle: () => void;
+  showLabel?: boolean;
+}) {
+  const [pulseKey, setPulseKey] = useState(0);
+
+  const handleClick = () => {
+    setPulseKey((k) => k + 1);
+    onToggle();
+  };
+
+  return (
+    <div className="flex items-center gap-2.5 self-end sm:self-auto shrink-0">
+      {showLabel && (
+        <span
+          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider border transition-all duration-300 ${
+            enabled
+              ? "text-fuchsia-200 bg-purple-500/20 border-purple-400/45 shadow-[0_0_14px_rgba(192,38,211,0.3)]"
+              : "text-slate-400 bg-white/[0.04] border-white/10"
+          }`}
+        >
+          <span
+            className={`w-1.5 h-1.5 rounded-full transition-all duration-300 ${
+              enabled
+                ? "bg-fuchsia-300 shadow-[0_0_8px_rgba(240,171,252,0.95)] animate-pulse scale-110"
+                : "bg-slate-500 scale-90"
+            }`}
+          />
+          <span>{enabled ? "ON" : "OFF"}</span>
+        </span>
+      )}
+
+      <button
+        type="button"
+        role="switch"
+        aria-checked={enabled}
+        aria-label="Toggle Brand Kit auto-apply"
+        onClick={handleClick}
+        className={`group relative inline-flex h-8 w-14 shrink-0 cursor-pointer items-center rounded-full p-1 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-[1.04] active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400/70 ${
+          enabled
+            ? "bg-gradient-to-r from-[#8b5cf6] via-[#c026d3] to-[#ec4899] border border-fuchsia-300/45 shadow-[0_0_22px_rgba(192,38,211,0.52),inset_0_1px_1px_rgba(255,255,255,0.28)]"
+            : "bg-[#141726] border border-white/15 hover:border-purple-400/45 shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)]"
+        }`}
+      >
+        {/* Expanding Ripple Glow Ring on Toggle */}
+        {pulseKey > 0 && (
+          <span
+            key={pulseKey}
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-0 rounded-full animate-ping opacity-35 ${
+              enabled ? "bg-fuchsia-400" : "bg-slate-400"
+            }`}
+            style={{ animationIterationCount: 1, animationDuration: "450ms" }}
+          />
+        )}
+
+        {/* Shimmer sweep when ON */}
+        {enabled && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 overflow-hidden rounded-full"
+          >
+            <span className="block h-full w-full -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/30 to-transparent" />
+          </span>
+        )}
+
+        {/* Spring-animated Thumb with Stretch on Press */}
+        <span
+          aria-hidden="true"
+          className={`pointer-events-none relative z-10 flex h-6 w-6 items-center justify-center rounded-full bg-white shadow-[0_2px_8px_rgba(0,0,0,0.4),0_0_10px_rgba(255,255,255,0.45)] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-active:w-7 ${
+            enabled
+              ? "translate-x-6 group-active:translate-x-5"
+              : "translate-x-0"
+          }`}
+        >
+          <Sparkles
+            className={`w-3 h-3 transition-all duration-300 ${
+              enabled
+                ? "text-fuchsia-600 scale-100 rotate-0 opacity-100"
+                : "text-slate-400 scale-75 -rotate-90 opacity-0 absolute"
+            }`}
+          />
+          <span
+            className={`h-1.5 w-1.5 rounded-full bg-slate-400 transition-all duration-300 ${
+              enabled ? "scale-0 opacity-0 absolute" : "scale-100 opacity-75"
+            }`}
+          />
+        </span>
+      </button>
+    </div>
+  );
+}
+
 export function BrandKitToggleCard({
   enabled,
   onChange,
@@ -235,24 +333,12 @@ export function BrandKitToggleCard({
           </div>
         </div>
 
-        {/* Purple Toggle Switch matching Image 1 */}
-        <button
-          type="button"
-          role="switch"
-          aria-checked={enabled}
-          aria-label="Toggle Brand Kit auto-apply"
-          onClick={() => onChange(!enabled)}
-          className={`relative inline-flex h-7 w-13 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-            enabled ? "bg-[#7c3aed]" : "bg-white/10"
-          }`}
-        >
-          <span
-            aria-hidden="true"
-            className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out ${
-              enabled ? "translate-x-6" : "translate-x-0"
-            }`}
-          />
-        </button>
+        {/* Animated Purple Toggle Switch */}
+        <AnimatedBrandSwitch
+          enabled={enabled}
+          onToggle={() => onChange(!enabled)}
+          showLabel={false}
+        />
       </div>
     );
   }
@@ -269,13 +355,13 @@ export function BrandKitToggleCard({
       <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-start sm:items-center gap-3.5">
           <div
-            className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-colors shadow-inner ${
+            className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] shadow-inner ${
               enabled
-                ? "bg-gradient-to-tr from-brand-purple to-pink-500 text-white shadow-purple-500/30"
-                : "bg-surface border border-border text-text-muted"
+                ? "bg-gradient-to-tr from-brand-purple to-pink-500 text-white shadow-purple-500/30 scale-105"
+                : "bg-surface border border-border text-text-muted scale-100"
             }`}
           >
-            <Sparkles className="w-5 h-5" />
+            <Sparkles className={`w-5 h-5 transition-transform duration-300 ${enabled ? "rotate-0" : "-rotate-12"}`} />
           </div>
 
           <div>
@@ -285,7 +371,7 @@ export function BrandKitToggleCard({
               </h3>
               {enabled && (
                 <span
-                  className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider ${
+                  className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider animate-in fade-in zoom-in-95 duration-200 ${
                     complete
                       ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
                       : "bg-amber-500/15 text-amber-400 border border-amber-500/30"
@@ -310,38 +396,15 @@ export function BrandKitToggleCard({
         </div>
 
         {/* Toggle Switch */}
-        <div className="flex items-center gap-3 self-end sm:self-auto shrink-0">
-          <span className="text-xs font-semibold text-text-muted uppercase tracking-wider">
-            {enabled ? (
-              <span className="text-brand-purple font-bold">ON</span>
-            ) : (
-              <span>OFF</span>
-            )}
-          </span>
-
-          <button
-            type="button"
-            role="switch"
-            aria-checked={enabled}
-            aria-label="Toggle Brand Kit auto-apply"
-            onClick={() => onChange(!enabled)}
-            className={`relative inline-flex h-7 w-13 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-brand-purple focus:ring-offset-2 focus:ring-offset-[#070e20] ${
-              enabled ? "bg-brand-purple" : "bg-slate-700/60"
-            }`}
-          >
-            <span
-              aria-hidden="true"
-              className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-white shadow-lg ring-0 transition duration-200 ease-in-out ${
-                enabled ? "translate-x-6" : "translate-x-0"
-              }`}
-            />
-          </button>
-        </div>
+        <AnimatedBrandSwitch
+          enabled={enabled}
+          onToggle={() => onChange(!enabled)}
+        />
       </div>
 
       {/* Expanded Details when Enabled */}
       {enabled && (
-        <div className="border-t border-border/60 bg-[#081125]/90 px-4 py-4 sm:px-5 sm:py-4 transition-all">
+        <div className="border-t border-border/60 bg-[#081125]/90 px-4 py-4 sm:px-5 sm:py-4 transition-all animate-in fade-in slide-in-from-top-2 duration-300">
           {isLoading && !hasLoaded ? (
             <div className="flex items-center justify-center py-4 gap-3 text-text-muted text-xs">
               <Loader2 className="w-4 h-4 animate-spin text-brand-purple" />
