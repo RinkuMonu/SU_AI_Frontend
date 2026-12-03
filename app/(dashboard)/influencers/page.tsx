@@ -703,9 +703,9 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
           open: true,
           status: 'success',
           title: '🎉 Escrow Payment Successful!',
-          message: `Escrow deposit of ₹${(zaakpayEscrowOrder?.amount || (paymentRequest.proposed_compensation + 236)).toLocaleString()} has been verified & secured under Platform Escrow via Zaakpay. Campaign is now In Progress!`,
+          message: `Escrow deposit of ₹${Number(zaakpayEscrowOrder?.amount ?? (Number(paymentRequest.proposed_compensation ?? 0) + 236)).toLocaleString()} has been verified & secured under Platform Escrow via Zaakpay. Campaign is now In Progress!`,
           order_id: orderId,
-          amount: zaakpayEscrowOrder?.amount || (paymentRequest.proposed_compensation + 236),
+          amount: zaakpayEscrowOrder?.amount ?? (Number(paymentRequest.proposed_compensation ?? 0) + 236),
           hiringRequest: paymentRequest,
         });
       } else {
@@ -1843,11 +1843,11 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                       </div>
                       <div>
                         <span className="text-white/40 block">Agreed Compensation:</span>
-                        <strong className="text-[#fc9a5d]">₹{req.proposed_compensation.toLocaleString()}</strong>
+                        <strong className="text-[#fc9a5d]">₹{Number(req.proposed_compensation ?? 0).toLocaleString()}</strong>
                       </div>
                       <div>
                         <span className="text-white/40 block">Platform Fee:</span>
-                        <strong className="text-white">₹{req.total_platform_fee} (incl. GST)</strong>
+                        <strong className="text-white">₹{Number(req.total_platform_fee ?? 0).toLocaleString()} (incl. GST)</strong>
                       </div>
                       <div>
                         <span className="text-white/40 block">Timeline:</span>
@@ -2655,7 +2655,7 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                 )}
                 <div className="flex justify-between text-white/70">
                   <span>Creator Fee:</span>
-                  <span className="font-semibold text-white">₹{paymentRequest.proposed_compensation.toLocaleString()}</span>
+                  <span className="font-semibold text-white">₹{Number(paymentRequest.proposed_compensation ?? 0).toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between text-white/70">
                   <span>Platform Fee (₹200 base + 18% GST):</span>
@@ -2668,7 +2668,7 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                 <div className="border-t border-white/10 pt-2 flex justify-between font-bold text-base text-white">
                   <span>Escrow Amount Payable:</span>
                   <span className="text-[#fc9a5d] text-lg font-extrabold">
-                    ₹{(zaakpayEscrowOrder?.amount || (paymentRequest.proposed_compensation + 36)).toLocaleString()}
+                    ₹{Number(zaakpayEscrowOrder?.amount ?? (Number(paymentRequest.proposed_compensation ?? 0) + 36)).toLocaleString()}
                   </span>
                 </div>
               </div>
@@ -2781,7 +2781,7 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                 {paymentResultModal.amount && (
                   <div className="flex justify-between items-center text-white/60">
                     <span>Amount:</span>
-                    <span className="font-bold text-[#fc9a5d] text-sm">₹{paymentResultModal.amount.toLocaleString()}</span>
+                    <span className="font-bold text-[#fc9a5d] text-sm">₹{Number(paymentResultModal.amount ?? 0).toLocaleString()}</span>
                   </div>
                 )}
                 <div className="flex justify-between items-center text-white/60">
@@ -3739,15 +3739,15 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                 <div className="space-y-2 text-xs">
                   <div className="flex justify-between items-center text-white/70">
                     <span>Creator Compensation:</span>
-                    <strong className="text-white font-semibold">₹{selectedHiringDetail.proposed_compensation?.toLocaleString()}</strong>
+                    <strong className="text-white font-semibold">₹{Number(selectedHiringDetail.proposed_compensation ?? 0).toLocaleString()}</strong>
                   </div>
                   <div className="flex justify-between items-center text-white/70">
                     <span>Platform Service & Escrow Protection Fee:</span>
-                    <strong className="text-white font-semibold">₹{selectedHiringDetail.total_platform_fee} (incl. GST)</strong>
+                    <strong className="text-white font-semibold">₹{Number(selectedHiringDetail.total_platform_fee ?? 0).toLocaleString()} (incl. GST)</strong>
                   </div>
                   <div className="pt-2 border-t border-white/10 flex justify-between items-center text-sm">
                     <span className="font-bold text-white">Total Deal Value:</span>
-                    <span className="text-base font-extrabold text-[#fc9a5d]">₹{selectedHiringDetail.total_payable?.toLocaleString()}</span>
+                    <span className="text-base font-extrabold text-[#fc9a5d]">₹{Number(selectedHiringDetail.total_payable ?? 0).toLocaleString()}</span>
                   </div>
                 </div>
               </div>
