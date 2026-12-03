@@ -150,6 +150,8 @@ export default function InfluencersPage() {
   const [activeAgreementRequest, setActiveAgreementRequest] = useState<HiringRequest | null>(null);
   const [agreementDoc, setAgreementDoc] = useState<AgreementDocument | null>(null);
   const [agreementLoading, setAgreementLoading] = useState(false);
+  const [agreementError, setAgreementError] = useState<string | null>(null);
+  const [isGeneratingAgreement, setIsGeneratingAgreement] = useState(false);
   const [signerLegalName, setSignerLegalName] = useState('');
   const [signerTitle, setSignerTitle] = useState('Authorized Brand Representative');
   const [declarationAccepted, setDeclarationAccepted] = useState(false);
@@ -510,6 +512,8 @@ export default function InfluencersPage() {
   const openAgreementModal = async (req: HiringRequest) => {
     setActiveAgreementRequest(req);
     setShowAgreementModal(true);
+    setAgreementDoc(null);
+    setAgreementError(null);
     setAgreementLoading(true);
     setSignerLegalName(user?.name || user?.fullName || req.hirer_name || '');
     setSignerTitle('Authorized Brand Representative');
@@ -518,14 +522,54 @@ export default function InfluencersPage() {
 
     try {
       const reqId = req.hiring_request_id || req.id;
-      const res = await marketplaceService.getAgreement(reqId);
+      let res = await marketplaceService.getAgreement(reqId);
+
+      // Fallback to alternate ID if backend stored by req.id instead of hiring_request_id
+      if (res.notFound && req.id && req.id !== reqId) {
+        res = await marketplaceService.getAgreement(req.id);
+      }
+
       if (res.success && res.data) {
         setAgreementDoc(res.data);
+      } else {
+        setAgreementError(
+          res.detail || 'No agreement has been generated for this hiring request yet.'
+        );
       }
-    } catch (e) {
-      console.error("Failed to load agreement:", e);
+    } catch (e: any) {
+      setAgreementError(
+        e?.response?.data?.detail || e?.message || 'Unable to load agreement right now.'
+      );
     } finally {
       setAgreementLoading(false);
+    }
+  };
+
+  const handleInitializeAgreement = async () => {
+    if (!activeAgreementRequest) return;
+    const reqId = activeAgreementRequest.hiring_request_id || activeAgreementRequest.id;
+    try {
+      setIsGeneratingAgreement(true);
+      setAgreementError(null);
+      const res = await marketplaceService.makeAgreement(reqId);
+      if (res.agreement) {
+        setAgreementDoc(res.agreement);
+        await fetchData();
+      } else {
+        const refreshed = await marketplaceService.getAgreement(reqId);
+        if (refreshed.success && refreshed.data) {
+          setAgreementDoc(refreshed.data);
+          await fetchData();
+        } else {
+          setAgreementError(refreshed.detail || 'Agreement is not available yet.');
+        }
+      }
+    } catch (e: any) {
+      setAgreementError(
+        e?.response?.data?.detail || e?.message || 'Unable to generate agreement yet.'
+      );
+    } finally {
+      setIsGeneratingAgreement(false);
     }
   };
 
@@ -2589,16 +2633,34 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
           ) : (
             <div className="flex flex-col items-center justify-center py-12 space-y-3 text-center">
               <AlertCircle className="w-10 h-10 text-amber-400" />
-              <div className="text-white font-semibold text-sm">Agreement Document Ready</div>
-              <p className="text-xs text-white/60 max-w-sm">
-                Click below to fetch and initialize the bilateral contract draft for this collaboration.
+              <div className="text-white font-semibold text-sm">
+                {agreementError ? 'Agreement Not Found' : 'Agreement Document Ready'}
+              </div>
+              <p className="text-xs text-white/60 max-w-sm leading-relaxed">
+                {agreementError ||
+                  'Click below to fetch and initialize the bilateral contract draft for this collaboration.'}
               </p>
-              <Button
-                onClick={() => activeAgreementRequest && openAgreementModal(activeAgreementRequest)}
-                className="bg-brand-purple hover:bg-brand-purple/90 text-white text-xs h-9 px-4 flex items-center gap-1.5"
-              >
-                <FileText className="w-3.5 h-3.5" /> Initialize Agreement View
-              </Button>
+              <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                <Button
+                  onClick={handleInitializeAgreement}
+                  disabled={isGeneratingAgreement || !activeAgreementRequest}
+                  className="bg-brand-purple hover:bg-brand-purple/90 text-white text-xs h-9 px-4 flex items-center gap-1.5"
+                >
+                  {isGeneratingAgreement ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <FileText className="w-3.5 h-3.5" />
+                  )}
+                  <span>{isGeneratingAgreement ? 'Generating...' : 'Generate Agreement'}</span>
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => activeAgreementRequest && openAgreementModal(activeAgreementRequest)}
+                  className="border-white/15 bg-white/5 hover:bg-white/10 text-white text-xs h-9 px-4"
+                >
+                  Retry
+                </Button>
+              </div>
             </div>
           )}
         </DialogContent>
