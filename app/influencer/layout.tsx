@@ -138,41 +138,48 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
     return () => observer.disconnect();
   }, [pathname]);
 
-  const signupDismissKey = `dhandagrow_creator_signup_snackbar_dismissed_${userId || 'default'}`;
-  const loginDismissKey = `dhandagrow_creator_login_snackbar_dismissed_${userId || 'default'}`;
-
   const handleDismissSnackbar = React.useCallback(() => {
-    setSnackbarVariant((current) => {
-      try {
-        if (typeof window !== 'undefined') {
-          sessionStorage.removeItem('dhandagrow_creator_signup_snackbar');
-          sessionStorage.removeItem('dhandagrow_creator_login_snackbar');
-          if (current === 'signup') {
-            localStorage.setItem(signupDismissKey, '1');
-            localStorage.setItem(loginDismissKey, '1');
-          } else if (current === 'login') {
-            localStorage.setItem(loginDismissKey, '1');
-          }
-        }
-      } catch {}
-      return null;
-    });
+    setSnackbarVariant(null);
     setSnackbarBarActive(false);
-  }, [signupDismissKey, loginDismissKey]);
+    try {
+      if (typeof window !== 'undefined') {
+        sessionStorage.removeItem('dhandagrow_creator_signup_snackbar');
+        sessionStorage.removeItem('dhandagrow_creator_login_snackbar');
+      }
+    } catch {}
+  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
+    let clearTimer: number | undefined;
     try {
       const fromOnboarding = sessionStorage.getItem('dhandagrow_creator_signup_snackbar') === '1';
       const fromLogin = sessionStorage.getItem('dhandagrow_creator_login_snackbar') === '1';
-      const loginDismissed = localStorage.getItem(loginDismissKey) === '1';
+
       if (fromOnboarding) {
         setSnackbarVariant('signup');
-      } else if (fromLogin || !loginDismissed) {
+        clearTimer = window.setTimeout(() => {
+          try {
+            sessionStorage.removeItem('dhandagrow_creator_signup_snackbar');
+            sessionStorage.removeItem('dhandagrow_creator_login_snackbar');
+          } catch {}
+        }, 250);
+      } else if (fromLogin) {
         setSnackbarVariant('login');
+        clearTimer = window.setTimeout(() => {
+          try {
+            sessionStorage.removeItem('dhandagrow_creator_login_snackbar');
+          } catch {}
+        }, 250);
       }
     } catch {}
-  }, [pathname, signupDismissKey, loginDismissKey]);
+
+    return () => {
+      if (clearTimer !== undefined) {
+        window.clearTimeout(clearTimer);
+      }
+    };
+  }, [pathname]);
 
   useEffect(() => {
     if (!snackbarVariant) {
@@ -383,8 +390,8 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
   const handleCreatorLogout = () => {
     try {
       if (typeof window !== 'undefined') {
-        localStorage.removeItem(loginDismissKey);
-        localStorage.removeItem('dhandagrow_creator_login_snackbar_dismissed_default');
+        sessionStorage.removeItem('dhandagrow_creator_signup_snackbar');
+        sessionStorage.removeItem('dhandagrow_creator_login_snackbar');
       }
     } catch {}
     logout();
