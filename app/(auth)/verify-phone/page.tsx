@@ -122,7 +122,7 @@ function VerifyPhoneContent() {
         const destination = getDashboardRouteForRole(response.user.role);
         setTimeout(() => {
           router.replace(destination);
-        }, 800);
+        }, 1450);
         return;
       }
 
@@ -131,12 +131,12 @@ function VerifyPhoneContent() {
       if (isFromSignup) {
         setTimeout(() => {
           router.replace(`/signup?verified=true&phone=${encodeURIComponent(phone)}`);
-        }, 800);
+        }, 1450);
         return;
       } else {
         setTimeout(() => {
           router.replace(`/login/user?verified=true&phone=${encodeURIComponent(phone)}`);
-        }, 1000);
+        }, 1450);
       }
     } catch (err: any) {
       setOtpStatus("idle");

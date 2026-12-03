@@ -354,7 +354,7 @@ export default function SignupPage() {
 
       setOtpStatus("verified");
       setSuccessMsg("Phone verified successfully! Continuing to Google authorization...");
-      await new Promise((resolve) => setTimeout(resolve, 850));
+      await new Promise((resolve) => setTimeout(resolve, 1450));
       setStep("google_handshake");
       setTimeout(() => {
         handleGoogleSignup(targetPhone, countryCode, vToken);
