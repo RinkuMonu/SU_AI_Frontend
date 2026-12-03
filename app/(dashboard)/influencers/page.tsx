@@ -1899,7 +1899,7 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                             e.stopPropagation();
                             openChatModal(req);
                           }}
-                          className="bg-gradient-to-r from-emerald-500 to-teal-600 hover:opacity-95 text-white font-bold text-xs h-9 px-4 flex items-center justify-center gap-1.5 shadow-md shadow-emerald-500/20"
+                          className="bg-gradient-to-r from-[#be32ff] via-[#f0449b] to-[#fc9a5d] hover:brightness-110 text-white font-bold text-xs h-9 px-4 flex items-center justify-center gap-1.5 shadow-[0_4px_18px_rgba(240,68,155,0.35)] hover:shadow-[0_6px_24px_rgba(240,68,155,0.55)] border border-white/20 transition-all"
                         >
                           <MessageSquare className="w-3.5 h-3.5" />
                           <span>Open Chat</span>
@@ -1947,7 +1947,7 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                             e.stopPropagation();
                             openChatModal(req);
                           }}
-                          className="bg-gradient-to-r from-emerald-500 to-teal-600 hover:opacity-95 text-white font-bold text-xs h-9 px-4 flex items-center justify-center gap-1.5 shadow-md"
+                          className="bg-gradient-to-r from-[#be32ff] via-[#f0449b] to-[#fc9a5d] hover:brightness-110 text-white font-bold text-xs h-9 px-4 flex items-center justify-center gap-1.5 shadow-[0_4px_18px_rgba(240,68,155,0.35)] hover:shadow-[0_6px_24px_rgba(240,68,155,0.55)] border border-white/20 transition-all"
                         >
                           <MessageSquare className="w-3.5 h-3.5" />
                           <span>Open Chat</span>
@@ -1995,7 +1995,7 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                             e.stopPropagation();
                             openChatModal(req);
                           }}
-                          className="bg-gradient-to-r from-emerald-500 to-teal-600 hover:opacity-95 text-white font-bold text-xs h-9 px-4 flex items-center justify-center gap-1.5 shadow-md"
+                          className="bg-gradient-to-r from-[#be32ff] via-[#f0449b] to-[#fc9a5d] hover:brightness-110 text-white font-bold text-xs h-9 px-4 flex items-center justify-center gap-1.5 shadow-[0_4px_18px_rgba(240,68,155,0.35)] hover:shadow-[0_6px_24px_rgba(240,68,155,0.55)] border border-white/20 transition-all"
                         >
                           <MessageSquare className="w-3.5 h-3.5" />
                           <span>Collaboration Chat</span>
