@@ -3898,45 +3898,39 @@ export default function OnboardingPage() {
     setError("");
     setIsSavingFirstThing(true);
     try {
-      if (firstThingChoice === "fashion_studio") {
-        try {
+      const apiChoice: "post_maker" | "ai_photoshoot" | "reel_maker" =
+        firstThingChoice === "fashion_studio" || firstThingChoice === "product_studio" || firstThingChoice === "photoshoot"
+          ? "ai_photoshoot"
+          : firstThingChoice === "reel_maker"
+            ? "reel_maker"
+            : "post_maker";
+
+      if (typeof window !== "undefined") {
+        sessionStorage.setItem("dhandagrow_first_content_choice", firstThingChoice);
+        if (firstThingChoice === "fashion_studio") {
           sessionStorage.setItem("dhandagrow_photoshoot_active_tab", "avatar");
-          await OnboardingService.saveFirstContentChoice("ai_photoshoot");
-        } catch (_) {}
-        router.push("/ai-photoshoot/avatar");
-        return;
-      }
-
-      if (firstThingChoice === "product_studio") {
-        try {
+        } else if (firstThingChoice === "product_studio") {
           sessionStorage.setItem("dhandagrow_photoshoot_active_tab", "product");
-          await OnboardingService.saveFirstContentChoice("ai_photoshoot");
-        } catch (_) {}
-        router.push("/ai-photoshoot/product");
-        return;
+        }
       }
 
-      if (firstThingChoice === "reel_maker") {
-        try {
-          await OnboardingService.saveFirstContentChoice("reel_maker");
-        } catch (_) {}
-        router.push("/create/reel");
-        return;
-      }
-
-      // Default: proceed with Post Maker flow
       try {
-        await OnboardingService.saveFirstContentChoice("post_maker");
+        await OnboardingService.saveFirstContentChoice(apiChoice);
       } catch (err) {
-        console.warn("Notice: Continuing to post selection:", err);
+        console.warn("Notice: Continuing to photo selection:", err);
       }
 
+      // Always proceed to Screen 2 ("Pick a photo per post")
+      setIsGeneratingPosts(false);
+      setGenerationStage("studying");
       const pickIdx = activeSteps.findIndex((s) => s.id === "post_maker_pick");
       const target = pickIdx !== -1 ? pickIdx : currentStep + 1;
       setCurrentStep(target);
       if (typeof window !== "undefined") sessionStorage.setItem("onboarding_step", String(target));
     } catch (err: any) {
       console.error("Failed to proceed from first thing:", err);
+      setIsGeneratingPosts(false);
+      setGenerationStage("studying");
       const pickIdx = activeSteps.findIndex((s) => s.id === "post_maker_pick");
       const target = pickIdx !== -1 ? pickIdx : currentStep + 1;
       setCurrentStep(target);
@@ -3997,6 +3991,8 @@ export default function OnboardingPage() {
   };
 
   const handlePostMakerPickBack = () => {
+    setIsGeneratingPosts(false);
+    setGenerationStage("studying");
     const firstIdx = activeSteps.findIndex((s) => s.id === "first_thing");
     const target = firstIdx !== -1 ? firstIdx : currentStep - 1;
     setCurrentStep(target);
@@ -4004,6 +4000,8 @@ export default function OnboardingPage() {
   };
 
   const handlePostMakerReadyBack = () => {
+    setIsGeneratingPosts(false);
+    setGenerationStage("studying");
     const pickIdx = activeSteps.findIndex((s) => s.id === "post_maker_pick");
     const target = pickIdx !== -1 ? pickIdx : currentStep - 1;
     setCurrentStep(target);
@@ -4021,28 +4019,31 @@ export default function OnboardingPage() {
     const activePhoto = promoPhoto || getAvailablePhotos()[0] || DEFAULT_BUSINESS_PHOTOS[0];
 
     try {
-      // Stage 1: Studying your photo (Image 1)
-      await new Promise((r) => setTimeout(r, 1000));
+      // Stage 1: Studying your photo
+      await new Promise((r) => setTimeout(r, 900));
       setGenerationProgress(60);
-      await new Promise((r) => setTimeout(r, 1000));
+      await new Promise((r) => setTimeout(r, 900));
       setGenerationProgress(100);
-      await new Promise((r) => setTimeout(r, 600));
+      await new Promise((r) => setTimeout(r, 500));
 
-      // Background post synthesis - call API before moving forward so limits/credits errors are caught immediately
+      // Background post synthesis with timeout guard so UI always advances cleanly to Stage 3
       let res: any = null;
       try {
-        res = await contentService.generateContent({
-          type: "Instagram Post",
-          platform: "Instagram",
-          language: brandPreferences.language || "English",
-          tone: brandPreferences.tones[0] || "Professional",
-          productName: businessName,
-          productDescription: businessProfile.business_description || businessDetails.tagline || (category + " business services and offerings"),
-          use_brand_kit: true,
-          brand_name: businessName,
-          targetAudience: businessDetails.target_audience || "Customers and clients",
-          productImages: [activePhoto],
-        });
+        res = await Promise.race([
+          contentService.generateContent({
+            type: "Instagram Post",
+            platform: "Instagram",
+            language: brandPreferences.language || "English",
+            tone: brandPreferences.tones[0] || "Professional",
+            productName: businessName,
+            productDescription: businessProfile.business_description || businessDetails.tagline || (category + " business services and offerings"),
+            use_brand_kit: true,
+            brand_name: businessName,
+            targetAudience: businessDetails.target_audience || "Customers and clients",
+            productImages: [activePhoto],
+          }),
+          new Promise((_, reject) => setTimeout(() => reject(new Error("Onboarding preview timeout")), 6000)),
+        ]);
       } catch (synthErr: any) {
         console.warn("Client fallback for generated post:", synthErr);
         const fallbackPost: GeneratedPost = {
@@ -4079,17 +4080,15 @@ export default function OnboardingPage() {
         setTimeout(() => setPostSuccessToast(false), 5000);
       }
 
-      // Stage 2: You just took the first step (Image 2)
+      // Stage 2: You just took the first step
       setGenerationStage("first_step");
-      await new Promise((r) => setTimeout(r, 2600));
+      await new Promise((r) => setTimeout(r, 2400));
 
-      // Stage 3: Your daily posts are being made (Image 3)
+      // Stage 3: Your daily posts are being made (Image 3) — keep isGeneratingPosts true so screen stays visible until CTA click
       setGenerationStage("daily_posts");
     } catch (err: any) {
       console.error("Post generation flow error:", err);
       setGenerationStage("daily_posts");
-    } finally {
-      setIsGeneratingPosts(false);
     }
   };
 
