@@ -14,7 +14,6 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { authService } from "@/services/auth.service";
 import {
   normalizeRole,
-  needsRoleSelection,
   getDashboardRouteForRole,
 } from "@/lib/role-routing";
 import { creatorOnboardingService } from "@/services/creator-onboarding.service";
@@ -112,7 +111,7 @@ const ROLE_OPTIONS: RoleOption[] = [
     features: [
       "Business identity, brand kit & logo",
       "Local area & target demographics",
-      "Ai ad generator & multi-channel posts",
+      "AI ad generator & multi-channel posts",
     ],
     icon: StoreIcon,
     iconBoxStyle: "bg-white/5 border border-white/10 text-white/90",
@@ -137,7 +136,7 @@ const ROLE_OPTIONS: RoleOption[] = [
 
 export default function SelectRolePage() {
   const router = useRouter();
-  const { user, isLoading, login, updateUser, logout } = useAuth();
+  const { user, isLoading, updateUser, logout } = useAuth();
 
   const [selectedRole, setSelectedRole] = useState<SelectedRole>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -212,7 +211,6 @@ export default function SelectRolePage() {
       return;
     }
 
-    const targetDashboard = getDashboardRouteForRole(selectedRole);
     const isCompleted = Boolean(
       user?.onboardingCompleted === true ||
       (user as any)?.onboarding_completed === true ||
@@ -230,10 +228,6 @@ export default function SelectRolePage() {
       const updatedUser = await authService.selectRole(selectedRole);
       if (updatedUser) {
         updateUser(updatedUser);
-      }
-      if (typeof window !== "undefined") {
-        sessionStorage.setItem("selected_role", selectedRole);
-        localStorage.setItem("selected_role", selectedRole);
       }
       if (typeof window !== "undefined") {
         sessionStorage.setItem("selected_role", selectedRole);
@@ -300,13 +294,13 @@ export default function SelectRolePage() {
   }
 
   return (
-    <div className="h-screen h-[100dvh] max-h-screen overflow-hidden relative bg-[#090A15] text-white flex flex-col justify-between selection:bg-brand-purple selection:text-white">
+    <div className="min-h-[100dvh] overflow-x-hidden overflow-y-auto relative bg-[#090A15] text-white flex flex-col justify-between selection:bg-brand-purple selection:text-white">
       {/* Background radial gradient glow effects matching the reference design */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-gradient-to-b from-[#6B21A8]/25 via-[#BE32FF]/10 to-transparent blur-[120px] pointer-events-none -z-10" />
       <div className="absolute bottom-0 right-1/4 w-[450px] h-[300px] bg-gradient-to-tl from-[#F0449B]/15 via-[#FC9A5D]/10 to-transparent blur-[100px] pointer-events-none -z-10" />
 
       {/* Main Content Container */}
-      <main className="w-full max-w-5xl lg:max-w-6xl mx-auto px-4 sm:px-8 py-4 sm:py-6 flex-1 flex flex-col justify-between overflow-hidden">
+      <main className="w-full max-w-5xl lg:max-w-6xl mx-auto px-4 sm:px-8 py-4 sm:py-6 flex-1 flex flex-col justify-between">
         {/* Top Header Bar - Clean navigation, no sign in / sign up buttons */}
         <header className="flex items-center justify-between mb-2 sm:mb-4 shrink-0">
           <button
@@ -501,7 +495,7 @@ export default function SelectRolePage() {
         </div>
 
         {/* Bottom Continue Button */}
-        <div className="w-full flex flex-col items-center">
+        <div className="w-full flex flex-col items-center mt-6 sm:mt-8 pb-4 sm:pb-2">
           <button
             type="button"
             onClick={handleContinue}

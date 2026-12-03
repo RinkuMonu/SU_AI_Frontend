@@ -35,6 +35,21 @@ export function Footer() {
         e.preventDefault();
         smoothScrollTo(targetId);
       }
+      return;
+    }
+
+    const hashIndex = href.indexOf('#');
+    if (hashIndex !== -1 && typeof window !== 'undefined') {
+      const pathPart = href.slice(0, hashIndex);
+      const targetId = href.slice(hashIndex + 1);
+      if (window.location.pathname === pathPart) {
+        e.preventDefault();
+        const el = document.getElementById(targetId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'instant', block: 'start' });
+          window.history.replaceState(null, '', href);
+        }
+      }
     }
   };
 
@@ -124,7 +139,7 @@ export function Footer() {
                   { title: 'Indian Festival Engine', desc: 'Ready-to-use festival campaigns', href: '/features/festival-engine' },
                 ].map((item, i) => (
                   <li key={i}>
-                    <Link href={item.href} onClick={(e) => handleAnchorClick(e, item.href)} className="group block">
+                    <Link href={item.href} scroll={!item.href.includes('#')} onClick={(e) => handleAnchorClick(e, item.href)} className="group block">
                       <div className="text-slate-600 font-medium text-[14px] group-hover:text-[#D95A2B] transition-colors py-1">{item.title}</div>
                     </Link>
                   </li>
@@ -147,7 +162,7 @@ export function Footer() {
                   { title: 'Contact Us', desc: 'Get in touch with support', href: '/contact' },
                 ].map((item, i) => (
                   <li key={i}>
-                    <Link href={item.href} onClick={(e) => handleAnchorClick(e, item.href)} className="group block">
+                    <Link href={item.href} scroll={!item.href.includes('#')} onClick={(e) => handleAnchorClick(e, item.href)} className="group block">
                       <div className="text-slate-600 font-medium text-[14px] group-hover:text-[#D95A2B] transition-colors py-1">{item.title}</div>
                     </Link>
                   </li>
@@ -163,12 +178,12 @@ export function Footer() {
                   { title: 'Help Center', desc: 'Find answers to your questions', href: '/help' },
                   { title: 'FAQs', desc: 'Frequently asked questions', href: '/help#faqs' },
                   { title: 'How It Works', desc: 'Step-by-step workflow to get started', href: '/#how-it-works' },
-                  { title: 'Mobile App Download', desc: 'Get DhandaGrow on Android & iOS', href: '/download' },
+                  { title: 'Mobile App Download', desc: 'Get DhandaGrow on Android & iOS', href: 'https://play.google.com/store/apps/details?id=com.dhandagrow' },
                   { title: 'Payment & Subscription Help', desc: 'Manage your billing and plans', href: '/pricing' },
                   { title: 'Contact Support', desc: "We're here 24/7 to help", href: '/contact' },
                 ].map((item, i) => (
                   <li key={i}>
-                    <Link href={item.href} onClick={(e) => handleAnchorClick(e, item.href)} className="group block">
+                    <Link href={item.href} scroll={!item.href.includes('#')} onClick={(e) => handleAnchorClick(e, item.href)} className="group block">
                       <div className="text-slate-600 font-medium text-[14px] group-hover:text-[#D95A2B] transition-colors py-1">{item.title}</div>
                     </Link>
                   </li>
@@ -190,7 +205,7 @@ export function Footer() {
                   { title: 'Acceptable Use Policy', desc: 'Guidelines for using our platform', href: '/legal/terms-of-service#section-5' },
                 ].map((item, i) => (
                   <li key={i}>
-                    <Link href={item.href} onClick={(e) => handleAnchorClick(e, item.href)} className="group block">
+                    <Link href={item.href} scroll={!item.href.includes('#')} onClick={(e) => handleAnchorClick(e, item.href)} className="group block">
                       <div className="text-slate-600 font-medium text-[14px] group-hover:text-[#D95A2B] transition-colors py-1">{item.title}</div>
                     </Link>
                   </li>
@@ -208,7 +223,7 @@ export function Footer() {
 
           {/* App Download */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-purple-50/50 p-3.5 sm:p-3 rounded-2xl border border-purple-100/50 w-full xl:w-auto">
-            <Link href="/download" className="flex items-center gap-3.5 sm:gap-4 group min-w-0">
+            <a href="https://play.google.com/store/apps/details?id=com.dhandagrow" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3.5 sm:gap-4 group min-w-0">
               <div className="w-12 h-12 shrink-0 bg-white rounded-xl flex items-center justify-center shadow-sm border border-purple-100/50 group-hover:scale-105 transition-transform">
                 <Image src="/logo.png" alt="Icon" width={30} height={30} className="w-8 h-8 object-contain" />
               </div>
@@ -216,7 +231,7 @@ export function Footer() {
                 <div className="text-slate-800 font-bold text-[13px] md:text-sm group-hover:text-purple-600 transition-colors">Take DhandaGrow Everywhere</div>
                 <div className="text-slate-500 text-[11px] md:text-xs">Download our mobile app and create on the go.</div>
               </div>
-            </Link>
+            </a>
             <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 md:ml-4 shrink-0">
               <a
                 href="https://play.google.com/store/apps/details?id=com.dhandagrow"

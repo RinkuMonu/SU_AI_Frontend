@@ -116,43 +116,43 @@ export default function HelpCenterPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#05050A] text-slate-300 selection:bg-purple-500/30 selection:text-white">
+    <main className="min-h-screen bg-[#05050A] text-slate-300 selection:bg-purple-500/30 selection:text-white overflow-x-hidden">
       <Navbar />
       
       {/* Hero Section */}
-      <section className="pt-36 pb-24 relative overflow-hidden">
+      <section className="pt-24 pb-14 sm:pt-32 sm:pb-20 md:pt-36 md:pb-24 relative overflow-hidden">
         {/* Animated Background */}
-        <div className="absolute inset-0 z-0">
-          <div className="absolute top-0 right-1/4 w-[600px] h-[600px] bg-blue-600/20 blur-[150px] rounded-full mix-blend-screen animate-pulse" style={{ animationDuration: '4s' }} />
-          <div className="absolute top-20 left-1/4 w-[500px] h-[500px] bg-purple-600/20 blur-[150px] rounded-full mix-blend-screen animate-pulse" style={{ animationDuration: '6s' }} />
+        <div className="absolute inset-0 z-0 pointer-events-none">
+          <div className="absolute top-0 right-1/4 w-[300px] sm:w-[600px] h-[300px] sm:h-[600px] bg-blue-600/20 blur-[120px] sm:blur-[150px] rounded-full mix-blend-screen animate-pulse" style={{ animationDuration: '4s' }} />
+          <div className="absolute top-20 left-1/4 w-[250px] sm:w-[500px] h-[250px] sm:h-[500px] bg-purple-600/20 blur-[120px] sm:blur-[150px] rounded-full mix-blend-screen animate-pulse" style={{ animationDuration: '6s' }} />
           <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 mix-blend-overlay"></div>
           <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#05050A]/80 to-[#05050A]"></div>
         </div>
 
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 text-white font-medium text-sm mb-6 backdrop-blur-md shadow-[0_0_20px_rgba(255,255,255,0.05)]">
-            <HelpCircle className="w-4 h-4 text-blue-400" /> DhandaGrow Help Center
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full bg-white/5 border border-white/10 text-white font-medium text-xs sm:text-sm mb-5 sm:mb-6 backdrop-blur-md shadow-[0_0_20px_rgba(255,255,255,0.05)]">
+            <HelpCircle className="w-4 h-4 text-blue-400 shrink-0" /> DhandaGrow Help Center
           </div>
-          <h1 className="text-5xl md:text-7xl font-bold text-white mb-6 tracking-tight">
+          <h1 className="text-3xl sm:text-5xl md:text-7xl font-bold text-white mb-4 sm:mb-6 tracking-tight">
             How can we help you?
           </h1>
-          <p className="text-lg md:text-xl text-slate-400 max-w-2xl mx-auto font-medium leading-relaxed mb-12">
+          <p className="text-base sm:text-lg md:text-xl text-slate-400 max-w-2xl mx-auto font-medium leading-relaxed mb-8 sm:mb-12">
             Find answers, explore guides and get the most out of DhandaGrow AI.
           </p>
 
           {/* Search Box */}
           <div className="relative max-w-3xl mx-auto group">
             <div className="absolute inset-0 bg-gradient-to-r from-blue-500 to-purple-500 rounded-2xl blur opacity-20 group-hover:opacity-40 transition duration-500"></div>
-            <div className="relative flex items-center bg-white/[0.03] border border-white/10 rounded-2xl p-2 backdrop-blur-xl transition-all duration-300 focus-within:bg-white/[0.05] focus-within:border-purple-500/50">
-              <div className="pl-4 pr-2">
-                <Search className="w-6 h-6 text-slate-400 group-focus-within:text-purple-400 transition-colors" />
+            <div className="relative flex items-center bg-white/[0.03] border border-white/10 rounded-2xl p-1.5 sm:p-2 backdrop-blur-xl transition-all duration-300 focus-within:bg-white/[0.05] focus-within:border-purple-500/50">
+              <div className="pl-2.5 sm:pl-4 pr-2">
+                <Search className="w-5 h-5 sm:w-6 sm:h-6 text-slate-400 group-focus-within:text-purple-400 transition-colors" />
               </div>
               <input 
                 type="text" 
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search for answers, guides and features..." 
-                className="w-full h-14 bg-transparent border-0 text-white text-lg placeholder:text-slate-500 focus:ring-0 outline-none"
+                className="w-full h-11 sm:h-14 bg-transparent border-0 text-white text-sm sm:text-lg placeholder:text-slate-500 focus:ring-0 outline-none"
               />
               <div className="pr-4 hidden sm:flex items-center gap-1 opacity-50">
                 <kbd className="w-6 h-6 rounded bg-white/10 flex items-center justify-center font-sans text-xs border border-white/10 text-white">⌘</kbd>
@@ -162,13 +162,13 @@ export default function HelpCenterPage() {
           </div>
 
           {/* Popular Searches */}
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <span className="text-sm font-medium text-slate-500 mr-2">Popular searches:</span>
+          <div className="mt-6 sm:mt-8 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+            <span className="text-xs sm:text-sm font-medium text-slate-500 w-full sm:w-auto sm:mr-2">Popular searches:</span>
             {["AI Post Maker", "AI Reel Maker", "AI Photoshoot", "Social AI", "Instagram Automation", "Billing", "Account"].map((tag) => (
               <button 
                 key={tag}
                 onClick={() => setSearchQuery(tag)}
-                className="px-4 py-1.5 rounded-full bg-white/5 border border-white/10 text-sm font-medium text-slate-300 hover:text-white hover:bg-white/10 hover:border-white/20 transition-all"
+                className="px-3 py-1 sm:px-4 sm:py-1.5 rounded-full bg-white/5 border border-white/10 text-xs sm:text-sm font-medium text-slate-300 hover:text-white hover:bg-white/10 hover:border-white/20 transition-all"
               >
                 {tag}
               </button>
@@ -178,19 +178,19 @@ export default function HelpCenterPage() {
       </section>
 
       {/* Categories */}
-      <section className="py-20 relative z-10 border-t border-white/5">
+      <section className="py-12 sm:py-16 md:py-20 relative z-10 border-t border-white/5">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold text-white tracking-tight mb-4">Explore Help Topics</h2>
-            <p className="text-lg text-slate-400 font-medium">Everything you need to get started and grow with DhandaGrow.</p>
+          <div className="text-center mb-10 sm:mb-16">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white tracking-tight mb-3 sm:mb-4">Explore Help Topics</h2>
+            <p className="text-base sm:text-lg text-slate-400 font-medium">Everything you need to get started and grow with DhandaGrow.</p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
             {categories.map((cat, idx) => (
               <div 
                 key={idx} 
                 className={cn(
-                  "group bg-white/[0.02] border border-white/5 rounded-[24px] p-6 backdrop-blur-sm transition-all duration-500",
+                  "group bg-white/[0.02] border border-white/5 rounded-2xl sm:rounded-[24px] p-5 sm:p-6 backdrop-blur-sm transition-all duration-500",
                   "hover:bg-white/[0.04] hover:shadow-[0_0_30px_rgba(0,0,0,0.5)] flex flex-col h-full",
                   cat.borderColor
                 )}
@@ -220,18 +220,18 @@ export default function HelpCenterPage() {
       </section>
 
       {/* Popular Guides */}
-      <section className="py-20 relative z-10 border-t border-white/5 bg-white/[0.01]">
+      <section className="py-12 sm:py-16 md:py-20 relative z-10 border-t border-white/5 bg-white/[0.01]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="mb-12">
-            <h2 className="text-3xl md:text-4xl font-bold text-white tracking-tight">Popular Guides</h2>
+          <div className="mb-8 sm:mb-12">
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white tracking-tight">Popular Guides</h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             {popularGuides.map((guide, idx) => (
               <Link 
                 key={idx} 
                 href="#"
-                className="group flex gap-5 bg-white/[0.02] border border-white/5 rounded-[20px] p-6 backdrop-blur-sm hover:bg-white/[0.04] hover:border-white/10 transition-all duration-300"
+                className="group flex gap-4 sm:gap-5 bg-white/[0.02] border border-white/5 rounded-2xl sm:rounded-[20px] p-4 sm:p-6 backdrop-blur-sm hover:bg-white/[0.04] hover:border-white/10 transition-all duration-300"
               >
                 <div className="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center text-slate-300 shrink-0 group-hover:bg-indigo-500/20 group-hover:text-indigo-400 transition-colors">
                   <guide.icon className="w-5 h-5" />
@@ -250,36 +250,36 @@ export default function HelpCenterPage() {
       </section>
 
       {/* Ask UNI AI & Contact */}
-      <section className="py-20 relative z-10 border-t border-white/5">
+      <section className="py-12 sm:py-16 md:py-20 relative z-10 border-t border-white/5">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
           
           {/* Ask UNI AI */}
-          <div className="lg:col-span-7 relative rounded-[32px] overflow-hidden bg-gradient-to-br from-[#130927] to-[#0a1930] border border-white/10 p-8 sm:p-12">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-purple-500/20 blur-[100px] rounded-full pointer-events-none" />
+          <div className="lg:col-span-7 relative rounded-2xl sm:rounded-[32px] overflow-hidden bg-gradient-to-br from-[#130927] to-[#0a1930] border border-white/10 p-5 sm:p-8 md:p-12">
+            <div className="absolute top-0 right-0 w-48 sm:w-64 h-48 sm:h-64 bg-purple-500/20 blur-[100px] rounded-full pointer-events-none" />
             <div className="relative z-10">
-              <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center text-white mb-8 shadow-lg shadow-purple-500/25">
-                <Bot className="w-7 h-7" />
+              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center text-white mb-6 sm:mb-8 shadow-lg shadow-purple-500/25">
+                <Bot className="w-6 h-6 sm:w-7 sm:h-7" />
               </div>
-              <h2 className="text-3xl font-bold text-white mb-4 tracking-tight">Ask UNI AI</h2>
-              <p className="text-lg text-slate-300 font-medium mb-8">
+              <h2 className="text-2xl sm:text-3xl font-bold text-white mb-3 sm:mb-4 tracking-tight">Ask UNI AI</h2>
+              <p className="text-base sm:text-lg text-slate-300 font-medium mb-6 sm:mb-8">
                 Can't find what you're looking for? Ask our AI assistant and get help instantly.
               </p>
               
-              <div className="flex flex-col sm:flex-row gap-4 mb-6">
+              <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mb-6">
                 <input 
                   type="text" 
                   placeholder="Ask anything about DhandaGrow..." 
-                  className="flex-1 h-14 bg-white/5 border border-white/10 rounded-xl px-5 text-white placeholder:text-slate-500 focus:outline-none focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/50 transition-all"
+                  className="flex-1 h-12 sm:h-14 bg-white/5 border border-white/10 rounded-xl px-4 sm:px-5 text-sm sm:text-base text-white placeholder:text-slate-500 focus:outline-none focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/50 transition-all"
                 />
-                <Button className="h-14 px-8 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold transition-all shadow-[0_0_20px_rgba(147,51,234,0.3)]">
+                <Button className="w-full sm:w-auto h-12 sm:h-14 px-6 sm:px-8 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold transition-all shadow-[0_0_20px_rgba(147,51,234,0.3)]">
                   Ask UNI AI <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
               </div>
 
               <div className="flex flex-wrap gap-2">
-                <span className="text-sm font-medium text-slate-500 mr-2 py-1">Example questions:</span>
+                <span className="text-xs sm:text-sm font-medium text-slate-500 w-full sm:w-auto sm:mr-2 py-1">Example questions:</span>
                 {["How do I create a Reel?", "How do I connect Instagram?", "How do AI credits work?"].map((q) => (
-                  <button key={q} className="text-sm text-purple-400 bg-purple-400/10 hover:bg-purple-400/20 px-3 py-1 rounded-full transition-colors font-medium">
+                  <button key={q} className="text-xs sm:text-sm text-purple-400 bg-purple-400/10 hover:bg-purple-400/20 px-3 py-1 rounded-full transition-colors font-medium text-left">
                     "{q}"
                   </button>
                 ))}
@@ -289,34 +289,38 @@ export default function HelpCenterPage() {
 
           {/* Contact Support */}
           <div className="lg:col-span-5 flex flex-col justify-between">
-            <div className="mb-8">
-              <h2 className="text-3xl font-bold text-white mb-4 tracking-tight">Still need help?</h2>
-              <p className="text-lg text-slate-400 font-medium">Our support team is here to help you.</p>
+            <div className="mb-6 sm:mb-8">
+              <h2 className="text-2xl sm:text-3xl font-bold text-white mb-3 sm:mb-4 tracking-tight">Still need help?</h2>
+              <p className="text-base sm:text-lg text-slate-400 font-medium">Our support team is here to help you.</p>
             </div>
             
             <div className="space-y-4">
-              <div className="bg-white/[0.02] border border-white/5 rounded-[20px] p-5 flex items-center gap-4 hover:border-white/10 hover:bg-white/[0.04] transition-all group">
-                <div className="w-12 h-12 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-400 shrink-0">
-                  <MessageSquare className="w-6 h-6" />
+              <div className="bg-white/[0.02] border border-white/5 rounded-2xl sm:rounded-[20px] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4 hover:border-white/10 hover:bg-white/[0.04] transition-all group">
+                <div className="flex items-center gap-4 flex-1 min-w-0">
+                  <div className="w-12 h-12 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-400 shrink-0">
+                    <MessageSquare className="w-6 h-6" />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="font-bold text-white mb-1">Live Chat</h3>
+                    <p className="text-sm text-slate-400">Chat with our support team.</p>
+                  </div>
                 </div>
-                <div className="flex-1">
-                  <h3 className="font-bold text-white mb-1">Live Chat</h3>
-                  <p className="text-sm text-slate-400">Chat with our support team.</p>
-                </div>
-                <Button variant="outline" className="shrink-0 border-white/10 hover:bg-white/10 hover:text-white rounded-lg">
+                <Button variant="outline" className="w-full sm:w-auto shrink-0 border-white/10 hover:bg-white/10 hover:text-white rounded-lg">
                   Start Chat
                 </Button>
               </div>
 
-              <div className="bg-white/[0.02] border border-white/5 rounded-[20px] p-5 flex items-center gap-4 hover:border-white/10 hover:bg-white/[0.04] transition-all group">
-                <div className="w-12 h-12 rounded-xl bg-pink-500/10 flex items-center justify-center text-pink-400 shrink-0">
-                  <Mail className="w-6 h-6" />
+              <div className="bg-white/[0.02] border border-white/5 rounded-2xl sm:rounded-[20px] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4 hover:border-white/10 hover:bg-white/[0.04] transition-all group">
+                <div className="flex items-center gap-4 flex-1 min-w-0">
+                  <div className="w-12 h-12 rounded-xl bg-pink-500/10 flex items-center justify-center text-pink-400 shrink-0">
+                    <Mail className="w-6 h-6" />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="font-bold text-white mb-1">Email Support</h3>
+                    <p className="text-sm text-slate-400">Send us your question.</p>
+                  </div>
                 </div>
-                <div className="flex-1">
-                  <h3 className="font-bold text-white mb-1">Email Support</h3>
-                  <p className="text-sm text-slate-400 truncate max-w-[150px]">Send us your question.</p>
-                </div>
-                <Button variant="outline" className="shrink-0 border-white/10 hover:bg-white/10 hover:text-white rounded-lg">
+                <Button variant="outline" className="w-full sm:w-auto shrink-0 border-white/10 hover:bg-white/10 hover:text-white rounded-lg">
                   Contact Support
                 </Button>
               </div>
@@ -327,35 +331,35 @@ export default function HelpCenterPage() {
       </section>
 
       {/* FAQ & System Status */}
-      <section id="faqs" className="py-24 relative z-10 border-t border-white/5 scroll-mt-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12">
+      <section id="faqs" className="py-12 sm:py-16 md:py-24 relative z-10 border-t border-white/5 scroll-mt-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-12">
           
           {/* FAQs */}
           <div className="lg:col-span-8">
-            <h2 className="text-3xl font-bold text-white tracking-tight mb-8">Frequently Asked Questions</h2>
-            <div className="space-y-4">
+            <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight mb-6 sm:mb-8">Frequently Asked Questions</h2>
+            <div className="space-y-3 sm:space-y-4">
               {faqs.map((faq, idx) => (
                 <div 
                   key={idx} 
                   className={cn(
-                    "bg-white/[0.02] border rounded-[20px] overflow-hidden transition-all duration-300",
+                    "bg-white/[0.02] border rounded-2xl sm:rounded-[20px] overflow-hidden transition-all duration-300",
                     openFaq === idx ? "border-white/20 bg-white/[0.04]" : "border-white/5 hover:border-white/10"
                   )}
                 >
                   <button 
                     onClick={() => toggleFaq(idx)}
-                    className="w-full flex items-center justify-between p-6 text-left focus:outline-none"
+                    className="w-full flex items-center justify-between p-4 sm:p-6 text-left focus:outline-none"
                   >
-                    <span className="text-lg font-bold text-white tracking-tight">{faq.q}</span>
+                    <span className="text-base sm:text-lg font-bold text-white tracking-tight">{faq.q}</span>
                     <ChevronDown className={cn("w-5 h-5 text-slate-400 transition-transform duration-300 shrink-0 ml-4", openFaq === idx ? "rotate-180" : "")} />
                   </button>
                   <div 
                     className={cn(
-                      "transition-all duration-300 ease-in-out px-6",
-                      openFaq === idx ? "max-h-[500px] pb-6 opacity-100" : "max-h-0 opacity-0"
+                      "transition-all duration-300 ease-in-out px-4 sm:px-6",
+                      openFaq === idx ? "max-h-[500px] pb-4 sm:pb-6 opacity-100" : "max-h-0 opacity-0"
                     )}
                   >
-                    <p className="text-slate-400 leading-relaxed font-medium pt-2 border-t border-white/5">
+                    <p className="text-sm sm:text-base text-slate-400 leading-relaxed font-medium pt-2 border-t border-white/5">
                       {faq.a}
                     </p>
                   </div>
@@ -366,7 +370,7 @@ export default function HelpCenterPage() {
 
           {/* System Status */}
           <div className="lg:col-span-4">
-            <div className="bg-white/[0.02] border border-white/5 rounded-[24px] p-8 sticky top-24">
+            <div className="bg-white/[0.02] border border-white/5 rounded-2xl sm:rounded-[24px] p-5 sm:p-8 lg:sticky lg:top-24">
               <div className="flex items-center gap-3 mb-6 pb-6 border-b border-white/5">
                 <div className="w-10 h-10 rounded-full bg-emerald-500/10 flex items-center justify-center">
                   <Activity className="w-5 h-5 text-emerald-400" />
