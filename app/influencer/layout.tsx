@@ -112,7 +112,7 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
   const [unreadChatCount, setUnreadChatCount] = useState<number>(0);
   const [isVerified, setIsVerified] = useState(false);
   const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
-  const [showSignupSnackbar, setShowSignupSnackbar] = useState(false);
+  const [snackbarVariant, setSnackbarVariant] = useState<'signup' | 'login' | null>(null);
   const [snackbarBarActive, setSnackbarBarActive] = useState(false);
   const [headerSearchQuery, setHeaderSearchQuery] = useState('');
   const [showHeaderSearch, setShowHeaderSearch] = useState(false);
@@ -138,32 +138,44 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
     return () => observer.disconnect();
   }, [pathname]);
 
-  const snackbarDismissKey = `dhandagrow_creator_signup_snackbar_dismissed_${userId || 'default'}`;
+  const signupDismissKey = `dhandagrow_creator_signup_snackbar_dismissed_${userId || 'default'}`;
+  const loginDismissKey = `dhandagrow_creator_login_snackbar_dismissed_${userId || 'default'}`;
 
   const handleDismissSnackbar = React.useCallback(() => {
-    setShowSignupSnackbar(false);
+    setSnackbarVariant((current) => {
+      try {
+        if (typeof window !== 'undefined') {
+          sessionStorage.removeItem('dhandagrow_creator_signup_snackbar');
+          sessionStorage.removeItem('dhandagrow_creator_login_snackbar');
+          if (current === 'signup') {
+            localStorage.setItem(signupDismissKey, '1');
+            localStorage.setItem(loginDismissKey, '1');
+          } else if (current === 'login') {
+            localStorage.setItem(loginDismissKey, '1');
+          }
+        }
+      } catch {}
+      return null;
+    });
     setSnackbarBarActive(false);
-    try {
-      if (typeof window !== 'undefined') {
-        sessionStorage.removeItem('dhandagrow_creator_signup_snackbar');
-        localStorage.setItem(snackbarDismissKey, '1');
-      }
-    } catch {}
-  }, [snackbarDismissKey]);
+  }, [signupDismissKey, loginDismissKey]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
     try {
       const fromOnboarding = sessionStorage.getItem('dhandagrow_creator_signup_snackbar') === '1';
-      const dismissed = localStorage.getItem(snackbarDismissKey) === '1';
-      if (fromOnboarding || !dismissed) {
-        setShowSignupSnackbar(true);
+      const fromLogin = sessionStorage.getItem('dhandagrow_creator_login_snackbar') === '1';
+      const loginDismissed = localStorage.getItem(loginDismissKey) === '1';
+      if (fromOnboarding) {
+        setSnackbarVariant('signup');
+      } else if (fromLogin || !loginDismissed) {
+        setSnackbarVariant('login');
       }
     } catch {}
-  }, [pathname, snackbarDismissKey]);
+  }, [pathname, signupDismissKey, loginDismissKey]);
 
   useEffect(() => {
-    if (!showSignupSnackbar) {
+    if (!snackbarVariant) {
       setSnackbarBarActive(false);
       return;
     }
@@ -180,7 +192,7 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
       window.clearTimeout(startTimer);
       window.clearTimeout(closeTimer);
     };
-  }, [showSignupSnackbar, handleDismissSnackbar]);
+  }, [snackbarVariant, handleDismissSnackbar]);
 
   useEffect(() => {
     // Instant fallback from local onboarding cache if available
@@ -368,8 +380,19 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
   const isChats = pathname?.startsWith('/influencer/chats');
   const isPortfolio = pathname === '/influencer/portfolio';
 
+  const handleCreatorLogout = () => {
+    try {
+      if (typeof window !== 'undefined') {
+        localStorage.removeItem(loginDismissKey);
+        localStorage.removeItem('dhandagrow_creator_login_snackbar_dismissed_default');
+      }
+    } catch {}
+    logout();
+  };
+
   const renderSignupSnackbar = (wrapperClassName: string) => {
-    if (!showSignupSnackbar) return null;
+    if (!snackbarVariant) return null;
+    const isSignup = snackbarVariant === 'signup';
     return (
       <div
         role="status"
@@ -382,10 +405,10 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-xs font-normal text-white leading-tight">
-              Sign Up Successful!
+              {isSignup ? 'Sign Up Successful!' : 'Login Successful!'}
             </p>
             <p className="text-[11px] font-normal text-slate-300 mt-0.5 leading-snug">
-              Welcome to your Creator Dashboard.
+              {isSignup ? 'Welcome to your Creator Dashboard.' : 'Welcome back to your Creator Dashboard.'}
             </p>
           </div>
           <button
@@ -537,7 +560,7 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
             </div>
           </div>
           <button
-            onClick={() => logout()}
+            onClick={handleCreatorLogout}
             className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-400/80 hover:text-rose-300 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition-all cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" />
@@ -598,7 +621,7 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
             </div>
             <div className="pt-3 border-t border-white/10">
               <button
-                onClick={() => { setMobileMenuOpen(false); logout(); }}
+                onClick={() => { setMobileMenuOpen(false); handleCreatorLogout(); }}
                 className="w-full flex items-center justify-center gap-2 py-2 text-xs font-semibold text-rose-400 hover:bg-rose-500/10 rounded-lg"
               >
                 <LogOut className="w-4 h-4" />
