@@ -13,7 +13,6 @@ import {
   MessageSquare,
   Library,
   Share2,
-  ChevronDown,
   ChevronRight,
   Globe,
   TrendingUp,
@@ -162,26 +161,40 @@ export function Sidebar() {
   };
 
   const renderNavItems = (onItemClick?: () => void) => (
-    <nav className="flex-1 space-y-1.5 px-3 py-4 overflow-y-auto scrollbar-none">
-      {navigation.map((item: any) => {
+    <nav className="relative z-10 flex-1 space-y-1.5 px-3 py-4 overflow-y-auto scrollbar-none">
+      {navigation.map((item: any, index: number) => {
+        const staggerDelay = `${Math.min(index * 25, 250)}ms`;
+
         if (item.children) {
-          const isOpen = openDropdowns[item.name];
+          const isOpen = Boolean(openDropdowns[item.name]);
           const isChildActive = item.children.some((child: any) => {
             const childBasePath = child.href.split("?")[0];
             return pathname === childBasePath || pathname.startsWith(childBasePath + "/");
           });
           const isParentActive = item.href ? pathname === item.href : false;
+          const isHighlighted = (isChildActive || isParentActive) && !isOpen;
 
           return (
-            <div key={item.name} id={item.id} className="space-y-1">
+            <div
+              key={item.name}
+              id={item.id}
+              style={{ animationDelay: staggerDelay }}
+              className="space-y-0.5 animate-in fade-in slide-in-from-left-2 duration-300 fill-mode-both"
+            >
               <div
                 className={cn(
-                  "group w-full flex items-center justify-between px-3 py-2 text-sm font-medium rounded-md transition-colors",
-                  (isChildActive || isParentActive) && !isOpen
-                    ? "bg-gradient-to-b from-[#2F1262] to-[#000000] border border-[#4c1d95]/40 text-white shadow-[0_4px_20px_rgba(47,18,98,0.4)] rounded-2xl"
-                    : "text-slate-400 hover:bg-white/[0.04] hover:text-white rounded-2xl"
+                  "group relative overflow-hidden w-full flex items-center justify-between px-3 py-2.5 text-sm font-medium rounded-2xl border transition-all duration-200 ease-out",
+                  isHighlighted
+                    ? "bg-gradient-to-r from-[#2e1065]/90 via-[#4c1d95]/55 to-[#be32ff]/20 border-purple-400/40 text-white shadow-[0_6px_20px_rgba(125,54,250,0.2)]"
+                    : "border-transparent text-slate-400 hover:bg-white/[0.05] hover:border-white/10 hover:text-white hover:translate-x-0.5"
                 )}
               >
+                {isHighlighted && (
+                  <span
+                    className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full"
+                    style={{ background: "linear-gradient(180deg, #7d36fa 0%, #f0449b 60%, #fc9a5d 100%)" }}
+                  />
+                )}
                 {item.href ? (
                   <Link
                     href={item.href}
@@ -190,9 +203,9 @@ export function Sidebar() {
                   >
                     <item.icon
                       className={cn(
-                        "mr-3 h-5 w-5 flex-shrink-0",
-                        (isChildActive || isParentActive) && !isOpen
-                          ? ((item as any).filled ? "fill-white text-white" : "text-white")
+                        "mr-3 h-5 w-5 flex-shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:rotate-3",
+                        isHighlighted
+                          ? ((item as any).filled ? "fill-white text-white" : "text-purple-200")
                           : "text-slate-400 group-hover:text-white"
                       )}
                       aria-hidden="true"
@@ -207,8 +220,8 @@ export function Sidebar() {
                   >
                     <item.icon
                       className={cn(
-                        "mr-3 h-5 w-5 flex-shrink-0",
-                        isChildActive && !isOpen ? "text-brand-purple" : "text-text-muted group-hover:text-white"
+                        "mr-3 h-5 w-5 flex-shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:rotate-3",
+                        isChildActive ? "text-[#be32ff]" : "text-slate-400 group-hover:text-white"
                       )}
                       aria-hidden="true"
                     />
@@ -221,77 +234,93 @@ export function Sidebar() {
                     e.stopPropagation();
                     toggleDropdown(item.name);
                   }}
-                  className="p-1 rounded hover:bg-white/10 text-text-muted hover:text-white transition-colors cursor-pointer"
+                  className="p-1 rounded-lg hover:bg-white/10 text-text-muted hover:text-white transition-colors cursor-pointer shrink-0"
                   title={`Toggle ${item.name}`}
+                  aria-expanded={isOpen}
                 >
-                  {isOpen ? (
-                    <ChevronDown className="h-4 w-4 text-text-muted" />
-                  ) : (
-                    <ChevronRight className="h-4 w-4 text-text-muted" />
-                  )}
+                  <ChevronRight
+                    className={cn(
+                      "h-4 w-4 text-text-muted transition-transform duration-200 ease-out",
+                      isOpen && "rotate-90 text-purple-300"
+                    )}
+                  />
                 </button>
               </div>
 
-              {isOpen && (
-                <div className="pl-8 pr-2 space-y-1">
-                  {item.children.map((child: any) => {
-                    const isExactActive = pathname === child.href;
+              {/* Smooth animated accordion drawer for submenu children */}
+              <div
+                className={cn(
+                  "grid transition-all duration-300 ease-out",
+                  isOpen ? "grid-rows-[1fr] opacity-100 mt-1" : "grid-rows-[0fr] opacity-0 pointer-events-none"
+                )}
+              >
+                <div className="overflow-hidden">
+                  <div className="ml-5 pl-3 pr-1 py-0.5 space-y-1 border-l border-purple-500/20">
+                    {item.children.map((child: any) => {
+                      const isExactActive = pathname === child.href;
 
-                    if (child.comingSoon) {
-                      return (
-                        <div
-                          key={child.name}
-                          title={`${child.name} (Coming Soon)`}
-                          aria-disabled="true"
-                          className="group flex items-center justify-between px-3 py-2 text-xs font-medium rounded-2xl text-slate-400/60 bg-white/[0.02] cursor-not-allowed select-none leading-tight opacity-75 border border-dashed border-white/5"
-                        >
-                          <div className="flex items-center min-w-0">
-                            {child.icon && (
-                              <child.icon
-                                className="mr-3 h-4 w-4 flex-shrink-0 opacity-40"
-                                aria-hidden="true"
-                              />
-                            )}
-                            <span className="truncate">{child.name}</span>
+                      if (child.comingSoon) {
+                        return (
+                          <div
+                            key={child.name}
+                            title={`${child.name} (Coming Soon)`}
+                            aria-disabled="true"
+                            className="group flex items-center justify-between px-3 py-2 text-xs font-medium rounded-xl text-slate-400/60 bg-white/[0.02] cursor-not-allowed select-none leading-tight opacity-75 border border-dashed border-white/10"
+                          >
+                            <div className="flex items-center min-w-0">
+                              {child.icon && (
+                                <child.icon
+                                  className="mr-2.5 h-4 w-4 flex-shrink-0 opacity-40"
+                                  aria-hidden="true"
+                                />
+                              )}
+                              <span className="truncate">{child.name}</span>
+                            </div>
+                            <span className="text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0 ml-1">
+                              Coming Soon
+                            </span>
                           </div>
-                          <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0 ml-1">
-                            Coming Soon
-                          </span>
-                        </div>
-                      );
-                    }
+                        );
+                      }
 
-                    return (
-                      <Link
-                        key={child.name}
-                        id={child.id}
-                        href={child.href}
-                        title={child.name}
-                        onClick={() => onItemClick && onItemClick()}
-                        className={cn(
-                          "group flex items-center px-3 py-2 text-sm font-medium rounded-2xl transition-colors",
-                          isExactActive
-                            ? "bg-gradient-to-b from-[#2F1262] to-[#000000] border border-[#4c1d95]/40 text-white shadow-[0_4px_20px_rgba(47,18,98,0.4)]"
-                            : "text-slate-400 hover:bg-white/[0.04] hover:text-white"
-                        )}
-                      >
-                        {child.icon && (
-                          <child.icon
-                            className={cn(
-                              "mr-3 h-4 w-4 flex-shrink-0",
-                              isExactActive
-                                ? ((child as any).filled ? "fill-white text-white" : "text-white")
-                                : "text-slate-400 group-hover:text-white"
-                            )}
-                            aria-hidden="true"
-                          />
-                        )}
-                        <span className="truncate" title={child.name}>{child.name}</span>
-                      </Link>
-                    );
-                  })}
+                      return (
+                        <Link
+                          key={child.name}
+                          id={child.id}
+                          href={child.href}
+                          title={child.name}
+                          onClick={() => onItemClick && onItemClick()}
+                          className={cn(
+                            "group relative overflow-hidden flex items-center px-3 py-2 text-xs sm:text-[13px] font-medium rounded-xl border transition-all duration-200 ease-out",
+                            isExactActive
+                              ? "bg-gradient-to-r from-[#2e1065]/90 via-[#4c1d95]/55 to-[#be32ff]/20 border-purple-400/40 text-white shadow-[0_4px_16px_rgba(125,54,250,0.2)]"
+                              : "border-transparent text-slate-400 hover:bg-white/[0.05] hover:border-white/10 hover:text-white hover:translate-x-1"
+                          )}
+                        >
+                          {isExactActive && (
+                            <span
+                              className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-4 rounded-r-full"
+                              style={{ background: "linear-gradient(180deg, #7d36fa 0%, #f0449b 100%)" }}
+                            />
+                          )}
+                          {child.icon && (
+                            <child.icon
+                              className={cn(
+                                "mr-2.5 h-4 w-4 flex-shrink-0 transition-transform duration-200 group-hover:scale-110",
+                                isExactActive
+                                  ? ((child as any).filled ? "fill-white text-white" : "text-purple-200")
+                                  : "text-slate-400 group-hover:text-white"
+                              )}
+                              aria-hidden="true"
+                            />
+                          )}
+                          <span className="truncate" title={child.name}>{child.name}</span>
+                        </Link>
+                      );
+                    })}
+                  </div>
                 </div>
-              )}
+              </div>
             </div>
           );
         }
@@ -307,7 +336,8 @@ export function Sidebar() {
               id={item.id}
               title={`${item.name} (Coming Soon)`}
               aria-disabled="true"
-              className="group flex items-center justify-between px-3.5 py-2.5 text-sm font-medium rounded-2xl text-slate-400/60 bg-white/[0.02] cursor-not-allowed select-none opacity-80 border border-dashed border-white/5"
+              style={{ animationDelay: staggerDelay }}
+              className="group flex items-center justify-between px-3.5 py-2.5 text-sm font-medium rounded-2xl text-slate-400/60 bg-white/[0.02] cursor-not-allowed select-none opacity-80 border border-dashed border-white/10 animate-in fade-in slide-in-from-left-2 duration-300 fill-mode-both"
             >
               <div className="flex items-center min-w-0">
                 <item.icon
@@ -316,7 +346,7 @@ export function Sidebar() {
                 />
                 <span className="truncate">{item.name}</span>
               </div>
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0 ml-2 shadow-xs">
+              <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 shrink-0 ml-2">
                 Coming Soon
               </span>
             </div>
@@ -329,51 +359,72 @@ export function Sidebar() {
             id={item.id}
             href={item.href as string}
             onClick={() => onItemClick && onItemClick()}
+            style={{ animationDelay: staggerDelay }}
             className={cn(
-              "group flex items-center px-3.5 py-2.5 text-sm font-medium rounded-xl transition-all",
+              "group relative overflow-hidden flex items-center px-3.5 py-2.5 text-sm font-medium rounded-2xl border transition-all duration-200 ease-out animate-in fade-in slide-in-from-left-2 fill-mode-both",
               isActive
-                ? "bg-gradient-to-b from-[#2F1262] to-[#000000] border border-[#4c1d95]/40 text-white shadow-[0_4px_20px_rgba(47,18,98,0.4)] rounded-2xl"
-                : "text-slate-400 hover:bg-white/[0.04] hover:text-white rounded-2xl"
+                ? "bg-gradient-to-r from-[#2e1065]/90 via-[#4c1d95]/55 to-[#be32ff]/25 border-purple-400/45 text-white shadow-[0_8px_24px_rgba(125,54,250,0.22)]"
+                : "border-transparent text-slate-400 hover:bg-white/[0.05] hover:border-white/10 hover:text-white hover:translate-x-1"
             )}
           >
+            {/* Hover shimmer sweep */}
+            <span className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/[0.06] to-transparent" />
+            {isActive && (
+              <span
+                className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 rounded-r-full"
+                style={{ background: "linear-gradient(180deg, #7d36fa 0%, #f0449b 60%, #fc9a5d 100%)" }}
+              />
+            )}
             <item.icon
               className={cn(
-                "mr-3 h-5 w-5 flex-shrink-0 transition-colors",
+                "relative z-10 mr-3 h-5 w-5 flex-shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:rotate-3",
                 isActive
-                  ? ((item as any).filled ? "fill-white text-white" : "text-white")
+                  ? ((item as any).filled ? "fill-white text-white" : "text-purple-200")
                   : "text-slate-400 group-hover:text-white"
               )}
               aria-hidden="true"
             />
-            <span className="truncate">{item.name}</span>
+            <span className="relative z-10 truncate">{item.name}</span>
           </Link>
         );
       })}
     </nav>
   );
 
+  const renderFooter = (onLogoutClick?: () => void) => (
+    <div className="relative z-10 p-3.5 border-t border-white/10 bg-[#050b1a]/80 backdrop-blur-md space-y-2">
+      <CreditIndicator />
+      <button
+        type="button"
+        onClick={onLogoutClick || logout}
+        className="group relative overflow-hidden flex w-full items-center justify-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-full bg-white/[0.03] hover:bg-rose-500/15 border border-white/10 hover:border-rose-400/40 text-slate-300 hover:text-rose-200 transition-all duration-300 cursor-pointer hover:scale-[1.02] active:scale-[0.98]"
+      >
+        <span className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-rose-400/15 to-transparent" />
+        <span className="relative z-10 w-5 h-5 rounded-full bg-rose-500/15 border border-rose-400/25 flex items-center justify-center text-rose-300 group-hover:bg-rose-500/30 transition-colors">
+          <LogOut className="h-3 w-3" />
+        </span>
+        <span className="relative z-10">Logout</span>
+      </button>
+    </div>
+  );
+
   return (
     <>
       {/* Desktop & Laptop Sidebar (md+ screens) */}
-      <div className="hidden md:flex h-full w-64 flex-col bg-[#071023] border-r border-white/5 shrink-0">
-        <div className="flex h-16 items-center px-6 border-b border-white/5 min-w-0">
-          <Link href="/dashboard" className="flex items-center gap-2 overflow-hidden min-w-0 flex-1">
+      <div className="hidden md:flex relative overflow-hidden h-full w-64 flex-col bg-gradient-to-b from-[#071023] via-[#071127] to-[#050b1a] border-r border-white/10 shrink-0">
+        {/* Subtle ambient sidebar glow */}
+        <div className="pointer-events-none absolute -top-20 -left-20 w-56 h-56 rounded-full bg-purple-600/15 blur-3xl" />
+        <div className="pointer-events-none absolute bottom-10 -right-16 w-48 h-48 rounded-full bg-pink-600/10 blur-3xl" />
+
+        <div className="relative z-10 flex h-16 items-center px-6 border-b border-white/10 min-w-0">
+          <Link href="/dashboard" className="flex items-center gap-2 overflow-hidden min-w-0 flex-1 group transition-transform duration-200 hover:scale-[1.02]">
             <Logo size="sm" />
           </Link>
         </div>
 
         {renderNavItems()}
 
-        <div className="p-4 border-t border-white/5">
-          <CreditIndicator />
-          <button
-            onClick={logout}
-            className="group flex w-full items-center px-3 py-2 text-sm font-medium rounded-md text-text-muted hover:bg-red-500/10 hover:text-red-500 transition-colors cursor-pointer"
-          >
-            <LogOut className="mr-3 h-5 w-5 text-text-muted group-hover:text-red-500" />
-            Logout
-          </button>
-        </div>
+        {renderFooter()}
       </div>
 
       {/* Mobile Slide-Over Drawer (< md screens) */}
@@ -386,8 +437,9 @@ export function Sidebar() {
           />
 
           {/* Slide-in Drawer */}
-          <div className="relative flex flex-col w-72 max-w-[85vw] h-full bg-[#071023] border-r border-white/5 shadow-2xl z-10 animate-in slide-in-from-left duration-250">
-            <div className="flex h-16 items-center justify-between px-6 border-b border-white/5 min-w-0">
+          <div className="relative overflow-hidden flex flex-col w-72 max-w-[85vw] h-full bg-gradient-to-b from-[#071023] via-[#071127] to-[#050b1a] border-r border-white/10 shadow-2xl z-10 animate-in slide-in-from-left duration-250">
+            <div className="pointer-events-none absolute -top-20 -left-20 w-56 h-56 rounded-full bg-purple-600/15 blur-3xl" />
+            <div className="relative z-10 flex h-16 items-center justify-between px-6 border-b border-white/10 min-w-0">
               <Link
                 href="/dashboard"
                 onClick={() => setSidebarOpen(false)}
@@ -407,19 +459,10 @@ export function Sidebar() {
 
             {renderNavItems(() => setSidebarOpen(false))}
 
-            <div className="p-4 border-t border-white/5">
-              <CreditIndicator />
-              <button
-                onClick={() => {
-                  setSidebarOpen(false);
-                  logout();
-                }}
-                className="group flex w-full items-center px-3 py-2 text-sm font-medium rounded-md text-text-muted hover:bg-red-500/10 hover:text-red-500 transition-colors cursor-pointer"
-              >
-                <LogOut className="mr-3 h-5 w-5 text-text-muted group-hover:text-red-500" />
-                Logout
-              </button>
-            </div>
+            {renderFooter(() => {
+              setSidebarOpen(false);
+              logout();
+            })}
           </div>
         </div>
       )}
