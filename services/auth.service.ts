@@ -221,7 +221,7 @@ export const authService = {
         firstName: resolvedFirst,
         lastName: resolvedLast,
         fullName: resolvedName,
-      } = sanitizeUserNames(rawUser, userProfile);
+      } = sanitizeUserNames(userProfile, rawUser);
       const resolvedPhone = rawUser.phone || userProfile.phone || rawUser.phone_number || userProfile.phone_number || rawUser.contactNumber || userProfile.contactNumber || rawUser.mobile || userProfile.mobile || '';
       const resolvedEmail = rawUser.email || userProfile.email || '';
 

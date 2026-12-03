@@ -39,23 +39,42 @@ export function Navbar() {
   
   const notifDropdownRef = useRef<HTMLDivElement>(null);
   const profileDropdownRef = useRef<HTMLDivElement>(null);
+  const fetchedProfileUserRef = useRef<string | null>(null);
 
-  // Fetch fresh profile on mount to ensure avatar/image is up-to-date
+  // Fetch fresh profile once per session user to sync real name, avatar & contact details
   useEffect(() => {
     let isMounted = true;
+    const currentUserKey = user?.id || (user as any)?._id || user?.phone || user?.email || null;
+    if (!currentUserKey || fetchedProfileUserRef.current === currentUserKey) {
+      return;
+    }
+
     const fetchFreshProfile = async () => {
-      if (!user) return;
       try {
         const fresh = await userService.getProfile();
-        if (fresh && isMounted) {
-          const freshImg = fresh.image || fresh.profileImageUrl || fresh.avatar || (fresh as any).picture;
-          if (freshImg && freshImg !== user?.image && freshImg !== user?.profileImageUrl) {
-            updateUser({
-              ...fresh,
-              image: freshImg,
-              profileImageUrl: freshImg
-            });
-          }
+        if (!fresh || !isMounted) return;
+        fetchedProfileUserRef.current = currentUserKey;
+
+        const cleanFreshNames = sanitizeUserNames(fresh);
+        const cleanCurrentNames = sanitizeUserNames(user);
+        const freshImg = fresh.image || fresh.profileImageUrl || fresh.avatar || (fresh as any).picture;
+
+        const shouldUpdate =
+          (cleanFreshNames.fullName && cleanFreshNames.fullName !== cleanCurrentNames.fullName) ||
+          (cleanFreshNames.firstName && cleanFreshNames.firstName !== cleanCurrentNames.firstName) ||
+          (cleanFreshNames.lastName && cleanFreshNames.lastName !== cleanCurrentNames.lastName) ||
+          (freshImg && freshImg !== user?.image && freshImg !== user?.profileImageUrl) ||
+          (fresh.email && fresh.email !== user?.email);
+
+        if (shouldUpdate) {
+          updateUser({
+            ...fresh,
+            firstName: cleanFreshNames.firstName || cleanCurrentNames.firstName,
+            lastName: cleanFreshNames.lastName || cleanCurrentNames.lastName,
+            name: cleanFreshNames.fullName || cleanCurrentNames.fullName,
+            fullName: cleanFreshNames.fullName || cleanCurrentNames.fullName,
+            ...(freshImg ? { image: freshImg, profileImageUrl: freshImg } : {}),
+          });
         }
       } catch (_) {
         // Silently continue if backend fetch fails
@@ -156,10 +175,9 @@ export function Navbar() {
 
   const cleanedNavNames = sanitizeUserNames(user);
   const displayName =
-    (isBusiness && bName) ? bName :
-    (cleanedNavNames.fullName ||
+    cleanedNavNames.fullName ||
     bName ||
-    (user?.email ? user.email.split('@')[0] : 'Account'));
+    (user?.email ? user.email.split('@')[0] : 'Account');
 
   const initials = getInitials(displayName, user?.email);
 
