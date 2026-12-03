@@ -36,7 +36,7 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { needsRoleSelection, getDashboardRouteForRole, normalizeRole, mapBackendDashboardRoute } from "@/lib/role-routing";
 import { creatorOnboardingService } from "@/services/creator-onboarding.service";
 import { AuthCenterModal, AuthModalStatus, AuthProviderType } from "@/components/auth/AuthCenterModal";
-import { OtpInput } from "@/components/ui/OtpInput";
+import { OtpInput, OtpAnimationStatus } from "@/components/ui/OtpInput";
 import { useTheme } from "@/components/theme/ThemeProvider";
 import { useLanguage } from "@/context/LanguageContext";
 import { LanguageSelector } from "@/components/ui/LanguageSelector";
@@ -322,6 +322,7 @@ export default function LoginPage() {
   const [otpError, setOtpError] = useState("");
   const [isSendingOtp, setIsSendingOtp] = useState(false);
   const [isVerifyingOtp, setIsVerifyingOtp] = useState(false);
+  const [otpStatus, setOtpStatus] = useState<OtpAnimationStatus>("idle");
   const isVerifyingRef = useRef(false);
   const [countdown, setCountdown] = useState(60);
   const [showRightNumberAlert, setShowRightNumberAlert] = useState(true);
@@ -490,6 +491,7 @@ export default function LoginPage() {
     if (isVerifyingRef.current || isVerifyingOtp) return;
     isVerifyingRef.current = true;
     setIsVerifyingOtp(true);
+    setOtpStatus("verifying");
     setOtpError("");
     setError("");
 
@@ -511,6 +513,7 @@ export default function LoginPage() {
       }
 
       if (user) {
+        setOtpStatus("verified");
         let isDone = Boolean(user.onboardingCompleted);
         try {
           if (token) {
@@ -518,6 +521,7 @@ export default function LoginPage() {
             if (statusDone) isDone = true;
           }
         } catch (_) {}
+        await new Promise((resolve) => setTimeout(resolve, 850));
 
         const finalUser = {
           ...user,
@@ -561,6 +565,7 @@ export default function LoginPage() {
       }
     } catch (err: any) {
       console.warn("OTP verification failed:", err?.message || err);
+      setOtpStatus("idle");
       setOtpError(err.message || "Invalid or expired OTP. Please check and try again.");
     } finally {
       isVerifyingRef.current = false;
@@ -648,6 +653,7 @@ export default function LoginPage() {
     const channelToUse = targetChannel || selectedChannel;
     setOtp("");
     setOtpError("");
+    setOtpStatus("idle");
     lastAutoSentPhoneRef.current = ""; // Reset to allow re-sending
     await handleSendOtp(channelToUse);
   };
@@ -659,6 +665,7 @@ export default function LoginPage() {
     setStep("phone");
     setOtp("");
     setOtpError("");
+    setOtpStatus("idle");
     setError("");
     lastAutoSentPhoneRef.current = ""; // Allow re-entering/editing
   };
@@ -1273,6 +1280,7 @@ export default function LoginPage() {
                 <OtpInput
                   value={otp}
                   length={6}
+                  status={otpStatus}
                   onChange={(val) => {
                     setOtp(val);
                     if (otpError) setOtpError("");
@@ -1282,11 +1290,11 @@ export default function LoginPage() {
                   }}
                   disabled={isVerifyingOtp}
                   hasError={!!otpError}
-                  boxClassName="w-11 h-12 sm:w-12 sm:h-13 text-center text-lg font-bold rounded-xl bg-[#10131c] text-white border border-slate-600/70 hover:border-slate-500 focus:border-[#8241fd] focus:ring-1 focus:ring-[#8241fd]/30"
+                  boxClassName="w-11 h-12 sm:w-12 sm:h-13 text-center text-lg font-bold rounded-xl bg-[#10131c] text-white border border-slate-600/70 hover:border-slate-500"
                   autoFocus
                 />
 
-                {otpError && (
+                {otpError && otpStatus === "idle" && (
                   <div className="p-2 text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl text-center animate-in fade-in">
                     {otpError}
                   </div>
@@ -1294,21 +1302,23 @@ export default function LoginPage() {
               </div>
 
               {/* Verify OTP Button (Vibrant Purple-to-Pink-to-Coral Gradient from Images 2 & 3) */}
-              <button
-                type="button"
-                onClick={() => handleVerifyOtp()}
-                disabled={otp.length !== 6 || isVerifyingOtp}
-                className="w-full h-[46px] rounded-full bg-gradient-to-r from-[#7d36fa] via-[#be32ff] via-[#f0449b] to-[#fc9a5d] hover:opacity-95 active:scale-[0.99] text-white font-medium text-sm tracking-wide transition-all shadow-md shadow-[#d334d7]/20 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
-              >
-                {isVerifyingOtp ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin text-white" />
-                    <span>Verifying OTP...</span>
-                  </>
-                ) : (
-                  <span>Verify &rarr;</span>
-                )}
-              </button>
+              {otpStatus !== "verified" && (
+                <button
+                  type="button"
+                  onClick={() => handleVerifyOtp()}
+                  disabled={otp.length !== 6 || isVerifyingOtp}
+                  className="w-full h-[46px] rounded-full bg-gradient-to-r from-[#7d36fa] via-[#be32ff] via-[#f0449b] to-[#fc9a5d] hover:opacity-95 active:scale-[0.99] text-white font-medium text-sm tracking-wide transition-all shadow-md shadow-[#d334d7]/20 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                >
+                  {isVerifyingOtp ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin text-white" />
+                      <span>Verifying OTP...</span>
+                    </>
+                  ) : (
+                    <span>Verify &rarr;</span>
+                  )}
+                </button>
+              )}
 
               {/* Resend Actions & Channel Toggle */}
               <div className="pt-0.5 text-center space-y-1.5 text-xs text-slate-400">
