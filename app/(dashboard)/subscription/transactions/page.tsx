@@ -101,9 +101,9 @@ export default function TransactionReportPage() {
   const [selectedTxForDetails, setSelectedTxForDetails] = useState<PaymentTransaction | null>(null);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
   const [isDownloadingReceipt, setIsDownloadingReceipt] = useState<string | null>(null);
-  const [exportDialogMode, setExportDialogMode] = useState<"csv" | "pdf" | null>(null);
+  const [isExportDialogOpen, setIsExportDialogOpen] = useState(false);
   const [isClosingExportDialog, setIsClosingExportDialog] = useState(false);
-  const [exportSuccess, setExportSuccess] = useState(false);
+  const [exportSuccessFormat, setExportSuccessFormat] = useState<"csv" | "pdf" | null>(null);
 
   // Search & Filter state
   const [searchTerm, setSearchTerm] = useState("");
@@ -254,8 +254,6 @@ export default function TransactionReportPage() {
   // EXPORT: Download CSV Report
   // ─────────────────────────────────────────────────────────────────────────────
   const handleExportCSV = () => {
-    if (filteredTransactions.length === 0) return;
-
     const headers = [
       "S.No",
       "Transaction ID",
@@ -307,7 +305,6 @@ export default function TransactionReportPage() {
   // EXPORT: Download Full Report as PDF
   // ─────────────────────────────────────────────────────────────────────────────
   const handleExportPDF = async () => {
-    if (filteredTransactions.length === 0) return;
     try {
       setIsExportingPdf(true);
       const { default: jsPDF } = await import("jspdf");
@@ -356,25 +353,28 @@ export default function TransactionReportPage() {
       doc.text(summaryText, 52, 112);
 
       // AutoTable data
-      const tableRows = filteredTransactions.map((tx, idx) => {
-        const dateStr = tx.created_at ? format(new Date(tx.created_at), "dd MMM yyyy") : "N/A";
-        const timeStr = tx.created_at ? format(new Date(tx.created_at), "hh:mm a") : "N/A";
-        const mode = getPaymentMode(tx);
-        const gateway = getPaymentGateway(tx);
+      const tableRows =
+        filteredTransactions.length > 0
+          ? filteredTransactions.map((tx, idx) => {
+              const dateStr = tx.created_at ? format(new Date(tx.created_at), "dd MMM yyyy") : "N/A";
+              const timeStr = tx.created_at ? format(new Date(tx.created_at), "hh:mm a") : "N/A";
+              const mode = getPaymentMode(tx);
+              const gateway = getPaymentGateway(tx);
 
-        return [
-          idx + 1,
-          tx.order_id || tx.id || "N/A",
-          tx.plan_name || tx.plan_id || "Plan",
-          `₹${(tx.amount || 0).toFixed(2)}`,
-          mode,
-          gateway,
-          dateStr,
-          timeStr,
-          (tx.status || "").toUpperCase(),
-          tx.purchased_credits || 0,
-        ];
-      });
+              return [
+                idx + 1,
+                tx.order_id || tx.id || "N/A",
+                tx.plan_name || tx.plan_id || "Plan",
+                `₹${(tx.amount || 0).toFixed(2)}`,
+                mode,
+                gateway,
+                dateStr,
+                timeStr,
+                (tx.status || "").toUpperCase(),
+                tx.purchased_credits || 0,
+              ];
+            })
+          : [["-", "No transactions recorded", "-", "-", "-", "-", "-", "-", "-", "-"]];
 
       autoTable(doc, {
         startY: 135,
@@ -478,36 +478,32 @@ export default function TransactionReportPage() {
     }
   };
 
-  const openExportDialog = (mode: "csv" | "pdf") => {
-    setExportSuccess(false);
+  const openExportDialog = () => {
+    setExportSuccessFormat(null);
     setIsClosingExportDialog(false);
-    setExportDialogMode(mode);
+    setIsExportDialogOpen(true);
   };
 
   const closeExportDialog = () => {
     if (isClosingExportDialog) return;
     setIsClosingExportDialog(true);
     setTimeout(() => {
-      setExportDialogMode(null);
+      setIsExportDialogOpen(false);
       setIsClosingExportDialog(false);
-      setExportSuccess(false);
+      setExportSuccessFormat(null);
     }, 220);
   };
 
-  const handleConfirmExport = async () => {
-    if (filteredTransactions.length === 0) {
-      closeExportDialog();
-      return;
-    }
-    if (exportDialogMode === "csv") {
+  const handleSelectExportFormat = async (formatType: "csv" | "pdf") => {
+    if (formatType === "csv") {
       handleExportCSV();
-    } else if (exportDialogMode === "pdf") {
+    } else {
       await handleExportPDF();
     }
-    setExportSuccess(true);
+    setExportSuccessFormat(formatType);
     setTimeout(() => {
       closeExportDialog();
-    }, 420);
+    }, 450);
   };
 
   return (
@@ -570,25 +566,16 @@ export default function TransactionReportPage() {
 
           <Button
             variant="outline"
-            onClick={() => openExportDialog("csv")}
-            className="group border-emerald-500/35 bg-emerald-500/10 hover:bg-emerald-500/20 hover:border-emerald-400/60 hover:-translate-y-0.5 hover:shadow-[0_6px_20px_rgba(16,185,129,0.22)] active:scale-95 text-emerald-300 text-xs font-medium cursor-pointer h-9 px-3 transition-all duration-200"
-          >
-            <FileSpreadsheet className="w-3.5 h-3.5 mr-1.5 text-emerald-400 transition-transform duration-200 group-hover:-translate-y-0.5" />
-            <span>Export CSV</span>
-          </Button>
-
-          <Button
-            variant="outline"
-            onClick={() => openExportDialog("pdf")}
+            onClick={openExportDialog}
             disabled={isExportingPdf}
-            className="group border-purple-500/35 bg-purple-500/10 hover:bg-purple-500/20 hover:border-purple-400/60 hover:-translate-y-0.5 hover:shadow-[0_6px_20px_rgba(168,85,247,0.24)] active:scale-95 text-purple-300 text-xs font-medium cursor-pointer h-9 px-3 transition-all duration-200"
+            className="group border-purple-500/35 bg-purple-500/10 hover:bg-purple-500/20 hover:border-purple-400/60 hover:-translate-y-0.5 hover:shadow-[0_6px_20px_rgba(168,85,247,0.24)] active:scale-95 text-purple-200 text-xs font-medium cursor-pointer h-9 px-3.5 transition-all duration-200"
           >
             {isExportingPdf ? (
-              <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />
+              <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin text-purple-300" />
             ) : (
-              <FileText className="w-3.5 h-3.5 mr-1.5 text-purple-400 transition-transform duration-200 group-hover:-translate-y-0.5" />
+              <Download className="w-3.5 h-3.5 mr-1.5 text-purple-400 transition-transform duration-200 group-hover:-translate-y-0.5" />
             )}
-            <span>Export PDF</span>
+            <span>Export</span>
           </Button>
         </div>
       </div>
@@ -1273,8 +1260,8 @@ export default function TransactionReportPage() {
         </div>
       )}
 
-      {/* Export CSV / PDF Scale Pop & Soft Focus Dialog */}
-      {exportDialogMode && (
+      {/* Unified Export Format Selector Dialog (CSV or PDF) with Scale Pop & Soft Focus */}
+      {isExportDialogOpen && (
         <div
           onClick={closeExportDialog}
           style={{
@@ -1335,67 +1322,67 @@ export default function TransactionReportPage() {
             }}
             className="relative w-full max-w-sm rounded-3xl bg-[#111322]/95 border border-white/15 p-6 text-center shadow-[0_24px_70px_rgba(0,0,0,0.85),0_0_45px_rgba(168,85,247,0.18)]"
           >
-            <div
-              className={`w-11 h-11 mx-auto rounded-full flex items-center justify-center border ${
-                exportDialogMode === "csv"
-                  ? "bg-emerald-500/15 border-emerald-400/35 shadow-[0_0_20px_rgba(16,185,129,0.22)]"
-                  : "bg-purple-500/15 border-purple-400/35 shadow-[0_0_20px_rgba(168,85,247,0.22)]"
-              }`}
+            <button
+              type="button"
+              onClick={closeExportDialog}
+              aria-label="Close export options"
+              className="absolute top-4 right-4 w-7 h-7 rounded-full bg-white/5 hover:bg-white/15 flex items-center justify-center text-slate-400 hover:text-white transition-colors cursor-pointer"
             >
-              {exportSuccess ? (
+              <X className="w-3.5 h-3.5" />
+            </button>
+
+            <div className="w-11 h-11 mx-auto rounded-full bg-purple-500/15 border border-purple-400/35 flex items-center justify-center shadow-[0_0_20px_rgba(168,85,247,0.22)]">
+              {exportSuccessFormat ? (
                 <CheckCircle2 className="w-5 h-5 text-emerald-400" />
-              ) : exportDialogMode === "csv" ? (
-                <FileSpreadsheet className="w-5 h-5 text-emerald-400" />
               ) : (
-                <FileText className="w-5 h-5 text-purple-400" />
+                <Download className="w-5 h-5 text-purple-400" />
               )}
             </div>
 
             <h3 className="mt-4 text-lg font-medium text-white tracking-tight">
-              {exportSuccess
-                ? "Report Downloaded"
-                : filteredTransactions.length === 0
-                  ? "No transactions yet"
-                  : exportDialogMode === "csv"
-                    ? "Export CSV report?"
-                    : "Export PDF report?"}
+              {exportSuccessFormat
+                ? `${exportSuccessFormat.toUpperCase()} Downloaded`
+                : "Export Report"}
             </h3>
             <p className="mt-1.5 text-xs font-normal text-slate-400 leading-relaxed">
-              {filteredTransactions.length === 0
-                ? "There are currently no matching transactions to export. Upgrade or create a payment order to generate records."
-                : `${filteredTransactions.length} filtered transaction records will be exported as a ${exportDialogMode.toUpperCase()} audit file.`}
+              {filteredTransactions.length > 0
+                ? `Choose your format to download ${filteredTransactions.length} transaction records.`
+                : "Choose CSV or PDF format to download your report."}
             </p>
 
             <div className="mt-5 grid grid-cols-2 gap-3">
               <button
                 type="button"
-                onClick={closeExportDialog}
-                className="h-10 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-medium text-slate-200 hover:text-white active:scale-95 transition-all cursor-pointer"
+                onClick={() => handleSelectExportFormat("csv")}
+                disabled={isExportingPdf}
+                className="group h-11 rounded-2xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/35 hover:border-emerald-400/60 text-xs font-medium text-emerald-300 hover:text-emerald-200 hover:-translate-y-0.5 active:scale-95 transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
               >
-                Cancel
+                <FileSpreadsheet className="w-4 h-4 text-emerald-400 transition-transform duration-200 group-hover:scale-110" />
+                <span>{exportSuccessFormat === "csv" ? "CSV Saved" : "CSV"}</span>
               </button>
+
               <button
                 type="button"
-                onClick={handleConfirmExport}
+                onClick={() => handleSelectExportFormat("pdf")}
                 disabled={isExportingPdf}
-                className="h-10 rounded-full bg-gradient-to-r from-[#7d36fa] via-[#be32ff] to-[#f0449b] hover:opacity-95 text-xs font-medium text-white shadow-[0_6px_22px_rgba(190,50,255,0.35)] active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-60"
+                className="group h-11 rounded-2xl bg-gradient-to-r from-[#7d36fa]/25 via-[#be32ff]/25 to-[#f0449b]/25 hover:from-[#7d36fa]/40 hover:via-[#be32ff]/40 hover:to-[#f0449b]/40 border border-purple-400/40 hover:border-pink-400/60 text-xs font-medium text-purple-200 hover:text-white hover:-translate-y-0.5 active:scale-95 transition-all duration-200 cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
               >
                 {isExportingPdf ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                ) : exportSuccess ? (
-                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <Loader2 className="w-4 h-4 animate-spin text-purple-300" />
                 ) : (
-                  <Download className="w-3.5 h-3.5" />
+                  <FileText className="w-4 h-4 text-purple-300 transition-transform duration-200 group-hover:scale-110" />
                 )}
-                <span>
-                  {filteredTransactions.length === 0
-                    ? "Okay"
-                    : exportSuccess
-                      ? "Downloaded"
-                      : `Export ${exportDialogMode.toUpperCase()}`}
-                </span>
+                <span>{exportSuccessFormat === "pdf" ? "PDF Saved" : "PDF"}</span>
               </button>
             </div>
+
+            <button
+              type="button"
+              onClick={closeExportDialog}
+              className="mt-3 w-full h-9 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-xs font-normal text-slate-400 hover:text-white transition-colors cursor-pointer"
+            >
+              Cancel
+            </button>
           </div>
         </div>
       )}
