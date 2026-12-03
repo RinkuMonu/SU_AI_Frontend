@@ -42,6 +42,11 @@ export default function CreditUsagePage() {
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 12;
 
+  // Export JSON Dialog state (Scale Pop + Soft Focus animation)
+  const [isExportDialogOpen, setIsExportDialogOpen] = useState(false);
+  const [isClosingExportDialog, setIsClosingExportDialog] = useState(false);
+  const [exportSuccess, setExportSuccess] = useState(false);
+
   const fetchCreditData = async () => {
     try {
       setLoading(true);
@@ -64,9 +69,39 @@ export default function CreditUsagePage() {
     fetchCreditData();
   }, []);
 
+  const openExportDialog = () => {
+    setExportSuccess(false);
+    setIsClosingExportDialog(false);
+    setIsExportDialogOpen(true);
+  };
+
+  const closeExportDialog = () => {
+    if (isClosingExportDialog) return;
+    setIsClosingExportDialog(true);
+    setTimeout(() => {
+      setIsExportDialogOpen(false);
+      setIsClosingExportDialog(false);
+      setExportSuccess(false);
+    }, 220);
+  };
+
   const handleExportJSON = () => {
-    if (transactions.length === 0) return;
-    const blob = new Blob([JSON.stringify(transactions, null, 2)], {
+    const payload =
+      filteredTransactions.length > 0
+        ? filteredTransactions
+        : {
+            exported_at: new Date().toISOString(),
+            plan_id: subscription?.plan_id || "FREE",
+            summary: {
+              credits_remaining: stats.totalRemaining,
+              credits_allocated: stats.totalAllocated,
+              credits_used: stats.totalUsed,
+              posts_created: stats.postsCreated,
+              reels_created: stats.reelsCreated,
+            },
+            transactions: [],
+          };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
       type: "application/json",
     });
     const url = URL.createObjectURL(blob);
@@ -77,6 +112,11 @@ export default function CreditUsagePage() {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
+
+    setExportSuccess(true);
+    setTimeout(() => {
+      closeExportDialog();
+    }, 450);
   };
 
   // Filter & Search logic
@@ -205,11 +245,10 @@ export default function CreditUsagePage() {
 
           <Button
             variant="outline"
-            onClick={handleExportJSON}
-            disabled={transactions.length === 0}
-            className="border-border hover:bg-surface-elevated text-white text-xs font-normal cursor-pointer"
+            onClick={openExportDialog}
+            className="group border-border hover:border-purple-400/50 hover:bg-purple-500/10 hover:shadow-[0_0_20px_rgba(168,85,247,0.22)] active:scale-95 text-white text-xs font-normal cursor-pointer transition-all duration-200"
           >
-            <Download className="w-3.5 h-3.5 mr-1.5 text-purple-400" />
+            <Download className="w-3.5 h-3.5 mr-1.5 text-purple-400 transition-transform duration-200 group-hover:-translate-y-0.5" />
             <span>Export JSON</span>
           </Button>
 
@@ -502,6 +541,119 @@ export default function CreditUsagePage() {
           </div>
         )}
       </Card>
+
+      {/* Export JSON Dialog with Scale Pop & Soft Focus animation */}
+      {isExportDialogOpen && (
+        <div
+          onClick={closeExportDialog}
+          style={{
+            animation: isClosingExportDialog
+              ? "exportBackdropOut 220ms ease-in forwards"
+              : "exportBackdropIn 260ms ease-out forwards",
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70"
+        >
+          <style>{`
+            @keyframes exportBackdropIn {
+              from { opacity: 0; backdrop-filter: blur(0px); }
+              to { opacity: 1; backdrop-filter: blur(8px); }
+            }
+            @keyframes exportBackdropOut {
+              from { opacity: 1; backdrop-filter: blur(8px); }
+              to { opacity: 0; backdrop-filter: blur(0px); }
+            }
+            @keyframes exportScalePopIn {
+              0% {
+                opacity: 0;
+                transform: scale(0.72) translateY(8px);
+                filter: blur(6px);
+              }
+              70% {
+                opacity: 1;
+                transform: scale(1.035) translateY(-1px);
+                filter: blur(0px);
+              }
+              100% {
+                opacity: 1;
+                transform: scale(1) translateY(0px);
+                filter: blur(0px);
+              }
+            }
+            @keyframes exportScalePopOut {
+              0% {
+                opacity: 1;
+                transform: scale(1);
+                filter: blur(0px);
+              }
+              100% {
+                opacity: 0;
+                transform: scale(0.72) translateY(6px);
+                filter: blur(4px);
+              }
+            }
+          `}</style>
+
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="export-json-dialog-title"
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              animation: isClosingExportDialog
+                ? "exportScalePopOut 220ms cubic-bezier(0.4, 0, 1, 1) forwards"
+                : "exportScalePopIn 340ms cubic-bezier(0.22, 1, 0.36, 1) forwards",
+            }}
+            className="relative w-full max-w-sm rounded-3xl bg-[#111322]/95 border border-white/15 p-6 text-center shadow-[0_24px_70px_rgba(0,0,0,0.85),0_0_45px_rgba(168,85,247,0.18)]"
+          >
+            <div className="w-11 h-11 mx-auto rounded-full bg-purple-500/15 border border-purple-400/35 flex items-center justify-center shadow-[0_0_20px_rgba(168,85,247,0.25)]">
+              {exportSuccess ? (
+                <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+              ) : (
+                <Download className="w-5 h-5 text-purple-400" />
+              )}
+            </div>
+
+            <h3
+              id="export-json-dialog-title"
+              className="mt-4 text-lg font-normal text-white tracking-tight"
+            >
+              {exportSuccess ? "JSON Exported" : "Export credit usage?"}
+            </h3>
+            <p className="mt-1.5 text-xs font-normal text-slate-400 leading-relaxed">
+              {filteredTransactions.length > 0
+                ? `${filteredTransactions.length} credit ledger records will be saved to "ai-credit-usage-${new Date().toISOString().split("T")[0]}.json".`
+                : `Your current plan summary and ledger snapshot will be saved as JSON.`}
+            </p>
+
+            <div className="mt-5 grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={closeExportDialog}
+                className="h-10 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-normal text-slate-200 hover:text-white active:scale-95 transition-all cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleExportJSON}
+                className="h-10 rounded-full bg-gradient-to-r from-[#7d36fa] via-[#be32ff] to-[#f0449b] hover:opacity-95 text-xs font-normal text-white shadow-[0_6px_22px_rgba(190,50,255,0.35)] active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-1.5"
+              >
+                {exportSuccess ? (
+                  <>
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>Downloaded</span>
+                  </>
+                ) : (
+                  <>
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Export</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
