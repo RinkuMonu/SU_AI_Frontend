@@ -2917,7 +2917,10 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
       {/* PHASE 5 MODAL: CHATGPT-STYLE COLLABORATION CHAT ROOM */}
       {/* ============================================================== */}
       <Dialog open={showChatModal} onOpenChange={setShowChatModal}>
-        <DialogContent className="bg-[#10111a] border-white/10 text-white sm:max-w-5xl w-[96vw] h-[88vh] flex flex-row p-0 overflow-hidden shadow-2xl rounded-2xl">
+        <DialogContent
+          showCloseButton={false}
+          className="bg-[#10111a] border-white/10 text-white sm:max-w-5xl w-[96vw] h-[88vh] flex flex-row p-0 overflow-hidden shadow-2xl rounded-2xl"
+        >
           {/* ============================================================ */}
           {/* LEFT SIDEBAR: CHATGPT-STYLE CHAT HISTORY & NEW CHAT */}
           {/* ============================================================ */}
@@ -3062,10 +3065,11 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
               {/* Close Button */}
               <button
                 type="button"
+                aria-label="Close chat"
                 onClick={() => setShowChatModal(false)}
-                className="text-white/40 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition-colors shrink-0"
+                className="group text-white/60 hover:text-white w-8 h-8 rounded-xl bg-white/[0.04] hover:bg-white/15 border border-white/10 hover:border-white/25 flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 shrink-0 cursor-pointer"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4 transition-transform duration-300 group-hover:rotate-90" />
               </button>
             </div>
 
