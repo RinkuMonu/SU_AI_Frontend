@@ -1021,8 +1021,11 @@ export function BrandKitRegistrationModal({
       setFormSuccess("Brand Kit saved successfully!");
 
       setTimeout(() => {
-        if (onComplete) onComplete();
-        onClose();
+        if (onComplete) {
+          onComplete();
+        } else {
+          onClose();
+        }
       }, 900);
     } catch (err: any) {
       const errDetail = err.response?.data?.detail;
