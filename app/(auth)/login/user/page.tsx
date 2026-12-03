@@ -246,12 +246,24 @@ export default function LoginPage() {
   const { login, user, isLoading: isAuthLoading } = useAuth();
   const { theme, toggleTheme } = useTheme();
 
-  // If user is already authenticated and NOT processing an OAuth callback, redirect away!
+  // Screen flow: "phone" -> "otp" -> "details"
+  const [step, setStep] = useState<"phone" | "otp" | "get_started" | "details">("phone");
+
+  // Clear any stale profile-completion flag when arriving at the login page
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      sessionStorage.removeItem("auth_completing_profile");
+    }
+  }, []);
+
+  // If user is already authenticated and NOT processing an OAuth callback or name setup, redirect away!
   useEffect(() => {
     if (typeof window === "undefined" || isAuthLoading) return;
     const searchParams = new URLSearchParams(window.location.search);
     const code = searchParams.get("code");
-    if (user && !code) {
+    const isCompletingProfile =
+      step === "details" || sessionStorage.getItem("auth_completing_profile") === "1";
+    if (user && !code && !isCompletingProfile) {
       const entryReferrer = sessionStorage.getItem("auth_entry_referrer");
       if (entryReferrer && !entryReferrer.startsWith("/login") && !entryReferrer.startsWith("/signup")) {
         sessionStorage.removeItem("auth_entry_referrer");
@@ -267,7 +279,7 @@ export default function LoginPage() {
         router.replace(dest);
       }
     }
-  }, [user, isAuthLoading, router]);
+  }, [user, isAuthLoading, router, step]);
 
   // Track the initial page/route user came from before reaching auth
   useEffect(() => {
@@ -302,8 +314,6 @@ export default function LoginPage() {
     }
   }, []);
 
-  // Screen flow: "phone" -> "otp"
-  const [step, setStep] = useState<"phone" | "otp" | "get_started" | "details">("phone");
   const [pendingAuthUser, setPendingAuthUser] = useState<any>(null);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -547,9 +557,14 @@ export default function LoginPage() {
           if (user.lastName) {
             setLastName(user.lastName);
           }
+          if (typeof window !== "undefined") {
+            sessionStorage.setItem("auth_completing_profile", "1");
+            if (token && typeof document !== "undefined") {
+              document.cookie = `access_token=${token}; path=/; max-age=604800; SameSite=Lax`;
+            }
+          }
           setPendingAuthUser(finalUser);
           setPendingDashboardRoute((response as any).dashboard_route);
-          login(token, finalUser);
           setStep("details");
           return;
         }
@@ -633,11 +648,12 @@ export default function LoginPage() {
         localStorage.setItem("token", effectiveToken);
       }
 
-      login(effectiveToken, finalUser);
       if (typeof window !== "undefined") {
+        sessionStorage.removeItem("auth_completing_profile");
         sessionStorage.removeItem("onboarding_step");
         sessionStorage.removeItem("show_onboarding_plan");
       }
+      login(effectiveToken, finalUser);
       await navigateAfterAuth(finalUser, router, pendingDashboardRoute);
     } catch (err: any) {
       setDetailsError(err.message || "Failed to save your name. Please try again.");

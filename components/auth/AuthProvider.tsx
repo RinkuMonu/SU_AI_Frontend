@@ -213,6 +213,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       // If authenticated user with role lands on login or signup
       if (isAuthRoute) {
+        if (typeof window !== 'undefined' && sessionStorage.getItem('auth_completing_profile') === '1') {
+          return;
+        }
         if (!isOnboardingComplete && role !== 'admin') {
           if (role === 'influencer') {
             router.replace('/onboarding/influencer');
