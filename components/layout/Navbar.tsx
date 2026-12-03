@@ -27,6 +27,7 @@ import { userService } from "@/services/user.service";
 import { businessService } from "@/services/business.service";
 import { useSidebar } from "@/components/layout/SidebarContext";
 import { isMobileViewport, startDashboardTour } from "@/components/tour/DashboardTour";
+import { sanitizeUserNames } from "@/lib/user-name";
 
 export function Navbar() {
   const { user, logout, updateUser } = useAuth();
@@ -153,15 +154,12 @@ export function Navbar() {
     (user as any)?.company_name ||
     (typeof window !== "undefined" ? (localStorage.getItem("business_name") || localStorage.getItem("onboarding_business_name")) : null);
 
+  const cleanedNavNames = sanitizeUserNames(user);
   const displayName =
     (isBusiness && bName) ? bName :
-    ((user?.name && !user.name.startsWith("User ") && user.name.trim() !== "User" && user.name.trim()) ||
-    (user?.fullName && !user.fullName.startsWith("User ") && user.fullName.trim() !== "User" && user.fullName.trim()) ||
-    (user?.firstName ? `${user.firstName} ${user.lastName || ''}`.trim() : '') ||
+    (cleanedNavNames.fullName ||
     bName ||
-    user?.name ||
-    user?.fullName ||
-    (user?.email ? user.email.split('@')[0] : 'User'));
+    (user?.email ? user.email.split('@')[0] : 'Account'));
 
   const initials = getInitials(displayName, user?.email);
 
