@@ -39,6 +39,12 @@ export const CreatorOnboardingContainer: React.FC = () => {
 
         // If the backend confirms onboarding is ALREADY completed, route to Influencer Dashboard immediately
         if (loaded.isCompleted) {
+          try {
+            if (typeof window !== "undefined") {
+              sessionStorage.setItem("dhandagrow_creator_login_snackbar", "1");
+              localStorage.removeItem(`dhandagrow_creator_login_snackbar_dismissed_${userId || "default"}`);
+            }
+          } catch (_) {}
           router.replace("/influencer");
           return;
         }
@@ -185,6 +191,7 @@ export const CreatorOnboardingContainer: React.FC = () => {
         if (typeof window !== "undefined") {
           sessionStorage.setItem("dhandagrow_creator_signup_snackbar", "1");
           localStorage.removeItem(`dhandagrow_creator_signup_snackbar_dismissed_${userId || "default"}`);
+          localStorage.setItem(`dhandagrow_creator_login_snackbar_dismissed_${userId || "default"}`, "1");
         }
       } catch (_) {}
       // ONLY now upon verified backend completion, advance to Step 7 Celebration!
@@ -205,6 +212,7 @@ export const CreatorOnboardingContainer: React.FC = () => {
       if (typeof window !== "undefined") {
         sessionStorage.setItem("dhandagrow_creator_signup_snackbar", "1");
         localStorage.removeItem(`dhandagrow_creator_signup_snackbar_dismissed_${userId || "default"}`);
+        localStorage.setItem(`dhandagrow_creator_login_snackbar_dismissed_${userId || "default"}`, "1");
       }
     } catch (_) {}
     router.replace("/influencer");

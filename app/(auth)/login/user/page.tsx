@@ -198,6 +198,12 @@ async function navigateAfterAuth(user: any, router: any, explicitRoute?: string)
     try {
       const onbStatus = await creatorOnboardingService.getInfluencerOnboardingStatus();
       if (onbStatus.isCompleted) {
+        try {
+          if (typeof window !== "undefined") {
+            sessionStorage.setItem("dhandagrow_creator_login_snackbar", "1");
+            localStorage.removeItem(`dhandagrow_creator_login_snackbar_dismissed_${user?.id || user?._id || "default"}`);
+          }
+        } catch (_) {}
         router.replace("/influencer");
       } else {
         router.replace("/onboarding/influencer");
@@ -251,7 +257,14 @@ export default function LoginPage() {
         sessionStorage.removeItem("auth_entry_referrer");
         router.replace(entryReferrer);
       } else {
-        router.replace(getDashboardRouteForRole(user?.role));
+        const dest = getDashboardRouteForRole(user?.role);
+        if (dest === "/influencer") {
+          try {
+            sessionStorage.setItem("dhandagrow_creator_login_snackbar", "1");
+            localStorage.removeItem(`dhandagrow_creator_login_snackbar_dismissed_${user?.id || (user as any)?._id || "default"}`);
+          } catch (_) {}
+        }
+        router.replace(dest);
       }
     }
   }, [user, isAuthLoading, router]);

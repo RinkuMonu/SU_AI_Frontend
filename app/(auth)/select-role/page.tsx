@@ -241,6 +241,12 @@ export default function SelectRolePage() {
         try {
           const onbStatus = await creatorOnboardingService.getInfluencerOnboardingStatus();
           if (onbStatus.isCompleted) {
+            try {
+              if (typeof window !== "undefined") {
+                sessionStorage.setItem("dhandagrow_creator_login_snackbar", "1");
+                localStorage.removeItem(`dhandagrow_creator_login_snackbar_dismissed_${updatedUser?.id || (user as any)?.id || "default"}`);
+              }
+            } catch (_) {}
             router.replace("/influencer");
           } else {
             creatorOnboardingService.clearLocalDraft(updatedUser?.id || (user as any)?.id);
