@@ -256,18 +256,18 @@ export function SocialConnectivityModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="social-modal-title"
-      className="relative w-full max-w-4xl lg:max-w-5xl max-h-[92vh] overflow-y-auto custom-scrollbar bg-[#0B0D1C]/95 backdrop-blur-2xl border border-white/15 rounded-3xl shadow-[0_24px_80px_rgba(0,0,0,0.75),0_0_60px_rgba(190,50,255,0.12)] p-5 sm:p-7 text-white flex flex-col justify-between animate-in fade-in zoom-in-95 duration-300"
+      className="relative w-full max-w-4xl lg:max-w-5xl max-h-[92vh] overflow-x-hidden overflow-y-auto scrollbar-none bg-[#0B0D1C]/95 backdrop-blur-2xl border border-white/15 rounded-3xl shadow-[0_24px_80px_rgba(0,0,0,0.75),0_0_60px_rgba(190,50,255,0.12)] p-4 sm:p-6 text-white flex flex-col justify-between animate-in fade-in zoom-in-95 duration-300"
     >
-      {/* Top gradient hairline */}
-      <div className="absolute inset-x-10 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#f0449b]/70 to-transparent pointer-events-none" />
-
-      {/* Subtle radial ambient glows */}
-      <div className="absolute -top-28 -left-24 w-72 h-72 bg-[#7d36fa]/18 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute -bottom-28 -right-24 w-72 h-72 bg-[#f0449b]/15 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-48 bg-[#fc9a5d]/5 rounded-full blur-3xl pointer-events-none" />
+      {/* Clipped decorative glows so they never trigger horizontal/vertical scrollbars */}
+      <div className="absolute inset-0 overflow-hidden rounded-3xl pointer-events-none">
+        <div className="absolute inset-x-10 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#f0449b]/70 to-transparent" />
+        <div className="absolute -top-28 -left-24 w-72 h-72 bg-[#7d36fa]/18 rounded-full blur-3xl" />
+        <div className="absolute -bottom-28 -right-24 w-72 h-72 bg-[#f0449b]/15 rounded-full blur-3xl" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-48 bg-[#fc9a5d]/5 rounded-full blur-3xl" />
+      </div>
 
       {/* Top Header Bar */}
-      <div className="flex items-center justify-between pb-4 border-b border-white/10 relative z-10">
+      <div className="flex items-center justify-between pb-3.5 border-b border-white/10 relative z-10">
         <div className="flex items-center gap-3">
           <button
             onClick={onClose}
@@ -315,10 +315,10 @@ export function SocialConnectivityModal({
       </div>
 
       {/* Main Web Layout: Split 2-Column Desktop Grid */}
-      <div className="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-7 items-stretch relative z-10 flex-1">
+      <div className="mt-4 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch relative z-10 flex-1">
         {/* Left Column: Title, Benefits, Progress & Primary Actions */}
-        <div className="lg:col-span-5 flex flex-col justify-between space-y-4">
-          <div className="space-y-4">
+        <div className="lg:col-span-5 flex flex-col justify-between space-y-3.5">
+          <div className="space-y-3.5">
             <div>
               <h2 id="social-modal-title" className="text-2xl sm:text-[28px] lg:text-[31px] font-normal tracking-tight text-white leading-[1.18]">
                 Connect Your
