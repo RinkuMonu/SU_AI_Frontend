@@ -362,7 +362,7 @@ export const creatorOnboardingService = {
         payload[s.platform] = {
           handle: cleanHandle || null,
           url: s.url ? s.url.trim() : (cleanHandle ? `https://${s.platform}.com/${cleanHandle}` : null),
-          connected: Boolean(s.connected && cleanHandle),
+          connected: Boolean(s.connected || cleanHandle),
           verified: Boolean(s.isVerified),
         };
       });
