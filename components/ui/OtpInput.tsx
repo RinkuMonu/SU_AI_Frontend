@@ -44,6 +44,7 @@ export function OtpInput({
 }: OtpInputProps) {
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
   const [focusedIndex, setFocusedIndex] = useState<number | null>(autoFocus ? 0 : null);
+  const [verifiedPhase, setVerifiedPhase] = useState<"orbit_emerald" | "implode" | "complete">("orbit_emerald");
 
   useEffect(() => {
     inputRefs.current = inputRefs.current.slice(0, length);
@@ -51,6 +52,27 @@ export function OtpInput({
       inputRefs.current[0].focus();
     }
   }, [length, autoFocus, disabled, status]);
+
+  // Choreograph verified transition: emerald orbit -> pull inward -> checkmark success
+  useEffect(() => {
+    if (status !== "verified") {
+      setVerifiedPhase("orbit_emerald");
+      return;
+    }
+
+    setVerifiedPhase("orbit_emerald");
+    const implodeTimer = window.setTimeout(() => {
+      setVerifiedPhase("implode");
+    }, 260);
+    const completeTimer = window.setTimeout(() => {
+      setVerifiedPhase("complete");
+    }, 700);
+
+    return () => {
+      window.clearTimeout(implodeTimer);
+      window.clearTimeout(completeTimer);
+    };
+  }, [status]);
 
   const digits = Array.from({ length }, (_, i) => value[i] || "");
 
@@ -134,6 +156,28 @@ export function OtpInput({
           transform: rotate(360deg);
         }
       }
+      @keyframes otpCounterSpin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(-360deg);
+        }
+      }
+      @keyframes otpCoreSquash {
+        0% {
+          transform: scale(0.75) rotate(-8deg);
+          opacity: 0.4;
+        }
+        60% {
+          transform: scale(1.06) rotate(4deg);
+          opacity: 1;
+        }
+        100% {
+          transform: scale(1) rotate(0deg);
+          opacity: 1;
+        }
+      }
       @keyframes otpBorderSweep {
         0% {
           transform: rotate(0deg);
@@ -176,28 +220,60 @@ export function OtpInput({
     `}</style>
   );
 
-  // Stage 2 (Image 3): Circular orbiting digits while verifying OTP
-  if (status === "verifying") {
+  // Stage 2 (Orbiting verifying) & Stage 2.5 (Emerald lock + inward implosion before check)
+  const showOrbitStage =
+    status === "verifying" ||
+    (status === "verified" && (verifiedPhase === "orbit_emerald" || verifiedPhase === "implode"));
+
+  if (showOrbitStage) {
     const orbitDigits = digits.filter(Boolean);
     const displayOrbit = orbitDigits.length > 0 ? orbitDigits : ["•", "•", "•", "•", "•", "•"];
+    const isEmeraldOrbit = status === "verified";
+    const isImploding = status === "verified" && verifiedPhase === "implode";
 
     return (
       <div className="py-3 flex flex-col items-center justify-center animate-in fade-in zoom-in-95 duration-300 select-none">
         {animationStyles}
         <div className="relative w-40 h-40 flex items-center justify-center">
-          {/* Thin circular orbit ring */}
-          <div className="absolute w-[108px] h-[108px] rounded-full border border-white/15" />
+          {/* Circular orbit track (fades down as digits pull inward) */}
+          <div
+            className={cn(
+              "absolute w-[112px] h-[112px] rounded-full border transition-all duration-400",
+              isImploding
+                ? "scale-50 opacity-0 border-emerald-400/50"
+                : isEmeraldOrbit
+                ? "scale-100 opacity-100 border-emerald-400/35"
+                : "scale-100 opacity-100 border-white/15"
+            )}
+          />
 
-          {/* Central glowing pulse dot */}
-          <div className="w-2.5 h-2.5 rounded-full bg-white shadow-[0_0_16px_rgba(255,255,255,0.95)] animate-pulse z-10" />
+          {/* Central glowing pulse dot OR implosion target rounded-square */}
+          {isImploding ? (
+            <div
+              style={{ animation: "otpCoreSquash 0.42s ease-out forwards" }}
+              className="relative w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-400 shadow-[0_0_24px_rgba(16,185,129,0.35)] flex items-center justify-center z-10"
+            >
+              <div className="w-8 h-8 rounded-xl border border-emerald-400/30 rotate-12" />
+            </div>
+          ) : (
+            <div
+              className={cn(
+                "w-2.5 h-2.5 rounded-full animate-pulse z-10 transition-colors duration-300",
+                isEmeraldOrbit
+                  ? "bg-emerald-300 shadow-[0_0_16px_rgba(52,211,153,0.95)]"
+                  : "bg-white shadow-[0_0_16px_rgba(255,255,255,0.95)]"
+              )}
+            />
+          )}
 
-          {/* Orbiting digit tiles */}
+          {/* Orbiting upright digit tiles that smoothly pull inward into center */}
           <div
             className="absolute inset-0"
-            style={{ animation: "otpOrbitSpin 2.8s linear infinite" }}
+            style={{ animation: "otpOrbitSpin 3.2s linear infinite" }}
           >
             {displayOrbit.map((d, idx) => {
               const angle = (360 / displayOrbit.length) * idx;
+              const radius = isImploding ? 0 : 56;
               return (
                 <div
                   key={idx}
@@ -205,18 +281,34 @@ export function OtpInput({
                     position: "absolute",
                     top: "50%",
                     left: "50%",
-                    transform: `translate(-50%, -50%) rotate(${angle}deg) translateY(-54px) rotate(14deg)`,
+                    transform: `translate(-50%, -50%) rotate(${angle}deg) translateY(-${radius}px) rotate(-${angle}deg) scale(${isImploding ? 0.2 : 1})`,
+                    opacity: isImploding ? 0 : 1,
+                    transition: "transform 400ms cubic-bezier(0.32, 0, 0.2, 1), opacity 350ms ease-in, border-color 250ms ease, background-color 250ms ease",
                   }}
-                  className="w-10 h-10 rounded-xl bg-[#141722]/95 border border-white/65 shadow-[0_0_14px_rgba(255,255,255,0.22)] flex items-center justify-center text-white text-sm font-semibold"
                 >
-                  {d}
+                  <div
+                    style={{ animation: "otpCounterSpin 3.2s linear infinite" }}
+                    className={cn(
+                      "w-11 h-11 rounded-xl flex items-center justify-center text-sm font-semibold border transition-all duration-300",
+                      isEmeraldOrbit
+                        ? "bg-emerald-950/75 border-emerald-400 text-white shadow-[0_0_16px_rgba(16,185,129,0.4)]"
+                        : "bg-[#141722]/95 border-white/65 text-white shadow-[0_0_14px_rgba(255,255,255,0.2)]"
+                    )}
+                  >
+                    {d}
+                  </div>
                 </div>
               );
             })}
           </div>
         </div>
-        <p className="text-xs text-slate-400 mt-1 animate-pulse">
-          Verifying your code...
+        <p
+          className={cn(
+            "text-xs mt-1 transition-colors duration-300",
+            isEmeraldOrbit ? "text-emerald-300" : "text-slate-400 animate-pulse"
+          )}
+        >
+          {isImploding ? "Finalizing verification..." : "Verifying your code..."}
         </p>
       </div>
     );

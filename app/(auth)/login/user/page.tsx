@@ -521,7 +521,7 @@ export default function LoginPage() {
             if (statusDone) isDone = true;
           }
         } catch (_) {}
-        await new Promise((resolve) => setTimeout(resolve, 850));
+        await new Promise((resolve) => setTimeout(resolve, 1450));
 
         const finalUser = {
           ...user,
