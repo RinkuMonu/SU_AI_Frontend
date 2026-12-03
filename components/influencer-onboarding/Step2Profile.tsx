@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import { User, MapPin, Camera, ArrowRight, ArrowLeft, Loader2, Sparkles, CheckCircle2 } from "lucide-react";
+import { User, MapPin, Camera, ArrowRight, ArrowLeft, Loader2, Sparkles, ChevronDown } from "lucide-react";
 import { creatorOnboardingService } from "@/services/creator-onboarding.service";
 
 interface Step2ProfileProps {
@@ -119,7 +119,7 @@ export const Step2Profile: React.FC<Step2ProfileProps> = ({
   };
 
   return (
-    <div className="w-full max-w-2xl mx-auto space-y-6 py-2 animate-in fade-in duration-300">
+    <div className="w-full max-w-2xl mx-auto space-y-4 sm:space-y-6 py-2 animate-in fade-in duration-300">
       {/* Header */}
       <div className="text-center space-y-2">
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-400/25 text-[11px] font-medium uppercase tracking-wider text-purple-300">
@@ -186,7 +186,7 @@ export const Step2Profile: React.FC<Step2ProfileProps> = ({
       </div>
 
       {/* Form Fields */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-[#101836]/95 via-[#0B132B]/95 to-[#090f24]/95 backdrop-blur-xl border border-white/15 rounded-3xl p-5 sm:p-7 shadow-[0_20px_50px_rgba(0,0,0,0.45)] space-y-4">
+      <div className="relative overflow-hidden bg-gradient-to-br from-[#101836]/95 via-[#0B132B]/95 to-[#090f24]/95 backdrop-blur-xl border border-white/15 rounded-2xl sm:rounded-3xl p-4 sm:p-7 shadow-[0_20px_50px_rgba(0,0,0,0.45)] space-y-4">
         <div
           className="absolute inset-x-0 top-0 h-[2px]"
           style={{ background: "linear-gradient(90deg, #7d36fa 0%, #be32ff 33%, #f0449b 67%, #fc9a5d 100%)" }}
@@ -249,7 +249,7 @@ export const Step2Profile: React.FC<Step2ProfileProps> = ({
               <select
                 value={location}
                 onChange={(e) => onUpdate({ location: e.target.value })}
-                className="w-full h-11 pl-10 pr-3 rounded-xl bg-[#071023]/90 border border-white/10 hover:border-white/20 text-xs sm:text-sm text-white focus:outline-none focus:border-[#BE32FF] transition-all cursor-pointer"
+                className="w-full h-11 pl-10 pr-9 rounded-xl bg-[#071023]/90 border border-white/10 hover:border-white/20 text-sm text-white focus:outline-none focus:border-[#BE32FF] focus:ring-1 focus:ring-[#BE32FF] transition-all cursor-pointer appearance-none"
               >
                 {INDIAN_CITIES.map((c) => (
                   <option key={c} value={c} className="bg-[#0B132B] text-white">
@@ -257,6 +257,7 @@ export const Step2Profile: React.FC<Step2ProfileProps> = ({
                   </option>
                 ))}
               </select>
+              <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             </div>
           </div>
 
@@ -265,17 +266,20 @@ export const Step2Profile: React.FC<Step2ProfileProps> = ({
             <label className="text-xs font-medium text-slate-300 block mb-1.5">
               Gender
             </label>
-            <select
-              value={gender}
-              onChange={(e) => onUpdate({ gender: e.target.value })}
-              className="w-full h-11 px-3.5 rounded-xl bg-[#071023]/90 border border-white/10 hover:border-white/20 text-xs sm:text-sm text-white focus:outline-none focus:border-[#BE32FF] transition-all cursor-pointer"
-            >
-              {GENDER_OPTIONS.map((g) => (
-                <option key={g} value={g} className="bg-[#0B132B] text-white">
-                  {g}
-                </option>
-              ))}
-            </select>
+            <div className="relative">
+              <select
+                value={gender}
+                onChange={(e) => onUpdate({ gender: e.target.value })}
+                className="w-full h-11 pl-3.5 pr-9 rounded-xl bg-[#071023]/90 border border-white/10 hover:border-white/20 text-sm text-white focus:outline-none focus:border-[#BE32FF] focus:ring-1 focus:ring-[#BE32FF] transition-all cursor-pointer appearance-none"
+              >
+                {GENDER_OPTIONS.map((g) => (
+                  <option key={g} value={g} className="bg-[#0B132B] text-white">
+                    {g}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            </div>
           </div>
         </div>
 
@@ -298,18 +302,12 @@ export const Step2Profile: React.FC<Step2ProfileProps> = ({
         </div>
       </div>
 
-      {errorMsg && (
-        <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-2">
-          <span>{errorMsg}</span>
-        </div>
-      )}
-
       {/* Footer Navigation */}
-      <div className="relative z-50 flex items-center justify-between pt-1">
+      <div className="relative z-50 flex items-center justify-between gap-3 pt-2 pb-4 sm:pb-0">
         <button
           type="button"
           onClick={onBack}
-          className="px-6 py-2.5 rounded-full bg-[#0E1838]/90 hover:bg-[#16234D] border border-white/15 text-slate-300 hover:text-white text-xs sm:text-sm font-medium flex items-center gap-2 cursor-pointer transition-all hover:-translate-x-0.5"
+          className="px-5 sm:px-6 py-2.5 rounded-full bg-[#0E1838]/90 hover:bg-[#16234D] border border-white/15 text-slate-300 hover:text-white text-xs sm:text-sm font-medium flex items-center gap-2 cursor-pointer transition-all hover:-translate-x-0.5 shrink-0"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back</span>
@@ -320,7 +318,7 @@ export const Step2Profile: React.FC<Step2ProfileProps> = ({
           disabled={isValidatingUsername || isSaving}
           onClick={handleContinue}
           style={{ background: "linear-gradient(90deg, #7d36fa 0%, #be32ff 33%, #f0449b 67%, #fc9a5d 100%)" }}
-          className="group px-8 py-3 rounded-full text-white font-medium text-xs sm:text-sm border border-white/20 flex items-center gap-2 cursor-pointer transition-all disabled:opacity-50 disabled:cursor-not-allowed hover:scale-[1.03] active:scale-[0.98]"
+          className="group px-6 sm:px-8 py-2.5 sm:py-3 rounded-full text-white font-medium text-xs sm:text-sm border border-white/20 flex items-center gap-2 cursor-pointer transition-all disabled:opacity-50 disabled:cursor-not-allowed hover:brightness-110 active:scale-[0.98] shrink-0"
         >
           {isValidatingUsername || isSaving ? (
             <>

@@ -226,8 +226,13 @@ const matchesCategoryFilter = (oppCategory: string, selectedCategory: string): b
   if (sel.includes('café') || sel.includes('restaurant')) return cat.includes('caf') || cat.includes('restaurant') || cat.includes('food');
   if (sel.includes('boutique') || sel.includes('fashion')) return cat.includes('boutique') || cat.includes('fashion');
   if (sel.includes('salon') || sel.includes('beauty')) return cat.includes('salon') || cat.includes('beauty');
-  if (sel.includes('fitness') || sel.includes('gym')) return cat.includes('fitness') || cat.includes('gym');
-  if (sel.includes('local')) return cat.includes('local');
+  if (sel.includes('fitness') || sel.includes('gym')) return cat.includes('fitness') || cat.includes('gym') || cat.includes('health');
+  if (sel.includes('local')) return cat.includes('local') || cat.includes('shop') || cat.includes('retail');
+  if (sel.includes('travel') || sel.includes('hospitality')) return cat.includes('travel') || cat.includes('hospitality') || cat.includes('hotel');
+  if (sel.includes('education') || sel.includes('coaching')) return cat.includes('education') || cat.includes('coaching') || cat.includes('learning');
+  if (sel.includes('home') || sel.includes('lifestyle')) return cat.includes('home') || cat.includes('lifestyle');
+  if (sel.includes('startup') || sel.includes('other')) return cat.includes('startup') || cat.includes('service') || cat.includes('other');
+  return cat.includes(sel);
   if (sel.includes('travel') || sel.includes('hospitality')) return cat.includes('travel') || cat.includes('hospitality');
   if (sel.includes('education') || sel.includes('coaching')) return cat.includes('educat') || cat.includes('coach');
   if (sel.includes('home') || sel.includes('lifestyle')) return cat.includes('home') || cat.includes('lifestyle');
@@ -1166,7 +1171,7 @@ export default function InfluencerDashboard() {
                   )}
 
                   {displayLocation ? (
-                    <span className="inline-flex items-center gap-1 text-neutral-300 font-medium text-xs ml-0.5">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/[0.06] border border-white/10 text-neutral-300 font-medium text-xs">
                       <MapPin className="w-3 h-3 text-[#f0449b]" />
                       <span>{displayLocation}</span>
                     </span>
@@ -1196,7 +1201,7 @@ export default function InfluencerDashboard() {
                 </div>
 
                 {/* Inline Profile Completion Progress */}
-                <div className="pt-1.5 max-w-md space-y-1">
+                <div className="pt-3 w-full max-w-xl space-y-2">
                   <div className="flex items-center justify-between text-[11px]">
                     <span className="text-neutral-400">
                       Profile Completion{' '}

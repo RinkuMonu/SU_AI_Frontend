@@ -325,7 +325,7 @@ export default function SelectRolePage() {
         </header>
 
         {/* Title and Subtitle */}
-        <div className="mb-3 sm:mb-4 space-y-1 shrink-0">
+        <div className="mb-4 sm:mb-6 space-y-1.5 shrink-0">
           <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white leading-tight">
             How will you use{" "}
             <span className="bg-gradient-to-r from-[#BE32FF] via-[#F0449B] to-[#FC9A5D] bg-clip-text text-transparent">
@@ -376,30 +376,30 @@ export default function SelectRolePage() {
               >
                 {/* Inner Card Body */}
                 <div
-                  className={`h-full flex-1 rounded-[15px] p-5 sm:p-6 flex flex-col justify-between transition-colors ${isSelected ? "bg-[#111327]" : "bg-transparent"
+                  className={`h-full flex-1 rounded-[15px] p-4 sm:p-6 flex flex-col justify-between transition-colors ${isSelected ? "bg-[#111327]" : "bg-transparent"
                     }`}
                 >
-                  <div className="space-y-2 sm:space-y-2.5">
+                  <div className="space-y-2.5 sm:space-y-3">
                     {/* Top Row: Icon + Title + Pill Badge */}
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-3.5 min-w-0">
+                    <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 sm:gap-3">
+                      <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
                         <div
-                          className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 ${option.iconBoxStyle}`}
+                          className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 ${option.iconBoxStyle}`}
                         >
                           {option.id === "businessman" ? (
-                            <StoreIcon className="w-6 h-6" />
+                            <StoreIcon className="w-5 h-5 sm:w-6 sm:h-6" />
                           ) : (
-                            <CreatorIcon className="w-6 h-6" />
+                            <CreatorIcon className="w-5 h-5 sm:w-6 sm:h-6" />
                           )}
                         </div>
-                        <h2 className="text-base sm:text-lg font-bold text-white tracking-tight truncate">
+                        <h2 className="text-base sm:text-lg font-bold text-white tracking-tight leading-snug">
                           {option.title}
                         </h2>
                       </div>
 
                       {/* Role Pill Badge */}
                       <span
-                        className={`text-xs font-medium px-3 py-1 rounded-full shrink-0 ${option.badgeStyle}`}
+                        className={`text-[11px] sm:text-xs font-medium px-2.5 sm:px-3 py-1 rounded-full shrink-0 ${option.badgeStyle}`}
                       >
                         {option.badge}
                       </span>

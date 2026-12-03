@@ -76,7 +76,7 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
       )}
 
       {/* Main Review Card */}
-      <div className="relative overflow-hidden bg-gradient-to-br from-[#101836]/95 via-[#0B132B]/95 to-[#090f24]/95 backdrop-blur-xl border border-white/15 rounded-3xl p-5 sm:p-7 shadow-[0_20px_50px_rgba(0,0,0,0.45)] space-y-5">
+      <div className="relative overflow-hidden bg-gradient-to-br from-[#101836]/95 via-[#0B132B]/95 to-[#090f24]/95 backdrop-blur-xl border border-white/15 rounded-2xl sm:rounded-3xl p-4 sm:p-7 shadow-[0_20px_50px_rgba(0,0,0,0.45)] space-y-4 sm:space-y-5">
         <div
           className="absolute inset-x-0 top-0 h-[2px]"
           style={{ background: "linear-gradient(90deg, #7d36fa 0%, #be32ff 33%, #f0449b 67%, #fc9a5d 100%)" }}
@@ -84,10 +84,10 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
         <div className="pointer-events-none absolute -top-14 -right-14 w-44 h-44 rounded-full bg-purple-500/10 blur-3xl" />
 
         {/* Creator Identity Header */}
-        <div className="relative z-10 flex items-center justify-between gap-4 pb-4 border-b border-white/10">
-          <div className="flex items-center gap-4 min-w-0">
+        <div className="relative z-10 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 sm:gap-4 pb-4 border-b border-white/10">
+          <div className="flex items-center gap-3 sm:gap-4 min-w-0">
             {/* Avatar thumbnail */}
-            <div className="w-16 h-16 rounded-full p-[3px] bg-gradient-to-tr from-[#7d36fa] via-[#f0449b] to-[#fc9a5d] shrink-0">
+            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full p-[3px] bg-gradient-to-tr from-[#7d36fa] via-[#f0449b] to-[#fc9a5d] shrink-0">
               <div className="w-full h-full rounded-full overflow-hidden bg-[#0E1838] flex items-center justify-center">
                 {data.profileImage ? (
                   <img
@@ -261,19 +261,13 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
         </div>
       </div>
 
-      {errorMsg && (
-        <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-normal text-center">
-          {errorMsg}
-        </div>
-      )}
-
       {/* Footer Navigation */}
-      <div className="relative z-50 flex items-center justify-between pt-2">
+      <div className="relative z-50 flex items-center justify-between gap-3 pt-2 pb-4 sm:pb-0">
         <button
           type="button"
           disabled={isSubmitting}
           onClick={onBack}
-          className="px-6 py-2.5 rounded-full bg-[#0E1838]/90 hover:bg-[#16234D] border border-white/15 text-slate-300 hover:text-white text-xs sm:text-sm font-normal flex items-center gap-2 cursor-pointer transition-all hover:-translate-x-0.5 disabled:opacity-50"
+          className="px-5 sm:px-6 py-2.5 rounded-full bg-[#0E1838]/90 hover:bg-[#16234D] border border-white/15 text-slate-300 hover:text-white text-xs sm:text-sm font-normal flex items-center gap-2 cursor-pointer transition-all hover:-translate-x-0.5 disabled:opacity-50 shrink-0"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back</span>
@@ -284,7 +278,7 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
           disabled={isSubmitting}
           onClick={handleSubmit}
           style={{ background: "linear-gradient(90deg, #7d36fa 0%, #be32ff 33%, #f0449b 67%, #fc9a5d 100%)" }}
-          className="group px-8 py-3 rounded-full text-white font-normal text-xs sm:text-sm border border-white/20 flex items-center gap-2 cursor-pointer transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50"
+          className="group px-5 sm:px-8 py-2.5 sm:py-3 rounded-full text-white font-normal text-xs sm:text-sm border border-white/20 flex items-center gap-2 cursor-pointer transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 shrink-0"
         >
           {isSubmitting ? (
             <>

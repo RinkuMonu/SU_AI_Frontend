@@ -440,8 +440,23 @@ export const marketplaceService = {
 
   // Creator Earnings
   getEarningsLedger: async (): Promise<{ success: boolean; data: any }> => {
-    const res = await api.get('/api/v1/marketplace/earnings');
-    return res.data;
+    try {
+      const res = await api.get('/api/v1/marketplace/earnings');
+      return res.data;
+    } catch (err: any) {
+      if (err?.response?.status === 404) {
+        return {
+          success: true,
+          data: {
+            total_earned: 0,
+            available_balance: 0,
+            pending_escrow: 0,
+            transactions: [],
+          },
+        };
+      }
+      throw err;
+    }
   },
 
   // Admin

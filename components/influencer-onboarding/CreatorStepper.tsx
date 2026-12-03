@@ -24,15 +24,15 @@ export const CreatorStepper: React.FC<CreatorStepperProps> = ({
   return (
     <div className={`relative z-30 w-full ${currentStep === 1 ? "pb-0" : "pb-4"}`}>
       {/* Top Header Row matching Option / Reference */}
-      <div className={`relative z-30 flex items-center justify-between ${currentStep === 1 ? "pb-1 mb-1" : "pb-3 mb-4"}`}>
-        <div className="flex items-center gap-3">
+      <div className={`relative z-30 flex items-center justify-between gap-2 ${currentStep === 1 ? "pb-1 mb-1" : "pb-3 mb-4"}`}>
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           {onBack && (
             <button
               type="button"
               onClick={onBack}
               aria-label={currentStep === 1 ? "Go back to role selection" : "Go back to previous step"}
               title={currentStep === 1 ? "Back to Role Selection" : "Back"}
-              className="relative z-10 w-9 h-9 rounded-full bg-white/5 hover:bg-white/15 border border-white/15 hover:border-purple-400/50 text-slate-200 hover:text-white flex items-center justify-center transition-all duration-200 cursor-pointer hover:-translate-x-0.5 active:scale-95 shrink-0"
+              className="relative z-10 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/5 hover:bg-white/15 border border-white/15 hover:border-purple-400/50 text-slate-200 hover:text-white flex items-center justify-center transition-all duration-200 cursor-pointer hover:-translate-x-0.5 active:scale-95 shrink-0"
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
@@ -40,17 +40,17 @@ export const CreatorStepper: React.FC<CreatorStepperProps> = ({
           <Logo size="default" variant="horizontal" theme="dark" />
         </div>
 
-        <div className="flex items-center gap-2.5 sm:gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           {currentStep === 1 ? (
-            <span className="px-4 py-1.5 rounded-full text-xs font-medium uppercase tracking-wider bg-gradient-to-r from-[#6D28D9] to-[#9333EA] text-white border border-purple-400/30">
+            <span className="inline-flex px-2.5 sm:px-4 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-xs font-medium uppercase tracking-wider bg-gradient-to-r from-[#6D28D9] to-[#9333EA] text-white border border-purple-400/30 whitespace-nowrap">
               Creator Onboarding
             </span>
           ) : currentStep <= 6 ? (
-            <span className="px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs sm:text-sm font-medium text-slate-300">
+            <span className="px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-white/5 border border-white/10 text-[11px] sm:text-sm font-medium text-slate-300 whitespace-nowrap">
               Step <span className="text-white font-medium">{currentStep}</span> of 7
             </span>
           ) : (
-            <span className="px-3.5 py-1.5 rounded-full text-xs font-medium uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+            <span className="px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-medium uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 whitespace-nowrap">
               Account Ready
             </span>
           )}
@@ -58,14 +58,14 @@ export const CreatorStepper: React.FC<CreatorStepperProps> = ({
           <button
             type="button"
             onClick={logout}
-            className="group relative overflow-hidden flex items-center justify-center gap-2 px-5 sm:px-6 py-2 rounded-full bg-gradient-to-r from-slate-900/90 via-[#1f1235]/90 to-rose-950/75 hover:from-rose-600/30 hover:via-pink-600/25 hover:to-purple-600/30 backdrop-blur-md border border-rose-400/35 hover:border-rose-400/75 text-xs sm:text-sm font-medium tracking-wide text-slate-100 hover:text-white transition-all duration-300 cursor-pointer whitespace-nowrap hover:scale-[1.03] active:scale-[0.98]"
+            className="group relative overflow-hidden flex items-center justify-center gap-2 px-2.5 sm:px-6 py-1.5 sm:py-2 rounded-full bg-gradient-to-r from-slate-900/90 via-[#1f1235]/90 to-rose-950/75 hover:from-rose-600/30 hover:via-pink-600/25 hover:to-purple-600/30 backdrop-blur-md border border-rose-400/35 hover:border-rose-400/75 text-xs sm:text-sm font-medium tracking-wide text-slate-100 hover:text-white transition-all duration-300 cursor-pointer whitespace-nowrap hover:scale-[1.03] active:scale-[0.98]"
             title="Log out and return to mobile login"
           >
             <span className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/15 to-transparent" />
             <span className="relative z-10 w-5 h-5 rounded-full bg-rose-500/20 border border-rose-400/30 flex items-center justify-center text-rose-300 group-hover:text-rose-200 group-hover:bg-rose-500/35 transition-colors">
               <LogOut className="w-3 h-3 shrink-0" />
             </span>
-            <span className="relative z-10">Log Out</span>
+            <span className="relative z-10 hidden sm:inline">Log Out</span>
           </button>
         </div>
       </div>

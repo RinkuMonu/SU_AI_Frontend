@@ -120,7 +120,7 @@ export default function InfluencerAnalyticsPage() {
   ];
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-4 font-sans antialiased text-white">
+    <div className="space-y-6 max-w-7xl mx-auto pb-4 w-full min-w-0 overflow-x-hidden font-sans antialiased text-white">
       
       {/* Dynamic Keyframes for Neon Curves & Pulses */}
       <style>{`

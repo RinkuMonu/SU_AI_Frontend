@@ -392,7 +392,7 @@ export default function InfluencerPortfolioPage() {
 
           {/* Right Side: Attractive Creator Slogan Card (Photo Removed) */}
           <div className="hidden lg:flex items-center shrink-0 relative pr-1">
-            <div className="relative overflow-hidden rounded-2xl bg-white/[0.05] border border-white/15 backdrop-blur-xl px-6 py-5 shadow-2xl text-right select-none min-w-[235px]">
+            <div className="relative overflow-hidden rounded-2xl bg-white/[0.05] border border-white/15 backdrop-blur-xl px-4 py-3.5 shadow-2xl text-right select-none min-w-[200px]">
               <div
                 className="absolute inset-x-0 top-0 h-[2px]"
                 style={{ background: "linear-gradient(90deg, #7d36fa 0%, #be32ff 33%, #f0449b 67%, #fc9a5d 100%)" }}
@@ -406,10 +406,10 @@ export default function InfluencerPortfolioPage() {
               </div>
 
               <div className="relative z-10 space-y-0.5">
-                <span className="block text-2xl xl:text-[28px] font-serif italic text-white leading-tight tracking-wide">
+                <span className="block text-xl xl:text-2xl font-serif italic text-white leading-tight tracking-wide">
                   Dream Big,
                 </span>
-                <span className="flex items-center justify-end gap-1.5 text-2xl xl:text-[28px] font-serif italic leading-tight tracking-wide">
+                <span className="flex items-center justify-end gap-1.5 text-xl xl:text-2xl font-serif italic leading-tight tracking-wide">
                   <span
                     style={{ backgroundImage: "linear-gradient(90deg, #fc9a5d 0%, #f0449b 45%, #be32ff 85%, #7d36fa 100%)" }}
                     className="inline-block bg-clip-text text-transparent"
