@@ -256,7 +256,7 @@ export function SocialConnectivityModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="social-modal-title"
-      className="relative w-full max-w-4xl lg:max-w-5xl max-h-[92vh] overflow-x-hidden overflow-y-auto scrollbar-none bg-[#0B0D1C]/95 backdrop-blur-2xl border border-white/15 rounded-3xl shadow-[0_24px_80px_rgba(0,0,0,0.75),0_0_60px_rgba(190,50,255,0.12)] p-4 sm:p-6 text-white flex flex-col justify-between animate-in fade-in zoom-in-95 duration-300"
+      className="relative w-full max-w-4xl lg:max-w-5xl max-h-[92vh] overflow-x-hidden overflow-y-auto custom-scrollbar bg-[#0B0D1C]/95 backdrop-blur-2xl border border-white/15 rounded-3xl shadow-[0_24px_80px_rgba(0,0,0,0.75),0_0_60px_rgba(190,50,255,0.12)] p-4 sm:p-6 text-white flex flex-col justify-between animate-in fade-in zoom-in-95 duration-300"
     >
       {/* Clipped decorative glows so they never trigger horizontal/vertical scrollbars */}
       <div className="absolute inset-0 overflow-hidden rounded-3xl pointer-events-none">
