@@ -371,82 +371,104 @@ const featureContent: Record<FeatureKey, FeatureContent> = {
   },
 };
 
-export function FeatureExpansionSections({ feature }: { feature: FeatureKey }) {
+export function FeatureExpansionSections({
+  feature,
+  hideFaqs = false,
+}: {
+  feature: FeatureKey;
+  hideFaqs?: boolean;
+}) {
   const content = featureContent[feature];
-  const sectionClass = content.dark ? 'bg-slate-950 text-white' : 'bg-white text-slate-900';
-  const mutedTextClass = content.dark ? 'text-slate-300' : 'text-slate-600';
-  const cardClass = content.dark
-    ? 'border border-white/10 bg-white/[0.04]'
-    : 'border border-slate-200 bg-white shadow-sm';
+  const isDark = Boolean(content.dark);
+  const sectionClass = isDark ? 'bg-slate-950 text-white' : 'bg-white text-slate-900';
+  const mutedTextClass = isDark ? 'text-slate-300' : 'text-slate-600';
+
+  const commandCenterSteps = [
+    { icon: Target, label: 'Step 01 • Objective', value: content.steps[0]?.title ?? 'Set the goal', state: 'Defined' },
+    { icon: Sparkles, label: 'Step 02 • Strategy', value: content.steps[1]?.title ?? 'Build the plan', state: 'Ready to review' },
+    { icon: MessageSquare, label: 'Step 03 • Execution', value: content.steps[2]?.title ?? 'Publish & sync', state: 'Scheduled' },
+    { icon: LineChart, label: 'Step 04 • Outcome', value: content.benefits[0]?.title ?? 'Track performance', state: 'Next step' },
+  ];
 
   return (
     <>
-       <section className="bg-[#070b14] py-10 text-white sm:py-14">
+       <section className={`py-10 sm:py-14 ${isDark ? 'bg-[#070b14] text-white' : 'bg-slate-50 text-slate-900 border-y border-slate-200/80'}`}>
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mx-auto mb-8 max-w-3xl text-center">
-            <span className="mb-3 inline-block text-xs font-medium uppercase tracking-[0.18em] text-indigo-300 sm:text-sm">
-              Your campaign command center
+            <span className={`mb-3 inline-block text-xs font-medium uppercase tracking-[0.18em] sm:text-sm ${isDark ? 'text-indigo-300' : (content.accentLightTextClass ?? 'text-indigo-600')}`}>
+              {content.eyebrow}
             </span>
-            <h2 className="text-2xl min-[375px]:text-[26px] font-normal tracking-tight leading-tight sm:text-3xl md:text-4xl lg:text-[38px] xl:text-[44px] 2xl:text-5xl">
+            <h2 className="text-2xl sm:text-3xl md:text-[36px] font-semibold tracking-tight leading-tight">
               Keep the plan, content, and next steps connected.
             </h2>
-            <p className="mx-auto mt-4 max-w-2xl text-xs sm:text-sm md:text-base lg:text-[17px] leading-relaxed sm:leading-7 text-slate-300">
-              See the moving parts of a campaign together, from its objective and creative tasks to the signals worth reviewing.
+            <p className={`mx-auto mt-4 max-w-2xl text-xs sm:text-sm md:text-base lg:text-[17px] leading-relaxed sm:leading-7 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
+              {content.description}
             </p>
           </div>
 
           <div className="grid gap-5 lg:grid-cols-[1.2fr_0.8fr]">
-            <div className="rounded-3xl border border-white/10 bg-white/[0.04] p-5 sm:p-8">
-              <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5">
-                <div>
-                  <p className="text-xs font-medium uppercase tracking-wider text-slate-400">Active plan</p>
-                  <h3 className="mt-1 text-xl font-medium">Weekend foot traffic</h3>
+            <div className={`rounded-3xl border p-5 sm:p-8 ${isDark ? 'border-white/10 bg-white/[0.04]' : 'border-slate-200 bg-white shadow-sm'}`}>
+              <div className={`mb-6 flex flex-wrap items-center justify-between gap-4 border-b pb-5 ${isDark ? 'border-white/10' : 'border-slate-100'}`}>
+                <div className="min-w-0">
+                  <p className={`text-xs font-medium uppercase tracking-wider ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Active workflow</p>
+                  <h3 className={`mt-1 text-lg sm:text-xl font-medium ${isDark ? 'text-white' : 'text-slate-900'}`}>{content.benefits[0]?.title ?? 'Connected Campaign'}</h3>
                 </div>
-                <span className="rounded-full bg-emerald-400/10 px-3 py-1.5 text-xs font-medium text-emerald-300">On track</span>
+                <span className={`rounded-full px-3 py-1.5 text-xs font-medium shrink-0 ${isDark ? 'bg-emerald-400/10 text-emerald-300' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}`}>On track</span>
               </div>
               <div className="space-y-3">
-                {[
-                  { icon: Target, label: 'Campaign objective', value: 'Reach nearby customers', state: 'Defined' },
-                  { icon: Sparkles, label: 'Creative direction', value: 'Weekend Treat offer', state: 'Ready to review' },
-                  { icon: MessageSquare, label: 'Social content', value: '3 short-form concepts', state: 'Drafted' },
-                  { icon: LineChart, label: 'Performance check', value: 'Review campaign signals', state: 'Next step' },
-                ].map(({ icon: Icon, label, value, state }, index) => (
+                {commandCenterSteps.map(({ icon: Icon, label, value, state }, index) => (
                   <div
                     key={label}
-                    className="flex items-center gap-4 rounded-2xl border border-white/10 bg-slate-950/70 hover:bg-slate-900/90 hover:border-indigo-400/40 hover:translate-x-1.5 hover:shadow-lg hover:shadow-indigo-500/10 p-4 transition-all duration-300 group cursor-pointer"
+                    className={`flex items-center gap-3 sm:gap-4 rounded-2xl border p-3.5 sm:p-4 transition-all duration-300 group cursor-pointer hover:translate-x-1.5 ${
+                      isDark
+                        ? 'border-white/10 bg-slate-950/70 hover:bg-slate-900/90 hover:border-indigo-400/40 hover:shadow-lg hover:shadow-indigo-500/10'
+                        : 'border-slate-200/80 bg-slate-50/70 hover:bg-white hover:border-indigo-300 hover:shadow-md'
+                    }`}
                   >
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-400/10 text-indigo-300 border border-indigo-400/20 group-hover:scale-110 group-hover:bg-indigo-500/20 group-hover:text-indigo-200 transition-all duration-300">
+                    <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-all duration-300 group-hover:scale-110 ${
+                      isDark
+                        ? 'bg-indigo-400/10 text-indigo-300 border-indigo-400/20 group-hover:bg-indigo-500/20 group-hover:text-indigo-200'
+                        : 'bg-indigo-50 text-indigo-600 border-indigo-200/80 group-hover:bg-indigo-100'
+                    }`}>
                       <Icon className="h-5 w-5" />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs text-slate-400 group-hover:text-indigo-300 transition-colors">{label}</p>
-                      <p className="mt-1 truncate text-sm font-medium text-white">{value}</p>
+                      <p className={`text-xs transition-colors ${isDark ? 'text-slate-400 group-hover:text-indigo-300' : 'text-slate-500 group-hover:text-indigo-600'}`}>{label}</p>
+                      <p className={`mt-1 truncate text-sm font-medium ${isDark ? 'text-white' : 'text-slate-900'}`}>{value}</p>
                     </div>
-                    <span className={`hidden text-right text-xs font-medium sm:block ${index < 2 ? 'text-emerald-300' : 'text-slate-400'}`}>{state}</span>
-                    <CheckCircle2 className={`h-4 w-4 shrink-0 transition-transform duration-300 group-hover:scale-110 ${index < 2 ? 'text-emerald-400' : 'text-slate-600'}`} />
+                    <span className={`hidden text-right text-xs font-medium sm:block ${index < 2 ? (isDark ? 'text-emerald-300' : 'text-emerald-600') : (isDark ? 'text-slate-400' : 'text-slate-500')}`}>{state}</span>
+                    <CheckCircle2 className={`h-4 w-4 shrink-0 transition-transform duration-300 group-hover:scale-110 ${index < 2 ? (isDark ? 'text-emerald-400' : 'text-emerald-600') : (isDark ? 'text-slate-600' : 'text-slate-300')}`} />
                   </div>
                 ))}
               </div>
             </div>
 
-            <aside className="flex flex-col justify-between rounded-3xl border border-indigo-300/20 hover:border-indigo-400/40 bg-gradient-to-br from-indigo-500/15 via-violet-500/10 to-slate-950 hover:shadow-[0_15px_35px_rgba(99,102,241,0.2)] hover:-translate-y-1 p-6 sm:p-8 transition-all duration-300 group cursor-pointer">
+            <aside className={`flex flex-col justify-between rounded-3xl border hover:-translate-y-1 p-6 sm:p-8 transition-all duration-300 group cursor-pointer ${
+              isDark
+                ? 'border-indigo-300/20 hover:border-indigo-400/40 bg-gradient-to-br from-indigo-500/15 via-violet-500/10 to-slate-950 hover:shadow-[0_15px_35px_rgba(99,102,241,0.2)]'
+                : 'border-indigo-200 hover:border-indigo-300 bg-gradient-to-br from-indigo-50 via-white to-orange-50/40 shadow-sm hover:shadow-xl'
+            }`}>
               <div>
-                <span className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl border border-indigo-300/20 bg-indigo-300/10 text-indigo-200">
+                <span className={`mb-5 flex h-12 w-12 items-center justify-center rounded-2xl border ${
+                  isDark
+                    ? 'border-indigo-300/20 bg-indigo-300/10 text-indigo-200'
+                    : 'border-indigo-200 bg-indigo-100/70 text-indigo-600'
+                }`}>
                   <Bot className="h-6 w-6" />
                 </span>
-                <p className="text-xs font-medium uppercase tracking-wider text-indigo-200">Agent insight</p>
-                <h3 className="mt-3 text-2xl font-medium leading-snug">Make the next action clear to your team.</h3>
-                <p className="mt-4 leading-7 text-slate-300">
+                <p className={`text-xs font-medium uppercase tracking-wider ${isDark ? 'text-indigo-200' : 'text-indigo-600'}`}>Agent insight</p>
+                <h3 className={`mt-3 text-xl sm:text-2xl font-medium leading-snug ${isDark ? 'text-white' : 'text-slate-900'}`}>Make the next action clear to your team.</h3>
+                <p className={`mt-4 text-sm sm:text-base leading-7 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
                   Keep each task connected to the campaign goal, so it is easier to review what is ready and what needs attention.
                 </p>
               </div>
-              <div className="mt-8 flex items-center gap-3 rounded-2xl border border-white/10 bg-black/20 p-4">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-400/10 text-emerald-300">
+              <div className={`mt-8 flex items-center gap-3 rounded-2xl border p-4 ${isDark ? 'border-white/10 bg-black/20' : 'border-slate-200 bg-white'}`}>
+                <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${isDark ? 'bg-emerald-400/10 text-emerald-300' : 'bg-emerald-50 text-emerald-600'}`}>
                   <CheckCircle2 className="h-5 w-5" />
                 </span>
                 <div>
-                  <p className="text-sm font-semibold text-white">Plan ready for review</p>
-                  <p className="mt-1 text-xs text-slate-400">You stay in control of what goes live.</p>
+                  <p className={`text-sm font-semibold ${isDark ? 'text-white' : 'text-slate-900'}`}>Plan ready for review</p>
+                  <p className={`mt-1 text-xs ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>You stay in control of what goes live.</p>
                 </div>
               </div>
             </aside>
@@ -463,7 +485,7 @@ export function FeatureExpansionSections({ feature }: { feature: FeatureKey }) {
             <p className={`mb-3 text-xs sm:text-sm font-medium uppercase tracking-[0.18em] ${content.dark ? 'text-violet-300' : (content.accentLightTextClass ?? 'text-violet-700')}`}>
               {content.eyebrow}
             </p>
-            <h2 className="text-2xl min-[375px]:text-[26px] font-normal tracking-tight leading-tight sm:text-3xl md:text-4xl lg:text-[40px]">{content.title}</h2>
+            <h2 className="text-2xl sm:text-3xl md:text-[36px] font-semibold tracking-tight leading-tight">{content.title}</h2>
             <p className={`mt-4 text-sm leading-relaxed sm:text-base sm:leading-7 font-normal ${mutedTextClass}`}>{content.description}</p>
           </div>
           <div className="grid gap-6 md:grid-cols-3">
@@ -570,7 +592,7 @@ export function FeatureExpansionSections({ feature }: { feature: FeatureKey }) {
             <p className="mb-3 text-xs sm:text-sm font-medium uppercase tracking-[0.18em] text-white/90">
               A simple workflow
             </p>
-            <h2 className="text-2xl min-[375px]:text-[26px] font-normal tracking-tight leading-tight sm:text-3xl md:text-4xl lg:text-[40px]">From first step to finished work.</h2>
+            <h2 className="text-2xl sm:text-3xl md:text-[36px] font-semibold tracking-tight leading-tight">From first step to finished work.</h2>
           </div>
           <ol className="grid gap-5 md:grid-cols-3">
             {content.steps.map((step, index) => (
@@ -603,13 +625,14 @@ export function FeatureExpansionSections({ feature }: { feature: FeatureKey }) {
         </div>
       </section>
 
+      {!hideFaqs && (
       <section className={`py-10 sm:py-14 ${sectionClass}`}>
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <div className="mb-6 text-center">
             <p className={`mb-3 text-xs sm:text-sm font-medium uppercase tracking-[0.18em] ${content.dark ? 'text-violet-300' : (content.accentLightTextClass ?? 'text-violet-700')}`}>
               Frequently asked questions
             </p>
-            <h2 className="text-2xl min-[375px]:text-[26px] font-normal tracking-tight leading-tight sm:text-3xl md:text-4xl lg:text-[40px]">A few helpful details.</h2>
+            <h2 className="text-2xl sm:text-3xl md:text-[36px] font-semibold tracking-tight leading-tight">A few helpful details.</h2>
           </div>
           <div className="space-y-3">
             {content.faqs.map((faq) => (
@@ -621,7 +644,7 @@ export function FeatureExpansionSections({ feature }: { feature: FeatureKey }) {
                     : 'border-slate-200 bg-white hover:border-indigo-300 hover:shadow-md'
                 }`}
               >
-                <summary className="cursor-pointer pr-6 sm:pr-8 text-base sm:text-lg font-medium hover:text-indigo-500 transition-colors">
+                <summary className="cursor-pointer pr-6 sm:pr-8 text-base sm:text-lg font-medium hover:text-indigo-400 transition-colors">
                   {faq.title}
                 </summary>
                 <p className={`mt-2.5 text-[13px] sm:text-sm leading-relaxed ${mutedTextClass}`}>{faq.description}</p>
@@ -630,6 +653,7 @@ export function FeatureExpansionSections({ feature }: { feature: FeatureKey }) {
           </div>
         </div>
       </section>
+      )}
     </>
   );
 }
