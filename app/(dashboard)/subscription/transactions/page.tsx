@@ -37,6 +37,7 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { subscriptionService } from "@/services/subscription.service";
 import { paymentService } from "@/services/payment.service";
 import { generateReceiptPdf } from "@/lib/receipt-generator";
+import { SubscriptionHeaderNav } from "@/components/plans/SubscriptionHeaderNav";
 
 export interface PaymentTransaction {
   id: string;
@@ -509,7 +510,7 @@ export default function TransactionReportPage() {
   return (
     <div className="max-w-7xl mx-auto space-y-6 py-6 animate-in fade-in duration-300 px-3 sm:px-6">
       {/* Top Breadcrumb & Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 text-xs text-text-muted mb-2">
             <Link href="/subscription" className="hover:text-white transition-colors flex items-center gap-1">
@@ -528,56 +529,14 @@ export default function TransactionReportPage() {
           </p>
         </div>
 
-        {/* Navigation Tabs (1st: Plan, 2nd: Transaction & AutoPay, 3rd: Credit) */}
-        <div className="flex flex-wrap items-center gap-2">
-          <Link
-            href="/subscription"
-            className="group inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-text-muted hover:text-white bg-surface border border-border hover:border-brand-purple/50 hover:bg-brand-purple/10 hover:-translate-y-0.5 hover:shadow-[0_6px_18px_rgba(190,50,255,0.18)] active:scale-95 transition-all duration-200 cursor-pointer shadow-sm"
-          >
-            <Crown className="w-3.5 h-3.5 text-brand-purple transition-transform duration-200 group-hover:scale-110" />
-            <span>Plan</span>
-          </Link>
-
-          <Link
-            href="/subscription/transactions"
-            className="group inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-white bg-brand-purple/20 border border-brand-purple/55 shadow-[0_0_18px_rgba(190,50,255,0.22)] hover:bg-brand-purple/30 hover:-translate-y-0.5 active:scale-95 transition-all duration-200"
-          >
-            <FileText className="w-3.5 h-3.5 text-brand-purple transition-transform duration-200 group-hover:scale-110" />
-            <span>Transaction &amp; AutoPay</span>
-          </Link>
-
-          <Link
-            href="/subscription/credits"
-            className="group inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-text-muted hover:text-white bg-surface border border-border hover:border-brand-purple/50 hover:bg-brand-purple/10 hover:-translate-y-0.5 hover:shadow-[0_6px_18px_rgba(190,50,255,0.18)] active:scale-95 transition-all duration-200 cursor-pointer shadow-sm"
-          >
-            <Zap className="w-3.5 h-3.5 text-brand-purple fill-brand-purple transition-transform duration-200 group-hover:scale-110" />
-            <span>Credit</span>
-          </Link>
-
-          <Button
-            variant="outline"
-            onClick={fetchTransactions}
-            disabled={loading}
-            className="group border-white/15 bg-white/[0.04] hover:bg-white/[0.1] hover:border-white/30 hover:-translate-y-0.5 hover:shadow-[0_6px_18px_rgba(255,255,255,0.08)] active:scale-95 text-white text-xs font-medium cursor-pointer h-9 px-3 ml-1 transition-all duration-200"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 mr-1.5 transition-transform duration-300 ${loading ? "animate-spin" : "group-hover:rotate-90"}`} />
-            <span>Refresh</span>
-          </Button>
-
-          <Button
-            variant="outline"
-            onClick={openExportDialog}
-            disabled={isExportingPdf}
-            className="group border-purple-500/35 bg-purple-500/10 hover:bg-purple-500/20 hover:border-purple-400/60 hover:-translate-y-0.5 hover:shadow-[0_6px_20px_rgba(168,85,247,0.24)] active:scale-95 text-purple-200 text-xs font-medium cursor-pointer h-9 px-3.5 transition-all duration-200"
-          >
-            {isExportingPdf ? (
-              <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin text-purple-300" />
-            ) : (
-              <Download className="w-3.5 h-3.5 mr-1.5 text-purple-400 transition-transform duration-200 group-hover:-translate-y-0.5" />
-            )}
-            <span>Export</span>
-          </Button>
-        </div>
+        <SubscriptionHeaderNav
+          activeTab="transactions"
+          onRefresh={fetchTransactions}
+          refreshing={loading}
+          exportLabel="Export"
+          onExport={openExportDialog}
+          exporting={isExportingPdf}
+        />
       </div>
 
       {/* Summary KPI Cards */}

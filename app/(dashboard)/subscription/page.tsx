@@ -25,6 +25,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { subscriptionService } from "@/services/subscription.service";
 import { format } from "date-fns";
+import { SubscriptionHeaderNav } from "@/components/plans/SubscriptionHeaderNav";
 import { paymentService, CreatePaymentResponse } from "@/services/payment.service";
 import { Subscription, PlanConfig } from "@/types/subscription";
 import {
@@ -503,46 +504,12 @@ export default function SubscriptionPage() {
           </p>
         </div>
 
-        {/* Navigation Tabs (1st: Plan, 2nd: Transaction & AutoPay, 3rd: Credit) */}
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <Link
-            href="/subscription"
-            className="group inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-white bg-brand-purple/20 border border-brand-purple/50 shadow-[0_0_16px_rgba(168,85,247,0.28)] hover:shadow-[0_0_22px_rgba(168,85,247,0.45)] transition-all duration-300 ease-out hover:-translate-y-0.5 active:scale-95"
-          >
-            <Crown className="w-3.5 h-3.5 text-brand-purple transition-transform duration-300 group-hover:scale-110" />
-            <span>Plan</span>
-          </Link>
-
-          <Link
-            href="/subscription/transactions"
-            className="group inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-text-muted hover:text-white bg-surface border border-border hover:border-brand-purple/50 hover:bg-brand-purple/10 hover:shadow-[0_4px_16px_rgba(168,85,247,0.18)] transition-all duration-300 ease-out hover:-translate-y-0.5 active:scale-95 cursor-pointer shadow-sm"
-          >
-            <FileText className="w-3.5 h-3.5 text-brand-purple transition-transform duration-300 group-hover:scale-110" />
-            <span>Transaction &amp; AutoPay</span>
-          </Link>
-
-          <Link
-            href="/subscription/credits"
-            className="group inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-text-muted hover:text-white bg-surface border border-border hover:border-brand-purple/50 hover:bg-brand-purple/10 hover:shadow-[0_4px_16px_rgba(168,85,247,0.18)] transition-all duration-300 ease-out hover:-translate-y-0.5 active:scale-95 cursor-pointer shadow-sm"
-          >
-            <Zap className="w-3.5 h-3.5 text-brand-purple fill-brand-purple transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6" />
-            <span>Credit</span>
-          </Link>
-
-          <Button
-            onClick={openExportStatementDialog}
-            disabled={generatingReport}
-            variant="outline"
-            className="group border-border hover:border-purple-400/50 bg-surface hover:bg-purple-500/15 hover:shadow-[0_4px_18px_rgba(168,85,247,0.22)] text-white text-xs font-semibold shrink-0 flex items-center gap-1.5 cursor-pointer transition-all duration-300 ease-out hover:-translate-y-0.5 active:scale-95"
-          >
-            {generatingReport ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin text-purple-400" />
-            ) : (
-              <Download className="w-3.5 h-3.5 text-purple-400 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-110" />
-            )}
-            <span>Export Statement</span>
-          </Button>
-        </div>
+        <SubscriptionHeaderNav
+          activeTab="plan"
+          exportLabel="Export Statement"
+          onExport={openExportStatementDialog}
+          exporting={generatingReport}
+        />
       </div>
 
       {upgradeSuccess && (
