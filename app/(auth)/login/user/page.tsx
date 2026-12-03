@@ -40,6 +40,7 @@ import { OtpInput, OtpAnimationStatus } from "@/components/ui/OtpInput";
 import { useTheme } from "@/components/theme/ThemeProvider";
 import { useLanguage } from "@/context/LanguageContext";
 import { LanguageSelector } from "@/components/ui/LanguageSelector";
+import { resetSocialModalCooldown, resetPlanModalCooldown } from "@/lib/popup-coordinator";
 
 // Prevent duplicate callback execution in React StrictMode
 let inFlightGoogleCode: string | null = null;
@@ -541,21 +542,39 @@ export default function LoginPage() {
           onboardingCompleted: isDone,
         };
 
-        // Determine if genuinely a new user who needs to provide First Name and Last Name
-        const isPlaceholderName = !user.name || user.name.startsWith("User ") || user.name.trim() === "User";
-        const hasNoFirstOrLastName = (!user.firstName || user.firstName.startsWith("User ")) && !user.lastName;
+        // Determine if user still needs to provide First Name and Last Name
+        const rawFullName = (user.name || (user as any).fullName || "").trim();
+        const rawFirstName = (user.firstName || (user as any).first_name || "").trim();
+        const rawLastName = (user.lastName || (user as any).last_name || "").trim();
+        const isDigitsOrPhone = (val: string) => /^\+?\d[\d\s-]{4,}$/.test(val);
+        const isPlaceholderVal = (val: string) =>
+          !val ||
+          /^(user|guest|creator|merchant)\b/i.test(val) ||
+          val.toLowerCase().startsWith("user_") ||
+          isDigitsOrPhone(val);
+
+        const isPlaceholderName = isPlaceholderVal(rawFullName);
+        const hasValidFirst = !isPlaceholderVal(rawFirstName);
         const isGenuinelyNewUser = Boolean(
           (response as any).is_new_user ||
           (response as any).isNewUser ||
-          (isPlaceholderName && hasNoFirstOrLastName)
+          isPlaceholderName ||
+          !hasValidFirst ||
+          (!isDone && !rawLastName)
         );
 
         if (isGenuinelyNewUser) {
-          if (user.firstName && !user.firstName.startsWith("User ")) {
-            setFirstName(user.firstName);
+          if (hasValidFirst) {
+            setFirstName(rawFirstName);
+          } else if (!isPlaceholderName && rawFullName.includes(" ")) {
+            const parts = rawFullName.split(/\s+/);
+            setFirstName(parts[0] || "");
+            if (!rawLastName && parts.length > 1) {
+              setLastName(parts.slice(1).join(" "));
+            }
           }
-          if (user.lastName) {
-            setLastName(user.lastName);
+          if (rawLastName) {
+            setLastName(rawLastName);
           }
           if (typeof window !== "undefined") {
             sessionStorage.setItem("auth_completing_profile", "1");
@@ -570,6 +589,8 @@ export default function LoginPage() {
         }
 
         login(token, finalUser);
+        resetSocialModalCooldown();
+        resetPlanModalCooldown();
         if (typeof window !== "undefined") {
           sessionStorage.removeItem("onboarding_step");
           sessionStorage.removeItem("show_onboarding_plan");
@@ -653,6 +674,8 @@ export default function LoginPage() {
         sessionStorage.removeItem("onboarding_step");
         sessionStorage.removeItem("show_onboarding_plan");
       }
+      resetSocialModalCooldown();
+      resetPlanModalCooldown();
       login(effectiveToken, finalUser);
       await navigateAfterAuth(finalUser, router, pendingDashboardRoute);
     } catch (err: any) {

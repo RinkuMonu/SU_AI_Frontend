@@ -94,7 +94,7 @@ export function AutomaticPlansModal() {
     evaluatePlansOnboarding();
   }, [evaluatePlansOnboarding]);
 
-  // Listen for popup active changes from coordinator or checkpoints
+  // Listen for popup active changes and social completion to open Plans right after Social
   useEffect(() => {
     const handleActiveChanged = () => {
       const active = getActiveModal();
@@ -103,13 +103,21 @@ export function AutomaticPlansModal() {
       }
     };
 
+    const handleSocialResolved = () => {
+      evaluatePlansOnboarding();
+    };
+
     if (typeof window !== "undefined") {
       window.addEventListener("popup:active_changed", handleActiveChanged);
+      window.addEventListener("popup:social_resolved", handleSocialResolved);
+      window.addEventListener("social:completed", handleSocialResolved);
       return () => {
         window.removeEventListener("popup:active_changed", handleActiveChanged);
+        window.removeEventListener("popup:social_resolved", handleSocialResolved);
+        window.removeEventListener("social:completed", handleSocialResolved);
       };
     }
-  }, []);
+  }, [evaluatePlansOnboarding]);
 
   // Listen for insufficient credits to prompt user to upgrade plan
   useEffect(() => {

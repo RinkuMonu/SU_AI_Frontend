@@ -232,13 +232,13 @@ export function OtpInput({
     const isImploding = status === "verified" && verifiedPhase === "implode";
 
     return (
-      <div className="py-3 flex flex-col items-center justify-center animate-in fade-in zoom-in-95 duration-300 select-none">
+      <div className="py-1.5 flex flex-col items-center justify-center animate-in fade-in zoom-in-95 duration-300 select-none">
         {animationStyles}
-        <div className="relative w-40 h-40 flex items-center justify-center">
+        <div className="relative w-32 h-32 flex items-center justify-center">
           {/* Circular orbit track (fades down as digits pull inward) */}
           <div
             className={cn(
-              "absolute w-[112px] h-[112px] rounded-full border transition-all duration-400",
+              "absolute w-[90px] h-[90px] rounded-full border transition-all duration-400",
               isImploding
                 ? "scale-50 opacity-0 border-emerald-400/50"
                 : isEmeraldOrbit
@@ -251,17 +251,17 @@ export function OtpInput({
           {isImploding ? (
             <div
               style={{ animation: "otpCoreSquash 0.42s ease-out forwards" }}
-              className="relative w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-400 shadow-[0_0_24px_rgba(16,185,129,0.35)] flex items-center justify-center z-10"
+              className="relative w-11 h-11 rounded-xl bg-emerald-500/10 border border-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.35)] flex items-center justify-center z-10"
             >
-              <div className="w-8 h-8 rounded-xl border border-emerald-400/30 rotate-12" />
+              <div className="w-6 h-6 rounded-lg border border-emerald-400/30 rotate-12" />
             </div>
           ) : (
             <div
               className={cn(
-                "w-2.5 h-2.5 rounded-full animate-pulse z-10 transition-colors duration-300",
+                "w-2 h-2 rounded-full animate-pulse z-10 transition-colors duration-300",
                 isEmeraldOrbit
-                  ? "bg-emerald-300 shadow-[0_0_16px_rgba(52,211,153,0.95)]"
-                  : "bg-white shadow-[0_0_16px_rgba(255,255,255,0.95)]"
+                  ? "bg-emerald-300 shadow-[0_0_14px_rgba(52,211,153,0.95)]"
+                  : "bg-white shadow-[0_0_14px_rgba(255,255,255,0.95)]"
               )}
             />
           )}
@@ -273,7 +273,7 @@ export function OtpInput({
           >
             {displayOrbit.map((d, idx) => {
               const angle = (360 / displayOrbit.length) * idx;
-              const radius = isImploding ? 0 : 56;
+              const radius = isImploding ? 0 : 45;
               return (
                 <div
                   key={idx}
@@ -289,10 +289,10 @@ export function OtpInput({
                   <div
                     style={{ animation: "otpCounterSpin 3.2s linear infinite" }}
                     className={cn(
-                      "w-11 h-11 rounded-xl flex items-center justify-center text-sm font-semibold border transition-all duration-300",
+                      "w-9 h-9 rounded-lg flex items-center justify-center text-xs font-semibold border transition-all duration-300",
                       isEmeraldOrbit
-                        ? "bg-emerald-950/75 border-emerald-400 text-white shadow-[0_0_16px_rgba(16,185,129,0.4)]"
-                        : "bg-[#141722]/95 border-white/65 text-white shadow-[0_0_14px_rgba(255,255,255,0.2)]"
+                        ? "bg-emerald-950/75 border-emerald-400 text-white shadow-[0_0_14px_rgba(16,185,129,0.4)]"
+                        : "bg-[#141722]/95 border-white/65 text-white shadow-[0_0_12px_rgba(255,255,255,0.2)]"
                     )}
                   >
                     {d}
@@ -314,19 +314,19 @@ export function OtpInput({
     );
   }
 
-  // Stage 3 (Image 4): Verified successfully concentric emerald ripple & check badge
+  // Stage 3 (Image 4): Compact verified successfully concentric emerald ripple & check badge
   if (status === "verified") {
     return (
-      <div className="py-2 flex flex-col items-center justify-center text-center animate-in fade-in zoom-in-95 duration-300 select-none">
+      <div className="py-1 flex flex-col items-center justify-center text-center animate-in fade-in zoom-in-95 duration-300 select-none">
         {animationStyles}
-        <h3 className="text-lg sm:text-xl font-semibold text-emerald-400 tracking-tight">
+        <h3 className="text-base font-medium text-emerald-400 tracking-tight">
           Verified successfully
         </h3>
-        <p className="text-xs text-slate-400 mt-0.5">
+        <p className="text-[11px] text-slate-400 mt-0.5">
           Your number has been verified.
         </p>
 
-        <div className="relative w-40 h-40 my-3 flex items-center justify-center">
+        <div className="relative w-24 h-24 my-2 flex items-center justify-center">
           {/* Floating sparkle particles */}
           {VERIFIED_PARTICLES.map((p, idx) => (
             <span
@@ -339,7 +339,7 @@ export function OtpInput({
                 animation: `otpFloatParticle 2.2s ease-in-out ${p.delay} infinite`,
               }}
               className={cn(
-                "absolute rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]",
+                "absolute rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)]",
                 p.size
               )}
             />
@@ -348,18 +348,18 @@ export function OtpInput({
           {/* Outer concentric rounded-square ripple */}
           <div
             style={{ animation: "otpPulseSquare 2.4s ease-in-out infinite" }}
-            className="absolute w-36 h-36 rounded-[28px] border border-emerald-400/20"
+            className="absolute w-24 h-24 rounded-2xl border border-emerald-400/20"
           />
 
           {/* Middle concentric rounded-square ripple */}
           <div
             style={{ animation: "otpPulseSquare 2.4s ease-in-out 0.3s infinite" }}
-            className="absolute w-24 h-24 rounded-2xl border border-emerald-400/35"
+            className="absolute w-16 h-16 rounded-xl border border-emerald-400/35"
           />
 
           {/* Core emerald verified check badge */}
-          <div className="relative w-14 h-14 rounded-2xl bg-emerald-500/15 border-2 border-emerald-400 shadow-[0_0_26px_rgba(16,185,129,0.4)] flex items-center justify-center animate-in zoom-in-50 duration-300">
-            <Check className="w-6 h-6 text-emerald-300 stroke-[2.75]" />
+          <div className="relative w-10 h-10 rounded-xl bg-emerald-500/15 border-2 border-emerald-400 shadow-[0_0_20px_rgba(16,185,129,0.4)] flex items-center justify-center animate-in zoom-in-50 duration-300">
+            <Check className="w-5 h-5 text-emerald-300 stroke-[2.5]" />
           </div>
         </div>
 

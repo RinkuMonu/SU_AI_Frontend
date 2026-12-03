@@ -133,6 +133,7 @@ import { isSocialPopupEligible } from "./popup-coordinator";
  * - Must not be on dedicated management screens or interrupt other popups/active forms.
  */
 export function shouldDisplaySocialModal(params: {
+  user?: any;
   userRole?: string | null;
   brandKit?: BrandKit | null;
   business?: Business | null;
@@ -140,10 +141,11 @@ export function shouldDisplaySocialModal(params: {
   sessionDismissed: boolean;
   pathname?: string;
 }): boolean {
-  const { userRole, business, connectionState, sessionDismissed, pathname } = params;
+  const { user, userRole, business, connectionState, sessionDismissed, pathname } = params;
+  const effectiveRole = userRole ?? user?.role;
 
   // 1. Role must be Businessman
-  const normalized = normalizeRole(userRole);
+  const normalized = normalizeRole(effectiveRole);
   if (normalized !== "businessman") {
     return false;
   }
@@ -155,7 +157,7 @@ export function shouldDisplaySocialModal(params: {
 
   // 3. Delegate to coordinator for business services checkpoint, cooldown, active popup mutex, and route exclusions
   return isSocialPopupEligible({
-    user: { role: userRole },
+    user: user || { role: effectiveRole },
     business,
     pathname,
     hasAtLeastOneConnected: connectionState.hasAtLeastOne,
