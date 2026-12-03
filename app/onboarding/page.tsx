@@ -99,6 +99,7 @@ import { PlatformIcon } from "@/components/onboarding/PlatformIcon";
 import { AvailablePlansModal } from "@/components/plans/AvailablePlansModal";
 import { contentService } from "@/services/content.service";
 import { GeneratedPost } from "@/types/content";
+import { resetSocialModalCooldown, resetPlanModalCooldown } from "@/lib/popup-coordinator";
 
 type AccountType = "user" | "business" | "influencer";
 
@@ -4163,6 +4164,8 @@ export default function OnboardingPage() {
 
       if (typeof window !== "undefined") {
         sessionStorage.removeItem("onboarding_step");
+        resetSocialModalCooldown();
+        resetPlanModalCooldown();
         const stored = localStorage.getItem("user");
         if (stored) {
           try {
