@@ -7,7 +7,7 @@ import { authService, OtpDeliveryChannel } from "@/services/auth.service";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { OtpInput } from "@/components/ui/OtpInput";
+import { OtpInput, OtpAnimationStatus } from "@/components/ui/OtpInput";
 import { Loader2, Phone, CheckCircle2, AlertCircle, ArrowLeft, RefreshCw, MessageSquare } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { maskPhoneNumber } from "@/lib/phone";
@@ -25,6 +25,7 @@ function VerifyPhoneContent() {
   const [error, setError] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
   const [isVerifying, setIsVerifying] = useState(false);
+  const [otpStatus, setOtpStatus] = useState<OtpAnimationStatus>("idle");
   const isVerifyingRef = useRef(false);
   const [isResending, setIsResending] = useState(false);
   const [countdown, setCountdown] = useState(60);
@@ -95,6 +96,7 @@ function VerifyPhoneContent() {
     if (isVerifyingRef.current || isVerifying) return;
     isVerifyingRef.current = true;
     setIsVerifying(true);
+    setOtpStatus("verifying");
     setError("");
     setSuccessMsg("");
 
@@ -103,6 +105,7 @@ function VerifyPhoneContent() {
 
       const vToken = response.phone_verification_token || response.verification_token;
 
+      setOtpStatus("verified");
       setSuccessMsg("Phone number verified successfully! Redirecting...");
 
       if (typeof window !== "undefined") {
@@ -136,6 +139,7 @@ function VerifyPhoneContent() {
         }, 1000);
       }
     } catch (err: any) {
+      setOtpStatus("idle");
       setError(err.message || "Invalid or expired verification code. Please try again.");
     } finally {
       isVerifyingRef.current = false;
@@ -241,6 +245,7 @@ function VerifyPhoneContent() {
                 <OtpInput
                   value={otp}
                   length={6}
+                  status={otpStatus}
                   onChange={(val) => {
                     setOtp(val);
                     if (error) setError("");
