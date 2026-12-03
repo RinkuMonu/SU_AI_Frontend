@@ -228,26 +228,29 @@ export default function CreditUsagePage() {
       {/* KPI Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Remaining Credits Card */}
-        <Card className="bg-surface border-border shadow-md relative overflow-hidden">
-          <div className="absolute right-0 top-0 w-24 h-24 bg-brand-purple/10 rounded-bl-full blur-2xl pointer-events-none" />
-          <CardContent className="p-5 space-y-3">
+        <Card className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#19132b]/95 via-[#10111f]/95 to-[#0b0d16]/95 backdrop-blur-md border border-white/10 hover:border-purple-400/50 shadow-[0_8px_28px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,255,255,0.06)] hover:shadow-[0_14px_34px_rgba(192,38,211,0.24)] hover:-translate-y-1 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]">
+          <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-purple-500/80 via-fuchsia-500/80 to-transparent opacity-85" />
+          <div className="pointer-events-none absolute -right-8 -top-8 w-24 h-24 rounded-full bg-purple-500/15 blur-2xl group-hover:bg-fuchsia-500/25 transition-colors duration-300" />
+          <div className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/[0.06] to-transparent" />
+          <CardContent className="relative p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-normal text-text-muted">Available Balance</span>
-              <span className="text-[10px] font-normal uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              <span className="text-xs font-medium text-slate-300/90">Available Balance</span>
+              <span className="text-[10px] font-medium uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 inline-flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                 Active
               </span>
             </div>
             <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-normal text-white flex items-center gap-1.5">
-                <Zap className="w-6 h-6 text-brand-purple fill-brand-purple" />
+              <span className="text-3xl font-medium text-white flex items-center gap-1.5 tracking-tight">
+                <Zap className="w-6 h-6 text-fuchsia-400 fill-fuchsia-400 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-12" />
                 {stats.totalRemaining}
               </span>
-              <span className="text-xs text-text-muted">/ {stats.totalAllocated} Total</span>
+              <span className="text-xs text-slate-400">/ {stats.totalAllocated} Total</span>
             </div>
             {/* Visual Bar */}
-            <div className="w-full bg-white/5 h-2 rounded-full overflow-hidden">
+            <div className="w-full bg-white/[0.06] h-2 rounded-full overflow-hidden border border-white/5">
               <div
-                className="bg-gradient-to-r from-purple-500 to-pink-500 h-full rounded-full transition-all duration-500"
+                className="bg-gradient-to-r from-purple-500 via-fuchsia-500 to-pink-500 h-full rounded-full transition-all duration-500 shadow-[0_0_12px_rgba(217,70,239,0.5)]"
                 style={{
                   width: `${stats.totalAllocated > 0 ? Math.min(100, Math.round((stats.totalRemaining / stats.totalAllocated) * 100)) : 100}%`,
                 }}
@@ -257,46 +260,68 @@ export default function CreditUsagePage() {
         </Card>
 
         {/* Used Credits Card */}
-        <Card className="bg-surface border-border shadow-md">
-          <CardContent className="p-5 space-y-2">
-            <span className="text-xs font-normal text-text-muted">Credits Consumed</span>
-            <div className="text-2xl font-normal text-amber-400 flex items-center gap-1.5">
-              <TrendingDown className="w-5 h-5 text-amber-400" />
-              <span>{stats.totalUsed}</span>
-              <span className="text-xs text-text-muted font-normal">({stats.usedPercent}% used)</span>
+        <Card className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#1f1714]/95 via-[#11111b]/95 to-[#0b0d16]/95 backdrop-blur-md border border-white/10 hover:border-amber-400/45 shadow-[0_8px_28px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,255,255,0.06)] hover:shadow-[0_14px_34px_rgba(245,158,11,0.18)] hover:-translate-y-1 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]">
+          <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-amber-400/80 via-orange-400/70 to-transparent opacity-85" />
+          <div className="pointer-events-none absolute -right-8 -top-8 w-24 h-24 rounded-full bg-amber-500/15 blur-2xl group-hover:bg-amber-400/25 transition-colors duration-300" />
+          <div className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/[0.06] to-transparent" />
+          <CardContent className="relative p-5 space-y-2.5">
+            <div className="flex items-start justify-between gap-2">
+              <span className="text-xs font-medium text-slate-300/90">Credits Consumed</span>
+              <span className="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-400 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
+                <TrendingDown className="w-4 h-4" />
+              </span>
             </div>
-            <span className="text-[11px] text-text-muted block">
+            <div className="text-2xl font-medium text-amber-400 flex items-baseline gap-1.5 tracking-tight">
+              <span>{stats.totalUsed}</span>
+              <span className="text-xs text-slate-400 font-normal">({stats.usedPercent}% used)</span>
+            </div>
+            <span className="text-[11px] text-slate-400 block">
               Deducted across posts, reels, and AI tools
             </span>
           </CardContent>
         </Card>
 
         {/* Plan Allocation Card */}
-        <Card className="bg-surface border-border shadow-md">
-          <CardContent className="p-5 space-y-2">
-            <span className="text-xs font-normal text-text-muted">Plan Credit Limit</span>
-            <div className="text-2xl font-normal text-white flex items-center gap-1.5">
-              <Layers className="w-5 h-5 text-purple-400" />
+        <Card className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#141728]/95 via-[#0f111c]/95 to-[#0b0d16]/95 backdrop-blur-md border border-white/10 hover:border-indigo-400/45 shadow-[0_8px_28px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,255,255,0.06)] hover:shadow-[0_14px_34px_rgba(99,102,241,0.2)] hover:-translate-y-1 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]">
+          <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-indigo-500/80 via-blue-400/70 to-transparent opacity-85" />
+          <div className="pointer-events-none absolute -right-8 -top-8 w-24 h-24 rounded-full bg-indigo-500/15 blur-2xl group-hover:bg-indigo-400/25 transition-colors duration-300" />
+          <div className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/[0.06] to-transparent" />
+          <CardContent className="relative p-5 space-y-2.5">
+            <div className="flex items-start justify-between gap-2">
+              <span className="text-xs font-medium text-slate-300/90">Plan Credit Limit</span>
+              <span className="w-8 h-8 rounded-xl bg-indigo-500/15 border border-indigo-400/30 flex items-center justify-center text-indigo-300 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">
+                <Layers className="w-4 h-4" />
+              </span>
+            </div>
+            <div className="text-2xl font-medium text-white flex items-center gap-1.5 tracking-tight">
               <span>{stats.totalAllocated}</span>
             </div>
-            <span className="text-[11px] text-text-muted block">
-              Plan: <span className="text-white uppercase">{subscription?.plan_id || "Free"}</span>
+            <span className="text-[11px] text-slate-400 block">
+              Plan: <span className="text-white uppercase font-medium">{subscription?.plan_id || "Free"}</span>
             </span>
           </CardContent>
         </Card>
 
         {/* Generations Summary */}
-        <Card className="bg-surface border-border shadow-md">
-          <CardContent className="p-5 space-y-2">
-            <span className="text-xs font-normal text-text-muted">AI Output Produced</span>
-            <div className="text-2xl font-normal text-white flex items-center gap-2">
-              <span>{stats.postsCreated + stats.reelsCreated}</span>
-              <span className="text-xs font-normal text-text-muted">creatives</span>
+        <Card className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#101c1a]/95 via-[#0f131b]/95 to-[#0b0d16]/95 backdrop-blur-md border border-white/10 hover:border-emerald-400/45 shadow-[0_8px_28px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,255,255,0.06)] hover:shadow-[0_14px_34px_rgba(16,185,129,0.2)] hover:-translate-y-1 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]">
+          <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-emerald-400/80 via-teal-400/70 to-transparent opacity-85" />
+          <div className="pointer-events-none absolute -right-8 -top-8 w-24 h-24 rounded-full bg-emerald-500/15 blur-2xl group-hover:bg-emerald-400/25 transition-colors duration-300" />
+          <div className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/[0.06] to-transparent" />
+          <CardContent className="relative p-5 space-y-2.5">
+            <div className="flex items-start justify-between gap-2">
+              <span className="text-xs font-medium text-slate-300/90">AI Output Produced</span>
+              <span className="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-400 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-12">
+                <Sparkles className="w-4 h-4" />
+              </span>
             </div>
-            <div className="text-[11px] text-text-muted flex items-center gap-3">
-              <span>Posts: <span className="text-white">{stats.postsCreated}</span></span>
+            <div className="text-2xl font-medium text-white flex items-baseline gap-2 tracking-tight">
+              <span>{stats.postsCreated + stats.reelsCreated}</span>
+              <span className="text-xs font-normal text-slate-400">creatives</span>
+            </div>
+            <div className="text-[11px] text-slate-400 flex items-center gap-3">
+              <span>Posts: <span className="text-white font-medium">{stats.postsCreated}</span></span>
               <span>•</span>
-              <span>Reels: <span className="text-white">{stats.reelsCreated}</span></span>
+              <span>Reels: <span className="text-white font-medium">{stats.reelsCreated}</span></span>
             </div>
           </CardContent>
         </Card>

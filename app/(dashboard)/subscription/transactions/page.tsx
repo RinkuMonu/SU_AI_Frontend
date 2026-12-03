@@ -30,6 +30,7 @@ import {
   Calendar,
   Crown,
   Lock,
+  Sparkles,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -540,59 +541,106 @@ export default function TransactionReportPage() {
       </div>
 
       {/* Summary KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <Card className="bg-[#0f1015] border-white/10 shadow-md">
-          <CardContent className="p-4 sm:p-5">
-            <span className="text-xs font-normal text-text-muted">Total Orders</span>
-            <div className="text-2xl font-normal text-white mt-1">{stats.totalCount}</div>
-            <span className="text-[11px] text-text-muted mt-0.5 block">Lifetime payment requests</span>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+        {/* 1. Total Orders */}
+        <Card className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#141728]/95 via-[#0f111c]/95 to-[#0b0d16]/95 backdrop-blur-md border border-white/10 hover:border-indigo-400/45 shadow-[0_8px_28px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,255,255,0.06)] hover:shadow-[0_14px_34px_rgba(99,102,241,0.2)] hover:-translate-y-1 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]">
+          <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-indigo-500/70 via-blue-400/70 to-transparent opacity-80 group-hover:opacity-100 transition-opacity" />
+          <div className="pointer-events-none absolute -right-8 -top-8 w-24 h-24 rounded-full bg-indigo-500/15 blur-2xl group-hover:bg-indigo-400/25 transition-colors duration-300" />
+          <div className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/[0.06] to-transparent" />
+          <CardContent className="relative p-4 sm:p-5">
+            <div className="flex items-start justify-between gap-2">
+              <span className="text-xs font-medium text-slate-300/90">Total Orders</span>
+              <span className="w-8 h-8 rounded-xl bg-indigo-500/15 border border-indigo-400/30 flex items-center justify-center text-indigo-300 shadow-[0_0_14px_rgba(99,102,241,0.2)] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
+                <FileText className="w-4 h-4" />
+              </span>
+            </div>
+            <div className="text-2xl sm:text-[26px] font-medium text-white mt-2 tracking-tight">
+              {stats.totalCount}
+            </div>
+            <span className="text-[11px] text-slate-400 mt-1.5 block">
+              Lifetime payment requests
+            </span>
           </CardContent>
         </Card>
 
-        <Card className="bg-[#0f1015] border-white/10 shadow-md">
-          <CardContent className="p-4 sm:p-5">
-            <span className="text-xs font-normal text-text-muted">Successful Payments</span>
-            <div className="text-2xl font-normal text-emerald-400 mt-1 flex items-center gap-1.5">
+        {/* 2. Successful Payments */}
+        <Card className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#101c1a]/95 via-[#0f131b]/95 to-[#0b0d16]/95 backdrop-blur-md border border-white/10 hover:border-emerald-400/45 shadow-[0_8px_28px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,255,255,0.06)] hover:shadow-[0_14px_34px_rgba(16,185,129,0.2)] hover:-translate-y-1 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]">
+          <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-emerald-400/80 via-teal-400/70 to-transparent opacity-80 group-hover:opacity-100 transition-opacity" />
+          <div className="pointer-events-none absolute -right-8 -top-8 w-24 h-24 rounded-full bg-emerald-500/15 blur-2xl group-hover:bg-emerald-400/25 transition-colors duration-300" />
+          <div className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/[0.06] to-transparent" />
+          <CardContent className="relative p-4 sm:p-5">
+            <div className="flex items-start justify-between gap-2">
+              <span className="text-xs font-medium text-slate-300/90">Successful Payments</span>
+              <span className="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-400 shadow-[0_0_14px_rgba(16,185,129,0.22)] transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">
+                <CheckCircle2 className="w-4 h-4" />
+              </span>
+            </div>
+            <div className="text-2xl sm:text-[26px] font-medium text-emerald-400 mt-2 flex items-baseline gap-1.5 tracking-tight">
               <span>{stats.successCount}</span>
-              <span className="text-xs font-normal text-text-muted">
+              <span className="text-xs font-normal text-slate-400">
                 (₹{stats.totalSpent.toLocaleString("en-IN", { minimumFractionDigits: 2 })})
               </span>
             </div>
-            <span className="text-[11px] text-emerald-400/80 mt-0.5 block">Verified &amp; active</span>
+            <span className="text-[11px] text-emerald-400/90 mt-1.5 inline-flex items-center gap-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_8px_rgba(52,211,153,0.9)]" />
+              <span>Verified &amp; active</span>
+            </span>
           </CardContent>
         </Card>
 
-        <Card className="bg-[#0f1015] border-white/10 shadow-md">
-          <CardContent className="p-4 sm:p-5">
-            <span className="text-xs font-normal text-text-muted">Purchased Credits</span>
-            <div className="text-2xl font-normal text-brand-purple mt-1 flex items-center gap-1.5">
-              <Zap className="w-5 h-5 fill-brand-purple text-brand-purple" />
+        {/* 3. Purchased Credits */}
+        <Card className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#19132b]/95 via-[#10111f]/95 to-[#0b0d16]/95 backdrop-blur-md border border-white/10 hover:border-purple-400/50 shadow-[0_8px_28px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,255,255,0.06)] hover:shadow-[0_14px_34px_rgba(192,38,211,0.24)] hover:-translate-y-1 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]">
+          <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-purple-500/80 via-fuchsia-500/80 to-transparent opacity-80 group-hover:opacity-100 transition-opacity" />
+          <div className="pointer-events-none absolute -right-8 -top-8 w-24 h-24 rounded-full bg-purple-500/15 blur-2xl group-hover:bg-fuchsia-500/25 transition-colors duration-300" />
+          <div className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/[0.06] to-transparent" />
+          <CardContent className="relative p-4 sm:p-5">
+            <div className="flex items-start justify-between gap-2">
+              <span className="text-xs font-medium text-slate-300/90">Purchased Credits</span>
+              <span className="w-8 h-8 rounded-xl bg-purple-500/15 border border-purple-400/35 flex items-center justify-center text-fuchsia-400 shadow-[0_0_14px_rgba(192,38,211,0.25)] transition-transform duration-300 group-hover:scale-110 group-hover:rotate-12">
+                <Zap className="w-4 h-4 fill-fuchsia-400" />
+              </span>
+            </div>
+            <div className="text-2xl sm:text-[26px] font-medium text-fuchsia-300 mt-2 flex items-center gap-1.5 tracking-tight">
+              <Zap className="w-4 h-4 fill-fuchsia-400 text-fuchsia-400" />
               <span>{stats.totalCredits}</span>
             </div>
-            <span className="text-[11px] text-text-muted mt-0.5 block">Total plan credits credited</span>
+            <span className="text-[11px] text-slate-400 mt-1.5 block">
+              Total plan credits credited
+            </span>
           </CardContent>
         </Card>
 
-        <Card className="bg-[#0f1015] border-white/10 shadow-md">
-          <CardContent className="p-4 sm:p-5">
-            <span className="text-xs font-normal text-text-muted">Cancelled &amp; Failed</span>
-            <div className="text-2xl font-normal text-amber-400 mt-1 flex items-center gap-1.5">
+        {/* 4. Cancelled & Failed */}
+        <Card className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#1f1714]/95 via-[#11111b]/95 to-[#0b0d16]/95 backdrop-blur-md border border-white/10 hover:border-amber-400/45 shadow-[0_8px_28px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,255,255,0.06)] hover:shadow-[0_14px_34px_rgba(245,158,11,0.18)] hover:-translate-y-1 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]">
+          <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-amber-400/80 via-orange-400/70 to-transparent opacity-80 group-hover:opacity-100 transition-opacity" />
+          <div className="pointer-events-none absolute -right-8 -top-8 w-24 h-24 rounded-full bg-amber-500/15 blur-2xl group-hover:bg-amber-400/25 transition-colors duration-300" />
+          <div className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/[0.06] to-transparent" />
+          <CardContent className="relative p-4 sm:p-5">
+            <div className="flex items-start justify-between gap-2">
+              <span className="text-xs font-medium text-slate-300/90">Cancelled &amp; Failed</span>
+              <span className="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-400 shadow-[0_0_14px_rgba(245,158,11,0.2)] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
+                <AlertCircle className="w-4 h-4" />
+              </span>
+            </div>
+            <div className="text-2xl sm:text-[26px] font-medium text-amber-400 mt-2 flex items-baseline gap-1.5 tracking-tight">
               <span>{stats.cancelledCount + stats.failedCount}</span>
-              <span className="text-xs text-text-muted font-normal">
+              <span className="text-xs text-slate-400 font-normal">
                 ({stats.cancelledCount} canc. / {stats.failedCount} fail)
               </span>
             </div>
-            <span className="text-[11px] text-text-muted mt-0.5 block">Zero charges deducted</span>
+            <span className="text-[11px] text-slate-400 mt-1.5 block">
+              Zero charges deducted
+            </span>
           </CardContent>
         </Card>
       </div>
 
       {/* Search, Filter & Date Range Controls */}
-      <div className="bg-[#0f1015] p-4 rounded-2xl border border-white/10 space-y-3.5 shadow-md">
+      <div className="relative overflow-hidden bg-gradient-to-b from-[#131524]/95 to-[#0d0f18]/95 backdrop-blur-md p-4 sm:p-5 rounded-2xl border border-white/10 hover:border-white/15 space-y-3.5 shadow-[0_10px_30px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,255,255,0.06)] transition-colors duration-300">
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
           {/* Search input */}
-          <div className="relative flex-1">
-            <Search className="w-4 h-4 text-text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <div className="relative flex-1 group">
+            <Search className="w-4 h-4 text-slate-400 group-focus-within:text-fuchsia-400 transition-colors absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchTerm}
@@ -601,12 +649,12 @@ export default function TransactionReportPage() {
                 setCurrentPage(1);
               }}
               placeholder="Search by Transaction ID, Plan Name, Gateway Reference, or Mode..."
-              className="w-full pl-9 pr-4 py-2 bg-white/[0.04] border border-white/10 rounded-xl text-xs text-white placeholder-text-muted focus:outline-none focus:border-[#f0449b]"
+              className="w-full pl-9 pr-4 py-2 bg-white/[0.045] hover:bg-white/[0.06] border border-white/10 rounded-xl text-xs text-white placeholder-slate-400/80 focus:outline-none focus:border-fuchsia-400/60 focus:ring-2 focus:ring-fuchsia-500/20 transition-all"
             />
           </div>
 
           {/* Status Filter Tabs */}
-          <div className="flex items-center gap-1 bg-black/40 p-1 rounded-xl border border-white/10 overflow-x-auto">
+          <div className="flex items-center gap-1 bg-black/45 p-1 rounded-xl border border-white/10 overflow-x-auto shadow-inner">
             {(["ALL", "SUCCESS", "PENDING", "CANCELLED", "FAILED"] as const).map((st) => (
               <button
                 key={st}
@@ -615,10 +663,10 @@ export default function TransactionReportPage() {
                   setStatusFilter(st);
                   setCurrentPage(1);
                 }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-normal transition-all cursor-pointer whitespace-nowrap ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-normal transition-all duration-200 cursor-pointer whitespace-nowrap active:scale-95 ${
                   statusFilter === st
-                    ? "bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-white shadow-md"
-                    : "text-text-muted hover:text-white"
+                    ? "bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-white shadow-[0_4px_14px_rgba(240,68,155,0.4)] font-medium"
+                    : "text-slate-300 hover:text-white hover:bg-white/[0.06]"
                 }`}
               >
                 {st}
@@ -630,25 +678,25 @@ export default function TransactionReportPage() {
           <button
             type="button"
             onClick={() => setSortOrder(sortOrder === "desc" ? "asc" : "desc")}
-            className="flex items-center justify-center gap-1.5 px-3 py-2 bg-white/[0.04] border border-white/10 rounded-xl text-xs font-normal text-text-muted hover:text-white transition-colors cursor-pointer shrink-0"
+            className="group flex items-center justify-center gap-1.5 px-3.5 py-2 bg-white/[0.045] hover:bg-white/[0.09] border border-white/10 hover:border-purple-400/40 rounded-xl text-xs font-normal text-slate-200 hover:text-white transition-all duration-200 active:scale-95 cursor-pointer shrink-0"
           >
-            <ArrowUpDown className="w-3.5 h-3.5" />
+            <ArrowUpDown className="w-3.5 h-3.5 text-purple-400 transition-transform duration-300 group-hover:rotate-180" />
             <span>{sortOrder === "desc" ? "Newest First" : "Oldest First"}</span>
           </button>
         </div>
 
         {/* Secondary Filters: Mode + Date From + Date To + Actions */}
-        <div className="flex flex-wrap items-center gap-3 pt-1 border-t border-white/5 text-xs">
+        <div className="flex flex-wrap items-center gap-3 pt-2.5 border-t border-white/[0.06] text-xs">
           {/* Payment Mode Selector */}
           <div className="flex items-center gap-2">
-            <span className="text-text-muted text-[11px] font-medium whitespace-nowrap">Mode:</span>
+            <span className="text-slate-400 text-[11px] font-medium whitespace-nowrap">Mode:</span>
             <select
               value={paymentModeFilter}
               onChange={(e) => {
                 setPaymentModeFilter(e.target.value);
                 setCurrentPage(1);
               }}
-              className="bg-white/[0.04] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-[#f0449b]"
+              className="bg-white/[0.05] hover:bg-white/[0.08] border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-fuchsia-400/60 transition-colors cursor-pointer"
             >
               <option value="ALL" className="bg-[#12131a] text-white">All Payment Modes</option>
               <option value="UPI" className="bg-[#12131a] text-white">UPI / QR Code</option>
@@ -659,7 +707,7 @@ export default function TransactionReportPage() {
 
           {/* Date From */}
           <div className="flex items-center gap-1.5">
-            <span className="text-text-muted text-[11px] font-medium whitespace-nowrap">From:</span>
+            <span className="text-slate-400 text-[11px] font-medium whitespace-nowrap">From:</span>
             <input
               type="date"
               value={dateFrom}
@@ -667,13 +715,13 @@ export default function TransactionReportPage() {
                 setDateFrom(e.target.value);
                 setCurrentPage(1);
               }}
-              className="bg-white/[0.04] border border-white/10 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-[#f0449b] [color-scheme:dark]"
+              className="bg-white/[0.05] hover:bg-white/[0.08] border border-white/10 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-fuchsia-400/60 transition-colors [color-scheme:dark]"
             />
           </div>
 
           {/* Date To */}
           <div className="flex items-center gap-1.5">
-            <span className="text-text-muted text-[11px] font-medium whitespace-nowrap">To:</span>
+            <span className="text-slate-400 text-[11px] font-medium whitespace-nowrap">To:</span>
             <input
               type="date"
               value={dateTo}
@@ -681,7 +729,7 @@ export default function TransactionReportPage() {
                 setDateTo(e.target.value);
                 setCurrentPage(1);
               }}
-              className="bg-white/[0.04] border border-white/10 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-[#f0449b] [color-scheme:dark]"
+              className="bg-white/[0.05] hover:bg-white/[0.08] border border-white/10 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-fuchsia-400/60 transition-colors [color-scheme:dark]"
             />
           </div>
 
@@ -698,14 +746,14 @@ export default function TransactionReportPage() {
 
           {/* Rows per page selector */}
           <div className="flex items-center gap-1.5 ml-auto sm:ml-0">
-            <span className="text-text-muted text-[11px]">Rows:</span>
+            <span className="text-slate-400 text-[11px]">Rows:</span>
             <select
               value={pageSize}
               onChange={(e) => {
                 setPageSize(Number(e.target.value));
                 setCurrentPage(1);
               }}
-              className="bg-white/[0.04] border border-white/10 rounded-lg px-2 py-1 text-xs text-white focus:outline-none"
+              className="bg-white/[0.05] hover:bg-white/[0.08] border border-white/10 rounded-lg px-2 py-1 text-xs text-white focus:outline-none focus:border-fuchsia-400/60 transition-colors cursor-pointer"
             >
               <option value={5} className="bg-[#12131a] text-white">5</option>
               <option value={10} className="bg-[#12131a] text-white">10</option>
@@ -717,7 +765,8 @@ export default function TransactionReportPage() {
       </div>
 
       {/* Main Transactions Table (10 Columns) */}
-      <Card className="bg-[#0f1015] border-white/10 overflow-hidden shadow-md">
+      <Card className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-[#121422]/95 to-[#0b0d16]/95 backdrop-blur-md border border-white/10 shadow-[0_14px_40px_rgba(0,0,0,0.42),inset_0_1px_0_rgba(255,255,255,0.06)]">
+        <div className="absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-purple-500/60 to-transparent" />
         {loading ? (
           <div className="py-20 flex flex-col items-center justify-center text-center space-y-3">
             <Loader2 className="w-8 h-8 text-[#f0449b] animate-spin" />
@@ -732,23 +781,36 @@ export default function TransactionReportPage() {
             </Button>
           </div>
         ) : filteredTransactions.length === 0 ? (
-          <div className="py-20 px-4 text-center space-y-3">
-            <CreditCard className="w-10 h-10 text-text-muted/40 mx-auto" />
-            <p className="text-sm text-white font-normal">No transactions found</p>
-            <p className="text-xs text-text-muted max-w-sm mx-auto">
-              {searchTerm || statusFilter !== "ALL" || paymentModeFilter !== "ALL" || dateFrom || dateTo
-                ? "No payment records match your search criteria or selected filters."
-                : "No payment transactions have been recorded yet. Select any plan to create an order."}
-            </p>
-            {(searchTerm || statusFilter !== "ALL" || paymentModeFilter !== "ALL" || dateFrom || dateTo) && (
+          <div className="relative py-20 px-4 text-center space-y-4">
+            <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-56 h-56 rounded-full bg-purple-600/10 blur-3xl" />
+            <div className="relative w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-purple-500/20 via-fuchsia-500/15 to-pink-500/15 border border-purple-400/30 flex items-center justify-center shadow-[0_0_28px_rgba(168,85,247,0.22)]">
+              <CreditCard className="w-7 h-7 text-fuchsia-300" />
+            </div>
+            <div className="relative space-y-1.5">
+              <p className="text-base text-white font-medium">No transactions found</p>
+              <p className="text-xs text-slate-400 max-w-md mx-auto leading-relaxed">
+                {searchTerm || statusFilter !== "ALL" || paymentModeFilter !== "ALL" || dateFrom || dateTo
+                  ? "No payment records match your search criteria or selected filters."
+                  : "No payment transactions have been recorded yet. Select any plan to create an order."}
+              </p>
+            </div>
+            {searchTerm || statusFilter !== "ALL" || paymentModeFilter !== "ALL" || dateFrom || dateTo ? (
               <Button
                 variant="outline"
                 size="sm"
                 onClick={handleResetFilters}
-                className="text-xs border-white/10 text-white mt-2"
+                className="relative text-xs border-purple-400/40 bg-purple-500/10 hover:bg-purple-500/20 text-white mt-1 rounded-xl transition-all hover:-translate-y-0.5 active:scale-95 cursor-pointer"
               >
                 Clear Filters
               </Button>
+            ) : (
+              <Link
+                href="/subscription"
+                className="group relative inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-medium text-white bg-gradient-to-r from-purple-600/85 via-fuchsia-600/85 to-pink-500/85 border border-fuchsia-300/30 shadow-[0_6px_22px_rgba(192,38,211,0.35)] hover:shadow-[0_8px_28px_rgba(217,70,239,0.5)] hover:-translate-y-0.5 active:scale-95 transition-all duration-300"
+              >
+                <Sparkles className="w-3.5 h-3.5 transition-transform duration-300 group-hover:rotate-12" />
+                <span>Explore Plans</span>
+              </Link>
             )}
           </div>
         ) : (
