@@ -331,7 +331,7 @@ export function FeatureShowcaseSection({
                     </span>
                     <div className="pointer-events-none absolute -right-6 top-1/4 h-24 w-24 rounded-full border border-white/20 sm:h-36 sm:w-36" aria-hidden="true" />
                     <div className="pointer-events-none absolute -right-1 top-1/3 h-16 w-16 rounded-full border border-white/20 sm:h-24 sm:w-24" aria-hidden="true" />
-                    <h3 className="relative z-10 max-w-[14ch] text-base font-medium leading-tight tracking-tight sm:text-xl">
+                    <h3 className="relative z-10 max-w-[13ch] text-base min-[375px]:text-sm min-[480px]:text-base font-medium leading-tight tracking-tight sm:text-xl">
                       {item.title}
                     </h3>
                   </div>
