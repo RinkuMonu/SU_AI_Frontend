@@ -41,6 +41,7 @@ import { useTheme } from "@/components/theme/ThemeProvider";
 import { useLanguage } from "@/context/LanguageContext";
 import { LanguageSelector } from "@/components/ui/LanguageSelector";
 import { resetSocialModalCooldown, resetPlanModalCooldown } from "@/lib/popup-coordinator";
+import { isPlaceholderUserName, sanitizeUserNames } from "@/lib/user-name";
 
 // Prevent duplicate callback execution in React StrictMode
 let inFlightGoogleCode: string | null = null;
@@ -534,68 +535,58 @@ export default function LoginPage() {
         } catch (_) {}
         await new Promise((resolve) => setTimeout(resolve, 1450));
 
-        const finalUser = {
-          ...user,
+        // Strip backend auto-generated placeholders (e.g. "User 0041") and ensure real First + Last Name exist
+        let mergedUser: any = { ...user };
+        let cleanedNames = sanitizeUserNames(mergedUser);
+
+        // Check /users/me profile if verify-otp omitted or returned placeholder name/lastName
+        if ((!cleanedNames.firstName || !cleanedNames.lastName) && token) {
+          try {
+            const profileData = await userService.getProfile();
+            if (profileData) {
+              mergedUser = { ...mergedUser, ...profileData };
+              cleanedNames = sanitizeUserNames(mergedUser);
+            }
+          } catch (_) {}
+        }
+
+        const sanitizedFinalUser = {
+          ...mergedUser,
           token: token,
           access_token: token,
           phone_verified: true,
           onboardingCompleted: isDone,
+          firstName: cleanedNames.firstName,
+          lastName: cleanedNames.lastName,
+          name: cleanedNames.fullName,
+          fullName: cleanedNames.fullName,
         };
 
-        // Determine if user still needs to provide First Name and Last Name
-        const rawFullName = (user.name || (user as any).fullName || "").trim();
-        const rawFirstName = (user.firstName || (user as any).first_name || "").trim();
-        const rawLastName = (user.lastName || (user as any).last_name || "").trim();
-        const isDigitsOrPhone = (val: string) => /^\+?\d[\d\s-]{4,}$/.test(val);
-        const isPlaceholderVal = (val: string) =>
-          !val ||
-          /^(user|guest|creator|merchant)\b/i.test(val) ||
-          val.toLowerCase().startsWith("user_") ||
-          isDigitsOrPhone(val);
+        const needsNameAndLast = !cleanedNames.firstName || !cleanedNames.lastName;
 
-        const isPlaceholderName = isPlaceholderVal(rawFullName);
-        const hasValidFirst = !isPlaceholderVal(rawFirstName);
-        const isGenuinelyNewUser = Boolean(
-          (response as any).is_new_user ||
-          (response as any).isNewUser ||
-          isPlaceholderName ||
-          !hasValidFirst ||
-          (!isDone && !rawLastName)
-        );
-
-        if (isGenuinelyNewUser) {
-          if (hasValidFirst) {
-            setFirstName(rawFirstName);
-          } else if (!isPlaceholderName && rawFullName.includes(" ")) {
-            const parts = rawFullName.split(/\s+/);
-            setFirstName(parts[0] || "");
-            if (!rawLastName && parts.length > 1) {
-              setLastName(parts.slice(1).join(" "));
-            }
-          }
-          if (rawLastName) {
-            setLastName(rawLastName);
-          }
+        if (needsNameAndLast) {
+          setFirstName(cleanedNames.firstName);
+          setLastName(cleanedNames.lastName);
           if (typeof window !== "undefined") {
             sessionStorage.setItem("auth_completing_profile", "1");
             if (token && typeof document !== "undefined") {
               document.cookie = `access_token=${token}; path=/; max-age=604800; SameSite=Lax`;
             }
           }
-          setPendingAuthUser(finalUser);
+          setPendingAuthUser(sanitizedFinalUser);
           setPendingDashboardRoute((response as any).dashboard_route);
           setStep("details");
           return;
         }
 
-        login(token, finalUser);
+        login(token, sanitizedFinalUser);
         resetSocialModalCooldown();
         resetPlanModalCooldown();
         if (typeof window !== "undefined") {
           sessionStorage.removeItem("onboarding_step");
           sessionStorage.removeItem("show_onboarding_plan");
         }
-        await navigateAfterAuth(finalUser, router, (response as any).dashboard_route);
+        await navigateAfterAuth(sanitizedFinalUser, router, (response as any).dashboard_route);
       } else {
         throw new Error(response.message || "OTP verification did not return session.");
       }
@@ -617,8 +608,13 @@ export default function LoginPage() {
     const cleanFirst = firstName.trim();
     const cleanLast = lastName.trim();
 
-    if (!cleanFirst || cleanFirst.length < 2) {
-      setDetailsError("Please enter your first name (at least 2 letters).");
+    if (!cleanFirst || cleanFirst.length < 2 || isPlaceholderUserName(cleanFirst)) {
+      setDetailsError("Please enter a valid first name (at least 2 letters).");
+      return;
+    }
+
+    if (!cleanLast || isPlaceholderUserName(cleanLast)) {
+      setDetailsError("Please enter your last name to continue.");
       return;
     }
 
@@ -1456,11 +1452,12 @@ export default function LoginPage() {
 
                 <div>
                   <label htmlFor="last-name" className="block text-xs font-semibold text-slate-300 mb-1.5 text-left">
-                    Last Name <span className="text-slate-500 font-normal">(Optional)</span>
+                    Last Name <span className="text-rose-400">*</span>
                   </label>
                   <input
                     id="last-name"
                     type="text"
+                    required
                     value={lastName}
                     onChange={(e) => {
                       setLastName(e.target.value);
@@ -1480,7 +1477,7 @@ export default function LoginPage() {
 
               <button
                 type="submit"
-                disabled={!firstName.trim() || isSavingDetails}
+                disabled={!firstName.trim() || !lastName.trim() || isSavingDetails}
                 className="w-full h-[46px] rounded-full bg-gradient-to-r from-[#7d36fa] via-[#be32ff] via-[#f0449b] to-[#fc9a5d] hover:opacity-95 active:scale-[0.99] text-white font-medium text-sm tracking-wide transition-all shadow-md shadow-[#d334d7]/20 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               >
                 {isSavingDetails ? (
