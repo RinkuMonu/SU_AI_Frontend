@@ -156,13 +156,13 @@ export default function CreditUsagePage() {
               <span>Billing &amp; Plans</span>
             </Link>
             <span>/</span>
-            <span className="text-white font-medium">AI Token/Credit Usage</span>
+            <span className="text-white font-normal">AI Token/Credit Usage</span>
           </div>
-          <h1 className="text-3xl font-bold tracking-tight text-white flex items-center gap-2.5">
+          <h1 className="text-3xl font-normal tracking-tight text-white flex items-center gap-2.5">
             <Zap className="w-7 h-7 text-brand-purple fill-brand-purple" />
             <span>AI Token/Credit Usage</span>
           </h1>
-          <p className="text-xs text-text-muted mt-1">
+          <p className="text-xs text-text-muted mt-1 font-normal">
             Audit your AI token consumption, remaining credit reserves, and deduction ledger per AI feature.
           </p>
         </div>
@@ -171,7 +171,7 @@ export default function CreditUsagePage() {
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <Link
             href="/subscription"
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-text-muted hover:text-white bg-surface border border-border hover:border-brand-purple/40 transition-all cursor-pointer shadow-sm"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-normal text-text-muted hover:text-white bg-surface border border-border hover:border-brand-purple/40 transition-all cursor-pointer shadow-sm"
           >
             <Crown className="w-3.5 h-3.5 text-brand-purple" />
             <span>Plan</span>
@@ -179,7 +179,7 @@ export default function CreditUsagePage() {
 
           <Link
             href="/subscription/transactions"
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-text-muted hover:text-white bg-surface border border-border hover:border-brand-purple/40 transition-all cursor-pointer shadow-sm"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-normal text-text-muted hover:text-white bg-surface border border-border hover:border-brand-purple/40 transition-all cursor-pointer shadow-sm"
           >
             <FileText className="w-3.5 h-3.5 text-brand-purple" />
             <span>Transaction &amp; AutoPay</span>
@@ -187,7 +187,7 @@ export default function CreditUsagePage() {
 
           <Link
             href="/subscription/credits"
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-white bg-brand-purple/20 border border-brand-purple/50 shadow-sm transition-all"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-normal text-white bg-brand-purple/20 border border-brand-purple/50 shadow-sm transition-all"
           >
             <Zap className="w-3.5 h-3.5 text-brand-purple fill-brand-purple" />
             <span>Credit</span>
@@ -197,7 +197,7 @@ export default function CreditUsagePage() {
             variant="outline"
             onClick={fetchCreditData}
             disabled={loading}
-            className="border-border hover:bg-surface-elevated text-white text-xs cursor-pointer ml-1"
+            className="border-border hover:bg-surface-elevated text-white text-xs font-normal cursor-pointer ml-1"
           >
             <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${loading ? "animate-spin" : ""}`} />
             <span>Refresh</span>
@@ -207,7 +207,7 @@ export default function CreditUsagePage() {
             variant="outline"
             onClick={handleExportJSON}
             disabled={transactions.length === 0}
-            className="border-border hover:bg-surface-elevated text-white text-xs cursor-pointer"
+            className="border-border hover:bg-surface-elevated text-white text-xs font-normal cursor-pointer"
           >
             <Download className="w-3.5 h-3.5 mr-1.5 text-purple-400" />
             <span>Export JSON</span>
@@ -215,7 +215,7 @@ export default function CreditUsagePage() {
 
           <Link
             href="/subscription"
-            className="inline-flex items-center gap-1 px-3.5 py-2 text-xs font-semibold rounded-lg bg-gradient-to-r from-[#C026D3] to-[#9333EA] text-white shadow-md hover:brightness-110 transition-all cursor-pointer"
+            className="inline-flex items-center gap-1 px-3.5 py-2 text-xs font-normal rounded-lg bg-gradient-to-r from-[#C026D3] to-[#9333EA] text-white shadow-md hover:brightness-110 transition-all cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5" />
             <span>Get More Credits</span>
@@ -226,7 +226,7 @@ export default function CreditUsagePage() {
       {error && (
         <div className="p-4 bg-red-500/10 border border-red-500/30 text-red-400 rounded-xl flex items-center gap-2.5">
           <AlertCircle className="w-5 h-5 shrink-0" />
-          <span className="font-medium text-sm">{error}</span>
+          <span className="font-normal text-sm">{error}</span>
         </div>
       )}
 
@@ -237,13 +237,13 @@ export default function CreditUsagePage() {
           <div className="absolute right-0 top-0 w-24 h-24 bg-brand-purple/10 rounded-bl-full blur-2xl pointer-events-none" />
           <CardContent className="p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-text-muted">Available Balance</span>
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              <span className="text-xs font-normal text-text-muted">Available Balance</span>
+              <span className="text-[10px] font-normal uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
                 Active
               </span>
             </div>
             <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-extrabold text-white flex items-center gap-1.5">
+              <span className="text-3xl font-normal text-white flex items-center gap-1.5">
                 <Zap className="w-6 h-6 text-brand-purple fill-brand-purple" />
                 {stats.totalRemaining}
               </span>
@@ -264,8 +264,8 @@ export default function CreditUsagePage() {
         {/* Used Credits Card */}
         <Card className="bg-surface border-border shadow-md">
           <CardContent className="p-5 space-y-2">
-            <span className="text-xs font-medium text-text-muted">Credits Consumed</span>
-            <div className="text-2xl font-bold text-amber-400 flex items-center gap-1.5">
+            <span className="text-xs font-normal text-text-muted">Credits Consumed</span>
+            <div className="text-2xl font-normal text-amber-400 flex items-center gap-1.5">
               <TrendingDown className="w-5 h-5 text-amber-400" />
               <span>{stats.totalUsed}</span>
               <span className="text-xs text-text-muted font-normal">({stats.usedPercent}% used)</span>
@@ -279,13 +279,13 @@ export default function CreditUsagePage() {
         {/* Plan Allocation Card */}
         <Card className="bg-surface border-border shadow-md">
           <CardContent className="p-5 space-y-2">
-            <span className="text-xs font-medium text-text-muted">Plan Credit Limit</span>
-            <div className="text-2xl font-bold text-white flex items-center gap-1.5">
+            <span className="text-xs font-normal text-text-muted">Plan Credit Limit</span>
+            <div className="text-2xl font-normal text-white flex items-center gap-1.5">
               <Layers className="w-5 h-5 text-purple-400" />
               <span>{stats.totalAllocated}</span>
             </div>
             <span className="text-[11px] text-text-muted block">
-              Plan: <strong className="text-white uppercase">{subscription?.plan_id || "Free"}</strong>
+              Plan: <span className="text-white uppercase">{subscription?.plan_id || "Free"}</span>
             </span>
           </CardContent>
         </Card>
@@ -293,15 +293,15 @@ export default function CreditUsagePage() {
         {/* Generations Summary */}
         <Card className="bg-surface border-border shadow-md">
           <CardContent className="p-5 space-y-2">
-            <span className="text-xs font-medium text-text-muted">AI Output Produced</span>
-            <div className="text-2xl font-bold text-white flex items-center gap-2">
+            <span className="text-xs font-normal text-text-muted">AI Output Produced</span>
+            <div className="text-2xl font-normal text-white flex items-center gap-2">
               <span>{stats.postsCreated + stats.reelsCreated}</span>
               <span className="text-xs font-normal text-text-muted">creatives</span>
             </div>
             <div className="text-[11px] text-text-muted flex items-center gap-3">
-              <span>Posts: <strong className="text-white">{stats.postsCreated}</strong></span>
+              <span>Posts: <span className="text-white">{stats.postsCreated}</span></span>
               <span>•</span>
-              <span>Reels: <strong className="text-white">{stats.reelsCreated}</strong></span>
+              <span>Reels: <span className="text-white">{stats.reelsCreated}</span></span>
             </div>
           </CardContent>
         </Card>
@@ -336,7 +336,7 @@ export default function CreditUsagePage() {
                   setTypeFilter(filter);
                   setCurrentPage(1);
                 }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-normal transition-all cursor-pointer whitespace-nowrap ${
                   typeFilter === filter
                     ? "bg-brand-purple text-white shadow-md"
                     : "text-text-muted hover:text-white"
@@ -352,7 +352,7 @@ export default function CreditUsagePage() {
         <button
           type="button"
           onClick={() => setSortOrder(prev => prev === "desc" ? "asc" : "desc")}
-          className="px-3 py-2 rounded-xl text-xs font-medium text-text-muted hover:text-white bg-white/[0.03] border border-white/10 transition-colors cursor-pointer shrink-0"
+          className="px-3 py-2 rounded-xl text-xs font-normal text-text-muted hover:text-white bg-white/[0.03] border border-white/10 transition-colors cursor-pointer shrink-0"
         >
           {sortOrder === "desc" ? "Newest First" : "Oldest First"}
         </button>
@@ -363,7 +363,7 @@ export default function CreditUsagePage() {
         {filteredTransactions.length === 0 ? (
           <CardContent className="py-16 text-center text-text-muted space-y-3">
             <Zap className="w-10 h-10 text-text-muted/40 mx-auto" />
-            <h3 className="text-base font-semibold text-white">No credit activity found</h3>
+            <h3 className="text-base font-normal text-white">No credit activity found</h3>
             <p className="text-xs text-text-muted/70 max-w-sm mx-auto">
               {searchTerm || typeFilter !== "ALL"
                 ? "No transactions match your current search or filter criteria. Try resetting filters."
@@ -389,11 +389,11 @@ export default function CreditUsagePage() {
             <table className="w-full text-sm text-left text-text-muted">
               <thead className="text-xs uppercase bg-surface-elevated/50 text-text-muted border-b border-border">
                 <tr>
-                  <th className="px-6 py-4 font-medium">Date &amp; Time</th>
-                  <th className="px-6 py-4 font-medium">Feature / Activity</th>
-                  <th className="px-6 py-4 font-medium">Change</th>
-                  <th className="px-6 py-4 font-medium">Balance After</th>
-                  <th className="px-6 py-4 font-medium text-right">Status</th>
+                  <th className="px-6 py-4 font-normal">Date &amp; Time</th>
+                  <th className="px-6 py-4 font-normal">Feature / Activity</th>
+                  <th className="px-6 py-4 font-normal">Change</th>
+                  <th className="px-6 py-4 font-normal">Balance After</th>
+                  <th className="px-6 py-4 font-normal text-right">Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/40">
@@ -413,7 +413,7 @@ export default function CreditUsagePage() {
                       </td>
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-2">
-                          <span className="font-semibold text-white text-xs sm:text-sm">
+                          <span className="font-normal text-white text-xs sm:text-sm">
                             {displayAction}
                           </span>
                           {tx.description && tx.description !== displayAction && (
@@ -425,7 +425,7 @@ export default function CreditUsagePage() {
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
                         <span
-                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-normal ${
                             isDebit
                               ? "bg-rose-500/15 text-rose-400 border border-rose-500/30"
                               : "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
@@ -442,13 +442,13 @@ export default function CreditUsagePage() {
                         </span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <span className="font-semibold text-white font-mono text-xs">
+                        <span className="font-normal text-white font-mono text-xs">
                           {tx.balance_after}
                         </span>
                         <span className="text-[10px] text-text-muted ml-1">remaining</span>
                       </td>
                       <td className="px-6 py-4 text-right whitespace-nowrap">
-                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-normal text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
                           <CheckCircle2 className="w-3 h-3" />
                           Recorded
                         </span>
@@ -465,11 +465,11 @@ export default function CreditUsagePage() {
         {filteredTransactions.length > pageSize && (
           <div className="flex items-center justify-between px-6 py-4 bg-surface-elevated/20 border-t border-border text-xs text-text-muted">
             <div>
-              Showing <strong className="text-white">{(currentPage - 1) * pageSize + 1}</strong> to{" "}
-              <strong className="text-white">
+              Showing <span className="text-white">{(currentPage - 1) * pageSize + 1}</span> to{" "}
+              <span className="text-white">
                 {Math.min(currentPage * pageSize, filteredTransactions.length)}
-              </strong>{" "}
-              of <strong className="text-white">{filteredTransactions.length}</strong> activity records
+              </span>{" "}
+              of <span className="text-white">{filteredTransactions.length}</span> activity records
             </div>
 
             <div className="flex items-center gap-2">
@@ -484,7 +484,7 @@ export default function CreditUsagePage() {
                 Previous
               </Button>
 
-              <span className="px-2 font-medium text-white">
+              <span className="px-2 font-normal text-white">
                 {currentPage} / {totalPages}
               </span>
 
