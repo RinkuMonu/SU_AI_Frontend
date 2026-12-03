@@ -101,6 +101,9 @@ export default function TransactionReportPage() {
   const [selectedTxForDetails, setSelectedTxForDetails] = useState<PaymentTransaction | null>(null);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
   const [isDownloadingReceipt, setIsDownloadingReceipt] = useState<string | null>(null);
+  const [exportDialogMode, setExportDialogMode] = useState<"csv" | "pdf" | null>(null);
+  const [isClosingExportDialog, setIsClosingExportDialog] = useState(false);
+  const [exportSuccess, setExportSuccess] = useState(false);
 
   // Search & Filter state
   const [searchTerm, setSearchTerm] = useState("");
@@ -475,6 +478,38 @@ export default function TransactionReportPage() {
     }
   };
 
+  const openExportDialog = (mode: "csv" | "pdf") => {
+    setExportSuccess(false);
+    setIsClosingExportDialog(false);
+    setExportDialogMode(mode);
+  };
+
+  const closeExportDialog = () => {
+    if (isClosingExportDialog) return;
+    setIsClosingExportDialog(true);
+    setTimeout(() => {
+      setExportDialogMode(null);
+      setIsClosingExportDialog(false);
+      setExportSuccess(false);
+    }, 220);
+  };
+
+  const handleConfirmExport = async () => {
+    if (filteredTransactions.length === 0) {
+      closeExportDialog();
+      return;
+    }
+    if (exportDialogMode === "csv") {
+      handleExportCSV();
+    } else if (exportDialogMode === "pdf") {
+      await handleExportPDF();
+    }
+    setExportSuccess(true);
+    setTimeout(() => {
+      closeExportDialog();
+    }, 420);
+  };
+
   return (
     <div className="max-w-7xl mx-auto space-y-6 py-6 animate-in fade-in duration-300 px-3 sm:px-6">
       {/* Top Breadcrumb & Header */}
@@ -486,9 +521,9 @@ export default function TransactionReportPage() {
               <span>Billing &amp; Plans</span>
             </Link>
             <span>/</span>
-            <span className="text-white font-normal">Transaction &amp; AutoPay Report</span>
+            <span className="text-white font-medium">Transaction &amp; AutoPay Report</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-normal tracking-tight text-white flex items-center gap-2.5">
+          <h1 className="text-2xl sm:text-3xl font-medium tracking-tight text-white flex items-center gap-2.5">
             <CreditCard className="w-7 h-7 text-[#f0449b]" />
             <span>Transaction &amp; AutoPay Report</span>
           </h1>
@@ -501,25 +536,25 @@ export default function TransactionReportPage() {
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/subscription"
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-normal text-text-muted hover:text-white bg-surface border border-border hover:border-brand-purple/40 transition-all cursor-pointer shadow-sm"
+            className="group inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-text-muted hover:text-white bg-surface border border-border hover:border-brand-purple/50 hover:bg-brand-purple/10 hover:-translate-y-0.5 hover:shadow-[0_6px_18px_rgba(190,50,255,0.18)] active:scale-95 transition-all duration-200 cursor-pointer shadow-sm"
           >
-            <Crown className="w-3.5 h-3.5 text-brand-purple" />
+            <Crown className="w-3.5 h-3.5 text-brand-purple transition-transform duration-200 group-hover:scale-110" />
             <span>Plan</span>
           </Link>
 
           <Link
             href="/subscription/transactions"
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-normal text-white bg-brand-purple/20 border border-brand-purple/50 shadow-sm transition-all"
+            className="group inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-white bg-brand-purple/20 border border-brand-purple/55 shadow-[0_0_18px_rgba(190,50,255,0.22)] hover:bg-brand-purple/30 hover:-translate-y-0.5 active:scale-95 transition-all duration-200"
           >
-            <FileText className="w-3.5 h-3.5 text-brand-purple" />
+            <FileText className="w-3.5 h-3.5 text-brand-purple transition-transform duration-200 group-hover:scale-110" />
             <span>Transaction &amp; AutoPay</span>
           </Link>
 
           <Link
             href="/subscription/credits"
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-normal text-text-muted hover:text-white bg-surface border border-border hover:border-brand-purple/40 transition-all cursor-pointer shadow-sm"
+            className="group inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-text-muted hover:text-white bg-surface border border-border hover:border-brand-purple/50 hover:bg-brand-purple/10 hover:-translate-y-0.5 hover:shadow-[0_6px_18px_rgba(190,50,255,0.18)] active:scale-95 transition-all duration-200 cursor-pointer shadow-sm"
           >
-            <Zap className="w-3.5 h-3.5 text-brand-purple fill-brand-purple" />
+            <Zap className="w-3.5 h-3.5 text-brand-purple fill-brand-purple transition-transform duration-200 group-hover:scale-110" />
             <span>Credit</span>
           </Link>
 
@@ -527,32 +562,31 @@ export default function TransactionReportPage() {
             variant="outline"
             onClick={fetchTransactions}
             disabled={loading}
-            className="border-white/10 bg-white/[0.04] hover:bg-white/[0.08] text-white text-xs cursor-pointer h-9 px-3 ml-1"
+            className="group border-white/15 bg-white/[0.04] hover:bg-white/[0.1] hover:border-white/30 hover:-translate-y-0.5 hover:shadow-[0_6px_18px_rgba(255,255,255,0.08)] active:scale-95 text-white text-xs font-medium cursor-pointer h-9 px-3 ml-1 transition-all duration-200"
           >
-            <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${loading ? "animate-spin" : ""}`} />
+            <RefreshCw className={`w-3.5 h-3.5 mr-1.5 transition-transform duration-300 ${loading ? "animate-spin" : "group-hover:rotate-90"}`} />
             <span>Refresh</span>
           </Button>
 
           <Button
             variant="outline"
-            onClick={handleExportCSV}
-            disabled={filteredTransactions.length === 0}
-            className="border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 text-xs cursor-pointer h-9 px-3"
+            onClick={() => openExportDialog("csv")}
+            className="group border-emerald-500/35 bg-emerald-500/10 hover:bg-emerald-500/20 hover:border-emerald-400/60 hover:-translate-y-0.5 hover:shadow-[0_6px_20px_rgba(16,185,129,0.22)] active:scale-95 text-emerald-300 text-xs font-medium cursor-pointer h-9 px-3 transition-all duration-200"
           >
-            <FileSpreadsheet className="w-3.5 h-3.5 mr-1.5 text-emerald-400" />
+            <FileSpreadsheet className="w-3.5 h-3.5 mr-1.5 text-emerald-400 transition-transform duration-200 group-hover:-translate-y-0.5" />
             <span>Export CSV</span>
           </Button>
 
           <Button
             variant="outline"
-            onClick={handleExportPDF}
-            disabled={filteredTransactions.length === 0 || isExportingPdf}
-            className="border-purple-500/30 bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 text-xs cursor-pointer h-9 px-3"
+            onClick={() => openExportDialog("pdf")}
+            disabled={isExportingPdf}
+            className="group border-purple-500/35 bg-purple-500/10 hover:bg-purple-500/20 hover:border-purple-400/60 hover:-translate-y-0.5 hover:shadow-[0_6px_20px_rgba(168,85,247,0.24)] active:scale-95 text-purple-300 text-xs font-medium cursor-pointer h-9 px-3 transition-all duration-200"
           >
             {isExportingPdf ? (
               <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />
             ) : (
-              <FileText className="w-3.5 h-3.5 mr-1.5 text-purple-400" />
+              <FileText className="w-3.5 h-3.5 mr-1.5 text-purple-400 transition-transform duration-200 group-hover:-translate-y-0.5" />
             )}
             <span>Export PDF</span>
           </Button>
@@ -1234,6 +1268,133 @@ export default function TransactionReportPage() {
                 <Download className="w-3.5 h-3.5" />
                 <span>Download Official Receipt</span>
               </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Export CSV / PDF Scale Pop & Soft Focus Dialog */}
+      {exportDialogMode && (
+        <div
+          onClick={closeExportDialog}
+          style={{
+            animation: isClosingExportDialog
+              ? "txExportBackdropOut 220ms ease-in forwards"
+              : "txExportBackdropIn 260ms ease-out forwards",
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70"
+        >
+          <style>{`
+            @keyframes txExportBackdropIn {
+              from { opacity: 0; backdrop-filter: blur(0px); }
+              to { opacity: 1; backdrop-filter: blur(8px); }
+            }
+            @keyframes txExportBackdropOut {
+              from { opacity: 1; backdrop-filter: blur(8px); }
+              to { opacity: 0; backdrop-filter: blur(0px); }
+            }
+            @keyframes txExportScalePopIn {
+              0% {
+                opacity: 0;
+                transform: scale(0.72) translateY(8px);
+                filter: blur(6px);
+              }
+              70% {
+                opacity: 1;
+                transform: scale(1.035) translateY(-1px);
+                filter: blur(0px);
+              }
+              100% {
+                opacity: 1;
+                transform: scale(1) translateY(0px);
+                filter: blur(0px);
+              }
+            }
+            @keyframes txExportScalePopOut {
+              0% {
+                opacity: 1;
+                transform: scale(1);
+                filter: blur(0px);
+              }
+              100% {
+                opacity: 0;
+                transform: scale(0.72) translateY(6px);
+                filter: blur(4px);
+              }
+            }
+          `}</style>
+
+          <div
+            role="dialog"
+            aria-modal="true"
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              animation: isClosingExportDialog
+                ? "txExportScalePopOut 220ms cubic-bezier(0.4, 0, 1, 1) forwards"
+                : "txExportScalePopIn 340ms cubic-bezier(0.22, 1, 0.36, 1) forwards",
+            }}
+            className="relative w-full max-w-sm rounded-3xl bg-[#111322]/95 border border-white/15 p-6 text-center shadow-[0_24px_70px_rgba(0,0,0,0.85),0_0_45px_rgba(168,85,247,0.18)]"
+          >
+            <div
+              className={`w-11 h-11 mx-auto rounded-full flex items-center justify-center border ${
+                exportDialogMode === "csv"
+                  ? "bg-emerald-500/15 border-emerald-400/35 shadow-[0_0_20px_rgba(16,185,129,0.22)]"
+                  : "bg-purple-500/15 border-purple-400/35 shadow-[0_0_20px_rgba(168,85,247,0.22)]"
+              }`}
+            >
+              {exportSuccess ? (
+                <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+              ) : exportDialogMode === "csv" ? (
+                <FileSpreadsheet className="w-5 h-5 text-emerald-400" />
+              ) : (
+                <FileText className="w-5 h-5 text-purple-400" />
+              )}
+            </div>
+
+            <h3 className="mt-4 text-lg font-medium text-white tracking-tight">
+              {exportSuccess
+                ? "Report Downloaded"
+                : filteredTransactions.length === 0
+                  ? "No transactions yet"
+                  : exportDialogMode === "csv"
+                    ? "Export CSV report?"
+                    : "Export PDF report?"}
+            </h3>
+            <p className="mt-1.5 text-xs font-normal text-slate-400 leading-relaxed">
+              {filteredTransactions.length === 0
+                ? "There are currently no matching transactions to export. Upgrade or create a payment order to generate records."
+                : `${filteredTransactions.length} filtered transaction records will be exported as a ${exportDialogMode.toUpperCase()} audit file.`}
+            </p>
+
+            <div className="mt-5 grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={closeExportDialog}
+                className="h-10 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-medium text-slate-200 hover:text-white active:scale-95 transition-all cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmExport}
+                disabled={isExportingPdf}
+                className="h-10 rounded-full bg-gradient-to-r from-[#7d36fa] via-[#be32ff] to-[#f0449b] hover:opacity-95 text-xs font-medium text-white shadow-[0_6px_22px_rgba(190,50,255,0.35)] active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-60"
+              >
+                {isExportingPdf ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : exportSuccess ? (
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                ) : (
+                  <Download className="w-3.5 h-3.5" />
+                )}
+                <span>
+                  {filteredTransactions.length === 0
+                    ? "Okay"
+                    : exportSuccess
+                      ? "Downloaded"
+                      : `Export ${exportDialogMode.toUpperCase()}`}
+                </span>
+              </button>
             </div>
           </div>
         </div>
