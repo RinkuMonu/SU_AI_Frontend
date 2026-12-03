@@ -26,6 +26,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { subscriptionService } from "@/services/subscription.service";
 import { Subscription, CreditTransaction } from "@/types/subscription";
+import { SubscriptionHeaderNav } from "@/components/plans/SubscriptionHeaderNav";
 
 export default function CreditUsagePage() {
   const [subscription, setSubscription] = useState<Subscription | null>(null);
@@ -207,59 +208,14 @@ export default function CreditUsagePage() {
           </p>
         </div>
 
-        {/* Navigation Tabs (1st: Plan, 2nd: Transaction & AutoPay, 3rd: Credit) */}
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <Link
-            href="/subscription"
-            className="group inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-text-muted hover:text-white bg-surface border border-border hover:border-brand-purple/50 hover:bg-brand-purple/10 hover:-translate-y-0.5 hover:shadow-[0_6px_18px_rgba(190,50,255,0.18)] active:scale-95 transition-all duration-200 cursor-pointer shadow-sm"
-          >
-            <Crown className="w-3.5 h-3.5 text-brand-purple transition-transform duration-200 group-hover:scale-110" />
-            <span>Plan</span>
-          </Link>
-
-          <Link
-            href="/subscription/transactions"
-            className="group inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-text-muted hover:text-white bg-surface border border-border hover:border-brand-purple/50 hover:bg-brand-purple/10 hover:-translate-y-0.5 hover:shadow-[0_6px_18px_rgba(190,50,255,0.18)] active:scale-95 transition-all duration-200 cursor-pointer shadow-sm"
-          >
-            <FileText className="w-3.5 h-3.5 text-brand-purple transition-transform duration-200 group-hover:scale-110" />
-            <span>Transaction &amp; AutoPay</span>
-          </Link>
-
-          <Link
-            href="/subscription/credits"
-            className="group inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-white bg-brand-purple/20 border border-brand-purple/55 shadow-[0_0_18px_rgba(190,50,255,0.22)] hover:bg-brand-purple/30 hover:-translate-y-0.5 active:scale-95 transition-all duration-200"
-          >
-            <Zap className="w-3.5 h-3.5 text-brand-purple fill-brand-purple transition-transform duration-200 group-hover:scale-110" />
-            <span>Credit</span>
-          </Link>
-
-          <Button
-            variant="outline"
-            onClick={fetchCreditData}
-            disabled={loading}
-            className="group border-border hover:border-white/30 hover:bg-surface-elevated hover:-translate-y-0.5 hover:shadow-[0_6px_18px_rgba(255,255,255,0.08)] active:scale-95 text-white text-xs font-medium cursor-pointer ml-1 transition-all duration-200"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 mr-1.5 transition-transform duration-300 ${loading ? "animate-spin" : "group-hover:rotate-90"}`} />
-            <span>Refresh</span>
-          </Button>
-
-          <Button
-            variant="outline"
-            onClick={openExportDialog}
-            className="group border-border hover:border-purple-400/50 hover:bg-purple-500/10 hover:-translate-y-0.5 hover:shadow-[0_0_20px_rgba(168,85,247,0.22)] active:scale-95 text-white text-xs font-medium cursor-pointer transition-all duration-200"
-          >
-            <Download className="w-3.5 h-3.5 mr-1.5 text-purple-400 transition-transform duration-200 group-hover:-translate-y-0.5" />
-            <span>Export JSON</span>
-          </Button>
-
-          <Link
-            href="/subscription"
-            className="group inline-flex items-center gap-1 px-3.5 py-2 text-xs font-medium rounded-lg bg-gradient-to-r from-[#C026D3] to-[#9333EA] text-white shadow-md hover:brightness-110 hover:-translate-y-0.5 hover:shadow-[0_6px_22px_rgba(192,38,211,0.35)] active:scale-95 transition-all duration-200 cursor-pointer"
-          >
-            <Sparkles className="w-3.5 h-3.5 transition-transform duration-200 group-hover:rotate-12" />
-            <span>Get More Credits</span>
-          </Link>
-        </div>
+        <SubscriptionHeaderNav
+          activeTab="credits"
+          onRefresh={fetchCreditData}
+          refreshing={loading}
+          exportLabel="Export JSON"
+          onExport={openExportDialog}
+          showGetCredits
+        />
       </div>
 
       {error && (
