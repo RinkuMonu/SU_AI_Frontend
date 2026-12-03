@@ -85,7 +85,7 @@ export const navigation = [
     name: "Image and Reel Generation",
     icon: Share2,
     children: [
-      { id: "tour-nav-create-reel", name: "Create Reel", href: "/create/reel", comingSoon: true },
+      { id: "tour-nav-create-reel", name: "Create Reel", href: "/create/reel" },
       { id: "tour-nav-ai-post", name: "AI Post Maker", href: "/ai-post" },
       { id: "tour-nav-ai-calendar", name: "AI Calendar", href: "/ai-calendar" },
     ]
