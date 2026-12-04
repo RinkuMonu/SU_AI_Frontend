@@ -649,12 +649,7 @@ const influencerService = {
     }
   },
 
-  getDashboard: async (): Promise<{ success: boolean; data: InfluencerDashboardData }> => {
-    const res = await api.get('/api/v1/influencer/dashboard');
-    return res.data;
-  },
-
-  getMyContentSubmissions: async (): Promise<{ success: boolean; data: any[] }> => {
+  getDashboardSummary: async (): Promise<{ success: boolean; data: DashboardSummary }> => {
     try {
       const res = await api.get('/api/v1/influencer/content');
       return res.data;
@@ -933,37 +928,6 @@ const influencerService = {
     return {
       success: Boolean(res.data?.success ?? true),
       message: res.data?.message || 'Invitation declined.',
-    };
-  },
-
-  getDashboardSummary: async (): Promise<{ success: boolean; data: DashboardSummary }> => {
-    try {
-      const res = await api.get('/api/v1/influencer/dashboard');
-      const d = res.data?.data;
-      if (d) {
-        return {
-          success: true,
-          data: {
-            available_opportunities: d.recommended_business_opportunities?.length ?? 0,
-            new_opportunities: d.collaboration_requests_count ?? 0,
-            active_collaborations: d.active_collaborations_count ?? 0,
-            completed_collaborations: d.earnings?.completed_deals_count ?? 0,
-            total_earnings: d.earnings?.total_earnings ?? 0
-          }
-        };
-      }
-    } catch {
-      // Return zeroed summary rather than fabricated earnings
-    }
-    return {
-      success: false,
-      data: {
-        available_opportunities: 0,
-        new_opportunities: 0,
-        active_collaborations: 0,
-        completed_collaborations: 0,
-        total_earnings: 0
-      }
     };
   },
 

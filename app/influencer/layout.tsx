@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useSyncExternalStore, useRef, useMemo } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { 
   LayoutDashboard, 
   Briefcase, 
@@ -25,8 +25,7 @@ import {
   Headphones
 } from 'lucide-react';
 import { useAuth } from '@/components/auth/AuthProvider';
-import influencerService, { InfluencerProfile, InfluencerDashboardData } from '@/services/influencer.service';
-import marketplaceService, { HiringRequest } from '@/services/marketplace.service';
+import influencerService, { InfluencerProfile } from '@/services/influencer.service';
 import { chatService } from '@/services/chat.service';
 import { influencerSocialService } from '@/services/influencer-social.service';
 import { creatorOnboardingService } from '@/services/creator-onboarding.service';
@@ -100,7 +99,6 @@ const formatRelativeNotifTime = (ts?: string) => {
 };
 export default function InfluencerLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const router = useRouter();
   const { logout, user } = useAuth();
   const userExtras = user as (typeof user & LayoutUserExtras) | null;
   const userId = userExtras?.id || userExtras?._id;
@@ -249,121 +247,6 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
     }).catch(() => {});
   }, [user, userId, pathname]);
 
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    try {
-      const savedReads = localStorage.getItem(`creator_read_notifications_${userId || 'guest'}`);
-      if (savedReads) {
-        const parsed = JSON.parse(savedReads);
-        if (parsed && typeof parsed === 'object') setReadNotificationIds(parsed);
-      }
-    } catch {}
-  }, [userId]);
-
-  useEffect(() => {
-    if (!showNotifications) return;
-    const handleClickOutside = (e: MouseEvent) => {
-      if (notificationRef.current && !notificationRef.current.contains(e.target as Node)) {
-        setShowNotifications(false);
-      }
-    };
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setShowNotifications(false);
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('keydown', handleEscape);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleEscape);
-    };
-  }, [showNotifications]);
-
-  const notifications = useMemo<LayoutNotification[]>(() => {
-    const items: LayoutNotification[] = [];
-
-    for (const hr of hiringRequests) {
-      items.push({
-        id: `hr-${hr.id || hr.hiring_request_id}`,
-        title: `Campaign Offer: ${hr.campaign_name || 'Collaboration'}`,
-        description: `${hr.business_name || 'Business'} • Status: ${String(hr.status || 'Pending').replace(/_/g, ' ')}`,
-        timestamp: hr.updated_at || hr.created_at || '',
-        href: '/influencer/brand-offers',
-        type: 'offer',
-      });
-    }
-
-    if (dashboardData?.recent_activity?.length) {
-      for (const act of dashboardData.recent_activity) {
-        items.push({
-          id: `act-${act.id}`,
-          title: act.title,
-          description: act.description,
-          timestamp: act.timestamp,
-          href: '/influencer/collaborations',
-          type: 'collaboration',
-        });
-      }
-    }
-
-    if (unreadChatCount > 0) {
-      items.push({
-        id: `unread-chats-${unreadChatCount}`,
-        title: `${unreadChatCount} Unread Chat Message${unreadChatCount === 1 ? '' : 's'}`,
-        description: 'You have unread brand messages awaiting your reply.',
-        timestamp: new Date().toISOString(),
-        href: '/influencer/chats',
-        type: 'message',
-      });
-    }
-
-    items.sort((a, b) => new Date(b.timestamp || 0).getTime() - new Date(a.timestamp || 0).getTime());
-    return items.slice(0, 10);
-  }, [hiringRequests, dashboardData, unreadChatCount]);
-
-  const unreadNotificationCount = useMemo(
-    () => notifications.filter((n) => !readNotificationIds[n.id]).length,
-    [notifications, readNotificationIds]
-  );
-
-  const markNotificationRead = (id: string) => {
-    setReadNotificationIds((prev) => {
-      const updated = { ...prev, [id]: true };
-      if (typeof window !== 'undefined') {
-        try {
-          localStorage.setItem(`creator_read_notifications_${userId || 'guest'}`, JSON.stringify(updated));
-        } catch {}
-      }
-      return updated;
-    });
-  };
-
-  const markAllNotificationsRead = () => {
-    const updated: Record<string, boolean> = { ...readNotificationIds };
-    for (const n of notifications) {
-      updated[n.id] = true;
-    }
-    setReadNotificationIds(updated);
-    if (typeof window !== 'undefined') {
-      try {
-        localStorage.setItem(`creator_read_notifications_${userId || 'guest'}`, JSON.stringify(updated));
-      } catch {}
-    }
-  };
-
-  const handleHeaderSearchChange = (value: string) => {
-    setHeaderSearchQuery(value);
-    if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent('influencer-header-search', { detail: value }));
-    }
-  };
-
-  const activeHeaderMeta = useMemo(() => {
-    const matched = ROUTE_HEADER_META.find((item) =>
-      item.exact ? pathname === item.match : pathname?.startsWith(item.match)
-    );
-    return matched || ROUTE_HEADER_META[0];
-  }, [pathname]);
-
   // STRICT 8 NAVIGATION ITEMS SPECIFIED BY REQUIREMENT B
   const navigationItems: NavItem[] = [
     { name: 'Dashboard', href: '/influencer', icon: LayoutDashboard },
@@ -387,62 +270,6 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
   const userInitial = displayName.charAt(0).toUpperCase();
   const isChats = pathname?.startsWith('/influencer/chats');
   const isPortfolio = pathname === '/influencer/portfolio';
-
-  const handleCreatorLogout = () => {
-    try {
-      if (typeof window !== 'undefined') {
-        sessionStorage.removeItem('dhandagrow_creator_signup_snackbar');
-        sessionStorage.removeItem('dhandagrow_creator_login_snackbar');
-      }
-    } catch {}
-    logout();
-  };
-
-  const renderSignupSnackbar = (wrapperClassName: string) => {
-    if (!snackbarVariant) return null;
-    const isSignup = snackbarVariant === 'signup';
-    return (
-      <div
-        role="status"
-        aria-live="polite"
-        className={`relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0e241f] via-[#0b132b] to-[#141028] border border-emerald-400/40 px-3.5 py-3 shadow-[0_14px_38px_rgba(0,0,0,0.65)] backdrop-blur-xl animate-in fade-in slide-in-from-bottom-3 duration-300 ${wrapperClassName}`}
-      >
-        <div className="flex items-start gap-2.5 pb-1">
-          <div className="w-7 h-7 rounded-lg bg-emerald-500/15 border border-emerald-400/35 flex items-center justify-center shrink-0 mt-0.5">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-xs font-normal text-white leading-tight">
-              {isSignup ? 'Sign Up Successful!' : 'Login Successful!'}
-            </p>
-            <p className="text-[11px] font-normal text-slate-300 mt-0.5 leading-snug">
-              {isSignup ? 'Welcome to your Creator Dashboard.' : 'Welcome back to your Creator Dashboard.'}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={handleDismissSnackbar}
-            aria-label="Dismiss notification"
-            className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
-          >
-            <X className="w-3.5 h-3.5" />
-          </button>
-        </div>
-
-        {/* Animated bottom progress line: shrinks from blue to green then auto-closes */}
-        <div className="absolute inset-x-0 bottom-0 h-[3px] bg-white/10 overflow-hidden">
-          <div
-            style={{
-              width: snackbarBarActive ? '0%' : '100%',
-              backgroundColor: snackbarBarActive ? '#22c55e' : '#3b82f6',
-              transition: 'width 4450ms linear, background-color 4450ms linear',
-            }}
-            className="h-full rounded-full"
-          />
-        </div>
-      </div>
-    );
-  };
 
   return (
     <div className={`min-h-screen bg-[#08090d] text-white antialiased selection:bg-[#be32ff]/30 relative ${isChats ? 'h-[100dvh] overflow-hidden md:h-auto md:overflow-visible' : ''}`}>
@@ -517,9 +344,6 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
           })}
         </div>
 
-        {/* Bottom Side-Panel Signup Successful Snackbar */}
-        {renderSignupSnackbar('mx-3 mb-2.5')}
-
         {/* Creator Identity & Logout */}
         <div className="p-3 border-t border-white/10 bg-[#07080d]/90 space-y-2">
           <div className="flex items-center gap-2.5 p-2 rounded-xl bg-white/[0.03] border border-white/5">
@@ -557,7 +381,7 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
             </div>
           </div>
           <button
-            onClick={handleCreatorLogout}
+            onClick={() => logout()}
             className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-400/80 hover:text-rose-300 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition-all cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" />
@@ -618,7 +442,7 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
             </div>
             <div className="pt-3 border-t border-white/10">
               <button
-                onClick={() => { setMobileMenuOpen(false); handleCreatorLogout(); }}
+                onClick={() => { setMobileMenuOpen(false); logout(); }}
                 className="w-full flex items-center justify-center gap-2 py-2 text-xs font-semibold text-rose-400 hover:bg-rose-500/10 rounded-lg"
               >
                 <LogOut className="w-4 h-4" />
@@ -631,225 +455,11 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
       )}
 
       {/* Main Content Area */}
-      <div
-        ref={contentWrapperRef}
-        className={`w-full md:pl-64 flex flex-col bg-[#08090d] min-w-0 ${isChats ? 'h-[calc(100dvh-4rem)] md:h-auto md:min-h-screen overflow-hidden md:overflow-x-clip' : 'min-h-screen overflow-x-clip'}`}
-      >
+      <div className={`w-full md:pl-64 flex flex-col bg-[#08090d] min-w-0 ${isChats ? 'h-[calc(100dvh-4rem)] md:h-auto md:min-h-screen overflow-hidden md:overflow-x-hidden' : 'min-h-screen overflow-x-hidden'}`}>
         <main className={`flex-1 w-full max-w-7xl mx-auto min-w-0 flex flex-col ${isChats ? 'p-0 sm:p-5 md:p-6 h-full' : isPortfolio ? 'p-3 sm:p-5 md:p-6 pb-1 sm:pb-2' : 'p-3 sm:p-5 md:p-6'}`}>
-          {/* Global Creator Dashboard Header across all sidebar screens */}
-          <header
-            className={`relative z-30 flex items-center justify-between gap-3 px-4 sm:px-5 py-3 rounded-2xl bg-[#0e0f19]/90 border border-white/10 backdrop-blur-xl shadow-lg shrink-0 ${
-              isChats ? 'mx-3 mt-3 sm:mx-0 sm:mt-0 mb-4' : 'mb-5 sm:mb-6'
-            }`}
-          >
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-gradient-to-r from-[#be32ff] to-[#f0449b] shrink-0" />
-                <h2 className="text-sm sm:text-base font-medium text-white tracking-tight truncate">
-                  {activeHeaderMeta.title}
-                </h2>
-              </div>
-              <p className="text-[11px] text-neutral-400 font-normal truncate hidden sm:block pl-4">
-                {activeHeaderMeta.subtitle}
-              </p>
-            </div>
-
-            {/* Right Header Icons: Search, Notification Bell, Profile Avatar */}
-            <div className="flex items-center gap-2.5 shrink-0">
-              {/* Expandable Search */}
-              <div className="relative flex items-center">
-                {showHeaderSearch ? (
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      if (pathname !== '/influencer' && pathname !== '/influencer/opportunities') {
-                        router.push('/influencer/opportunities');
-                      }
-                    }}
-                    className="relative animate-in fade-in duration-200"
-                  >
-                    <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-neutral-400" />
-                    <input
-                      type="text"
-                      value={headerSearchQuery}
-                      onChange={(e) => handleHeaderSearchChange(e.target.value)}
-                      placeholder="Search opportunities..."
-                      aria-label="Search opportunities"
-                      className="w-36 sm:w-52 h-9 pl-8 pr-7 rounded-full bg-black/70 border border-white/20 text-xs text-white placeholder:text-neutral-400 focus:outline-none focus:border-[#be32ff] backdrop-blur-md"
-                      autoFocus
-                    />
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setShowHeaderSearch(false);
-                        handleHeaderSearchChange('');
-                      }}
-                      aria-label="Clear search"
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-white cursor-pointer"
-                    >
-                      <X className="w-3 h-3" />
-                    </button>
-                  </form>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setShowHeaderSearch(true)}
-                    className="w-9 h-9 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-neutral-300 hover:text-white transition-colors cursor-pointer shrink-0"
-                    title="Search opportunities"
-                    aria-label="Search opportunities"
-                  >
-                    <Search className="w-4 h-4" />
-                  </button>
-                )}
-              </div>
-
-              {/* Notification Bell + Interactive Dropdown Panel */}
-              <div className="relative" ref={notificationRef}>
-                <button
-                  type="button"
-                  onClick={() => setShowNotifications((prev) => !prev)}
-                  aria-expanded={showNotifications}
-                  aria-haspopup="true"
-                  aria-label="Notifications"
-                  className="w-9 h-9 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-neutral-300 hover:text-white transition-colors relative shrink-0 cursor-pointer"
-                  title="Notifications"
-                >
-                  <Bell className="w-4 h-4" />
-                  {unreadNotificationCount > 0 && (
-                    <span
-                      aria-label={`${unreadNotificationCount} unread notifications`}
-                      className="min-w-[16px] h-4 px-1 rounded-full bg-[#f0449b] text-[9px] font-semibold text-white flex items-center justify-center absolute -top-1 -right-1 ring-2 ring-[#0e0f19]"
-                    >
-                      {unreadNotificationCount > 9 ? '9+' : unreadNotificationCount}
-                    </span>
-                  )}
-                </button>
-
-                {showNotifications && (
-                  <div
-                    role="region"
-                    aria-label="Notifications panel"
-                    className="absolute right-0 mt-2 w-80 sm:w-96 max-w-[calc(100vw-2rem)] rounded-2xl bg-[#0e0f19] border border-white/15 shadow-2xl shadow-black/70 overflow-hidden z-50 animate-in fade-in slide-in-from-top-2 duration-150"
-                  >
-                    <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between gap-2 bg-white/[0.02]">
-                      <div className="flex items-center gap-2">
-                        <Bell className="w-4 h-4 text-[#f0449b]" />
-                        <h3 className="text-xs font-semibold text-white">Notifications</h3>
-                        {unreadNotificationCount > 0 && (
-                          <span className="px-1.5 py-0.5 rounded-full bg-[#f0449b]/20 text-[#f0449b] border border-[#f0449b]/30 text-[10px] font-medium">
-                            {unreadNotificationCount} new
-                          </span>
-                        )}
-                      </div>
-                      {notifications.length > 0 && unreadNotificationCount > 0 && (
-                        <button
-                          type="button"
-                          onClick={markAllNotificationsRead}
-                          className="text-[11px] text-purple-300 hover:text-white font-medium flex items-center gap-1 cursor-pointer transition-colors"
-                        >
-                          <CheckCheck className="w-3 h-3" />
-                          <span>Mark all read</span>
-                        </button>
-                      )}
-                    </div>
-
-                    <div className="max-h-80 overflow-y-auto divide-y divide-white/5 custom-scrollbar">
-                      {notifications.length === 0 ? (
-                        <div className="py-8 px-4 text-center space-y-1.5">
-                          <Bell className="w-7 h-7 text-neutral-600 mx-auto" />
-                          <p className="text-xs font-medium text-white">All caught up</p>
-                          <p className="text-[11px] text-neutral-400">
-                            No new notifications right now. Collaboration offers and updates will show here.
-                          </p>
-                        </div>
-                      ) : (
-                        notifications.map((notif) => {
-                          const isRead = Boolean(readNotificationIds[notif.id]);
-                          return (
-                            <Link
-                              key={notif.id}
-                              href={notif.href}
-                              onClick={() => {
-                                markNotificationRead(notif.id);
-                                setShowNotifications(false);
-                              }}
-                              className={`flex items-start gap-3 p-3.5 hover:bg-white/[0.04] transition-colors ${
-                                isRead ? 'opacity-70' : 'bg-purple-500/[0.04]'
-                              }`}
-                            >
-                              <div className="w-7 h-7 rounded-lg bg-purple-500/15 border border-purple-500/30 flex items-center justify-center shrink-0 mt-0.5">
-                                {notif.type === 'message' ? (
-                                  <MessageSquare className="w-3.5 h-3.5 text-[#be32ff]" />
-                                ) : notif.type === 'offer' ? (
-                                  <Sparkles className="w-3.5 h-3.5 text-[#f0449b]" />
-                                ) : (
-                                  <Briefcase className="w-3.5 h-3.5 text-emerald-400" />
-                                )}
-                              </div>
-                              <div className="min-w-0 flex-1 space-y-0.5">
-                                <div className="flex items-center justify-between gap-2">
-                                  <p className="text-xs font-medium text-white truncate">{notif.title}</p>
-                                  {!isRead && <span className="w-2 h-2 rounded-full bg-[#f0449b] shrink-0" />}
-                                </div>
-                                <p className="text-[11px] text-neutral-400 line-clamp-2">{notif.description}</p>
-                                <span className="text-[10px] text-neutral-500 block pt-0.5">
-                                  {formatRelativeNotifTime(notif.timestamp)}
-                                </span>
-                              </div>
-                            </Link>
-                          );
-                        })
-                      )}
-                    </div>
-
-                    <div className="px-4 py-2.5 border-t border-white/10 bg-white/[0.02] flex items-center justify-between">
-                      <Link
-                        href="/influencer/notifications"
-                        onClick={() => setShowNotifications(false)}
-                        className="text-[11px] font-medium text-[#be32ff] hover:text-[#d87aff] flex items-center gap-1 transition-colors"
-                      >
-                        <span>View all notifications</span>
-                        <ArrowRight className="w-3 h-3" />
-                      </Link>
-                      <button
-                        type="button"
-                        onClick={() => setShowNotifications(false)}
-                        className="text-[11px] text-neutral-400 hover:text-white cursor-pointer"
-                      >
-                        Close
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Profile Avatar Thumbnail */}
-              <Link
-                href="/influencer/profile"
-                className="w-9 h-9 rounded-full p-0.5 bg-gradient-to-tr from-[#fc9a5d] via-[#f0449b] to-[#be32ff] shadow-md shrink-0 cursor-pointer hover:scale-105 transition-transform"
-                title="Edit Profile"
-              >
-                <div className="w-full h-full rounded-full bg-[#0b0c13] overflow-hidden flex items-center justify-center">
-                  {!avatarError && resolvedSidebarAvatar ? (
-                    <img
-                      src={resolvedSidebarAvatar}
-                      alt={displayName}
-                      className="w-full h-full object-cover"
-                      onError={() => setFailedAvatarUrl(resolvedSidebarAvatar)}
-                    />
-                  ) : (
-                    <span className="text-xs font-semibold text-white">{userInitial}</span>
-                  )}
-                </div>
-              </Link>
-            </div>
-          </header>
           {children}
         </main>
       </div>
-
-      {/* Mobile Bottom-Left Signup Successful Snackbar */}
-      {renderSignupSnackbar('md:hidden fixed bottom-4 left-4 right-4 z-50')}
     </div>
   );
 }

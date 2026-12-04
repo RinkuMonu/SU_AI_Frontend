@@ -323,6 +323,7 @@ export default function InfluencerDashboard() {
 
   // Interactive Filters & UI States
   const [searchQuery, setSearchQuery] = useState('');
+  const [showSearchInput, setShowSearchInput] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [locationFilter, setLocationFilter] = useState('');
   const [refreshingBusinesses, setRefreshingBusinesses] = useState(false);
