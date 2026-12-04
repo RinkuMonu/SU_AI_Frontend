@@ -34,24 +34,24 @@ export const PhotoshootStepper: React.FC<PhotoshootStepperProps> = ({
   return (
     <div 
       style={{ fontFamily: "'Roboto', sans-serif", backgroundColor: "#071023" }}
-      className="w-full border border-[#232738] rounded-3xl px-5 sm:px-10 py-5 shadow-xl mb-6 relative"
+      className="w-full border border-[#232738] rounded-3xl px-5 sm:px-10 py-5 shadow-xl mb-6 relative animate-in fade-in slide-in-from-top-2 duration-500 hover:border-[#2e3450] hover:shadow-[0_0_30px_rgba(139,92,246,0.08)] transition-all duration-500"
     >
       <div className="relative max-w-4xl mx-auto">
         {/* Continuous inactive track behind circles */}
         <div className="absolute top-[22px] sm:top-[24px] left-6 sm:left-12 right-6 sm:right-12 h-[2px] bg-white/10 z-0" />
         
-        {/* Active glowing progress track */}
+        {/* Active glowing progress track — smooth width transition on step change */}
         <div 
           style={{ 
             width: `calc(${progressPercent}% * 0.88)`,
             background: "linear-gradient(90deg, #2F1262 0%, #8b5cf6 100%)" 
           }}
-          className="absolute top-[22px] sm:top-[24px] left-6 sm:left-12 h-[2px] shadow-[0_0_12px_rgba(139,92,246,0.55)] transition-all duration-300 ease-out z-0"
+          className="absolute top-[22px] sm:top-[24px] left-6 sm:left-12 h-[2px] shadow-[0_0_12px_rgba(139,92,246,0.55)] transition-all duration-700 ease-out z-0"
         />
 
         {/* Steps */}
         <div className="flex items-center justify-between relative z-10">
-          {steps.map((s) => {
+          {steps.map((s, idx) => {
             const isCompleted = s.step < currentStep;
             const isCurrent = s.step === currentStep;
             const isClickable = canNavigateToStep(s.step);
@@ -63,7 +63,8 @@ export const PhotoshootStepper: React.FC<PhotoshootStepperProps> = ({
                 type="button"
                 disabled={!isClickable}
                 onClick={() => onStepClick(s.step)}
-                className={`flex flex-col items-center group transition-all focus:outline-none ${
+                style={{ animationDelay: `${idx * 80}ms` }}
+                className={`flex flex-col items-center group transition-all duration-300 focus:outline-none animate-in fade-in slide-in-from-bottom-2 ${
                   isClickable ? "cursor-pointer" : "cursor-not-allowed opacity-60"
                 }`}
               >
@@ -74,35 +75,43 @@ export const PhotoshootStepper: React.FC<PhotoshootStepperProps> = ({
                       ? "linear-gradient(135deg, rgba(47, 18, 98, 0.6) 0%, rgba(20, 10, 45, 0.35) 100%)"
                       : "rgba(20, 26, 46, 0.4)",
                   }}
-                  className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center font-normal text-xs transition-all duration-300 z-10 ${
+                  className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center font-normal text-xs transition-all duration-300 z-10 relative ${
                     isCurrent
-                      ? "text-purple-100 border border-[#8b5cf6] shadow-[0_0_20px_rgba(139,92,246,0.45)] ring-4 ring-[#8b5cf6]/20 scale-105"
+                      ? "text-purple-100 border border-[#8b5cf6] shadow-[0_0_20px_rgba(139,92,246,0.5)] ring-4 ring-[#8b5cf6]/20 scale-110"
                       : isCompleted
-                      ? "text-purple-200 border border-[#8b5cf6]/50 shadow-md"
-                      : "text-slate-400 border border-[#26314c]/70 group-hover:border-slate-400 group-hover:text-slate-200"
+                      ? "text-purple-200 border border-[#8b5cf6]/50 shadow-md group-hover:scale-110 group-hover:shadow-[0_0_18px_rgba(139,92,246,0.4)] group-hover:border-[#8b5cf6]/80"
+                      : "text-slate-400 border border-[#26314c]/70 group-hover:border-purple-500/50 group-hover:text-purple-300 group-hover:scale-108 group-hover:shadow-[0_0_12px_rgba(139,92,246,0.25)]"
                   }`}
                 >
+                  {/* Ripple ring for active step */}
+                  {isCurrent && (
+                    <span className="absolute inset-0 rounded-full border-2 border-[#8b5cf6]/40 animate-ping" style={{ animationDuration: "2s" }} />
+                  )}
                   {isCompleted ? (
-                    <Check className="w-4 h-4 text-purple-200 stroke-[3]" />
+                    <Check className="w-4 h-4 text-purple-200 stroke-[3] transition-transform duration-300 group-hover:scale-110" />
                   ) : (
-                    <IconComponent className="w-4 h-4 sm:w-4.5 sm:h-4.5 text-inherit" />
+                    <IconComponent className={`w-4 h-4 sm:w-[18px] sm:h-[18px] text-inherit transition-transform duration-300 ${isCurrent ? "animate-pulse" : "group-hover:scale-115 group-hover:rotate-6"}`} />
                   )}
                 </div>
 
                 {/* Step Title */}
                 <div className="mt-2 text-center">
                   <span
-                    className={`text-[11px] sm:text-xs block transition-colors ${
+                    className={`text-[11px] sm:text-xs block transition-all duration-300 ${
                       isCurrent
                         ? "text-white font-medium"
                         : isCompleted
                         ? "text-slate-300 font-normal group-hover:text-white"
-                        : "text-slate-400 font-normal"
+                        : "text-slate-400 font-normal group-hover:text-slate-200"
                     }`}
                   >
                     <span className="hidden sm:inline">{s.step}. {s.title}</span>
                     <span className="inline sm:hidden">{s.step}. {s.shortTitle}</span>
                   </span>
+                  {/* Active indicator dot */}
+                  {isCurrent && (
+                    <span className="mt-1 mx-auto block w-1.5 h-1.5 rounded-full bg-[#8b5cf6] shadow-[0_0_6px_rgba(139,92,246,0.9)] animate-pulse" />
+                  )}
                 </div>
               </button>
             );
