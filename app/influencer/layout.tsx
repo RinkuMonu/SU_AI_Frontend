@@ -16,7 +16,8 @@ import {
   Menu, 
   X, 
   ShieldCheck,
-  Headphones
+  Headphones,
+  Wallet
 } from 'lucide-react';
 import { useAuth } from '@/components/auth/AuthProvider';
 import influencerService, { InfluencerProfile } from '@/services/influencer.service';
@@ -111,6 +112,7 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
     { name: 'Portfolio', href: '/influencer/portfolio', icon: FolderGit2 },
     { name: 'AI Content Studio', href: '/influencer/ai-studio', icon: Sparkles },
     { name: 'Analytics', href: '/influencer/analytics', icon: BarChart3 },
+    { name: 'Earnings & Payments', href: '/influencer/earnings', icon: Wallet },
     { name: 'Support', href: '/influencer/support', icon: Headphones },
     { name: 'Profile & Settings', href: '/influencer/profile', icon: Settings },
   ];
