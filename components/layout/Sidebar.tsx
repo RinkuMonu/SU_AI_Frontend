@@ -11,7 +11,6 @@ import {
   LogOut,
   Sparkles,
   MessageSquare,
-  Library,
   Share2,
   ChevronRight,
   Globe,
@@ -86,7 +85,7 @@ export const navigation = [
     name: "Image and Reel Generation",
     icon: Share2,
     children: [
-      { id: "tour-nav-create-reel", name: "Create Reel", href: "/create/reel", comingSoon: true },
+      { id: "tour-nav-create-reel", name: "Create Reel", href: "/create/reel" },
       { id: "tour-nav-ai-post", name: "AI Post Maker", href: "/ai-post" },
       { id: "tour-nav-ai-calendar", name: "AI Calendar", href: "/ai-calendar" },
     ]
@@ -104,7 +103,6 @@ export const navigation = [
   { id: "tour-nav-ppt-maker", name: "PPT Maker", href: "/ppt-maker", icon: Presentation },
   { id: "tour-nav-festivals", name: "Festival Engine", href: "/festivals", icon: PartyPopper },
   { id: "tour-nav-influencers", name: "Influencers", href: "/influencers", icon: Users },
-  { id: "tour-nav-content-library", name: "Plan Content (Calendar)", href: "/content-library", icon: Library },
   { id: "tour-nav-uni-ai", name: "UNI AI (Hinglish)", href: "/uni-ai", icon: Sparkles },
   {
     id: "tour-nav-social-platforms",

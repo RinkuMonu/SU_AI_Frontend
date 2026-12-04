@@ -24,6 +24,7 @@ import { businessService } from "@/services/business.service";
 import { AnalyticsData } from "@/types/analytics";
 import { CreditBalance } from "@/types/credits";
 import { normalizePlanId } from "@/lib/plan-onboarding";
+import { sanitizeUserNames } from "@/lib/user-name";
 import { AIInsights } from "@/components/ai/AIInsights";
 import { Insight } from "@/types/insights";
 import { TodaysMarketing } from "@/components/dashboard/TodaysMarketing";
@@ -156,18 +157,18 @@ export default function DashboardPage() {
           <h1 className="text-2xl sm:text-3xl font-normal tracking-tight text-white">
             {greeting},{" "}
             <span className="bg-gradient-to-r from-[#7d36fa] via-[#be32ff] via-[#f0449b] to-[#fc9a5d] bg-clip-text text-transparent font-normal">
-              {(
-              businessProfile?.name ||
-              businessProfile?.business_name ||
-              businessProfile?.businessName ||
-              user?.business_name ||
-              user?.businessName ||
-              (user?.name && !user.name.startsWith("User ") && user.name.trim() !== "User" && user.name.trim()) ||
-              (user?.fullName && !user.fullName.startsWith("User ") && user.fullName.trim() !== "User" && user.fullName.trim()) ||
-              (typeof window !== "undefined" && (localStorage.getItem("business_name") || localStorage.getItem("onboarding_business_name"))) ||
-              (user?.name && !user.name.startsWith("User ") && user.name.trim() !== "User" ? user.name : "") ||
-              "Business Owner"
-            )}
+              {
+                sanitizeUserNames(user).fullName ||
+                businessProfile?.name ||
+                businessProfile?.business_name ||
+                businessProfile?.businessName ||
+                user?.business_name ||
+                user?.businessName ||
+                (typeof window !== "undefined" &&
+                  (localStorage.getItem("business_name") ||
+                    localStorage.getItem("onboarding_business_name"))) ||
+                "Business Owner"
+              }
             </span>
             !
           </h1>
