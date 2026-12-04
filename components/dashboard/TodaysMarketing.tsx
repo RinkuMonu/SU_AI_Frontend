@@ -61,14 +61,14 @@ export function TodaysMarketing() {
           Today&apos;s Marketing
         </h2>
         <p className="text-sm sm:text-base text-slate-300 mt-1">
-          High-impact creative engines to generate posts, reels and avatars in seconds
+          Track today&apos;s posts, customer enquiries, and active campaigns at a glance.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {/* Card 1: Today's Post & Reel */}
         <Link href="/content?type=post" className="block group">
-          <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-[#0c1020] aspect-[16/10.5] sm:aspect-[16/10] hover:border-purple-500/50 hover:shadow-[0_14px_35px_rgba(190,50,255,0.25)] transition-all duration-300 hover:-translate-y-1">
+          <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-[#0c1020] aspect-[16/9] sm:aspect-[16/10] hover:border-purple-500/50 hover:shadow-[0_14px_35px_rgba(190,50,255,0.25)] transition-all duration-300 hover:-translate-y-1">
             <Image
               src="/images/dashboard/marketing-post-reel.jpg"
               alt="Today's Post & Reel"
@@ -88,7 +88,7 @@ export function TodaysMarketing() {
 
         {/* Card 2: Customer Enquiries */}
         <Link href="/messages" className="block group">
-          <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-[#0c1020] aspect-[16/10.5] sm:aspect-[16/10] hover:border-purple-500/50 hover:shadow-[0_14px_35px_rgba(190,50,255,0.25)] transition-all duration-300 hover:-translate-y-1">
+          <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-[#0c1020] aspect-[16/9] sm:aspect-[16/10] hover:border-purple-500/50 hover:shadow-[0_14px_35px_rgba(190,50,255,0.25)] transition-all duration-300 hover:-translate-y-1">
             <Image
               src="/images/dashboard/marketing-enquiries.jpg"
               alt="Customer Enquiries"
@@ -108,7 +108,7 @@ export function TodaysMarketing() {
 
         {/* Card 3: Campaign Running (Bigger image scale) */}
         <Link href="/campaigns" className="block group">
-          <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-[#0c1020] aspect-[16/10.5] sm:aspect-[16/10] hover:border-purple-500/50 hover:shadow-[0_14px_35px_rgba(190,50,255,0.25)] transition-all duration-300 hover:-translate-y-1">
+          <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-[#0c1020] aspect-[16/9] sm:aspect-[16/10] hover:border-purple-500/50 hover:shadow-[0_14px_35px_rgba(190,50,255,0.25)] transition-all duration-300 hover:-translate-y-1">
             <Image
               src="/images/dashboard/marketing-campaign.jpg"
               alt="Campaign Running"

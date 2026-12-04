@@ -1624,14 +1624,14 @@ export default function InfluencerDashboard() {
                   )}
 
                   {displayLocation ? (
-                    <span className="inline-flex items-center gap-1 text-neutral-300 font-medium text-xs ml-0.5">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-neutral-200 font-medium text-xs ml-0.5">
                       <MapPin className="w-3 h-3 text-[#f0449b]" />
                       <span>{displayLocation}</span>
                     </span>
                   ) : (
                     <Link
                       href="/influencer/profile"
-                      className="inline-flex items-center gap-1 text-neutral-400 hover:text-white text-xs ml-0.5"
+                      className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-neutral-400 hover:text-white text-xs ml-0.5 transition-colors"
                     >
                       <MapPin className="w-3 h-3 text-neutral-500" />
                       <span>Location not set</span>

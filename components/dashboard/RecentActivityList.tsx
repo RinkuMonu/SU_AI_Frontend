@@ -19,7 +19,7 @@ const DEFAULT_ACTIVITIES: UserActivityItem[] = [
   {
     id: "act-1",
     title: "Created Post",
-    description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+    description: "AI-generated social media post ready for review and publishing.",
     category: "content",
     status: "Draft",
     timestamp: new Date().toISOString(),
@@ -28,7 +28,7 @@ const DEFAULT_ACTIVITIES: UserActivityItem[] = [
   {
     id: "act-2",
     title: "AI Created Studio",
-    description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+    description: "Photoshoot creative generated in Fashion AI Studio.",
     category: "ai_generation",
     status: "Completed",
     timestamp: new Date().toISOString(),
@@ -37,7 +37,7 @@ const DEFAULT_ACTIVITIES: UserActivityItem[] = [
   {
     id: "act-3",
     title: "Brand Profile Created",
-    description: "Lorem ipsum dolor sit amet, consectetur adipiscing elit.",
+    description: "Brand kit and profile preferences configured.",
     category: "social",
     status: "Draft",
     timestamp: new Date().toISOString(),

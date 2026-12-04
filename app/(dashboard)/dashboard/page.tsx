@@ -95,7 +95,7 @@ export default function DashboardPage() {
     {
       _id: "rec-1",
       title: "AI Recommendation",
-      description: analytics?.recommendation?.text || "Lorem ipsum dolor sit amet consectetur adipiscing elit do eiusmod tempor incididunt.",
+      description: analytics?.recommendation?.text || "Create a new reel or festive post today to boost your weekly engagement.",
       priority: "High",
       recommendedAction: "Take action now to improve your marketing score.",
       actionType: "Create Reel",
@@ -123,7 +123,7 @@ export default function DashboardPage() {
       <DashboardTour />
 
       {paymentSuccessMsg && (
-        <div className="p-4 bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 rounded-2xl flex items-center justify-between shadow-lg animate-in slide-in-from-top-2 duration-300">
+        <div className="p-4 bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg animate-in slide-in-from-top-2 duration-300">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-400 shrink-0">
               <CheckCircle2 className="w-5 h-5" />
@@ -152,7 +152,7 @@ export default function DashboardPage() {
       )}
 
       {/* Top Welcome Header with Gradient Name & Billing / Credits Pills */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-normal tracking-tight text-white">
             {greeting},{" "}
@@ -192,7 +192,7 @@ export default function DashboardPage() {
           {/* Plan - GROWTH | 1331 Credits pill matching Image 1 */}
           <Link
             href="/subscription"
-            className="inline-flex items-center gap-3 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-[#181132] hover:bg-[#201742] border border-[#5b21b6]/40 shadow-md transition-all group cursor-pointer text-xs sm:text-sm font-normal"
+            className="inline-flex flex-wrap items-center gap-2 sm:gap-3 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-[#181132] hover:bg-[#201742] border border-[#5b21b6]/40 shadow-md transition-all group cursor-pointer text-xs sm:text-sm font-normal"
             title="View Plan Details & Upgrade"
           >
             <div className="flex items-center gap-2">
@@ -208,7 +208,7 @@ export default function DashboardPage() {
             <span className="text-slate-500 font-normal">|</span>
             <div className="flex items-center gap-1.5 text-[#c084fc] font-normal">
               <Zap className="w-4 h-4 fill-[#c084fc] text-[#c084fc]" />
-              <span>{creditBalance ? creditBalance.credits_remaining : 1331} Credits</span>
+              <span>{creditBalance ? creditBalance.credits_remaining : 0} Credits</span>
             </div>
           </Link>
         </div>
@@ -217,7 +217,7 @@ export default function DashboardPage() {
       {/* 4 Stats Cards matching Reference Image 1, 2 (2F1262 & 071023) & 3 */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {/* 1. Post Created */}
-        <div className="relative rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-[#1d103a]/90 via-[#100c24]/95 to-[#071023] border border-[#2F1262]/60 hover:border-[#b18cf8]/50 hover:shadow-[0_8px_25px_rgba(47,18,98,0.35)] hover:-translate-y-1 transition-all duration-300 group shadow-sm">
+        <div className="relative h-full rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-[#1d103a]/90 via-[#100c24]/95 to-[#071023] border border-[#2F1262]/60 hover:border-[#b18cf8]/50 hover:shadow-[0_8px_25px_rgba(47,18,98,0.35)] hover:-translate-y-1 transition-all duration-300 group shadow-sm">
           <div className="flex items-start justify-between">
             <span className="text-3xl sm:text-4xl font-normal text-[#b18cf8] tracking-tight">
               {postsCount}
@@ -229,7 +229,7 @@ export default function DashboardPage() {
         </div>
 
         {/* 2. Reel Created */}
-        <div className="relative rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-[#1d103a]/90 via-[#100c24]/95 to-[#071023] border border-[#2F1262]/60 hover:border-[#b18cf8]/50 hover:shadow-[0_8px_25px_rgba(47,18,98,0.35)] hover:-translate-y-1 transition-all duration-300 group shadow-sm">
+        <div className="relative h-full rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-[#1d103a]/90 via-[#100c24]/95 to-[#071023] border border-[#2F1262]/60 hover:border-[#b18cf8]/50 hover:shadow-[0_8px_25px_rgba(47,18,98,0.35)] hover:-translate-y-1 transition-all duration-300 group shadow-sm">
           <div className="flex items-start justify-between">
             <span className="text-3xl sm:text-4xl font-normal text-[#b18cf8] tracking-tight">
               {reelsCount}
@@ -244,7 +244,7 @@ export default function DashboardPage() {
         </div>
 
         {/* 3. AI Generations */}
-        <div className="relative rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-[#1d103a]/90 via-[#100c24]/95 to-[#071023] border border-[#2F1262]/60 hover:border-[#b18cf8]/50 hover:shadow-[0_8px_25px_rgba(47,18,98,0.35)] hover:-translate-y-1 transition-all duration-300 group shadow-sm">
+        <div className="relative h-full rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-[#1d103a]/90 via-[#100c24]/95 to-[#071023] border border-[#2F1262]/60 hover:border-[#b18cf8]/50 hover:shadow-[0_8px_25px_rgba(47,18,98,0.35)] hover:-translate-y-1 transition-all duration-300 group shadow-sm">
           <div className="flex items-start justify-between">
             <span className="text-3xl sm:text-4xl font-normal text-[#b18cf8] tracking-tight">
               {aiGensCount}
@@ -283,10 +283,10 @@ export default function DashboardPage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {/* Card 1: Post Created (Full-box image with text overlay at bottom) */}
           <Link href="/ai-post" className="block group">
-            <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-[#0c1020] aspect-[16/10.5] sm:aspect-[16/10] hover:border-purple-500/50 hover:shadow-[0_14px_35px_rgba(190,50,255,0.25)] transition-all duration-300 hover:-translate-y-1">
+            <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-[#0c1020] aspect-[16/9] sm:aspect-[16/10] hover:border-purple-500/50 hover:shadow-[0_14px_35px_rgba(190,50,255,0.25)] transition-all duration-300 hover:-translate-y-1">
               <Image
                 src="/images/dashboard/quick-action-post.jpg"
                 alt="Post Created"
@@ -308,9 +308,9 @@ export default function DashboardPage() {
           <div
             onClick={(e) => e.preventDefault()}
             title="Create Reel is coming soon"
-            className="block group cursor-not-allowed select-none opacity-85"
+            className="block group cursor-pointer select-none opacity-85"
           >
-            <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-[#0c1020] aspect-[16/10.5] sm:aspect-[16/10] hover:border-purple-500/50 hover:shadow-[0_14px_35px_rgba(190,50,255,0.25)] transition-all duration-300">
+            <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-[#0c1020] aspect-[16/9] sm:aspect-[16/10] hover:border-purple-500/50 hover:shadow-[0_14px_35px_rgba(190,50,255,0.25)] transition-all duration-300 hover:-translate-y-1">
               <Image
                 src="/images/dashboard/quick-action-reel.jpg"
                 alt="Reel Created"
@@ -333,12 +333,12 @@ export default function DashboardPage() {
 
           {/* Card 3: AI Avatar (Full-box image with text overlay at bottom - Scaled larger) */}
           <Link href="/fashion-ai/photoshoot" className="block group">
-            <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-[#0c1020] aspect-[16/10.5] sm:aspect-[16/10] hover:border-purple-500/50 hover:shadow-[0_14px_35px_rgba(190,50,255,0.25)] transition-all duration-300 hover:-translate-y-1">
+            <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-[#0c1020] aspect-[16/9] sm:aspect-[16/10] hover:border-purple-500/50 hover:shadow-[0_14px_35px_rgba(190,50,255,0.25)] transition-all duration-300 hover:-translate-y-1">
               <Image
                 src="/images/dashboard/quick-action-avatar.jpg"
                 alt="AI Avatar"
                 fill
-                className="object-cover object-[center_top] scale-110 group-hover:scale-115 transition-transform duration-500"
+                className="object-cover object-[center_top] scale-105 group-hover:scale-110 transition-transform duration-500"
               />
               <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 pt-12 sm:pt-16 bg-gradient-to-t from-black/90 via-black/40 to-transparent z-10 flex flex-col justify-end">
                 <h3 className="text-lg sm:text-xl font-normal text-white group-hover:text-purple-300 transition-colors leading-snug">
