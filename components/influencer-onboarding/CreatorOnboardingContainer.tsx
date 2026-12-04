@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { CreatorStepper } from "./CreatorStepper";
 import { Step1Welcome } from "./Step1Welcome";
@@ -20,7 +20,7 @@ import { Loader2, AlertCircle } from "lucide-react";
 
 export const CreatorOnboardingContainer: React.FC = () => {
   const router = useRouter();
-  const { user, isLoading: isAuthLoading } = useAuth();
+  const { user, isLoading: isAuthLoading, refreshUser } = useAuth();
   const userId = user?.id || (user as any)?._id || (user as any)?.userId;
 
   const [data, setData] = useState<CreatorOnboardingData>(INITIAL_ONBOARDING_DATA);
@@ -39,6 +39,12 @@ export const CreatorOnboardingContainer: React.FC = () => {
 
         // If the backend confirms onboarding is ALREADY completed, route to Influencer Dashboard immediately
         if (loaded.isCompleted) {
+          try {
+            if (typeof window !== "undefined") {
+              sessionStorage.setItem("dhandagrow_creator_login_snackbar", "1");
+              localStorage.removeItem(`dhandagrow_creator_login_snackbar_dismissed_${userId || "default"}`);
+            }
+          } catch (_) {}
           router.replace("/influencer");
           return;
         }
@@ -101,6 +107,8 @@ export const CreatorOnboardingContainer: React.FC = () => {
       const nextStep = 2;
       setData((prev) => ({ ...prev, step: nextStep }));
       await creatorOnboardingService.saveProgressStep(nextStep, userId);
+    } catch (_) {
+      // Progress sync is best-effort for Step 1 welcome transition
     } finally {
       setIsSaving(false);
     }
@@ -179,6 +187,13 @@ export const CreatorOnboardingContainer: React.FC = () => {
     setSaveError(null);
     const res = await creatorOnboardingService.completeOnboarding(data, userId);
     if (res.success) {
+      try {
+        if (typeof window !== "undefined") {
+          sessionStorage.setItem("dhandagrow_creator_signup_snackbar", "1");
+          localStorage.removeItem(`dhandagrow_creator_signup_snackbar_dismissed_${userId || "default"}`);
+          localStorage.setItem(`dhandagrow_creator_login_snackbar_dismissed_${userId || "default"}`, "1");
+        }
+      } catch (_) {}
       // ONLY now upon verified backend completion, advance to Step 7 Celebration!
       setData((prev) => ({
         ...prev,
@@ -189,9 +204,54 @@ export const CreatorOnboardingContainer: React.FC = () => {
     }
   };
 
-  const handleGoToDashboard = () => {
+  const handleGoToDashboard = async () => {
+    try {
+      await refreshUser();
+    } catch (_) {}
+    try {
+      if (typeof window !== "undefined") {
+        sessionStorage.setItem("dhandagrow_creator_signup_snackbar", "1");
+        localStorage.removeItem(`dhandagrow_creator_signup_snackbar_dismissed_${userId || "default"}`);
+        localStorage.setItem(`dhandagrow_creator_login_snackbar_dismissed_${userId || "default"}`, "1");
+      }
+    } catch (_) {}
     router.replace("/influencer");
   };
+
+  const currentStep = data.step;
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // Reset scroll to top on step transitions & notify Lenis immediately
+  useEffect(() => {
+    if (isAuthLoading || isInitializing) return;
+    if (typeof window === "undefined") return;
+    const lenis = (window as any).__lenis || (window as any).lenis;
+    if (lenis) {
+      if (typeof lenis.resize === "function") lenis.resize();
+      if (typeof lenis.scrollTo === "function") {
+        lenis.scrollTo(0, { immediate: true });
+      }
+    } else {
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+  }, [currentStep, isAuthLoading, isInitializing]);
+
+  // Keep Lenis scroll bounds accurate whenever step content resizes (e.g. toggling custom niche input)
+  useEffect(() => {
+    if (typeof window === "undefined" || !containerRef.current) return;
+    const el = containerRef.current;
+    const resizeLenis = () => {
+      const lenis = (window as any).__lenis || (window as any).lenis;
+      if (lenis && typeof lenis.resize === "function") {
+        lenis.resize();
+      }
+    };
+    resizeLenis();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => resizeLenis());
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [currentStep, isAuthLoading, isInitializing]);
 
   if (isAuthLoading || isInitializing) {
     return (
@@ -206,19 +266,40 @@ export const CreatorOnboardingContainer: React.FC = () => {
     );
   }
 
-  const currentStep = data.step;
-
   return (
-    <div className="min-h-screen relative overflow-x-hidden bg-[#071023] text-white flex flex-col justify-between selection:bg-[#BE32FF] selection:text-white">
-      {/* Background ambient gradient glow matching design */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[350px] bg-gradient-to-b from-[#6B21A8]/20 via-[#BE32FF]/10 to-transparent blur-[140px] pointer-events-none -z-10" />
-      <div className="absolute bottom-0 right-1/4 w-[500px] h-[300px] bg-gradient-to-tl from-[#EC4899]/15 via-[#A855F7]/10 to-transparent blur-[120px] pointer-events-none -z-10" />
+    <div
+      ref={containerRef}
+      className="min-h-screen relative overflow-x-clip bg-[#071023] text-white flex flex-col justify-between selection:bg-[#BE32FF] selection:text-white"
+    >
+      {currentStep === 1 ? (
+        <>
+          {/* Full-bleed Studio Hero Background matching reference */}
+          <div className="pointer-events-none absolute inset-0 overflow-hidden z-0">
+            <img
+              src="/images/creator-onboarding-studio.jpg"
+              alt=""
+              aria-hidden="true"
+              className="h-full w-full object-cover object-[75%_center] sm:object-right opacity-90"
+            />
+            {/* Seamless midnight-navy gradient blend on the left & top/bottom */}
+            <div className="absolute inset-0 bg-gradient-to-r from-[#071023] via-[#071023]/90 via-[44%] to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-b from-[#071023]/75 via-transparent to-[#071023]/70" />
+          </div>
+        </>
+      ) : (
+        <>
+          {/* Background ambient gradient glow matching design */}
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[350px] bg-gradient-to-b from-[#6B21A8]/20 via-[#BE32FF]/10 to-transparent blur-[140px] pointer-events-none -z-10" />
+          <div className="absolute bottom-0 right-1/4 w-[500px] h-[300px] bg-gradient-to-tl from-[#EC4899]/15 via-[#A855F7]/10 to-transparent blur-[120px] pointer-events-none -z-10" />
+        </>
+      )}
 
       {/* Main Container */}
-      <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 py-5 sm:py-7 flex-1 flex flex-col">
+      <div className="relative z-10 w-full max-w-7xl px-4 sm:px-10 lg:px-14 py-4 sm:py-5 mx-auto flex-1 flex flex-col overflow-x-hidden">
         {/* Top Header & Horizontal Progress Tracker */}
         <CreatorStepper
           currentStep={currentStep}
+          onBack={currentStep === 1 ? () => router.push("/select-role") : handleBackStep}
           onStepClick={(s) => {
             if (s < currentStep) {
               handleGoToStep(s);
@@ -242,9 +323,9 @@ export const CreatorOnboardingContainer: React.FC = () => {
         )}
 
         {/* Step Component Content */}
-        <main className="flex-1 flex flex-col justify-center">
+        <main className={`relative z-20 flex-1 flex flex-col ${currentStep === 1 ? "justify-start pt-0 pb-10" : "justify-start pt-1 pb-14"}`}>
           {currentStep === 1 && (
-            <Step1Welcome onNext={handleStep1Next} />
+            <Step1Welcome onNext={handleStep1Next} isSaving={isSaving} />
           )}
 
           {currentStep === 2 && (
@@ -255,6 +336,7 @@ export const CreatorOnboardingContainer: React.FC = () => {
               bio={data.bio}
               location={data.location}
               gender={data.gender}
+              isSaving={isSaving}
               onUpdate={handleUpdate}
               onNext={handleStep2Next}
               onBack={handleBackStep}
@@ -265,6 +347,7 @@ export const CreatorOnboardingContainer: React.FC = () => {
             <Step3Niche
               selectedNiches={data.niches}
               customNiche={data.customNiche}
+              isSaving={isSaving}
               onUpdate={handleUpdate}
               onNext={handleStep3Next}
               onBack={handleBackStep}
@@ -274,6 +357,7 @@ export const CreatorOnboardingContainer: React.FC = () => {
           {currentStep === 4 && (
             <Step4Social
               socialAccounts={data.socialAccounts}
+              isSaving={isSaving}
               onUpdate={handleUpdate}
               onNext={handleStep4Next}
               onBack={handleBackStep}
@@ -283,6 +367,7 @@ export const CreatorOnboardingContainer: React.FC = () => {
           {currentStep === 5 && (
             <Step5Goals
               selectedGoals={data.goals}
+              isSaving={isSaving}
               onUpdate={handleUpdate}
               onNext={handleStep5Next}
               onBack={handleBackStep}
@@ -304,11 +389,26 @@ export const CreatorOnboardingContainer: React.FC = () => {
               onGoToDashboard={handleGoToDashboard}
             />
           )}
+
+          {/* Bottom-visible Save Error notice right below step content so it's never hidden above scroll */}
+          {saveError && (
+            <div className="max-w-2xl mx-auto w-full mt-4 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0 text-rose-400" />
+              <span className="flex-1">{saveError}</span>
+              <button
+                type="button"
+                onClick={() => setSaveError(null)}
+                className="text-rose-400 hover:text-white text-xs cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+          )}
         </main>
       </div>
 
       {/* Subtle bottom decorative purple-pink wavy accent bar */}
-      <div className="h-1 w-full bg-gradient-to-r from-transparent via-[#BE32FF]/40 to-transparent opacity-60" />
+      <div className="pointer-events-none h-1 w-full bg-gradient-to-r from-transparent via-[#BE32FF]/40 to-transparent opacity-60" />
     </div>
   );
 };

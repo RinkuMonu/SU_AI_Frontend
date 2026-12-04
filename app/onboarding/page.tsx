@@ -99,6 +99,7 @@ import { PlatformIcon } from "@/components/onboarding/PlatformIcon";
 import { AvailablePlansModal } from "@/components/plans/AvailablePlansModal";
 import { contentService } from "@/services/content.service";
 import { GeneratedPost } from "@/types/content";
+import { resetSocialModalCooldown, resetPlanModalCooldown } from "@/lib/popup-coordinator";
 
 type AccountType = "user" | "business" | "influencer";
 
@@ -361,13 +362,16 @@ export default function OnboardingPage() {
       router.replace("/onboarding/influencer");
       return;
     }
-    const isCompleted = Boolean(
+    const explicitCompleted = Boolean(
       user.onboardingCompleted ||
       (user as any).onboarding_completed ||
       (user as any).is_completed ||
-      (user as any).businessName ||
-      (user as any).business_name ||
       (user as any).onboarding_status === "completed"
+    );
+    const hasActiveOnboardingStep =
+      typeof window !== "undefined" && Boolean(sessionStorage.getItem("onboarding_step"));
+    const isCompleted = explicitCompleted || (
+      !hasActiveOnboardingStep && Boolean((user as any).businessName || (user as any).business_name)
     );
     if (isCompleted) {
       router.replace("/dashboard");
@@ -679,6 +683,7 @@ export default function OnboardingPage() {
   const [isNotifySubmitted, setIsNotifySubmitted] = useState(false);
   const [generatedOnboardingPost, setGeneratedOnboardingPost] = useState<GeneratedPost | null>(null);
   const [isPhotoPickerOpen, setIsPhotoPickerOpen] = useState(false);
+  const [isRedirectingToDashboard, setIsRedirectingToDashboard] = useState(false);
 
   // ─── Limit & Credits Reached Dialog State ───
   const [limitModal, setLimitModal] = useState<{
@@ -1863,9 +1868,10 @@ export default function OnboardingPage() {
         website_url: websiteUrl,
       });
 
-      // Advance to Screen 4 (business_details_2)
+      // Advance to Screen 4 (business_details_2), or brand_preferences in flows like wholesale B2B
       const details2Idx = activeSteps.findIndex((s) => s.id === "business_details_2");
-      const target = details2Idx !== -1 ? details2Idx : currentStep + 1;
+      const brandIdx = activeSteps.findIndex((s) => s.id === "brand_preferences");
+      const target = details2Idx !== -1 ? details2Idx : (brandIdx !== -1 ? brandIdx : currentStep + 1);
       setCurrentStep(target);
       if (typeof window !== "undefined") {
         sessionStorage.setItem("onboarding_step", String(target));
@@ -1931,7 +1937,8 @@ export default function OnboardingPage() {
 
   const handleBrandPreferencesBack = () => {
     const details2Idx = activeSteps.findIndex((s) => s.id === "business_details_2");
-    const target = details2Idx !== -1 ? details2Idx : currentStep - 1;
+    const detailsIdx = activeSteps.findIndex((s) => s.id === "business_details");
+    const target = details2Idx !== -1 ? details2Idx : (detailsIdx !== -1 ? detailsIdx : currentStep - 1);
     setCurrentStep(target);
     if (typeof window !== "undefined") {
       sessionStorage.setItem("onboarding_step", String(target));
@@ -1998,9 +2005,10 @@ export default function OnboardingPage() {
         services_products_summary: businessDetails.products_services,
       });
 
-      // Advance to Screen 5: Brand Services & Audience (Image 2)
+      // Advance to Screen 5: Brand Services & Audience (Image 2), or website_photos when skipped (B2B)
       const servicesIdx = activeSteps.findIndex((s) => s.id === "brand_services");
-      const target = servicesIdx !== -1 ? servicesIdx : currentStep + 1;
+      const photosIdx = activeSteps.findIndex((s) => s.id === "website_photos");
+      const target = servicesIdx !== -1 ? servicesIdx : (photosIdx !== -1 ? photosIdx : currentStep + 1);
       setCurrentStep(target);
       if (typeof window !== "undefined") {
         sessionStorage.setItem("onboarding_step", String(target));
@@ -2070,7 +2078,8 @@ export default function OnboardingPage() {
   // ─── Screen 6: Website Photos Handlers (Pick the photos we should work with) ───
   const handleWebsitePhotosBack = () => {
     const brandServicesIdx = activeSteps.findIndex((s) => s.id === "brand_services");
-    const target = brandServicesIdx !== -1 ? brandServicesIdx : currentStep - 1;
+    const brandPrefsIdx = activeSteps.findIndex((s) => s.id === "brand_preferences");
+    const target = brandServicesIdx !== -1 ? brandServicesIdx : (brandPrefsIdx !== -1 ? brandPrefsIdx : currentStep - 1);
     setCurrentStep(target);
     if (typeof window !== "undefined") {
       sessionStorage.setItem("onboarding_step", String(target));
@@ -2130,13 +2139,17 @@ export default function OnboardingPage() {
         sessionStorage.setItem("website_selected_photos", JSON.stringify(selectedPhotos));
       }
 
-      await updateBrandKit({
-        selected_photos: selectedPhotos,
-      });
+      try {
+        await updateBrandKit({
+          selected_photos: selectedPhotos,
+        });
 
-      await OnboardingService.updateProgress({
-        selected_photos: selectedPhotos,
-      });
+        await OnboardingService.updateProgress({
+          selected_photos: selectedPhotos,
+        });
+      } catch (syncErr) {
+        console.warn("Non-blocking website photos sync notice:", syncErr);
+      }
 
       // Advance to common completion screen: "Let's make your first thing"
       const firstThingIdx = activeSteps.findIndex((s) => s.id === "first_thing");
@@ -2526,29 +2539,33 @@ export default function OnboardingPage() {
         sessionStorage.setItem("website_selected_photos", JSON.stringify(selectedMapsPhotos));
       }
 
-      await OnboardingService.completeGoogleMaps({
-        selected_photos: selectedMapsPhotos,
-        category: mapsCategory,
-        sub_category: mapsSubCategory,
-        promotion_text: mapsPromotion,
-        target_audience: mapsAudience,
-        differentiator: mapsDifferentiator,
-        logo_url: mapsLogoUrl,
-        website: mapsWebsiteUrl,
-      });
+      try {
+        await OnboardingService.completeGoogleMaps({
+          selected_photos: selectedMapsPhotos,
+          category: mapsCategory,
+          sub_category: mapsSubCategory,
+          promotion_text: mapsPromotion,
+          target_audience: mapsAudience,
+          differentiator: mapsDifferentiator,
+          logo_url: mapsLogoUrl,
+          website: mapsWebsiteUrl,
+        });
 
-      await updateBrandKit({
-        business_name: businessProfile.business_name,
-        business_category: mapsCategory,
-        selected_photos: selectedMapsPhotos,
-      });
+        await updateBrandKit({
+          business_name: businessProfile.business_name,
+          business_category: mapsCategory,
+          selected_photos: selectedMapsPhotos,
+        });
 
-      await OnboardingService.updateProgress({
-        business_name: businessProfile.business_name,
-        business_category: mapsCategory,
-        google_maps_url: selectedMapsPlace?.googleMapsUrl,
-        selected_photos: selectedMapsPhotos,
-      });
+        await OnboardingService.updateProgress({
+          business_name: businessProfile.business_name,
+          business_category: mapsCategory,
+          google_maps_url: selectedMapsPlace?.googleMapsUrl,
+          selected_photos: selectedMapsPhotos,
+        });
+      } catch (syncErr) {
+        console.warn("Non-blocking Maps photos sync notice:", syncErr);
+      }
 
       // Advance to common completion screen: "Let's make your first thing"
       const firstThingIdx = activeSteps.findIndex((s) => s.id === "first_thing");
@@ -3882,45 +3899,39 @@ export default function OnboardingPage() {
     setError("");
     setIsSavingFirstThing(true);
     try {
-      if (firstThingChoice === "fashion_studio") {
-        try {
+      const apiChoice: "post_maker" | "ai_photoshoot" | "reel_maker" =
+        firstThingChoice === "fashion_studio" || firstThingChoice === "product_studio" || firstThingChoice === "photoshoot"
+          ? "ai_photoshoot"
+          : firstThingChoice === "reel_maker"
+            ? "reel_maker"
+            : "post_maker";
+
+      if (typeof window !== "undefined") {
+        sessionStorage.setItem("dhandagrow_first_content_choice", firstThingChoice);
+        if (firstThingChoice === "fashion_studio") {
           sessionStorage.setItem("dhandagrow_photoshoot_active_tab", "avatar");
-          await OnboardingService.saveFirstContentChoice("ai_photoshoot");
-        } catch (_) {}
-        router.push("/ai-photoshoot/avatar");
-        return;
-      }
-
-      if (firstThingChoice === "product_studio") {
-        try {
+        } else if (firstThingChoice === "product_studio") {
           sessionStorage.setItem("dhandagrow_photoshoot_active_tab", "product");
-          await OnboardingService.saveFirstContentChoice("ai_photoshoot");
-        } catch (_) {}
-        router.push("/ai-photoshoot/product");
-        return;
+        }
       }
 
-      if (firstThingChoice === "reel_maker") {
-        try {
-          await OnboardingService.saveFirstContentChoice("reel_maker");
-        } catch (_) {}
-        router.push("/create/reel");
-        return;
-      }
-
-      // Default: proceed with Post Maker flow
       try {
-        await OnboardingService.saveFirstContentChoice("post_maker");
+        await OnboardingService.saveFirstContentChoice(apiChoice);
       } catch (err) {
-        console.warn("Notice: Continuing to post selection:", err);
+        console.warn("Notice: Continuing to photo selection:", err);
       }
 
+      // Always proceed to Screen 2 ("Pick a photo per post")
+      setIsGeneratingPosts(false);
+      setGenerationStage("studying");
       const pickIdx = activeSteps.findIndex((s) => s.id === "post_maker_pick");
       const target = pickIdx !== -1 ? pickIdx : currentStep + 1;
       setCurrentStep(target);
       if (typeof window !== "undefined") sessionStorage.setItem("onboarding_step", String(target));
     } catch (err: any) {
       console.error("Failed to proceed from first thing:", err);
+      setIsGeneratingPosts(false);
+      setGenerationStage("studying");
       const pickIdx = activeSteps.findIndex((s) => s.id === "post_maker_pick");
       const target = pickIdx !== -1 ? pickIdx : currentStep + 1;
       setCurrentStep(target);
@@ -3981,6 +3992,8 @@ export default function OnboardingPage() {
   };
 
   const handlePostMakerPickBack = () => {
+    setIsGeneratingPosts(false);
+    setGenerationStage("studying");
     const firstIdx = activeSteps.findIndex((s) => s.id === "first_thing");
     const target = firstIdx !== -1 ? firstIdx : currentStep - 1;
     setCurrentStep(target);
@@ -3988,6 +4001,8 @@ export default function OnboardingPage() {
   };
 
   const handlePostMakerReadyBack = () => {
+    setIsGeneratingPosts(false);
+    setGenerationStage("studying");
     const pickIdx = activeSteps.findIndex((s) => s.id === "post_maker_pick");
     const target = pickIdx !== -1 ? pickIdx : currentStep - 1;
     setCurrentStep(target);
@@ -4005,50 +4020,32 @@ export default function OnboardingPage() {
     const activePhoto = promoPhoto || getAvailablePhotos()[0] || DEFAULT_BUSINESS_PHOTOS[0];
 
     try {
-      // Stage 1: Studying your photo (Image 1)
-      await new Promise((r) => setTimeout(r, 1000));
+      // Stage 1: Studying your photo
+      await new Promise((r) => setTimeout(r, 900));
       setGenerationProgress(60);
-      await new Promise((r) => setTimeout(r, 1000));
+      await new Promise((r) => setTimeout(r, 900));
       setGenerationProgress(100);
-      await new Promise((r) => setTimeout(r, 600));
+      await new Promise((r) => setTimeout(r, 500));
 
-      // Background post synthesis - call API before moving forward so limits/credits errors are caught immediately
+      // Background post synthesis with timeout guard so UI always advances cleanly to Stage 3
       let res: any = null;
       try {
-        res = await contentService.generateContent({
-          type: "Instagram Post",
-          platform: "Instagram",
-          language: brandPreferences.language || "English",
-          tone: brandPreferences.tones[0] || "Professional",
-          productName: businessName,
-          productDescription: businessProfile.business_description || businessDetails.tagline || (category + " business services and offerings"),
-          use_brand_kit: true,
-          brand_name: businessName,
-          targetAudience: businessDetails.target_audience || "Customers and clients",
-          productImages: [activePhoto],
-        });
+        res = await Promise.race([
+          contentService.generateContent({
+            type: "Instagram Post",
+            platform: "Instagram",
+            language: brandPreferences.language || "English",
+            tone: brandPreferences.tones[0] || "Professional",
+            productName: businessName,
+            productDescription: businessProfile.business_description || businessDetails.tagline || (category + " business services and offerings"),
+            use_brand_kit: true,
+            brand_name: businessName,
+            targetAudience: businessDetails.target_audience || "Customers and clients",
+            productImages: [activePhoto],
+          }),
+          new Promise((_, reject) => setTimeout(() => reject(new Error("Onboarding preview timeout")), 6000)),
+        ]);
       } catch (synthErr: any) {
-        const errMsg = (synthErr?.message || synthErr?.response?.data?.detail || "").toString();
-        const isUsageLimit = errMsg.includes("USAGE_LIMIT_REACHED") || errMsg.toLowerCase().includes("monthly limit") || errMsg.toLowerCase().includes("limit of 5 posts");
-        const isCreditsLimit = errMsg.includes("INSUFFICIENT_CREDITS") || errMsg.toLowerCase().includes("insufficient credit") || synthErr?.response?.status === 402;
-
-        if (isUsageLimit || isCreditsLimit) {
-          setIsGeneratingPosts(false);
-          setLimitModal({
-            open: true,
-            type: isUsageLimit ? "usage_limit" : "insufficient_credits",
-            title: isUsageLimit ? "Monthly Post Limit Reached (5/5)" : "AI Credits Exhausted",
-            subtitle: isUsageLimit
-              ? "You have reached your free monthly limit of 5 AI posts."
-              : "You do not have enough AI credits to create new posts.",
-            message: isUsageLimit
-              ? "Aapne is mahine ki 5 free AI posts use kar li hain. Nayi posts generate karne ke liye Pro plan mein upgrade karein aur unlimited posts, AI reels aur scheduling payein."
-              : "Aapke account ke AI credits khatam ho gaye hain. Naya content generate karne ke liye Pro plan mein upgrade karein aur 300+ monthly credits payein.",
-            actionText: "Upgrade to Pro →",
-          });
-          return;
-        }
-
         console.warn("Client fallback for generated post:", synthErr);
         const fallbackPost: GeneratedPost = {
           product_id: "onboarding_" + Date.now(),
@@ -4084,17 +4081,15 @@ export default function OnboardingPage() {
         setTimeout(() => setPostSuccessToast(false), 5000);
       }
 
-      // Stage 2: You just took the first step (Image 2)
+      // Stage 2: You just took the first step
       setGenerationStage("first_step");
-      await new Promise((r) => setTimeout(r, 2600));
+      await new Promise((r) => setTimeout(r, 2400));
 
-      // Stage 3: Your daily posts are being made (Image 3)
+      // Stage 3: Your daily posts are being made (Image 3) — keep isGeneratingPosts true so screen stays visible until CTA click
       setGenerationStage("daily_posts");
     } catch (err: any) {
       console.error("Post generation flow error:", err);
       setGenerationStage("daily_posts");
-    } finally {
-      setIsGeneratingPosts(false);
     }
   };
 
@@ -4139,6 +4134,56 @@ export default function OnboardingPage() {
 
   const handleLockedPostClick = () => {
     setShowPlansModal(true);
+  };
+
+  const handleCompleteAndGoToDashboard = async () => {
+    if (isRedirectingToDashboard) return;
+    setIsRedirectingToDashboard(true);
+
+    try {
+      await Promise.allSettled([
+        OnboardingService.updateProgress({
+          onboarding_step: Math.max(6, activeSteps.length - 1),
+          business_profile_completed: true,
+          completed: true,
+          onboarding_completed: true,
+          onboardingCompleted: true,
+          is_completed: true,
+          onboarding_completed_at: new Date().toISOString(),
+        }),
+        OnboardingService.completeOnboarding(),
+      ]);
+
+      if (user) {
+        login({
+          ...user,
+          onboardingCompleted: true,
+          ...(businessProfile.business_name ? { businessName: businessProfile.business_name } : {}),
+        });
+      }
+
+      if (typeof window !== "undefined") {
+        sessionStorage.removeItem("onboarding_step");
+        resetSocialModalCooldown();
+        resetPlanModalCooldown();
+        const stored = localStorage.getItem("user");
+        if (stored) {
+          try {
+            const parsed = JSON.parse(stored);
+            parsed.onboardingCompleted = true;
+            parsed.onboarding_completed = true;
+            if (businessProfile.business_name) {
+              parsed.businessName = businessProfile.business_name;
+            }
+            localStorage.setItem("user", JSON.stringify(parsed));
+          } catch (_) {}
+        }
+      }
+    } catch (err) {
+      console.warn("Non-blocking completion error before dashboard redirect:", err);
+    } finally {
+      router.push("/dashboard");
+    }
   };
 
   const handleBack = () => {
@@ -8805,6 +8850,9 @@ export default function OnboardingPage() {
               const nextIdx = activeSteps.findIndex((s) => s.id === "first_thing");
               if (nextIdx !== -1) {
                 setCurrentStep(nextIdx);
+                if (typeof window !== "undefined") {
+                  sessionStorage.setItem("onboarding_step", String(nextIdx));
+                }
               } else {
                 router.push("/dashboard");
               }
@@ -8852,16 +8900,9 @@ export default function OnboardingPage() {
 
             {/* 4 Cards Grid (2x2) */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
-              {/* Card 1: Fashion Studio - Redirects to existing Fashion Studio Dashboard */}
+              {/* Card 1: Fashion Studio */}
               <div
-                onClick={() => {
-                  setFirstThingChoice("fashion_studio");
-                  try {
-                    sessionStorage.setItem("dhandagrow_photoshoot_active_tab", "avatar");
-                    OnboardingService.saveFirstContentChoice("ai_photoshoot").catch(() => {});
-                  } catch (_) {}
-                  router.push("/ai-photoshoot/avatar");
-                }}
+                onClick={() => setFirstThingChoice("fashion_studio")}
                 className={`relative rounded-2xl p-4 sm:p-5 border transition-all cursor-pointer flex items-center gap-4 sm:gap-5 select-none ${
                   firstThingChoice === "fashion_studio"
                     ? "border-2 border-[#be32ff] bg-[#121933] shadow-[0_0_24px_rgba(190,50,255,0.25)] ring-1 ring-[#be32ff]/40"
@@ -8871,14 +8912,14 @@ export default function OnboardingPage() {
                 <div className="flex items-center shrink-0 gap-1.5 sm:gap-2 py-1 select-none">
                   <div className="w-[50px] sm:w-[58px] h-[74px] sm:h-[84px] rounded-xl overflow-hidden -rotate-6 shadow-md border border-white/10 bg-slate-800 shrink-0 transform-gpu transition-transform">
                     <img
-                      src="/images/fashion-model-khaki.jpg"
+                      src="/images/fashion-photoshoot-hero.jpg"
                       alt="Fashion model 1"
                       className="w-full h-full object-cover"
                     />
                   </div>
                   <div className="w-[50px] sm:w-[58px] h-[74px] sm:h-[84px] rounded-xl overflow-hidden rotate-6 shadow-md border border-white/10 bg-slate-800 shrink-0 transform-gpu transition-transform">
                     <img
-                      src="/images/fashion-model-purple.jpg"
+                      src="/images/bridal-lehenga-photoshoot.jpg"
                       alt="Fashion model 2"
                       className="w-full h-full object-cover"
                     />
@@ -8894,16 +8935,9 @@ export default function OnboardingPage() {
                 </div>
               </div>
 
-              {/* Card 2: Product Studio - Redirects to existing Product Studio Dashboard */}
+              {/* Card 2: Product Studio */}
               <div
-                onClick={() => {
-                  setFirstThingChoice("product_studio");
-                  try {
-                    sessionStorage.setItem("dhandagrow_photoshoot_active_tab", "product");
-                    OnboardingService.saveFirstContentChoice("ai_photoshoot").catch(() => {});
-                  } catch (_) {}
-                  router.push("/ai-photoshoot/product");
-                }}
+                onClick={() => setFirstThingChoice("product_studio")}
                 className={`relative rounded-2xl p-4 sm:p-5 border transition-all cursor-pointer flex items-center gap-4 sm:gap-5 select-none ${
                   firstThingChoice === "product_studio"
                     ? "border-2 border-[#be32ff] bg-[#121933] shadow-[0_0_24px_rgba(190,50,255,0.25)] ring-1 ring-[#be32ff]/40"
@@ -8990,7 +9024,7 @@ export default function OnboardingPage() {
                   </div>
                   <div className="w-[50px] sm:w-[58px] h-[74px] sm:h-[84px] rounded-xl overflow-hidden rotate-6 shadow-md border border-white/10 bg-slate-800 shrink-0 transform-gpu transition-transform">
                     <img
-                      src="/images/reel-oil-bottle.jpg"
+                      src="/images/dashboard/quick-action-reel.jpg"
                       alt="Reel product"
                       className="w-full h-full object-cover"
                     />
@@ -9313,11 +9347,11 @@ export default function OnboardingPage() {
               </span>
             </div>
 
-            {/* 3 Post Cards (1 Blurred with Edit Button, 2 Locked - Image 4) */}
+            {/* 3 Post Cards (1st Photo Blurred Preview, 2nd & 3rd Locked - Image 4) */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 w-full max-w-2xl mx-auto my-4">
-              {/* Card 1: Blurred Post Preview with Edit Button (redirects to /ai-post) */}
+              {/* Card 1: Clean Blurred Post Preview */}
               <div
-                className="relative rounded-2xl overflow-hidden aspect-square border-2 border-sky-400/60 bg-slate-900 shadow-[0_0_25px_rgba(56,189,248,0.3)] transition-all group"
+                className="relative rounded-2xl overflow-hidden aspect-square border-2 border-sky-400/60 bg-slate-900 shadow-[0_0_25px_rgba(56,189,248,0.3)] transition-all"
               >
                 {/* 1st image kept blurred as requested */}
                 <img
@@ -9325,34 +9359,11 @@ export default function OnboardingPage() {
                   alt="Ready post preview"
                   className="w-full h-full object-cover filter blur-md scale-110 pointer-events-none select-none"
                 />
-
-                {/* Lock overlay on the blurred preview */}
-                <div
-                  onClick={() => setShowPlansModal(true)}
-                  className="absolute inset-0 bg-black/40 backdrop-blur-[1px] cursor-pointer flex flex-col items-center justify-center p-4 text-white text-center transition-all hover:bg-black/30"
-                >
-                  <Lock className="w-6 h-6 text-white mb-2 stroke-[2.2] drop-shadow-md" />
-                  <span className="text-sm sm:text-base font-normal drop-shadow">Promo post</span>
-                </div>
-
-                {/* Edit Button on the image - redirects to create post in dashboard */}
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    router.push("/ai-post");
-                  }}
-                  className="absolute top-2.5 right-2.5 z-20 px-3 py-1.5 rounded-full bg-black/75 hover:bg-[#be32ff] border border-white/25 hover:border-white/40 text-white text-xs font-medium flex items-center gap-1.5 backdrop-blur-md shadow-lg transition-all hover:scale-105 active:scale-95 cursor-pointer"
-                  title="Edit post in Dashboard"
-                >
-                  <Pencil className="w-3.5 h-3.5" />
-                  <span>Edit</span>
-                </button>
               </div>
 
               {/* Card 2: Locked Festive Post (Pink) */}
               <div
-                onClick={() => setShowPlansModal(true)}
+                onClick={handleCompleteAndGoToDashboard}
                 className="rounded-2xl aspect-square bg-[#f0449b] shadow-[0_0_25px_rgba(240,68,155,0.3)] flex flex-col items-center justify-center p-4 text-white text-center transition-all cursor-pointer hover:scale-[1.02]"
               >
                 <Lock className="w-6 h-6 text-white mb-2 stroke-[2.2]" />
@@ -9361,7 +9372,7 @@ export default function OnboardingPage() {
 
               {/* Card 3: Locked Ad Post (Purple) */}
               <div
-                onClick={() => setShowPlansModal(true)}
+                onClick={handleCompleteAndGoToDashboard}
                 className="rounded-2xl aspect-square bg-[#be32ff] shadow-[0_0_25px_rgba(190,50,255,0.3)] flex flex-col items-center justify-center p-4 text-white text-center transition-all cursor-pointer hover:scale-[1.02]"
               >
                 <Lock className="w-6 h-6 text-white mb-2 stroke-[2.2]" />
@@ -9376,15 +9387,25 @@ export default function OnboardingPage() {
             </div>
           </div>
 
-          {/* Bottom CTA Button with Image 5 Gradient */}
+          {/* Bottom CTA Button -> Completes onboarding and redirects to Dashboard */}
           <div className="pt-6 sm:pt-8 pb-4 flex flex-col items-center">
             <button
               type="button"
-              onClick={() => setShowPlansModal(true)}
-              className="w-full max-w-sm h-12 rounded-full font-normal text-base text-white flex items-center justify-center gap-2 transition-all cursor-pointer bg-gradient-to-r from-[#7d36fa] via-[#be32ff] via-[#f0449b] to-[#fc9a5d] shadow-[0_8px_25px_rgba(190,50,255,0.25)] hover:opacity-95 active:scale-[0.98]"
+              disabled={isRedirectingToDashboard}
+              onClick={handleCompleteAndGoToDashboard}
+              className="w-full max-w-sm h-12 rounded-full font-normal text-base text-white flex items-center justify-center gap-2 transition-all cursor-pointer bg-gradient-to-r from-[#7d36fa] via-[#be32ff] via-[#f0449b] to-[#fc9a5d] shadow-[0_8px_25px_rgba(190,50,255,0.25)] hover:opacity-95 active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed"
             >
-              <span>Upgrade to see your output</span>
-              <ArrowRight className="w-4 h-4 stroke-[2]" />
+              {isRedirectingToDashboard ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Redirecting to Dashboard...</span>
+                </>
+              ) : (
+                <>
+                  <span>Upgrade to see your output</span>
+                  <ArrowRight className="w-4 h-4 stroke-[2]" />
+                </>
+              )}
             </button>
           </div>
         </div>

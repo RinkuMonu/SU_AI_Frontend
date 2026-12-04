@@ -164,9 +164,9 @@ export function FeatureHighlights() {
   return (
     <section className="pt-4 sm:pt-7 pb-3 sm:pb-6 bg-white relative z-10 w-full overflow-hidden">
       {/* Edge gradient fade masks for smooth infinite entrance & exit */}
-      <div className="absolute left-0 top-0 bottom-0 w-16 sm:w-12 lg:w-28 bg-gradient-to-r from-white via-white/80 to-transparent z-20 pointer-events-none" />
+      <div className="absolute left-0 top-0 bottom-0 w-8 sm:w-14 lg:w-28 bg-gradient-to-r from-white via-white/80 to-transparent z-20 pointer-events-none" />
 
-      <div className="absolute right-0 top-0 bottom-0 w-6 sm:w-12 lg:w-28 bg-gradient-to-l from-white via-white/80 to-transparent z-20 pointer-events-none" />
+      <div className="absolute right-0 top-0 bottom-0 w-8 sm:w-14 lg:w-28 bg-gradient-to-l from-white via-white/80 to-transparent z-20 pointer-events-none" />
 
       <div className="w-full flex items-center">
         <div className="feature-marquee-track">

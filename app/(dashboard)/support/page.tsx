@@ -166,6 +166,13 @@ export default function SupportPage() {
   // File Input Ref
   const fileInputRef = useRef<HTMLInputElement>(null);
   const chatScrollRef = useRef<HTMLDivElement>(null);
+  const replyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (replyTimeoutRef.current) clearTimeout(replyTimeoutRef.current);
+    };
+  }, []);
 
   // Contact Support Form State
   const [contactSubject, setContactSubject] = useState("");
@@ -279,6 +286,7 @@ export default function SupportPage() {
 
     if (!file.type.startsWith("image/")) {
       alert("Please upload a valid image file (PNG, JPG, WebP).");
+      e.target.value = "";
       return;
     }
 

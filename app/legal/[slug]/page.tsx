@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { legalData } from '@/data/legal';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
+import { ScrollToHash } from '@/components/ScrollToHash';
 import React from 'react';
 import Link from 'next/link';
 import { 
@@ -33,107 +34,100 @@ export default async function LegalPage({ params }: { params: Promise<{ slug: st
     notFound();
   }
 
-  const otherPolicies = legalData.policies.filter(
-    (p, index, self) => 
-      p.slug !== policy.slug && 
-      self.findIndex(t => t.slug === p.slug) === index &&
-      p.slug !== 'terms-and-conditions'
+  const navPolicies = legalData.policies.filter(
+    (p, index, self) =>
+      self.findIndex((t) => t.slug === p.slug) === index &&
+      p.slug !== 'terms-and-conditions' &&
+      p.slug !== 'cookies-policy' &&
+      p.slug !== 'cancellation-and-refund-policy'
   );
 
   return (
-    <main className="min-h-screen bg-[#0a0b0e] text-slate-100 selection:bg-brand-purple/30 selection:text-white relative">
+    <main className="min-h-screen bg-[#0a0b0e] text-slate-100 selection:bg-brand-purple/30 selection:text-white relative overflow-x-hidden">
+      <ScrollToHash />
       <Navbar />
 
       {/* Background Gradients */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-        <div className="absolute -top-40 -left-40 w-96 h-96 bg-purple-600/10 rounded-full blur-[140px]" />
-        <div className="absolute top-1/3 -right-40 w-96 h-96 bg-blue-600/10 rounded-full blur-[140px]" />
-        <div className="absolute -bottom-40 left-1/3 w-96 h-96 bg-pink-600/10 rounded-full blur-[140px]" />
+        <div className="absolute -top-40 -left-40 w-72 sm:w-96 h-72 sm:h-96 bg-purple-600/10 rounded-full blur-[120px] sm:blur-[140px]" />
+        <div className="absolute top-1/3 -right-40 w-72 sm:w-96 h-72 sm:h-96 bg-blue-600/10 rounded-full blur-[120px] sm:blur-[140px]" />
+        <div className="absolute -bottom-40 left-1/3 w-72 sm:w-96 h-72 sm:h-96 bg-pink-600/10 rounded-full blur-[120px] sm:blur-[140px]" />
       </div>
 
-      <div className="relative z-10 pt-28 pb-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 pt-24 pb-16 sm:pt-28 sm:pb-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Breadcrumb & Navigation */}
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 sm:mb-8">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-white transition-colors"
+            className="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-white transition-colors w-fit"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Back to Home</span>
           </Link>
 
           {/* Quick legal tabs */}
-          <div className="flex items-center gap-2 overflow-x-auto py-1">
-            {legalData.policies
-              .filter((p, i, arr) => arr.findIndex(t => t.slug === p.slug) === i && p.slug !== 'terms-and-conditions')
-              .map((p) => (
-                <Link
-                  key={p.slug}
-                  href={`/legal/${p.slug}`}
-                  className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all shrink-0 ${
-                    p.slug === policy.slug
-                      ? 'bg-gradient-to-r from-orange-500 via-pink-500 to-purple-600 text-white shadow-lg shadow-pink-500/25'
-                      : 'bg-white/5 text-slate-400 hover:text-white hover:bg-white/10 border border-white/5'
-                  }`}
-                >
-                  {p.title.replace('DhandaGrow AI ', '')}
-                </Link>
-              ))}
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 sm:overflow-x-auto py-1">
+            {navPolicies.map((p) => (
+              <Link
+                key={p.slug}
+                href={`/legal/${p.slug}`}
+                className={`px-3 py-1.5 rounded-full text-xs font-medium transition-all shrink-0 ${
+                  p.slug === policy.slug
+                    ? 'bg-gradient-to-r from-orange-500 via-pink-500 to-purple-600 text-white shadow-lg shadow-pink-500/25'
+                    : 'bg-white/5 text-slate-400 hover:text-white hover:bg-white/10 border border-white/5'
+                }`}
+              >
+                {p.title.replace('DhandaGrow AI ', '')}
+              </Link>
+            ))}
           </div>
         </div>
 
         {/* Hero Header Card */}
-        <div className="bg-gradient-to-b from-white/[0.07] to-white/[0.02] border border-white/10 rounded-3xl p-6 sm:p-10 mb-10 shadow-2xl relative overflow-hidden backdrop-blur-xl">
-          <div className="absolute top-0 right-0 w-80 h-80 bg-gradient-to-bl from-pink-500/10 via-purple-500/10 to-transparent rounded-full blur-3xl pointer-events-none" />
+        <div className="bg-gradient-to-b from-white/[0.07] to-white/[0.02] border border-white/10 rounded-2xl sm:rounded-3xl p-5 sm:p-10 mb-8 sm:mb-10 shadow-2xl relative overflow-hidden backdrop-blur-xl">
+          <div className="absolute top-0 right-0 w-64 sm:w-80 h-64 sm:h-80 bg-gradient-to-bl from-pink-500/10 via-purple-500/10 to-transparent rounded-full blur-3xl pointer-events-none" />
 
-          <div className="flex flex-wrap items-center gap-3 mb-4">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-4">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-500/10 border border-pink-500/20 text-pink-400 text-xs font-semibold">
-              <ShieldCheck className="w-3.5 h-3.5" /> Official Legal Document
+              <ShieldCheck className="w-3.5 h-3.5 shrink-0" /> Official Legal Document
             </span>
             {policy.lastUpdated && (
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-slate-300 text-xs font-medium">
-                <Calendar className="w-3.5 h-3.5 text-slate-400" /> Effective & Last Updated: {policy.lastUpdated}
+                <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" /> Effective & Last Updated: {policy.lastUpdated}
               </span>
             )}
             {policy.poweredBy && (
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-300 text-xs font-medium">
-                <Building2 className="w-3.5 h-3.5" /> Powered by {policy.poweredBy}
+                <Building2 className="w-3.5 h-3.5 shrink-0" /> Powered by {policy.poweredBy}
               </span>
             )}
           </div>
 
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-white mb-4">
+          <h1 className="text-2xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-white mb-3 sm:mb-4">
             {policy.title}
           </h1>
 
-          <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-4xl font-normal">
+          <p className="text-sm sm:text-base md:text-lg text-slate-300 leading-relaxed max-w-4xl font-normal">
             {policy.content.introduction}
           </p>
-
-          {policy.publicationNote && (
-            <div className="mt-6 p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-200 text-xs sm:text-sm flex items-start gap-3">
-              <Info className="w-5 h-5 shrink-0 text-amber-400 mt-0.5" />
-              <span><strong>Note:</strong> {policy.publicationNote}</span>
-            </div>
-          )}
         </div>
 
         {/* Main Grid: Sidebar Table of Contents + Content */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
           
           {/* Left / Sidebar Table of Contents */}
-          <aside className="lg:col-span-4 lg:sticky lg:top-24 space-y-6 order-2 lg:order-1">
-            <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-5 backdrop-blur-xl shadow-xl">
+          <aside className="lg:col-span-4 lg:sticky lg:top-24 space-y-6 order-1">
+            <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-4 sm:p-5 backdrop-blur-xl shadow-xl">
               <div className="flex items-center gap-2 pb-3 mb-3 border-b border-white/10">
-                <FileText className="w-4 h-4 text-pink-400" />
+                <FileText className="w-4 h-4 text-pink-400 shrink-0" />
                 <h3 className="text-sm font-bold text-white tracking-wide uppercase">Table of Contents</h3>
                 <span className="ml-auto text-xs px-2 py-0.5 rounded-full bg-white/10 text-slate-300 font-mono">
                   {policy.content.sections.length} sections
                 </span>
               </div>
 
-              <div className="max-h-[calc(100vh-220px)] overflow-y-auto space-y-1 pr-1 custom-scrollbar">
+              <div className="max-h-60 lg:max-h-[calc(100vh-220px)] overflow-y-auto space-y-1 pr-1 custom-scrollbar">
                 {policy.content.sections.map((sec, idx) => (
                   <a
                     key={idx}
@@ -188,20 +182,20 @@ export default async function LegalPage({ params }: { params: Promise<{ slug: st
           </aside>
 
           {/* Right: Sections Body */}
-          <article className="lg:col-span-8 space-y-6 order-1 lg:order-2">
+          <article className="lg:col-span-8 space-y-5 sm:space-y-6 order-2">
             {policy.content.sections.map((section, index) => {
               const secNumber = section.number || index + 1;
               return (
                 <section
                   key={index}
                   id={`section-${secNumber}`}
-                  className="bg-white/[0.03] border border-white/10 rounded-2xl p-6 sm:p-8 backdrop-blur-md hover:border-white/20 transition-all scroll-mt-24 shadow-lg group"
+                  className="bg-white/[0.03] border border-white/10 rounded-2xl p-5 sm:p-8 backdrop-blur-md hover:border-white/20 transition-all scroll-mt-24 shadow-lg group"
                 >
-                  <div className="flex items-baseline gap-3 mb-4 border-b border-white/5 pb-3">
+                  <div className="flex items-baseline gap-2.5 sm:gap-3 mb-3 sm:mb-4 border-b border-white/5 pb-3">
                     <span className="font-mono text-sm sm:text-base font-bold text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-pink-500">
                       {String(secNumber).padStart(2, '0')}.
                     </span>
-                    <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight group-hover:text-pink-300 transition-colors">
+                    <h2 className="text-lg sm:text-2xl font-bold text-white tracking-tight group-hover:text-pink-300 transition-colors">
                       {section.title}
                     </h2>
                   </div>
@@ -281,8 +275,8 @@ export default async function LegalPage({ params }: { params: Promise<{ slug: st
                             { name: "AI Brand Brain", rate: "5 credits per task*" },
                             { name: "UNI AI", rate: "3 credits per response*" },
                             { name: "Business Analytics", rate: "0–2 credits per AI report*" },
-                            { name: "Leads CRM / Product Catalogue", rate: "0–2 credits per AI action*" },
-                            { name: "AI Photoshoot / AI Avatar & Actor", rate: "To be configured before activation" },
+                            { name: "Leads CRM / Product Catalogue", rate: "0–2 credits per AI action" },
+                            { name: "AI Photoshoot / AI Avatar & Actor", rate: "Custom / As per plan" },
                           ].map((row, rIdx) => (
                             <tr key={rIdx} className="hover:bg-white/[0.03]">
                               <td className="py-2.5 px-4 font-medium text-slate-200">{row.name}</td>
@@ -292,7 +286,7 @@ export default async function LegalPage({ params }: { params: Promise<{ slug: st
                         </tbody>
                       </table>
                       <div className="p-3 text-[11px] text-slate-400 border-t border-white/10 bg-white/[0.01]">
-                        *Asterisked charges are initial suggested settings and must be confirmed by DhandaGrow AI before being enabled for customers. The displayed credit cost must be shown before the customer starts a chargeable action. Normal CRM/catalogue record management is not charged unless an AI feature is used.
+                        The displayed credit cost is shown before you start a chargeable action. Normal CRM/catalogue record management is not charged unless an AI feature is used.
                       </div>
                     </div>
                   )}
@@ -313,9 +307,9 @@ export default async function LegalPage({ params }: { params: Promise<{ slug: st
             })}
 
             {/* Closing Note Banner */}
-            <div className="p-6 rounded-2xl bg-gradient-to-r from-white/[0.05] via-white/[0.02] to-transparent border border-white/10 text-center text-slate-400 text-xs sm:text-sm">
-              <p className="font-medium text-slate-300 mb-1">End of Terms and Conditions</p>
-              <p>For questions or assistance regarding these terms, contact <a href="mailto:support@dhandagrow.com" className="text-pink-400 hover:underline">support@dhandagrow.com</a></p>
+            <div className="p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-white/[0.05] via-white/[0.02] to-transparent border border-white/10 text-center text-slate-400 text-xs sm:text-sm">
+              <p className="font-medium text-slate-300 mb-1">End of {policy.title}</p>
+              <p>For questions or assistance regarding this document, contact <a href="mailto:support@dhandagrow.com" className="text-pink-400 hover:underline">support@dhandagrow.com</a></p>
             </div>
           </article>
         </div>

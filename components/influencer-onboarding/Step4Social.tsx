@@ -7,12 +7,16 @@ import {
   ShieldCheck,
   Info,
   Link as LinkIcon,
+  Sparkles,
+  Loader2,
+  Check,
 } from "lucide-react";
 import { SocialAccountItem } from "./types";
 import { InstagramIcon, FacebookIcon, LinkedInIcon } from "@/components/social/SocialIcons";
 
 interface Step4SocialProps {
   socialAccounts: SocialAccountItem[];
+  isSaving?: boolean;
   onUpdate: (fields: { socialAccounts: SocialAccountItem[] }) => void;
   onNext: () => void;
   onBack: () => void;
@@ -56,6 +60,7 @@ const PLATFORMS: PlatformMeta[] = [
 
 export const Step4Social: React.FC<Step4SocialProps> = ({
   socialAccounts,
+  isSaving = false,
   onUpdate,
   onNext,
   onBack,
@@ -107,42 +112,43 @@ export const Step4Social: React.FC<Step4SocialProps> = ({
     });
   };
 
-  const handleHandleChange = (
-    platformName: SocialAccountItem["platform"],
-    rawHandle: string,
-    prefix: string
-  ) => {
-    const clean = rawHandle.replace(/^@/, "").trim();
-    updateAccount(platformName, {
-      handle: clean,
-      url: clean ? `${prefix}${clean}` : "",
-      connected: clean.length > 0 ? true : getAccount(platformName).connected,
-      isVerified: false, // Never mark verified purely based on manually entered text
-    });
-  };
-
   return (
-    <div className="max-w-xl mx-auto space-y-6 py-2 animate-in fade-in duration-300">
+    <div className="w-full max-w-2xl mx-auto space-y-6 py-2 pb-6 animate-in fade-in duration-300">
       {/* Header */}
-      <div className="text-center space-y-1">
-        <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-          Connect Your Social Platforms
+      <div className="text-center space-y-2">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-400/25 text-[11px] font-normal uppercase tracking-wider text-purple-300">
+          <Sparkles className="w-3 h-3 text-pink-400" /> Social Presence
+        </span>
+        <h2 className="text-2xl sm:text-3xl font-normal text-white tracking-tight">
+          Connect Your{" "}
+          <span
+            style={{ backgroundImage: "linear-gradient(90deg, #7d36fa 0%, #be32ff 33%, #f0449b 67%, #fc9a5d 100%)" }}
+            className="inline-block bg-clip-text text-transparent"
+          >
+            Social Platforms
+          </span>
         </h2>
-        <p className="text-xs sm:text-sm text-slate-400">
+        <p className="text-xs sm:text-sm font-normal text-slate-400">
           Link your accounts to showcase your reach and engagement (Optional).
         </p>
       </div>
 
       {/* Non-Mandatory Informational Banner */}
-      <div className="p-3.5 rounded-2xl bg-[#0E1838] border border-[#BE32FF]/30 flex items-start gap-3 text-xs text-slate-300">
-        <Info className="w-5 h-5 text-[#BE32FF] shrink-0 mt-0.5" />
-        <p className="leading-relaxed">
-          <strong className="text-white">Optional Step:</strong> Social account connection is not mandatory during onboarding. You will be prompted to connect and officially verify your accounts upon entering your Creator Dashboard.
+      <div className="relative overflow-hidden p-4 rounded-2xl bg-gradient-to-r from-[#101836]/90 via-[#0B132B]/90 to-[#141132]/90 backdrop-blur-xl border border-purple-400/25 flex items-start gap-3.5 text-xs font-normal text-slate-300">
+        <div
+          className="absolute inset-y-0 left-0 w-[3px]"
+          style={{ background: "linear-gradient(180deg, #7d36fa 0%, #be32ff 50%, #f0449b 100%)" }}
+        />
+        <div className="w-8 h-8 rounded-xl bg-purple-500/15 border border-purple-400/25 flex items-center justify-center shrink-0 mt-0.5">
+          <Info className="w-4 h-4 text-purple-300" />
+        </div>
+        <p className="leading-relaxed font-normal">
+          <span className="text-white font-normal">Optional Step:</span> Social account connection is not mandatory during onboarding. You will be prompted to connect and officially verify your accounts upon entering your Creator Dashboard.
         </p>
       </div>
 
       {/* Social Platforms Stack (Instagram, Facebook, LinkedIn ONLY) */}
-      <div className="space-y-3.5">
+      <div className="space-y-4">
         {PLATFORMS.map((p) => {
           const account = getAccount(p.platform);
           const isConnected = account.connected;
@@ -150,46 +156,72 @@ export const Step4Social: React.FC<Step4SocialProps> = ({
           return (
             <div
               key={p.platform}
-              className={`p-3.5 sm:p-4 rounded-2xl border transition-all ${
+              className={`group relative overflow-hidden p-4 sm:p-5 rounded-2xl border backdrop-blur-xl transition-all duration-300 ${
                 isConnected
-                  ? "bg-[#0B132B] border-[#BE32FF]/50 shadow-[0_0_15px_rgba(190,50,255,0.15)] ring-1 ring-[#BE32FF]/30"
-                  : "bg-[#0B132B]/70 border-white/10 hover:border-white/20"
+                  ? "bg-gradient-to-br from-[#161b3d]/95 via-[#0e1533]/95 to-[#1a1030]/95 border-purple-400/60"
+                  : "bg-gradient-to-br from-[#101836]/90 via-[#0B132B]/90 to-[#090f24]/95 border-white/10 hover:border-purple-400/35"
               }`}
             >
-              <div className="flex items-center justify-between gap-3">
+              {/* Subtle top hairline on connected / hover */}
+              <div
+                className={`absolute inset-x-0 top-0 h-[2px] transition-opacity duration-300 ${
+                  isConnected ? "opacity-100" : "opacity-0 group-hover:opacity-60"
+                }`}
+                style={{ background: "linear-gradient(90deg, #7d36fa 0%, #be32ff 33%, #f0449b 67%, #fc9a5d 100%)" }}
+              />
+
+              <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 {/* Left: Icon & Platform Info */}
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 shadow-md">
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <div
+                    className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 border transition-transform duration-300 group-hover:scale-105 ${
+                      isConnected
+                        ? "bg-[#152048] border-purple-400/40"
+                        : "bg-[#121e46]/90 border-white/10"
+                    }`}
+                  >
                     {p.iconSvg}
                   </div>
-                  <div>
-                    <h3 className="text-sm font-semibold text-white">{p.name}</h3>
-                    <p className="text-[11px] text-slate-400">
-                      {account.handle ? (
-                        <span className="text-slate-300 font-mono">@{account.handle}</span>
-                      ) : (
-                        p.description
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-sm sm:text-base font-normal text-white tracking-tight">
+                        {p.name}
+                      </h3>
+                      {isConnected && (
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-[10px] font-normal text-emerald-300">
+                          Connected
+                        </span>
                       )}
+                    </div>
+                    <p className="text-xs font-normal text-slate-400 mt-0.5 leading-snug">
+                      {p.description}
                     </p>
                   </div>
                 </div>
 
-                {/* Right: Username Input & Toggle Switch */}
-                <div className="flex items-center gap-2.5">
-                  <div className="relative">
-                    <span className="text-xs text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none">
-                      @
-                    </span>
-                    <input
-                      type="text"
-                      value={account.handle}
-                      onChange={(e) =>
-                        handleHandleChange(p.platform, e.target.value, p.urlPrefix)
-                      }
-                      placeholder={p.placeholder}
-                      className="w-32 sm:w-44 h-9 pl-6 pr-2.5 rounded-lg bg-[#071023] border border-white/10 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-[#BE32FF] transition-all font-mono"
-                    />
-                  </div>
+                {/* Right: Green Connect / Connected Button & Toggle Switch */}
+                <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => handleToggle(p.platform)}
+                    className={`h-10 px-5 rounded-full text-xs sm:text-sm font-normal flex items-center justify-center gap-1.5 border transition-all duration-200 cursor-pointer active:scale-[0.98] ${
+                      isConnected
+                        ? "bg-gradient-to-r from-emerald-500 to-green-500 border-emerald-300/50 text-white hover:brightness-105"
+                        : "bg-emerald-500/15 hover:bg-emerald-500/25 border-emerald-400/40 text-emerald-300 hover:text-emerald-200"
+                    }`}
+                  >
+                    {isConnected ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                        <span>Connected</span>
+                      </>
+                    ) : (
+                      <>
+                        <LinkIcon className="w-3.5 h-3.5" />
+                        <span>Connect</span>
+                      </>
+                    )}
+                  </button>
 
                   {/* Toggle Switch */}
                   <button
@@ -197,13 +229,11 @@ export const Step4Social: React.FC<Step4SocialProps> = ({
                     onClick={() => handleToggle(p.platform)}
                     aria-label={`Toggle ${p.name}`}
                     className={`w-11 h-6 rounded-full transition-colors relative p-0.5 cursor-pointer shrink-0 ${
-                      isConnected
-                        ? "bg-gradient-to-r from-[#A855F7] to-[#EC4899]"
-                        : "bg-slate-700/60"
+                      isConnected ? "bg-emerald-500" : "bg-slate-700/70"
                     }`}
                   >
                     <div
-                      className={`w-5 h-5 rounded-full bg-white transition-transform shadow-md ${
+                      className={`w-5 h-5 rounded-full bg-white transition-transform ${
                         isConnected ? "translate-x-5" : "translate-x-0"
                       }`}
                     />
@@ -211,14 +241,14 @@ export const Step4Social: React.FC<Step4SocialProps> = ({
                 </div>
               </div>
 
-              {/* Status Note: Never claim verified on manual inputs */}
-              {account.handle && (
-                <div className="mt-2.5 pt-2 border-t border-white/5 flex items-center justify-between text-[11px] text-slate-400">
-                  <span className="flex items-center gap-1.5">
-                    <LinkIcon className="w-3 h-3 text-[#BE32FF]" />
-                    <span>Handle configured</span>
+              {/* Status Note when marked connected */}
+              {isConnected && (
+                <div className="relative z-10 mt-3 pt-2.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] font-normal text-slate-400">
+                  <span className="flex items-center gap-1.5 text-emerald-300/90">
+                    <Check className="w-3 h-3 text-emerald-400 shrink-0" />
+                    <span>{p.name} selected for Creator Dashboard</span>
                   </span>
-                  <span className="text-amber-400/90 font-medium">
+                  <span className="text-amber-300/90 font-normal shrink-0">
                     OAuth verification pending
                   </span>
                 </div>
@@ -229,40 +259,54 @@ export const Step4Social: React.FC<Step4SocialProps> = ({
       </div>
 
       {/* Safety Notice */}
-      <div className="p-3.5 rounded-2xl bg-[#0E1838] border border-white/10 flex items-center gap-3 text-xs text-slate-300">
-        <ShieldCheck className="w-5 h-5 text-emerald-400 shrink-0" />
-        <p className="leading-relaxed">
+      <div className="p-4 rounded-2xl bg-[#0B132B]/75 backdrop-blur-xl border border-emerald-400/20 flex items-center gap-3.5 text-xs font-normal text-slate-300">
+        <div className="w-8 h-8 rounded-xl bg-emerald-500/10 border border-emerald-400/25 flex items-center justify-center shrink-0">
+          <ShieldCheck className="w-4 h-4 text-emerald-400" />
+        </div>
+        <p className="leading-relaxed font-normal">
           Official OAuth verification ensures your follower metrics and genuine reach are highlighted to verified brands.
         </p>
       </div>
 
       {/* Footer Navigation */}
-      <div className="flex items-center justify-between pt-3">
+      <div className="relative z-50 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 pt-2 pb-4 sm:pb-0">
         <button
           type="button"
           onClick={onBack}
-          className="px-6 py-2.5 rounded-xl bg-[#0E1838] hover:bg-[#16234D] border border-white/10 text-slate-300 hover:text-white text-xs font-semibold flex items-center gap-2 cursor-pointer transition-all"
+          className="px-5 sm:px-6 py-2.5 rounded-full bg-[#0E1838]/90 hover:bg-[#16234D] border border-white/15 text-slate-300 hover:text-white text-xs sm:text-sm font-normal flex items-center gap-2 cursor-pointer transition-all hover:-translate-x-0.5 shrink-0"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back</span>
         </button>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3 sm:gap-4 ml-auto">
           <button
             type="button"
+            disabled={isSaving}
             onClick={onNext}
-            className="text-xs text-slate-400 hover:text-white underline cursor-pointer transition-colors"
+            className="text-xs font-normal text-slate-400 hover:text-white underline underline-offset-4 cursor-pointer transition-colors disabled:opacity-50 whitespace-nowrap"
           >
             Skip for now
           </button>
 
           <button
             type="button"
+            disabled={isSaving}
             onClick={onNext}
-            className="px-8 py-3 rounded-full bg-gradient-to-r from-[#A855F7] to-[#EC4899] hover:opacity-95 text-white font-bold text-xs sm:text-sm shadow-[0_0_20px_rgba(236,72,153,0.4)] flex items-center gap-2 cursor-pointer transition-all hover:scale-[1.02]"
+            style={{ background: "linear-gradient(90deg, #7d36fa 0%, #be32ff 33%, #f0449b 67%, #fc9a5d 100%)" }}
+            className="group px-6 sm:px-8 py-2.5 sm:py-3 rounded-full text-white font-normal text-xs sm:text-sm border border-white/20 flex items-center gap-2 cursor-pointer transition-all disabled:opacity-60 disabled:cursor-not-allowed hover:scale-[1.02] active:scale-[0.98] shrink-0"
           >
-            <span>Continue</span>
-            <ArrowRight className="w-4 h-4" />
+            {isSaving ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>Saving...</span>
+              </>
+            ) : (
+              <>
+                <span>Continue</span>
+                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+              </>
+            )}
           </button>
         </div>
       </div>

@@ -334,11 +334,11 @@ export default function PostmakerPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#faf8f5] selection:bg-purple-600 selection:text-white text-slate-900">
+    <main className="min-h-screen overflow-x-clip bg-[#faf8f5] selection:bg-purple-600 selection:text-white text-slate-900">
       <Navbar />
       
       {/* 1. Hero Section */}
-      <section className="pt-20 sm:pt-24 lg:pt-24 pb-10 lg:pb-14 overflow-hidden relative bg-gradient-to-b from-[#faf6f0] via-[#ffffff] to-[#faf8f5]">
+      <section className="pt-24 sm:pt-28 lg:pt-28 pb-10 lg:pb-14 overflow-hidden relative bg-gradient-to-b from-[#faf6f0] via-[#ffffff] to-[#faf8f5]">
         {/* Ambient Decorative Backdrops */}
         <div className="absolute top-10 left-1/4 w-[500px] h-[500px] bg-purple-200/40 rounded-full blur-[120px] pointer-events-none -translate-y-1/2" />
         <div className="absolute top-1/3 right-10 w-[450px] h-[450px] bg-orange-200/40 rounded-full blur-[100px] pointer-events-none" />
@@ -943,40 +943,60 @@ export default function PostmakerPage() {
                 title: 'Retail & Commercial Sales',
                 desc: 'Mega flash sales, wedding season collections, promotional discounts, and branded flyers with gold luxury borders and 3D typography.',
                 tag: 'High Conversion',
-                tagColor: 'bg-amber-100 text-amber-900'
+                tagColor: 'bg-amber-100 text-amber-900 border-amber-200',
+                cardHover: 'hover:border-amber-300 hover:shadow-amber-500/10',
+                topBar: 'from-amber-400 via-orange-500 to-yellow-500',
+                glow: 'bg-amber-400/20',
+                titleHover: 'group-hover:text-amber-600'
               },
               {
                 title: 'Electronics & Gadgets',
                 desc: 'Flash sales, festive bonanzas, zero EMI promotions, and gadget unboxing posters with sleek tech styling.',
                 tag: 'Bestseller',
-                tagColor: 'bg-blue-100 text-blue-900'
+                tagColor: 'bg-blue-100 text-blue-900 border-blue-200',
+                cardHover: 'hover:border-blue-300 hover:shadow-blue-500/10',
+                topBar: 'from-blue-400 via-indigo-500 to-sky-500',
+                glow: 'bg-blue-400/20',
+                titleHover: 'group-hover:text-blue-600'
               },
               {
                 title: 'Salon, Spa & Beauty',
                 desc: 'Bridal glow packages, weekend haircut discounts, and seasonal skincare flyers with direct Social booking.',
                 tag: 'Social Ready',
-                tagColor: 'bg-pink-100 text-pink-900'
+                tagColor: 'bg-pink-100 text-pink-900 border-pink-200',
+                cardHover: 'hover:border-pink-300 hover:shadow-pink-500/10',
+                topBar: 'from-pink-400 via-rose-500 to-fuchsia-500',
+                glow: 'bg-pink-400/20',
+                titleHover: 'group-hover:text-pink-600'
               },
               {
                 title: 'Real Estate & Services',
                 desc: 'Luxury apartment launches, coaching classes, gym memberships, and local clinic announcements.',
                 tag: 'Lead Gen',
-                tagColor: 'bg-emerald-100 text-emerald-900'
+                tagColor: 'bg-emerald-100 text-emerald-900 border-emerald-200',
+                cardHover: 'hover:border-emerald-300 hover:shadow-emerald-500/10',
+                topBar: 'from-emerald-400 via-teal-500 to-emerald-500',
+                glow: 'bg-emerald-400/20',
+                titleHover: 'group-hover:text-emerald-600'
               }
             ].map((cat, idx) => (
               <div 
                 key={idx} 
-                className="bg-white border border-orange-200/80 rounded-2xl p-6 hover:shadow-lg hover:border-orange-300 transition-all group"
+                className={`group relative overflow-hidden bg-white border border-orange-200/80 rounded-2xl p-6 shadow-sm hover:-translate-y-1.5 hover:shadow-xl transition-all duration-300 ease-out ${cat.cardHover}`}
               >
-                <span className={`text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full inline-block mb-3 ${cat.tagColor}`}>
-                  {cat.tag}
-                </span>
-                <h3 className="font-serif text-base sm:text-lg font-bold text-slate-900 mb-2 leading-snug group-hover:text-orange-600 transition-colors">
-                  {cat.title}
-                </h3>
-                <p className="text-[13px] sm:text-sm text-slate-600 leading-relaxed font-normal">
-                  {cat.desc}
-                </p>
+                <div className={`absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r ${cat.topBar} opacity-55 group-hover:opacity-100 transition-opacity duration-300`} />
+                <div className={`absolute -top-12 -right-12 w-32 h-32 rounded-full blur-3xl opacity-30 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none ${cat.glow}`} />
+                <div className="relative z-10">
+                  <span className={`text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full inline-block border mb-3 ${cat.tagColor}`}>
+                    {cat.tag}
+                  </span>
+                  <h3 className={`font-serif text-base sm:text-lg font-semibold text-slate-900 mb-2 leading-snug transition-colors duration-300 ${cat.titleHover}`}>
+                    {cat.title}
+                  </h3>
+                  <p className="text-[13px] sm:text-sm text-slate-600 leading-relaxed font-normal">
+                    {cat.desc}
+                  </p>
+                </div>
               </div>
             ))}
           </div>
@@ -1070,47 +1090,98 @@ export default function PostmakerPage() {
               {
                 title: "Festival Calendar Sync",
                 desc: "Never miss an Indian festival. Automatically suggested creatives for Diwali, Holi, Navratri, Eid, and 100+ national events.",
-                icon: <Layout className="w-6 h-6 text-[#fc9a5d]" />
+                badge: "100+ Events",
+                icon: <Layout className="w-5 h-5" />,
+                cardHover: "hover:border-amber-500/40 hover:shadow-amber-500/10",
+                topBar: "from-amber-400 via-orange-500 to-yellow-500",
+                glow: "bg-amber-500/20",
+                iconWrap: "bg-amber-500/10 border-amber-500/25 text-[#fc9a5d] group-hover:bg-amber-500/20",
+                badgeClass: "bg-amber-500/10 text-amber-300 border-amber-500/25",
+                titleHover: "group-hover:text-amber-300"
               },
               {
                 title: "1-Click Auto-Branding",
                 desc: "Upload your business logo once. AI automatically positions it alongside your brand color palette and fonts on every post.",
-                icon: <ImageIcon className="w-6 h-6 text-[#f0449b]" />
+                badge: "Brand Kit",
+                icon: <ImageIcon className="w-5 h-5" />,
+                cardHover: "hover:border-pink-500/40 hover:shadow-pink-500/10",
+                topBar: "from-pink-400 via-rose-500 to-fuchsia-500",
+                glow: "bg-pink-500/20",
+                iconWrap: "bg-pink-500/10 border-pink-500/25 text-[#f0449b] group-hover:bg-pink-500/20",
+                badgeClass: "bg-pink-500/10 text-pink-300 border-pink-500/25",
+                titleHover: "group-hover:text-pink-300"
               },
               {
                 title: "Multi-Platform Smart Resize",
                 desc: "One click to resize your creative across 1:1 Square (Feed), 9:16 Vertical (Stories/Status), and 16:9 Banner (LinkedIn/Web).",
-                icon: <Zap className="w-6 h-6 text-[#be32ff]" />
+                badge: "Auto Resize",
+                icon: <Zap className="w-5 h-5" />,
+                cardHover: "hover:border-purple-500/40 hover:shadow-purple-500/10",
+                topBar: "from-purple-400 via-fuchsia-500 to-indigo-500",
+                glow: "bg-purple-500/20",
+                iconWrap: "bg-purple-500/10 border-purple-500/25 text-[#be32ff] group-hover:bg-purple-500/20",
+                badgeClass: "bg-purple-500/10 text-purple-300 border-purple-500/25",
+                titleHover: "group-hover:text-purple-300"
               },
               {
                 title: "Studio Product Backgrounds",
                 desc: "Upload simple smartphone product photos. AI cleanly removes the background and places your item on luxury podiums and festive sets.",
-                icon: <Layers className="w-6 h-6 text-blue-400" />
+                badge: "Studio AI",
+                icon: <Layers className="w-5 h-5" />,
+                cardHover: "hover:border-blue-500/40 hover:shadow-blue-500/10",
+                topBar: "from-blue-400 via-sky-500 to-indigo-500",
+                glow: "bg-blue-500/20",
+                iconWrap: "bg-blue-500/10 border-blue-500/25 text-blue-400 group-hover:bg-blue-500/20",
+                badgeClass: "bg-blue-500/10 text-blue-300 border-blue-500/25",
+                titleHover: "group-hover:text-blue-300"
               },
               {
                 title: "Hinglish & Regional Copywriting",
                 desc: "Generate persuasive social captions and trending hashtags in Hindi, Hinglish, Marathi, Tamil, Gujarati, and English.",
-                icon: <Share2 className="w-6 h-6 text-emerald-400" />
+                badge: "8+ Languages",
+                icon: <Share2 className="w-5 h-5" />,
+                cardHover: "hover:border-emerald-500/40 hover:shadow-emerald-500/10",
+                topBar: "from-emerald-400 via-teal-500 to-emerald-500",
+                glow: "bg-emerald-500/20",
+                iconWrap: "bg-emerald-500/10 border-emerald-500/25 text-emerald-400 group-hover:bg-emerald-500/20",
+                badgeClass: "bg-emerald-500/10 text-emerald-300 border-emerald-500/25",
+                titleHover: "group-hover:text-emerald-300"
               },
               {
                 title: "Multi-Channel Direct Publish",
                 desc: "Send posts directly to Instagram, Customer chat broadcast, Facebook page, and LinkedIn feed without downloading.",
-                icon: <Send className="w-6 h-6 text-pink-400" />
+                badge: "Auto Sync",
+                icon: <Send className="w-5 h-5" />,
+                cardHover: "hover:border-rose-500/40 hover:shadow-rose-500/10",
+                topBar: "from-rose-400 via-pink-500 to-orange-500",
+                glow: "bg-rose-500/20",
+                iconWrap: "bg-rose-500/10 border-rose-500/25 text-pink-400 group-hover:bg-rose-500/20",
+                badgeClass: "bg-rose-500/10 text-rose-300 border-rose-500/25",
+                titleHover: "group-hover:text-rose-300"
               }
             ].map((feature, idx) => (
               <div 
                 key={idx} 
-                className="bg-white/5 border border-white/10 rounded-2xl sm:rounded-3xl p-7 hover:bg-white/[0.08] hover:border-orange-500/40 transition-all group"
+                className={`group relative overflow-hidden bg-gradient-to-br from-[#171d31] via-[#121726] to-[#0d111d] border border-white/10 rounded-2xl sm:rounded-3xl p-6 sm:p-7 shadow-lg hover:-translate-y-1.5 hover:shadow-2xl transition-all duration-300 ease-out ${feature.cardHover}`}
               >
-                <div className="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
-                  {feature.icon}
+                <div className={`absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r ${feature.topBar} opacity-55 group-hover:opacity-100 transition-opacity duration-300`} />
+                <div className={`absolute -top-12 -right-12 w-36 h-36 rounded-full blur-3xl opacity-35 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none ${feature.glow}`} />
+                <div className="relative z-10">
+                  <div className="flex items-start justify-between gap-3 mb-5">
+                    <div className={`w-12 h-12 rounded-2xl border flex items-center justify-center shrink-0 shadow-sm group-hover:scale-110 group-hover:-rotate-3 transition-all duration-300 ease-out ${feature.iconWrap}`}>
+                      {feature.icon}
+                    </div>
+                    <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium border ${feature.badgeClass}`}>
+                      {feature.badge}
+                    </span>
+                  </div>
+                  <h3 className={`text-base sm:text-lg font-semibold text-white mb-2 tracking-tight transition-colors duration-300 ${feature.titleHover}`}>
+                    {feature.title}
+                  </h3>
+                  <p className="text-slate-400 leading-relaxed text-[13px] sm:text-sm font-normal">
+                    {feature.desc}
+                  </p>
                 </div>
-                <h3 className="text-base sm:text-lg font-bold text-white mb-2.5 tracking-tight">
-                  {feature.title}
-                </h3>
-                <p className="text-slate-400 leading-relaxed text-[13px] sm:text-sm font-normal">
-                  {feature.desc}
-                </p>
               </div>
             ))}
           </div>

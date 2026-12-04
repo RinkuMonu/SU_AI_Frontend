@@ -77,6 +77,7 @@ export function hasSelectedBusinessServices(user?: any, business?: any): boolean
  */
 let memoryActiveModal: ModalType | null = null;
 let memoryPlansEvaluating = false;
+let memorySocialEvaluating = false;
 
 export function getActiveModal(): ModalType | null {
   if (typeof window === "undefined") return null;
@@ -93,6 +94,24 @@ export function setActiveModal(modal: ModalType | null): void {
       sessionStorage.removeItem(STORAGE_ACTIVE_MODAL);
     }
     window.dispatchEvent(new CustomEvent("popup:active_changed", { detail: { activeModal: modal } }));
+  }
+}
+
+/**
+ * Tracks if AutomaticSocialConnectivityModal is actively evaluating on mount.
+ */
+export function setSocialEvaluating(evaluating: boolean): void {
+  memorySocialEvaluating = evaluating;
+}
+
+export function isSocialEvaluating(): boolean {
+  return memorySocialEvaluating;
+}
+
+export function notifySocialResolved(reason: "completed" | "dismissed" | "skipped"): void {
+  memorySocialEvaluating = false;
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("popup:social_resolved", { detail: { reason } }));
   }
 }
 
@@ -217,7 +236,8 @@ export function isPlanPopupEligible(params: {
   if (isRouteExcludedForPopups(pathname)) return false;
   if (isFormInteractionBusy()) return false;
 
-  // Active modal mutex: do not open if another modal or tour is currently active
+  // Active modal mutex: do not open if Social is still evaluating or another modal/tour is active
+  if (memorySocialEvaluating) return false;
   const current = getActiveModal();
   if (current !== null && current !== "plan") return false;
 
@@ -244,9 +264,16 @@ export function isSocialPopupEligible(params: {
   if (isRouteExcludedForPopups(pathname)) return false;
   if (isFormInteractionBusy()) return false;
 
-  // CRITICAL REQUIREMENT:
-  // Must have reached and selected at least one business service!
-  if (!hasSelectedBusinessServices(user, business)) {
+  // Eligible once business services have been selected OR business onboarding is marked complete
+  const hasCompletedOnboarding = Boolean(
+    user?.onboardingCompleted ||
+    user?.onboarding_completed ||
+    user?.is_completed ||
+    business?.onboarding_completed ||
+    business?.onboardingCompleted ||
+    business?.name
+  );
+  if (!hasSelectedBusinessServices(user, business) && !hasCompletedOnboarding) {
     return false;
   }
 

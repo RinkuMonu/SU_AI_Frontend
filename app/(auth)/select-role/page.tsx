@@ -14,7 +14,6 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { authService } from "@/services/auth.service";
 import {
   normalizeRole,
-  needsRoleSelection,
   getDashboardRouteForRole,
 } from "@/lib/role-routing";
 import { creatorOnboardingService } from "@/services/creator-onboarding.service";
@@ -98,7 +97,6 @@ interface RoleOption {
   features: string[];
   icon: React.ElementType;
   iconBoxStyle: string;
-  comingSoon?: boolean;
 }
 
 const ROLE_OPTIONS: RoleOption[] = [
@@ -112,7 +110,7 @@ const ROLE_OPTIONS: RoleOption[] = [
     features: [
       "Business identity, brand kit & logo",
       "Local area & target demographics",
-      "Ai ad generator & multi-channel posts",
+      "AI ad generator & multi-channel posts",
     ],
     icon: StoreIcon,
     iconBoxStyle: "bg-white/5 border border-white/10 text-white/90",
@@ -131,13 +129,12 @@ const ROLE_OPTIONS: RoleOption[] = [
     ],
     icon: CreatorIcon,
     iconBoxStyle: "bg-purple-950/60 border border-purple-500/20 text-purple-300",
-    comingSoon: true,
   },
 ];
 
 export default function SelectRolePage() {
   const router = useRouter();
-  const { user, isLoading, login, updateUser, logout } = useAuth();
+  const { user, isLoading, updateUser, logout } = useAuth();
 
   const [selectedRole, setSelectedRole] = useState<SelectedRole>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -157,24 +154,20 @@ export default function SelectRolePage() {
   useEffect(() => {
     if (user && user.role) {
       const norm = normalizeRole(user.role);
-      if (norm === "businessman") {
+      if (norm === "businessman" || norm === "influencer") {
         setSelectedRole(norm);
       }
     } else if (typeof window !== "undefined") {
       const searchParams = new URLSearchParams(window.location.search);
       const queryRole = searchParams.get("role") || sessionStorage.getItem("selected_role") || localStorage.getItem("selected_role");
       const norm = normalizeRole(queryRole);
-      if (norm === "businessman") {
+      if (norm === "businessman" || norm === "influencer") {
         setSelectedRole(norm);
       }
     }
   }, [user]);
 
   const handleCardClick = (roleId: "businessman" | "influencer") => {
-    const opt = ROLE_OPTIONS.find((o) => o.id === roleId);
-    if (opt?.comingSoon) {
-      return;
-    }
     setSelectedRole(roleId);
     if (errorMessage) setErrorMessage(null);
   };
@@ -183,10 +176,6 @@ export default function SelectRolePage() {
     e: React.KeyboardEvent,
     roleId: "businessman" | "influencer"
   ) => {
-    const opt = ROLE_OPTIONS.find((o) => o.id === roleId);
-    if (opt?.comingSoon) {
-      return;
-    }
     if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
       handleCardClick(roleId);
@@ -195,12 +184,6 @@ export default function SelectRolePage() {
 
   const handleContinue = async () => {
     if (!selectedRole || isSubmitting) return;
-
-    const opt = ROLE_OPTIONS.find((o) => o.id === selectedRole);
-    if (opt?.comingSoon) {
-      setErrorMessage("Influencer / Creator accounts are coming soon. Please choose Business to proceed.");
-      return;
-    }
 
     // Protection: Unauthenticated visitors must login first
     if (!user) {
@@ -212,7 +195,6 @@ export default function SelectRolePage() {
       return;
     }
 
-    const targetDashboard = getDashboardRouteForRole(selectedRole);
     const isCompleted = Boolean(
       user?.onboardingCompleted === true ||
       (user as any)?.onboarding_completed === true ||
@@ -230,10 +212,6 @@ export default function SelectRolePage() {
       const updatedUser = await authService.selectRole(selectedRole);
       if (updatedUser) {
         updateUser(updatedUser);
-      }
-      if (typeof window !== "undefined") {
-        sessionStorage.setItem("selected_role", selectedRole);
-        localStorage.setItem("selected_role", selectedRole);
       }
       if (typeof window !== "undefined") {
         sessionStorage.setItem("selected_role", selectedRole);
@@ -257,6 +235,12 @@ export default function SelectRolePage() {
         try {
           const onbStatus = await creatorOnboardingService.getInfluencerOnboardingStatus();
           if (onbStatus.isCompleted) {
+            try {
+              if (typeof window !== "undefined") {
+                sessionStorage.setItem("dhandagrow_creator_login_snackbar", "1");
+                localStorage.removeItem(`dhandagrow_creator_login_snackbar_dismissed_${updatedUser?.id || (user as any)?.id || "default"}`);
+              }
+            } catch (_) {}
             router.replace("/influencer");
           } else {
             creatorOnboardingService.clearLocalDraft(updatedUser?.id || (user as any)?.id);
@@ -300,13 +284,13 @@ export default function SelectRolePage() {
   }
 
   return (
-    <div className="h-screen h-[100dvh] max-h-screen overflow-hidden relative bg-[#090A15] text-white flex flex-col justify-between selection:bg-brand-purple selection:text-white">
+    <div className="min-h-[100dvh] overflow-x-hidden overflow-y-auto relative bg-[#090A15] text-white flex flex-col justify-between selection:bg-brand-purple selection:text-white">
       {/* Background radial gradient glow effects matching the reference design */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-gradient-to-b from-[#6B21A8]/25 via-[#BE32FF]/10 to-transparent blur-[120px] pointer-events-none -z-10" />
       <div className="absolute bottom-0 right-1/4 w-[450px] h-[300px] bg-gradient-to-tl from-[#F0449B]/15 via-[#FC9A5D]/10 to-transparent blur-[100px] pointer-events-none -z-10" />
 
       {/* Main Content Container */}
-      <main className="w-full max-w-5xl lg:max-w-6xl mx-auto px-4 sm:px-8 py-4 sm:py-6 flex-1 flex flex-col justify-between overflow-hidden">
+      <main className="w-full max-w-5xl lg:max-w-6xl mx-auto px-4 sm:px-8 py-4 sm:py-6 flex-1 flex flex-col justify-between">
         {/* Top Header Bar - Clean navigation, no sign in / sign up buttons */}
         <header className="flex items-center justify-between mb-2 sm:mb-4 shrink-0">
           <button
@@ -341,7 +325,7 @@ export default function SelectRolePage() {
         </header>
 
         {/* Title and Subtitle */}
-        <div className="mb-3 sm:mb-4 space-y-1 shrink-0">
+        <div className="mb-4 sm:mb-6 space-y-1.5 shrink-0">
           <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white leading-tight">
             How will you use{" "}
             <span className="bg-gradient-to-r from-[#BE32FF] via-[#F0449B] to-[#FC9A5D] bg-clip-text text-transparent">
@@ -375,7 +359,6 @@ export default function SelectRolePage() {
         >
           {ROLE_OPTIONS.map((option) => {
             const isSelected = selectedRole === option.id;
-            const isComingSoon = Boolean(option.comingSoon);
             const IconComponent = option.icon;
 
             return (
@@ -383,61 +366,43 @@ export default function SelectRolePage() {
                 key={option.id}
                 role="radio"
                 aria-checked={isSelected}
-                aria-disabled={isComingSoon}
-                tabIndex={isComingSoon ? -1 : 0}
+                tabIndex={0}
                 onClick={() => handleCardClick(option.id)}
                 onKeyDown={(e) => handleKeyDown(e, option.id)}
-                className={`group relative rounded-2xl transition-all duration-300 flex flex-col h-full focus:outline-none ${
-                  isComingSoon
-                    ? "cursor-not-allowed opacity-75 border border-white/10 bg-[#0E1022]/60 hover:border-amber-500/30 select-none"
-                    : isSelected
-                    ? "p-[1.8px] bg-gradient-to-r from-[#BE32FF] via-[#F0449B] to-[#FC9A5D] shadow-[0_0_35px_rgba(190,50,255,0.32)] scale-[1.01] cursor-pointer focus:ring-2 focus:ring-brand-purple"
-                    : "border border-white/10 hover:border-white/20 bg-[#0E1022]/90 hover:bg-[#12152c] hover:scale-[1.005] cursor-pointer focus:ring-2 focus:ring-brand-purple"
-                }`}
+                className={`group relative rounded-2xl cursor-pointer transition-all duration-300 flex flex-col h-full focus:outline-none focus:ring-2 focus:ring-brand-purple ${isSelected
+                    ? "p-[1.8px] bg-gradient-to-r from-[#BE32FF] via-[#F0449B] to-[#FC9A5D] shadow-[0_0_35px_rgba(190,50,255,0.32)] scale-[1.01]"
+                    : "border border-white/10 hover:border-white/20 bg-[#0E1022]/90 hover:bg-[#12152c] hover:scale-[1.005]"
+                  }`}
               >
                 {/* Inner Card Body */}
                 <div
-                  className={`h-full flex-1 rounded-[15px] p-5 sm:p-6 flex flex-col justify-between transition-colors ${
-                    isComingSoon
-                      ? "bg-transparent"
-                      : isSelected
-                      ? "bg-[#111327]"
-                      : "bg-transparent"
-                  }`}
+                  className={`h-full flex-1 rounded-[15px] p-4 sm:p-6 flex flex-col justify-between transition-colors ${isSelected ? "bg-[#111327]" : "bg-transparent"
+                    }`}
                 >
-                  <div className="space-y-2 sm:space-y-2.5">
+                  <div className="space-y-2.5 sm:space-y-3">
                     {/* Top Row: Icon + Title + Pill Badge */}
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-3.5 min-w-0">
+                    <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 sm:gap-3">
+                      <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
                         <div
-                          className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 transition-transform ${
-                            isComingSoon ? "opacity-80" : "group-hover:scale-105"
-                          } ${option.iconBoxStyle}`}
+                          className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 ${option.iconBoxStyle}`}
                         >
                           {option.id === "businessman" ? (
-                            <StoreIcon className="w-6 h-6" />
+                            <StoreIcon className="w-5 h-5 sm:w-6 sm:h-6" />
                           ) : (
-                            <CreatorIcon className="w-6 h-6" />
+                            <CreatorIcon className="w-5 h-5 sm:w-6 sm:h-6" />
                           )}
                         </div>
-                        <h2 className="text-base sm:text-lg font-bold text-white tracking-tight truncate">
+                        <h2 className="text-base sm:text-lg font-bold text-white tracking-tight leading-snug">
                           {option.title}
                         </h2>
                       </div>
 
                       {/* Role Pill Badge */}
-                      <div className="flex items-center gap-2 shrink-0">
-                        <span
-                          className={`text-xs font-medium px-3 py-1 rounded-full ${option.badgeStyle}`}
-                        >
-                          {option.badge}
-                        </span>
-                        {isComingSoon && (
-                          <span className="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 shadow-xs">
-                            Coming Soon
-                          </span>
-                        )}
-                      </div>
+                      <span
+                        className={`text-[11px] sm:text-xs font-medium px-2.5 sm:px-3 py-1 rounded-full shrink-0 ${option.badgeStyle}`}
+                      >
+                        {option.badge}
+                      </span>
                     </div>
 
                     {/* Role Description */}
@@ -452,13 +417,7 @@ export default function SelectRolePage() {
                           key={idx}
                           className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-200"
                         >
-                          <span
-                            className={`w-2 h-2 rounded-full shrink-0 mt-1.5 ${
-                              isComingSoon
-                                ? "bg-[#10b981]/50 shadow-none"
-                                : "bg-[#10b981] shadow-[0_0_8px_#10b981]"
-                            }`}
-                          />
+                          <span className="w-2 h-2 rounded-full bg-[#10b981] shrink-0 mt-1.5 shadow-[0_0_8px_#10b981]" />
                           <span className="leading-snug">{feature}</span>
                         </li>
                       ))}
@@ -467,29 +426,14 @@ export default function SelectRolePage() {
 
                   {/* Selection Indicator Footer */}
                   <div className="pt-3 mt-2 flex items-center justify-between">
-                    <span
-                      className={`text-xs ${
-                        isComingSoon
-                          ? "text-amber-300/90 font-semibold"
-                          : isSelected
-                          ? "text-white font-medium"
-                          : "text-slate-400"
-                      }`}
-                    >
-                      {isComingSoon
-                        ? "Coming Soon"
-                        : isSelected
-                        ? "Role Selected"
-                        : "Click to select"}
+                    <span className="text-xs text-slate-400">
+                      {isSelected ? "Role Selected" : "Click to select"}
                     </span>
                     <div
-                      className={`w-5 h-5 rounded-full border flex items-center justify-center transition-colors ${
-                        isComingSoon
-                          ? "border-amber-500/30 bg-amber-500/10 text-amber-300/60"
-                          : isSelected
+                      className={`w-5 h-5 rounded-full border flex items-center justify-center transition-colors ${isSelected
                           ? "bg-gradient-to-r from-[#BE32FF] to-[#F0449B] border-transparent text-white"
                           : "border-white/20 group-hover:border-white/40"
-                      }`}
+                        }`}
                     >
                       {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
                     </div>
@@ -501,14 +445,14 @@ export default function SelectRolePage() {
         </div>
 
         {/* Bottom Continue Button */}
-        <div className="w-full flex flex-col items-center">
+        <div className="w-full flex flex-col items-center mt-6 sm:mt-8 pb-4 sm:pb-2">
           <button
             type="button"
             onClick={handleContinue}
             disabled={!selectedRole || isSubmitting}
             className={`w-full sm:max-w-md h-12 sm:h-13 rounded-full font-semibold text-base flex items-center justify-center gap-2.5 transition-all duration-300 focus:outline-none focus:ring-4 focus:ring-brand-purple/40 ${!selectedRole || isSubmitting
-                ? "bg-gradient-to-r from-purple-900/40 via-pink-900/30 to-orange-950/40 text-white/40 cursor-not-allowed border border-white/5"
-                : "bg-gradient-to-r from-[#7d36fa] via-[#be32ff] via-[#f0449b] to-[#fc9a5d] shadow-lg shadow-[#be32ff]/25 text-white shadow-[0_0_30px_rgba(236,72,153,0.4)] hover:shadow-[0_0_40px_rgba(236,72,153,0.6)] hover:scale-[1.01] active:scale-[0.99] cursor-pointer"
+              ? "bg-gradient-to-r from-purple-900/40 via-pink-900/30 to-orange-950/40 text-white/40 cursor-not-allowed border border-white/5"
+              : "bg-gradient-to-r from-[#7d36fa] via-[#be32ff] via-[#f0449b] to-[#fc9a5d] shadow-lg shadow-[#be32ff]/25 text-white shadow-[0_0_30px_rgba(236,72,153,0.4)] hover:shadow-[0_0_40px_rgba(236,72,153,0.6)] hover:scale-[1.01] active:scale-[0.99] cursor-pointer"
               }`}
           >
             {isSubmitting ? (

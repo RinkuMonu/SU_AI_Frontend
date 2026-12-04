@@ -146,7 +146,7 @@ export default function InfluencerCollaborationsPage() {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-12 animate-in fade-in duration-300">
+    <div className="space-y-6 max-w-7xl mx-auto pb-12 w-full min-w-0 overflow-x-hidden animate-in fade-in duration-300">
       
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between pb-4 border-b border-white/10 gap-4">
@@ -186,7 +186,7 @@ export default function InfluencerCollaborationsPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-2.5 overflow-x-auto pb-1.5 scrollbar-none text-xs sm:text-sm font-medium w-full max-w-full min-w-0 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+      <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 pb-1.5 text-xs sm:text-sm font-medium w-full min-w-0">
         {(['all', 'In Progress', 'Pending Submission', 'Completed'] as StatusFilter[]).map((tab) => (
           <button
             key={tab}

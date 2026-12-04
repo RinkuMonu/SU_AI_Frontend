@@ -142,15 +142,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       // 2. Authenticated users handling
       const role = user.role;
-      const isOnboardingComplete = Boolean(
+      const explicitOnboardingComplete = Boolean(
         user.onboardingCompleted ||
         (user as any).onboarding_completed ||
         (user as any).is_completed ||
-        (user as any).businessName ||
-        (user as any).business_name ||
-        (user as any).business ||
         (user as any).onboarding_status === 'completed' ||
         role === 'admin'
+      );
+      const hasActiveBusinessOnboardingStep =
+        isOnboardingRoute &&
+        typeof window !== 'undefined' &&
+        Boolean(sessionStorage.getItem('onboarding_step'));
+      const isOnboardingComplete = explicitOnboardingComplete || (
+        !hasActiveBusinessOnboardingStep &&
+        Boolean(
+          (user as any).businessName ||
+          (user as any).business_name ||
+          (user as any).business
+        )
       );
 
       // 2a: OAuth phone verification requirement
@@ -204,6 +213,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       // If authenticated user with role lands on login or signup
       if (isAuthRoute) {
+        if (typeof window !== 'undefined' && sessionStorage.getItem('auth_completing_profile') === '1') {
+          return;
+        }
         if (!isOnboardingComplete && role !== 'admin') {
           if (role === 'influencer') {
             router.replace('/onboarding/influencer');

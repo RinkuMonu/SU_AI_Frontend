@@ -1,5 +1,6 @@
 import api from '@/lib/api';
 import { User } from '@/types';
+import { sanitizeUserNames } from '@/lib/user-name';
 
 export interface UpdateUserProfilePayload {
   name?: string;
@@ -36,18 +37,11 @@ export const userService = {
 
     if (!raw) throw new Error('Failed to fetch user profile');
 
-    const resolvedName =
-      raw.name ||
-      raw.fullName ||
-      raw.full_name ||
-      (raw.first_name ? `${raw.first_name} ${raw.last_name || ''}`.trim() : '') ||
-      (raw.firstName ? `${raw.firstName} ${raw.lastName || ''}`.trim() : '') ||
-      raw.username ||
-      '';
-
-    const parts = resolvedName ? resolvedName.split(/\s+/) : [];
-    const resolvedFirst = raw.firstName || raw.first_name || parts[0] || '';
-    const resolvedLast = raw.lastName || raw.last_name || parts.slice(1).join(' ') || '';
+    const {
+      firstName: resolvedFirst,
+      lastName: resolvedLast,
+      fullName: resolvedName,
+    } = sanitizeUserNames(raw);
     const resolvedPhone = raw.contactNumber || raw.contact_number || raw.phone || raw.phone_number || raw.mobile || '';
     const resolvedImage = raw.image || raw.profileImageUrl || raw.profile_image_url || raw.avatar || raw.picture || '';
 

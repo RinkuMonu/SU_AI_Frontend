@@ -27,6 +27,7 @@ import { userService } from "@/services/user.service";
 import { businessService } from "@/services/business.service";
 import { useSidebar } from "@/components/layout/SidebarContext";
 import { isMobileViewport, startDashboardTour } from "@/components/tour/DashboardTour";
+import { sanitizeUserNames } from "@/lib/user-name";
 
 export function Navbar() {
   const { user, logout, updateUser } = useAuth();
@@ -38,23 +39,42 @@ export function Navbar() {
   
   const notifDropdownRef = useRef<HTMLDivElement>(null);
   const profileDropdownRef = useRef<HTMLDivElement>(null);
+  const fetchedProfileUserRef = useRef<string | null>(null);
 
-  // Fetch fresh profile on mount to ensure avatar/image is up-to-date
+  // Fetch fresh profile once per session user to sync real name, avatar & contact details
   useEffect(() => {
     let isMounted = true;
+    const currentUserKey = user?.id || (user as any)?._id || user?.phone || user?.email || null;
+    if (!currentUserKey || fetchedProfileUserRef.current === currentUserKey) {
+      return;
+    }
+
     const fetchFreshProfile = async () => {
-      if (!user) return;
       try {
         const fresh = await userService.getProfile();
-        if (fresh && isMounted) {
-          const freshImg = fresh.image || fresh.profileImageUrl || fresh.avatar || (fresh as any).picture;
-          if (freshImg && freshImg !== user?.image && freshImg !== user?.profileImageUrl) {
-            updateUser({
-              ...fresh,
-              image: freshImg,
-              profileImageUrl: freshImg
-            });
-          }
+        if (!fresh || !isMounted) return;
+        fetchedProfileUserRef.current = currentUserKey;
+
+        const cleanFreshNames = sanitizeUserNames(fresh);
+        const cleanCurrentNames = sanitizeUserNames(user);
+        const freshImg = fresh.image || fresh.profileImageUrl || fresh.avatar || (fresh as any).picture;
+
+        const shouldUpdate =
+          (cleanFreshNames.fullName && cleanFreshNames.fullName !== cleanCurrentNames.fullName) ||
+          (cleanFreshNames.firstName && cleanFreshNames.firstName !== cleanCurrentNames.firstName) ||
+          (cleanFreshNames.lastName && cleanFreshNames.lastName !== cleanCurrentNames.lastName) ||
+          (freshImg && freshImg !== user?.image && freshImg !== user?.profileImageUrl) ||
+          (fresh.email && fresh.email !== user?.email);
+
+        if (shouldUpdate) {
+          updateUser({
+            ...fresh,
+            firstName: cleanFreshNames.firstName || cleanCurrentNames.firstName,
+            lastName: cleanFreshNames.lastName || cleanCurrentNames.lastName,
+            name: cleanFreshNames.fullName || cleanCurrentNames.fullName,
+            fullName: cleanFreshNames.fullName || cleanCurrentNames.fullName,
+            ...(freshImg ? { image: freshImg, profileImageUrl: freshImg } : {}),
+          });
         }
       } catch (_) {
         // Silently continue if backend fetch fails
@@ -153,15 +173,11 @@ export function Navbar() {
     (user as any)?.company_name ||
     (typeof window !== "undefined" ? (localStorage.getItem("business_name") || localStorage.getItem("onboarding_business_name")) : null);
 
+  const cleanedNavNames = sanitizeUserNames(user);
   const displayName =
-    (isBusiness && bName) ? bName :
-    ((user?.name && !user.name.startsWith("User ") && user.name.trim() !== "User" && user.name.trim()) ||
-    (user?.fullName && !user.fullName.startsWith("User ") && user.fullName.trim() !== "User" && user.fullName.trim()) ||
-    (user?.firstName ? `${user.firstName} ${user.lastName || ''}`.trim() : '') ||
+    cleanedNavNames.fullName ||
     bName ||
-    user?.name ||
-    user?.fullName ||
-    (user?.email ? user.email.split('@')[0] : 'User'));
+    (user?.email ? user.email.split('@')[0] : 'Account');
 
   const initials = getInitials(displayName, user?.email);
 

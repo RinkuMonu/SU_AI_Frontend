@@ -390,24 +390,39 @@ export default function InfluencerPortfolioPage() {
             </div>
           </div>
 
-          {/* Right Side: Script Slogan + Chic Model Cutout (Responsive & Non-Clipping) */}
-          <div className="hidden lg:flex items-center gap-3.5 xl:gap-5 shrink-0 relative pr-1">
-            <div className="text-right select-none hidden sm:block">
-              <span className="block text-base xl:text-xl 2xl:text-2xl font-serif italic text-white/95 leading-tight tracking-wide drop-shadow-md">
-                Dream Big,
-              </span>
-              <span className="block text-base xl:text-xl 2xl:text-2xl font-serif italic text-white/90 leading-tight tracking-wide drop-shadow-md">
-                Create More &hearts;
-              </span>
-            </div>
-
-            <div className="relative w-28 h-36 xl:w-36 xl:h-44 2xl:w-44 2xl:h-52 overflow-hidden rounded-2xl shadow-xl">
-              <img
-                src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80"
-                alt="Creator Profile"
-                className="w-full h-full object-cover object-top scale-105"
+          {/* Right Side: Attractive Creator Slogan Card (Photo Removed) */}
+          <div className="hidden lg:flex items-center shrink-0 relative pr-1">
+            <div className="relative overflow-hidden rounded-2xl bg-white/[0.05] border border-white/15 backdrop-blur-xl px-4 py-3.5 shadow-2xl text-right select-none min-w-[200px]">
+              <div
+                className="absolute inset-x-0 top-0 h-[2px]"
+                style={{ background: "linear-gradient(90deg, #7d36fa 0%, #be32ff 33%, #f0449b 67%, #fc9a5d 100%)" }}
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#450e63]/70 via-transparent to-transparent pointer-events-none" />
+              <div className="pointer-events-none absolute -top-10 -right-10 w-28 h-28 rounded-full bg-pink-500/20 blur-2xl" />
+              <div className="pointer-events-none absolute -bottom-10 -left-10 w-24 h-24 rounded-full bg-purple-500/15 blur-2xl" />
+
+              <div className="relative z-10 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-[10px] font-normal uppercase tracking-wider text-purple-200 mb-2.5">
+                <Sparkles className="w-3 h-3 text-[#f0449b]" />
+                <span>Creator Mantra</span>
+              </div>
+
+              <div className="relative z-10 space-y-0.5">
+                <span className="block text-xl xl:text-2xl font-serif italic text-white leading-tight tracking-wide">
+                  Dream Big,
+                </span>
+                <span className="flex items-center justify-end gap-1.5 text-xl xl:text-2xl font-serif italic leading-tight tracking-wide">
+                  <span
+                    style={{ backgroundImage: "linear-gradient(90deg, #fc9a5d 0%, #f0449b 45%, #be32ff 85%, #7d36fa 100%)" }}
+                    className="inline-block bg-clip-text text-transparent"
+                  >
+                    Create More
+                  </span>
+                  <Heart className="w-4 h-4 text-[#f0449b] fill-[#f0449b] shrink-0" />
+                </span>
+              </div>
+
+              <p className="relative z-10 mt-2 text-[11px] font-normal text-purple-200/75 tracking-wide">
+                Crafting stories that inspire &amp; convert
+              </p>
             </div>
           </div>
         </div>
