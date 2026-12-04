@@ -984,13 +984,13 @@ export default function AIPostPage() {
                     }
                   }}
                   title={isListening ? "Listening... click to stop" : "Speak to describe prompt"}
-                  className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-all cursor-pointer ${
+                  className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 cursor-pointer group ${
                     isListening
-                      ? "bg-rose-500 text-white shadow-[0_0_15px_rgba(244,63,94,0.6)] animate-pulse border border-rose-400"
-                      : "bg-[#252837] hover:bg-[#323648] text-slate-300 hover:text-white"
+                      ? "bg-rose-500 text-white shadow-[0_0_20px_rgba(244,63,94,0.7)] animate-pulse border border-rose-400 scale-110"
+                      : "bg-[#252837] hover:bg-[#323648] text-slate-300 hover:text-white hover:scale-110 hover:shadow-lg hover:shadow-purple-500/20"
                   }`}
                 >
-                  <Mic className="w-5 h-5" />
+                  <Mic className={`w-5 h-5 transition-transform duration-300 ${isListening ? 'scale-110' : 'group-hover:scale-110 group-hover:-translate-y-0.5'}`} />
                   {isListening && (
                     <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-rose-400 animate-ping" />
                   )}
@@ -1001,13 +1001,13 @@ export default function AIPostPage() {
                   type="button"
                   onClick={() => setShowCatalogSelector(true)}
                   title="Select product or aspect ratio"
-                  className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-all cursor-pointer ${
+                  className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 cursor-pointer group ${
                     productIds.length > 0 || selectedAspectRatio !== "1:1"
-                      ? "bg-[#2f1f4e] border border-[#a855f7] text-[#c084fc] shadow-md shadow-purple-900/40"
-                      : "bg-[#252837] hover:bg-[#323648] text-slate-300 hover:text-white"
+                      ? "bg-[#2f1f4e] border border-[#a855f7] text-[#c084fc] shadow-lg shadow-purple-900/50 scale-105 hover:scale-110 hover:shadow-xl hover:shadow-purple-500/40"
+                      : "bg-[#252837] hover:bg-[#323648] text-slate-300 hover:text-white hover:scale-110 hover:shadow-lg hover:shadow-purple-500/20"
                   }`}
                 >
-                  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <svg className="w-5 h-5 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M4 8V6a2 2 0 0 1 2-2h2" />
                     <path d="M16 4h2a2 2 0 0 1 2 2v2" />
                     <path d="M20 16v2a2 2 0 0 1-2 2h-2" />
@@ -1016,7 +1016,7 @@ export default function AIPostPage() {
                     <polyline points="14 9 16.5 12 14 15" />
                   </svg>
                   {productIds.length > 0 && (
-                    <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-purple-600 text-white text-[10px] font-bold flex items-center justify-center">
+                    <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-purple-600 text-white text-[10px] font-bold flex items-center justify-center animate-in zoom-in-50 duration-300 shadow-md">
                       {productIds.length}
                     </span>
                   )}
@@ -1030,19 +1030,19 @@ export default function AIPostPage() {
                     if (input) input.click();
                   }}
                   title="Upload reference photo (Max 4)"
-                  className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-all cursor-pointer ${
+                  className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 cursor-pointer group ${
                     uploadedImages.length > 0
-                      ? "bg-[#2f1f4e] border border-[#a855f7] text-[#c084fc] shadow-md shadow-purple-900/40"
-                      : "bg-[#252837] hover:bg-[#323648] text-slate-300 hover:text-white"
+                      ? "bg-[#2f1f4e] border border-[#a855f7] text-[#c084fc] shadow-lg shadow-purple-900/50 scale-105 hover:scale-110 hover:shadow-xl hover:shadow-purple-500/40"
+                      : "bg-[#252837] hover:bg-[#323648] text-slate-300 hover:text-white hover:scale-110 hover:shadow-lg hover:shadow-purple-500/20"
                   }`}
                 >
-                  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <svg className="w-5 h-5 transition-transform duration-300 group-hover:scale-110 group-hover:-translate-y-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6" />
-                    <path d="M15 5h6" />
-                    <path d="M18 2v6" />
+                    <path d="M15 5h6" className="group-hover:stroke-[2.5] transition-all" />
+                    <path d="M18 2v6" className="group-hover:stroke-[2.5] transition-all" />
                   </svg>
                   {uploadedImages.length > 0 && (
-                    <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-purple-600 text-white text-[10px] font-bold flex items-center justify-center">
+                    <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-purple-600 text-white text-[10px] font-bold flex items-center justify-center animate-in zoom-in-50 duration-300 shadow-md">
                       {uploadedImages.length}
                     </span>
                   )}
