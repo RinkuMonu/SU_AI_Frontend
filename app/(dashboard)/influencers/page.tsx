@@ -56,6 +56,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { chatService } from '@/services/chat.service';
 import { CollaborationRequestModal, TargetCreatorSummary } from '@/components/influencers/CollaborationRequestModal';
+import { PortfolioPreviewModal } from '@/components/influencers/PortfolioPreviewModal';
 
 export default function InfluencersPage() {
   const router = useRouter();
@@ -104,6 +105,8 @@ export default function InfluencersPage() {
   const pageSize = 9;
   const [discoverError, setDiscoverError] = useState<string | null>(null);
   const [inviteModalOpen, setInviteModalOpen] = useState(false);
+  const [portfolioPreviewOpen, setPortfolioPreviewOpen] = useState(false);
+  const [portfolioPreviewCreator, setPortfolioPreviewCreator] = useState<MarketplaceInfluencer | null>(null);
   const [inviteTargetCreator, setInviteTargetCreator] = useState<TargetCreatorSummary | null>(null);
   const [updatingAppId, setUpdatingAppId] = useState<string | null>(null);
   const [openingChatId, setOpeningChatId] = useState<string | null>(null);
@@ -2010,11 +2013,18 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                         {portfolioList.length > 0 && (
                           <div className="mb-3 px-2.5 py-2 rounded-xl bg-white/[0.03] border border-white/5 flex items-center justify-between text-[11px] text-slate-300">
                             <span className="truncate">
-                              Portfolio: {portfolioList[0]?.title || `${portfolioList.length} work sample${portfolioList.length > 1 ? 's' : ''}`}
+                              Portfolio ({portfolioList.length}): {portfolioList[0]?.title || `${portfolioList.length} work sample${portfolioList.length > 1 ? 's' : ''}`}
                             </span>
-                            <Link href={detailHref} className="text-[#be32ff] hover:underline shrink-0 ml-2">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setPortfolioPreviewCreator(inf);
+                                setPortfolioPreviewOpen(true);
+                              }}
+                              className="text-[#be32ff] hover:underline shrink-0 ml-2 font-medium"
+                            >
                               Preview
-                            </Link>
+                            </button>
                           </div>
                         )}
 
@@ -4393,6 +4403,21 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <PortfolioPreviewModal
+        open={portfolioPreviewOpen}
+        onClose={() => setPortfolioPreviewOpen(false)}
+        creatorId={portfolioPreviewCreator?.user_id || portfolioPreviewCreator?.id || null}
+        initialCreator={portfolioPreviewCreator as any}
+        onSendCollaboration={(creator) => {
+          openInviteModal({
+            ...(portfolioPreviewCreator || {}),
+            ...(creator as any),
+            id: creator.id || portfolioPreviewCreator?.id || '',
+            user_id: creator.user_id || portfolioPreviewCreator?.user_id || '',
+          } as MarketplaceInfluencer);
+        }}
+      />
 
       <CollaborationRequestModal
         open={inviteModalOpen}

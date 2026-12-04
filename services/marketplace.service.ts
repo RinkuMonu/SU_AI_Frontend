@@ -291,9 +291,15 @@ export const marketplaceService = {
             connected_platforms: platforms,
             platforms_data: Array.isArray(inf.platforms_data) ? inf.platforms_data : [],
             collaboration_info: inf.collaboration_info,
-            // Preserve raw extra fields (portfolio preview, niches, verification_status) safely without private email/phone
+            // Preserve raw extra fields (portfolio, niches, verification_status, social_accounts) safely without private email/phone
             ...(Array.isArray(inf.niches) ? { niches: inf.niches } : {}),
-            ...(Array.isArray(inf.portfolio) ? { portfolio: inf.portfolio } : {}),
+            ...(Array.isArray(inf.portfolio)
+              ? { portfolio: inf.portfolio }
+              : Array.isArray(inf.portfolio_preview)
+              ? { portfolio: inf.portfolio_preview }
+              : {}),
+            ...(typeof inf.portfolio_count === 'number' ? { portfolio_count: inf.portfolio_count } : {}),
+            ...(inf.social_accounts && typeof inf.social_accounts === 'object' ? { social_accounts: inf.social_accounts } : {}),
             ...(inf.cover_image || inf.banner_image ? { cover_image: inf.cover_image || inf.banner_image } : {}),
             ...(inf.verification_status ? { verification_status: inf.verification_status } : {}),
           } as MarketplaceInfluencer;

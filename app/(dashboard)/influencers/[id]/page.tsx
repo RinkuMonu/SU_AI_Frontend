@@ -485,31 +485,46 @@ export default function InfluencerProfileDetailPage({
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {portfolioItems.map((item, idx) => {
-                    const thumb = resolveMediaUrl(
-                      item.thumbnail_url || item.image_url || item.media_url
+                    const mediaSrc = resolveMediaUrl(
+                      item.video_url || item.image_url || item.media_url || item.url || item.thumbnail_url
                     );
-                    const sampleUrl = item.post_url || item.url || item.link;
+                    const isVideo =
+                      String(item.media_type || item.type || "").toLowerCase() === "video" ||
+                      /\.(mp4|mov|webm)(\?|$)/i.test(mediaSrc);
+                    const thumb = resolveMediaUrl(
+                      item.thumbnail_url || item.image_url || item.media_url || item.url
+                    );
+                    const sampleUrl = resolveMediaUrl(item.post_url || item.url || item.media_url || item.link);
                     return (
                       <div
                         key={item.id || idx}
                         className="rounded-xl bg-[#151828] border border-white/10 overflow-hidden flex flex-col justify-between"
                       >
-                        {thumb && (
-                          <div className="h-36 w-full bg-black/40 overflow-hidden">
+                        {mediaSrc && isVideo ? (
+                          <div className="h-40 w-full bg-black/50 overflow-hidden">
+                            <video
+                              src={mediaSrc}
+                              controls
+                              preload="metadata"
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                        ) : thumb ? (
+                          <div className="h-40 w-full bg-black/40 overflow-hidden">
                             <img
                               src={thumb}
                               alt={item.title || `Work sample ${idx + 1}`}
                               className="w-full h-full object-cover"
                             />
                           </div>
-                        )}
+                        ) : null}
                         <div className="p-3.5 space-y-1.5">
                           <h4 className="text-xs font-bold text-white line-clamp-1">
                             {item.title || item.platform || `Work Sample ${idx + 1}`}
                           </h4>
-                          {item.description && (
+                          {(item.description || item.caption) && (
                             <p className="text-[11px] text-slate-400 line-clamp-2">
-                              {item.description}
+                              {item.description || item.caption}
                             </p>
                           )}
                           {sampleUrl && (
