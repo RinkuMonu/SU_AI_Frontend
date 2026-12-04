@@ -1695,74 +1695,92 @@ export default function AIPostPage() {
           Publish Platform Selection Modal
          ────────────────────────────────────────────────── */}
       {showPublishModal && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
-          <div className="bg-[#0b1630] border border-border rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-5 relative">
-            <div className="flex justify-between items-center border-b border-border/50 pb-4">
-              <h3 className="text-base font-bold text-white flex items-center gap-2">
-                <Send className="w-4 h-4 text-brand-purple" />
-                <span>Select Platform to Publish</span>
-              </h3>
-              <button 
-                type="button"
-                onClick={() => setShowPublishModal(false)}
-                className="text-text-muted hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-300">
+          <div 
+            className="bg-gradient-to-br from-[#0f1629] to-[#0a0e1f] border border-purple-500/20 rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl space-y-5 relative animate-in zoom-in-95 slide-in-from-bottom-4 duration-500"
+            style={{
+              boxShadow: "0 20px 60px rgba(139, 92, 246, 0.15), 0 0 1px rgba(139, 92, 246, 0.3)"
+            }}
+          >
+            {/* Gradient glow effect */}
+            <div className="absolute -inset-0.5 bg-gradient-to-r from-purple-600 via-pink-500 to-orange-400 rounded-3xl opacity-10 blur-xl"></div>
+            
+            <div className="relative z-10 space-y-5">
+              {/* Header */}
+              <div className="flex justify-between items-center border-b border-white/10 pb-4">
+                <h3 className="text-lg font-bold text-white flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-purple-500/30">
+                    <Send className="w-4 h-4 text-white" />
+                  </div>
+                  <span>Select Platform to Publish</span>
+                </h3>
+                <button 
+                  type="button"
+                  onClick={() => setShowPublishModal(false)}
+                  className="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-white/10 transition-all duration-300 cursor-pointer group hover:rotate-90"
+                >
+                  <X className="w-5 h-5 transition-transform duration-300" />
+                </button>
+              </div>
 
-            <p className="text-xs text-text-muted leading-relaxed">
-              Select which connected social channel you want to publish this post to:
-            </p>
+              {/* Description */}
+              <p className="text-sm text-slate-300 leading-relaxed">
+                Select which connected social channel you want to publish this post to:
+              </p>
 
-            <div className="space-y-2.5">
-              <button
-                type="button"
-                onClick={() => handlePublishPlatform('instagram')}
-                disabled={isPublishingInstagram || isPublishingFacebook || isPublishingLinkedIn}
-                className="w-full flex items-center justify-center gap-2.5 py-3 px-4 rounded-xl bg-gradient-to-r from-[#833ab4] via-[#fd1d1d] to-[#fcb045] hover:opacity-95 text-white font-bold text-xs sm:text-sm transition-all shadow-md disabled:opacity-50 cursor-pointer"
-              >
-                {isPublishingInstagram ? (
-                  <><Loader2 className="w-4 h-4 animate-spin" /> Publishing to Instagram...</>
-                ) : (
-                  <>
-                    <InstagramIcon className="w-4 h-4" />
-                    <span>Publish to Instagram</span>
-                  </>
-                )}
-              </button>
+              {/* Platform Buttons */}
+              <div className="space-y-3">
+                <button
+                  type="button"
+                  onClick={() => handlePublishPlatform('instagram')}
+                  disabled={isPublishingInstagram || isPublishingFacebook || isPublishingLinkedIn}
+                  style={{ animationDelay: "100ms" }}
+                  className="w-full flex items-center justify-center gap-3 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-[#833ab4] via-[#fd1d1d] to-[#fcb045] hover:opacity-95 hover:scale-[1.02] text-white font-bold text-sm transition-all duration-300 shadow-lg shadow-pink-500/25 hover:shadow-xl hover:shadow-pink-500/40 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer group animate-in fade-in slide-in-from-left-2"
+                >
+                  {isPublishingInstagram ? (
+                    <><Loader2 className="w-5 h-5 animate-spin" /> <span>Publishing to Instagram...</span></>
+                  ) : (
+                    <>
+                      <InstagramIcon className="w-5 h-5 transition-transform duration-300 group-hover:scale-110" />
+                      <span>Publish to Instagram</span>
+                    </>
+                  )}
+                </button>
 
-              <button
-                type="button"
-                onClick={() => handlePublishPlatform('facebook')}
-                disabled={isPublishingFacebook || isPublishingInstagram || isPublishingLinkedIn}
-                className="w-full flex items-center justify-center gap-2.5 py-3 px-4 rounded-xl bg-[#1877F2] hover:bg-[#166fe5] text-white font-bold text-xs sm:text-sm transition-all shadow-md disabled:opacity-50 cursor-pointer"
-              >
-                {isPublishingFacebook ? (
-                  <><Loader2 className="w-4 h-4 animate-spin" /> Publishing to Facebook...</>
-                ) : (
-                  <>
-                    <FacebookIcon className="w-4 h-4" />
-                    <span>Publish to Facebook</span>
-                  </>
-                )}
-              </button>
+                <button
+                  type="button"
+                  onClick={() => handlePublishPlatform('facebook')}
+                  disabled={isPublishingFacebook || isPublishingInstagram || isPublishingLinkedIn}
+                  style={{ animationDelay: "200ms" }}
+                  className="w-full flex items-center justify-center gap-3 py-3.5 px-4 rounded-2xl bg-[#1877F2] hover:bg-[#166fe5] hover:scale-[1.02] text-white font-bold text-sm transition-all duration-300 shadow-lg shadow-blue-500/25 hover:shadow-xl hover:shadow-blue-500/40 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer group animate-in fade-in slide-in-from-left-2"
+                >
+                  {isPublishingFacebook ? (
+                    <><Loader2 className="w-5 h-5 animate-spin" /> <span>Publishing to Facebook...</span></>
+                  ) : (
+                    <>
+                      <FacebookIcon className="w-5 h-5 transition-transform duration-300 group-hover:scale-110" />
+                      <span>Publish to Facebook</span>
+                    </>
+                  )}
+                </button>
 
-              <button
-                type="button"
-                onClick={() => handlePublishPlatform('linkedin')}
-                disabled={isPublishingFacebook || isPublishingInstagram || isPublishingLinkedIn}
-                className="w-full flex items-center justify-center gap-2.5 py-3 px-4 rounded-xl bg-[#0A66C2] hover:bg-[#095196] text-white font-bold text-xs sm:text-sm transition-all shadow-md disabled:opacity-50 cursor-pointer"
-              >
-                {isPublishingLinkedIn ? (
-                  <><Loader2 className="w-4 h-4 animate-spin" /> Opening LinkedIn...</>
-                ) : (
-                  <>
-                    <LinkedinIcon className="w-4 h-4" />
-                    <span>Publish to LinkedIn</span>
-                  </>
-                )}
-              </button>
+                <button
+                  type="button"
+                  onClick={() => handlePublishPlatform('linkedin')}
+                  disabled={isPublishingFacebook || isPublishingInstagram || isPublishingLinkedIn}
+                  style={{ animationDelay: "300ms" }}
+                  className="w-full flex items-center justify-center gap-3 py-3.5 px-4 rounded-2xl bg-[#0A66C2] hover:bg-[#095196] hover:scale-[1.02] text-white font-bold text-sm transition-all duration-300 shadow-lg shadow-blue-600/25 hover:shadow-xl hover:shadow-blue-600/40 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer group animate-in fade-in slide-in-from-left-2"
+                >
+                  {isPublishingLinkedIn ? (
+                    <><Loader2 className="w-5 h-5 animate-spin" /> <span>Opening LinkedIn...</span></>
+                  ) : (
+                    <>
+                      <LinkedinIcon className="w-5 h-5 transition-transform duration-300 group-hover:scale-110" />
+                      <span>Publish to LinkedIn</span>
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
           </div>
         </div>
