@@ -1300,9 +1300,9 @@ export default function AIPostPage() {
               <button
                 type="button"
                 onClick={toggleEdit}
-                className="px-4 py-1.5 rounded-full border border-white/10 bg-[#16182c] text-xs text-slate-300 hover:text-white hover:border-white/20 flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="px-4 py-1.5 rounded-full border border-white/10 bg-[#16182c] text-xs text-slate-300 hover:text-white hover:border-white/20 hover:bg-[#1e2232] hover:border-purple-500/30 flex items-center gap-1.5 transition-all duration-300 cursor-pointer group hover:scale-105 hover:shadow-lg hover:shadow-purple-500/20"
               >
-                <Edit2 className="w-3.5 h-3.5" />
+                <Edit2 className="w-3.5 h-3.5 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-12" />
                 <span>{isEditing ? "Done" : "Edit"}</span>
               </button>
             </div>
@@ -1444,9 +1444,9 @@ export default function AIPostPage() {
                   }
                 }}
                 disabled={loading}
-                className="px-3.5 py-1.5 rounded-full border border-white/10 bg-[#16182c] hover:bg-[#20243d] text-xs text-slate-300 hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+                className="px-3.5 py-1.5 rounded-full border border-white/10 bg-[#16182c] hover:bg-[#20243d] hover:border-purple-500/30 text-xs text-slate-300 hover:text-white flex items-center gap-1.5 transition-all duration-300 cursor-pointer disabled:opacity-50 group hover:scale-105 hover:shadow-lg hover:shadow-purple-500/20"
               >
-                <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+                <RefreshCw className={`w-3.5 h-3.5 transition-transform duration-300 ${loading ? 'animate-spin' : 'group-hover:rotate-180'}`} />
                 <span>Regenerate</span>
               </button>
             </div>
@@ -1471,11 +1471,11 @@ export default function AIPostPage() {
                   setEditedCta(ctas[nextIdx]);
                 }}
                 title="Click to change Call to Action"
-                className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#24133d] hover:bg-[#341b57] border border-[#7c3aed] text-xs text-purple-200 shadow-sm transition-all cursor-pointer group"
+                className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#24133d] hover:bg-[#341b57] border border-[#7c3aed] hover:border-purple-400 text-xs text-purple-200 shadow-sm hover:shadow-md hover:shadow-purple-500/30 transition-all duration-300 cursor-pointer group hover:scale-105"
               >
-                <span className="group-hover:text-white font-medium">{editedCta || "Shop Now"}</span>
-                <span className="text-purple-400/80">|</span>
-                <span>Link in Bio</span>
+                <span className="group-hover:text-white font-medium transition-colors duration-300">{editedCta || "Shop Now"}</span>
+                <span className="text-purple-400/80 group-hover:text-purple-300 transition-colors duration-300">|</span>
+                <span className="group-hover:text-white transition-colors duration-300">Link in Bio</span>
               </button>
             </div>
 
