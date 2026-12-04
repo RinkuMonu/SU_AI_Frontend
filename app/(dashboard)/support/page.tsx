@@ -32,6 +32,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { VoiceInputButton } from "@/components/ui/VoiceInput";
 import { useAuth } from "@/components/auth/AuthProvider";
+import api from "@/lib/api";
 
 interface ChatMessage {
   id: string;
@@ -39,6 +40,9 @@ interface ChatMessage {
   senderName: string;
   text: string;
   timestamp: string;
+  status?: "sent" | "delivered" | "read";
+  deliveredAt?: string;
+  readAt?: string;
   imageUrl?: string;
   imageName?: string;
 }
@@ -53,6 +57,8 @@ interface Conversation {
   unreadCount?: number;
   messages: ChatMessage[];
   rating?: number;
+  agentName?: string;
+  agentRole?: string;
 }
 
 const INITIAL_CONVERSATIONS: Conversation[] = [
@@ -173,22 +179,63 @@ export default function SupportPage() {
   const [convFilter, setConvFilter] = useState<"All" | "Unresolved" | "Resolved">("All");
   const [convSearch, setConvSearch] = useState("");
 
-  // Load from localStorage on mount
-  useEffect(() => {
+  const formatSupportTime = (iso?: string) => {
+    if (!iso) return "Just now";
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return iso;
+    return d.toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  };
+
+  const mapTicketToConversation = (t: any): Conversation => ({
+    id: t.ticketNumber || t.id,
+    subject: t.subject || "Support Ticket",
+    relatedFeature: t.relatedFeature || t.category || "General",
+    status: t.status === "Resolved" ? "Resolved" : t.status === "Closed" ? "Closed" : "Active",
+    createdAt: formatSupportTime(t.createdAt),
+    lastUpdated: formatSupportTime(t.lastActivity),
+    rating: t.rating ?? undefined,
+    agentName: t.assignedTo?.name || undefined,
+    agentRole: t.assignedTo?.role || undefined,
+    messages: Array.isArray(t.messages)
+      ? t.messages.map((m: any) => ({
+          id: m.id,
+          sender: m.sender === "agent" ? "agent" : "user",
+          senderName: m.senderName || (m.sender === "agent" ? "Support Agent" : "Customer"),
+          text: m.text || "",
+          timestamp: formatSupportTime(m.timestamp),
+          status: m.status || "sent",
+          deliveredAt: m.deliveredAt,
+          readAt: m.readAt,
+          imageUrl: m.imageUrl || undefined,
+          imageName: m.imageName || undefined,
+        }))
+      : [],
+  });
+
+  const fetchTickets = async () => {
     try {
-      const saved = localStorage.getItem("su_support_conversations_v2");
-      if (saved) {
-        setConversations(JSON.parse(saved));
-      }
-    } catch (_) {}
+      const res = await api.get("/api/v1/support/tickets");
+      const list = Array.isArray(res.data) ? res.data.map(mapTicketToConversation) : [];
+      setConversations(list);
+      setActiveChatId((prev) => {
+        if (list.some((c) => c.id === prev)) return prev;
+        return list[0]?.id || "";
+      });
+    } catch (err) {
+      console.error("Failed to load support tickets:", err);
+    }
+  };
+
+  // Load tickets from backend on mount & poll for admin replies
+  useEffect(() => {
+    fetchTickets();
+    const interval = setInterval(fetchTickets, 8000);
+    return () => clearInterval(interval);
   }, []);
 
-  // Save to localStorage helper
+  // Save helper (updates React state)
   const saveConversations = (updated: Conversation[]) => {
     setConversations(updated);
-    try {
-      localStorage.setItem("su_support_conversations_v2", JSON.stringify(updated));
-    } catch (_) {}
   };
 
   // Scroll to bottom when messages update
@@ -200,6 +247,30 @@ export default function SupportPage() {
 
   // Active Conversation
   const activeConversation = conversations.find(c => c.id === activeChatId) || conversations[0];
+  const lastUserReadRef = useRef<string>("");
+
+  // Mark agent messages as read when user opens/views the conversation
+  useEffect(() => {
+    if (activeTab !== "chatroom" || !activeConversation) return;
+    const unreadAgentMsgs = activeConversation.messages.filter(
+      (m) => m.sender === "agent" && m.status !== "read"
+    );
+    if (unreadAgentMsgs.length === 0) return;
+
+    const readKey = `${activeConversation.id}:${unreadAgentMsgs.map((m) => m.id).join(",")}`;
+    if (lastUserReadRef.current === readKey) return;
+    lastUserReadRef.current = readKey;
+
+    api
+      .patch(`/api/v1/support/tickets/${activeConversation.id}/read`)
+      .then((res) => {
+        if (res.data) {
+          const updated = mapTicketToConversation(res.data);
+          setConversations((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
+        }
+      })
+      .catch(() => {});
+  }, [activeTab, activeConversation]);
 
   // Handle Image Upload for Chat
   const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -222,170 +293,112 @@ export default function SupportPage() {
   };
 
   // Handle Send Chat Message
-  const handleSendMessage = (e: React.FormEvent) => {
+  const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!messageInput.trim() && !attachedImage) return;
     if (!activeConversation) return;
 
-    const newMsg: ChatMessage = {
-      id: `m-${Date.now()}`,
-      sender: "user",
-      senderName: user?.name || "Customer",
-      text: messageInput.trim(),
-      timestamp: "Just now",
-      imageUrl: attachedImage?.url,
-      imageName: attachedImage?.name,
-    };
+    const textToSend = messageInput.trim() || (attachedImage ? `Attached image: ${attachedImage.name}` : "");
+    const imgToSend = attachedImage;
 
-    const updatedConv: Conversation = {
-      ...activeConversation,
-      status: activeConversation.status === "Closed" || activeConversation.status === "Resolved" ? "Active" : activeConversation.status,
-      lastUpdated: "Just now",
-      messages: [...activeConversation.messages, newMsg]
-    };
-
-    const updatedList = conversations.map(c => c.id === activeConversation.id ? updatedConv : c);
-    saveConversations(updatedList);
     setMessageInput("");
     setAttachedImage(null);
     if (fileInputRef.current) fileInputRef.current.value = "";
 
-    // Simulate realistic Support Agent response
-    setIsAgentTyping(true);
-    setTimeout(() => {
-      setIsAgentTyping(false);
-      const agentReplies = [
-        "Thanks for sharing that update! I am checking our system logs right now.",
-        "Got it! Let me verify this with our backend pipeline and update your ticket status.",
-        "Understood. I have applied this configuration to your account. Could you please refresh your page and check?",
-        "Thank you! Our engineering team has logged this issue. We will ensure this is resolved for you immediately."
-      ];
-      const randomReply = agentReplies[Math.floor(Math.random() * agentReplies.length)];
-
-      const agentMsg: ChatMessage = {
-        id: `m-agent-${Date.now()}`,
-        sender: "agent",
-        senderName: "Sarah Kapoor (Support Specialist)",
-        text: randomReply,
-        timestamp: "Just now"
-      };
-
-      const finalConv: Conversation = {
-        ...updatedConv,
-        lastUpdated: "Just now",
-        messages: [...updatedConv.messages, agentMsg]
-      };
-
-      const finalList = updatedList.map(c => c.id === finalConv.id ? finalConv : c);
-      saveConversations(finalList);
-    }, 1800);
+    try {
+      const res = await api.post(`/api/v1/support/tickets/${activeConversation.id}/messages`, {
+        text: textToSend,
+        imageUrl: imgToSend?.url,
+        imageName: imgToSend?.name,
+      });
+      const updatedConv = mapTicketToConversation(res.data);
+      saveConversations(conversations.map((c) => (c.id === updatedConv.id ? updatedConv : c)));
+    } catch (err) {
+      console.error("Failed to send support message:", err);
+    }
   };
 
   // Handle Resolve / Close Query
-  const handleResolveChat = (rating?: number) => {
+  const handleResolveChat = async (rating?: number) => {
     if (!activeConversation) return;
 
-    const updatedConv: Conversation = {
-      ...activeConversation,
-      status: "Resolved",
-      lastUpdated: "Just now",
-      rating: rating || 5,
-      messages: [
-        ...activeConversation.messages,
-        {
-          id: `sys-${Date.now()}`,
-          sender: "agent",
-          senderName: "System",
-          text: "✓ This query was marked as Resolved. Thank you for choosing DhandaGrow AI! You can reopen this chat anytime if you need more help.",
-          timestamp: "Just now"
-        }
-      ]
-    };
-
-    const updatedList = conversations.map(c => c.id === activeConversation.id ? updatedConv : c);
-    saveConversations(updatedList);
-    setShowResolveModal(false);
-    setShowRatingSuccess(true);
-    setTimeout(() => setShowRatingSuccess(false), 3000);
+    try {
+      const res = await api.patch(`/api/v1/support/tickets/${activeConversation.id}/status`, {
+        status: "Closed",
+      });
+      let updatedTicket = res.data;
+      if (rating) {
+        const rateRes = await api.post(`/api/v1/support/tickets/${activeConversation.id}/rate`, {
+          rating,
+        });
+        updatedTicket = rateRes.data;
+      }
+      const updatedConv = mapTicketToConversation(updatedTicket);
+      saveConversations(conversations.map((c) => (c.id === updatedConv.id ? updatedConv : c)));
+      setShowResolveModal(false);
+      setShowRatingSuccess(true);
+      setTimeout(() => setShowRatingSuccess(false), 3000);
+    } catch (err) {
+      console.error("Failed to close ticket:", err);
+    }
   };
 
   // Handle Reopen Conversation
-  const handleReopenConversation = (convId: string) => {
-    const updatedList = conversations.map(c => {
-      if (c.id === convId) {
-        return {
-          ...c,
-          status: "Active" as const,
-          lastUpdated: "Just now",
-          messages: [
-            ...c.messages,
-            {
-              id: `sys-${Date.now()}`,
-              sender: "user" as const,
-              senderName: user?.name || "Customer",
-              text: "Conversation reopened by customer.",
-              timestamp: "Just now"
-            }
-          ]
-        };
-      }
-      return c;
-    });
-
-    saveConversations(updatedList);
-    setActiveChatId(convId);
-    setActiveTab("chatroom");
+  const handleReopenConversation = async (convId: string) => {
+    try {
+      const res = await api.patch(`/api/v1/support/tickets/${convId}/status`, {
+        status: "Open",
+      });
+      const updatedConv = mapTicketToConversation(res.data);
+      saveConversations(conversations.map((c) => (c.id === updatedConv.id ? updatedConv : c)));
+      setActiveChatId(convId);
+      setActiveTab("chatroom");
+    } catch (err) {
+      console.error("Failed to reopen ticket:", err);
+    }
   };
 
   // Handle Contact Support Submit
-  const handleContactSubmit = (e: React.FormEvent) => {
+  const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!contactSubject.trim() || !contactDescription.trim()) return;
 
     setIsSubmittingContact(true);
-    setTimeout(() => {
-      const newChatId = `CHAT-${Math.floor(1000 + Math.random() * 9000)}`;
-      const newConv: Conversation = {
-        id: newChatId,
+    try {
+      const res = await api.post("/api/v1/support/tickets", {
         subject: contactSubject.trim(),
+        description: contactDescription.trim(),
+        category: "General Complaint",
         relatedFeature: contactFeature,
-        status: "Active",
-        createdAt: "Just now",
-        lastUpdated: "Just now",
-        messages: [
-          {
-            id: `m-${Date.now()}`,
-            sender: "user",
-            senderName: user?.name || "Customer",
-            text: contactDescription.trim(),
-            timestamp: "Just now",
-            imageUrl: contactAttachedImage?.url,
-            imageName: contactAttachedImage?.name
-          },
-          {
-            id: `m-agent-${Date.now()}`,
-            sender: "agent",
-            senderName: "DhandaGrow Support Desk",
-            text: `Hello! We received your query regarding "${contactSubject.trim()}". A senior support agent has been assigned and will reply here in real-time shortly.`,
-            timestamp: "Just now"
-          }
-        ]
-      };
+        priority: "Medium",
+      });
+      let createdTicket = res.data;
+      if (contactAttachedImage) {
+        const msgRes = await api.post(`/api/v1/support/tickets/${createdTicket.ticketNumber}/messages`, {
+          text: `Attached screenshot: ${contactAttachedImage.name}`,
+          imageUrl: contactAttachedImage.url,
+          imageName: contactAttachedImage.name,
+        });
+        createdTicket = msgRes.data;
+      }
 
-      const updated = [newConv, ...conversations];
-      saveConversations(updated);
-      setIsSubmittingContact(false);
+      const newConv = mapTicketToConversation(createdTicket);
+      saveConversations([newConv, ...conversations.filter((c) => c.id !== newConv.id)]);
       setContactSubject("");
       setContactDescription("");
       setContactAttachedImage(null);
-      setContactSuccessMessage(`Your query ${newChatId} was sent! A dedicated support chat has been opened.`);
+      setContactSuccessMessage(`Your ticket ${newConv.id} was created! A dedicated support chat has been opened.`);
 
       setTimeout(() => {
         setContactSuccessMessage(null);
-        setActiveChatId(newChatId);
+        setActiveChatId(newConv.id);
         setActiveTab("chatroom");
-      }, 1500);
-    }, 700);
+      }, 1000);
+    } catch (err) {
+      console.error("Failed to create support ticket:", err);
+    } finally {
+      setIsSubmittingContact(false);
+    }
   };
 
   // Filtered Conversations for Tab 3
@@ -601,15 +614,22 @@ export default function SupportPage() {
                 <div className="flex items-center gap-3">
                   <div className="relative">
                     <div className="h-10 w-10 rounded-full bg-gradient-to-tr from-[#9333EA] to-[#BE32FF] flex items-center justify-center text-white font-normal text-sm shadow-md">
-                      SK
+                      {(activeConversation?.agentName || "DhandaGrow Support")
+                        .split(" ")
+                        .slice(0, 2)
+                        .map((w) => w[0])
+                        .join("")
+                        .toUpperCase()}
                     </div>
                     <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-surface" />
                   </div>
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="text-sm sm:text-base font-normal tracking-wide text-white">Sarah Kapoor</h3>
+                      <h3 className="text-sm sm:text-base font-normal tracking-wide text-white">
+                        {activeConversation?.agentName || "DhandaGrow Support"}
+                      </h3>
                       <span className="text-[10px] px-2 py-0.2 rounded-full bg-brand-purple/20 text-brand-purple font-normal tracking-wide border border-brand-purple/30">
-                        Senior Specialist
+                        {activeConversation?.agentRole || "Support Desk"}
                       </span>
                     </div>
                     <p className="text-[11px] text-text-muted mt-0.5 flex items-center gap-1.5">
@@ -704,7 +724,19 @@ export default function SupportPage() {
 
                       {isUser && (
                         <span className="text-[10px] text-text-muted flex items-center gap-1 px-1 mt-0.5">
-                          <CheckCheck className="w-3 h-3 text-emerald-400" /> Delivered
+                          {msg.status === "read" ? (
+                            <>
+                              <CheckCheck className="w-3.5 h-3.5 text-sky-400" /> Read
+                            </>
+                          ) : msg.status === "delivered" ? (
+                            <>
+                              <CheckCheck className="w-3.5 h-3.5 text-slate-400" /> Delivered
+                            </>
+                          ) : (
+                            <>
+                              <Check className="w-3.5 h-3.5 text-slate-400" /> Sent
+                            </>
+                          )}
                         </span>
                       )}
                     </div>
