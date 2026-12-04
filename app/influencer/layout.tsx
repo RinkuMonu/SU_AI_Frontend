@@ -17,13 +17,17 @@ import {
   X, 
   ShieldCheck,
   Headphones,
-  Wallet
+  Wallet,
+  Star,
+  Target
 } from 'lucide-react';
 import { useAuth } from '@/components/auth/AuthProvider';
 import influencerService, { InfluencerProfile } from '@/services/influencer.service';
 import { chatService } from '@/services/chat.service';
 import { influencerSocialService } from '@/services/influencer-social.service';
 import { creatorOnboardingService } from '@/services/creator-onboarding.service';
+import api from '@/lib/api';
+import { OnboardingPaymentGate } from '@/components/influencer/OnboardingPaymentGate';
 
 interface NavItem {
   name: string;
@@ -63,6 +67,20 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
   const [profile, setProfile] = useState<InfluencerProfile | null>(null);
   const [unreadChatCount, setUnreadChatCount] = useState<number>(0);
+  const [needsOnboardingPayment, setNeedsOnboardingPayment] = useState(false);
+
+  useEffect(() => {
+    if (!userId) return;
+    api.get('/api/v1/influencer/onboarding/payment-status')
+      .then((res) => {
+        if (res.data?.required === true && res.data?.has_dashboard_access === false) {
+          setNeedsOnboardingPayment(true);
+        } else {
+          setNeedsOnboardingPayment(false);
+        }
+      })
+      .catch(() => {});
+  }, [userId]);
   const [isVerified, setIsVerified] = useState(false);
   const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
 
@@ -112,6 +130,8 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
     { name: 'Portfolio', href: '/influencer/portfolio', icon: FolderGit2 },
     { name: 'AI Content Studio', href: '/influencer/ai-studio', icon: Sparkles },
     { name: 'Analytics', href: '/influencer/analytics', icon: BarChart3 },
+    { name: 'Smart Business Matching', href: '/influencer/matching', icon: Target },
+    { name: 'Reviews & Reputation', href: '/influencer/reviews', icon: Star },
     { name: 'Earnings & Payments', href: '/influencer/earnings', icon: Wallet },
     { name: 'Support', href: '/influencer/support', icon: Headphones },
     { name: 'Profile & Settings', href: '/influencer/profile', icon: Settings },
@@ -314,7 +334,11 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
       {/* Main Content Area */}
       <div className={`w-full md:pl-64 flex flex-col bg-[#08090d] min-w-0 ${isChats ? 'h-[calc(100dvh-4rem)] md:h-auto md:min-h-screen overflow-hidden md:overflow-x-hidden' : 'min-h-screen overflow-x-hidden'}`}>
         <main className={`flex-1 w-full max-w-7xl mx-auto min-w-0 flex flex-col ${isChats ? 'p-0 sm:p-5 md:p-6 h-full' : isPortfolio ? 'p-3 sm:p-5 md:p-6 pb-1 sm:pb-2' : 'p-3 sm:p-5 md:p-6'}`}>
-          {children}
+          {needsOnboardingPayment ? (
+            <OnboardingPaymentGate onSuccess={() => setNeedsOnboardingPayment(false)} />
+          ) : (
+            children
+          )}
         </main>
       </div>
     </div>
