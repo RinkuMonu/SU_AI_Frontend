@@ -395,23 +395,24 @@ const influencerService = {
 
   getInfluencerPublicProfile: async (influencerId: string): Promise<{ success: boolean; data: InfluencerProfile | null; fromFallbackList?: boolean }> => {
     const cleanId = encodeURIComponent(influencerId);
-    try {
-      const res = await api.get(`/api/v1/influencers/${cleanId}`);
-      if (res.data?.data) {
-        return {
-          success: true,
-          data: sanitizePublicInfluencerProfile(res.data.data),
-        };
+    for (const endpoint of [`/api/v1/marketplace/influencers/${cleanId}`, `/api/v1/influencers/${cleanId}`]) {
+      try {
+        const res = await api.get(endpoint);
+        if (res.data?.data) {
+          return {
+            success: true,
+            data: sanitizePublicInfluencerProfile(res.data.data),
+          };
+        }
+        if (res.data && (res.data.id || res.data.user_id || res.data.username)) {
+          return {
+            success: true,
+            data: sanitizePublicInfluencerProfile(res.data),
+          };
+        }
+      } catch {
+        // Try next endpoint / fallback list
       }
-      if (res.data && (res.data.id || res.data.user_id || res.data.username)) {
-        return {
-          success: true,
-          data: sanitizePublicInfluencerProfile(res.data),
-        };
-      }
-    } catch {
-      // Dedicated GET /api/v1/influencers/{id} endpoint may still be pending on backend;
-      // resolve strictly from real backend discovery / shortlist records without inventing fake data.
     }
 
     const [discRes, shortRes] = await Promise.allSettled([
@@ -565,6 +566,72 @@ const influencerService = {
 
   updateMyProfile: async (data: Partial<InfluencerProfile>): Promise<{ success: boolean; data: InfluencerProfile; message: string }> => {
     const res = await api.put('/api/v1/influencers/me', data);
+    return res.data;
+  },
+
+  getMyPortfolio: async (): Promise<{ success: boolean; items: any[]; total: number }> => {
+    const res = await api.get('/api/v1/influencer/me/portfolio');
+    return {
+      success: Boolean(res.data?.success ?? true),
+      items: Array.isArray(res.data?.items) ? res.data.items : [],
+      total: Number(res.data?.total ?? 0),
+    };
+  },
+
+  uploadPortfolioMedia: async (file: File): Promise<{
+    success: boolean;
+    url: string;
+    media_url: string;
+    filename: string;
+    mime_type: string;
+    media_type: 'image' | 'video';
+    size_bytes: number;
+  }> => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const res = await api.post('/api/v1/influencer/me/portfolio/upload', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return res.data;
+  },
+
+  addPortfolioItem: async (item: {
+    title: string;
+    description?: string;
+    caption?: string;
+    category?: string;
+    platform?: string;
+    media_type?: string;
+    type?: string;
+    url?: string;
+    media_url?: string;
+    thumbnail_url?: string;
+  }): Promise<{ success: boolean; item: any; completion_percentage?: number; message?: string }> => {
+    const res = await api.post('/api/v1/influencer/me/portfolio', item);
+    return res.data;
+  },
+
+  updatePortfolioItem: async (
+    itemId: string,
+    item: {
+      title?: string;
+      description?: string;
+      caption?: string;
+      category?: string;
+      platform?: string;
+      media_type?: string;
+      type?: string;
+      url?: string;
+      media_url?: string;
+      thumbnail_url?: string;
+    }
+  ): Promise<{ success: boolean; item: any; completion_percentage?: number; message?: string }> => {
+    const res = await api.put(`/api/v1/influencer/me/portfolio/${encodeURIComponent(itemId)}`, item);
+    return res.data;
+  },
+
+  deletePortfolioItem: async (itemId: string): Promise<{ success: boolean; completion_percentage?: number; message?: string }> => {
+    const res = await api.delete(`/api/v1/influencer/me/portfolio/${encodeURIComponent(itemId)}`);
     return res.data;
   },
 
