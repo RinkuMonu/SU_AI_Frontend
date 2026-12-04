@@ -253,6 +253,30 @@ const MUSIC_OPTIONS = [
   { value: "none", label: "No Music" },
 ];
 
+const ICON_NAME_MAP: Record<string, string> = {
+  sparkles: "✨",
+  shirt: "👕",
+  sofa: "🛋️",
+  smartphone: "📱",
+  "shopping-bag": "🛍️",
+  utensils: "🍔",
+  gem: "💎",
+  package: "📦",
+  beauty: "💄",
+  electronics: "📱",
+  fashion: "✨",
+};
+
+function formatCategoryIcon(icon?: string): string {
+  if (!icon) return "📦";
+  const trimmed = icon.trim();
+  const mapped = ICON_NAME_MAP[trimmed.toLowerCase()];
+  if (mapped) return mapped;
+  // Strip raw lucide identifier strings (e.g. "sparkles", "camera-off") so dropdowns stay clean
+  if (/^[a-z0-9_-]+$/i.test(trimmed)) return "✨";
+  return trimmed;
+}
+
 export function ReelMakerForm({ onGenerate, isLoading }: ReelMakerFormProps) {
   const { theme } = useTheme();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -361,7 +385,7 @@ export function ReelMakerForm({ onGenerate, isLoading }: ReelMakerFormProps) {
           const mappedCats: TaxonomyCategory[] = catRes.data.map((c: any) => ({
             id: c.id,
             name: c.name,
-            icon: c.icon || "📦",
+            icon: formatCategoryIcon(c.icon),
             subcategories: (c.subcategories || []).map((s: any) => ({
               id: s.id || s.subcategory_id || "general",
               name: s.name,
@@ -748,13 +772,17 @@ export function ReelMakerForm({ onGenerate, isLoading }: ReelMakerFormProps) {
           {/* ══════════════════════════════════════════
               STEP 1: Choose Product / Category
              ══════════════════════════════════════════ */}
-          <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1630] p-6 shadow-sm transition-all">
+          <div
+            style={{ animationDelay: "60ms" }}
+            className="group/step relative overflow-hidden rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-gradient-to-b dark:from-[#121730]/95 dark:to-[#0a1023]/95 backdrop-blur-md p-5 sm:p-6 shadow-[0_10px_30px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.05)] hover:border-purple-400/35 transition-all duration-300 reel-fade-up"
+          >
+            <div className="hidden dark:block absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#8b5cf6]/80 via-[#d946ef]/65 to-transparent" />
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-3">
-                <span className="w-7 h-7 rounded-full bg-[#8b5cf6] text-white flex items-center justify-center text-xs font-black shadow-md shadow-purple-500/20">
+                <span className="w-7 h-7 rounded-full bg-gradient-to-br from-[#8b5cf6] to-[#c026d3] text-white flex items-center justify-center text-xs font-bold shadow-[0_4px_14px_rgba(139,92,246,0.4)] transition-transform duration-300 group-hover/step:scale-110">
                   1
                 </span>
-                <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                <h2 className="text-base font-semibold text-slate-900 dark:text-white tracking-tight">
                   Choose Product / Category
                 </h2>
               </div>
@@ -913,7 +941,7 @@ export function ReelMakerForm({ onGenerate, isLoading }: ReelMakerFormProps) {
             </div>
 
             {/* Quick Filter Tag Pills (Screenshot layout) */}
-            <div className="mt-3.5 flex flex-wrap items-center gap-1.5">
+            <div className="mt-4 flex flex-wrap items-center gap-2">
               {QUICK_TAGS.map((tag) => {
                 const isActive = selectedProductType === tag;
                 return (
@@ -921,13 +949,17 @@ export function ReelMakerForm({ onGenerate, isLoading }: ReelMakerFormProps) {
                     key={tag}
                     type="button"
                     onClick={() => handleQuickTagClick(tag)}
-                    className={`px-3 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer ${
+                    className={`group relative overflow-hidden px-3 py-1.5 rounded-xl text-[11px] font-medium transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-0.5 active:scale-95 cursor-pointer ${
                       isActive
-                        ? "bg-[#8b5cf6] text-white shadow-sm shadow-purple-500/20"
-                        : "bg-slate-100 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/10 border border-slate-200/80 dark:border-white/5"
+                        ? "bg-gradient-to-r from-[#8b5cf6] to-[#c026d3] text-white shadow-[0_4px_14px_rgba(139,92,246,0.38)] border border-purple-300/30"
+                        : "bg-slate-100 dark:bg-white/[0.04] text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-purple-500/15 hover:text-white border border-slate-200/80 dark:border-white/10 hover:border-purple-400/40"
                     }`}
                   >
-                    {tag}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/20 to-transparent"
+                    />
+                    <span className="relative z-10">{tag}</span>
                   </button>
                 );
               })}
@@ -938,13 +970,17 @@ export function ReelMakerForm({ onGenerate, isLoading }: ReelMakerFormProps) {
           {/* ══════════════════════════════════════════
               STEP 2: Add Product Image or Describe with Prompt
              ══════════════════════════════════════════ */}
-          <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1630] p-6 shadow-sm transition-all">
+          <div
+            style={{ animationDelay: "120ms" }}
+            className="group/step relative overflow-hidden rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-gradient-to-b dark:from-[#121730]/95 dark:to-[#0a1023]/95 backdrop-blur-md p-5 sm:p-6 shadow-[0_10px_30px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.05)] hover:border-purple-400/35 transition-all duration-300 reel-fade-up"
+          >
+            <div className="hidden dark:block absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#8b5cf6]/80 via-[#d946ef]/65 to-transparent" />
             <div className="flex items-center gap-3 mb-4">
-              <span className="w-7 h-7 rounded-full bg-[#8b5cf6] text-white flex items-center justify-center text-xs font-black shadow-md shadow-purple-500/20">
+              <span className="w-7 h-7 rounded-full bg-gradient-to-br from-[#8b5cf6] to-[#c026d3] text-white flex items-center justify-center text-xs font-bold shadow-[0_4px_14px_rgba(139,92,246,0.4)] transition-transform duration-300 group-hover/step:scale-110">
                 2
               </span>
               <div>
-                <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                <h2 className="text-base font-semibold text-slate-900 dark:text-white tracking-tight">
                   Add Product Image or Describe with Prompt
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -992,7 +1028,7 @@ export function ReelMakerForm({ onGenerate, isLoading }: ReelMakerFormProps) {
                       onChange={handleFileUpload}
                       className="hidden"
                     />
-                    <div className="w-10 h-10 rounded-full bg-purple-100 dark:bg-purple-900/40 text-[#8b5cf6] mx-auto flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
+                    <div className="w-10 h-10 rounded-full bg-purple-100 dark:bg-purple-900/40 text-[#8b5cf6] mx-auto flex items-center justify-center mb-2 transition-transform duration-300 group-hover:scale-110 group-hover:-translate-y-1">
                       {isUploadingImage ? (
                         <RefreshCw className="w-5 h-5 animate-spin" />
                       ) : (
@@ -1174,13 +1210,17 @@ export function ReelMakerForm({ onGenerate, isLoading }: ReelMakerFormProps) {
           {/* ══════════════════════════════════════════
               STEP 3: Campaign Details
              ══════════════════════════════════════════ */}
-          <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1630] p-6 shadow-sm transition-all">
+          <div
+            style={{ animationDelay: "180ms" }}
+            className="group/step relative overflow-hidden rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-gradient-to-b dark:from-[#121730]/95 dark:to-[#0a1023]/95 backdrop-blur-md p-5 sm:p-6 shadow-[0_10px_30px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.05)] hover:border-purple-400/35 transition-all duration-300 reel-fade-up"
+          >
+            <div className="hidden dark:block absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#8b5cf6]/80 via-[#d946ef]/65 to-transparent" />
             <div className="flex items-center gap-3 mb-4">
-              <span className="w-7 h-7 rounded-full bg-[#8b5cf6] text-white flex items-center justify-center text-xs font-black shadow-md shadow-purple-500/20">
+              <span className="w-7 h-7 rounded-full bg-gradient-to-br from-[#8b5cf6] to-[#c026d3] text-white flex items-center justify-center text-xs font-bold shadow-[0_4px_14px_rgba(139,92,246,0.4)] transition-transform duration-300 group-hover/step:scale-110">
                 3
               </span>
               <div>
-                <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                <h2 className="text-base font-semibold text-slate-900 dark:text-white tracking-tight">
                   Campaign Details
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -1314,13 +1354,17 @@ export function ReelMakerForm({ onGenerate, isLoading }: ReelMakerFormProps) {
           {/* ══════════════════════════════════════════
               STEP 4: Reel Settings
              ══════════════════════════════════════════ */}
-          <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1630] p-6 shadow-sm transition-all">
+          <div
+            style={{ animationDelay: "240ms" }}
+            className="group/step relative overflow-hidden rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-gradient-to-b dark:from-[#121730]/95 dark:to-[#0a1023]/95 backdrop-blur-md p-5 sm:p-6 shadow-[0_10px_30px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.05)] hover:border-purple-400/35 transition-all duration-300 reel-fade-up"
+          >
+            <div className="hidden dark:block absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#8b5cf6]/80 via-[#d946ef]/65 to-transparent" />
             <div className="flex items-center gap-3 mb-4">
-              <span className="w-7 h-7 rounded-full bg-[#8b5cf6] text-white flex items-center justify-center text-xs font-black shadow-md shadow-purple-500/20">
+              <span className="w-7 h-7 rounded-full bg-gradient-to-br from-[#8b5cf6] to-[#c026d3] text-white flex items-center justify-center text-xs font-bold shadow-[0_4px_14px_rgba(139,92,246,0.4)] transition-transform duration-300 group-hover/step:scale-110">
                 4
               </span>
               <div>
-                <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                <h2 className="text-base font-semibold text-slate-900 dark:text-white tracking-tight">
                   Reel Settings
                 </h2>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -1514,12 +1558,14 @@ export function ReelMakerForm({ onGenerate, isLoading }: ReelMakerFormProps) {
                   <button
                     type="button"
                     onClick={() => setAutoCaptions(!autoCaptions)}
-                    className={`relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                      autoCaptions ? "bg-[#8b5cf6]" : "bg-slate-300 dark:bg-slate-700"
+                    className={`relative inline-flex h-5 w-9 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-105 active:scale-95 focus:outline-none ${
+                      autoCaptions
+                        ? "bg-gradient-to-r from-[#8b5cf6] to-[#d946ef] shadow-[0_0_12px_rgba(168,85,247,0.45)]"
+                        : "bg-slate-300 dark:bg-slate-700"
                     }`}
                   >
                     <span
-                      className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
+                      className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
                         autoCaptions ? "translate-x-4" : "translate-x-0"
                       }`}
                     />
@@ -1582,13 +1628,17 @@ export function ReelMakerForm({ onGenerate, isLoading }: ReelMakerFormProps) {
           {/* ══════════════════════════════════════════
               STEP 5: Prompt (Optional)
              ══════════════════════════════════════════ */}
-          <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1630] p-6 shadow-sm transition-all">
+          <div
+            style={{ animationDelay: "300ms" }}
+            className="group/step relative overflow-hidden rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-gradient-to-b dark:from-[#121730]/95 dark:to-[#0a1023]/95 backdrop-blur-md p-5 sm:p-6 shadow-[0_10px_30px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.05)] hover:border-purple-400/35 transition-all duration-300 reel-fade-up"
+          >
+            <div className="hidden dark:block absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#8b5cf6]/80 via-[#d946ef]/65 to-transparent" />
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-3">
-                <span className="w-7 h-7 rounded-full bg-[#8b5cf6] text-white flex items-center justify-center text-xs font-black shadow-md shadow-purple-500/20">
+                <span className="w-7 h-7 rounded-full bg-gradient-to-br from-[#8b5cf6] to-[#c026d3] text-white flex items-center justify-center text-xs font-bold shadow-[0_4px_14px_rgba(139,92,246,0.4)] transition-transform duration-300 group-hover/step:scale-110">
                   5
                 </span>
-                <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                <h2 className="text-base font-semibold text-slate-900 dark:text-white tracking-tight">
                   Prompt (Optional)
                 </h2>
               </div>
@@ -1624,17 +1674,20 @@ export function ReelMakerForm({ onGenerate, isLoading }: ReelMakerFormProps) {
         {/* ──────────────────────────────────────────────
             RIGHT COLUMN: Live Reel Preview & Generate CTA (4-5 cols)
            ────────────────────────────────────────────── */}
-        <div className="lg:col-span-4 lg:sticky lg:top-6 space-y-4 max-h-[calc(100vh-2rem)] overflow-y-auto custom-scrollbar pr-1">
-          
-          <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-[#0B1630] p-5 shadow-lg">
-            
+        <div
+          style={{ animationDelay: "140ms" }}
+          className="lg:col-span-4 lg:sticky lg:top-6 space-y-4 max-h-[calc(100vh-2rem)] overflow-y-auto custom-scrollbar pr-1 reel-fade-up"
+        >
+          <div className="relative overflow-hidden rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-gradient-to-b dark:from-[#121730]/95 dark:to-[#0a1023]/95 backdrop-blur-md p-5 shadow-[0_14px_38px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,255,255,0.06)]">
+            <div className="hidden dark:block absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-[#8b5cf6] via-[#d946ef] to-[#ec4899]" />
+
             {/* Preview Card Header */}
             <div className="mb-4">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-1.5">
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
                   <span>Preview (Sample)</span>
                 </h3>
-                <span className="px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-900/40 text-[#8b5cf6] text-[10px] font-bold">
+                <span className="px-2.5 py-0.5 rounded-full bg-purple-100 dark:bg-purple-500/15 border border-purple-400/30 text-[#8b5cf6] dark:text-purple-300 text-[10px] font-semibold">
                   {aspectRatio}
                 </span>
               </div>
@@ -1644,7 +1697,13 @@ export function ReelMakerForm({ onGenerate, isLoading }: ReelMakerFormProps) {
             </div>
 
             {/* 9:16 Mockup Screen (Smartphone frame matching screenshot) */}
-            <div className="relative mx-auto w-full max-w-[280px] aspect-[9/16] rounded-2xl overflow-hidden bg-slate-900 shadow-2xl border border-slate-800">
+            <div
+              className={`relative mx-auto w-full max-w-[280px] aspect-[9/16] rounded-2xl overflow-hidden bg-slate-900 shadow-2xl border transition-all duration-500 ${
+                isPlayingPreview
+                  ? "border-purple-400/60 shadow-[0_0_32px_rgba(168,85,247,0.35)]"
+                  : "border-slate-800 hover:border-purple-400/35"
+              }`}
+            >
               
               {/* Product Visual / Image */}
               <img
@@ -1680,12 +1739,18 @@ export function ReelMakerForm({ onGenerate, isLoading }: ReelMakerFormProps) {
               <button
                 type="button"
                 onClick={() => setIsPlayingPreview(!isPlayingPreview)}
-                className="absolute inset-0 m-auto w-12 h-12 rounded-full bg-black/50 backdrop-blur-md border border-white/20 text-white flex items-center justify-center hover:scale-110 transition-transform cursor-pointer shadow-lg"
+                className="group/play absolute inset-0 m-auto w-12 h-12 rounded-full bg-black/55 backdrop-blur-md border border-white/25 text-white flex items-center justify-center hover:scale-110 active:scale-95 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] cursor-pointer shadow-[0_6px_22px_rgba(0,0,0,0.45)]"
               >
+                <span
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute inset-0 rounded-full border border-purple-400/50 ${
+                    isPlayingPreview ? "animate-ping opacity-40" : "group-hover/play:animate-ping opacity-25"
+                  }`}
+                />
                 {isPlayingPreview ? (
-                  <Pause className="w-5 h-5 text-white" />
+                  <Pause className="relative z-10 w-5 h-5 text-white" />
                 ) : (
-                  <Play className="w-5 h-5 text-white ml-0.5 fill-white" />
+                  <Play className="relative z-10 w-5 h-5 text-white ml-0.5 fill-white transition-transform duration-200 group-hover/play:scale-110" />
                 )}
               </button>
 
@@ -1755,7 +1820,7 @@ export function ReelMakerForm({ onGenerate, isLoading }: ReelMakerFormProps) {
                 ].map((sc, idx) => (
                   <div
                     key={idx}
-                    className="p-1.5 rounded-lg bg-slate-50 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/5 text-center"
+                    className="p-1.5 rounded-lg bg-slate-50 dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/5 hover:border-purple-400/40 hover:-translate-y-0.5 transition-all duration-200 text-center"
                   >
                     <div className="w-full h-8 rounded bg-purple-100/50 dark:bg-purple-950/40 flex items-center justify-center text-[10px] font-bold text-[#8b5cf6] mb-1">
                       Scene {idx + 1}
@@ -1815,17 +1880,25 @@ export function ReelMakerForm({ onGenerate, isLoading }: ReelMakerFormProps) {
                 type="button"
                 disabled={isLoading}
                 onClick={handleGenerateSubmit}
-                className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-[#8b5cf6] via-[#a855f7] to-[#d946ef] hover:opacity-95 text-white font-extrabold text-sm shadow-lg shadow-purple-500/25 transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                className="group relative overflow-hidden w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-[#8b5cf6] via-[#a855f7] to-[#d946ef] hover:brightness-110 text-white font-semibold text-sm shadow-[0_8px_24px_rgba(168,85,247,0.38)] hover:shadow-[0_10px_32px_rgba(217,70,239,0.52)] hover:-translate-y-0.5 active:scale-95 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
               >
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 reel-btn-shimmer bg-gradient-to-r from-transparent via-white/25 to-transparent"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/25 to-transparent"
+                />
                 {isLoading ? (
                   <>
-                    <RefreshCw className="w-4 h-4 animate-spin" />
-                    <span>Preparing Generation...</span>
+                    <RefreshCw className="relative z-10 w-4 h-4 animate-spin" />
+                    <span className="relative z-10">Preparing Generation...</span>
                   </>
                 ) : (
                   <>
-                    <Sparkles className="w-4 h-4" />
-                    <span>Generate Reel (5 Credits)</span>
+                    <Sparkles className="relative z-10 w-4 h-4 transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110" />
+                    <span className="relative z-10">Generate Reel (5 Credits)</span>
                   </>
                 )}
               </button>
@@ -1903,6 +1976,33 @@ export function ReelMakerForm({ onGenerate, isLoading }: ReelMakerFormProps) {
           </div>
         </div>
       )}
+      <style jsx>{`
+        @keyframes reelFadeUp {
+          0% {
+            opacity: 0;
+            transform: translateY(14px);
+          }
+          100% {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+        @keyframes reelBtnShimmer {
+          0% {
+            transform: translateX(-120%);
+          }
+          45%,
+          100% {
+            transform: translateX(120%);
+          }
+        }
+        .reel-fade-up {
+          animation: reelFadeUp 0.52s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .reel-btn-shimmer {
+          animation: reelBtnShimmer 3.6s ease-in-out infinite;
+        }
+      `}</style>
     </div>
   );
 }
