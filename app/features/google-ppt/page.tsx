@@ -818,42 +818,54 @@ export default function GooglePPTPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 lg:gap-8 max-w-6xl mx-auto text-left">
           {/* Step 1 */}
-          <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-[0_10px_30px_rgba(0,0,0,0.03)] hover:shadow-[0_15px_35px_rgba(255,107,0,0.06)] hover:border-orange-200/80 transition-all">
-            <div className="w-10 h-10 rounded-xl border border-amber-300 bg-amber-50/70 flex items-center justify-center text-amber-700 font-bold text-sm mb-5 sm:mb-6">
-              01
+          <div className="group relative overflow-hidden bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-sm hover:-translate-y-1.5 hover:shadow-xl hover:border-amber-300 hover:shadow-amber-500/10 transition-all duration-300 ease-out">
+            <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-amber-400 via-orange-500 to-yellow-500 opacity-55 group-hover:opacity-100 transition-opacity duration-300" />
+            <div className="absolute -top-12 -right-12 w-32 h-32 rounded-full blur-3xl bg-amber-400/20 opacity-30 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none" />
+            <div className="relative z-10">
+              <div className="w-10 h-10 rounded-xl border border-amber-300 bg-amber-50/70 flex items-center justify-center text-amber-700 font-bold text-sm mb-5 sm:mb-6 group-hover:scale-110 group-hover:-rotate-3 transition-all duration-300 ease-out">
+                01
+              </div>
+              <h3 className="text-lg sm:text-xl font-semibold text-slate-900 mb-2.5 sm:mb-3 tracking-tight group-hover:text-amber-600 transition-colors duration-300">
+                Enter Topic or Paste Notes
+              </h3>
+              <p className="text-[13px] sm:text-sm text-slate-600 leading-relaxed font-normal">
+                Type a one-line prompt, paste rough meeting bullet points, or choose from 50+ Indian &amp; global business deck structures.
+              </p>
             </div>
-            <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 mb-2.5 sm:mb-3 tracking-tight">
-              Enter Topic or Paste Notes
-            </h3>
-            <p className="text-[13px] sm:text-sm text-slate-600 leading-relaxed font-normal">
-              Type a one-line prompt, paste rough meeting bullet points, or choose from 50+ Indian & global business deck structures.
-            </p>
           </div>
 
           {/* Step 2 */}
-          <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-[0_10px_30px_rgba(0,0,0,0.03)] hover:shadow-[0_15px_35px_rgba(255,107,0,0.06)] hover:border-orange-200/80 transition-all">
-            <div className="w-10 h-10 rounded-xl border border-pink-300 bg-pink-50/70 flex items-center justify-center text-pink-600 font-bold text-sm mb-5 sm:mb-6">
-              02
+          <div className="group relative overflow-hidden bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-sm hover:-translate-y-1.5 hover:shadow-xl hover:border-pink-300 hover:shadow-pink-500/10 transition-all duration-300 ease-out">
+            <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-pink-400 via-rose-500 to-fuchsia-500 opacity-55 group-hover:opacity-100 transition-opacity duration-300" />
+            <div className="absolute -top-12 -right-12 w-32 h-32 rounded-full blur-3xl bg-pink-400/20 opacity-30 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none" />
+            <div className="relative z-10">
+              <div className="w-10 h-10 rounded-xl border border-pink-300 bg-pink-50/70 flex items-center justify-center text-pink-600 font-bold text-sm mb-5 sm:mb-6 group-hover:scale-110 group-hover:-rotate-3 transition-all duration-300 ease-out">
+                02
+              </div>
+              <h3 className="text-lg sm:text-xl font-semibold text-slate-900 mb-2.5 sm:mb-3 tracking-tight group-hover:text-pink-600 transition-colors duration-300">
+                AI Writes &amp; Designs Slides
+              </h3>
+              <p className="text-[13px] sm:text-sm text-slate-600 leading-relaxed font-normal">
+                DhandaGrow AI structures your narrative, writes persuasive slide copy, adds KPI callouts, and applies clean visual hierarchy automatically.
+              </p>
             </div>
-            <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 mb-2.5 sm:mb-3 tracking-tight">
-              AI Writes & Designs Slides
-            </h3>
-            <p className="text-[13px] sm:text-sm text-slate-600 leading-relaxed font-normal">
-              DhandaGrow AI structures your narrative, writes persuasive slide copy, adds KPI callouts, and applies clean visual hierarchy automatically.
-            </p>
           </div>
 
           {/* Step 3 */}
-          <div className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-[0_10px_30px_rgba(0,0,0,0.03)] hover:shadow-[0_15px_35px_rgba(255,107,0,0.06)] hover:border-orange-200/80 transition-all">
-            <div className="w-10 h-10 rounded-xl border border-amber-300 bg-amber-50/70 flex items-center justify-center text-amber-600 font-bold text-sm mb-5 sm:mb-6">
-              03
+          <div className="group relative overflow-hidden bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-sm hover:-translate-y-1.5 hover:shadow-xl hover:border-orange-300 hover:shadow-orange-500/10 transition-all duration-300 ease-out">
+            <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-orange-400 via-amber-500 to-rose-500 opacity-55 group-hover:opacity-100 transition-opacity duration-300" />
+            <div className="absolute -top-12 -right-12 w-32 h-32 rounded-full blur-3xl bg-orange-400/20 opacity-30 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none" />
+            <div className="relative z-10">
+              <div className="w-10 h-10 rounded-xl border border-amber-300 bg-amber-50/70 flex items-center justify-center text-amber-600 font-bold text-sm mb-5 sm:mb-6 group-hover:scale-110 group-hover:-rotate-3 transition-all duration-300 ease-out">
+                03
+              </div>
+              <h3 className="text-lg sm:text-xl font-semibold text-slate-900 mb-2.5 sm:mb-3 tracking-tight group-hover:text-orange-600 transition-colors duration-300">
+                1-Click Export to Google PPT
+              </h3>
+              <p className="text-[13px] sm:text-sm text-slate-600 leading-relaxed font-normal">
+                Open directly in <strong className="font-semibold text-slate-900">Google Slides</strong> or download as a standard <strong className="font-semibold text-slate-900">.PPTX</strong> file. Every text box, chart, and shape stays 100% editable.
+              </p>
             </div>
-            <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 mb-2.5 sm:mb-3 tracking-tight">
-              1-Click Export to Google PPT
-            </h3>
-            <p className="text-[13px] sm:text-sm text-slate-600 leading-relaxed font-normal">
-              Open directly in <strong className="font-semibold text-slate-900">Google Slides</strong> or download as a standard <strong className="font-semibold text-slate-900">.PPTX</strong> file. Every text box, chart, and shape stays 100% editable.
-            </p>
           </div>
         </div>
       </section>
@@ -874,12 +886,14 @@ export default function GooglePPTPage() {
           {/* Top Row: 4 Vertical Feature Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6 max-w-6xl mx-auto mb-5 sm:mb-6">
             {/* Card 1: Google Slides Native */}
-            <div className="bg-white rounded-3xl border border-amber-200/70 p-5 sm:p-7 shadow-[0_8px_25px_rgba(255,180,0,0.04)] hover:shadow-md transition-all text-left flex flex-col justify-between">
-              <div>
-                <div className="w-10 h-10 rounded-2xl bg-amber-50 border border-amber-200/80 flex items-center justify-center text-amber-500 mb-5 sm:mb-6">
+            <div className="group relative overflow-hidden bg-white rounded-3xl border border-amber-200/70 p-5 sm:p-7 shadow-sm hover:-translate-y-1.5 hover:shadow-xl hover:border-amber-400 hover:shadow-amber-500/10 transition-all duration-300 ease-out text-left flex flex-col justify-between">
+              <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-amber-400 via-orange-500 to-yellow-500 opacity-55 group-hover:opacity-100 transition-opacity duration-300" />
+              <div className="absolute -top-12 -right-12 w-32 h-32 rounded-full blur-3xl bg-amber-400/20 opacity-30 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none" />
+              <div className="relative z-10">
+                <div className="w-10 h-10 rounded-2xl bg-amber-50 border border-amber-200/80 flex items-center justify-center text-amber-500 mb-5 sm:mb-6 group-hover:scale-110 group-hover:-rotate-3 transition-all duration-300 ease-out">
                   <Presentation className="w-5 h-5" />
                 </div>
-                <h3 className="text-base sm:text-lg font-bold text-slate-900 mb-2 tracking-tight">
+                <h3 className="text-base sm:text-lg font-semibold text-slate-900 mb-2 tracking-tight group-hover:text-amber-600 transition-colors duration-300">
                   Google Slides Native
                 </h3>
                 <p className="text-[13px] sm:text-sm text-slate-500 leading-relaxed font-normal">
@@ -889,12 +903,14 @@ export default function GooglePPTPage() {
             </div>
 
             {/* Card 2: Automated Brand Kit */}
-            <div className="bg-white rounded-3xl border border-orange-200/70 p-5 sm:p-7 shadow-[0_8px_25px_rgba(255,107,0,0.04)] hover:shadow-md transition-all text-left flex flex-col justify-between">
-              <div>
-                <div className="w-10 h-10 rounded-2xl bg-orange-50 border border-orange-200/80 flex items-center justify-center text-orange-500 mb-5 sm:mb-6">
+            <div className="group relative overflow-hidden bg-white rounded-3xl border border-orange-200/70 p-5 sm:p-7 shadow-sm hover:-translate-y-1.5 hover:shadow-xl hover:border-orange-400 hover:shadow-orange-500/10 transition-all duration-300 ease-out text-left flex flex-col justify-between">
+              <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-orange-400 via-amber-500 to-rose-500 opacity-55 group-hover:opacity-100 transition-opacity duration-300" />
+              <div className="absolute -top-12 -right-12 w-32 h-32 rounded-full blur-3xl bg-orange-400/20 opacity-30 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none" />
+              <div className="relative z-10">
+                <div className="w-10 h-10 rounded-2xl bg-orange-50 border border-orange-200/80 flex items-center justify-center text-orange-500 mb-5 sm:mb-6 group-hover:scale-110 group-hover:-rotate-3 transition-all duration-300 ease-out">
                   <Palette className="w-5 h-5" />
                 </div>
-                <h3 className="text-base sm:text-lg font-bold text-slate-900 mb-2 tracking-tight">
+                <h3 className="text-base sm:text-lg font-semibold text-slate-900 mb-2 tracking-tight group-hover:text-orange-600 transition-colors duration-300">
                   Automated Brand Kit
                 </h3>
                 <p className="text-[13px] sm:text-sm text-slate-500 leading-relaxed font-normal">
@@ -904,13 +920,15 @@ export default function GooglePPTPage() {
             </div>
 
             {/* Card 3: Vernacular & Regional */}
-            <div className="bg-white rounded-3xl border border-rose-200/70 p-5 sm:p-7 shadow-[0_8px_25px_rgba(244,63,94,0.04)] hover:shadow-md transition-all text-left flex flex-col justify-between">
-              <div>
-                <div className="w-10 h-10 rounded-2xl bg-rose-50 border border-rose-200/80 flex items-center justify-center text-rose-500 mb-5 sm:mb-6">
+            <div className="group relative overflow-hidden bg-white rounded-3xl border border-rose-200/70 p-5 sm:p-7 shadow-sm hover:-translate-y-1.5 hover:shadow-xl hover:border-rose-400 hover:shadow-rose-500/10 transition-all duration-300 ease-out text-left flex flex-col justify-between">
+              <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-rose-400 via-pink-500 to-fuchsia-500 opacity-55 group-hover:opacity-100 transition-opacity duration-300" />
+              <div className="absolute -top-12 -right-12 w-32 h-32 rounded-full blur-3xl bg-rose-400/20 opacity-30 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none" />
+              <div className="relative z-10">
+                <div className="w-10 h-10 rounded-2xl bg-rose-50 border border-rose-200/80 flex items-center justify-center text-rose-500 mb-5 sm:mb-6 group-hover:scale-110 group-hover:-rotate-3 transition-all duration-300 ease-out">
                   <Languages className="w-5 h-5" />
                 </div>
-                <h3 className="text-base sm:text-lg font-bold text-slate-900 mb-2 tracking-tight">
-                  Vernacular & Regional
+                <h3 className="text-base sm:text-lg font-semibold text-slate-900 mb-2 tracking-tight group-hover:text-rose-600 transition-colors duration-300">
+                  Vernacular &amp; Regional
                 </h3>
                 <p className="text-[13px] sm:text-sm text-slate-500 leading-relaxed font-normal">
                   Generate presentations in English, Hindi, Hinglish, Marathi, Gujarati, Bengali, Tamil, and 8+ regional languages.
@@ -919,12 +937,14 @@ export default function GooglePPTPage() {
             </div>
 
             {/* Card 4: Instant Pitch Decks */}
-            <div className="bg-white rounded-3xl border border-amber-200/70 p-5 sm:p-7 shadow-[0_8px_25px_rgba(255,180,0,0.04)] hover:shadow-md transition-all text-left flex flex-col justify-between">
-              <div>
-                <div className="w-10 h-10 rounded-2xl bg-amber-50 border border-amber-200/80 flex items-center justify-center text-amber-500 mb-5 sm:mb-6">
+            <div className="group relative overflow-hidden bg-white rounded-3xl border border-amber-200/70 p-5 sm:p-7 shadow-sm hover:-translate-y-1.5 hover:shadow-xl hover:border-amber-400 hover:shadow-amber-500/10 transition-all duration-300 ease-out text-left flex flex-col justify-between">
+              <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-amber-400 via-yellow-500 to-orange-500 opacity-55 group-hover:opacity-100 transition-opacity duration-300" />
+              <div className="absolute -top-12 -right-12 w-32 h-32 rounded-full blur-3xl bg-amber-400/20 opacity-30 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none" />
+              <div className="relative z-10">
+                <div className="w-10 h-10 rounded-2xl bg-amber-50 border border-amber-200/80 flex items-center justify-center text-amber-500 mb-5 sm:mb-6 group-hover:scale-110 group-hover:-rotate-3 transition-all duration-300 ease-out">
                   <Zap className="w-5 h-5" />
                 </div>
-                <h3 className="text-base sm:text-lg font-bold text-slate-900 mb-2 tracking-tight">
+                <h3 className="text-base sm:text-lg font-semibold text-slate-900 mb-2 tracking-tight group-hover:text-amber-600 transition-colors duration-300">
                   Instant Pitch Decks
                 </h3>
                 <p className="text-[13px] sm:text-sm text-slate-500 leading-relaxed font-normal">
@@ -937,13 +957,14 @@ export default function GooglePPTPage() {
           {/* Bottom Row: 3 Horizontal Feature Cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5 max-w-6xl mx-auto">
             {/* Card 5: Smart Charts & Tables */}
-            <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs hover:shadow-sm transition-all flex items-start gap-3.5 text-left">
-              <div className="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200/80 flex items-center justify-center text-amber-500 shrink-0 mt-0.5">
+            <div className="group relative overflow-hidden bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs hover:-translate-y-1 hover:shadow-lg hover:border-amber-300 hover:shadow-amber-500/10 transition-all duration-300 ease-out flex items-start gap-3.5 text-left">
+              <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-amber-400 to-orange-500 opacity-50 group-hover:opacity-100 transition-opacity duration-300" />
+              <div className="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200/80 flex items-center justify-center text-amber-500 shrink-0 mt-0.5 group-hover:scale-110 group-hover:-rotate-3 transition-all duration-300 ease-out relative z-10">
                 <BarChart3 className="w-4 h-4" />
               </div>
-              <div>
-                <h4 className="text-sm sm:text-base font-bold text-slate-900 mb-1">
-                  Smart Charts & Tables
+              <div className="relative z-10">
+                <h4 className="text-sm sm:text-base font-semibold text-slate-900 mb-1 group-hover:text-amber-600 transition-colors duration-300">
+                  Smart Charts &amp; Tables
                 </h4>
                 <p className="text-xs sm:text-[13px] text-slate-500 leading-relaxed font-normal">
                   Turn raw numbers into clean comparison tables, growth timelines, and KPI cards.
@@ -952,13 +973,14 @@ export default function GooglePPTPage() {
             </div>
 
             {/* Card 6: AI Slide Rewriter & Expand */}
-            <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs hover:shadow-sm transition-all flex items-start gap-3.5 text-left">
-              <div className="w-9 h-9 rounded-xl bg-rose-50 border border-rose-200/80 flex items-center justify-center text-rose-500 shrink-0 mt-0.5">
+            <div className="group relative overflow-hidden bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs hover:-translate-y-1 hover:shadow-lg hover:border-rose-300 hover:shadow-rose-500/10 transition-all duration-300 ease-out flex items-start gap-3.5 text-left">
+              <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-rose-400 to-pink-500 opacity-50 group-hover:opacity-100 transition-opacity duration-300" />
+              <div className="w-9 h-9 rounded-xl bg-rose-50 border border-rose-200/80 flex items-center justify-center text-rose-500 shrink-0 mt-0.5 group-hover:scale-110 group-hover:-rotate-3 transition-all duration-300 ease-out relative z-10">
                 <Wand2 className="w-4 h-4" />
               </div>
-              <div>
-                <h4 className="text-sm sm:text-base font-bold text-slate-900 mb-1">
-                  AI Slide Rewriter & Expand
+              <div className="relative z-10">
+                <h4 className="text-sm sm:text-base font-semibold text-slate-900 mb-1 group-hover:text-rose-600 transition-colors duration-300">
+                  AI Slide Rewriter &amp; Expand
                 </h4>
                 <p className="text-xs sm:text-[13px] text-slate-500 leading-relaxed font-normal">
                   Shorten bulky paragraphs into crisp bullet points or regenerate any single slide.
@@ -967,13 +989,14 @@ export default function GooglePPTPage() {
             </div>
 
             {/* Card 7: Team Sharing & Co-Editing */}
-            <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs hover:shadow-sm transition-all flex items-start gap-3.5 text-left">
-              <div className="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200/80 flex items-center justify-center text-amber-500 shrink-0 mt-0.5">
+            <div className="group relative overflow-hidden bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs hover:-translate-y-1 hover:shadow-lg hover:border-amber-300 hover:shadow-amber-500/10 transition-all duration-300 ease-out flex items-start gap-3.5 text-left">
+              <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-amber-400 to-yellow-500 opacity-50 group-hover:opacity-100 transition-opacity duration-300" />
+              <div className="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200/80 flex items-center justify-center text-amber-500 shrink-0 mt-0.5 group-hover:scale-110 group-hover:-rotate-3 transition-all duration-300 ease-out relative z-10">
                 <Users className="w-4 h-4" />
               </div>
-              <div>
-                <h4 className="text-sm sm:text-base font-bold text-slate-900 mb-1">
-                  Team Sharing & Co-Editing
+              <div className="relative z-10">
+                <h4 className="text-sm sm:text-base font-semibold text-slate-900 mb-1 group-hover:text-amber-600 transition-colors duration-300">
+                  Team Sharing &amp; Co-Editing
                 </h4>
                 <p className="text-xs sm:text-[13px] text-slate-500 leading-relaxed font-normal">
                   Share Google Slides links directly with co-founders, clients, and sales teams.

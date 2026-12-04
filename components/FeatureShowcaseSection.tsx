@@ -264,11 +264,17 @@ const showcaseContent: Record<FeatureShowcaseKey, ShowcaseContent> = {
   },
 };
 
-export function FeatureShowcaseSection({ feature }: { feature: FeatureShowcaseKey }) {
+export function FeatureShowcaseSection({
+  feature,
+  dark = false,
+}: {
+  feature: FeatureShowcaseKey;
+  dark?: boolean;
+}) {
   const content = showcaseContent[feature];
 
   return (
-    <section className="relative overflow-hidden bg-white py-8 sm:py-12">
+    <section className={`relative overflow-hidden py-8 sm:py-12 ${dark ? 'bg-[#070B14] text-white' : 'bg-white text-slate-900'}`}>
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <header className="mx-auto mb-6 max-w-4xl text-center sm:mb-8">
           <span
@@ -277,16 +283,16 @@ export function FeatureShowcaseSection({ feature }: { feature: FeatureShowcaseKe
           >
             {content.eyebrow}
           </span>
-          <h2 className="text-2xl min-[375px]:text-[26px] font-medium tracking-tight leading-tight text-slate-900 sm:text-3xl md:text-4xl lg:text-[40px]">
+          <h2 className={`text-2xl sm:text-3xl md:text-[36px] font-semibold tracking-tight leading-tight ${dark ? 'text-white' : 'text-slate-900'}`}>
             {content.title}
           </h2>
-          <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base sm:leading-7">
+          <p className={`mx-auto mt-3 max-w-2xl text-sm leading-relaxed sm:text-base sm:leading-7 ${dark ? 'text-slate-300' : 'text-slate-600'}`}>
             {content.description}
           </p>
         </header>
 
         <div
-          className="relative overflow-hidden rounded-[24px] p-3.5 min-[375px]:p-5 shadow-xl sm:rounded-[36px] sm:p-8 lg:p-10"
+          className="relative overflow-hidden rounded-[24px] p-4 min-[375px]:p-5 shadow-xl sm:rounded-[36px] sm:p-8 lg:p-10"
           style={{
             background: `radial-gradient(ellipse at 15% 10%, ${content.accent} 0%, transparent 42%), radial-gradient(ellipse at 85% 90%, #7c3aed 0%, transparent 45%), linear-gradient(135deg, #07152f, #15102d 55%, #32104d)`,
           }}
@@ -294,20 +300,20 @@ export function FeatureShowcaseSection({ feature }: { feature: FeatureShowcaseKe
           <div className="pointer-events-none absolute inset-0 opacity-25" aria-hidden="true">
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.9)_1px,transparent_1.5px)] bg-[size:14px_14px]" />
           </div>
-          <div className="relative grid grid-cols-1 min-[375px]:grid-cols-2 gap-3.5 min-[375px]:gap-3 sm:gap-5 lg:grid-cols-4 lg:gap-6">
+          <div className="relative grid grid-cols-1 min-[440px]:grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4 lg:gap-6">
             {content.items.map((item, index) => (
               <article
                 key={item.category}
-                className="mx-auto w-full max-w-[250px] rounded-[24px] border border-white/25 hover:border-indigo-400/50 bg-slate-950 p-1.5 shadow-[0_18px_45px_rgba(0,0,0,0.4)] hover:shadow-[0_25px_55px_rgba(0,0,0,0.6)] transition-all duration-300 hover:-translate-y-2 cursor-pointer group sm:rounded-[30px] sm:p-2"
+                className="mx-auto w-full max-w-[270px] sm:max-w-[250px] rounded-[24px] border border-white/25 hover:border-indigo-400/50 bg-slate-950 p-1.5 shadow-[0_18px_45px_rgba(0,0,0,0.4)] hover:shadow-[0_25px_55px_rgba(0,0,0,0.6)] transition-all duration-300 hover:-translate-y-2 cursor-pointer group sm:rounded-[30px] sm:p-2"
               >
-                <div className="relative flex min-h-[220px] flex-col overflow-hidden rounded-[19px] bg-white sm:min-h-[330px] sm:rounded-[23px]">
+                <div className="relative flex min-h-[240px] flex-col overflow-hidden rounded-[19px] bg-white sm:min-h-[330px] sm:rounded-[23px]">
                   <div className="relative flex items-center justify-center px-3 pt-3 sm:px-4 sm:pt-4">
                     <div className="absolute left-3 top-4 flex gap-1 sm:left-4 sm:top-5" aria-hidden="true">
                       <span className="h-1 w-1 rounded-full bg-slate-400" />
                       <span className="h-1 w-1 rounded-full bg-slate-400" />
                       <span className="h-1 w-1 rounded-full bg-slate-400" />
                     </div>
-                    <span className="max-w-[70%] truncate text-[8px] font-semibold uppercase tracking-[0.14em] text-slate-400 sm:text-[9px]">
+                    <span className="max-w-[68%] truncate text-[8px] font-semibold uppercase tracking-[0.14em] text-slate-400 sm:text-[9px]">
                       {item.category}
                     </span>
                     <span className="absolute right-3 top-4 text-[8px] font-semibold text-slate-400 sm:right-4 sm:top-5">
@@ -315,7 +321,7 @@ export function FeatureShowcaseSection({ feature }: { feature: FeatureShowcaseKe
                     </span>
                   </div>
                   <div
-                    className="relative mx-2 mt-3 flex min-h-[118px] flex-1 flex-col justify-between overflow-hidden rounded-[14px] p-3 text-white sm:mx-3 sm:mt-4 sm:min-h-[190px] sm:rounded-[18px] sm:p-4"
+                    className="relative mx-2.5 mt-3 flex min-h-[132px] flex-1 flex-col justify-between overflow-hidden rounded-[14px] p-3.5 text-white sm:mx-3 sm:mt-4 sm:min-h-[190px] sm:rounded-[18px] sm:p-4"
                     style={{
                       background: `radial-gradient(circle at ${index % 2 === 0 ? '80% 20%' : '20% 80%'}, ${content.accent} 0%, transparent 55%), linear-gradient(${135 + index * 18}deg, #10172d, #30114a 65%, #111827)`,
                     }}
@@ -329,8 +335,8 @@ export function FeatureShowcaseSection({ feature }: { feature: FeatureShowcaseKe
                       {item.title}
                     </h3>
                   </div>
-                  <div className="flex min-h-[70px] flex-col justify-center px-3 py-2.5 sm:min-h-[86px] sm:px-4 sm:py-3">
-                    <p className="line-clamp-2 text-[10px] leading-4 text-slate-600 sm:text-xs sm:leading-5">
+                  <div className="flex min-h-[76px] flex-col justify-center px-3 py-2.5 sm:min-h-[86px] sm:px-4 sm:py-3">
+                    <p className="line-clamp-2 text-[11px] leading-4 text-slate-600 sm:text-xs sm:leading-5">
                       {item.description}
                     </p>
                     <div className="mt-2 flex items-center gap-1.5" aria-hidden="true">
@@ -346,15 +352,26 @@ export function FeatureShowcaseSection({ feature }: { feature: FeatureShowcaseKe
 
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {content.items.map((item, index) => (
-            <article key={item.category} className="rounded-2xl border border-slate-200 hover:border-indigo-300 bg-[#faf9f6] hover:bg-white p-5 transition-all duration-300 hover:shadow-xl hover:-translate-y-1.5 cursor-pointer group sm:p-6">
+            <article
+              key={item.category}
+              className={`rounded-2xl border p-5 transition-all duration-300 hover:shadow-xl hover:-translate-y-1.5 cursor-pointer group sm:p-6 ${
+                dark
+                  ? 'border-white/10 bg-[#0d1322] hover:border-indigo-400/50 hover:bg-[#121a30]'
+                  : 'border-slate-200 hover:border-indigo-300 bg-[#faf9f6] hover:bg-white'
+              }`}
+            >
               <span
                 className="mb-3 inline-flex rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider"
-                style={{ color: content.accent, backgroundColor: `${content.accent}14` }}
+                style={{ color: content.accent, backgroundColor: `${content.accent}18` }}
               >
                 {item.category}
               </span>
-              <h3 className="font-serif text-base font-medium leading-snug text-slate-900 sm:text-lg">{item.title}</h3>
-              <p className="mt-2 text-[13px] leading-relaxed text-slate-600 sm:text-sm">{item.description}</p>
+              <h3 className={`font-serif text-base font-medium leading-snug sm:text-lg ${dark ? 'text-white' : 'text-slate-900'}`}>
+                {item.title}
+              </h3>
+              <p className={`mt-2 text-[13px] leading-relaxed sm:text-sm ${dark ? 'text-slate-300' : 'text-slate-600'}`}>
+                {item.description}
+              </p>
               <span className="mt-4 block text-[10px] font-medium uppercase tracking-wider text-slate-400">Concept 0{index + 1}</span>
             </article>
           ))}

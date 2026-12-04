@@ -193,7 +193,7 @@ export const Step4Social: React.FC<Step4SocialProps> = ({
                         </span>
                       )}
                     </div>
-                    <p className="text-xs font-normal text-slate-400 truncate mt-0.5">
+                    <p className="text-xs font-normal text-slate-400 mt-0.5 leading-snug">
                       {p.description}
                     </p>
                   </div>
@@ -269,22 +269,22 @@ export const Step4Social: React.FC<Step4SocialProps> = ({
       </div>
 
       {/* Footer Navigation */}
-      <div className="relative z-50 flex items-center justify-between pt-2">
+      <div className="relative z-50 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 pt-2 pb-4 sm:pb-0">
         <button
           type="button"
           onClick={onBack}
-          className="px-6 py-2.5 rounded-full bg-[#0E1838]/90 hover:bg-[#16234D] border border-white/15 text-slate-300 hover:text-white text-xs sm:text-sm font-normal flex items-center gap-2 cursor-pointer transition-all hover:-translate-x-0.5"
+          className="px-5 sm:px-6 py-2.5 rounded-full bg-[#0E1838]/90 hover:bg-[#16234D] border border-white/15 text-slate-300 hover:text-white text-xs sm:text-sm font-normal flex items-center gap-2 cursor-pointer transition-all hover:-translate-x-0.5 shrink-0"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back</span>
         </button>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3 sm:gap-4 ml-auto">
           <button
             type="button"
             disabled={isSaving}
             onClick={onNext}
-            className="text-xs font-normal text-slate-400 hover:text-white underline underline-offset-4 cursor-pointer transition-colors disabled:opacity-50"
+            className="text-xs font-normal text-slate-400 hover:text-white underline underline-offset-4 cursor-pointer transition-colors disabled:opacity-50 whitespace-nowrap"
           >
             Skip for now
           </button>
@@ -294,7 +294,7 @@ export const Step4Social: React.FC<Step4SocialProps> = ({
             disabled={isSaving}
             onClick={onNext}
             style={{ background: "linear-gradient(90deg, #7d36fa 0%, #be32ff 33%, #f0449b 67%, #fc9a5d 100%)" }}
-            className="group px-8 py-3 rounded-full text-white font-normal text-xs sm:text-sm border border-white/20 flex items-center gap-2 cursor-pointer transition-all disabled:opacity-60 disabled:cursor-not-allowed hover:scale-[1.02] active:scale-[0.98]"
+            className="group px-6 sm:px-8 py-2.5 sm:py-3 rounded-full text-white font-normal text-xs sm:text-sm border border-white/20 flex items-center gap-2 cursor-pointer transition-all disabled:opacity-60 disabled:cursor-not-allowed hover:scale-[1.02] active:scale-[0.98] shrink-0"
           >
             {isSaving ? (
               <>

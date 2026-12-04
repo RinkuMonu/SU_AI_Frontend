@@ -32,7 +32,7 @@ export const Step7Success: React.FC<Step7SuccessProps> = ({
     }
   };
   return (
-    <div className="w-full max-w-3xl mx-auto py-4 pb-8 space-y-7 text-center animate-in fade-in duration-500">
+    <div className="w-full max-w-3xl mx-auto py-3 sm:py-4 pb-6 sm:pb-8 space-y-5 sm:space-y-7 text-center animate-in fade-in duration-500">
       {/* Crisp Orbital Success Emblem */}
       <div className="flex flex-col items-center gap-4 pt-1">
         <div className="relative flex items-center justify-center">
@@ -71,7 +71,7 @@ export const Step7Success: React.FC<Step7SuccessProps> = ({
       </div>
 
       {/* 3 Horizontal Feature Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 pt-1">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-5 pt-1">
         {[
           {
             title: "Find Brand Deals",
@@ -96,7 +96,7 @@ export const Step7Success: React.FC<Step7SuccessProps> = ({
           return (
             <div
               key={card.title}
-              className="group relative overflow-hidden bg-gradient-to-br from-[#101836]/90 via-[#0B132B]/90 to-[#090f24]/95 backdrop-blur-xl border border-white/10 hover:border-purple-400/35 rounded-2xl p-5 sm:p-6 flex flex-col items-center justify-center text-center transition-all duration-300 hover:-translate-y-1"
+              className="group relative overflow-hidden bg-gradient-to-br from-[#101836]/90 via-[#0B132B]/90 to-[#090f24]/95 backdrop-blur-xl border border-white/10 hover:border-purple-400/35 rounded-2xl p-4 sm:p-6 flex flex-col items-center justify-center text-center transition-all duration-300 hover:-translate-y-1"
             >
               <div
                 className="absolute inset-x-0 top-0 h-[2px] opacity-0 group-hover:opacity-80 transition-opacity duration-300"
@@ -117,7 +117,7 @@ export const Step7Success: React.FC<Step7SuccessProps> = ({
       </div>
 
       {/* Primary Action Button */}
-      <div className="relative z-50 pt-2">
+      <div className="relative z-50 pt-2 px-2 sm:px-0 pb-4 sm:pb-0">
         <button
           type="button"
           disabled={isRedirecting}

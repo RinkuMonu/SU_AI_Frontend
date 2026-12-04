@@ -295,7 +295,7 @@ export const CreatorOnboardingContainer: React.FC = () => {
       )}
 
       {/* Main Container */}
-      <div className="relative z-10 w-full max-w-7xl px-5 sm:px-10 lg:px-14 py-4 sm:py-5 mx-auto flex-1 flex flex-col">
+      <div className="relative z-10 w-full max-w-7xl px-4 sm:px-10 lg:px-14 py-4 sm:py-5 mx-auto flex-1 flex flex-col overflow-x-hidden">
         {/* Top Header & Horizontal Progress Tracker */}
         <CreatorStepper
           currentStep={currentStep}

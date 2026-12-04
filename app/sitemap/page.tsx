@@ -87,10 +87,10 @@ const sitemapData = [
     borderColor: "group-hover:border-emerald-400/30",
     items: [
       { name: "Blog", href: "/#blog", icon: FileText },
-      { name: "AI Marketing Guides", href: "#", icon: BookMarked },
-      { name: "Business Growth Tips", href: "#", icon: Target },
-      { name: "Social Media Tips", href: "#", icon: Hash },
-      { name: "AI Tutorials", href: "#", icon: PlaySquare },
+      { name: "AI Marketing Guides", href: "/help", icon: BookMarked },
+      { name: "Business Growth Tips", href: "/help", icon: Target },
+      { name: "Social Media Tips", href: "/help", icon: Hash },
+      { name: "AI Tutorials", href: "/help", icon: PlaySquare },
       { name: "Help Center", href: "/help", icon: HelpCircle },
       { name: "FAQ", href: "/help", icon: FileQuestion },
     ]

@@ -160,6 +160,13 @@ export default function SupportPage() {
   // File Input Ref
   const fileInputRef = useRef<HTMLInputElement>(null);
   const chatScrollRef = useRef<HTMLDivElement>(null);
+  const replyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (replyTimeoutRef.current) clearTimeout(replyTimeoutRef.current);
+    };
+  }, []);
 
   // Contact Support Form State
   const [contactSubject, setContactSubject] = useState("");
@@ -208,6 +215,7 @@ export default function SupportPage() {
 
     if (!file.type.startsWith("image/")) {
       alert("Please upload a valid image file (PNG, JPG, WebP).");
+      e.target.value = "";
       return;
     }
 
@@ -252,7 +260,8 @@ export default function SupportPage() {
 
     // Simulate realistic Support Agent response
     setIsAgentTyping(true);
-    setTimeout(() => {
+    if (replyTimeoutRef.current) clearTimeout(replyTimeoutRef.current);
+    replyTimeoutRef.current = setTimeout(() => {
       setIsAgentTyping(false);
       const agentReplies = [
         "Thanks for sharing that update! I am checking our system logs right now.",

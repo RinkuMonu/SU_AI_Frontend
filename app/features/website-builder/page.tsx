@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
@@ -175,18 +175,20 @@ const websitePresets: WebsitePreset[] = [
   }
 ];
 
+const emptySubscribe = () => () => {};
+
 export default function WebsiteBuilderPage() {
   const { user } = useAuth();
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
   const [selectedPresetId, setSelectedPresetId] = useState('ethnic-boutique');
   const [deviceMode, setDeviceMode] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
   const [activeLanguage, setActiveLanguage] = useState<'English' | 'Hindi' | 'Hinglish'>('English');
   const [chatInput, setChatInput] = useState('');
   const [isCopied, setIsCopied] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const ctaHref = (mounted && user)
     ? getDashboardRouteForRole(user.role)
@@ -201,42 +203,42 @@ export default function WebsiteBuilderPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#0A0D14] text-white font-sans selection:bg-blue-500/30">
+    <main className="min-h-screen overflow-x-clip bg-[#0A0D14] text-white font-sans selection:bg-blue-500/30">
       <Navbar />
 
       {/* Hero Section */}
-      <section className="relative pt-20 sm:pt-24 lg:pt-24 pb-12 lg:pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-center overflow-hidden">
+      <section className="relative pt-24 sm:pt-28 lg:pt-28 pb-12 lg:pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-center overflow-hidden">
         {/* Glow Effects */}
-        <div className="absolute top-1/4 left-1/4 w-[500px] h-[500px] bg-blue-600/15 blur-[130px] rounded-full pointer-events-none -translate-x-1/2 -translate-y-1/2" />
-        <div className="absolute top-1/3 right-1/4 w-[450px] h-[450px] bg-indigo-600/15 blur-[120px] rounded-full pointer-events-none translate-x-1/2 -translate-y-1/2" />
+        <div className="absolute top-1/4 left-1/4 w-[280px] h-[280px] sm:w-[500px] sm:h-[500px] bg-blue-600/15 blur-[130px] rounded-full pointer-events-none -translate-x-1/2 -translate-y-1/2" />
+        <div className="absolute top-1/3 right-1/4 w-[260px] h-[260px] sm:w-[450px] sm:h-[450px] bg-indigo-600/15 blur-[120px] rounded-full pointer-events-none translate-x-1/2 -translate-y-1/2" />
 
         <div className="relative z-10 max-w-4xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 text-xs font-medium uppercase tracking-wider mb-8 shadow-sm">
-            <Globe className="w-4 h-4 text-blue-400" />
+          <div className="inline-flex flex-wrap items-center justify-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-400 text-[11px] sm:text-xs font-medium uppercase tracking-wider mb-6 sm:mb-8 shadow-sm">
+            <Globe className="w-4 h-4 text-blue-400 shrink-0" />
             <span>Conversational AI Website Builder</span>
             <span className="bg-blue-600 text-white text-[10px] font-medium px-2 py-0.5 rounded-full">
               60s Setup
             </span>
           </div>
 
-          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-semibold tracking-tight text-white leading-[1.08] mb-6">
+          <h1 className="text-3xl sm:text-5xl lg:text-6xl xl:text-7xl font-semibold tracking-tight text-white leading-[1.1] sm:leading-[1.08] mb-5 sm:mb-6">
             Build your business website{' '}
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-400">
               just by talking to AI.
             </span>
           </h1>
 
-          <p className="text-base sm:text-lg md:text-xl text-slate-300 leading-relaxed font-normal mb-10 max-w-3xl mx-auto">
+          <p className="text-base sm:text-lg md:text-xl text-slate-300 leading-relaxed font-normal mb-8 sm:mb-10 max-w-3xl mx-auto">
             No drag-and-drop complexity. No coding required. Simply tell DhandaGrow AI about your store in Hindi or English, and watch it generate a complete, responsive, SEO-ready website with online catalogue & Social ordering.
           </p>
 
-          <div className="flex flex-wrap items-center justify-center gap-4">
-            <Button size="lg" className="h-16 px-10 text-lg rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold shadow-xl shadow-blue-500/25 border-0 flex items-center gap-2 transition-transform hover:scale-105" asChild>
+          <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-center gap-3 sm:gap-4">
+            <Button size="lg" className="w-full sm:w-auto h-13 sm:h-16 px-7 sm:px-10 text-base sm:text-lg rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold shadow-xl shadow-blue-500/25 border-0 flex items-center justify-center gap-2 transition-transform hover:scale-105" asChild>
               <Link href={ctaHref}>
                 <Wand2 className="w-5 h-5" /> Create Your Website Free
               </Link>
             </Button>
-            <Button size="lg" variant="outline" className="h-16 px-8 text-base rounded-full border-slate-700 bg-slate-900/60 hover:bg-slate-800 text-white font-medium" asChild>
+            <Button size="lg" variant="outline" className="w-full sm:w-auto h-13 sm:h-16 px-6 sm:px-8 text-sm sm:text-base rounded-full border-slate-700 bg-slate-900/60 hover:bg-slate-800 text-white font-medium" asChild>
               <a href="#interactive-website-editor">
                 Try Live Editor Simulator <Sparkles className="w-4 h-4 ml-2 text-blue-400" />
               </a>
@@ -449,27 +451,27 @@ export default function WebsiteBuilderPage() {
             <div className="lg:col-span-7 bg-[#0B0F19] flex flex-col text-left">
               
               {/* Browser Mockup Top Navigation Bar */}
-              <div className="h-12 bg-slate-950 px-4 flex items-center justify-between border-b border-slate-800/80">
+              <div className="h-12 bg-slate-950 px-3 sm:px-4 flex items-center justify-between gap-2 border-b border-slate-800/80">
                 {/* Window Dots */}
-                <div className="flex items-center gap-1.5">
-                  <div className="w-3 h-3 rounded-full bg-red-500/80" />
-                  <div className="w-3 h-3 rounded-full bg-amber-500/80" />
-                  <div className="w-3 h-3 rounded-full bg-emerald-500/80" />
+                <div className="hidden min-[420px]:flex items-center gap-1.5 shrink-0">
+                  <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-red-500/80" />
+                  <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-amber-500/80" />
+                  <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-emerald-500/80" />
                 </div>
 
                 {/* URL Bar */}
                 <div 
                   onClick={handleCopyUrl}
-                  className="flex items-center gap-2 bg-slate-900/90 border border-slate-800 hover:border-slate-700 px-3.5 py-1.5 rounded-xl text-slate-300 text-[11px] font-mono max-w-[280px] sm:max-w-[340px] truncate cursor-pointer transition-colors shadow-xs"
+                  className="flex items-center gap-1.5 sm:gap-2 bg-slate-900/90 border border-slate-800 hover:border-slate-700 px-2.5 sm:px-3.5 py-1.5 rounded-xl text-slate-300 text-[11px] font-mono min-w-0 flex-1 max-w-[260px] sm:max-w-[340px] truncate cursor-pointer transition-colors shadow-xs"
                   title="Click to copy domain"
                 >
                   <Lock className="w-3 h-3 text-emerald-400 shrink-0" />
                   <span className="truncate">https://{activePreset.domain}</span>
-                  {isCopied && <span className="text-[10px] text-emerald-400 font-bold ml-1">Copied!</span>}
+                  {isCopied && <span className="text-[10px] text-emerald-400 font-bold ml-1 shrink-0">Copied!</span>}
                 </div>
 
                 {/* Device & Export Controls */}
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 shrink-0">
                   <div className="hidden sm:flex items-center bg-slate-900 border border-slate-800 p-0.5 rounded-xl text-slate-400 shadow-xs">
                     <button 
                       onClick={() => setDeviceMode('desktop')} 
@@ -497,11 +499,11 @@ export default function WebsiteBuilderPage() {
                   <Button 
                     size="sm" 
                     variant="outline" 
-                    className="h-8 text-[11px] px-3 border-slate-700 bg-slate-900 text-slate-300 hover:text-white hover:border-slate-600 rounded-xl cursor-pointer"
+                    className="h-8 text-[11px] px-2.5 sm:px-3 border-slate-700 bg-slate-900 text-slate-300 hover:text-white hover:border-slate-600 rounded-xl cursor-pointer whitespace-nowrap"
                     asChild
                   >
                     <Link href="/login/user">
-                      <Download className="w-3 h-3 mr-1.5" /> Export ZIP
+                      <Download className="w-3 h-3 mr-1 sm:mr-1.5" /> Export ZIP
                     </Link>
                   </Button>
                 </div>
@@ -514,9 +516,9 @@ export default function WebsiteBuilderPage() {
                 <div 
                   className={`bg-white text-slate-900 shadow-2xl overflow-hidden transition-all duration-300 flex flex-col ${
                     deviceMode === 'mobile' 
-                      ? 'w-[325px] border-[6px] border-slate-800 rounded-[36px] shadow-black/80 my-2' 
+                      ? 'w-full max-w-[325px] border-[6px] border-slate-800 rounded-[36px] shadow-black/80 my-2' 
                       : deviceMode === 'tablet' 
-                      ? 'w-[560px] border-4 border-slate-800 rounded-3xl shadow-black/70 my-2' 
+                      ? 'w-full max-w-[560px] border-4 border-slate-800 rounded-3xl shadow-black/70 my-2' 
                       : 'w-full rounded-2xl border border-slate-200/80 shadow-black/40'
                   }`}
                 >
@@ -920,19 +922,19 @@ export default function WebsiteBuilderPage() {
       <FeatureExpansionSections feature="website-builder" />
 
       {/* Bottom CTA */}
-      <section className="py-24 bg-gradient-to-b from-[#0E131F] to-[#0A0D14] text-center border-t border-slate-800">
-        <div className="max-w-4xl mx-auto px-4">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-500/10 text-blue-400 text-xs font-medium mb-6 border border-blue-500/20">
-            <Globe className="w-4 h-4" />
+      <section className="py-14 sm:py-20 lg:py-24 bg-gradient-to-b from-[#0E131F] to-[#0A0D14] text-center border-t border-slate-800">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-500/10 text-blue-400 text-xs font-medium mb-5 sm:mb-6 border border-blue-500/20">
+            <Globe className="w-4 h-4 shrink-0" />
             <span>Join 10,000+ Indian Businesses Online</span>
           </div>
-          <h2 className="text-4xl md:text-5xl font-semibold text-white tracking-tight mb-6">
+          <h2 className="text-2xl sm:text-4xl md:text-5xl font-semibold text-white tracking-tight mb-4 sm:mb-6">
             Stop losing customers to outdated websites.
           </h2>
-          <p className="text-slate-400 text-lg max-w-2xl mx-auto mb-10">
+          <p className="text-slate-400 text-base sm:text-lg max-w-2xl mx-auto mb-8 sm:mb-10">
             Create your complete business website in 60 seconds. Talk to the AI, customize your catalogue, and publish live today.
           </p>
-          <Button size="lg" className="h-16 px-12 text-lg rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold shadow-xl shadow-blue-500/25 border-0" asChild>
+          <Button size="lg" className="w-full sm:w-auto h-13 sm:h-16 px-8 sm:px-12 text-base sm:text-lg rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold shadow-xl shadow-blue-500/25 border-0" asChild>
             <Link href={ctaHref}>
               Build Your Website Now <ArrowRight className="w-5 h-5 ml-2" />
             </Link>

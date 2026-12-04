@@ -1,4 +1,6 @@
 "use client";
+
+import { toast } from 'react-toastify';
 import React, { useEffect, useState, useRef } from 'react';
 import Link from 'next/link';
 import { 
@@ -185,7 +187,7 @@ export default function BrandOffersPage() {
     if (!reqId) return;
 
     if (actionType === 'decline' && !notes.trim()) {
-      alert("A mandatory reason is required to decline an offer.");
+      toast("A mandatory reason is required to decline an offer.");
       return;
     }
 
@@ -194,7 +196,7 @@ export default function BrandOffersPage() {
       const action = actionType === 'decline' ? 'reject' : 'accept';
       const res = await marketplaceService.respondToHiringRequest(reqId, action, notes);
       if (res.success) {
-        alert(`Offer successfully ${actionType}ed!`);
+        toast(`Offer successfully ${actionType}ed!`);
         setSelectedOffer(null);
         setActionType(null);
         setNotes('');
@@ -202,7 +204,7 @@ export default function BrandOffersPage() {
       }
     } catch (err: any) {
       console.error(`Failed to ${actionType} offer:`, err);
-      alert(err.response?.data?.detail || err.message || `Failed to ${actionType} offer.`);
+      toast(err.response?.data?.detail || err.message || `Failed to ${actionType} offer.`);
     } finally {
       setIsSubmitting(false);
     }
@@ -216,12 +218,12 @@ export default function BrandOffersPage() {
       setMakingAgreementId(reqId);
       const res = await marketplaceService.makeAgreement(reqId);
       if (res.success) {
-        alert("Agreement request sent to Admin Panel! The admin will review, attach official platform seal & signature, and notify you.");
+        toast("Agreement request sent to Admin Panel! The admin will review, attach official platform seal & signature, and notify you.");
         await fetchOffers();
       }
     } catch (err: any) {
       console.error("Make agreement error:", err);
-      alert(err.response?.data?.detail || err.message || "Failed to request agreement.");
+      toast(err.response?.data?.detail || err.message || "Failed to request agreement.");
     } finally {
       setMakingAgreementId(null);
     }
@@ -248,7 +250,7 @@ export default function BrandOffersPage() {
   // 4. Sign Agreement
   const handleSignAgreement = async () => {
     if (!signCampaign || !signerName.trim()) {
-      alert("Please enter your legal name as digital signature.");
+      toast("Please enter your legal name as digital signature.");
       return;
     }
     const reqId = signCampaign.hiring_request_id || signCampaign.id;
@@ -259,14 +261,14 @@ export default function BrandOffersPage() {
         declaration_accepted: true
       });
       if (res.success) {
-        alert("Agreement successfully signed by Influencer! You can now download the PDF.");
+        toast("Agreement successfully signed by Influencer! You can now download the PDF.");
         setSignCampaign(null);
         setSignerName('');
         await fetchOffers();
       }
     } catch (err: any) {
       console.error("Sign agreement error:", err);
-      alert(err.response?.data?.detail || err.message || "Failed to sign agreement.");
+      toast(err.response?.data?.detail || err.message || "Failed to sign agreement.");
     } finally {
       setIsSigning(false);
     }
@@ -289,7 +291,7 @@ export default function BrandOffersPage() {
       window.URL.revokeObjectURL(url);
     } catch (err: any) {
       console.error("Download PDF error:", err);
-      alert(err.response?.data?.detail || err.message || "Failed to download agreement PDF.");
+      toast(err.response?.data?.detail || err.message || "Failed to download agreement PDF.");
     } finally {
       setDownloadingId(null);
     }
@@ -354,7 +356,7 @@ export default function BrandOffersPage() {
       }
     } catch (err: any) {
       console.error("Chat send error:", err);
-      alert(err.response?.data?.detail || "Failed to send message.");
+      toast(err.response?.data?.detail || "Failed to send message.");
     } finally {
       setChatSending(false);
     }
@@ -366,7 +368,7 @@ export default function BrandOffersPage() {
     const reqId = deliverableCampaign.hiring_request_id || deliverableCampaign.id;
     const links = liveLinks.split('\n').map(l => l.trim()).filter(Boolean);
     if (links.length === 0) {
-      alert("Please provide at least one published deliverable link.");
+      toast("Please provide at least one published deliverable link.");
       return;
     }
     try {
@@ -376,7 +378,7 @@ export default function BrandOffersPage() {
         notes: deliverableNotes.trim()
       });
       if (res.success) {
-        alert("Deliverables submitted successfully for Brand review!");
+        toast("Deliverables submitted successfully for Brand review!");
         setDeliverableCampaign(null);
         setLiveLinks('');
         setDeliverableNotes('');
@@ -384,7 +386,7 @@ export default function BrandOffersPage() {
       }
     } catch (err: any) {
       console.error("Submit deliverables error:", err);
-      alert(err.response?.data?.detail || err.message || "Failed to submit deliverables.");
+      toast(err.response?.data?.detail || err.message || "Failed to submit deliverables.");
     } finally {
       setIsSubmittingDeliverable(false);
     }

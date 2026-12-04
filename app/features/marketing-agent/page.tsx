@@ -132,7 +132,7 @@ const playbooks: IndustryPlaybook[] = [
     strategySummary: 'Anti-Shoe-Bite Comfort Angle: Highlight hand-stitched memory foam cushioning and authentic Jaipur velvet craftsmanship. Pre-qualify sizes via Instagram DM AI before confirming COD.',
     milestones: [
       { day: 'Day 1-4', action: 'Identify trending wedding sherwani shades and create matching footwear ads', status: 'completed', channel: 'Catalogue AI' },
-      { day: 'Day 5-12', action: 'Run A/B test on "Triple-Cushion Comfort" vs "Royal Royal Aesthetic" angles', status: 'active', channel: 'Meta Ads' },
+      { day: 'Day 5-12', action: 'Run A/B test on "Triple-Cushion Comfort" vs "Royal Heritage Aesthetic" angles', status: 'active', channel: 'Meta Ads' },
       { day: 'Day 13-18', action: 'Scale top-converting angle with lookalike audiences of past footwear buyers', status: 'scheduled', channel: 'Growth AI' },
       { day: 'Day 19-25', action: 'Automate size verification on Social Media before order dispatch to cut returns by 40%', status: 'scheduled', channel: 'CRM AI' }
     ],
@@ -211,18 +211,33 @@ export default function MarketingAgentPage() {
   const [copiedPrompt, setCopiedPrompt] = useState(false);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
-  const handleCopyPrompt = () => {
-    navigator.clipboard.writeText(activePlaybook.userPrompt);
-    setCopiedPrompt(true);
-    setTimeout(() => setCopiedPrompt(false), 2000);
+  const handleCopyPrompt = async () => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(activePlaybook.userPrompt);
+      } else {
+        const textarea = document.createElement('textarea');
+        textarea.value = activePlaybook.userPrompt;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+      }
+      setCopiedPrompt(true);
+      setTimeout(() => setCopiedPrompt(false), 2000);
+    } catch {
+      // Clipboard access denied or unavailable
+    }
   };
 
   return (
-    <main className="min-h-screen bg-[#070B14] text-slate-100 font-sans selection:bg-indigo-500 selection:text-white">
+    <main className="min-h-screen overflow-x-clip bg-[#070B14] text-slate-100 font-sans selection:bg-indigo-500 selection:text-white">
       <Navbar />
 
       {/* 1. Hero Section - Shifted Up with Balanced Padding */}
-      <section className="relative pt-20 sm:pt-24 lg:pt-24 pb-12 lg:pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto overflow-hidden">
+      <section className="relative pt-24 sm:pt-28 lg:pt-28 pb-12 lg:pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto overflow-hidden">
         {/* Glow ambient background lights */}
         <div className="absolute top-10 left-1/2 -translate-x-1/2 w-[750px] h-[550px] bg-gradient-to-tr from-indigo-600/25 via-purple-600/20 to-blue-500/20 blur-[150px] rounded-full pointer-events-none -z-10" />
         <div className="absolute top-1/3 right-10 w-[450px] h-[450px] bg-cyan-500/15 blur-[130px] rounded-full pointer-events-none -z-10" />
@@ -240,14 +255,14 @@ export default function MarketingAgentPage() {
             </span>
           </div>
 
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1] text-white mb-6">
+          <h1 className="text-2xl min-[375px]:text-[28px] sm:text-4xl lg:text-[46px] font-semibold tracking-tight leading-[1.15] text-white mb-5">
             Meet Your 24/7 AI CMO. <br className="hidden sm:inline" />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-300 to-cyan-400">
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-300 to-cyan-400 font-medium">
               Marketing Strategies That Execute Themselves.
             </span>
           </h1>
 
-          <p className="text-base sm:text-xl text-slate-300/90 leading-relaxed mb-8 max-w-3xl mx-auto font-normal">
+          <p className="text-sm sm:text-base md:text-[17px] text-slate-300/90 leading-relaxed mb-7 max-w-3xl mx-auto font-normal">
             Never hire expensive agencies or struggle with complex ad dashboards again. Tell DhandaGrow AI your business goals in simple Hinglish—it audits competitors, builds 30-day multi-channel campaigns, generates Reels & Meta ads, and continuously optimizes for maximum ROAS.
           </p>
 
@@ -284,7 +299,15 @@ export default function MarketingAgentPage() {
               className="w-full sm:w-auto h-14 px-8 text-base rounded-full border-slate-700 bg-slate-900/80 text-white hover:bg-slate-800 backdrop-blur-md"
               onClick={() => {
                 const el = document.getElementById('interactive-simulator');
-                el?.scrollIntoView({ behavior: 'smooth' });
+                if (!el) return;
+                const lenis = (window as unknown as {
+                  __lenis?: { scrollTo: (target: HTMLElement, options?: { offset?: number; duration?: number }) => void };
+                }).__lenis;
+                if (lenis?.scrollTo) {
+                  lenis.scrollTo(el, { offset: -85, duration: 1.0 });
+                } else {
+                  el.scrollIntoView({ behavior: 'smooth' });
+                }
               }}
             >
               <Play className="w-4 h-4 mr-2 text-indigo-400" /> Test Live Campaign Playbook
@@ -292,21 +315,21 @@ export default function MarketingAgentPage() {
           </div>
 
           {/* Metrics Pill Grid */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 max-w-4xl mx-auto rounded-2xl bg-slate-900/60 border border-slate-800/80 p-3 backdrop-blur-xl">
-            <div className="flex flex-col items-center justify-center p-3 border-r border-slate-800/80 last:border-0">
-              <span className="text-2xl sm:text-3xl font-extrabold text-indigo-400 tracking-tight">24/7</span>
+          <div className="grid grid-cols-2 md:grid-cols-4 max-w-4xl mx-auto rounded-2xl bg-slate-900/60 border border-slate-800/80 p-2 sm:p-3 backdrop-blur-xl">
+            <div className="flex flex-col items-center justify-center p-3 border-r border-b md:border-b-0 border-slate-800/80">
+              <span className="text-xl sm:text-2xl md:text-3xl font-semibold text-indigo-400 tracking-tight">24/7</span>
               <span className="text-xs text-slate-400 font-medium mt-1">Autonomous Execution</span>
             </div>
-            <div className="flex flex-col items-center justify-center p-3 border-r border-slate-800/80 last:border-0">
-              <span className="text-2xl sm:text-3xl font-extrabold text-emerald-400 tracking-tight">4.8x+</span>
+            <div className="flex flex-col items-center justify-center p-3 border-b md:border-b-0 md:border-r border-slate-800/80">
+              <span className="text-xl sm:text-2xl md:text-3xl font-semibold text-emerald-400 tracking-tight">4.8x+</span>
               <span className="text-xs text-slate-400 font-medium mt-1">Average Meta ROAS</span>
             </div>
-            <div className="flex flex-col items-center justify-center p-3 border-r border-slate-800/80 last:border-0">
-              <span className="text-2xl sm:text-3xl font-extrabold text-purple-400 tracking-tight">100+</span>
+            <div className="flex flex-col items-center justify-center p-3 border-r border-slate-800/80">
+              <span className="text-xl sm:text-2xl md:text-3xl font-semibold text-purple-400 tracking-tight">100+</span>
               <span className="text-xs text-slate-400 font-medium mt-1">Indian Festivals Tracked</span>
             </div>
             <div className="flex flex-col items-center justify-center p-3">
-              <span className="text-2xl sm:text-3xl font-extrabold text-cyan-400 tracking-tight">0</span>
+              <span className="text-xl sm:text-2xl md:text-3xl font-semibold text-cyan-400 tracking-tight">0</span>
               <span className="text-xs text-slate-400 font-medium mt-1">Agency Fees Needed</span>
             </div>
           </div>
@@ -390,12 +413,12 @@ export default function MarketingAgentPage() {
                     </div>
                   </div>
 
-                  <div className="mt-2 flex items-center justify-between p-3 rounded-xl bg-indigo-900/30 border border-indigo-500/30">
-                    <div>
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-indigo-900/30 border border-indigo-500/30">
+                    <div className="min-w-0">
                       <span className="text-[10px] uppercase tracking-wider text-indigo-300 font-bold">Projected Outcome</span>
                       <p className="text-sm font-bold text-white">₹1,32,000 Revenue (5.28x ROAS)</p>
                     </div>
-                    <Button size="sm" className="h-8 text-xs bg-indigo-600 hover:bg-indigo-500 font-bold rounded-lg border-0 shadow-sm" asChild>
+                    <Button size="sm" className="h-8 text-xs bg-indigo-600 hover:bg-indigo-500 font-bold rounded-lg border-0 shadow-sm shrink-0" asChild>
                       <Link href="/login/user">Deploy Campaign</Link>
                     </Button>
                   </div>
@@ -410,32 +433,32 @@ export default function MarketingAgentPage() {
                     alt="DhandaGrow AI Marketing Workspace and Campaign Cockpit" 
                     width={720} 
                     height={460}
-                    className="w-full h-[320px] sm:h-[380px] object-cover transition-transform duration-500 group-hover:scale-105"
+                    className="w-full h-[300px] sm:h-[340px] object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#070B14] via-transparent to-black/20" />
 
                   {/* Floating Analytics Badges over the image */}
-                  <div className="absolute top-4 left-4 p-3 rounded-xl bg-slate-900/90 border border-slate-700/80 backdrop-blur-md shadow-xl flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-lg bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center">
-                      <TrendingUp className="w-5 h-5 text-emerald-400" />
+                  <div className="absolute top-3 left-3 sm:top-4 sm:left-4 p-2.5 sm:p-3 rounded-xl bg-slate-900/90 border border-slate-700/80 backdrop-blur-md shadow-xl flex items-center gap-2.5 sm:gap-3">
+                    <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center shrink-0">
+                      <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400" />
                     </div>
                     <div>
-                      <span className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Live Meta ROAS</span>
-                      <p className="text-sm font-extrabold text-emerald-400">5.28x Active</p>
+                      <span className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Live Meta ROAS</span>
+                      <p className="text-xs sm:text-sm font-semibold text-emerald-400">5.28x Active</p>
                     </div>
                   </div>
 
-                  <div className="absolute bottom-4 left-4 right-4 p-3.5 rounded-xl bg-slate-950/90 border border-slate-800/90 backdrop-blur-md shadow-2xl flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-lg bg-indigo-600/30 border border-indigo-500/40 flex items-center justify-center shrink-0">
-                        <ShoppingBag className="w-5 h-5 text-indigo-300" />
+                  <div className="absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-4 p-3 sm:p-3.5 rounded-xl bg-slate-950/90 border border-slate-800/90 backdrop-blur-md shadow-2xl flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5">
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
+                      <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-indigo-600/30 border border-indigo-500/40 flex items-center justify-center shrink-0">
+                        <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5 text-indigo-300" />
                       </div>
-                      <div>
-                        <h4 className="text-xs font-bold text-white">Diwali Mahotsav Mega Sale</h4>
-                        <p className="text-[11px] text-slate-400">1,248 Social inquiries · 89.2% positive sentiment</p>
+                      <div className="min-w-0">
+                        <h4 className="text-xs font-semibold text-white truncate">Diwali Mahotsav Mega Sale</h4>
+                        <p className="text-[11px] text-slate-400 truncate">1,248 Social inquiries · 89.2% positive sentiment</p>
                       </div>
                     </div>
-                    <span className="text-xs font-extrabold text-indigo-400 bg-indigo-500/10 px-2.5 py-1 rounded-md border border-indigo-500/20">
+                    <span className="text-xs font-semibold text-indigo-400 bg-indigo-500/10 px-2.5 py-1 rounded-md border border-indigo-500/20 shrink-0 whitespace-nowrap">
                       ₹1,56,400 Sold
                     </span>
                   </div>
@@ -451,14 +474,14 @@ export default function MarketingAgentPage() {
       <section id="interactive-simulator" className="py-20 lg:py-24 bg-[#050811] border-y border-slate-800/80 relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
-          <div className="text-center max-w-3xl mx-auto mb-14">
-            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 text-xs font-bold uppercase tracking-wider mb-3">
+          <div className="text-center max-w-3xl mx-auto mb-12">
+            <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 text-xs font-semibold uppercase tracking-wider mb-3">
               <Sparkles className="w-3.5 h-3.5" /> Interactive Playbook Simulator
             </span>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight">
+            <h2 className="text-2xl sm:text-3xl md:text-[36px] font-semibold text-white tracking-tight leading-tight">
               See How Your AI CMO Solves Real Indian Business Challenges
             </h2>
-            <p className="mt-4 text-slate-300 text-base sm:text-lg">
+            <p className="mt-3 text-slate-300 text-sm sm:text-base">
               Select your business vertical to explore how the agent designs, generates, and deploys hyper-targeted marketing campaigns.
             </p>
           </div>
@@ -498,17 +521,17 @@ export default function MarketingAgentPage() {
                     <p className="text-xs text-slate-400">{activePlaybook.businessType}</p>
                   </div>
 
-                  <div className="flex items-center gap-4 text-right">
+                  <div className="w-full sm:w-auto flex flex-wrap items-center justify-between sm:justify-end gap-3 sm:gap-4 text-left sm:text-right pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-800/80">
                     <div>
                       <span className="text-[10px] uppercase font-bold text-slate-400">Budget</span>
                       <p className="text-sm font-bold text-white">{activePlaybook.budget}</p>
                     </div>
-                    <div className="w-px h-8 bg-slate-800" />
+                    <div className="hidden sm:block w-px h-8 bg-slate-800" />
                     <div>
                       <span className="text-[10px] uppercase font-bold text-slate-400">Target ROAS</span>
                       <p className="text-sm font-bold text-emerald-400">{activePlaybook.projectedRoas}</p>
                     </div>
-                    <div className="w-px h-8 bg-slate-800" />
+                    <div className="hidden sm:block w-px h-8 bg-slate-800" />
                     <div>
                       <span className="text-[10px] uppercase font-bold text-slate-400">Expected Sales</span>
                       <p className="text-sm font-bold text-purple-300">{activePlaybook.projectedRevenue}</p>
@@ -555,21 +578,21 @@ export default function MarketingAgentPage() {
                     {activePlaybook.milestones.map((m, idx) => (
                       <div
                         key={idx}
-                        className="flex items-center justify-between p-3.5 rounded-xl bg-slate-900/70 hover:bg-slate-900 border border-slate-800 hover:border-indigo-500/40 hover:translate-x-1.5 hover:shadow-md transition-all duration-200 text-xs cursor-pointer group"
+                        className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 p-3.5 rounded-xl bg-slate-900/70 hover:bg-slate-900 border border-slate-800 hover:border-indigo-500/40 hover:translate-x-1.5 hover:shadow-md transition-all duration-200 text-xs cursor-pointer group"
                       >
-                        <div className="flex items-center gap-3">
-                          <span className="px-2.5 py-0.5 rounded bg-indigo-500/10 text-indigo-300 font-bold text-[11px] border border-indigo-500/20 group-hover:bg-indigo-500/20 transition-colors">
+                        <div className="flex items-start sm:items-center gap-3 min-w-0">
+                          <span className="px-2.5 py-0.5 rounded bg-indigo-500/10 text-indigo-300 font-bold text-[11px] border border-indigo-500/20 group-hover:bg-indigo-500/20 transition-colors whitespace-nowrap shrink-0">
                             {m.day}
                           </span>
                           <span className="text-slate-200 font-medium group-hover:text-white transition-colors">{m.action}</span>
                         </div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-[10px] text-slate-400 font-semibold uppercase bg-slate-800 px-2 py-0.5 rounded">
+                        <div className="flex items-center justify-end gap-2 shrink-0">
+                          <span className="text-[10px] text-slate-400 font-semibold uppercase bg-slate-800 px-2 py-0.5 rounded whitespace-nowrap">
                             {m.channel}
                           </span>
-                          {m.status === 'completed' && <CheckCircle2 className="w-4 h-4 text-emerald-400" />}
-                          {m.status === 'active' && <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />}
-                          {m.status === 'scheduled' && <span className="w-2 h-2 rounded-full bg-slate-600" />}
+                          {m.status === 'completed' && <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />}
+                          {m.status === 'active' && <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0" />}
+                          {m.status === 'scheduled' && <span className="w-2 h-2 rounded-full bg-slate-600 shrink-0" />}
                         </div>
                       </div>
                     ))}
@@ -586,18 +609,18 @@ export default function MarketingAgentPage() {
                     alt={activePlaybook.businessName}
                     width={500} 
                     height={380}
-                    className="w-full h-[260px] sm:h-[300px] object-cover"
+                    className="w-full h-[260px] sm:h-[270px] object-cover"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
 
                   <div className="absolute top-3 right-3 px-3 py-1 rounded-full bg-black/70 border border-white/20 backdrop-blur-md text-[11px] font-bold text-white flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-indigo-400" /> Auto-Generated Creative
+                    <Sparkles className="w-3.5 h-3.5 text-indigo-400 shrink-0" /> Auto-Generated Creative
                   </div>
 
                   <div className="absolute bottom-3 left-3 right-3 p-3 rounded-xl bg-slate-900/90 border border-slate-800 backdrop-blur-md">
                     <span className="text-[10px] uppercase font-bold text-indigo-400">Featured Campaign Focus</span>
-                    <h5 className="text-sm font-bold text-white">{activePlaybook.generatedAssets[0].title}</h5>
-                    <p className="text-xs text-slate-300 mt-0.5">{activePlaybook.generatedAssets[0].description}</p>
+                    <h5 className="text-sm font-bold text-white truncate">{activePlaybook.generatedAssets[0].title}</h5>
+                    <p className="text-xs text-slate-300 mt-0.5 line-clamp-2">{activePlaybook.generatedAssets[0].description}</p>
                   </div>
                 </div>
 
@@ -612,10 +635,10 @@ export default function MarketingAgentPage() {
                         key={index}
                         className="p-3 rounded-xl bg-[#070B14] hover:bg-slate-950 border border-slate-800/80 hover:border-indigo-500/40 hover:-translate-y-1 hover:shadow-lg hover:shadow-indigo-500/10 transition-all duration-200 flex items-start justify-between gap-3 text-xs cursor-pointer group"
                       >
-                        <div>
-                          <div className="flex items-center gap-2">
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
                             <span className="font-semibold text-white group-hover:text-indigo-300 transition-colors">{asset.title}</span>
-                            <span className="text-[10px] text-indigo-300 bg-indigo-500/10 px-2 py-0.5 rounded border border-indigo-500/20 font-bold">
+                            <span className="text-[10px] text-indigo-300 bg-indigo-500/10 px-2 py-0.5 rounded border border-indigo-500/20 font-bold whitespace-nowrap">
                               {asset.format}
                             </span>
                           </div>
@@ -644,14 +667,14 @@ export default function MarketingAgentPage() {
       <section className="py-20 lg:py-28 bg-[#070B14] relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <span className="text-xs font-bold uppercase tracking-[0.2em] text-indigo-400">
+          <div className="text-center max-w-3xl mx-auto mb-14">
+            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-400">
               Complete Marketing Automation
             </span>
-            <h2 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight mt-3">
+            <h2 className="text-2xl sm:text-3xl md:text-[36px] font-semibold text-white tracking-tight mt-3 leading-tight">
               Everything An Agency Does. Faster, Smarter, and 24/7.
             </h2>
-            <p className="mt-4 text-slate-400 text-base sm:text-lg">
+            <p className="mt-3 text-slate-400 text-sm sm:text-base">
               Built specifically for Indian manufacturers, D2C brands, and retail shops looking to grow their sales without burning money on guesswork.
             </p>
           </div>
@@ -659,26 +682,81 @@ export default function MarketingAgentPage() {
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {capabilities.map((cap, i) => {
               const Icon = cap.icon;
+              const themes = [
+                {
+                  cardHover: 'hover:border-indigo-500/40 hover:shadow-indigo-500/10',
+                  topBar: 'from-indigo-400 via-violet-500 to-purple-500',
+                  glow: 'bg-indigo-500/20',
+                  iconWrap: 'bg-indigo-500/10 border-indigo-500/25 text-indigo-400 group-hover:bg-indigo-500/20',
+                  badgeClass: 'bg-indigo-500/10 text-indigo-300 border-indigo-500/25',
+                  titleHover: 'group-hover:text-indigo-300',
+                },
+                {
+                  cardHover: 'hover:border-purple-500/40 hover:shadow-purple-500/10',
+                  topBar: 'from-purple-400 via-fuchsia-500 to-pink-500',
+                  glow: 'bg-purple-500/20',
+                  iconWrap: 'bg-purple-500/10 border-purple-500/25 text-purple-400 group-hover:bg-purple-500/20',
+                  badgeClass: 'bg-purple-500/10 text-purple-300 border-purple-500/25',
+                  titleHover: 'group-hover:text-purple-300',
+                },
+                {
+                  cardHover: 'hover:border-amber-500/40 hover:shadow-amber-500/10',
+                  topBar: 'from-amber-400 via-orange-500 to-yellow-500',
+                  glow: 'bg-amber-500/20',
+                  iconWrap: 'bg-amber-500/10 border-amber-500/25 text-amber-400 group-hover:bg-amber-500/20',
+                  badgeClass: 'bg-amber-500/10 text-amber-300 border-amber-500/25',
+                  titleHover: 'group-hover:text-amber-300',
+                },
+                {
+                  cardHover: 'hover:border-cyan-500/40 hover:shadow-cyan-500/10',
+                  topBar: 'from-cyan-400 via-sky-500 to-blue-500',
+                  glow: 'bg-cyan-500/20',
+                  iconWrap: 'bg-cyan-500/10 border-cyan-500/25 text-cyan-400 group-hover:bg-cyan-500/20',
+                  badgeClass: 'bg-cyan-500/10 text-cyan-300 border-cyan-500/25',
+                  titleHover: 'group-hover:text-cyan-300',
+                },
+                {
+                  cardHover: 'hover:border-emerald-500/40 hover:shadow-emerald-500/10',
+                  topBar: 'from-emerald-400 via-teal-500 to-emerald-500',
+                  glow: 'bg-emerald-500/20',
+                  iconWrap: 'bg-emerald-500/10 border-emerald-500/25 text-emerald-400 group-hover:bg-emerald-500/20',
+                  badgeClass: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/25',
+                  titleHover: 'group-hover:text-emerald-300',
+                },
+                {
+                  cardHover: 'hover:border-blue-500/40 hover:shadow-blue-500/10',
+                  topBar: 'from-blue-400 via-indigo-500 to-cyan-500',
+                  glow: 'bg-blue-500/20',
+                  iconWrap: 'bg-blue-500/10 border-blue-500/25 text-blue-400 group-hover:bg-blue-500/20',
+                  badgeClass: 'bg-blue-500/10 text-blue-300 border-blue-500/25',
+                  titleHover: 'group-hover:text-blue-300',
+                },
+              ];
+              const theme = themes[i % themes.length];
               return (
                 <div 
                   key={i} 
-                  className="rounded-3xl border border-slate-800/90 bg-gradient-to-b from-slate-900/80 to-[#0A0E1A]/80 p-6 sm:p-8 backdrop-blur-xl hover:border-indigo-400/60 hover:shadow-[0_22px_50px_-10px_rgba(99,102,241,0.25)] transition-all duration-300 hover:-translate-y-2 cursor-pointer group"
+                  className={`group relative overflow-hidden rounded-3xl border border-slate-800/90 bg-gradient-to-br from-[#171d31] via-[#121726] to-[#0d111d] p-6 sm:p-8 shadow-lg hover:-translate-y-1.5 hover:shadow-2xl transition-all duration-300 ease-out cursor-pointer ${theme.cardHover}`}
                 >
-                  <div className="flex items-center justify-between mb-6">
-                    <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 group-hover:scale-110 group-hover:bg-indigo-500/25 group-hover:border-indigo-400/50 group-hover:shadow-[0_0_25px_rgba(99,102,241,0.4)] transition-all duration-300">
-                      <Icon className="w-6 h-6" />
+                  <div className={`absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r ${theme.topBar} opacity-55 group-hover:opacity-100 transition-opacity duration-300`} />
+                  <div className={`absolute -top-12 -right-12 w-36 h-36 rounded-full blur-3xl opacity-35 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none ${theme.glow}`} />
+                  <div className="relative z-10">
+                    <div className="flex items-start justify-between gap-3 mb-5">
+                      <div className={`w-12 h-12 rounded-2xl border flex items-center justify-center shrink-0 shadow-sm group-hover:scale-110 group-hover:-rotate-3 transition-all duration-300 ease-out ${theme.iconWrap}`}>
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium border ${theme.badgeClass}`}>
+                        {cap.tag}
+                      </span>
                     </div>
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-800/90 text-slate-300 border border-slate-700/80 group-hover:border-indigo-500/40 group-hover:text-indigo-300 transition-colors">
-                      {cap.tag}
-                    </span>
-                  </div>
 
-                  <h3 className="text-lg font-bold text-white mb-2.5 group-hover:text-indigo-300 transition-colors">
-                    {cap.title}
-                  </h3>
-                  <p className="text-sm text-slate-400 leading-relaxed">
-                    {cap.description}
-                  </p>
+                    <h3 className={`text-base sm:text-lg font-semibold text-white mb-2.5 transition-colors duration-300 ${theme.titleHover}`}>
+                      {cap.title}
+                    </h3>
+                    <p className="text-sm text-slate-400 leading-relaxed">
+                      {cap.description}
+                    </p>
+                  </div>
                 </div>
               );
             })}
@@ -693,13 +771,13 @@ export default function MarketingAgentPage() {
           <div className="grid lg:grid-cols-12 gap-12 items-center">
             
             <div className="lg:col-span-6 flex flex-col gap-6">
-              <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
+              <span className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
                 Closed-Loop Performance Engine
               </span>
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-white tracking-tight leading-[1.15]">
+              <h2 className="text-2xl sm:text-3xl md:text-[36px] font-semibold text-white tracking-tight leading-tight">
                 Continuous Daily Optimization That Protects Your Budget.
               </h2>
-              <p className="text-base text-slate-300 leading-relaxed font-normal">
+              <p className="text-sm sm:text-base text-slate-300 leading-relaxed font-normal">
                 Generic marketers launch ads and forget them for weeks. DhandaGrow AI tracks every single rupee spent in real-time. If an ad creative delivers low CTR or high cost per click, the AI automatically pauses it and shifts your budget to the top ROAS winner.
               </p>
 
@@ -746,18 +824,21 @@ export default function MarketingAgentPage() {
                   alt="DhandaGrow Marketing Analytics Dashboard" 
                   width={720} 
                   height={480}
-                  className="rounded-2xl w-full h-[320px] sm:h-[400px] object-cover"
+                  className="rounded-2xl w-full h-[280px] sm:h-[350px] object-cover"
                 />
                 
                 {/* Floating summary badge */}
-                <div className="absolute bottom-6 left-6 right-6 p-4 rounded-2xl bg-[#070B14]/95 border border-slate-800 backdrop-blur-xl shadow-2xl flex items-center justify-between">
-                  <div>
-                    <span className="text-[10px] uppercase font-bold text-slate-400">Monthly Ad Revenue</span>
-                    <h4 className="text-lg sm:text-xl font-extrabold text-white">₹6,84,500 <span className="text-xs font-bold text-emerald-400 ml-1">+34.8% vs last month</span></h4>
+                <div className="absolute bottom-3 left-3 right-3 sm:bottom-6 sm:left-6 sm:right-6 p-3 sm:p-4 rounded-2xl bg-[#070B14]/95 border border-slate-800 backdrop-blur-xl shadow-2xl flex flex-wrap items-center justify-between gap-2.5 sm:gap-4">
+                  <div className="min-w-0">
+                    <span className="text-[10px] uppercase font-semibold text-slate-400">Monthly Ad Revenue</span>
+                    <h4 className="text-base sm:text-lg font-semibold text-white">
+                      ₹6,84,500{' '}
+                      <span className="text-[11px] sm:text-xs font-medium text-emerald-400 inline-block whitespace-nowrap">+34.8% vs last month</span>
+                    </h4>
                   </div>
-                  <div className="text-right">
-                    <span className="text-[10px] uppercase font-bold text-slate-400">Blended ROAS</span>
-                    <p className="text-lg sm:text-xl font-extrabold text-indigo-400">4.85x</p>
+                  <div className="text-left sm:text-right shrink-0">
+                    <span className="text-[10px] uppercase font-semibold text-slate-400">Blended ROAS</span>
+                    <p className="text-base sm:text-lg font-semibold text-indigo-400">4.85x</p>
                   </div>
                 </div>
               </div>
@@ -770,11 +851,11 @@ export default function MarketingAgentPage() {
       {/* 5. Frequently Asked Questions */}
       <section className="py-20 lg:py-24 bg-[#070B14] relative">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-14">
-            <span className="text-xs font-bold uppercase tracking-wider text-indigo-400">
+          <div className="text-center mb-12">
+            <span className="text-xs font-semibold uppercase tracking-wider text-indigo-400">
               Clear Answers
             </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight mt-2">
+            <h2 className="text-2xl sm:text-3xl md:text-[36px] font-semibold text-white tracking-tight mt-2">
               Frequently Asked Questions
             </h2>
             <p className="mt-3 text-slate-400 text-sm sm:text-base">
@@ -794,7 +875,7 @@ export default function MarketingAgentPage() {
                     onClick={() => setOpenFaqIndex(isOpen ? null : index)}
                     className="w-full flex items-center justify-between p-5 sm:p-6 text-left"
                   >
-                    <span className="text-sm sm:text-base font-bold text-white pr-4">
+                    <span className="text-sm sm:text-base font-semibold text-white pr-4">
                       {faq.q}
                     </span>
                     <ChevronDown className={`w-5 h-5 text-indigo-400 shrink-0 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`} />
@@ -813,8 +894,8 @@ export default function MarketingAgentPage() {
       </section>
 
       {/* 6. Standard Connected Feature Showcases */}
-      <FeatureShowcaseSection feature="marketing-agent" />
-      <FeatureExpansionSections feature="marketing-agent" />
+      <FeatureShowcaseSection feature="marketing-agent" dark />
+      <FeatureExpansionSections feature="marketing-agent" hideFaqs />
 
       {/* 7. Final High-Impact CTA */}
       <section className="py-20 lg:py-24 bg-gradient-to-b from-[#070B14] to-[#04070D] text-center text-white relative overflow-hidden border-t border-slate-800/80">
@@ -825,24 +906,24 @@ export default function MarketingAgentPage() {
             <Bot className="w-4 h-4 text-indigo-400" /> Start Growing Today
           </div>
 
-          <h2 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight mb-6">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight mb-5 leading-tight">
             Hire Your 24/7 AI CMO Today. <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-300 to-cyan-400">
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-300 to-cyan-400 font-medium">
               Transform Your Business Growth.
             </span>
           </h2>
 
-          <p className="text-base sm:text-xl text-slate-300 mb-10 max-w-2xl mx-auto leading-relaxed">
+          <p className="text-sm sm:text-base md:text-[17px] text-slate-300 mb-9 max-w-2xl mx-auto leading-relaxed">
             Join thousands of Indian D2C brands, retailers, and business owners scaling their revenue effortlessly with Sevenunique AI & DhandaGrow.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Button size="lg" className="h-14 px-10 text-base rounded-full bg-gradient-to-r from-indigo-600 via-indigo-500 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold shadow-[0_0_30px_rgba(99,102,241,0.4)] border-0" asChild>
+            <Button size="lg" className="w-full sm:w-auto h-auto min-h-13 sm:h-14 px-6 sm:px-10 py-3.5 text-sm sm:text-base rounded-full bg-gradient-to-r from-indigo-600 via-indigo-500 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold shadow-[0_0_30px_rgba(99,102,241,0.4)] border-0" asChild>
               <Link href="/login/user">
-                Start 14-Day Free Trial <ArrowRight className="w-5 h-5 ml-2" />
+                Start 14-Day Free Trial <ArrowRight className="w-5 h-5 ml-2 shrink-0" />
               </Link>
             </Button>
-            <Button size="lg" variant="outline" className="h-14 px-8 text-base rounded-full border-slate-700 bg-slate-900/80 text-white hover:bg-slate-800" asChild>
+            <Button size="lg" variant="outline" className="w-full sm:w-auto h-auto min-h-13 sm:h-14 px-6 sm:px-8 py-3.5 text-sm sm:text-base rounded-full border-slate-700 bg-slate-900/80 text-white hover:bg-slate-800" asChild>
               <Link href="/contact">
                 Schedule Live Demo
               </Link>

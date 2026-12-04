@@ -14,6 +14,7 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
 
     // Eliminate CSS smooth-scroll conflict so Lenis RAF runs at pure 60-120fps
     document.documentElement.style.scrollBehavior = 'auto';
+    document.body.style.scrollBehavior = 'auto';
 
     const lenis = new Lenis({
       duration: 1.3,
@@ -27,8 +28,9 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
     });
 
     lenisRef.current = lenis;
-    (window as any).lenis = lenis;
-    (window as any).__lenis = lenis;
+    const win = window as unknown as { lenis?: Lenis; __lenis?: Lenis };
+    win.lenis = lenis;
+    win.__lenis = lenis;
 
     let rafId: number;
     function raf(time: number) {
@@ -74,7 +76,7 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
             onComplete: () => {
               try {
                 window.history.pushState(null, '', `/#${targetId}`);
-              } catch (_) {}
+              } catch {}
             },
           });
         }
@@ -103,17 +105,30 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
       lenis.destroy();
       lenisRef.current = null;
       if (typeof window !== 'undefined') {
-        delete (window as any).lenis;
-        delete (window as any).__lenis;
+        delete win.lenis;
+        delete win.__lenis;
       }
     };
   }, []);
 
-  // Smooth scroll to top on route change
+  // Smooth scroll to top & recalculate page dimensions on route change
   useEffect(() => {
-    if (lenisRef.current) {
-      lenisRef.current.scrollTo(0, { immediate: true });
-    }
+    const lenis = lenisRef.current;
+    if (!lenis) return;
+
+    lenis.start();
+    lenis.scrollTo(0, { immediate: true, force: true });
+    lenis.resize();
+
+    const rafId = requestAnimationFrame(() => lenis.resize());
+    const t1 = setTimeout(() => lenis.resize(), 150);
+    const t2 = setTimeout(() => lenis.resize(), 450);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
   }, [pathname]);
 
   return <>{children}</>;
