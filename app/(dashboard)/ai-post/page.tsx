@@ -1358,7 +1358,7 @@ export default function AIPostPage() {
             {/* Footer Action Buttons matching Image 3 & Image 4 */}
             <div className="flex items-center gap-3 pt-2 animate-in fade-in slide-in-from-bottom-2 duration-500" style={{ animationDelay: "200ms" }}>
               {/* Regenerate button with outer gradient highlight matching Image 4 */}
-              <div className="flex-1 p-[1.5px] rounded-full bg-gradient-to-r from-[#7d36fa] via-[#be32ff] to-[#fc9a5d] shadow-md shadow-purple-950/40 transition-all duration-300 hover:shadow-lg hover:shadow-purple-500/30 hover:scale-[1.02]">
+              <div className="flex-1 p-[1.5px] rounded-full bg-gradient-to-r from-[#7d36fa] via-[#be32ff] to-[#fc9a5d] shadow-md shadow-purple-950/40 transition-all duration-300 hover:shadow-xl hover:shadow-purple-500/40 hover:scale-[1.03] group">
                 <button
                   type="button"
                   onClick={() => {
@@ -1369,10 +1369,12 @@ export default function AIPostPage() {
                     }
                   }}
                   disabled={loading || isRegeneratingImage}
-                  className="w-full h-11.5 rounded-full bg-[#12121e] hover:bg-[#1a1a2c] text-white text-sm font-normal flex items-center justify-center gap-2 transition-all duration-300 cursor-pointer disabled:opacity-50 hover:scale-[1.02]"
+                  className="w-full h-11.5 rounded-full bg-[#12121e] hover:bg-[#1a1a2c] text-white text-sm font-normal flex items-center justify-center gap-2 transition-all duration-300 cursor-pointer disabled:opacity-50 hover:scale-[1.01] relative overflow-hidden"
                 >
-                  <RefreshCw className={`w-4 h-4 transition-transform duration-300 ${loading || isRegeneratingImage ? 'animate-spin' : 'group-hover:rotate-180'}`} />
-                  <span>Regenerate</span>
+                  {/* Animated gradient background on hover */}
+                  <span className="absolute inset-0 bg-gradient-to-r from-purple-900/0 via-purple-700/10 to-purple-900/0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 group-hover:animate-pulse"></span>
+                  <RefreshCw className={`w-4 h-4 transition-transform duration-500 relative z-10 ${loading || isRegeneratingImage ? 'animate-spin' : 'group-hover:rotate-[360deg]'}`} />
+                  <span className="relative z-10">Regenerate</span>
                 </button>
               </div>
 
@@ -1668,17 +1670,20 @@ export default function AIPostPage() {
             style={{
               background: "linear-gradient(95deg, #7d36fa 0%, #9534fd 18%, #b233fe 36%, #c835ef 52%, #df3dbb 68%, #ee4795 82%, #f76f7b 92%, #fc9a5d 100%)",
             }}
-            className="rounded-full text-white px-14 sm:px-20 py-4 font-medium hover:opacity-95 transition-all flex items-center justify-center gap-3 shadow-xl shadow-purple-600/35 text-base sm:text-lg cursor-pointer min-w-[320px] max-w-[440px]"
+            className="rounded-full text-white px-14 sm:px-20 py-4 font-medium hover:opacity-95 hover:scale-[1.03] transition-all duration-300 flex items-center justify-center gap-3 shadow-xl shadow-purple-600/35 hover:shadow-2xl hover:shadow-purple-500/50 text-base sm:text-lg cursor-pointer min-w-[320px] max-w-[440px] disabled:opacity-70 disabled:cursor-not-allowed group relative overflow-hidden"
           >
+            {/* Animated shine effect on hover */}
+            <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 group-hover:animate-[shimmer_1.5s_ease-in-out_infinite]"></span>
+            
             {loading ? (
               <>
-                <Loader2 className="w-5 h-5 animate-spin text-white" />
-                <span className="text-white font-medium">Generating AI Post...</span>
+                <Loader2 className="w-5 h-5 animate-spin text-white relative z-10" />
+                <span className="text-white font-medium relative z-10">Generating AI Post...</span>
               </>
             ) : (
               <>
-                <span className="text-white font-medium">Generate Post</span>
-                <ArrowRight className="w-5 h-5 text-white stroke-[2.2]" />
+                <span className="text-white font-medium relative z-10">Generate Post</span>
+                <ArrowRight className="w-5 h-5 text-white stroke-[2.2] transition-transform duration-300 group-hover:translate-x-2 relative z-10" />
               </>
             )}
           </button>
