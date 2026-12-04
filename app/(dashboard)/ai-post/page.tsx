@@ -1489,18 +1489,18 @@ export default function AIPostPage() {
               <button
                 type="button"
                 onClick={savePost}
-                className="flex-1 py-2.5 px-4 rounded-full bg-[#1a1e2e] hover:bg-[#23283c] border border-white/10 text-white text-xs font-normal flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                className="flex-1 py-2.5 px-4 rounded-full bg-[#1a1e2e] hover:bg-[#23283c] border border-white/10 hover:border-emerald-500/40 text-white text-xs font-normal flex items-center justify-center gap-2 transition-all duration-300 cursor-pointer group hover:scale-105 hover:shadow-lg hover:shadow-emerald-500/20"
               >
-                <Bookmark className="w-3.5 h-3.5" />
+                <Bookmark className="w-3.5 h-3.5 transition-transform duration-300 group-hover:scale-110 group-hover:-translate-y-0.5 text-emerald-400" />
                 <span>Save</span>
               </button>
 
               <button
                 type="button"
                 onClick={schedulePost}
-                className="flex-1 py-2.5 px-4 rounded-full bg-[#1a1e2e] hover:bg-[#23283c] border border-white/10 text-white text-xs font-normal flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                className="flex-1 py-2.5 px-4 rounded-full bg-[#1a1e2e] hover:bg-[#23283c] border border-white/10 hover:border-blue-500/40 text-white text-xs font-normal flex items-center justify-center gap-2 transition-all duration-300 cursor-pointer group hover:scale-105 hover:shadow-lg hover:shadow-blue-500/20"
               >
-                <Calendar className="w-3.5 h-3.5" />
+                <Calendar className="w-3.5 h-3.5 transition-transform duration-300 group-hover:scale-110 group-hover:-translate-y-0.5 text-blue-400" />
                 <span>Schedule</span>
               </button>
 
@@ -1510,9 +1510,9 @@ export default function AIPostPage() {
                 style={{
                   background: "linear-gradient(95deg, #7d36fa 0%, #9534fd 18%, #b233fe 36%, #c835ef 52%, #df3dbb 68%, #ee4795 82%, #f76f7b 92%, #fc9a5d 100%)",
                 }}
-                className="flex-1 py-2.5 px-5 rounded-full text-white text-xs sm:text-sm font-medium flex items-center justify-center gap-2 shadow-lg shadow-purple-600/35 hover:opacity-95 transition-all cursor-pointer"
+                className="flex-1 py-2.5 px-5 rounded-full text-white text-xs sm:text-sm font-medium flex items-center justify-center gap-2 shadow-lg shadow-purple-600/35 hover:opacity-95 hover:scale-105 hover:shadow-xl hover:shadow-purple-500/40 transition-all duration-300 cursor-pointer group"
               >
-                <Send className="w-3.5 h-3.5 text-white stroke-[2.2]" />
+                <Send className="w-3.5 h-3.5 text-white stroke-[2.2] transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-0.5" />
                 <span className="text-white font-medium">Publish</span>
               </button>
             </div>
