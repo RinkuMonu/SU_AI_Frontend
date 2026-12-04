@@ -84,40 +84,8 @@ export default function InfluencerAnalyticsPage() {
   );
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-4 w-full min-w-0 overflow-x-hidden font-sans antialiased text-white">
-      
-      {/* Dynamic Keyframes for Neon Curves & Pulses */}
-      <style>{`
-        @keyframes laserFlowAnalytics {
-          0% {
-            stroke-dashoffset: 260;
-          }
-          100% {
-            stroke-dashoffset: 0;
-          }
-        }
-        @keyframes chartLaserStream {
-          0% {
-            stroke-dashoffset: 650;
-          }
-          100% {
-            stroke-dashoffset: 0;
-          }
-        }
-        @keyframes areaBreatheAnalytics {
-          0%, 100% {
-            opacity: 0.6;
-          }
-          50% {
-            opacity: 0.95;
-          }
-        }
-      `}</style>
-
-      {/* ========================================================
-          TOP HEADER BANNER (Matching Image 2)
-         ======================================================== */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
+    <div className="space-y-6 text-white">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
             <BarChart3 className="w-6 h-6 text-[#be32ff]" />

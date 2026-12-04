@@ -46,7 +46,9 @@ import influencerService, {
   InfluencerProfile,
   InfluencerDashboardData,
   DashboardBrandOffer,
-  OpportunityItem
+  OpportunityItem,
+  InfluencerNotificationItem,
+  RecommendedBusinessItem
 } from '@/services/influencer.service';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { creatorOnboardingService } from '@/services/creator-onboarding.service';
@@ -226,13 +228,8 @@ const matchesCategoryFilter = (oppCategory: string, selectedCategory: string): b
   if (sel.includes('café') || sel.includes('restaurant')) return cat.includes('caf') || cat.includes('restaurant') || cat.includes('food');
   if (sel.includes('boutique') || sel.includes('fashion')) return cat.includes('boutique') || cat.includes('fashion');
   if (sel.includes('salon') || sel.includes('beauty')) return cat.includes('salon') || cat.includes('beauty');
-  if (sel.includes('fitness') || sel.includes('gym')) return cat.includes('fitness') || cat.includes('gym') || cat.includes('health');
-  if (sel.includes('local')) return cat.includes('local') || cat.includes('shop') || cat.includes('retail');
-  if (sel.includes('travel') || sel.includes('hospitality')) return cat.includes('travel') || cat.includes('hospitality') || cat.includes('hotel');
-  if (sel.includes('education') || sel.includes('coaching')) return cat.includes('education') || cat.includes('coaching') || cat.includes('learning');
-  if (sel.includes('home') || sel.includes('lifestyle')) return cat.includes('home') || cat.includes('lifestyle');
-  if (sel.includes('startup') || sel.includes('other')) return cat.includes('startup') || cat.includes('service') || cat.includes('other');
-  return cat.includes(sel);
+  if (sel.includes('fitness') || sel.includes('gym')) return cat.includes('fitness') || cat.includes('gym');
+  if (sel.includes('local')) return cat.includes('local');
   if (sel.includes('travel') || sel.includes('hospitality')) return cat.includes('travel') || cat.includes('hospitality');
   if (sel.includes('education') || sel.includes('coaching')) return cat.includes('educat') || cat.includes('coach');
   if (sel.includes('home') || sel.includes('lifestyle')) return cat.includes('home') || cat.includes('lifestyle');
@@ -307,6 +304,7 @@ export default function InfluencerDashboard() {
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
 
   const bannerFileInputRef = useRef<HTMLInputElement>(null);
+  const notificationRef = useRef<HTMLDivElement>(null);
 
   // Backend Data States
   const [dashboard, setDashboard] = useState<InfluencerDashboardData | null>(null);
@@ -325,21 +323,20 @@ export default function InfluencerDashboard() {
 
   // Interactive Filters & UI States
   const [searchQuery, setSearchQuery] = useState('');
+  const [showSearchInput, setShowSearchInput] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState('All');
+  const [locationFilter, setLocationFilter] = useState('');
+  const [refreshingBusinesses, setRefreshingBusinesses] = useState(false);
+  const [businessRefreshFeedback, setBusinessRefreshFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [favorites, setFavorites] = useState<Record<string, boolean>>({});
   const [failedLogoIds, setFailedLogoIds] = useState<Record<string, boolean>>({});
   const [failedCoverIds, setFailedCoverIds] = useState<Record<string, boolean>>({});
   const [avatarLoadError, setAvatarLoadError] = useState(false);
 
-  // Sync live search from global Influencer Layout header
-  useEffect(() => {
-    const handleHeaderSearch = (e: Event) => {
-      const detail = (e as CustomEvent<string>).detail;
-      setSearchQuery(typeof detail === 'string' ? detail : '');
-    };
-    window.addEventListener('influencer-header-search', handleHeaderSearch);
-    return () => window.removeEventListener('influencer-header-search', handleHeaderSearch);
-  }, []);
+  // Notification Panel States
+  const [showNotifications, setShowNotifications] = useState(false);
+  const [readNotificationIds, setReadNotificationIds] = useState<Record<string, boolean>>({});
+  const [serverNotifications, setServerNotifications] = useState<InfluencerNotificationItem[]>([]);
 
   // Banner Customization States
   const [bannerImage, setBannerImage] = useState<string>('');
@@ -356,6 +353,26 @@ export default function InfluencerDashboard() {
   const [submittingPitch, setSubmittingPitch] = useState(false);
   const [pitchSuccess, setPitchSuccess] = useState(false);
   const [pitchError, setPitchError] = useState<string | null>(null);
+
+  // Close notification panel on click-outside or Escape
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (notificationRef.current && !notificationRef.current.contains(e.target as Node)) {
+        setShowNotifications(false);
+      }
+    };
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowNotifications(false);
+    };
+    if (showNotifications) {
+      document.addEventListener('mousedown', handleClickOutside);
+      document.addEventListener('keydown', handleEscape);
+    }
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [showNotifications]);
 
   // Load Real Backend Dashboard & Related Data
   const loadDashboardData = useCallback(async (isManualRefresh = false) => {
@@ -376,6 +393,11 @@ export default function InfluencerDashboard() {
             const parsed = JSON.parse(savedFavs);
             if (parsed && typeof parsed === 'object') setFavorites(parsed);
           }
+          const savedReads = localStorage.getItem(`creator_read_notifications_${userId || 'guest'}`);
+          if (savedReads) {
+            const parsedReads = JSON.parse(savedReads);
+            if (parsedReads && typeof parsedReads === 'object') setReadNotificationIds(parsedReads);
+          }
         } catch {
           // Ignore storage errors
         }
@@ -386,6 +408,8 @@ export default function InfluencerDashboard() {
         profileRes,
         socialRes,
         oppsRes,
+        recBizRes,
+        notifRes,
         hiringRes,
         contentRes
       ] = await Promise.allSettled([
@@ -393,6 +417,8 @@ export default function InfluencerDashboard() {
         influencerService.getMyProfile(),
         influencerSocialService.getStatus(),
         influencerService.getOpportunities({ limit: 8 }),
+        influencerService.getRecommendedBusinesses({ limit: 8 }),
+        influencerService.getNotifications(1, 15),
         marketplaceService.getMyHiringRequests(),
         influencerService.getMyContentSubmissions()
       ]);
@@ -470,11 +496,51 @@ export default function InfluencerDashboard() {
           mergedMap.set(mapped.id, existing ? { ...existing, ...mapped, description: mapped.description || existing.description } : mapped);
         }
       }
+      if (recBizRes.status === 'fulfilled' && recBizRes.value?.data?.businesses?.length) {
+        const savedFavPatch: Record<string, boolean> = {};
+        for (const biz of recBizRes.value.data.businesses as RecommendedBusinessItem[]) {
+          const bizId = biz.business_id || biz.id;
+          if (biz.is_saved) savedFavPatch[bizId] = true;
+          if (!mergedMap.has(bizId)) {
+            mergedMap.set(bizId, {
+              id: bizId,
+              business_id: bizId,
+              business_name: biz.business_name,
+              business_logo: resolveAssetUrl(biz.logo_url),
+              campaign_title: biz.tagline || `${biz.business_name} Partnership`,
+              category: biz.category || 'Local Business',
+              location: normalizeTextValue(biz.location) || 'India',
+              format: 'Collaboration',
+              compensation_range: 'Open Brief',
+              budget_num: 0,
+              deliverables: [],
+              platforms: biz.social_links ? Object.keys(biz.social_links) : [],
+              description: biz.description || `Explore brand partnership opportunities with ${biz.business_name}.`,
+              is_verified: Boolean(biz.is_verified),
+              collaboration_type: 'Open',
+              is_applied: false,
+            });
+          }
+        }
+        if (Object.keys(savedFavPatch).length > 0) {
+          setFavorites((prev) => ({ ...prev, ...savedFavPatch }));
+        }
+      }
+
+      if (notifRes.status === 'fulfilled' && Array.isArray(notifRes.value?.notifications)) {
+        setServerNotifications(notifRes.value.notifications);
+        const serverReads: Record<string, boolean> = {};
+        for (const n of notifRes.value.notifications) {
+          if (n.is_read) serverReads[`srv-${n.id}`] = true;
+        }
+        setReadNotificationIds((prev) => ({ ...prev, ...serverReads }));
+      }
 
       if (
         mergedMap.size === 0 &&
         dashboardRes.status === 'rejected' &&
-        (oppsRes.status === 'rejected' || !oppsRes.value?.success)
+        (oppsRes.status === 'rejected' || !oppsRes.value?.success) &&
+        recBizRes.status === 'rejected'
       ) {
         setOpportunitiesError('Could not load business opportunities right now.');
       }
@@ -502,6 +568,81 @@ export default function InfluencerDashboard() {
     }, 0);
     return () => window.clearTimeout(timer);
   }, [isAuthLoading, loadDashboardData]);
+
+  // Controlled background polling for live two-way updates when tab is visible
+  useEffect(() => {
+    if (isAuthLoading) return;
+    const intervalId = window.setInterval(() => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'visible' && !loading && !refreshing && !refreshingBusinesses) {
+        void loadDashboardData(true);
+      }
+    }, 45000);
+    return () => window.clearInterval(intervalId);
+  }, [isAuthLoading, loading, refreshing, refreshingBusinesses, loadDashboardData]);
+
+  const handleRefreshBusinesses = async () => {
+    if (refreshingBusinesses) return;
+    setRefreshingBusinesses(true);
+    setBusinessRefreshFeedback(null);
+    setOpportunitiesError(null);
+    try {
+      const [recBizRes, oppsRes] = await Promise.allSettled([
+        influencerService.getRecommendedBusinesses({ limit: 12 }),
+        influencerService.getOpportunities({ limit: 8 }),
+      ]);
+
+      const mergedMap = new Map<string, BusinessOpportunity>();
+      if (oppsRes.status === 'fulfilled' && oppsRes.value?.data?.items?.length) {
+        for (const item of oppsRes.value.data.items) {
+          const mapped = mapOpportunityItemToCard(item);
+          mergedMap.set(mapped.id, mapped);
+        }
+      }
+      if (recBizRes.status === 'fulfilled' && recBizRes.value?.data?.businesses?.length) {
+        const savedPatch: Record<string, boolean> = {};
+        for (const biz of recBizRes.value.data.businesses as RecommendedBusinessItem[]) {
+          const bizId = biz.business_id || biz.id;
+          if (userId && bizId === userId) continue;
+          if (biz.is_saved) savedPatch[bizId] = true;
+          if (!mergedMap.has(bizId)) {
+            mergedMap.set(bizId, {
+              id: bizId,
+              business_id: bizId,
+              business_name: biz.business_name,
+              business_logo: resolveAssetUrl(biz.logo_url),
+              campaign_title: biz.tagline || `${biz.business_name} Partnership`,
+              category: biz.category || 'Local Business',
+              location: normalizeTextValue(biz.location) || 'India',
+              format: 'Collaboration',
+              compensation_range: 'Open Brief',
+              budget_num: 0,
+              deliverables: [],
+              platforms: biz.social_links ? Object.keys(biz.social_links) : [],
+              description: biz.description || `Explore brand partnership opportunities with ${biz.business_name}.`,
+              is_verified: Boolean(biz.is_verified),
+              collaboration_type: 'Open',
+              is_applied: false,
+            });
+          }
+        }
+        if (Object.keys(savedPatch).length > 0) {
+          setFavorites((prev) => ({ ...prev, ...savedPatch }));
+        }
+      }
+
+      if (recBizRes.status === 'rejected' && oppsRes.status === 'rejected') {
+        throw new Error('Could not refresh business recommendations.');
+      }
+
+      setOpportunities(Array.from(mergedMap.values()));
+      setBusinessRefreshFeedback({ type: 'success', text: 'Updated with latest businesses' });
+      window.setTimeout(() => setBusinessRefreshFeedback(null), 3000);
+    } catch {
+      setBusinessRefreshFeedback({ type: 'error', text: 'Failed to refresh businesses' });
+    } finally {
+      setRefreshingBusinesses(false);
+    }
+  };
 
   // Banner Upload
   const handleBannerFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -584,9 +725,13 @@ export default function InfluencerDashboard() {
     }
   };
 
-  const toggleFavorite = (oppId: string) => {
+  const toggleFavorite = async (oppId: string) => {
+    const matched = opportunities.find((o) => o.id === oppId);
+    const bizId = matched?.business_id || oppId;
+    const currentlySaved = Boolean(favorites[oppId]);
+
     setFavorites((prev) => {
-      const updated = { ...prev, [oppId]: !prev[oppId] };
+      const updated = { ...prev, [oppId]: !currentlySaved };
       if (typeof window !== 'undefined') {
         try {
           localStorage.setItem(`creator_favorites_${userId || 'guest'}`, JSON.stringify(updated));
@@ -594,6 +739,19 @@ export default function InfluencerDashboard() {
       }
       return updated;
     });
+
+    if (bizId) {
+      try {
+        if (currentlySaved) {
+          await influencerService.unsaveBusiness(bizId);
+        } else {
+          await influencerService.saveBusiness(bizId);
+        }
+      } catch {
+        // Revert optimistic state if backend rejects
+        setFavorites((prev) => ({ ...prev, [oppId]: currentlySaved }));
+      }
+    }
   };
 
   const handleOpenPitch = (opp: BusinessOpportunity) => {
@@ -618,26 +776,21 @@ export default function InfluencerDashboard() {
       setSubmittingPitch(true);
       setPitchError(null);
 
-      await chatService.connectDealToChat(
-        {
-          id: selectedOpp.id,
-          business_name: selectedOpp.business_name,
-          business_logo: selectedOpp.business_logo,
-          campaign_name: selectedOpp.campaign_title,
-          budget: typeof proposedBudget === 'number' ? proposedBudget : selectedOpp.budget_num,
-          deliverables: selectedOpp.deliverables,
-          initial_pitch: pitchMessage.trim()
-        },
-        userId
-      );
+      await influencerService.applyForOpportunity(selectedOpp.id, {
+        pitch_message: pitchMessage.trim(),
+        proposed_budget: typeof proposedBudget === 'number' ? proposedBudget : selectedOpp.budget_num || undefined,
+        deliverables: selectedOpp.deliverables,
+      });
 
       setPitchSuccess(true);
+      await loadDashboardData(true);
       setTimeout(() => {
         setShowPitchModal(false);
-        router.push(`/influencer/chats?brand=${encodeURIComponent(selectedOpp.business_name)}`);
+        router.push('/influencer/opportunities');
       }, 1200);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to submit proposal.';
+      const detail = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail;
+      const msg = detail || (err instanceof Error ? err.message : 'Failed to submit proposal.');
       setPitchError(msg);
     } finally {
       setSubmittingPitch(false);
@@ -786,6 +939,12 @@ export default function InfluencerDashboard() {
       if (!matchesCategoryFilter(opp.category, selectedCategory)) {
         return false;
       }
+      if (locationFilter.trim()) {
+        const locQ = locationFilter.trim().toLowerCase();
+        if (!(opp.location || '').toLowerCase().includes(locQ)) {
+          return false;
+        }
+      }
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
         const matchBiz = opp.business_name.toLowerCase().includes(q);
@@ -796,7 +955,108 @@ export default function InfluencerDashboard() {
       }
       return true;
     });
-  }, [opportunities, selectedCategory, searchQuery]);
+  }, [opportunities, selectedCategory, locationFilter, searchQuery]);
+
+  // Real Notifications Built Strictly from Backend Events (No fake notifications)
+  const notifications = useMemo<DashboardNotification[]>(() => {
+    const items: DashboardNotification[] = [];
+
+    for (const sn of serverNotifications) {
+      const lowerType = (sn.type || '').toLowerCase();
+      items.push({
+        id: `srv-${sn.id}`,
+        title: sn.title || 'Marketplace Notification',
+        description: sn.message || '',
+        timestamp: sn.created_at || '',
+        href:
+          sn.action_url ||
+          (lowerType.includes('chat') || lowerType.includes('message')
+            ? '/influencer/chats'
+            : lowerType.includes('collab') || lowerType.includes('offer')
+            ? '/influencer/opportunities'
+            : '/influencer/notifications'),
+        type:
+          lowerType.includes('chat') || lowerType.includes('message')
+            ? 'message'
+            : lowerType.includes('offer') || lowerType.includes('invite')
+            ? 'offer'
+            : 'collaboration',
+      });
+    }
+
+    for (const hr of hiringRequests) {
+      items.push({
+        id: `hr-${hr.id || hr.hiring_request_id}`,
+        title: `Campaign Offer: ${hr.campaign_name || 'Collaboration'}`,
+        description: `${hr.business_name || 'Business'} • Status: ${formatCollabStatusLabel(hr.status)}`,
+        timestamp: hr.updated_at || hr.created_at || '',
+        href: '/influencer/brand-offers',
+        type: 'offer'
+      });
+    }
+
+    if (dashboard?.recent_activity?.length && serverNotifications.length === 0) {
+      for (const act of dashboard.recent_activity) {
+        items.push({
+          id: `act-${act.id}`,
+          title: act.title,
+          description: act.description,
+          timestamp: act.timestamp,
+          href: '/influencer/collaborations',
+          type: 'collaboration'
+        });
+      }
+    }
+
+    if (unreadChatCount > 0) {
+      items.push({
+        id: `unread-chats-${unreadChatCount}`,
+        title: `${unreadChatCount} Unread Chat Message${unreadChatCount === 1 ? '' : 's'}`,
+        description: 'You have unread brand messages awaiting your reply.',
+        timestamp: new Date().toISOString(),
+        href: '/influencer/chats',
+        type: 'message'
+      });
+    }
+
+    items.sort((a, b) => new Date(b.timestamp || 0).getTime() - new Date(a.timestamp || 0).getTime());
+    return items.slice(0, 12);
+  }, [serverNotifications, hiringRequests, dashboard, unreadChatCount]);
+
+  const unreadNotificationCount = useMemo(
+    () => notifications.filter((n) => !readNotificationIds[n.id]).length,
+    [notifications, readNotificationIds]
+  );
+
+  const markNotificationRead = (id: string) => {
+    setReadNotificationIds((prev) => {
+      const updated = { ...prev, [id]: true };
+      if (typeof window !== 'undefined') {
+        try {
+          localStorage.setItem(`creator_read_notifications_${userId || 'guest'}`, JSON.stringify(updated));
+        } catch {}
+      }
+      return updated;
+    });
+    if (id.startsWith('srv-')) {
+      const rawId = id.slice(4);
+      influencerService.markNotificationRead(rawId).catch(() => {});
+    }
+  };
+
+  const markAllNotificationsRead = () => {
+    const updated: Record<string, boolean> = { ...readNotificationIds };
+    for (const n of notifications) {
+      updated[n.id] = true;
+    }
+    setReadNotificationIds(updated);
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem(`creator_read_notifications_${userId || 'guest'}`, JSON.stringify(updated));
+      } catch {}
+    }
+    influencerService.markAllNotificationsRead().catch(() => {});
+  };
 
   // Real Recent Activity Timeline Strictly from Real Data (No fake items)
   const recentActivities = useMemo<ActivityFeedItem[]>(() => {
@@ -922,7 +1182,7 @@ export default function InfluencerDashboard() {
   const perfMetrics = dashboard?.performance_metrics;
 
   return (
-    <div className="space-y-5 sm:space-y-6 animate-in fade-in duration-300 font-sans pb-12 w-full max-w-full min-w-0 overflow-x-clip">
+    <div className="space-y-6 sm:space-y-7 animate-in fade-in duration-300 font-sans pb-12 w-full max-w-full min-w-0 overflow-x-hidden">
       {/* Hidden File Input for Banner Upload */}
       <input
         type="file"
@@ -1024,6 +1284,199 @@ export default function InfluencerDashboard() {
               <Camera className="w-3.5 h-3.5 text-[#f0449b]" />
               <span className="whitespace-nowrap">Change Banner</span>
             </button>
+
+            {/* Expandable Search */}
+            <div className="relative flex items-center">
+              {showSearchInput ? (
+                <div className="relative animate-in fade-in duration-200">
+                  <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-neutral-400" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search businesses..."
+                    aria-label="Search recommended businesses"
+                    className="w-32 sm:w-44 h-8 sm:h-9 pl-7 pr-6 rounded-full bg-black/80 border border-white/20 text-xs text-white placeholder:text-neutral-400 focus:outline-none focus:border-[#be32ff] backdrop-blur-md"
+                    autoFocus
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowSearchInput(false);
+                      setSearchQuery('');
+                    }}
+                    aria-label="Clear search"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-white cursor-pointer"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setShowSearchInput(true)}
+                  className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-neutral-300 hover:text-white transition-colors cursor-pointer shrink-0"
+                  title="Search opportunities"
+                  aria-label="Search opportunities"
+                >
+                  <Search className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+
+            {/* Notification Bell + Interactive Dropdown Panel */}
+            <div className="relative" ref={notificationRef}>
+              <button
+                type="button"
+                onClick={() => setShowNotifications((prev) => !prev)}
+                aria-expanded={showNotifications}
+                aria-haspopup="true"
+                aria-label="Notifications"
+                className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-neutral-300 hover:text-white transition-colors relative shrink-0 cursor-pointer"
+                title="Notifications"
+              >
+                <Bell className="w-3.5 h-3.5" />
+                {unreadNotificationCount > 0 && (
+                  <span
+                    aria-label={`${unreadNotificationCount} unread notifications`}
+                    className="min-w-[16px] h-4 px-1 rounded-full bg-[#f0449b] text-[9px] font-semibold text-white flex items-center justify-center absolute -top-1 -right-1 ring-2 ring-[#0d0722]"
+                  >
+                    {unreadNotificationCount > 9 ? '9+' : unreadNotificationCount}
+                  </span>
+                )}
+              </button>
+
+              {showNotifications && (
+                <div
+                  role="region"
+                  aria-label="Notifications panel"
+                  className="absolute right-0 mt-2 w-80 sm:w-96 max-w-[calc(100vw-2rem)] rounded-2xl bg-[#0e0f19] border border-white/15 shadow-2xl shadow-black/70 overflow-hidden z-50 animate-in fade-in slide-in-from-top-2 duration-150"
+                >
+                  <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between gap-2 bg-white/[0.02]">
+                    <div className="flex items-center gap-2">
+                      <Bell className="w-4 h-4 text-[#f0449b]" />
+                      <h3 className="text-xs font-semibold text-white">Notifications</h3>
+                      {unreadNotificationCount > 0 && (
+                        <span className="px-1.5 py-0.5 rounded-full bg-[#f0449b]/20 text-[#f0449b] border border-[#f0449b]/30 text-[10px] font-medium">
+                          {unreadNotificationCount} new
+                        </span>
+                      )}
+                    </div>
+                    {notifications.length > 0 && unreadNotificationCount > 0 && (
+                      <button
+                        type="button"
+                        onClick={markAllNotificationsRead}
+                        className="text-[11px] text-purple-300 hover:text-white font-medium flex items-center gap-1 cursor-pointer transition-colors"
+                      >
+                        <CheckCheck className="w-3 h-3" />
+                        <span>Mark all read</span>
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="max-h-80 overflow-y-auto divide-y divide-white/5 custom-scrollbar">
+                    {loading ? (
+                      <div className="p-4 space-y-3">
+                        {[1, 2, 3].map((idx) => (
+                          <div key={idx} className="flex items-start gap-2.5">
+                            <div className="w-7 h-7 rounded-lg bg-white/10 animate-pulse shrink-0" />
+                            <div className="flex-1 space-y-1.5">
+                              <div className="h-3 w-3/4 rounded bg-white/10 animate-pulse" />
+                              <div className="h-2.5 w-full rounded bg-white/5 animate-pulse" />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : notifications.length === 0 ? (
+                      <div className="py-8 px-4 text-center space-y-1.5">
+                        <Bell className="w-7 h-7 text-neutral-600 mx-auto" />
+                        <p className="text-xs font-medium text-white">All caught up</p>
+                        <p className="text-[11px] text-neutral-400">
+                          No new notifications right now. Collaboration offers and updates will show here.
+                        </p>
+                      </div>
+                    ) : (
+                      notifications.map((notif) => {
+                        const isRead = Boolean(readNotificationIds[notif.id]);
+                        return (
+                          <Link
+                            key={notif.id}
+                            href={notif.href}
+                            onClick={() => {
+                              markNotificationRead(notif.id);
+                              setShowNotifications(false);
+                            }}
+                            className={`flex items-start gap-3 p-3.5 hover:bg-white/[0.04] transition-colors ${
+                              isRead ? 'opacity-70' : 'bg-purple-500/[0.04]'
+                            }`}
+                          >
+                            <div className="w-7 h-7 rounded-lg bg-purple-500/15 border border-purple-500/30 flex items-center justify-center shrink-0 mt-0.5">
+                              {notif.type === 'message' ? (
+                                <MessageSquare className="w-3.5 h-3.5 text-[#be32ff]" />
+                              ) : notif.type === 'offer' ? (
+                                <Sparkles className="w-3.5 h-3.5 text-[#f0449b]" />
+                              ) : (
+                                <Briefcase className="w-3.5 h-3.5 text-emerald-400" />
+                              )}
+                            </div>
+                            <div className="min-w-0 flex-1 space-y-0.5">
+                              <div className="flex items-center justify-between gap-2">
+                                <p className="text-xs font-medium text-white truncate">{notif.title}</p>
+                                {!isRead && <span className="w-2 h-2 rounded-full bg-[#f0449b] shrink-0" />}
+                              </div>
+                              <p className="text-[11px] text-neutral-400 line-clamp-2">{notif.description}</p>
+                              <span className="text-[10px] text-neutral-500 block pt-0.5">
+                                {formatRelativeTime(notif.timestamp)}
+                              </span>
+                            </div>
+                          </Link>
+                        );
+                      })
+                    )}
+                  </div>
+
+                  <div className="px-4 py-2.5 border-t border-white/10 bg-white/[0.02] flex items-center justify-between">
+                    <Link
+                      href="/influencer/notifications"
+                      onClick={() => setShowNotifications(false)}
+                      className="text-[11px] font-medium text-[#be32ff] hover:text-[#d87aff] flex items-center gap-1 transition-colors"
+                    >
+                      <span>View all notifications</span>
+                      <ArrowRight className="w-3 h-3" />
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => setShowNotifications(false)}
+                      className="text-[11px] text-neutral-400 hover:text-white cursor-pointer"
+                    >
+                      Close
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Profile Avatar Thumbnail */}
+            <Link
+              href="/influencer/profile"
+              className="w-8 h-8 sm:w-9 sm:h-9 rounded-full p-0.5 bg-gradient-to-tr from-[#fc9a5d] via-[#f0449b] to-[#be32ff] shadow-md shrink-0 cursor-pointer hover:scale-105 transition-transform"
+              title="Edit Profile"
+            >
+              <div className="w-full h-full rounded-full bg-[#0b0c13] overflow-hidden flex items-center justify-center">
+                {resolvedAvatarUrl && !avatarLoadError ? (
+                  <img
+                    src={resolvedAvatarUrl}
+                    alt={displayName || 'Creator avatar'}
+                    className="w-full h-full object-cover"
+                    onError={() => setAvatarLoadError(true)}
+                  />
+                ) : (
+                  <span className="text-[11px] font-semibold text-white">
+                    {(displayName || 'C').charAt(0).toUpperCase()}
+                  </span>
+                )}
+              </div>
+            </Link>
           </div>
         </div>
 
@@ -1171,7 +1624,7 @@ export default function InfluencerDashboard() {
                   )}
 
                   {displayLocation ? (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/[0.06] border border-white/10 text-neutral-300 font-medium text-xs">
+                    <span className="inline-flex items-center gap-1 text-neutral-300 font-medium text-xs ml-0.5">
                       <MapPin className="w-3 h-3 text-[#f0449b]" />
                       <span>{displayLocation}</span>
                     </span>
@@ -1201,7 +1654,7 @@ export default function InfluencerDashboard() {
                 </div>
 
                 {/* Inline Profile Completion Progress */}
-                <div className="pt-3 w-full max-w-xl space-y-2">
+                <div className="pt-1.5 max-w-md space-y-1">
                   <div className="flex items-center justify-between text-[11px]">
                     <span className="text-neutral-400">
                       Profile Completion{' '}
@@ -1335,26 +1788,63 @@ export default function InfluencerDashboard() {
       <section className="space-y-4 sm:space-y-5 pt-2 sm:pt-4 min-w-0 w-full">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-0.5">
           <div className="space-y-1">
-            <h2 className="text-base sm:text-lg font-medium text-white tracking-tight flex items-center gap-2">
-              <Store className="w-5 h-5 text-[#f0449b]" />
-              Recommended Businesses &amp; Opportunities
-            </h2>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h2 className="text-base sm:text-lg font-medium text-white tracking-tight flex items-center gap-2">
+                <Store className="w-5 h-5 text-[#f0449b]" />
+                Recommended Businesses &amp; Opportunities
+              </h2>
+              <button
+                type="button"
+                onClick={handleRefreshBusinesses}
+                disabled={refreshingBusinesses}
+                title="Refresh recommended businesses"
+                aria-label="Refresh recommended businesses"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.04] hover:bg-white/10 border border-white/10 text-[11px] font-medium text-neutral-300 hover:text-white transition-colors disabled:opacity-50 cursor-pointer"
+              >
+                <RefreshCw className={`w-3 h-3 ${refreshingBusinesses ? 'animate-spin text-[#be32ff]' : ''}`} />
+                <span>{refreshingBusinesses ? 'Refreshing...' : 'Refresh'}</span>
+              </button>
+              {businessRefreshFeedback && (
+                <span
+                  className={`text-[11px] font-medium px-2 py-0.5 rounded-full ${
+                    businessRefreshFeedback.type === 'success'
+                      ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                      : 'bg-rose-500/15 text-rose-300 border border-rose-500/30'
+                  }`}
+                >
+                  {businessRefreshFeedback.text}
+                </span>
+              )}
+            </div>
             <p className="text-xs text-neutral-400">
-              Commercial collaboration briefs from local boutiques, cafes, fitness clubs, and growing brands.
+              Commercial collaboration briefs and registered businesses on DhandaGrow AI.
             </p>
           </div>
 
-          <Link
-            href="/influencer/opportunities"
-            className="text-xs text-[#be32ff] hover:text-[#d87aff] font-medium flex items-center gap-1.5 self-start sm:self-auto transition-colors shrink-0"
-          >
-            <span>Explore All Businesses</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
+          <div className="flex items-center gap-3 self-start sm:self-auto shrink-0">
+            <div className="relative">
+              <MapPin className="w-3.5 h-3.5 text-neutral-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={locationFilter}
+                onChange={(e) => setLocationFilter(e.target.value)}
+                placeholder="Filter location..."
+                aria-label="Filter businesses by location"
+                className="h-8 w-36 sm:w-40 rounded-full bg-[#0e0f19] border border-white/10 pl-7 pr-3 text-xs text-white placeholder:text-neutral-500 focus:outline-none focus:border-[#be32ff]"
+              />
+            </div>
+            <Link
+              href="/influencer/opportunities"
+              className="text-xs text-[#be32ff] hover:text-[#d87aff] font-medium flex items-center gap-1.5 transition-colors shrink-0"
+            >
+              <span>Explore All Businesses</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
         </div>
 
         {/* Category Filter Pills */}
-        <div className="w-full max-w-full overflow-x-auto custom-scrollbar py-1 pb-2 flex items-center gap-2 text-xs min-w-0">
+        <div className="w-full max-w-full overflow-x-auto py-1 flex items-center gap-2 text-xs min-w-0 scrollbar-none">
           {SMB_CATEGORIES.map((cat) => (
             <button
               key={cat}

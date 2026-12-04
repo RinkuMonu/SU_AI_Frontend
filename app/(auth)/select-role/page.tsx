@@ -14,6 +14,7 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { authService } from "@/services/auth.service";
 import {
   normalizeRole,
+  needsRoleSelection,
   getDashboardRouteForRole,
 } from "@/lib/role-routing";
 import { creatorOnboardingService } from "@/services/creator-onboarding.service";
@@ -110,7 +111,7 @@ const ROLE_OPTIONS: RoleOption[] = [
     features: [
       "Business identity, brand kit & logo",
       "Local area & target demographics",
-      "AI ad generator & multi-channel posts",
+      "Ai ad generator & multi-channel posts",
     ],
     icon: StoreIcon,
     iconBoxStyle: "bg-white/5 border border-white/10 text-white/90",
@@ -134,7 +135,7 @@ const ROLE_OPTIONS: RoleOption[] = [
 
 export default function SelectRolePage() {
   const router = useRouter();
-  const { user, isLoading, updateUser, logout } = useAuth();
+  const { user, isLoading, login, updateUser, logout } = useAuth();
 
   const [selectedRole, setSelectedRole] = useState<SelectedRole>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -195,6 +196,7 @@ export default function SelectRolePage() {
       return;
     }
 
+    const targetDashboard = getDashboardRouteForRole(selectedRole);
     const isCompleted = Boolean(
       user?.onboardingCompleted === true ||
       (user as any)?.onboarding_completed === true ||
@@ -212,6 +214,10 @@ export default function SelectRolePage() {
       const updatedUser = await authService.selectRole(selectedRole);
       if (updatedUser) {
         updateUser(updatedUser);
+      }
+      if (typeof window !== "undefined") {
+        sessionStorage.setItem("selected_role", selectedRole);
+        localStorage.setItem("selected_role", selectedRole);
       }
       if (typeof window !== "undefined") {
         sessionStorage.setItem("selected_role", selectedRole);
@@ -235,12 +241,6 @@ export default function SelectRolePage() {
         try {
           const onbStatus = await creatorOnboardingService.getInfluencerOnboardingStatus();
           if (onbStatus.isCompleted) {
-            try {
-              if (typeof window !== "undefined") {
-                sessionStorage.setItem("dhandagrow_creator_login_snackbar", "1");
-                localStorage.removeItem(`dhandagrow_creator_login_snackbar_dismissed_${updatedUser?.id || (user as any)?.id || "default"}`);
-              }
-            } catch (_) {}
             router.replace("/influencer");
           } else {
             creatorOnboardingService.clearLocalDraft(updatedUser?.id || (user as any)?.id);
@@ -284,13 +284,13 @@ export default function SelectRolePage() {
   }
 
   return (
-    <div className="min-h-[100dvh] overflow-x-hidden overflow-y-auto relative bg-[#090A15] text-white flex flex-col justify-between selection:bg-brand-purple selection:text-white">
+    <div className="h-screen h-[100dvh] max-h-screen overflow-hidden relative bg-[#090A15] text-white flex flex-col justify-between selection:bg-brand-purple selection:text-white">
       {/* Background radial gradient glow effects matching the reference design */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-gradient-to-b from-[#6B21A8]/25 via-[#BE32FF]/10 to-transparent blur-[120px] pointer-events-none -z-10" />
       <div className="absolute bottom-0 right-1/4 w-[450px] h-[300px] bg-gradient-to-tl from-[#F0449B]/15 via-[#FC9A5D]/10 to-transparent blur-[100px] pointer-events-none -z-10" />
 
       {/* Main Content Container */}
-      <main className="w-full max-w-5xl lg:max-w-6xl mx-auto px-4 sm:px-8 py-4 sm:py-6 flex-1 flex flex-col justify-between">
+      <main className="w-full max-w-5xl lg:max-w-6xl mx-auto px-4 sm:px-8 py-4 sm:py-6 flex-1 flex flex-col justify-between overflow-hidden">
         {/* Top Header Bar - Clean navigation, no sign in / sign up buttons */}
         <header className="flex items-center justify-between mb-2 sm:mb-4 shrink-0">
           <button
@@ -325,7 +325,7 @@ export default function SelectRolePage() {
         </header>
 
         {/* Title and Subtitle */}
-        <div className="mb-4 sm:mb-6 space-y-1.5 shrink-0">
+        <div className="mb-3 sm:mb-4 space-y-1 shrink-0">
           <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-white leading-tight">
             How will you use{" "}
             <span className="bg-gradient-to-r from-[#BE32FF] via-[#F0449B] to-[#FC9A5D] bg-clip-text text-transparent">
@@ -376,30 +376,30 @@ export default function SelectRolePage() {
               >
                 {/* Inner Card Body */}
                 <div
-                  className={`h-full flex-1 rounded-[15px] p-4 sm:p-6 flex flex-col justify-between transition-colors ${isSelected ? "bg-[#111327]" : "bg-transparent"
+                  className={`h-full flex-1 rounded-[15px] p-5 sm:p-6 flex flex-col justify-between transition-colors ${isSelected ? "bg-[#111327]" : "bg-transparent"
                     }`}
                 >
-                  <div className="space-y-2.5 sm:space-y-3">
+                  <div className="space-y-2 sm:space-y-2.5">
                     {/* Top Row: Icon + Title + Pill Badge */}
-                    <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 sm:gap-3">
-                      <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex items-center gap-3.5 min-w-0">
                         <div
-                          className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 ${option.iconBoxStyle}`}
+                          className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 ${option.iconBoxStyle}`}
                         >
                           {option.id === "businessman" ? (
-                            <StoreIcon className="w-5 h-5 sm:w-6 sm:h-6" />
+                            <StoreIcon className="w-6 h-6" />
                           ) : (
-                            <CreatorIcon className="w-5 h-5 sm:w-6 sm:h-6" />
+                            <CreatorIcon className="w-6 h-6" />
                           )}
                         </div>
-                        <h2 className="text-base sm:text-lg font-bold text-white tracking-tight leading-snug">
+                        <h2 className="text-base sm:text-lg font-bold text-white tracking-tight truncate">
                           {option.title}
                         </h2>
                       </div>
 
                       {/* Role Pill Badge */}
                       <span
-                        className={`text-[11px] sm:text-xs font-medium px-2.5 sm:px-3 py-1 rounded-full shrink-0 ${option.badgeStyle}`}
+                        className={`text-xs font-medium px-3 py-1 rounded-full shrink-0 ${option.badgeStyle}`}
                       >
                         {option.badge}
                       </span>
@@ -445,7 +445,7 @@ export default function SelectRolePage() {
         </div>
 
         {/* Bottom Continue Button */}
-        <div className="w-full flex flex-col items-center mt-6 sm:mt-8 pb-4 sm:pb-2">
+        <div className="w-full flex flex-col items-center">
           <button
             type="button"
             onClick={handleContinue}
