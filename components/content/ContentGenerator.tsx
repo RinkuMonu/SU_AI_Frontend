@@ -464,18 +464,21 @@ export function ContentGenerator({ initialType, initialProductId, onGenerate, is
             {showCatalogSelector && products.length > 0 && (
               <div className="p-3 rounded-xl bg-surface border border-border space-y-2 animate-in fade-in duration-200">
                 <span className="text-xs font-semibold text-white block">Select a saved product:</span>
-                <select
-                  value={selectedCatalogId}
-                  onChange={(e) => handleCatalogSelect(e.target.value)}
-                  className="w-full bg-[#0a142c] border border-border rounded-xl p-2.5 text-xs text-white focus:outline-none focus:border-brand-purple cursor-pointer"
-                >
-                  <option value="">-- Choose from your catalog --</option>
-                  {products.map(p => (
-                    <option key={p.id} value={p.id}>
-                      {p.name} {p.price ? `(₹${p.price})` : ""}
-                    </option>
-                  ))}
-                </select>
+                <div className="relative">
+                  <select
+                    value={selectedCatalogId}
+                    onChange={(e) => handleCatalogSelect(e.target.value)}
+                    className="w-full bg-[#0a142c] border border-border rounded-xl py-2.5 pl-3 pr-9 text-xs text-white focus:outline-none focus:border-brand-purple cursor-pointer appearance-none"
+                  >
+                    <option value="">-- Choose from your catalog --</option>
+                    {products.map(p => (
+                      <option key={p.id} value={p.id}>
+                        {p.name} {p.price ? `(₹${p.price})` : ""}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                </div>
               </div>
             )}
 
@@ -801,17 +804,20 @@ export function ContentGenerator({ initialType, initialProductId, onGenerate, is
                 <Label htmlFor="platformSelect" className="text-xs font-semibold text-slate-200">
                   Target Social Platform
                 </Label>
-                <select
-                  id="platformSelect"
-                  value={platform}
-                  onChange={(e) => setPlatform(e.target.value)}
-                  className="w-full h-10 rounded-xl border border-border bg-surface px-3 text-xs text-white focus:outline-none focus:border-brand-purple cursor-pointer"
-                >
-                  <option value="Instagram">Instagram</option>
-                  <option value="Facebook">Facebook</option>
-                  <option value="LinkedIn">LinkedIn</option>
-                  <option value="YouTube">YouTube</option>
-                </select>
+                <div className="relative">
+                  <select
+                    id="platformSelect"
+                    value={platform}
+                    onChange={(e) => setPlatform(e.target.value)}
+                    className="w-full h-10 rounded-xl border border-border bg-surface pl-3 pr-9 text-xs text-white focus:outline-none focus:border-brand-purple cursor-pointer appearance-none"
+                  >
+                    <option value="Instagram">Instagram</option>
+                    <option value="Facebook">Facebook</option>
+                    <option value="LinkedIn">LinkedIn</option>
+                    <option value="YouTube">YouTube</option>
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                </div>
               </div>
 
               {/* Copywriting Language */}
@@ -819,22 +825,25 @@ export function ContentGenerator({ initialType, initialProductId, onGenerate, is
                 <Label htmlFor="languageSelect" className="text-xs font-semibold text-slate-200">
                   Copywriting Language
                 </Label>
-                <select
-                  id="languageSelect"
-                  value={language}
-                  onChange={(e) => setLanguage(e.target.value)}
-                  className="w-full h-10 rounded-xl border border-border bg-surface px-3 text-xs text-white focus:outline-none focus:border-brand-purple cursor-pointer"
-                >
-                  <option value="English">English (Global Luxury &amp; Professional)</option>
-                  <option value="Hinglish">🇮🇳 Hinglish (Most Popular for Conversions)</option>
-                  <option value="Hindi">हिंदी (Hindi)</option>
-                  <option value="Gujarati">ગુજરાતી (Gujarati)</option>
-                  <option value="Marathi">मराठी (Marathi)</option>
-                  <option value="Punjabi">ਪੰਜਾਬੀ (Punjabi)</option>
-                  <option value="Tamil">தமிழ் (Tamil)</option>
-                  <option value="Telugu">తెలుగు (Telugu)</option>
-                  <option value="Bengali">বাংলা (Bengali)</option>
-                </select>
+                <div className="relative">
+                  <select
+                    id="languageSelect"
+                    value={language}
+                    onChange={(e) => setLanguage(e.target.value)}
+                    className="w-full h-10 rounded-xl border border-border bg-surface pl-3 pr-9 text-xs text-white focus:outline-none focus:border-brand-purple cursor-pointer appearance-none"
+                  >
+                    <option value="English">English (Global Luxury &amp; Professional)</option>
+                    <option value="Hinglish">🇮🇳 Hinglish (Most Popular for Conversions)</option>
+                    <option value="Hindi">हिंदी (Hindi)</option>
+                    <option value="Gujarati">ગુજરાતી (Gujarati)</option>
+                    <option value="Marathi">मराठी (Marathi)</option>
+                    <option value="Punjabi">ਪੰਜਾਬੀ (Punjabi)</option>
+                    <option value="Tamil">தமிழ் (Tamil)</option>
+                    <option value="Telugu">తెలుగు (Telugu)</option>
+                    <option value="Bengali">বাংলা (Bengali)</option>
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                </div>
               </div>
             </div>
 

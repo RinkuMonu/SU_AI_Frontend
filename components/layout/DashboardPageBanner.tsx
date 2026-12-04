@@ -30,8 +30,8 @@ export function DashboardPageBanner() {
       {/* Subtle top glow line */}
       <div className="absolute top-0 inset-x-0 h-[1.5px] bg-gradient-to-r from-transparent via-purple-500/50 to-transparent" />
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 relative z-10">
-        <div className="flex items-start gap-3">
+      <div className="flex items-start sm:items-center justify-between gap-3 relative z-10">
+        <div className="flex items-start gap-3 min-w-0 flex-1">
           <div className="p-2 rounded-xl bg-purple-500/15 border border-purple-500/30 text-purple-300 shrink-0 mt-0.5 shadow-sm">
             <Sparkles className="w-4 h-4" />
           </div>
@@ -56,7 +56,7 @@ export function DashboardPageBanner() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
+        <div className="flex items-center gap-2 shrink-0">
           {!isMobileViewport() && (
             <Link
               href="/dashboard"

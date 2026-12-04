@@ -1146,7 +1146,7 @@ export function BrandKitRegistrationModal({
               key={st.id}
               type="button"
               onClick={() => setCurrentStep(st.id)}
-              className={`flex flex-col sm:flex-row items-center justify-center gap-2 py-2 sm:py-2.5 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-normal transition-all ${
+              className={`flex flex-col sm:flex-row items-center justify-center gap-2 py-2 sm:py-2.5 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-normal transition-all cursor-pointer ${
                 isActive
                   ? "border border-[#5b21b6]/40 text-white shadow-sm"
                   : isDone
@@ -1254,13 +1254,13 @@ export function BrandKitRegistrationModal({
           {/* ========================================================================= */}
           {currentStep === "basics" && (
             <div className="space-y-5 animate-in fade-in duration-200">
-              <div className="p-6 sm:p-8 rounded-3xl bg-[#0E1122]/90 border border-white/10 shadow-xl space-y-5 sm:space-y-6">
+              <div className="p-4 sm:p-8 rounded-2xl sm:rounded-3xl bg-[#0E1122]/90 border border-white/10 shadow-xl space-y-4 sm:space-y-6">
                 <div className="flex items-center gap-3 pb-3 border-b border-white/5">
                   <div className="w-9 h-9 rounded-xl bg-[#261720] border border-[#f0449b]/25 flex items-center justify-center shrink-0 shadow-sm">
                     <StoreGradientIcon className="w-4 h-4" />
                   </div>
-                  <div>
-                    <h2 className="text-xl sm:text-2xl font-normal text-white tracking-wide">
+                  <div className="min-w-0">
+                    <h2 className="text-lg sm:text-2xl font-normal text-white tracking-wide">
                       Business Basics
                     </h2>
                     <p className="text-xs sm:text-sm text-slate-400 mt-1">
@@ -1270,8 +1270,8 @@ export function BrandKitRegistrationModal({
                 </div>
 
                 {/* Business Name */}
-                <div className="space-y-2.5">
-                  <label htmlFor="modal-business-name" className="text-base sm:text-lg font-medium text-slate-200 block">
+                <div className="space-y-2">
+                  <label htmlFor="modal-business-name" className="text-sm sm:text-base font-medium text-slate-200 block">
                     Business Name
                   </label>
                   <input
@@ -1289,30 +1289,36 @@ export function BrandKitRegistrationModal({
 
                 {/* Business Category & Brand Tagline */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
-                  <div className="space-y-2.5">
-                    <label htmlFor="modal-category" className="text-base sm:text-lg font-medium text-slate-200 block">
+                  <div className="space-y-2">
+                    <label htmlFor="modal-category" className="text-sm sm:text-base font-medium text-slate-200 block">
                       Business Category
                     </label>
-                    <select
-                      id="modal-category"
-                      value={businessCategory}
-                      onChange={(e) => {
-                        setBusinessCategory(e.target.value);
-                        manuallyEditedFieldsRef.current.add("businessCategory");
-                      }}
-                      className="w-full h-11 sm:h-12 px-4 rounded-xl border border-white/15 bg-[#080B17] text-sm text-white focus:outline-none focus:ring-2 focus:ring-brand-purple"
-                    >
-                      <option value="" disabled className="bg-[#080B17] text-slate-400">Your category</option>
-                      {BUSINESS_CATEGORIES.map((cat) => (
-                        <option key={cat.value} value={cat.value} className="bg-[#080B17] text-white">
-                          {cat.label}
-                        </option>
-                      ))}
-                    </select>
+                    <div className="relative">
+                      <select
+                        id="modal-category"
+                        value={businessCategory}
+                        onChange={(e) => {
+                          setBusinessCategory(e.target.value);
+                          setSubCategory("");
+                          manuallyEditedFieldsRef.current.add("businessCategory");
+                        }}
+                        className={`w-full h-11 sm:h-12 pl-4 pr-10 rounded-xl border border-white/15 bg-[#080B17] text-sm appearance-none cursor-pointer transition-colors hover:border-white/25 focus:outline-none focus:ring-2 focus:ring-brand-purple ${
+                          businessCategory ? "text-white" : "text-slate-400"
+                        }`}
+                      >
+                        <option value="" disabled className="bg-[#080B17] text-slate-400">Your category</option>
+                        {BUSINESS_CATEGORIES.map((cat) => (
+                          <option key={cat.value} value={cat.value} className="bg-[#080B17] text-white">
+                            {cat.label}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown className="w-4 h-4 text-slate-400 pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" />
+                    </div>
                   </div>
 
-                  <div className="space-y-2.5">
-                    <label htmlFor="modal-tagline" className="text-base sm:text-lg font-medium text-slate-200 block">
+                  <div className="space-y-2">
+                    <label htmlFor="modal-tagline" className="text-sm sm:text-base font-medium text-slate-200 block">
                       Brand Tagline <span className="text-xs sm:text-sm text-slate-400 font-normal">(optional)</span>
                     </label>
                     <input
@@ -1331,55 +1337,65 @@ export function BrandKitRegistrationModal({
 
                 {/* Business Type & Sub - Category */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
-                  <div className="space-y-2.5">
-                    <label htmlFor="modal-business-type-step1" className="text-base sm:text-lg font-medium text-slate-200 block">
+                  <div className="space-y-2">
+                    <label htmlFor="modal-business-type-step1" className="text-sm sm:text-base font-medium text-slate-200 block">
                       Business Type
                     </label>
-                    <select
-                      id="modal-business-type-step1"
-                      value={businessType}
-                      onChange={(e) => {
-                        setBusinessType(e.target.value);
-                        manuallyEditedFieldsRef.current.add("businessType");
-                      }}
-                      className="w-full h-11 sm:h-12 px-4 rounded-xl border border-white/15 bg-[#080B17] text-sm text-white focus:outline-none focus:ring-2 focus:ring-brand-purple"
-                    >
-                      <option value="" disabled className="bg-[#080B17] text-slate-400">Your business type</option>
-                      {BUSINESS_TYPES.map((type) => (
-                        <option key={type} value={type} className="bg-[#080B17] text-white">
-                          {type}
-                        </option>
-                      ))}
-                    </select>
+                    <div className="relative">
+                      <select
+                        id="modal-business-type-step1"
+                        value={businessType}
+                        onChange={(e) => {
+                          setBusinessType(e.target.value);
+                          manuallyEditedFieldsRef.current.add("businessType");
+                        }}
+                        className={`w-full h-11 sm:h-12 pl-4 pr-10 rounded-xl border border-white/15 bg-[#080B17] text-sm appearance-none cursor-pointer transition-colors hover:border-white/25 focus:outline-none focus:ring-2 focus:ring-brand-purple ${
+                          businessType ? "text-white" : "text-slate-400"
+                        }`}
+                      >
+                        <option value="" disabled className="bg-[#080B17] text-slate-400">Your business type</option>
+                        {BUSINESS_TYPES.map((type) => (
+                          <option key={type} value={type} className="bg-[#080B17] text-white">
+                            {type}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown className="w-4 h-4 text-slate-400 pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" />
+                    </div>
                   </div>
 
-                  <div className="space-y-2.5">
-                    <label htmlFor="modal-sub-category" className="text-base sm:text-lg font-medium text-slate-200 block">
+                  <div className="space-y-2">
+                    <label htmlFor="modal-sub-category" className="text-sm sm:text-base font-medium text-slate-200 block">
                       Sub - Category
                     </label>
-                    <select
-                      id="modal-sub-category"
-                      value={subCategory}
-                      onChange={(e) => {
-                        setSubCategory(e.target.value);
-                        manuallyEditedFieldsRef.current.add("subCategory");
-                      }}
-                      className="w-full h-11 sm:h-12 px-4 rounded-xl border border-white/15 bg-[#080B17] text-sm text-white focus:outline-none focus:ring-2 focus:ring-brand-purple"
-                    >
-                      <option value="" disabled className="bg-[#080B17] text-slate-400">Your sub - category</option>
-                      {(SUB_CATEGORIES_MAP[businessCategory] || DEFAULT_SUB_CATEGORIES).map((sub) => (
-                        <option key={sub} value={sub} className="bg-[#080B17] text-white">
-                          {sub}
-                        </option>
-                      ))}
-                    </select>
+                    <div className="relative">
+                      <select
+                        id="modal-sub-category"
+                        value={subCategory}
+                        onChange={(e) => {
+                          setSubCategory(e.target.value);
+                          manuallyEditedFieldsRef.current.add("subCategory");
+                        }}
+                        className={`w-full h-11 sm:h-12 pl-4 pr-10 rounded-xl border border-white/15 bg-[#080B17] text-sm appearance-none cursor-pointer transition-colors hover:border-white/25 focus:outline-none focus:ring-2 focus:ring-brand-purple ${
+                          subCategory ? "text-white" : "text-slate-400"
+                        }`}
+                      >
+                        <option value="" disabled className="bg-[#080B17] text-slate-400">Your sub - category</option>
+                        {(SUB_CATEGORIES_MAP[businessCategory] || DEFAULT_SUB_CATEGORIES).map((sub) => (
+                          <option key={sub} value={sub} className="bg-[#080B17] text-white">
+                            {sub}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown className="w-4 h-4 text-slate-400 pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" />
+                    </div>
                   </div>
                 </div>
 
                 {/* Website URL (Enter URL to auto-fill brand kit) */}
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <label htmlFor="modal-website" className="text-base sm:text-lg font-medium text-slate-200 block">
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5">
+                    <label htmlFor="modal-website" className="text-sm sm:text-base font-medium text-slate-200 block">
                       Website URL <span className="text-xs sm:text-sm text-slate-400 font-normal">(Enter URL to auto-fill brand kit)</span>
                     </label>
                     {websiteAnalysisLoading && (
@@ -1390,8 +1406,8 @@ export function BrandKitRegistrationModal({
                     )}
                   </div>
 
-                  <div className="flex items-center gap-2">
-                    <div className="relative flex-1">
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                    <div className="relative flex-1 min-w-0">
                       <input
                         id="modal-website"
                         type="url"
@@ -1418,7 +1434,7 @@ export function BrandKitRegistrationModal({
                       type="button"
                       onClick={() => handleAnalyzeWebsite(website, true)}
                       disabled={websiteAnalysisLoading || !website.trim()}
-                      className="h-11 sm:h-12 px-4 sm:px-5 rounded-xl bg-gradient-to-b from-[#2F1262] to-[#000000] hover:from-[#3a167d] hover:to-[#080312] border border-[#4c1d95]/70 text-xs font-semibold text-white transition-all flex items-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-40 shadow-[0_4px_16px_rgba(47,18,98,0.4)]"
+                      className="w-full sm:w-auto justify-center h-11 sm:h-12 px-4 sm:px-5 rounded-xl bg-gradient-to-b from-[#2F1262] to-[#000000] hover:from-[#3a167d] hover:to-[#080312] border border-[#4c1d95]/70 text-xs font-semibold text-white transition-all flex items-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-40 shadow-[0_4px_16px_rgba(47,18,98,0.4)]"
                       title="Fetch business details from website"
                     >
                       {websiteAnalysisLoading ? (
@@ -1544,7 +1560,7 @@ export function BrandKitRegistrationModal({
           {/* ========================================================================= */}
           {currentStep === "logo" && (
             <div className="space-y-5 animate-in fade-in duration-200">
-              <div className="p-6 sm:p-8 rounded-3xl bg-[#0E1122]/90 border border-white/10 shadow-xl space-y-5">
+              <div className="p-4 sm:p-8 rounded-2xl sm:rounded-3xl bg-[#0E1122]/90 border border-white/10 shadow-xl space-y-5">
                 <div className="flex items-center justify-between pb-2 border-b border-white/5">
                   <div className="flex items-center gap-3">
                     <div className="w-9 h-9 rounded-xl bg-[#261720] border border-[#f0449b]/25 flex items-center justify-center shrink-0 shadow-sm">
@@ -1648,7 +1664,7 @@ export function BrandKitRegistrationModal({
                         setShowAiStudio(true);
                         document.getElementById('ai-logo-customization-studio')?.scrollIntoView({ behavior: 'smooth' });
                       }}
-                      className="w-full h-[74px] sm:h-[77px] rounded-[12px] bg-[#B1B1B1]/[0.12] border border-[#693780] shadow-[inset_0_4px_22.3px_-2px_#693780] hover:bg-[#B1B1B1]/[0.16] transition-all flex items-center px-4 sm:px-5 group cursor-pointer text-left"
+                      className="w-full min-h-[74px] py-3 rounded-[12px] bg-[#B1B1B1]/[0.12] border border-[#693780] shadow-[inset_0_4px_22.3px_-2px_#693780] hover:bg-[#B1B1B1]/[0.16] transition-all flex items-center px-3.5 sm:px-5 group cursor-pointer text-left"
                     >
                       <div className="flex items-center gap-3.5">
                         <div className="w-11 h-11 rounded-full bg-[#272333] border border-white/10 flex items-center justify-center shadow-md shrink-0 group-hover:scale-105 transition-transform">
@@ -1691,17 +1707,17 @@ export function BrandKitRegistrationModal({
 
                 {/* AI LOGO GENERATION EXPANDABLE STUDIO */}
                 {showAiStudio && (
-                  <div id="ai-logo-customization-studio" className="mt-4 p-5 sm:p-6 rounded-2xl bg-[#090C19] border border-white/10 space-y-5 animate-in fade-in">
-                    <div className="flex items-center justify-between pb-3 border-b border-white/10">
-                      <div className="flex items-center gap-3">
+                  <div id="ai-logo-customization-studio" className="mt-4 p-4 sm:p-6 rounded-2xl bg-[#090C19] border border-white/10 space-y-5 animate-in fade-in">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 pb-3 border-b border-white/10">
+                      <div className="flex items-center gap-3 min-w-0">
                         <div className="w-9 h-9 rounded-xl bg-[#261720] border border-[#f0449b]/25 flex items-center justify-center shrink-0 shadow-sm">
                           <StoreGradientIcon className="w-4 h-4" />
                         </div>
-                        <h3 className="text-xl sm:text-2xl font-normal text-white">
+                        <h3 className="text-lg sm:text-2xl font-normal text-white">
                           AI Logo Customization Studio
                         </h3>
                       </div>
-                      <span className="text-xs text-text-muted">Powered by AI Vector Engine</span>
+                      <span className="text-xs text-text-muted sm:shrink-0">Powered by AI Vector Engine</span>
                     </div>
 
                     {/* Logo Feedback / Non-blocking inline notification */}
@@ -1975,14 +1991,14 @@ export function BrandKitRegistrationModal({
                       </div>
                     </div>
 
-                    <div className="w-full sm:w-64 pt-0.5">
+                    <div className="w-full sm:w-64 pt-0.5 relative">
                       <select
                         value={selectedFont}
                         onChange={(e) => {
                           setSelectedFont(e.target.value);
                           manuallyEditedFieldsRef.current.add("font");
                         }}
-                        className="w-full h-11 px-3.5 rounded-xl border border-white/15 bg-[#0B1020] text-sm text-white focus:outline-none focus:ring-2 focus:ring-brand-purple"
+                        className="w-full h-11 pl-3.5 pr-10 rounded-xl border border-white/15 bg-[#0B1020] text-sm text-white appearance-none cursor-pointer transition-colors hover:border-white/25 focus:outline-none focus:ring-2 focus:ring-brand-purple"
                       >
                         {SUPPORTED_FONTS.map((font) => (
                           <option key={font.name} value={font.name} className="bg-[#0B1020] text-white">
@@ -1990,6 +2006,7 @@ export function BrandKitRegistrationModal({
                           </option>
                         ))}
                       </select>
+                      <ChevronDown className="w-4 h-4 text-slate-400 pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" />
                     </div>
                   </div>
 
@@ -2000,11 +2017,11 @@ export function BrandKitRegistrationModal({
                       <span className="text-xs text-text-muted mt-1 block">Upper & Lower</span>
                     </div>
                     <div style={{ fontFamily: selectedFont }}>
-                      <span className="text-2xl sm:text-3xl font-normal text-white block">Heading</span>
+                      <span className="text-lg sm:text-2xl font-normal text-white block">Heading</span>
                       <span className="text-xs text-text-muted mt-1 block">{selectedFont}</span>
                     </div>
                     <div style={{ fontFamily: selectedFont }}>
-                      <span className="text-2xl sm:text-3xl font-normal text-brand-pink block">123</span>
+                      <span className="text-lg sm:text-2xl font-normal text-brand-pink block">123</span>
                       <span className="text-xs text-text-muted mt-1 block">Numerals</span>
                     </div>
                   </div>
@@ -2033,10 +2050,10 @@ export function BrandKitRegistrationModal({
                             setSelectedTone(tone);
                             manuallyEditedFieldsRef.current.add("selectedTone");
                           }}
-                          className={`h-11 sm:h-12 px-4 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center justify-center text-center ${
+                          className={`h-11 sm:h-12 px-4 rounded-xl text-xs sm:text-sm font-medium transition-all flex items-center justify-center text-center cursor-pointer ${
                             isSel
                               ? "border-2 border-white/40 bg-[#081226] text-white shadow-md"
-                              : "bg-[#080B17] border border-white/10 hover:border-white/20 text-slate-300"
+                              : "bg-[#080B17] border border-white/10 hover:border-white/30 hover:bg-white/[0.05] text-slate-300 hover:text-white"
                           }`}
                         >
                           <span className="truncate">{tone}</span>
@@ -2113,7 +2130,7 @@ export function BrandKitRegistrationModal({
           {currentStep === "audience" && (
             <div className="space-y-5 animate-in fade-in duration-200">
               {/* CARD 1: TARGET AUDIENCE DEMOGRAPHICS (Image 1) */}
-              <div className="p-5 sm:p-6 rounded-2xl bg-[#0E1122]/90 border border-white/10 shadow-lg space-y-5">
+              <div className="p-4 sm:p-6 rounded-2xl bg-[#0E1122]/90 border border-white/10 shadow-lg space-y-5">
                 <div className="flex items-center gap-3 pb-3 border-b border-white/5">
                   <div className="w-9 h-9 rounded-xl bg-[#261720] border border-[#f0449b]/25 flex items-center justify-center shrink-0 shadow-sm">
                     <StoreGradientIcon className="w-4 h-4" />
@@ -2161,70 +2178,79 @@ export function BrandKitRegistrationModal({
                 {/* Gender Focus & Customer Segment */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <label htmlFor="modal-gender" className="text-base sm:text-lg font-normal text-slate-200 block">
+                    <label htmlFor="modal-gender" className="text-sm sm:text-base font-normal text-slate-200 block">
                       Gender Focus
                     </label>
-                    <select
-                      id="modal-gender"
-                      value={selectedGender}
-                      onChange={(e) => setSelectedGender(e.target.value)}
-                      className="w-full h-11 sm:h-12 px-4 rounded-xl border border-white/15 bg-[#080B17] text-sm sm:text-base text-white focus:outline-none focus:ring-2 focus:ring-brand-purple"
-                    >
-                      {GENDER_OPTIONS.map((opt) => (
-                        <option key={opt} value={opt} className="bg-[#080B17] text-white">
-                          {opt}
-                        </option>
-                      ))}
-                    </select>
+                    <div className="relative">
+                      <select
+                        id="modal-gender"
+                        value={selectedGender}
+                        onChange={(e) => setSelectedGender(e.target.value)}
+                        className="w-full h-11 sm:h-12 pl-4 pr-10 rounded-xl border border-white/15 bg-[#080B17] text-sm sm:text-base text-white appearance-none cursor-pointer transition-colors hover:border-white/25 focus:outline-none focus:ring-2 focus:ring-brand-purple"
+                      >
+                        {GENDER_OPTIONS.map((opt) => (
+                          <option key={opt} value={opt} className="bg-[#080B17] text-white">
+                            {opt}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown className="w-4 h-4 text-slate-400 pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" />
+                    </div>
                   </div>
 
                   <div className="space-y-2">
-                    <label htmlFor="modal-customer-type" className="text-base sm:text-lg font-normal text-slate-200 block">
+                    <label htmlFor="modal-customer-type" className="text-sm sm:text-base font-normal text-slate-200 block">
                       Customer Segment
                     </label>
-                    <select
-                      id="modal-customer-type"
-                      value={selectedCustomerType}
-                      onChange={(e) => setSelectedCustomerType(e.target.value)}
-                      className="w-full h-11 sm:h-12 px-4 rounded-xl border border-white/15 bg-[#080B17] text-sm sm:text-base text-white focus:outline-none focus:ring-2 focus:ring-brand-purple"
-                    >
-                      {CUSTOMER_TYPES.map((type) => (
-                        <option key={type} value={type} className="bg-[#080B17] text-white">
-                          {type}
-                        </option>
-                      ))}
-                    </select>
+                    <div className="relative">
+                      <select
+                        id="modal-customer-type"
+                        value={selectedCustomerType}
+                        onChange={(e) => setSelectedCustomerType(e.target.value)}
+                        className="w-full h-11 sm:h-12 pl-4 pr-10 rounded-xl border border-white/15 bg-[#080B17] text-sm sm:text-base text-white appearance-none cursor-pointer transition-colors hover:border-white/25 focus:outline-none focus:ring-2 focus:ring-brand-purple"
+                      >
+                        {CUSTOMER_TYPES.map((type) => (
+                          <option key={type} value={type} className="bg-[#080B17] text-white">
+                            {type}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown className="w-4 h-4 text-slate-400 pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" />
+                    </div>
                   </div>
                 </div>
 
                 {/* Location Focus */}
                 <div className="space-y-2">
-                  <label htmlFor="modal-loc-focus" className="text-base sm:text-lg font-normal text-slate-200 block">
+                  <label htmlFor="modal-loc-focus" className="text-sm sm:text-base font-normal text-slate-200 block">
                     Location Focus
                   </label>
-                  <select
-                    id="modal-loc-focus"
-                    value={selectedLocationFocus}
-                    onChange={(e) => setSelectedLocationFocus(e.target.value)}
-                    className="w-full h-11 sm:h-12 px-4 rounded-xl border border-white/15 bg-[#080B17] text-sm sm:text-base text-white focus:outline-none focus:ring-2 focus:ring-brand-purple"
-                  >
-                    {LOCATION_FOCUS_OPTIONS.map((loc) => (
-                      <option key={loc} value={loc} className="bg-[#080B17] text-white">
-                        {loc}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="relative">
+                    <select
+                      id="modal-loc-focus"
+                      value={selectedLocationFocus}
+                      onChange={(e) => setSelectedLocationFocus(e.target.value)}
+                      className="w-full h-11 sm:h-12 pl-4 pr-10 rounded-xl border border-white/15 bg-[#080B17] text-sm sm:text-base text-white appearance-none cursor-pointer transition-colors hover:border-white/25 focus:outline-none focus:ring-2 focus:ring-brand-purple"
+                    >
+                      {LOCATION_FOCUS_OPTIONS.map((loc) => (
+                        <option key={loc} value={loc} className="bg-[#080B17] text-white">
+                          {loc}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="w-4 h-4 text-slate-400 pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" />
+                  </div>
                 </div>
               </div>
 
               {/* CARD 2: BUSINESS STRUCTURE & DETAILS (Image 2) */}
-              <div className="p-5 sm:p-6 rounded-2xl bg-[#0E1122]/90 border border-white/10 shadow-lg space-y-5">
+              <div className="p-4 sm:p-6 rounded-2xl bg-[#0E1122]/90 border border-white/10 shadow-lg space-y-5">
                 <div className="flex items-center gap-3 pb-3 border-b border-white/5">
                   <div className="w-9 h-9 rounded-xl bg-[#261720] border border-[#f0449b]/25 flex items-center justify-center shrink-0 shadow-sm">
                     <StoreGradientIcon className="w-4 h-4" />
                   </div>
-                  <div>
-                    <h2 className="text-xl sm:text-2xl font-normal text-white tracking-wide">
+                  <div className="min-w-0">
+                    <h2 className="text-lg sm:text-2xl font-normal text-white tracking-wide">
                       Target Audience Demographics
                     </h2>
                     <p className="text-xs sm:text-sm text-slate-400 mt-1">
@@ -2236,25 +2262,28 @@ export function BrandKitRegistrationModal({
                 {/* Business Type & Registration Number */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <label htmlFor="modal-business-type" className="text-base sm:text-lg font-normal text-slate-200 block">
+                    <label htmlFor="modal-business-type" className="text-sm sm:text-base font-normal text-slate-200 block">
                       Business Type
                     </label>
-                    <select
-                      id="modal-business-type"
-                      value={businessType}
-                      onChange={(e) => setBusinessType(e.target.value)}
-                      className="w-full h-11 sm:h-12 px-4 rounded-xl border border-white/15 bg-[#080B17] text-sm sm:text-base text-white focus:outline-none focus:ring-2 focus:ring-brand-purple"
-                    >
-                      {BUSINESS_TYPES.map((type) => (
-                        <option key={type} value={type} className="bg-[#080B17] text-white">
-                          {type}
-                        </option>
-                      ))}
-                    </select>
+                    <div className="relative">
+                      <select
+                        id="modal-business-type"
+                        value={businessType}
+                        onChange={(e) => setBusinessType(e.target.value)}
+                        className="w-full h-11 sm:h-12 pl-4 pr-10 rounded-xl border border-white/15 bg-[#080B17] text-sm sm:text-base text-white appearance-none cursor-pointer transition-colors hover:border-white/25 focus:outline-none focus:ring-2 focus:ring-brand-purple"
+                      >
+                        {BUSINESS_TYPES.map((type) => (
+                          <option key={type} value={type} className="bg-[#080B17] text-white">
+                            {type}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown className="w-4 h-4 text-slate-400 pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" />
+                    </div>
                   </div>
 
                   <div className="space-y-2">
-                    <label htmlFor="modal-reg-num" className="text-base sm:text-lg font-normal text-slate-200 block">
+                    <label htmlFor="modal-reg-num" className="text-sm sm:text-base font-normal text-slate-200 block">
                       Registration Number <span className="text-xs sm:text-sm text-text-muted">(Optional)</span>
                     </label>
                     <input
@@ -2271,39 +2300,45 @@ export function BrandKitRegistrationModal({
                 {/* Business Model & Selling Model */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <label htmlFor="modal-business-model" className="text-base sm:text-lg font-normal text-slate-200 block">
+                    <label htmlFor="modal-business-model" className="text-sm sm:text-base font-normal text-slate-200 block">
                       Business Model
                     </label>
-                    <select
-                      id="modal-business-model"
-                      value={businessModel}
-                      onChange={(e) => setBusinessModel(e.target.value)}
-                      className="w-full h-11 sm:h-12 px-4 rounded-xl border border-white/15 bg-[#080B17] text-sm sm:text-base text-white focus:outline-none focus:ring-2 focus:ring-brand-purple"
-                    >
-                      {BUSINESS_MODELS.map((model) => (
-                        <option key={model} value={model} className="bg-[#080B17] text-white">
-                          {model}
-                        </option>
-                      ))}
-                    </select>
+                    <div className="relative">
+                      <select
+                        id="modal-business-model"
+                        value={businessModel}
+                        onChange={(e) => setBusinessModel(e.target.value)}
+                        className="w-full h-11 sm:h-12 pl-4 pr-10 rounded-xl border border-white/15 bg-[#080B17] text-sm sm:text-base text-white appearance-none cursor-pointer transition-colors hover:border-white/25 focus:outline-none focus:ring-2 focus:ring-brand-purple"
+                      >
+                        {BUSINESS_MODELS.map((model) => (
+                          <option key={model} value={model} className="bg-[#080B17] text-white">
+                            {model}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown className="w-4 h-4 text-slate-400 pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" />
+                    </div>
                   </div>
 
                   <div className="space-y-2">
-                    <label htmlFor="modal-selling-model" className="text-base sm:text-lg font-normal text-slate-200 block">
+                    <label htmlFor="modal-selling-model" className="text-sm sm:text-base font-normal text-slate-200 block">
                       Selling Model
                     </label>
-                    <select
-                      id="modal-selling-model"
-                      value={sellingModel}
-                      onChange={(e) => setSellingModel(e.target.value)}
-                      className="w-full h-11 sm:h-12 px-4 rounded-xl border border-white/15 bg-[#080B17] text-sm sm:text-base text-white focus:outline-none focus:ring-2 focus:ring-brand-purple"
-                    >
-                      {SELLING_MODELS.map((model) => (
-                        <option key={model} value={model} className="bg-[#080B17] text-white">
-                          {model}
-                        </option>
-                      ))}
-                    </select>
+                    <div className="relative">
+                      <select
+                        id="modal-selling-model"
+                        value={sellingModel}
+                        onChange={(e) => setSellingModel(e.target.value)}
+                        className="w-full h-11 sm:h-12 pl-4 pr-10 rounded-xl border border-white/15 bg-[#080B17] text-sm sm:text-base text-white appearance-none cursor-pointer transition-colors hover:border-white/25 focus:outline-none focus:ring-2 focus:ring-brand-purple"
+                      >
+                        {SELLING_MODELS.map((model) => (
+                          <option key={model} value={model} className="bg-[#080B17] text-white">
+                            {model}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown className="w-4 h-4 text-slate-400 pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" />
+                    </div>
                   </div>
                 </div>
               </div>
@@ -2350,7 +2385,7 @@ export function BrandKitRegistrationModal({
           {currentStep === "review" && (
             <div className="space-y-5 animate-in fade-in duration-200">
               {/* CARD 1: BRAND SUMMARY CARD (Image 2) */}
-              <div className="p-5 sm:p-6 rounded-2xl bg-[#0E1122]/90 border border-white/10 shadow-lg space-y-5">
+              <div className="p-4 sm:p-6 rounded-2xl bg-[#0E1122]/90 border border-white/10 shadow-lg space-y-5">
                 {/* Header */}
                 <div className="flex items-center gap-3 pb-3 border-b border-white/5">
                   <div className="w-9 h-9 rounded-xl bg-[#261720] border border-[#f0449b]/25 flex items-center justify-center shrink-0 shadow-sm">
@@ -2385,7 +2420,7 @@ export function BrandKitRegistrationModal({
 
                     <div className="space-y-1.5">
                       <h3 className="text-lg sm:text-xl font-normal text-white">
-                        {businessName || "User xyz!"}
+                        {businessName || "Your Business"}
                       </h3>
                       <div>
                         <span className="text-xs font-normal px-3 py-1 rounded-full bg-white/5 border border-white/10 text-slate-300 inline-block">
@@ -2438,7 +2473,7 @@ export function BrandKitRegistrationModal({
               </div>
 
               {/* CARD 2: BRAND KIT COMPLETION (Image 2) */}
-              <div className="p-5 sm:p-6 rounded-2xl bg-[#0E1122]/90 border border-white/10 shadow-lg space-y-5">
+              <div className="p-4 sm:p-6 rounded-2xl bg-[#0E1122]/90 border border-white/10 shadow-lg space-y-5">
                 {/* Header row: Completion % and Remaining pill */}
                 <div className="flex items-center justify-between">
                   <span className="text-base sm:text-lg font-normal text-white">
@@ -2584,8 +2619,8 @@ export function BrandKitRegistrationModal({
   // If used as modal overlay
   if (isModal) {
     return (
-      <div className="fixed inset-0 z-50 overflow-y-auto bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 animate-in fade-in duration-300">
-        <div className="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-3xl bg-[#090A15] border border-white/15 p-4 sm:p-8 shadow-2xl custom-scrollbar">
+      <div className="fixed inset-0 z-50 overflow-y-auto bg-black/80 backdrop-blur-md flex items-start sm:items-center justify-center p-2.5 sm:p-6 animate-in fade-in duration-300">
+        <div className="relative w-full max-w-4xl max-h-[94dvh] sm:max-h-[92vh] overflow-y-auto rounded-2xl sm:rounded-3xl bg-[#090A15] border border-white/15 p-3.5 sm:p-8 shadow-2xl custom-scrollbar">
           {content}
         </div>
       </div>

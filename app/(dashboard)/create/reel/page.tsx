@@ -67,7 +67,7 @@ export default function CreateReelPage() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-3 sm:px-6 py-6 min-h-screen transition-colors">
+    <div className="mx-auto max-w-7xl px-3 sm:px-6 pt-0 pb-6 min-h-screen transition-colors">
       
       {/* ──────────────────────────────────────────────
           Top Header: Matching Screenshot with Theme Switcher
