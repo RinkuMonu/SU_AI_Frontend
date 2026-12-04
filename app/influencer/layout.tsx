@@ -25,7 +25,8 @@ import {
   Headphones
 } from 'lucide-react';
 import { useAuth } from '@/components/auth/AuthProvider';
-import influencerService, { InfluencerProfile } from '@/services/influencer.service';
+import influencerService, { InfluencerProfile, InfluencerDashboardData } from '@/services/influencer.service';
+import marketplaceService, { HiringRequest } from '@/services/marketplace.service';
 import { chatService } from '@/services/chat.service';
 import { influencerSocialService } from '@/services/influencer-social.service';
 import { creatorOnboardingService } from '@/services/creator-onboarding.service';
