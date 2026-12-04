@@ -59,6 +59,7 @@ function InfluencerChatsContent() {
 
   // Active chat state
   const [messages, setMessages] = useState<ChatMessageItem[]>([]);
+  const [chatError, setChatError] = useState<string | null>(null);
   const [messageInput, setMessageInput] = useState('');
   const [sending, setSending] = useState(false);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
@@ -197,7 +198,7 @@ function InfluencerChatsContent() {
         setConversations(loadedConvs);
 
         // Check if query params specify a conversation
-        const queryConvId = searchParams.get('id');
+        const queryConvId = searchParams.get('convId') || searchParams.get('id') || searchParams.get('conversationId');
         const queryBrand = searchParams.get('brand');
 
         let targetId = loadedConvs[0]?.id || null;
@@ -213,6 +214,7 @@ function InfluencerChatsContent() {
         }
       } catch (err) {
         console.error('Failed to load chats:', err);
+        setChatError('Unable to load your marketplace conversations.');
       } finally {
         if (isMounted) setLoading(false);
       }
@@ -228,13 +230,25 @@ function InfluencerChatsContent() {
 
     let isMounted = true;
     async function loadThread() {
-      const msgs = await chatService.getMessages(activeConvId!, userId);
-      if (isMounted) {
-        setMessages(msgs);
-        // Mark conversation as read
-        await chatService.markConversationAsRead(activeConvId!, userId);
-        // Update local unread counter in list
-        setConversations(prev => prev.map(c => c.id === activeConvId ? { ...c, unread_count: 0 } : c));
+      setChatError(null);
+      try {
+        const msgs = await chatService.getMessages(activeConvId!, userId);
+        if (isMounted) {
+          setMessages(msgs);
+          // Mark conversation as read
+          await chatService.markConversationAsRead(activeConvId!, userId).catch(() => {});
+          // Update local unread counter in list
+          setConversations(prev => prev.map(c => c.id === activeConvId ? { ...c, unread_count: 0 } : c));
+        }
+      } catch (err: unknown) {
+        if (!isMounted) return;
+        const status = (err as { response?: { status?: number } })?.response?.status;
+        setChatError(
+          status === 403
+            ? 'You are not authorized to access messages in this conversation.'
+            : 'Unable to load message history from the server.'
+        );
+        setMessages([]);
       }
     }
 
@@ -310,8 +324,10 @@ function InfluencerChatsContent() {
 
       // Focus back on input
       setTimeout(() => chatInputRef.current?.focus(), 50);
-    } catch (err) {
+    } catch (err: unknown) {
       console.error('Failed to send message:', err);
+      const detail = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail;
+      setChatError(detail || 'Failed to send message. Please try again.');
     } finally {
       setSending(false);
     }
@@ -853,6 +869,11 @@ function InfluencerChatsContent() {
                   </span>
                 </div>
 
+                {chatError && (
+                  <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-200 mb-2">
+                    {chatError}
+                  </div>
+                )}
                 {messages.length === 0 ? (
                   <div className="h-full flex flex-col items-center justify-center text-center p-6 space-y-3">
                     <div className="w-12 h-12 rounded-full bg-purple-500/10 border border-purple-500/20 flex items-center justify-center">
@@ -874,11 +895,17 @@ function InfluencerChatsContent() {
                       >
                         {/* Business avatar for incoming messages */}
                         {!isMe && (
-                          <img
-                            src={activeConversation.business_logo}
-                            alt={activeConversation.business_name}
-                            className="w-7 h-7 rounded-full object-cover shrink-0 mb-1 border border-white/10"
-                          />
+                          activeConversation.business_logo ? (
+                            <img
+                              src={activeConversation.business_logo}
+                              alt={activeConversation.business_name}
+                              className="w-7 h-7 rounded-full object-cover shrink-0 mb-1 border border-white/10"
+                            />
+                          ) : (
+                            <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-purple-700 to-pink-600 flex items-center justify-center text-[11px] font-bold text-white shrink-0 mb-1 border border-white/10">
+                              {activeConversation.business_name.charAt(0).toUpperCase()}
+                            </div>
+                          )
                         )}
 
                         {/* Bubble */}

@@ -1,172 +1,477 @@
 "use client";
-import React, { useState } from 'react';
-import { Card } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Search, Send, Phone, Video, MoreVertical, Image as ImageIcon, Smile, Paperclip } from 'lucide-react';
 
-const DUMMY_CHATS = [
-  { id: 1, name: 'Sarah (Influencer)', avatar: 'S', lastMsg: 'I have uploaded the draft for review!', time: '10:42 AM', unread: 2, online: true },
-  { id: 2, name: 'TechGuru Max', avatar: 'T', lastMsg: 'Sounds good, let us proceed with the  budget.', time: 'Yesterday', unread: 0, online: false },
-  { id: 3, name: 'Fitness Jane', avatar: 'F', lastMsg: 'Can we change the posting date to Friday?', time: 'Yesterday', unread: 0, online: true },
-  { id: 4, name: 'Foodie Frank', avatar: 'F', lastMsg: 'Thanks! I will send the invoice shortly.', time: 'Mon', unread: 0, online: false },
-];
+import React, { useState, useEffect, useRef, Suspense, useCallback } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import {
+  Send,
+  Search,
+  MessageSquare,
+  ShieldCheck,
+  Loader2,
+  AlertCircle,
+  Users,
+  CheckCheck,
+  RefreshCw,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { useAuth } from "@/components/auth/AuthProvider";
+import {
+  chatService,
+  ChatConversation,
+  ChatMessageItem,
+} from "@/services/chat.service";
 
-const DUMMY_MESSAGES = [
-  { id: 1, sender: 'them', text: 'Hey there! I saw your campaign and I am very interested.', time: '10:30 AM' },
-  { id: 2, sender: 'me', text: 'Awesome! We love your recent tech reviews. Are you okay with a dedicated 60-second integration?', time: '10:35 AM' },
-  { id: 3, sender: 'them', text: 'Yes, that works perfectly. I can shoot it this weekend.', time: '10:40 AM' },
-  { id: 4, sender: 'them', text: 'I have uploaded the draft for review!', time: '10:42 AM' },
-];
+const resolveAvatar = (url?: string | null) => {
+  if (!url || typeof url !== "string" || url === "null" || url === "undefined") return "";
+  const trimmed = url.trim();
+  if (
+    trimmed.startsWith("data:") ||
+    trimmed.startsWith("blob:") ||
+    trimmed.startsWith("http://") ||
+    trimmed.startsWith("https://")
+  ) {
+    return trimmed;
+  }
+  const backendUrl = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+  const cleanBase = backendUrl.replace(/\/+$/, "");
+  return `${cleanBase}${trimmed.startsWith("/") ? "" : "/"}${trimmed}`;
+};
 
-export default function MessagesPage() {
-  const [activeChat, setActiveChat] = useState(DUMMY_CHATS[0]);
-  const [showMobileChat, setShowMobileChat] = useState(false);
-  const [msgText, setMsgText] = useState("");
-  
-  // Store messages per chat ID
-  const [chatHistories, setChatHistories] = useState<Record<number, any[]>>({
-    1: DUMMY_MESSAGES,
-    2: [{ id: 101, sender: 'them', text: 'Sounds good, let us proceed with the budget.', time: 'Yesterday' }],
-    3: [{ id: 201, sender: 'them', text: 'Can we change the posting date to Friday?', time: 'Yesterday' }],
-    4: [{ id: 301, sender: 'them', text: 'Thanks! I will send the invoice shortly.', time: 'Mon' }],
-  });
+function BusinessMessagesContent() {
+  const searchParams = useSearchParams();
+  const requestedConvId = searchParams.get("conversationId");
+  const { user } = useAuth();
+  const currentUserId = String(user?.id || (user as { _id?: string } | null)?._id || "");
 
-  const messages = chatHistories[activeChat.id] || [];
+  const [conversations, setConversations] = useState<ChatConversation[]>([]);
+  const [loadingConvs, setLoadingConvs] = useState(true);
+  const [convError, setConvError] = useState<string | null>(null);
+  const [selectedConvId, setSelectedConvId] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
 
-  const handleSend = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!msgText.trim()) return;
-    
-    const newMsg = { 
-      id: Date.now(), 
-      sender: 'me', 
-      text: msgText, 
-      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) 
+  const [messages, setMessages] = useState<ChatMessageItem[]>([]);
+  const [loadingMsgs, setLoadingMsgs] = useState(false);
+  const [msgError, setMsgError] = useState<string | null>(null);
+  const [inputText, setInputText] = useState("");
+  const [sending, setSending] = useState(false);
+
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  const loadConversations = useCallback(async () => {
+    setLoadingConvs(true);
+    setConvError(null);
+    try {
+      const list = await chatService.getConversations(currentUserId);
+      setConversations(list);
+      if (requestedConvId && list.some((c) => c.id === requestedConvId)) {
+        setSelectedConvId(requestedConvId);
+      } else if (!selectedConvId && list.length > 0) {
+        setSelectedConvId(list[0].id);
+      }
+    } catch (err: unknown) {
+      const detail = (err as { response?: { data?: { detail?: string } } })?.response?.data
+        ?.detail;
+      setConvError(detail || "Could not load conversations from the server.");
+    } finally {
+      setLoadingConvs(false);
+    }
+  }, [currentUserId, requestedConvId, selectedConvId]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      void loadConversations();
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [loadConversations]);
+
+  const activeConversation = conversations.find((c) => c.id === selectedConvId) || null;
+
+  useEffect(() => {
+    if (!selectedConvId) {
+      return;
+    }
+
+    let cancelled = false;
+    const loadThread = async () => {
+      setLoadingMsgs(true);
+      setMsgError(null);
+      try {
+        const nameMap: Record<string, string> = {};
+        if (activeConversation?.other_participant) {
+          nameMap[activeConversation.other_participant.user_id] =
+            activeConversation.other_participant.name;
+        }
+        if (currentUserId) {
+          nameMap[currentUserId] =
+            user?.name || user?.fullName || "You";
+        }
+        const loaded = await chatService.getMessages(
+          selectedConvId,
+          currentUserId,
+          50,
+          undefined,
+          nameMap
+        );
+        if (cancelled) return;
+        setMessages(loaded);
+        await chatService.markConversationAsRead(selectedConvId).catch(() => {});
+        setConversations((prev) =>
+          prev.map((c) => (c.id === selectedConvId ? { ...c, unread_count: 0 } : c))
+        );
+      } catch (err: unknown) {
+        if (cancelled) return;
+        const status = (err as { response?: { status?: number } })?.response?.status;
+        if (status === 403) {
+          setMsgError("You are not authorized to view this conversation.");
+        } else {
+          setMsgError("Unable to load messages for this conversation.");
+        }
+        setMessages([]);
+      } finally {
+        if (!cancelled) setLoadingMsgs(false);
+      }
     };
-    
-    setChatHistories(prev => ({
-      ...prev,
-      [activeChat.id]: [...(prev[activeChat.id] || []), newMsg]
-    }));
-    setMsgText("");
+
+    void loadThread();
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedConvId, currentUserId, activeConversation?.other_participant, user?.name, user?.fullName]);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
+
+  const handleSendMessage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedConvId || !inputText.trim() || sending) return;
+
+    const text = inputText.trim();
+    setSending(true);
+    setMsgError(null);
+    try {
+      const sent = await chatService.sendMessage(
+        selectedConvId,
+        text,
+        user?.name || "Business",
+        currentUserId
+      );
+      setMessages((prev) => [...prev, sent]);
+      setInputText("");
+      setConversations((prev) =>
+        prev.map((c) =>
+          c.id === selectedConvId
+            ? {
+                ...c,
+                last_message: sent.text,
+                last_message_at: sent.created_at,
+              }
+            : c
+        )
+      );
+    } catch (err: unknown) {
+      const detail = (err as { response?: { data?: { detail?: string } } })?.response?.data
+        ?.detail;
+      setMsgError(detail || "Failed to send message.");
+    } finally {
+      setSending(false);
+    }
   };
 
+  const filteredConversations = conversations.filter((conv) => {
+    if (!searchQuery.trim()) return true;
+    const q = searchQuery.toLowerCase();
+    return (
+      conv.business_name.toLowerCase().includes(q) ||
+      (conv.other_participant?.username || "").toLowerCase().includes(q) ||
+      (conv.last_message || "").toLowerCase().includes(q)
+    );
+  });
+
   return (
-    <div className="w-full h-[calc(100vh-100px)] flex bg-[#1a1a1a] rounded-2xl border border-white/10 overflow-hidden">
-      
-      {/* Sidebar - Chat List */}
-      <div className={`${showMobileChat ? 'hidden md:flex' : 'flex'} w-full md:w-80 md:border-r border-white/10 flex-col bg-[#111] shrink-0`}>
-        <div className="p-4 border-b border-white/10">
-          <h2 className="text-xl font-bold text-white mb-4">Messages</h2>
-          <div className="relative">
-            <Search className="absolute left-3 top-2.5 h-4 w-4 text-text-muted" />
-            <Input 
-              placeholder="Search conversations..." 
-              className="pl-9 bg-white/5 border-white/10 text-white focus-visible:ring-brand-purple"
-            />
-          </div>
+    <div className="h-[calc(100vh-8rem)] flex flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-white flex items-center gap-2">
+            <MessageSquare className="w-6 h-6 text-[#be32ff]" />
+            Creator Messages
+          </h1>
+          <p className="text-xs text-slate-400">
+            Authorized real-time conversations with creators from your marketplace collaborations.
+          </p>
         </div>
-        
-        <div className="flex-1 overflow-y-auto">
-          {DUMMY_CHATS.map(chat => (
-            <div 
-              key={chat.id}
-              onClick={() => {
-                setActiveChat(chat);
-                setShowMobileChat(true);
-              }}
-              className={`flex items-center gap-3 p-4 cursor-pointer transition-colors border-b border-white/5 ${activeChat.id === chat.id ? 'bg-white/10' : 'hover:bg-white/5'}`}
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => loadConversations()}
+            disabled={loadingConvs}
+            className="border-white/10 bg-white/5 text-slate-200 hover:text-white text-xs"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${loadingConvs ? "animate-spin" : ""}`} />
+            Refresh
+          </Button>
+          <Link href="/influencers">
+            <Button
+              size="sm"
+              className="bg-gradient-to-r from-[#be32ff] to-[#ec4899] text-white border-0 text-xs"
             >
-              <div className="relative">
-                <div className="w-12 h-12 rounded-full bg-gradient-to-tr from-brand-purple to-brand-coral flex items-center justify-center text-lg font-bold text-white shrink-0">
-                  {chat.avatar}
-                </div>
-                {chat.online && <div className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-[#111]"></div>}
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex justify-between items-baseline mb-1">
-                  <h3 className="font-semibold text-white truncate">{chat.name}</h3>
-                  <span className="text-xs text-text-muted shrink-0">{chat.time}</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <p className="text-sm text-text-muted truncate pr-2">{chat.lastMsg}</p>
-                  {chat.unread > 0 && (
-                    <span className="w-5 h-5 rounded-full bg-brand-coral text-white text-xs flex items-center justify-center shrink-0">
-                      {chat.unread}
-                    </span>
-                  )}
-                </div>
-              </div>
-            </div>
-          ))}
+              <Users className="w-3.5 h-3.5 mr-1.5" />
+              Discover Creators
+            </Button>
+          </Link>
         </div>
       </div>
 
-      {/* Main Chat Area */}
-      <div className={`${showMobileChat ? 'flex' : 'hidden md:flex'} flex-1 flex-col bg-[#0a0a0a] relative min-w-0`}>
-        {/* Chat Header */}
-        <div className="h-20 border-b border-white/10 flex items-center justify-between px-4 md:px-6 bg-[#111] shrink-0">
-          <div className="flex items-center gap-3">
-             <Button 
-               variant="ghost" 
-               size="icon" 
-               className="md:hidden text-white mr-1" 
-               onClick={() => setShowMobileChat(false)}
-             >
-               &larr;
-             </Button>
-             <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-brand-purple to-brand-coral flex items-center justify-center font-bold text-white shrink-0">
-               {activeChat.avatar}
-             </div>
-             <div className="min-w-0">
-               <h3 className="font-bold text-white truncate">{activeChat.name}</h3>
-               <p className="text-xs text-green-400">{activeChat.online ? 'Online' : 'Offline'}</p>
-             </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" size="icon" className="text-text-muted hover:text-white"><Phone className="w-5 h-5" /></Button>
-            <Button variant="ghost" size="icon" className="text-text-muted hover:text-white"><Video className="w-5 h-5" /></Button>
-            <Button variant="ghost" size="icon" className="text-text-muted hover:text-white"><MoreVertical className="w-5 h-5" /></Button>
-          </div>
+      {convError && (
+        <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-200 flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+          <span>{convError}</span>
         </div>
+      )}
 
-        {/* Messages */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-6">
-          <div className="text-center">
-             <span className="text-xs text-white/40 bg-white/5 px-3 py-1 rounded-full">Today</span>
+      <div className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-12 rounded-2xl border border-white/10 bg-[#0e101c] overflow-hidden shadow-xl">
+        {/* Conversation List */}
+        <div className="md:col-span-4 border-r border-white/10 flex flex-col min-h-0">
+          <div className="p-3 border-b border-white/10">
+            <div className="relative">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Input
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search creators or messages..."
+                className="pl-9 bg-[#151828] border-white/10 text-white text-xs h-9"
+              />
+            </div>
           </div>
-          {messages.map((msg) => {
-            const isMe = msg.sender === 'me';
-            return (
-              <div key={msg.id} className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
-                <div className={`max-w-[70%] rounded-2xl px-5 py-3 ${isMe ? 'bg-brand-purple text-white rounded-br-sm' : 'bg-white/10 text-white rounded-bl-sm'}`}>
-                  <p className="text-sm leading-relaxed">{msg.text}</p>
-                  <p className={`text-[10px] mt-1 text-right ${isMe ? 'text-white/60' : 'text-white/40'}`}>{msg.time}</p>
-                </div>
+
+          <div className="flex-1 overflow-y-auto divide-y divide-white/5 custom-scrollbar">
+            {loadingConvs ? (
+              <div className="p-6 text-center text-xs text-slate-400 flex flex-col items-center gap-2">
+                <Loader2 className="w-5 h-5 animate-spin text-[#be32ff]" />
+                Loading conversations...
               </div>
-            )
-          })}
+            ) : filteredConversations.length === 0 ? (
+              <div className="p-8 text-center space-y-2">
+                <MessageSquare className="w-8 h-8 text-slate-500 mx-auto" />
+                <p className="text-xs font-semibold text-white">No conversations yet</p>
+                <p className="text-[11px] text-slate-400">
+                  Start a conversation from any creator profile or collaboration request in the Influencer Marketplace.
+                </p>
+              </div>
+            ) : (
+              filteredConversations.map((conv) => {
+                const avatar = resolveAvatar(conv.business_logo);
+                const selected = conv.id === selectedConvId;
+                return (
+                  <button
+                    key={conv.id}
+                    type="button"
+                    onClick={() => setSelectedConvId(conv.id)}
+                    className={`w-full text-left p-3.5 flex items-start gap-3 transition-colors ${
+                      selected
+                        ? "bg-[#be32ff]/15 border-l-2 border-[#be32ff]"
+                        : "hover:bg-white/[0.03]"
+                    }`}
+                  >
+                    <div className="w-10 h-10 rounded-full bg-[#1a1e33] border border-white/10 overflow-hidden flex items-center justify-center shrink-0">
+                      {avatar ? (
+                        <img
+                          src={avatar}
+                          alt={conv.business_name}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <span className="text-sm font-bold text-white">
+                          {conv.business_name.charAt(0).toUpperCase()}
+                        </span>
+                      )}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-white truncate">
+                          {conv.business_name}
+                        </span>
+                        <span className="text-[10px] text-slate-400 shrink-0">
+                          {conv.last_message_at}
+                        </span>
+                      </div>
+                      {conv.other_participant?.username && (
+                        <div className="text-[11px] text-[#fc9a5d] truncate">
+                          @{conv.other_participant.username.replace(/^@+/, "")}
+                        </div>
+                      )}
+                      <div className="flex items-center justify-between gap-2 mt-1">
+                        <p className="text-[11px] text-slate-400 truncate">
+                          {conv.last_message}
+                        </p>
+                        {conv.unread_count > 0 && (
+                          <span className="px-1.5 py-0.5 rounded-full bg-[#f0449b] text-white text-[10px] font-bold shrink-0">
+                            {conv.unread_count}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })
+            )}
+          </div>
         </div>
 
-        {/* Input Area */}
-        <div className="p-4 bg-[#111] border-t border-white/10 shrink-0">
-          <form onSubmit={handleSend} className="flex items-center gap-2">
-            <Button type="button" variant="ghost" size="icon" className="text-text-muted hover:text-white"><Paperclip className="w-5 h-5" /></Button>
-            <Button type="button" variant="ghost" size="icon" className="text-text-muted hover:text-white"><ImageIcon className="w-5 h-5" /></Button>
-            <Input 
-              value={msgText}
-              onChange={(e) => setMsgText(e.target.value)}
-              placeholder="Type your message..." 
-              className="flex-1 bg-white/5 border-white/10 text-white focus-visible:ring-brand-purple rounded-full h-11 px-4"
-            />
-            <Button type="button" variant="ghost" size="icon" className="text-text-muted hover:text-white"><Smile className="w-5 h-5" /></Button>
-            <Button type="submit" size="icon" className="bg-brand-purple hover:bg-brand-purple/80 text-white rounded-full h-11 w-11 shrink-0">
-              <Send className="w-5 h-5" />
-            </Button>
-          </form>
+        {/* Message Thread */}
+        <div className="md:col-span-8 flex flex-col min-h-0">
+          {!activeConversation ? (
+            <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
+              <ShieldCheck className="w-10 h-10 text-[#be32ff]/60 mb-3" />
+              <h3 className="text-sm font-bold text-white">Select a Creator Conversation</h3>
+              <p className="text-xs text-slate-400 mt-1 max-w-sm">
+                Choose a thread on the left or initiate a collaboration from the Influencers directory to begin messaging.
+              </p>
+            </div>
+          ) : (
+            <>
+              <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between gap-3 bg-[#111424]">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-9 h-9 rounded-full bg-[#1a1e33] border border-white/10 overflow-hidden flex items-center justify-center shrink-0">
+                    {resolveAvatar(activeConversation.business_logo) ? (
+                      <img
+                        src={resolveAvatar(activeConversation.business_logo)}
+                        alt={activeConversation.business_name}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <span className="text-xs font-bold text-white">
+                        {activeConversation.business_name.charAt(0).toUpperCase()}
+                      </span>
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <h2 className="text-sm font-bold text-white truncate">
+                        {activeConversation.business_name}
+                      </h2>
+                      {activeConversation.collaboration_id && (
+                        <Badge className="bg-emerald-500/15 text-emerald-300 border-emerald-500/30 text-[10px]">
+                          Collaboration Linked
+                        </Badge>
+                      )}
+                    </div>
+                    {activeConversation.other_participant?.username && (
+                      <p className="text-[11px] text-slate-400">
+                        @{activeConversation.other_participant.username.replace(/^@+/, "")}
+                      </p>
+                    )}
+                  </div>
+                </div>
+                {activeConversation.creator_user_id && (
+                  <Link
+                    href={`/influencers/${encodeURIComponent(activeConversation.creator_user_id)}`}
+                  >
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="border-white/10 bg-white/5 text-white text-xs h-8"
+                    >
+                      View Profile
+                    </Button>
+                  </Link>
+                )}
+              </div>
+
+              <div className="flex-1 overflow-y-auto p-4 space-y-3 custom-scrollbar">
+                {msgError && (
+                  <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-200 flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+                    <span>{msgError}</span>
+                  </div>
+                )}
+
+                {loadingMsgs ? (
+                  <div className="flex items-center justify-center py-12 text-xs text-slate-400 gap-2">
+                    <Loader2 className="w-4 h-4 animate-spin text-[#be32ff]" />
+                    Loading messages...
+                  </div>
+                ) : messages.length === 0 ? (
+                  <div className="text-center py-12 text-xs text-slate-400">
+                    No messages yet in this conversation. Send a brief hello to start collaborating.
+                  </div>
+                ) : (
+                  messages.map((msg) => {
+                    const isSelf = msg.sender_id === currentUserId || msg.sender_role === "business";
+                    return (
+                      <div
+                        key={msg.id}
+                        className={`flex ${isSelf ? "justify-end" : "justify-start"}`}
+                      >
+                        <div
+                          className={`max-w-[78%] rounded-2xl px-3.5 py-2.5 text-xs ${
+                            isSelf
+                              ? "bg-gradient-to-r from-[#be32ff] to-[#ec4899] text-white"
+                              : "bg-[#171a2d] border border-white/10 text-slate-100"
+                          }`}
+                        >
+                          <p className="whitespace-pre-wrap break-words leading-relaxed">
+                            {msg.text}
+                          </p>
+                          <div
+                            className={`flex items-center justify-end gap-1 mt-1 text-[10px] ${
+                              isSelf ? "text-white/75" : "text-slate-400"
+                            }`}
+                          >
+                            <span>{msg.created_at}</span>
+                            {isSelf && <CheckCheck className="w-3 h-3" />}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+                <div ref={messagesEndRef} />
+              </div>
+
+              <form
+                onSubmit={handleSendMessage}
+                className="p-3 border-t border-white/10 bg-[#111424] flex items-center gap-2"
+              >
+                <Input
+                  value={inputText}
+                  onChange={(e) => setInputText(e.target.value)}
+                  placeholder="Write a message to the creator..."
+                  disabled={sending}
+                  className="bg-[#181c30] border-white/10 text-white text-xs h-10"
+                />
+                <Button
+                  type="submit"
+                  disabled={!inputText.trim() || sending}
+                  className="bg-gradient-to-r from-[#be32ff] to-[#ec4899] text-white h-10 px-4 border-0"
+                >
+                  {sending ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Send className="w-4 h-4" />
+                  )}
+                </Button>
+              </form>
+            </>
+          )}
         </div>
       </div>
     </div>
+  );
+}
+
+export default function BusinessMessagesPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="p-8 text-center text-xs text-slate-400">Loading messages...</div>
+      }
+    >
+      <BusinessMessagesContent />
+    </Suspense>
   );
 }

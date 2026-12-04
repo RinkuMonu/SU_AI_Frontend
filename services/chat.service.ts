@@ -1,12 +1,13 @@
 import api from '@/lib/api';
-import marketplaceService, { HiringRequest } from './marketplace.service';
 
 export interface ChatAttachment {
-  id: string;
+  id?: string;
   name: string;
   url: string;
   type: 'image' | 'file' | 'audio' | 'campaign_brief';
   size?: string;
+  mime_type?: string;
+  file_size?: number;
 }
 
 export interface ChatMessageItem {
@@ -14,410 +15,320 @@ export interface ChatMessageItem {
   conversation_id: string;
   sender_id: string;
   sender_name: string;
-  sender_role: 'influencer' | 'business' | 'admin';
+  sender_role: 'influencer' | 'business' | 'admin' | string;
+  message_type?: string;
   text: string;
   attachments?: ChatAttachment[];
   created_at: string;
+  created_at_iso?: string;
   read: boolean;
+  read_at?: string | null;
   status: 'sending' | 'sent' | 'delivered' | 'read';
+}
+
+export interface ChatParticipant {
+  user_id: string;
+  name: string;
+  username?: string | null;
+  avatar?: string | null;
+  role?: string | null;
 }
 
 export interface ChatConversation {
   id: string;
+  business_user_id: string;
+  creator_user_id: string;
   business_id: string;
   business_name: string;
   business_logo: string;
   business_category?: string;
+  other_participant?: ChatParticipant | null;
   is_verified: boolean;
   is_online?: boolean;
   last_message: string;
   last_message_at: string;
+  last_message_iso?: string | null;
   unread_count: number;
-  campaign_id?: string;
+  collaboration_id?: string | null;
+  campaign_id?: string | null;
   campaign_name?: string;
   campaign_budget?: number;
   campaign_deliverables?: string[];
   campaign_status?: string;
+  status?: string;
   category: 'all' | 'brands' | 'collaborations';
 }
 
-const STORAGE_KEY_PREFIX = 'dhandagrow_influencer_chats_';
+export interface RecommendedChatBusiness {
+  id: string;
+  name: string;
+  category?: string | null;
+  logo?: string | null;
+  location?: string | null;
+  description?: string | null;
+}
 
-// Default initial active conversations matching the reference design screenshot
-const INITIAL_CONVERSATIONS: ChatConversation[] = [
-  {
-    id: 'conv-myntra',
-    business_id: 'biz-myntra',
-    business_name: 'Myntra',
-    business_logo: 'https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=200&q=80',
-    business_category: 'Fashion & Apparel',
-    is_verified: true,
-    is_online: true,
-    last_message: "Hi Sejal! We'd like to collaborate for our upcoming fashion campaign...",
-    last_message_at: '10:24 AM',
-    unread_count: 2,
-    campaign_id: 'camp-myntra-1',
-    campaign_name: 'Myntra Summer Fashion Reel Collab',
-    campaign_budget: 25000,
-    campaign_deliverables: ['1 Instagram Reel (60s)', '2 Story Slides with Sticker Link'],
-    campaign_status: 'In Progress',
-    category: 'collaborations'
-  },
-  {
-    id: 'conv-nykaa',
-    business_id: 'biz-nykaa',
-    business_name: 'Nykaa',
-    business_logo: 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=200&q=80',
-    business_category: 'Beauty & Skincare',
-    is_verified: true,
-    is_online: true,
-    last_message: 'Please share your media kit and availability for next week.',
-    last_message_at: 'Yesterday',
-    unread_count: 1,
-    campaign_id: 'camp-nykaa-2',
-    campaign_name: 'Nykaa Festive Glow Product Review',
-    campaign_budget: 20000,
-    campaign_deliverables: ['1 Detailed Review Video', 'High-Res Product Photos'],
-    campaign_status: 'Pending Submission',
-    category: 'brands'
-  },
-  {
-    id: 'conv-zara',
-    business_id: 'biz-zara',
-    business_name: 'ZARA',
-    business_logo: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=200&q=80',
-    business_category: 'Luxury & Lifestyle',
-    is_verified: true,
-    is_online: false,
-    last_message: 'Your deliverables have been received. Thanks for the great content!',
-    last_message_at: 'Oct 28',
-    unread_count: 0,
-    campaign_id: 'camp-zara-3',
-    campaign_name: 'ZARA Urban Lifestyle Autumn Shoot',
-    campaign_budget: 35000,
-    campaign_deliverables: ['1 Outfit Styling Reel', '3 Feed Carousel Posts'],
-    campaign_status: 'Completed',
-    category: 'collaborations'
-  },
-  {
-    id: 'conv-mamaearth',
-    business_id: 'biz-mamaearth',
-    business_name: 'Mamaearth',
-    business_logo: 'https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=200&q=80',
-    business_category: 'Natural Skincare',
-    is_verified: false,
-    is_online: false,
-    last_message: 'Are you interested in our new skincare campaign?',
-    last_message_at: 'Oct 25',
-    unread_count: 0,
-    campaign_id: 'camp-mamaearth-4',
-    campaign_name: 'Organic Vitamin C Serum Launch',
-    campaign_budget: 18000,
-    campaign_deliverables: ['1 Unboxing Reel', '1 Story Tag'],
-    campaign_status: 'Offer Received',
-    category: 'brands'
+export interface ConversationListResult {
+  conversations: ChatConversation[];
+  recommendedBusinesses: RecommendedChatBusiness[];
+  unreadTotal: number;
+}
+
+interface RawAttachment {
+  url: string;
+  file_name?: string | null;
+  file_size?: number | null;
+  mime_type?: string | null;
+}
+
+interface RawMessage {
+  id: string;
+  conversation_id: string;
+  sender_id: string;
+  sender_role?: string | null;
+  message_type?: string;
+  text?: string;
+  attachments?: RawAttachment[];
+  read?: boolean;
+  read_at?: string | null;
+  created_at: string;
+}
+
+interface RawConversation {
+  id: string;
+  business_user_id: string;
+  creator_user_id: string;
+  collaboration_id?: string | null;
+  campaign_id?: string | null;
+  last_message?: string | null;
+  last_message_at?: string | null;
+  unread_count?: number;
+  status?: string;
+  created_at: string;
+  updated_at: string;
+  other_participant?: ChatParticipant | null;
+}
+
+export const formatChatTimestamp = (isoString?: string | null): string => {
+  if (!isoString) return '';
+  const date = new Date(isoString);
+  if (Number.isNaN(date.getTime())) return isoString;
+
+  const now = new Date();
+  const sameDay =
+    date.getFullYear() === now.getFullYear() &&
+    date.getMonth() === now.getMonth() &&
+    date.getDate() === now.getDate();
+
+  if (sameDay) {
+    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   }
-];
 
-const INITIAL_MESSAGES: Record<string, ChatMessageItem[]> = {
-  'conv-myntra': [
-    {
-      id: 'm1',
-      conversation_id: 'conv-myntra',
-      sender_id: 'biz-myntra',
-      sender_name: 'Myntra Brand Team',
-      sender_role: 'business',
-      text: "Hi Sejal! We'd like to collaborate for our upcoming summer fashion collection. Are you interested?",
-      created_at: '10:24 AM',
-      read: true,
-      status: 'read'
-    },
-    {
-      id: 'm2',
-      conversation_id: 'conv-myntra',
-      sender_id: 'influencer',
-      sender_name: 'Sejal Gupta',
-      sender_role: 'influencer',
-      text: "Hi! Yes, I'm interested. Please share the campaign brief and deliverables.",
-      created_at: '10:32 AM',
-      read: true,
-      status: 'read'
-    },
-    {
-      id: 'm3',
-      conversation_id: 'conv-myntra',
-      sender_id: 'biz-myntra',
-      sender_name: 'Myntra Brand Team',
-      sender_role: 'business',
-      text: "Awesome! Here is the campaign brief for the summer reel. Deliverables are 1 reel & 2 stories.",
-      attachments: [
-        {
-          id: 'att-1',
-          name: 'Myntra_Summer2026_Brief.pdf',
-          url: '#',
-          type: 'campaign_brief',
-          size: '1.4 MB'
-        }
-      ],
-      created_at: '10:34 AM',
-      read: false,
-      status: 'delivered'
-    },
-    {
-      id: 'm4',
-      conversation_id: 'conv-myntra',
-      sender_id: 'biz-myntra',
-      sender_name: 'Myntra Brand Team',
-      sender_role: 'business',
-      text: "Let us know if the proposed budget of ₹25,000 works for you!",
-      created_at: '10:35 AM',
-      read: false,
-      status: 'delivered'
-    }
-  ],
-  'conv-nykaa': [
-    {
-      id: 'n1',
-      conversation_id: 'conv-nykaa',
-      sender_id: 'biz-nykaa',
-      sender_name: 'Nykaa Partnerships',
-      sender_role: 'business',
-      text: "Hey! We loved your recent skincare reel and would love to send over our new Festive Glow Kit.",
-      created_at: 'Yesterday',
-      read: true,
-      status: 'read'
-    },
-    {
-      id: 'n2',
-      conversation_id: 'conv-nykaa',
-      sender_id: 'biz-nykaa',
-      sender_name: 'Nykaa Partnerships',
-      sender_role: 'business',
-      text: "Please share your media kit and availability for next week.",
-      created_at: 'Yesterday',
-      read: false,
-      status: 'delivered'
-    }
-  ],
-  'conv-zara': [
-    {
-      id: 'z1',
-      conversation_id: 'conv-zara',
-      sender_id: 'influencer',
-      sender_name: 'Sejal Gupta',
-      sender_role: 'influencer',
-      text: "Hi ZARA team, I have uploaded the final high-res outfit shoot reel and carousel photos for approval.",
-      created_at: 'Oct 27',
-      read: true,
-      status: 'read'
-    },
-    {
-      id: 'z2',
-      conversation_id: 'conv-zara',
-      sender_id: 'biz-zara',
-      sender_name: 'ZARA Brand Lead',
-      sender_role: 'business',
-      text: "Your deliverables have been received. Thanks for the great content!",
-      created_at: 'Oct 28',
-      read: true,
-      status: 'read'
-    }
-  ],
-  'conv-mamaearth': [
-    {
-      id: 'me1',
-      conversation_id: 'conv-mamaearth',
-      sender_id: 'biz-mamaearth',
-      sender_name: 'Mamaearth Outreach',
-      sender_role: 'business',
-      text: "Are you interested in our new skincare campaign? Budget is ₹18,000.",
-      created_at: 'Oct 25',
-      read: true,
-      status: 'read'
-    }
-  ]
+  const diffDays = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
+  if (diffDays === 1) return 'Yesterday';
+  return date.toLocaleDateString([], { month: 'short', day: 'numeric' });
+};
+
+const inferAttachmentType = (mimeType?: string | null, fileName?: string | null): ChatAttachment['type'] => {
+  const mime = (mimeType || '').toLowerCase();
+  const name = (fileName || '').toLowerCase();
+  if (mime.startsWith('image/') || /\.(png|jpe?g|gif|webp|svg)$/.test(name)) return 'image';
+  if (mime.startsWith('audio/') || /\.(mp3|wav|ogg|m4a)$/.test(name)) return 'audio';
+  return 'file';
+};
+
+const mapRawConversation = (raw: RawConversation): ChatConversation => {
+  const participant = raw.other_participant;
+  const partnerName = participant?.name || (participant?.username ? `@${participant.username}` : 'Marketplace Partner');
+  const partnerAvatar = participant?.avatar || '';
+  const timestamp = raw.last_message_at || raw.updated_at || raw.created_at;
+
+  return {
+    id: raw.id,
+    business_user_id: raw.business_user_id,
+    creator_user_id: raw.creator_user_id,
+    business_id: raw.business_user_id,
+    business_name: partnerName,
+    business_logo: partnerAvatar,
+    business_category: participant?.role === 'influencer' ? 'Creator' : 'Business Partner',
+    other_participant: participant || null,
+    is_verified: Boolean(participant?.user_id),
+    is_online: false,
+    last_message: raw.last_message || (raw.collaboration_id ? 'Collaboration chat opened' : 'No messages yet'),
+    last_message_at: formatChatTimestamp(timestamp),
+    last_message_iso: timestamp,
+    unread_count: Number(raw.unread_count || 0),
+    collaboration_id: raw.collaboration_id || null,
+    campaign_id: raw.campaign_id || null,
+    campaign_name: raw.collaboration_id ? 'Active Collaboration' : raw.campaign_id ? 'Campaign Discussion' : undefined,
+    campaign_status: raw.collaboration_id ? 'Connected' : undefined,
+    status: raw.status || 'active',
+    category: raw.collaboration_id ? 'collaborations' : 'brands',
+  };
+};
+
+const mapRawMessage = (raw: RawMessage, participantNameMap?: Record<string, string>): ChatMessageItem => {
+  const senderRole = raw.sender_role || 'user';
+  const resolvedName =
+    participantNameMap?.[raw.sender_id] ||
+    (senderRole === 'business' ? 'Business Partner' : senderRole === 'influencer' ? 'Creator' : 'Participant');
+
+  return {
+    id: raw.id,
+    conversation_id: raw.conversation_id,
+    sender_id: raw.sender_id,
+    sender_name: resolvedName,
+    sender_role: senderRole,
+    message_type: raw.message_type || 'text',
+    text: raw.text || '',
+    attachments: Array.isArray(raw.attachments)
+      ? raw.attachments.map((att, idx) => ({
+        id: `att-${raw.id}-${idx}`,
+        name: att.file_name || 'Attachment',
+        url: att.url,
+        type: inferAttachmentType(att.mime_type, att.file_name),
+        size: att.file_size ? `${Math.max(1, Math.round(att.file_size / 1024))} KB` : undefined,
+        mime_type: att.mime_type || undefined,
+        file_size: att.file_size || undefined,
+      }))
+      : [],
+    created_at: formatChatTimestamp(raw.created_at),
+    created_at_iso: raw.created_at,
+    read: Boolean(raw.read),
+    read_at: raw.read_at || null,
+    status: raw.read ? 'read' : 'delivered',
+  };
 };
 
 export const chatService = {
-  getStorageKey(userId?: string): string {
-    return userId ? `${STORAGE_KEY_PREFIX}${userId}` : `${STORAGE_KEY_PREFIX}guest`;
+  async listConversationsWithRecommendations(): Promise<ConversationListResult> {
+    const res = await api.get('/api/v1/chats/conversations');
+    const data = res.data || {};
+    const rawConvs: RawConversation[] = Array.isArray(data.data) ? data.data : [];
+    const recommendedBusinesses: RecommendedChatBusiness[] = Array.isArray(data.recommended_businesses)
+      ? data.recommended_businesses
+      : [];
+
+    return {
+      conversations: rawConvs.map(mapRawConversation),
+      recommendedBusinesses,
+      unreadTotal: Number(data.unread_total ?? rawConvs.reduce((acc, c) => acc + Number(c.unread_count || 0), 0)),
+    };
   },
 
-  async getConversations(userId?: string): Promise<ChatConversation[]> {
-    if (typeof window === 'undefined') return INITIAL_CONVERSATIONS;
-    
-    try {
-      const stored = localStorage.getItem(this.getStorageKey(userId));
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed;
-        }
-      }
-    } catch {}
-
-    // Initialize with default template
-    if (typeof window !== 'undefined') {
-      try {
-        localStorage.setItem(this.getStorageKey(userId), JSON.stringify(INITIAL_CONVERSATIONS));
-      } catch {}
-    }
-    return INITIAL_CONVERSATIONS;
+  async getConversations(_userId?: string): Promise<ChatConversation[]> {
+    const res = await this.listConversationsWithRecommendations();
+    return res.conversations;
   },
 
-  async getMessages(conversationId: string, userId?: string): Promise<ChatMessageItem[]> {
-    if (typeof window === 'undefined') return INITIAL_MESSAGES[conversationId] || [];
+  async getConversationById(conversationId: string): Promise<ChatConversation> {
+    const res = await api.get(`/api/v1/chats/conversations/${encodeURIComponent(conversationId)}`);
+    return mapRawConversation(res.data as RawConversation);
+  },
 
-    try {
-      const stored = localStorage.getItem(`${this.getStorageKey(userId)}_msgs_${conversationId}`);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed)) {
-          return parsed;
-        }
-      }
-    } catch {}
+  async createOrGetConversation(payload: {
+    target_user_id?: string;
+    business_user_id?: string;
+    creator_user_id?: string;
+    collaboration_id?: string;
+    campaign_id?: string;
+    initial_message?: string;
+  }): Promise<ChatConversation> {
+    const res = await api.post('/api/v1/chats/conversations', payload);
+    return mapRawConversation(res.data as RawConversation);
+  },
 
-    const defaultMsgs = INITIAL_MESSAGES[conversationId] || [];
-    if (typeof window !== 'undefined' && defaultMsgs.length > 0) {
-      try {
-        localStorage.setItem(`${this.getStorageKey(userId)}_msgs_${conversationId}`, JSON.stringify(defaultMsgs));
-      } catch {}
-    }
-    return defaultMsgs;
+  async getMessages(
+    conversationId: string,
+    _userId?: string,
+    limit: number = 50,
+    beforeId?: string,
+    participantNameMap?: Record<string, string>
+  ): Promise<ChatMessageItem[]> {
+    const params = new URLSearchParams();
+    params.append('limit', String(limit));
+    if (beforeId) params.append('before_id', beforeId);
+
+    const res = await api.get(
+      `/api/v1/chats/conversations/${encodeURIComponent(conversationId)}/messages?${params.toString()}`
+    );
+    const rawList: RawMessage[] = Array.isArray(res.data) ? res.data : [];
+    return rawList.map((m) => mapRawMessage(m, participantNameMap));
   },
 
   async sendMessage(
-    conversationId: string, 
-    text: string, 
-    senderName: string = 'Creator',
-    userId?: string,
+    conversationId: string,
+    text: string,
+    _senderName: string = 'User',
+    _userId?: string,
     attachments?: ChatAttachment[]
   ): Promise<ChatMessageItem> {
-    const now = new Date();
-    const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
-    const newMsg: ChatMessageItem = {
-      id: `msg-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
-      conversation_id: conversationId,
-      sender_id: userId || 'influencer',
-      sender_name: senderName,
-      sender_role: 'influencer',
-      text: text.trim(),
-      attachments,
-      created_at: timeStr,
-      read: true,
-      status: 'sent'
+    const payload = {
+      text: text.trim() || undefined,
+      message_type: attachments && attachments.length > 0 ? 'attachment' : 'text',
+      attachments: (attachments || []).map((a) => ({
+        url: a.url,
+        file_name: a.name,
+        file_size: a.file_size,
+        mime_type: a.mime_type,
+      })),
     };
 
-    if (typeof window !== 'undefined') {
-      try {
-        // 1. Update message list
-        const currentMsgs = await this.getMessages(conversationId, userId);
-        const updatedMsgs = [...currentMsgs, newMsg];
-        localStorage.setItem(`${this.getStorageKey(userId)}_msgs_${conversationId}`, JSON.stringify(updatedMsgs));
-
-        // 2. Update conversation snippet
-        const convs = await this.getConversations(userId);
-        const updatedConvs = convs.map(c => {
-          if (c.id === conversationId) {
-            return {
-              ...c,
-              last_message: text.trim() || (attachments?.length ? 'Sent an attachment' : ''),
-              last_message_at: timeStr
-            };
-          }
-          return c;
-        });
-        localStorage.setItem(this.getStorageKey(userId), JSON.stringify(updatedConvs));
-      } catch (err) {
-        console.error('Failed to save message:', err);
-      }
-    }
-
-    return newMsg;
+    const res = await api.post(
+      `/api/v1/chats/conversations/${encodeURIComponent(conversationId)}/messages`,
+      payload
+    );
+    return mapRawMessage(res.data as RawMessage);
   },
 
-  async markConversationAsRead(conversationId: string, userId?: string): Promise<void> {
-    if (typeof window === 'undefined') return;
+  async markConversationAsRead(conversationId: string, _userId?: string): Promise<void> {
+    await api.patch(`/api/v1/chats/conversations/${encodeURIComponent(conversationId)}/read`);
+  },
+
+  async getTotalUnreadCount(_userId?: string): Promise<number> {
     try {
-      const convs = await this.getConversations(userId);
-      const updated = convs.map(c => {
-        if (c.id === conversationId) {
-          return { ...c, unread_count: 0 };
-        }
-        return c;
-      });
-      localStorage.setItem(this.getStorageKey(userId), JSON.stringify(updated));
-
-      // Mark messages read
-      const msgs = await this.getMessages(conversationId, userId);
-      const updatedMsgs = msgs.map(m => ({ ...m, read: true, status: 'read' as const }));
-      localStorage.setItem(`${this.getStorageKey(userId)}_msgs_${conversationId}`, JSON.stringify(updatedMsgs));
-    } catch {}
+      const result = await this.listConversationsWithRecommendations();
+      return result.unreadTotal;
+    } catch {
+      return 0;
+    }
   },
 
-  async getTotalUnreadCount(userId?: string): Promise<number> {
-    const convs = await this.getConversations(userId);
-    return convs.reduce((sum, c) => sum + (c.unread_count || 0), 0);
+  async connectDealToChat(
+    deal: {
+      id: string;
+      business_user_id?: string;
+      creator_user_id?: string;
+      collaboration_id?: string;
+      campaign_id?: string;
+      business_name?: string;
+      business_logo?: string;
+      campaign_name?: string;
+      budget?: number;
+      deliverables?: string[];
+      initial_pitch?: string;
+    },
+    _userId?: string
+  ): Promise<string> {
+    const targetUserId = deal.business_user_id || deal.creator_user_id;
+    if (!targetUserId && !(deal.business_user_id && deal.creator_user_id)) {
+      throw new Error('Cannot start conversation without a valid participant account ID.');
+    }
+
+    const conv = await this.createOrGetConversation({
+      target_user_id: targetUserId,
+      business_user_id: deal.business_user_id,
+      creator_user_id: deal.creator_user_id,
+      collaboration_id: deal.collaboration_id,
+      campaign_id: deal.campaign_id || deal.id,
+      initial_message: deal.initial_pitch,
+    });
+    return conv.id;
   },
 
-  async connectDealToChat(deal: {
-    id: string;
-    business_name: string;
-    business_logo?: string;
-    campaign_name: string;
-    budget?: number;
-    deliverables?: string[];
-    initial_pitch?: string;
-  }, userId?: string): Promise<string> {
-    const convs = await this.getConversations(userId);
-    const existing = convs.find(c => c.business_name.toLowerCase() === deal.business_name.toLowerCase());
-    
-    if (existing) {
-      return existing.id;
-    }
-
-    const newConvId = `conv-${Date.now()}`;
-    const newConv: ChatConversation = {
-      id: newConvId,
-      business_id: `biz-${Date.now()}`,
-      business_name: deal.business_name,
-      business_logo: deal.business_logo || 'https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=200&q=80',
-      is_verified: true,
-      is_online: true,
-      last_message: deal.initial_pitch || `Connected regarding ${deal.campaign_name}`,
-      last_message_at: 'Just now',
-      unread_count: 0,
-      campaign_id: deal.id,
-      campaign_name: deal.campaign_name,
-      campaign_budget: deal.budget,
-      campaign_deliverables: deal.deliverables,
-      campaign_status: 'Offer Sent',
-      category: 'brands'
-    };
-
-    if (typeof window !== 'undefined') {
-      const updated = [newConv, ...convs];
-      localStorage.setItem(this.getStorageKey(userId), JSON.stringify(updated));
-
-      if (deal.initial_pitch) {
-        const welcomeMsg: ChatMessageItem = {
-          id: `msg-${Date.now()}`,
-          conversation_id: newConvId,
-          sender_id: userId || 'influencer',
-          sender_name: 'Creator',
-          sender_role: 'influencer',
-          text: deal.initial_pitch,
-          created_at: 'Just now',
-          read: true,
-          status: 'sent'
-        };
-        localStorage.setItem(`${this.getStorageKey(userId)}_msgs_${newConvId}`, JSON.stringify([welcomeMsg]));
-      }
-    }
-
-    return newConvId;
-  }
+  getConversationWebSocketUrl(conversationId: string, accessToken: string): string {
+    const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000';
+    const wsBase = baseUrl.replace(/^http/i, 'ws').replace(/\/+$/, '');
+    return `${wsBase}/api/v1/chats/ws/${encodeURIComponent(conversationId)}?token=${encodeURIComponent(accessToken)}`;
+  },
 };
-
