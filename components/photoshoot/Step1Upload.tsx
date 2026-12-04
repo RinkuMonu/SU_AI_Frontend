@@ -495,7 +495,7 @@ export const Step1Upload: React.FC<Step1UploadProps> = ({
                 className="px-5 py-2.5 rounded-full border border-[#8b5cf6]/35 hover:border-[#8b5cf6]/70 text-purple-100 hover:text-white text-xs font-normal flex items-center gap-2 transition-all cursor-pointer shadow-md"
               >
                 <UploadCloud className="w-4 h-4 text-purple-300" />
-                <span>Upload Photo</span>
+                <span>Upload photo</span>
               </button>
 
               <button

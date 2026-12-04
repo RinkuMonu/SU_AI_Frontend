@@ -258,7 +258,7 @@ export const Step3StyleAndModel: React.FC<Step3StyleAndModelProps> = ({
                       />
                     ) : (
                       <div className="w-full h-full bg-gradient-to-br from-purple-900/20 to-black/80 flex flex-col items-center justify-center text-text-muted p-2">
-                        <UserCheck className="w-7 h-7 text-purple-300 mb-1" />
+                        <UserCheck className="ww-7 h-7 text-purple-300 mb-1" />
                         <span className="text-[11px] text-center text-white font-normal">{model.name}</span>
                       </div>
                     )}
