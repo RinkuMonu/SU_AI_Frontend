@@ -739,9 +739,11 @@ export default function AIPostPage() {
         hashtags: editedHashtags.split(" ").filter(t => t.trim() !== "").map(t => t.replace("#", ""))
       };
       await api.post("/api/v1/content/save", { post: postToSave });
-      setPublishSuccessMessage("Post saved successfully to your Content Library!");
+      setPublishSuccessMessage("Post Saved Successfully! ✓");
+      setTimeout(() => setPublishSuccessMessage(null), 4000);
     } catch (e) {
-      setPublishSuccessMessage("Saved to local drafts.");
+      setPublishSuccessMessage("Saved Successfully to local drafts! ✓");
+      setTimeout(() => setPublishSuccessMessage(null), 4000);
     }
   };
 
@@ -800,8 +802,8 @@ export default function AIPostPage() {
         caption: `${editedCaption}\n\n${editedCta}\n\n${editedHashtags}`.trim(),
       });
       
-      setPublishSuccessMessage(`Successfully Published to ${targetName}!`);
-      setTimeout(() => setPublishSuccessMessage(null), 8000);
+      setPublishSuccessMessage(`Published Successfully to ${targetName}! ✓`);
+      setTimeout(() => setPublishSuccessMessage(null), 5000);
     } catch (e: any) {
       console.error(`Error publishing to ${targetName}:`, e);
       let errMsg = e.response?.data?.detail || e.message || `Failed to publish to ${targetName}. Please check account connection.`;
@@ -1874,7 +1876,15 @@ export default function AIPostPage() {
         open={!!publishSuccessMessage}
         onClose={() => setPublishSuccessMessage(null)}
         type="success"
-        title="Published Successfully"
+        title={
+          publishSuccessMessage?.includes("Saved") 
+            ? "Saved Successfully" 
+            : publishSuccessMessage?.includes("Published") 
+            ? "Published Successfully" 
+            : publishSuccessMessage?.includes("scheduled")
+            ? "Scheduled Successfully"
+            : "Success"
+        }
         message={publishSuccessMessage || ""}
       />
     </main>
