@@ -177,13 +177,13 @@ export default function InfluencerPortfolioPage() {
   const niches: string[] = Array.isArray(profile?.niches) && profile.niches.length > 0
     ? profile.niches
     : profile?.category
-    ? [profile.category]
-    : [];
+      ? [profile.category]
+      : [];
 
   const rawVerStatus = String(
     (profile as any)?.verification_status ||
-      dashboard?.profile?.verification_status ||
-      ((profile as any)?.is_verified ? "VERIFIED" : "UNVERIFIED")
+    dashboard?.profile?.verification_status ||
+    ((profile as any)?.is_verified ? "VERIFIED" : "UNVERIFIED")
   ).toUpperCase();
   const isVerified = rawVerStatus === "VERIFIED";
 
