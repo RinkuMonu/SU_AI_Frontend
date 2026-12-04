@@ -398,7 +398,7 @@ export function FeatureExpansionSections({
             <span className={`mb-3 inline-block text-xs font-medium uppercase tracking-[0.18em] sm:text-sm ${isDark ? 'text-indigo-300' : (content.accentLightTextClass ?? 'text-indigo-600')}`}>
               {content.eyebrow}
             </span>
-            <h2 className="text-2xl sm:text-3xl md:text-[36px] font-semibold tracking-tight leading-tight">
+            <h2 className="text-2xl min-[375px]:text-[26px] font-normal tracking-tight leading-tight sm:text-3xl md:text-4xl lg:text-[38px] xl:text-[44px] 2xl:text-5xl">
               Keep the plan, content, and next steps connected.
             </h2>
             <p className={`mx-auto mt-4 max-w-2xl text-xs sm:text-sm md:text-base lg:text-[17px] leading-relaxed sm:leading-7 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
@@ -485,7 +485,7 @@ export function FeatureExpansionSections({
             <p className={`mb-3 text-xs sm:text-sm font-medium uppercase tracking-[0.18em] ${content.dark ? 'text-violet-300' : (content.accentLightTextClass ?? 'text-violet-700')}`}>
               {content.eyebrow}
             </p>
-            <h2 className="text-2xl sm:text-3xl md:text-[36px] font-semibold tracking-tight leading-tight">{content.title}</h2>
+            <h2 className="text-2xl min-[375px]:text-[26px] font-normal tracking-tight leading-tight sm:text-3xl md:text-4xl lg:text-[40px]">{content.title}</h2>
             <p className={`mt-4 text-sm leading-relaxed sm:text-base sm:leading-7 font-normal ${mutedTextClass}`}>{content.description}</p>
           </div>
           <div className="grid gap-6 md:grid-cols-3">
@@ -592,7 +592,7 @@ export function FeatureExpansionSections({
             <p className="mb-3 text-xs sm:text-sm font-medium uppercase tracking-[0.18em] text-white/90">
               A simple workflow
             </p>
-            <h2 className="text-2xl sm:text-3xl md:text-[36px] font-semibold tracking-tight leading-tight">From first step to finished work.</h2>
+            <h2 className="text-2xl min-[375px]:text-[26px] font-normal tracking-tight leading-tight sm:text-3xl md:text-4xl lg:text-[40px]">From first step to finished work.</h2>
           </div>
           <ol className="grid gap-5 md:grid-cols-3">
             {content.steps.map((step, index) => (
@@ -632,7 +632,7 @@ export function FeatureExpansionSections({
             <p className={`mb-3 text-xs sm:text-sm font-medium uppercase tracking-[0.18em] ${content.dark ? 'text-violet-300' : (content.accentLightTextClass ?? 'text-violet-700')}`}>
               Frequently asked questions
             </p>
-            <h2 className="text-2xl sm:text-3xl md:text-[36px] font-semibold tracking-tight leading-tight">A few helpful details.</h2>
+            <h2 className="text-2xl min-[375px]:text-[26px] font-normal tracking-tight leading-tight sm:text-3xl md:text-4xl lg:text-[40px]">A few helpful details.</h2>
           </div>
           <div className="space-y-3">
             {content.faqs.map((faq) => (
@@ -644,7 +644,7 @@ export function FeatureExpansionSections({
                     : 'border-slate-200 bg-white hover:border-indigo-300 hover:shadow-md'
                 }`}
               >
-                <summary className="cursor-pointer pr-6 sm:pr-8 text-base sm:text-lg font-medium hover:text-indigo-400 transition-colors">
+                <summary className="cursor-pointer pr-6 sm:pr-8 text-base sm:text-lg font-medium hover:text-indigo-500 transition-colors">
                   {faq.title}
                 </summary>
                 <p className={`mt-2.5 text-[13px] sm:text-sm leading-relaxed ${mutedTextClass}`}>{faq.description}</p>

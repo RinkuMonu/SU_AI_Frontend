@@ -1,6 +1,7 @@
 import api from '@/lib/api';
 import { User } from '@/types';
 import { OnboardingService } from '@/services/onboarding.service';
+import { sanitizeUserNames } from '@/lib/user-name';
 
 export interface SignupRequest {
   name: string;
@@ -216,24 +217,11 @@ export const authService = {
         userProfile = uRes.data?.data || uRes.data?.user || uRes.data || {};
       } catch (_) {}
 
-      const resolvedName =
-        rawUser.name ||
-        userProfile.name ||
-        rawUser.fullName ||
-        userProfile.fullName ||
-        rawUser.full_name ||
-        userProfile.full_name ||
-        (rawUser.first_name ? `${rawUser.first_name} ${rawUser.last_name || ''}`.trim() : '') ||
-        (userProfile.first_name ? `${userProfile.first_name} ${userProfile.last_name || ''}`.trim() : '') ||
-        (rawUser.firstName ? `${rawUser.firstName} ${rawUser.lastName || ''}`.trim() : '') ||
-        (userProfile.firstName ? `${userProfile.firstName} ${userProfile.lastName || ''}`.trim() : '') ||
-        rawUser.username ||
-        userProfile.username ||
-        '';
-
-      const parts = resolvedName ? resolvedName.split(/\s+/) : [];
-      const resolvedFirst = rawUser.firstName || userProfile.firstName || rawUser.first_name || userProfile.first_name || parts[0] || '';
-      const resolvedLast = rawUser.lastName || userProfile.lastName || rawUser.last_name || userProfile.last_name || parts.slice(1).join(' ') || '';
+      const {
+        firstName: resolvedFirst,
+        lastName: resolvedLast,
+        fullName: resolvedName,
+      } = sanitizeUserNames(userProfile, rawUser);
       const resolvedPhone = rawUser.phone || userProfile.phone || rawUser.phone_number || userProfile.phone_number || rawUser.contactNumber || userProfile.contactNumber || rawUser.mobile || userProfile.mobile || '';
       const resolvedEmail = rawUser.email || userProfile.email || '';
 
@@ -338,8 +326,22 @@ export const authService = {
       const vToken = resData?.phone_verification_token || resData?.verification_token;
       const authToken = resData?.access_token || resData?.token || resData?.accessToken;
 
+      const rawUser = resData?.user;
+      const sanitizedUser = rawUser
+        ? (() => {
+            const cleanNames = sanitizeUserNames(rawUser);
+            return {
+              ...rawUser,
+              name: cleanNames.fullName,
+              fullName: cleanNames.fullName,
+              firstName: cleanNames.firstName,
+              lastName: cleanNames.lastName,
+            };
+          })()
+        : undefined;
+
       return {
-        user: resData?.user,
+        user: sanitizedUser,
         is_new_user: Boolean(resData?.is_new_user ?? resData?.isNewUser),
         status: resData?.status || 'success',
         message: resData?.detail || resData?.message || 'Mobile OTP verified successfully.',

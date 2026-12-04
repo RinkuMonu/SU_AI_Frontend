@@ -389,7 +389,7 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
             </Button>
           )}
           <Button variant="default" size="sm" asChild>
-            <Link href="/download">Get the App</Link>
+            <a href="https://play.google.com/store/apps/details?id=com.dhandagrow" target="_blank" rel="noopener noreferrer">Get the App</a>
           </Button>
         </div>
 
@@ -468,6 +468,7 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
 
           <Link
             href="/#blog"
+            scroll={false}
             onClick={(e) => {
               closeMobileMenu();
               handleAnchorClick(e, '/#blog');
@@ -478,6 +479,7 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
           </Link>
           <Link
             href="/#pricing"
+            scroll={false}
             onClick={(e) => {
               closeMobileMenu();
               handleAnchorClick(e, '/#pricing');
@@ -488,6 +490,7 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
           </Link>
           <Link
             href="/#contact"
+            scroll={false}
             onClick={(e) => {
               closeMobileMenu();
               handleAnchorClick(e, '/#contact');
@@ -533,7 +536,7 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
               </Button>
             )}
             <Button variant="default" className="w-full sm:flex-1 h-10 text-sm font-medium" asChild>
-              <Link href="/download" onClick={closeMobileMenu}>Get the App</Link>
+              <a href="https://play.google.com/store/apps/details?id=com.dhandagrow" target="_blank" rel="noopener noreferrer" onClick={closeMobileMenu}>Get the App</a>
             </Button>
           </div>
         </div>

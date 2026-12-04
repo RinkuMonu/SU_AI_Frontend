@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useSyncExternalStore } from 'react';
+import React, { useState, useEffect, useSyncExternalStore, useRef, useMemo } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { 
@@ -16,18 +16,19 @@ import {
   Menu, 
   X, 
   ShieldCheck,
-  Headphones,
-  Wallet,
-  Star,
-  Target
+  ArrowLeft,
+  CheckCircle2,
+  Search,
+  Bell,
+  CheckCheck,
+  ArrowRight,
+  Headphones
 } from 'lucide-react';
 import { useAuth } from '@/components/auth/AuthProvider';
 import influencerService, { InfluencerProfile } from '@/services/influencer.service';
 import { chatService } from '@/services/chat.service';
 import { influencerSocialService } from '@/services/influencer-social.service';
 import { creatorOnboardingService } from '@/services/creator-onboarding.service';
-import api from '@/lib/api';
-import { OnboardingPaymentGate } from '@/components/influencer/OnboardingPaymentGate';
 
 interface NavItem {
   name: string;
@@ -58,6 +59,44 @@ interface LayoutUserExtras {
   image?: string;
 }
 
+interface LayoutNotification {
+  id: string;
+  title: string;
+  description: string;
+  timestamp: string;
+  href: string;
+  type: 'offer' | 'collaboration' | 'message';
+}
+
+const ROUTE_HEADER_META: Array<{ match: string; title: string; subtitle: string; exact?: boolean }> = [
+  { match: '/influencer', exact: true, title: 'Creator Dashboard', subtitle: 'Manage collaborations, opportunities, and notifications' },
+  { match: '/influencer/opportunities', title: 'Opportunities', subtitle: 'Explore local businesses and collaboration briefs' },
+  { match: '/influencer/collaborations', title: 'My Collaborations', subtitle: 'Track active brand deals, milestones, and deliverables' },
+  { match: '/influencer/chats', title: 'Chats', subtitle: 'Direct conversations with brands and partners' },
+  { match: '/influencer/portfolio', title: 'Portfolio', subtitle: 'Showcase your best reels, campaigns, and creator stats' },
+  { match: '/influencer/ai-studio', title: 'AI Content Studio', subtitle: 'Generate viral scripts, hooks, and captions with AI' },
+  { match: '/influencer/analytics', title: 'Analytics', subtitle: 'Monitor reach, engagement, and audience growth' },
+  { match: '/influencer/profile', title: 'Profile & Settings', subtitle: 'Manage your creator profile, handle, and preferences' },
+  { match: '/influencer/notifications', title: 'Notifications', subtitle: 'Stay updated with brand offers, deliverables, and chats' },
+  { match: '/influencer/earnings', title: 'Earnings & Payouts', subtitle: 'Track milestone payouts and campaign earnings' },
+  { match: '/influencer/social-accounts', title: 'Social Accounts', subtitle: 'Connect and verify your social media channels' },
+  { match: '/influencer/brand-offers', title: 'Brand Offers', subtitle: 'Review incoming brand invitations and campaign pitches' },
+  { match: '/influencer/agreements', title: 'Agreements', subtitle: 'Review and sign creator collaboration agreements' },
+];
+
+const formatRelativeNotifTime = (ts?: string) => {
+  if (!ts) return 'Recently';
+  const date = new Date(ts);
+  if (Number.isNaN(date.getTime())) return 'Recently';
+  const diffMin = Math.floor((Date.now() - date.getTime()) / 60000);
+  if (diffMin < 1) return 'Just now';
+  if (diffMin < 60) return `${diffMin}m ago`;
+  const diffHr = Math.floor(diffMin / 60);
+  if (diffHr < 24) return `${diffHr}h ago`;
+  const diffDays = Math.floor(diffHr / 24);
+  if (diffDays < 7) return `${diffDays}d ago`;
+  return date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+};
 export default function InfluencerLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { logout, user } = useAuth();
@@ -66,23 +105,99 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
   const [profile, setProfile] = useState<InfluencerProfile | null>(null);
+  const [dashboardData, setDashboardData] = useState<InfluencerDashboardData | null>(null);
+  const [hiringRequests, setHiringRequests] = useState<HiringRequest[]>([]);
   const [unreadChatCount, setUnreadChatCount] = useState<number>(0);
-  const [needsOnboardingPayment, setNeedsOnboardingPayment] = useState(false);
-
-  useEffect(() => {
-    if (!userId) return;
-    api.get('/api/v1/influencer/onboarding/payment-status')
-      .then((res) => {
-        if (res.data?.required === true && res.data?.has_dashboard_access === false) {
-          setNeedsOnboardingPayment(true);
-        } else {
-          setNeedsOnboardingPayment(false);
-        }
-      })
-      .catch(() => {});
-  }, [userId]);
   const [isVerified, setIsVerified] = useState(false);
   const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
+  const [snackbarVariant, setSnackbarVariant] = useState<'signup' | 'login' | null>(null);
+  const [snackbarBarActive, setSnackbarBarActive] = useState(false);
+  const [headerSearchQuery, setHeaderSearchQuery] = useState('');
+  const [showHeaderSearch, setShowHeaderSearch] = useState(false);
+  const [showNotifications, setShowNotifications] = useState(false);
+  const [readNotificationIds, setReadNotificationIds] = useState<Record<string, boolean>>({});
+  const contentWrapperRef = useRef<HTMLDivElement>(null);
+  const notificationRef = useRef<HTMLDivElement>(null);
+
+  // Sync Lenis scroll dimensions whenever dashboard content loads or changes height
+  useEffect(() => {
+    if (typeof window === 'undefined' || !contentWrapperRef.current) return;
+    const el = contentWrapperRef.current;
+    const resizeLenis = () => {
+      const lenis = (window as any).__lenis || (window as any).lenis;
+      if (lenis && typeof lenis.resize === 'function') {
+        lenis.resize();
+      }
+    };
+    resizeLenis();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => resizeLenis());
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [pathname]);
+
+  const handleDismissSnackbar = React.useCallback(() => {
+    setSnackbarVariant(null);
+    setSnackbarBarActive(false);
+    try {
+      if (typeof window !== 'undefined') {
+        sessionStorage.removeItem('dhandagrow_creator_signup_snackbar');
+        sessionStorage.removeItem('dhandagrow_creator_login_snackbar');
+      }
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    let clearTimer: number | undefined;
+    try {
+      const fromOnboarding = sessionStorage.getItem('dhandagrow_creator_signup_snackbar') === '1';
+      const fromLogin = sessionStorage.getItem('dhandagrow_creator_login_snackbar') === '1';
+
+      if (fromOnboarding) {
+        setSnackbarVariant('signup');
+        clearTimer = window.setTimeout(() => {
+          try {
+            sessionStorage.removeItem('dhandagrow_creator_signup_snackbar');
+            sessionStorage.removeItem('dhandagrow_creator_login_snackbar');
+          } catch {}
+        }, 250);
+      } else if (fromLogin) {
+        setSnackbarVariant('login');
+        clearTimer = window.setTimeout(() => {
+          try {
+            sessionStorage.removeItem('dhandagrow_creator_login_snackbar');
+          } catch {}
+        }, 250);
+      }
+    } catch {}
+
+    return () => {
+      if (clearTimer !== undefined) {
+        window.clearTimeout(clearTimer);
+      }
+    };
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!snackbarVariant) {
+      setSnackbarBarActive(false);
+      return;
+    }
+
+    const startTimer = window.setTimeout(() => {
+      setSnackbarBarActive(true);
+    }, 40);
+
+    const closeTimer = window.setTimeout(() => {
+      handleDismissSnackbar();
+    }, 4500);
+
+    return () => {
+      window.clearTimeout(startTimer);
+      window.clearTimeout(closeTimer);
+    };
+  }, [snackbarVariant, handleDismissSnackbar]);
 
   useEffect(() => {
     // Instant fallback from local onboarding cache if available
@@ -111,14 +226,25 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
     }).catch(() => setIsVerified(false));
 
     influencerService.getDashboard().then((res) => {
-      if (res?.success && res.data && typeof res.data.unread_chat_count === 'number') {
-        setUnreadChatCount(res.data.unread_chat_count);
+      if (res?.success && res.data) {
+        setDashboardData(res.data);
+        if (typeof res.data.unread_chat_count === 'number') {
+          setUnreadChatCount(res.data.unread_chat_count);
+        }
       }
     }).catch(() => {
       chatService.getTotalUnreadCount(userId).then((count) => {
         setUnreadChatCount(count || 0);
       }).catch(() => {});
     });
+
+    marketplaceService.getMyHiringRequests().then((res) => {
+      if (Array.isArray(res)) {
+        setHiringRequests(res);
+      } else if (res && Array.isArray((res as any).data)) {
+        setHiringRequests((res as any).data);
+      }
+    }).catch(() => {});
   }, [user, userId, pathname]);
 
   // STRICT 8 NAVIGATION ITEMS SPECIFIED BY REQUIREMENT B
@@ -130,9 +256,6 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
     { name: 'Portfolio', href: '/influencer/portfolio', icon: FolderGit2 },
     { name: 'AI Content Studio', href: '/influencer/ai-studio', icon: Sparkles },
     { name: 'Analytics', href: '/influencer/analytics', icon: BarChart3 },
-    { name: 'Smart Business Matching', href: '/influencer/matching', icon: Target },
-    { name: 'Reviews & Reputation', href: '/influencer/reviews', icon: Star },
-    { name: 'Earnings & Payments', href: '/influencer/earnings', icon: Wallet },
     { name: 'Support', href: '/influencer/support', icon: Headphones },
     { name: 'Profile & Settings', href: '/influencer/profile', icon: Settings },
   ];
@@ -334,11 +457,7 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
       {/* Main Content Area */}
       <div className={`w-full md:pl-64 flex flex-col bg-[#08090d] min-w-0 ${isChats ? 'h-[calc(100dvh-4rem)] md:h-auto md:min-h-screen overflow-hidden md:overflow-x-hidden' : 'min-h-screen overflow-x-hidden'}`}>
         <main className={`flex-1 w-full max-w-7xl mx-auto min-w-0 flex flex-col ${isChats ? 'p-0 sm:p-5 md:p-6 h-full' : isPortfolio ? 'p-3 sm:p-5 md:p-6 pb-1 sm:pb-2' : 'p-3 sm:p-5 md:p-6'}`}>
-          {needsOnboardingPayment ? (
-            <OnboardingPaymentGate onSuccess={() => setNeedsOnboardingPayment(false)} />
-          ) : (
-            children
-          )}
+          {children}
         </main>
       </div>
     </div>

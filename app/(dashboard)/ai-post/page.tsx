@@ -823,7 +823,7 @@ export default function AIPostPage() {
   const effectiveBrandName = loadedBrandKit?.business_name || user?.businessName || user?.name || "My Brand";
 
   return (
-    <main className="py-6 sm:py-8 px-3 sm:px-6 max-w-[1520px] 2xl:max-w-[1680px] mx-auto space-y-6">
+    <main className="py-6 sm:py-8 px-3 sm:px-6 max-w-[1520px] 2xl:max-w-[1680px] mx-auto space-y-6 animate-in fade-in duration-500">
       
       {/* ──────────────────────────────────────────────────
           Page Header with "My Posts" Library Action
@@ -854,7 +854,7 @@ export default function AIPostPage() {
           Content Type Selection Cards (Square Shape matching Image 1 & Colors matching Image 3)
          ────────────────────────────────────────────────── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-        {CONTENT_TYPES.map((type) => {
+        {CONTENT_TYPES.map((type, index) => {
           const Icon = type.icon;
           const isSelected = selectedContentType === type.id;
           return (
@@ -867,29 +867,30 @@ export default function AIPostPage() {
                 backgroundImage: isSelected
                   ? "linear-gradient(135deg, #16182c 0%, #0d0f1b 100%)"
                   : "none",
+                animationDelay: `${index * 100}ms`,
               }}
-              className={`relative p-5 rounded-2xl border text-left transition-all duration-200 cursor-pointer flex flex-col justify-between group min-h-[145px] ${
+              className={`relative p-5 rounded-2xl border text-left transition-all duration-300 cursor-pointer flex flex-col justify-between group min-h-[145px] animate-in fade-in slide-in-from-bottom-4 ${
                 isSelected
-                  ? "border-[#8b5cf6] shadow-lg shadow-[#7c3aed]/20 ring-1 ring-[#8b5cf6]/60"
-                  : "border-[#282c3f] hover:border-white/20 hover:bg-[#161a2c]"
+                  ? "border-[#8b5cf6] shadow-lg shadow-[#7c3aed]/20 ring-1 ring-[#8b5cf6]/60 scale-[1.02]"
+                  : "border-[#282c3f] hover:border-white/20 hover:bg-[#161a2c] hover:scale-[1.01] hover:shadow-lg hover:shadow-purple-500/10"
               }`}
             >
               <div className="flex items-center justify-between w-full">
                 <div
-                  className={`w-12 h-12 rounded-xl flex items-center justify-center transition-colors ${
+                  className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-300 ${
                     isSelected
-                      ? "bg-[#241445] border border-purple-500/40 text-[#d378fd] shadow-md"
-                      : "bg-[#1b1139] border border-white/5 text-[#d378fd] group-hover:text-white group-hover:bg-[#241445]"
+                      ? "bg-[#241445] border border-purple-500/40 text-[#d378fd] shadow-md shadow-purple-500/30 scale-110"
+                      : "bg-[#1b1139] border border-white/5 text-[#d378fd] group-hover:text-white group-hover:bg-[#241445] group-hover:scale-110 group-hover:shadow-lg group-hover:shadow-purple-500/20"
                   }`}
                 >
-                  <Icon className={`w-6 h-6 text-inherit ${type.filled ? "fill-current" : ""}`} />
+                  <Icon className={`w-6 h-6 text-inherit transition-transform duration-300 group-hover:scale-110 ${type.filled ? "fill-current" : ""}`} />
                 </div>
 
                 <span
-                  className={`px-3.5 py-1 rounded-full text-xs font-normal transition-all ${
+                  className={`px-3.5 py-1 rounded-full text-xs font-normal transition-all duration-300 ${
                     isSelected
-                      ? "bg-[#3b1154] border border-purple-500/40 text-purple-200"
-                      : "bg-[#222634] border border-white/10 text-slate-300 group-hover:border-white/20 group-hover:text-white"
+                      ? "bg-[#3b1154] border border-purple-500/40 text-purple-200 animate-in fade-in slide-in-from-right-2"
+                      : "bg-[#222634] border border-white/10 text-slate-300 group-hover:border-white/20 group-hover:text-white group-hover:bg-[#2a2f42]"
                   }`}
                 >
                   {isSelected ? "Selected" : "Select"}
@@ -1116,11 +1117,12 @@ export default function AIPostPage() {
                       background: isSelected
                         ? "linear-gradient(135deg, #2F1262 0%, #000000 100%)"
                         : "#161a29",
+                      animationDelay: `${idx * 80}ms`,
                     }}
-                    className={`px-8 sm:px-9 py-3 rounded-full border transition-all cursor-pointer font-normal shadow-sm min-w-[170px] text-center ${
+                    className={`px-8 sm:px-9 py-3 rounded-full border transition-all duration-300 cursor-pointer font-normal shadow-sm min-w-[170px] text-center animate-in fade-in slide-in-from-bottom-2 hover:scale-105 hover:-translate-y-0.5 ${
                       isSelected
                         ? "border-[#8b5cf6] text-purple-100 shadow-md shadow-purple-950/50"
-                        : "border-[#2a3045] text-slate-200 hover:bg-[#1f2438] hover:border-slate-400 hover:text-white"
+                        : "border-[#2a3045] text-slate-200 hover:bg-[#1f2438] hover:border-slate-400 hover:text-white hover:shadow-lg"
                     }`}
                   >
                     {s}
@@ -1169,10 +1171,10 @@ export default function AIPostPage() {
                           ? "linear-gradient(135deg, #2F1262 0%, #000000 100%)"
                           : "#141a2e",
                       }}
-                      className={`px-6 sm:px-7 py-2.5 rounded-full text-xs sm:text-sm font-normal whitespace-nowrap transition-all cursor-pointer border shadow-sm ${
+                      className={`px-6 sm:px-7 py-2.5 rounded-full text-xs sm:text-sm font-normal whitespace-nowrap transition-all duration-300 cursor-pointer border shadow-sm hover:scale-105 hover:-translate-y-0.5 ${
                         isSelected
-                          ? "border-[#8b5cf6] text-purple-100 shadow-md shadow-purple-950/50"
-                          : "border-[#26314c] text-slate-300 hover:border-slate-400 hover:text-white hover:bg-[#1a233c]"
+                          ? "border-[#8b5cf6] text-purple-100 shadow-md shadow-purple-950/50 scale-105"
+                          : "border-[#26314c] text-slate-300 hover:border-slate-400 hover:text-white hover:bg-[#1a233c] hover:shadow-lg"
                       }`}
                     >
                       {plat.name}
@@ -1206,10 +1208,10 @@ export default function AIPostPage() {
                           ? "linear-gradient(135deg, #2F1262 0%, #000000 100%)"
                           : "#141a2e",
                       }}
-                      className={`px-6 sm:px-7 py-2.5 rounded-full text-xs sm:text-sm font-normal whitespace-nowrap transition-all cursor-pointer border shadow-sm ${
+                      className={`px-6 sm:px-7 py-2.5 rounded-full text-xs sm:text-sm font-normal whitespace-nowrap transition-all duration-300 cursor-pointer border shadow-sm hover:scale-105 hover:-translate-y-0.5 ${
                         isSelected
-                          ? "border-[#8b5cf6] text-purple-100 shadow-md shadow-purple-950/50"
-                          : "border-[#26314c] text-slate-300 hover:border-slate-400 hover:text-white hover:bg-[#1a233c]"
+                          ? "border-[#8b5cf6] text-purple-100 shadow-md shadow-purple-950/50 scale-105"
+                          : "border-[#26314c] text-slate-300 hover:border-slate-400 hover:text-white hover:bg-[#1a233c] hover:shadow-lg"
                       }`}
                     >
                       {obj.name}

@@ -384,9 +384,33 @@ export const marketplaceService = {
   },
 
   // Agreement
-  getAgreement: async (requestId: string): Promise<{ success: boolean; data: AgreementDocument }> => {
-    const res = await api.get(`/api/v1/marketplace/hiring/${requestId}/agreement`);
-    return res.data;
+  getAgreement: async (
+    requestId: string
+  ): Promise<{ success: boolean; data: AgreementDocument | null; notFound?: boolean; detail?: string }> => {
+    try {
+      const res = await api.get(`/api/v1/marketplace/hiring/${requestId}/agreement`, {
+        validateStatus: (status) => (status >= 200 && status < 300) || status === 404,
+      });
+      if (res.status === 404) {
+        return {
+          success: false,
+          data: null,
+          notFound: true,
+          detail: res.data?.detail || 'Agreement has not been generated for this hiring request yet.',
+        };
+      }
+      return res.data;
+    } catch (err: any) {
+      if (err?.response?.status === 404) {
+        return {
+          success: false,
+          data: null,
+          notFound: true,
+          detail: err?.response?.data?.detail || 'Agreement has not been generated for this hiring request yet.',
+        };
+      }
+      throw err;
+    }
   },
 
   signAgreement: async (requestId: string, payload: { signer_name: string; declaration_accepted: boolean; signer_title?: string; signature_image?: string }): Promise<{ success: boolean; message: string; is_fully_signed?: boolean; agreement?: AgreementDocument }> => {
@@ -481,8 +505,23 @@ export const marketplaceService = {
 
   // Creator Earnings
   getEarningsLedger: async (): Promise<{ success: boolean; data: any }> => {
-    const res = await api.get('/api/v1/marketplace/earnings');
-    return res.data;
+    try {
+      const res = await api.get('/api/v1/marketplace/earnings');
+      return res.data;
+    } catch (err: any) {
+      if (err?.response?.status === 404) {
+        return {
+          success: true,
+          data: {
+            total_earned: 0,
+            available_balance: 0,
+            pending_escrow: 0,
+            transactions: [],
+          },
+        };
+      }
+      throw err;
+    }
   },
 
   // Admin

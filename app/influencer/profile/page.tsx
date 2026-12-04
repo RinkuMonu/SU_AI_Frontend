@@ -527,7 +527,7 @@ export default function InfluencerProfilePage() {
         </div>
         <Link
           href="/influencer/social-accounts"
-          className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-white text-xs font-medium shadow-md hover:opacity-90 shrink-0 inline-flex items-center gap-1"
+          className="w-full sm:w-auto justify-center px-4 py-2 rounded-xl bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-white text-xs font-medium shadow-md hover:opacity-90 shrink-0 inline-flex items-center gap-1"
         >
           <span>Manage Social Accounts</span>
           <ArrowUpRight className="w-3.5 h-3.5" />
@@ -535,7 +535,7 @@ export default function InfluencerProfilePage() {
       </div>
 
       <form onSubmit={handleSave} noValidate>
-        <Card className="bg-[#0f1017] border-white/10 rounded-3xl p-6 sm:p-8 space-y-6">
+        <Card className="bg-[#0f1017] border-white/10 rounded-2xl sm:rounded-3xl p-4 sm:p-8 space-y-5 sm:space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div className="space-y-2.5">
               <Label className="text-xs text-neutral-300 font-medium flex items-center justify-between">

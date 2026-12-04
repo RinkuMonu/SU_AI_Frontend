@@ -228,9 +228,9 @@ const matchesCategoryFilter = (oppCategory: string, selectedCategory: string): b
   if (sel.includes('café') || sel.includes('restaurant')) return cat.includes('caf') || cat.includes('restaurant') || cat.includes('food');
   if (sel.includes('boutique') || sel.includes('fashion')) return cat.includes('boutique') || cat.includes('fashion');
   if (sel.includes('salon') || sel.includes('beauty')) return cat.includes('salon') || cat.includes('beauty');
-  if (sel.includes('fitness') || sel.includes('gym')) return cat.includes('fitness') || cat.includes('gym');
-  if (sel.includes('local')) return cat.includes('local');
-  if (sel.includes('travel') || sel.includes('hospitality')) return cat.includes('travel') || cat.includes('hospitality');
+  if (sel.includes('fitness') || sel.includes('gym')) return cat.includes('fitness') || cat.includes('gym') || cat.includes('health');
+  if (sel.includes('local')) return cat.includes('local') || cat.includes('shop') || cat.includes('retail');
+  if (sel.includes('travel') || sel.includes('hospitality')) return cat.includes('travel') || cat.includes('hospitality') || cat.includes('hotel');
   if (sel.includes('education') || sel.includes('coaching')) return cat.includes('educat') || cat.includes('coach');
   if (sel.includes('home') || sel.includes('lifestyle')) return cat.includes('home') || cat.includes('lifestyle');
   if (sel.includes('startup') || sel.includes('other')) return cat.includes('startup') || cat.includes('other') || cat.includes('tech');
@@ -332,11 +332,17 @@ export default function InfluencerDashboard() {
   const [failedLogoIds, setFailedLogoIds] = useState<Record<string, boolean>>({});
   const [failedCoverIds, setFailedCoverIds] = useState<Record<string, boolean>>({});
   const [avatarLoadError, setAvatarLoadError] = useState(false);
+  const [showSearchInput, setShowSearchInput] = useState(false);
 
-  // Notification Panel States
-  const [showNotifications, setShowNotifications] = useState(false);
-  const [readNotificationIds, setReadNotificationIds] = useState<Record<string, boolean>>({});
-  const [serverNotifications, setServerNotifications] = useState<InfluencerNotificationItem[]>([]);
+  // Sync live search from global Influencer Layout header
+  useEffect(() => {
+    const handleHeaderSearch = (e: Event) => {
+      const detail = (e as CustomEvent<string>).detail;
+      setSearchQuery(typeof detail === 'string' ? detail : '');
+    };
+    window.addEventListener('influencer-header-search', handleHeaderSearch);
+    return () => window.removeEventListener('influencer-header-search', handleHeaderSearch);
+  }, []);
 
   // Banner Customization States
   const [bannerImage, setBannerImage] = useState<string>('');
@@ -539,8 +545,7 @@ export default function InfluencerDashboard() {
       if (
         mergedMap.size === 0 &&
         dashboardRes.status === 'rejected' &&
-        (oppsRes.status === 'rejected' || !oppsRes.value?.success) &&
-        recBizRes.status === 'rejected'
+        (oppsRes.status === 'rejected' || !oppsRes.value?.success)
       ) {
         setOpportunitiesError('Could not load business opportunities right now.');
       }
@@ -776,21 +781,27 @@ export default function InfluencerDashboard() {
       setSubmittingPitch(true);
       setPitchError(null);
 
-      await influencerService.applyForOpportunity(selectedOpp.id, {
-        pitch_message: pitchMessage.trim(),
-        proposed_budget: typeof proposedBudget === 'number' ? proposedBudget : selectedOpp.budget_num || undefined,
-        deliverables: selectedOpp.deliverables,
-      });
+      await chatService.connectDealToChat(
+        {
+          id: selectedOpp.id,
+          business_name: selectedOpp.business_name,
+          business_logo: selectedOpp.business_logo,
+          campaign_name: selectedOpp.campaign_title,
+          budget: typeof proposedBudget === 'number' ? proposedBudget : selectedOpp.budget_num,
+          deliverables: selectedOpp.deliverables,
+          initial_pitch: pitchMessage.trim()
+        },
+        userId
+      );
 
       setPitchSuccess(true);
       await loadDashboardData(true);
       setTimeout(() => {
         setShowPitchModal(false);
-        router.push('/influencer/opportunities');
+        router.push(`/influencer/chats?brand=${encodeURIComponent(selectedOpp.business_name)}`);
       }, 1200);
     } catch (err: unknown) {
-      const detail = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail;
-      const msg = detail || (err instanceof Error ? err.message : 'Failed to submit proposal.');
+      const msg = err instanceof Error ? err.message : 'Failed to submit proposal.';
       setPitchError(msg);
     } finally {
       setSubmittingPitch(false);
@@ -956,6 +967,7 @@ export default function InfluencerDashboard() {
       return true;
     });
   }, [opportunities, selectedCategory, locationFilter, searchQuery]);
+
 
   // Real Notifications Built Strictly from Backend Events (No fake notifications)
   const notifications = useMemo<DashboardNotification[]>(() => {
@@ -1182,7 +1194,7 @@ export default function InfluencerDashboard() {
   const perfMetrics = dashboard?.performance_metrics;
 
   return (
-    <div className="space-y-6 sm:space-y-7 animate-in fade-in duration-300 font-sans pb-12 w-full max-w-full min-w-0 overflow-x-hidden">
+    <div className="space-y-5 sm:space-y-6 animate-in fade-in duration-300 font-sans pb-12 w-full max-w-full min-w-0 overflow-x-clip">
       {/* Hidden File Input for Banner Upload */}
       <input
         type="file"
@@ -1624,7 +1636,7 @@ export default function InfluencerDashboard() {
                   )}
 
                   {displayLocation ? (
-                    <span className="inline-flex items-center gap-1 text-neutral-300 font-medium text-xs ml-0.5">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/[0.06] border border-white/10 text-neutral-300 font-medium text-xs">
                       <MapPin className="w-3 h-3 text-[#f0449b]" />
                       <span>{displayLocation}</span>
                     </span>
@@ -1654,7 +1666,7 @@ export default function InfluencerDashboard() {
                 </div>
 
                 {/* Inline Profile Completion Progress */}
-                <div className="pt-1.5 max-w-md space-y-1">
+                <div className="pt-3 w-full max-w-xl space-y-2">
                   <div className="flex items-center justify-between text-[11px]">
                     <span className="text-neutral-400">
                       Profile Completion{' '}
@@ -1817,7 +1829,7 @@ export default function InfluencerDashboard() {
               )}
             </div>
             <p className="text-xs text-neutral-400">
-              Commercial collaboration briefs and registered businesses on DhandaGrow AI.
+              Commercial collaboration briefs from local boutiques, cafes, fitness clubs, and growing brands.
             </p>
           </div>
 
@@ -1844,7 +1856,7 @@ export default function InfluencerDashboard() {
         </div>
 
         {/* Category Filter Pills */}
-        <div className="w-full max-w-full overflow-x-auto py-1 flex items-center gap-2 text-xs min-w-0 scrollbar-none">
+        <div className="w-full max-w-full overflow-x-auto custom-scrollbar py-1 pb-2 flex items-center gap-2 text-xs min-w-0">
           {SMB_CATEGORIES.map((cat) => (
             <button
               key={cat}

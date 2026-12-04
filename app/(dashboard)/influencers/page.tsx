@@ -167,6 +167,8 @@ export default function InfluencersPage() {
   const [activeAgreementRequest, setActiveAgreementRequest] = useState<HiringRequest | null>(null);
   const [agreementDoc, setAgreementDoc] = useState<AgreementDocument | null>(null);
   const [agreementLoading, setAgreementLoading] = useState(false);
+  const [agreementError, setAgreementError] = useState<string | null>(null);
+  const [isGeneratingAgreement, setIsGeneratingAgreement] = useState(false);
   const [signerLegalName, setSignerLegalName] = useState('');
   const [signerTitle, setSignerTitle] = useState('Authorized Brand Representative');
   const [declarationAccepted, setDeclarationAccepted] = useState(false);
@@ -645,6 +647,8 @@ export default function InfluencersPage() {
   const openAgreementModal = async (req: HiringRequest) => {
     setActiveAgreementRequest(req);
     setShowAgreementModal(true);
+    setAgreementDoc(null);
+    setAgreementError(null);
     setAgreementLoading(true);
     setSignerLegalName(user?.name || user?.fullName || req.hirer_name || '');
     setSignerTitle('Authorized Brand Representative');
@@ -653,14 +657,54 @@ export default function InfluencersPage() {
 
     try {
       const reqId = req.hiring_request_id || req.id;
-      const res = await marketplaceService.getAgreement(reqId);
+      let res = await marketplaceService.getAgreement(reqId);
+
+      // Fallback to alternate ID if backend stored by req.id instead of hiring_request_id
+      if (res.notFound && req.id && req.id !== reqId) {
+        res = await marketplaceService.getAgreement(req.id);
+      }
+
       if (res.success && res.data) {
         setAgreementDoc(res.data);
+      } else {
+        setAgreementError(
+          res.detail || 'No agreement has been generated for this hiring request yet.'
+        );
       }
-    } catch (e) {
-      console.error("Failed to load agreement:", e);
+    } catch (e: any) {
+      setAgreementError(
+        e?.response?.data?.detail || e?.message || 'Unable to load agreement right now.'
+      );
     } finally {
       setAgreementLoading(false);
+    }
+  };
+
+  const handleInitializeAgreement = async () => {
+    if (!activeAgreementRequest) return;
+    const reqId = activeAgreementRequest.hiring_request_id || activeAgreementRequest.id;
+    try {
+      setIsGeneratingAgreement(true);
+      setAgreementError(null);
+      const res = await marketplaceService.makeAgreement(reqId);
+      if (res.agreement) {
+        setAgreementDoc(res.agreement);
+        await fetchData();
+      } else {
+        const refreshed = await marketplaceService.getAgreement(reqId);
+        if (refreshed.success && refreshed.data) {
+          setAgreementDoc(refreshed.data);
+          await fetchData();
+        } else {
+          setAgreementError(refreshed.detail || 'Agreement is not available yet.');
+        }
+      }
+    } catch (e: any) {
+      setAgreementError(
+        e?.response?.data?.detail || e?.message || 'Unable to generate agreement yet.'
+      );
+    } finally {
+      setIsGeneratingAgreement(false);
     }
   };
 
@@ -838,9 +882,9 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
           open: true,
           status: 'success',
           title: '🎉 Escrow Payment Successful!',
-          message: `Escrow deposit of ₹${(zaakpayEscrowOrder?.amount || (paymentRequest.proposed_compensation + 236)).toLocaleString()} has been verified & secured under Platform Escrow via Zaakpay. Campaign is now In Progress!`,
+          message: `Escrow deposit of ₹${Number(zaakpayEscrowOrder?.amount ?? (Number(paymentRequest.proposed_compensation ?? 0) + 236)).toLocaleString()} has been verified & secured under Platform Escrow via Zaakpay. Campaign is now In Progress!`,
           order_id: orderId,
-          amount: zaakpayEscrowOrder?.amount || (paymentRequest.proposed_compensation + 236),
+          amount: zaakpayEscrowOrder?.amount ?? (Number(paymentRequest.proposed_compensation ?? 0) + 236),
           hiringRequest: paymentRequest,
         });
       } else {
@@ -2384,11 +2428,11 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                       </div>
                       <div>
                         <span className="text-white/40 block">Agreed Compensation:</span>
-                        <strong className="text-[#fc9a5d]">₹{req.proposed_compensation.toLocaleString()}</strong>
+                        <strong className="text-[#fc9a5d]">₹{Number(req.proposed_compensation ?? 0).toLocaleString()}</strong>
                       </div>
                       <div>
                         <span className="text-white/40 block">Platform Fee:</span>
-                        <strong className="text-white">₹{req.total_platform_fee} (incl. GST)</strong>
+                        <strong className="text-white">₹{Number(req.total_platform_fee ?? 0).toLocaleString()} (incl. GST)</strong>
                       </div>
                       <div>
                         <span className="text-white/40 block">Timeline:</span>
@@ -2440,7 +2484,7 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                             e.stopPropagation();
                             openChatModal(req);
                           }}
-                          className="bg-gradient-to-r from-emerald-500 to-teal-600 hover:opacity-95 text-white font-bold text-xs h-9 px-4 flex items-center justify-center gap-1.5 shadow-md shadow-emerald-500/20"
+                          className="bg-gradient-to-r from-[#be32ff] via-[#f0449b] to-[#fc9a5d] hover:brightness-110 text-white font-bold text-xs h-9 px-4 flex items-center justify-center gap-1.5 shadow-[0_4px_18px_rgba(240,68,155,0.35)] hover:shadow-[0_6px_24px_rgba(240,68,155,0.55)] border border-white/20 transition-all"
                         >
                           <MessageSquare className="w-3.5 h-3.5" />
                           <span>Open Chat</span>
@@ -2488,7 +2532,7 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                             e.stopPropagation();
                             openChatModal(req);
                           }}
-                          className="bg-gradient-to-r from-emerald-500 to-teal-600 hover:opacity-95 text-white font-bold text-xs h-9 px-4 flex items-center justify-center gap-1.5 shadow-md"
+                          className="bg-gradient-to-r from-[#be32ff] via-[#f0449b] to-[#fc9a5d] hover:brightness-110 text-white font-bold text-xs h-9 px-4 flex items-center justify-center gap-1.5 shadow-[0_4px_18px_rgba(240,68,155,0.35)] hover:shadow-[0_6px_24px_rgba(240,68,155,0.55)] border border-white/20 transition-all"
                         >
                           <MessageSquare className="w-3.5 h-3.5" />
                           <span>Open Chat</span>
@@ -2536,7 +2580,7 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                             e.stopPropagation();
                             openChatModal(req);
                           }}
-                          className="bg-gradient-to-r from-emerald-500 to-teal-600 hover:opacity-95 text-white font-bold text-xs h-9 px-4 flex items-center justify-center gap-1.5 shadow-md"
+                          className="bg-gradient-to-r from-[#be32ff] via-[#f0449b] to-[#fc9a5d] hover:brightness-110 text-white font-bold text-xs h-9 px-4 flex items-center justify-center gap-1.5 shadow-[0_4px_18px_rgba(240,68,155,0.35)] hover:shadow-[0_6px_24px_rgba(240,68,155,0.55)] border border-white/20 transition-all"
                         >
                           <MessageSquare className="w-3.5 h-3.5" />
                           <span>Collaboration Chat</span>
@@ -3130,16 +3174,34 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
           ) : (
             <div className="flex flex-col items-center justify-center py-12 space-y-3 text-center">
               <AlertCircle className="w-10 h-10 text-amber-400" />
-              <div className="text-white font-semibold text-sm">Agreement Document Ready</div>
-              <p className="text-xs text-white/60 max-w-sm">
-                Click below to fetch and initialize the bilateral contract draft for this collaboration.
+              <div className="text-white font-semibold text-sm">
+                {agreementError ? 'Agreement Not Found' : 'Agreement Document Ready'}
+              </div>
+              <p className="text-xs text-white/60 max-w-sm leading-relaxed">
+                {agreementError ||
+                  'Click below to fetch and initialize the bilateral contract draft for this collaboration.'}
               </p>
-              <Button
-                onClick={() => activeAgreementRequest && openAgreementModal(activeAgreementRequest)}
-                className="bg-brand-purple hover:bg-brand-purple/90 text-white text-xs h-9 px-4 flex items-center gap-1.5"
-              >
-                <FileText className="w-3.5 h-3.5" /> Initialize Agreement View
-              </Button>
+              <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                <Button
+                  onClick={handleInitializeAgreement}
+                  disabled={isGeneratingAgreement || !activeAgreementRequest}
+                  className="bg-brand-purple hover:bg-brand-purple/90 text-white text-xs h-9 px-4 flex items-center gap-1.5"
+                >
+                  {isGeneratingAgreement ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <FileText className="w-3.5 h-3.5" />
+                  )}
+                  <span>{isGeneratingAgreement ? 'Generating...' : 'Generate Agreement'}</span>
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => activeAgreementRequest && openAgreementModal(activeAgreementRequest)}
+                  className="border-white/15 bg-white/5 hover:bg-white/10 text-white text-xs h-9 px-4"
+                >
+                  Retry
+                </Button>
+              </div>
             </div>
           )}
         </DialogContent>
@@ -3196,7 +3258,7 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                 )}
                 <div className="flex justify-between text-white/70">
                   <span>Creator Fee:</span>
-                  <span className="font-semibold text-white">₹{paymentRequest.proposed_compensation.toLocaleString()}</span>
+                  <span className="font-semibold text-white">₹{Number(paymentRequest.proposed_compensation ?? 0).toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between text-white/70">
                   <span>Platform Fee (₹200 base + 18% GST):</span>
@@ -3209,7 +3271,7 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                 <div className="border-t border-white/10 pt-2 flex justify-between font-bold text-base text-white">
                   <span>Escrow Amount Payable:</span>
                   <span className="text-[#fc9a5d] text-lg font-extrabold">
-                    ₹{(zaakpayEscrowOrder?.amount || (paymentRequest.proposed_compensation + 36)).toLocaleString()}
+                    ₹{Number(zaakpayEscrowOrder?.amount ?? (Number(paymentRequest.proposed_compensation ?? 0) + 36)).toLocaleString()}
                   </span>
                 </div>
               </div>
@@ -3322,7 +3384,7 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                 {paymentResultModal.amount && (
                   <div className="flex justify-between items-center text-white/60">
                     <span>Amount:</span>
-                    <span className="font-bold text-[#fc9a5d] text-sm">₹{paymentResultModal.amount.toLocaleString()}</span>
+                    <span className="font-bold text-[#fc9a5d] text-sm">₹{Number(paymentResultModal.amount ?? 0).toLocaleString()}</span>
                   </div>
                 )}
                 <div className="flex justify-between items-center text-white/60">
@@ -3396,7 +3458,10 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
       {/* PHASE 5 MODAL: CHATGPT-STYLE COLLABORATION CHAT ROOM */}
       {/* ============================================================== */}
       <Dialog open={showChatModal} onOpenChange={setShowChatModal}>
-        <DialogContent className="bg-[#10111a] border-white/10 text-white sm:max-w-5xl w-[96vw] h-[88vh] flex flex-row p-0 overflow-hidden shadow-2xl rounded-2xl">
+        <DialogContent
+          showCloseButton={false}
+          className="bg-[#10111a] border-white/10 text-white sm:max-w-5xl w-[96vw] h-[88vh] flex flex-row p-0 overflow-hidden shadow-2xl rounded-2xl"
+        >
           {/* ============================================================ */}
           {/* LEFT SIDEBAR: CHATGPT-STYLE CHAT HISTORY & NEW CHAT */}
           {/* ============================================================ */}
@@ -3541,10 +3606,11 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
               {/* Close Button */}
               <button
                 type="button"
+                aria-label="Close chat"
                 onClick={() => setShowChatModal(false)}
-                className="text-white/40 hover:text-white p-1.5 rounded-lg hover:bg-white/10 transition-colors shrink-0"
+                className="group text-white/60 hover:text-white w-8 h-8 rounded-xl bg-white/[0.04] hover:bg-white/15 border border-white/10 hover:border-white/25 flex items-center justify-center transition-all duration-200 hover:scale-105 active:scale-95 shrink-0 cursor-pointer"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4 transition-transform duration-300 group-hover:rotate-90" />
               </button>
             </div>
 
@@ -4280,15 +4346,15 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                 <div className="space-y-2 text-xs">
                   <div className="flex justify-between items-center text-white/70">
                     <span>Creator Compensation:</span>
-                    <strong className="text-white font-semibold">₹{selectedHiringDetail.proposed_compensation?.toLocaleString()}</strong>
+                    <strong className="text-white font-semibold">₹{Number(selectedHiringDetail.proposed_compensation ?? 0).toLocaleString()}</strong>
                   </div>
                   <div className="flex justify-between items-center text-white/70">
                     <span>Platform Service & Escrow Protection Fee:</span>
-                    <strong className="text-white font-semibold">₹{selectedHiringDetail.total_platform_fee} (incl. GST)</strong>
+                    <strong className="text-white font-semibold">₹{Number(selectedHiringDetail.total_platform_fee ?? 0).toLocaleString()} (incl. GST)</strong>
                   </div>
                   <div className="pt-2 border-t border-white/10 flex justify-between items-center text-sm">
                     <span className="font-bold text-white">Total Deal Value:</span>
-                    <span className="text-base font-extrabold text-[#fc9a5d]">₹{selectedHiringDetail.total_payable?.toLocaleString()}</span>
+                    <span className="text-base font-extrabold text-[#fc9a5d]">₹{Number(selectedHiringDetail.total_payable ?? 0).toLocaleString()}</span>
                   </div>
                 </div>
               </div>

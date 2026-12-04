@@ -1,4 +1,6 @@
 "use client";
+
+import { toast } from 'react-toastify';
 import React, { useEffect, useState, useRef } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -95,10 +97,10 @@ export default function InfluencerContentPage() {
       const res = await marketplaceService.respondToHiringRequest(dealId, action);
       if (res.success) {
         fetchDeals();
-        alert(action === 'accept' ? "Deal accepted! Please review and sign the electronic agreement." : "Deal rejected.");
+        toast(action === 'accept' ? "Deal accepted! Please review and sign the electronic agreement." : "Deal rejected.");
       }
     } catch (e: any) {
-      alert(e.response?.data?.detail || "Failed to respond to deal.");
+      toast(e.response?.data?.detail || "Failed to respond to deal.");
     }
   };
 
@@ -129,12 +131,12 @@ export default function InfluencerContentPage() {
     if (!file) return;
 
     if (!file.type.startsWith('image/')) {
-      alert("Please upload a valid image file (PNG, JPG, or WebP).");
+      toast("Please upload a valid image file (PNG, JPG, or WebP).");
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      alert("File size exceeds 5MB limit. Please upload a smaller image.");
+      toast("File size exceeds 5MB limit. Please upload a smaller image.");
       return;
     }
 
@@ -148,11 +150,11 @@ export default function InfluencerContentPage() {
 
   const handleSignAgreement = async () => {
     if (!signerLegalName.trim()) {
-      alert("Please type your full legal name to sign.");
+      toast("Please type your full legal name to sign.");
       return;
     }
     if (!uploadedSignature) {
-      alert("Please upload your digital or handwritten signature image before proceeding.");
+      toast("Please upload your digital or handwritten signature image before proceeding.");
       return;
     }
     if (!declarationAccepted || !activeDeal) return;
@@ -170,13 +172,13 @@ export default function InfluencerContentPage() {
         }
         await fetchDeals();
         if (res.is_fully_signed) {
-          alert("🎉 Bilateral Agreement fully executed by both parties! Status is now Payment Pending. Waiting for brand escrow deposit to commence work.");
+          toast("🎉 Bilateral Agreement fully executed by both parties! Status is now Payment Pending. Waiting for brand escrow deposit to commence work.");
         } else {
-          alert("✅ Agreement signed successfully! Your cryptographic SHA-256 signature digest has been recorded on the audit trail. Waiting for brand signature.");
+          toast("✅ Agreement signed successfully! Your cryptographic SHA-256 signature digest has been recorded on the audit trail. Waiting for brand signature.");
         }
       }
     } catch (e: any) {
-      alert(e.response?.data?.detail || "Failed to sign agreement");
+      toast(e.response?.data?.detail || "Failed to sign agreement");
     } finally {
       setIsSigningAgreement(false);
     }
@@ -188,7 +190,7 @@ export default function InfluencerContentPage() {
   const handleDeclineAgreement = async () => {
     const reason = prompt("Please state the reason for declining this agreement (required):");
     if (!reason || !reason.trim()) {
-      alert("Decline cancelled. A reason is required to decline the agreement.");
+      toast("Decline cancelled. A reason is required to decline the agreement.");
       return;
     }
     const reqId = activeDeal?.hiring_request_id || activeDeal?.id;
@@ -198,12 +200,12 @@ export default function InfluencerContentPage() {
       setIsDecliningAgreement(true);
       const res = await marketplaceService.declineAgreement(reqId, reason.trim());
       if (res.success) {
-        alert("Agreement has been declined.");
+        toast("Agreement has been declined.");
         setShowAgreementModal(false);
         fetchDeals();
       }
     } catch (e: any) {
-      alert(e.response?.data?.detail || "Failed to decline agreement");
+      toast(e.response?.data?.detail || "Failed to decline agreement");
     } finally {
       setIsDecliningAgreement(false);
     }
@@ -214,7 +216,7 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
       setIsDownloadingPdf(true);
       const reqId = requestId || activeDeal?.hiring_request_id || activeDeal?.id;
       if (!reqId) {
-        alert("Agreement request ID missing");
+        toast("Agreement request ID missing");
         return;
       }
       const blob = await marketplaceService.downloadAgreementPdf(reqId);
@@ -228,7 +230,7 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
       window.URL.revokeObjectURL(url);
     } catch (err: any) {
       console.error("Failed to download PDF:", err);
-      alert(err.response?.data?.detail || "Failed to download agreement PDF.");
+      toast(err.response?.data?.detail || "Failed to download agreement PDF.");
     } finally {
       setIsDownloadingPdf(false);
     }
@@ -244,7 +246,7 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
   const handleSubmitDeliverable = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!liveUrl.trim() || !activeDeal) {
-      alert("Please provide the published post/reel URL.");
+      toast("Please provide the published post/reel URL.");
       return;
     }
     try {
@@ -256,10 +258,10 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
       if (res.success) {
         setShowSubmitModal(false);
         fetchDeals();
-        alert("Deliverables submitted! Brand has been notified to review your work.");
+        toast("Deliverables submitted! Brand has been notified to review your work.");
       }
     } catch (e: any) {
-      alert(e.response?.data?.detail || "Failed to submit deliverables.");
+      toast(e.response?.data?.detail || "Failed to submit deliverables.");
     } finally {
       setIsSubmitting(false);
     }
@@ -294,7 +296,7 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
         setNewChatMessage('');
       }
     } catch (e: any) {
-      alert(e.response?.data?.detail || "Failed to send message.");
+      toast(e.response?.data?.detail || "Failed to send message.");
     } finally {
       setSendingMessage(false);
     }
