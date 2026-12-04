@@ -1385,9 +1385,9 @@ export default function AIPostPage() {
                 style={{
                   background: "linear-gradient(95deg, #7d36fa 0%, #9534fd 18%, #b233fe 36%, #c835ef 52%, #df3dbb 68%, #ee4795 82%, #f76f7b 92%, #fc9a5d 100%)",
                 }}
-                className="flex-1 h-12 rounded-full text-white text-sm font-medium flex items-center justify-center gap-2 shadow-lg shadow-purple-600/35 hover:opacity-95 hover:scale-[1.03] hover:shadow-xl hover:shadow-purple-500/40 transition-all duration-300 cursor-pointer group"
+                className="flex-1 h-12 rounded-full text-white text-sm font-medium flex items-center justify-center gap-2 shadow-lg shadow-purple-600/35 hover:opacity-95 hover:scale-[1.03] hover:shadow-xl hover:shadow-purple-500/40 transition-all duration-300 cursor-pointer group active:scale-95"
               >
-                <Download className="w-4 h-4 text-white stroke-[2.2] transition-transform duration-300 group-hover:translate-y-0.5" />
+                <Download className="w-4 h-4 text-white stroke-[2.2] transition-transform duration-300 group-hover:translate-y-0.5 group-hover:scale-110 group-active:translate-y-1" />
                 <span className="text-white font-medium">Download</span>
               </button>
             </div>
