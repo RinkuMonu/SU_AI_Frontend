@@ -201,19 +201,19 @@ export default function PPTMakerPage() {
             <div className="flex flex-wrap items-center gap-3.5 pt-2">
               <button
                 onClick={handleNextStep}
-                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-[#081226] hover:bg-[#0d1c3a] border border-purple-500/40 hover:border-purple-400 text-white text-sm font-bold transition-all shadow-lg shadow-black/50 group"
+                className="group relative inline-flex items-center gap-2.5 px-8 py-4 rounded-2xl bg-gradient-to-r from-purple-600 via-purple-500 to-indigo-600 hover:from-purple-500 hover:via-purple-400 hover:to-indigo-500 text-white text-base font-bold transition-all duration-300 shadow-xl shadow-purple-600/50 hover:shadow-2xl hover:shadow-purple-500/60 hover:scale-110 active:scale-95 overflow-hidden border border-purple-400/30 hover:border-purple-300/50"
               >
-                <Sparkles className="w-4 h-4 text-purple-400 group-hover:rotate-12 transition-transform" />
-                <span>Create New Presentation</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </button>
-
-              <button
-                onClick={() => setIsDemoModalOpen(true)}
-                className="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-white/[0.07] hover:bg-white/[0.12] border border-white/15 text-white text-sm font-semibold transition-all"
-              >
-                <Play className="w-4 h-4 text-white fill-white" />
-                <span>Watch Demo</span>
+                {/* Animated gradient overlay */}
+                <span className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                  <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700"></span>
+                </span>
+                
+                <Sparkles className="w-5 h-5 text-white relative z-10 group-hover:rotate-180 group-hover:scale-125 transition-transform duration-500" />
+                <span className="relative z-10">Create New Presentation</span>
+                <ArrowRight className="w-5 h-5 relative z-10 group-hover:translate-x-2 transition-transform duration-300" />
+                
+                {/* Glow effect */}
+                <span className="absolute inset-0 rounded-2xl bg-gradient-to-r from-purple-400 to-indigo-400 opacity-0 group-hover:opacity-30 blur-xl transition-opacity duration-300"></span>
               </button>
             </div>
           </div>
