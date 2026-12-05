@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { 
   ChevronDown, ArrowRight, Sparkles, Box, Briefcase, 
   BookOpen, Building, Scale, User, 
@@ -66,16 +67,12 @@ const sitemapData = [
     bgColor: "bg-orange-400/10",
     borderColor: "group-hover:border-orange-400/30",
     items: [
-      { name: "Create Content", href: "#", icon: PenTool },
-      { name: "Create Social Posts", href: "#", icon: ImageIcon },
-      { name: "Create Reels", href: "/create/reel", icon: PlaySquare },
-      { name: "Generate Product Images", href: "#", icon: Camera },
-      { name: "Create Advertisements", href: "#", icon: Target },
-      { name: "Manage Social Media", href: "#", icon: Calendar },
-      { name: "Manage Leads", href: "#", icon: Users },
-      { name: "Manage Products", href: "#", icon: Box },
-      { name: "Track Business Growth", href: "#", icon: BarChart },
-      { name: "Build Website", href: "#", icon: Layout },
+      { name: "Create Content", href: "/content", icon: PenTool, requiresAuth: true },
+      { name: "Create Social Posts", href: "/social-platforms", icon: ImageIcon, requiresAuth: true },
+      { name: "Create Reels", href: "/create/reel", icon: PlaySquare, requiresAuth: true },
+      { name: "Generate Product Images", href: "/ai-photoshoot/product", icon: Camera, requiresAuth: true },
+      { name: "Manage Social Media", href: "/ai-calendar", icon: Calendar, requiresAuth: true },
+      { name: "Build Website", href: "/website-builder", icon: Layout, requiresAuth: true },
     ]
   },
   {
@@ -140,9 +137,27 @@ const sitemapData = [
 
 export default function SitemapPage() {
   const [openAccordion, setOpenAccordion] = useState<number | null>(null);
+  const router = useRouter();
 
   const toggleAccordion = (index: number) => {
     setOpenAccordion(openAccordion === index ? null : index);
+  };
+
+  const handleLinkClick = (e: React.MouseEvent, item: any) => {
+    if (item.requiresAuth) {
+      e.preventDefault();
+      
+      // Check if user is logged in
+      const token = typeof window !== 'undefined' ? (localStorage.getItem('token') || localStorage.getItem('authToken')) : null;
+      
+      if (token) {
+        // User is logged in, redirect to the dashboard page
+        router.push(item.href);
+      } else {
+        // User is not logged in, redirect to login page
+        router.push('/login/user');
+      }
+    }
   };
 
   return (
@@ -202,6 +217,7 @@ export default function SitemapPage() {
                     <li key={itemIdx}>
                       <Link 
                         href={item.href} 
+                        onClick={(e) => handleLinkClick(e, item)}
                         className="flex items-center gap-3 py-2.5 px-4 rounded-xl hover:bg-white/5 transition-all duration-300 group/link"
                       >
                         <item.icon className="w-4 h-4 text-slate-500 group-hover/link:text-white transition-colors" />
@@ -250,7 +266,8 @@ export default function SitemapPage() {
                     {category.items.map((item, itemIdx) => (
                       <li key={itemIdx}>
                         <Link 
-                          href={item.href} 
+                          href={item.href}
+                          onClick={(e) => handleLinkClick(e, item)}
                           className="flex items-center gap-3 py-3 rounded-lg active:bg-white/5 transition-all group/link"
                         >
                           <item.icon className="w-4 h-4 text-slate-500 group-active/link:text-white transition-colors" />
