@@ -3458,85 +3458,35 @@ Shall I generate your custom website draft now?`;
 
         {/* Suggestion Chips When Site Exists */}
         {generatedSiteData && (
-          <>
-            {/* Quick Customization Buttons */}
-            <div className="px-3 sm:px-4 py-3 border-t border-white/5 bg-gradient-to-r from-purple-950/30 via-indigo-950/20 to-purple-950/30 flex flex-col gap-2 shrink-0">
-              <div className="text-[10px] text-purple-300 font-semibold uppercase tracking-wider flex items-center gap-1.5">
-                <Settings className="w-3 h-3" />
-                Quick Customizations
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  onClick={() => {
-                    setShowThemeModal(true);
-                    setThemeActiveTab("colors");
-                  }}
-                  className="group flex items-center gap-1.5 px-2.5 py-2 bg-gradient-to-r from-purple-600/20 to-indigo-600/20 hover:from-purple-600/40 hover:to-indigo-600/40 border border-purple-500/30 hover:border-purple-400/50 text-purple-200 hover:text-white rounded-lg text-[11px] font-medium transition-all duration-300 cursor-pointer hover:scale-105 hover:shadow-lg hover:shadow-purple-500/25 active:scale-95"
-                >
-                  <Palette className="w-3.5 h-3.5 group-hover:rotate-12 transition-transform duration-300" />
-                  <span>Theme Colors</span>
-                </button>
-                <button
-                  onClick={() => {
-                    setShowThemeModal(true);
-                    setThemeActiveTab("fonts");
-                  }}
-                  className="group flex items-center gap-1.5 px-2.5 py-2 bg-gradient-to-r from-blue-600/20 to-cyan-600/20 hover:from-blue-600/40 hover:to-cyan-600/40 border border-blue-500/30 hover:border-blue-400/50 text-blue-200 hover:text-white rounded-lg text-[11px] font-medium transition-all duration-300 cursor-pointer hover:scale-105 hover:shadow-lg hover:shadow-blue-500/25 active:scale-95"
-                >
-                  <Type className="w-3.5 h-3.5 group-hover:scale-110 transition-transform duration-300" />
-                  <span>Font Style</span>
-                </button>
-                <button
-                  onClick={() => {
-                    setShowThemeModal(true);
-                    setThemeActiveTab("buttons");
-                  }}
-                  className="group flex items-center gap-1.5 px-2.5 py-2 bg-gradient-to-r from-pink-600/20 to-rose-600/20 hover:from-pink-600/40 hover:to-rose-600/40 border border-pink-500/30 hover:border-pink-400/50 text-pink-200 hover:text-white rounded-lg text-[11px] font-medium transition-all duration-300 cursor-pointer hover:scale-105 hover:shadow-lg hover:shadow-pink-500/25 active:scale-95"
-                >
-                  <span className="text-sm">🔘</span>
-                  <span>Button Style</span>
-                </button>
-                <button
-                  onClick={() => handleSend("Show me different layout options")}
-                  className="group flex items-center gap-1.5 px-2.5 py-2 bg-gradient-to-r from-emerald-600/20 to-teal-600/20 hover:from-emerald-600/40 hover:to-teal-600/40 border border-emerald-500/30 hover:border-emerald-400/50 text-emerald-200 hover:text-white rounded-lg text-[11px] font-medium transition-all duration-300 cursor-pointer hover:scale-105 hover:shadow-lg hover:shadow-emerald-500/25 active:scale-95"
-                >
-                  <Layout className="w-3.5 h-3.5 group-hover:rotate-12 transition-transform duration-300" />
-                  <span>Edit Layout</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Quick Action Chips */}
-            <div className="px-3 sm:px-4 py-2 border-t border-white/5 bg-[#0e1422] flex gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar shrink-0">
-              <button
-                onClick={() => {
-                  const bCat = generatedSiteData?.business_category || businessContext.businessCategory || "business";
-                  handleSend(`Change hero image to fresh ${bCat} photography`);
-                }}
-                className="group text-[10px] sm:text-[11px] whitespace-nowrap px-2.5 py-1 bg-white/5 hover:bg-white/10 text-gray-300 rounded-md border border-white/10 transition-all duration-300 cursor-pointer hover:scale-105 hover:shadow-md hover:shadow-purple-500/10 active:scale-95 hover:border-purple-400/30"
-              >
-                🖼️ Change Hero Image
-              </button>
-              <button
-                onClick={() => handleSend("Make the hero section punchier and more compelling")}
-                className="group text-[10px] sm:text-[11px] whitespace-nowrap px-2.5 py-1 bg-white/5 hover:bg-white/10 text-gray-300 rounded-md border border-white/10 transition-all duration-300 cursor-pointer hover:scale-105 hover:shadow-md hover:shadow-purple-500/10 active:scale-95 hover:border-purple-400/30"
-              >
-                ✨ Revise Headline
-              </button>
-              <button
-                onClick={() => handleSend("Update website colors")}
-                className="group text-[10px] sm:text-[11px] whitespace-nowrap px-2.5 py-1 bg-white/5 hover:bg-white/10 text-gray-300 rounded-md border border-white/10 transition-all duration-300 cursor-pointer hover:scale-105 hover:shadow-md hover:shadow-purple-500/10 active:scale-95 hover:border-purple-400/30"
-              >
-                🎨 Update Colors
-              </button>
-              <button
-                onClick={() => handleSend("Add a featured gallery section")}
-                className="group text-[10px] sm:text-[11px] whitespace-nowrap px-2.5 py-1 bg-white/5 hover:bg-white/10 text-gray-300 rounded-md border border-white/10 transition-all duration-300 cursor-pointer hover:scale-105 hover:shadow-md hover:shadow-purple-500/10 active:scale-95 hover:border-purple-400/30"
-              >
-                ➕ Add Gallery
-              </button>
-            </div>
-          </>
+          <div className="px-3 sm:px-4 py-2 border-t border-white/5 bg-[#0e1422] flex gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar shrink-0">
+            <button
+              onClick={() => {
+                const bCat = generatedSiteData?.business_category || businessContext.businessCategory || "business";
+                handleSend(`Change hero image to fresh ${bCat} photography`);
+              }}
+              className="group text-[10px] sm:text-[11px] whitespace-nowrap px-2.5 py-1 bg-white/5 hover:bg-white/10 text-gray-300 rounded-md border border-white/10 transition-all duration-300 cursor-pointer hover:scale-105 hover:shadow-md hover:shadow-purple-500/10 active:scale-95 hover:border-purple-400/30"
+            >
+              🖼️ Change Hero Image
+            </button>
+            <button
+              onClick={() => handleSend("Make the hero section punchier and more compelling")}
+              className="group text-[10px] sm:text-[11px] whitespace-nowrap px-2.5 py-1 bg-white/5 hover:bg-white/10 text-gray-300 rounded-md border border-white/10 transition-all duration-300 cursor-pointer hover:scale-105 hover:shadow-md hover:shadow-purple-500/10 active:scale-95 hover:border-purple-400/30"
+            >
+              ✨ Revise Headline
+            </button>
+            <button
+              onClick={() => handleSend("Update website colors")}
+              className="group text-[10px] sm:text-[11px] whitespace-nowrap px-2.5 py-1 bg-white/5 hover:bg-white/10 text-gray-300 rounded-md border border-white/10 transition-all duration-300 cursor-pointer hover:scale-105 hover:shadow-md hover:shadow-purple-500/10 active:scale-95 hover:border-purple-400/30"
+            >
+              🎨 Update Colors
+            </button>
+            <button
+              onClick={() => handleSend("Add a featured gallery section")}
+              className="group text-[10px] sm:text-[11px] whitespace-nowrap px-2.5 py-1 bg-white/5 hover:bg-white/10 text-gray-300 rounded-md border border-white/10 transition-all duration-300 cursor-pointer hover:scale-105 hover:shadow-md hover:shadow-purple-500/10 active:scale-95 hover:border-purple-400/30"
+            >
+              ➕ Add Gallery
+            </button>
+          </div>
         )}
 
         {/* Chat Input Area */}
