@@ -159,7 +159,7 @@ export default function PPTMakerPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#081226] text-white font-sans -mx-4 sm:-mx-6 md:-mx-8 -my-6 p-4 sm:p-6 md:p-8 space-y-6">
+    <div className="min-h-screen bg-[#081226] text-white font-sans -mx-4 sm:-mx-6 md:-mx-8 -my-6 p-2 sm:p-3 md:p-4 space-y-3">
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed bottom-6 right-6 z-50 animate-in fade-in slide-in-from-bottom-4 duration-200">
@@ -171,149 +171,190 @@ export default function PPTMakerPage() {
       )}
 
       {/* ========================================================================= */}
-      {/* 1. TOP HERO CARD (Laptop Design with Floating Badges)                    */}
+      {/* 1. TOP HERO CARD (Image 2 Style - Exact Match)                            */}
       {/* ========================================================================= */}
-      <div className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-[#0a0e27] via-[#0f1340] to-[#1a1448] border border-purple-500/20 p-8 sm:p-10 md:p-12 shadow-[0_25px_60px_rgba(109,40,217,0.3)]">
-        {/* Animated Background Gradient Orbs */}
-        <div className="absolute top-0 right-1/4 w-[500px] h-[500px] bg-gradient-to-bl from-purple-500/20 via-pink-500/15 to-transparent blur-[120px] pointer-events-none animate-pulse" />
-        <div className="absolute -bottom-20 -left-20 w-[400px] h-[400px] bg-blue-500/15 blur-[100px] pointer-events-none" />
+      <div className="relative rounded-3xl overflow-hidden bg-gradient-to-br from-[#0B1222] via-[#1a1b4b] to-[#2d1b69] border border-purple-500/30 p-6 sm:p-8 md:p-10 shadow-[0_30px_80px_rgba(109,40,217,0.5)] animate-fade-in-up">
+        {/* Animated Background - Deep Purple Gradient Mesh */}
+        <div className="absolute top-0 right-0 w-[700px] h-[700px] bg-gradient-to-bl from-purple-600/40 via-indigo-600/30 to-transparent blur-[150px] pointer-events-none" />
+        <div className="absolute -bottom-32 left-0 w-[600px] h-[600px] bg-gradient-to-t from-blue-700/30 via-purple-700/20 to-transparent blur-[130px] pointer-events-none" />
+        <div className="absolute top-1/2 left-1/3 w-[500px] h-[500px] bg-gradient-to-r from-violet-600/20 to-transparent blur-[120px] pointer-events-none animate-pulse" />
 
-        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          {/* Left Content (6 Cols) */}
-          <div className="lg:col-span-6 space-y-5">
-            <h1 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight leading-tight">
-              <span className="text-[#38bdf8]">AI </span>
-              <span className="text-white">PPT Maker</span>
-            </h1>
+        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          {/* Left Content */}
+          <div className="lg:col-span-5 space-y-6">
+            <div>
+              <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight leading-none mb-3">
+                <span className="text-[#38bdf8]">AI </span>
+                <span className="text-white">PPT Maker</span>
+              </h1>
+            </div>
 
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white tracking-tight leading-snug">
+            <h2 className="text-lg sm:text-xl font-normal text-white leading-snug">
               Create Stunning Presentations with the{" "}
-              <span className="bg-gradient-to-r from-purple-400 via-pink-400 to-orange-400 bg-clip-text text-transparent">
-                Power of AI.
-              </span>
+              <span className="text-[#a855f7]">Power of AI.</span>
             </h2>
 
-            <p className="text-slate-300 text-base sm:text-lg leading-relaxed max-w-xl">
+            <p className="text-slate-300 text-sm sm:text-base leading-relaxed max-w-lg">
               Turn your ideas into professional, visually appealing presentations in seconds with AI.
             </p>
 
-            {/* Enhanced CTA Button */}
-            <div className="pt-3">
+            {/* CTA Button */}
+            <div className="pt-2">
               <button
                 onClick={handleNextStep}
-                className="group relative inline-flex items-center gap-3 px-10 py-5 rounded-[2rem] bg-gradient-to-r from-purple-600 via-purple-500 to-indigo-600 hover:from-purple-500 hover:via-purple-400 hover:to-indigo-500 text-white text-lg font-bold transition-all duration-300 shadow-2xl shadow-purple-600/60 hover:shadow-[0_20px_60px_rgba(147,51,234,0.7)] hover:scale-110 active:scale-95 overflow-hidden border-2 border-purple-400/40 hover:border-purple-300/60"
+                className="group relative inline-flex items-center gap-3 px-8 py-4 rounded-full bg-gradient-to-r from-[#8b5cf6] via-[#7c3aed] to-[#6d28d9] hover:from-[#7c3aed] hover:via-[#6d28d9] hover:to-[#5b21b6] text-white text-base font-semibold transition-all duration-300 shadow-[0_15px_40px_rgba(139,92,246,0.5)] hover:shadow-[0_20px_50px_rgba(139,92,246,0.7)] hover:scale-105 active:scale-95"
               >
-                {/* Shimmer overlay */}
-                <span className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                  <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/25 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700"></span>
-                </span>
-                
-                <Sparkles className="w-6 h-6 text-white relative z-10 group-hover:rotate-180 group-hover:scale-125 transition-transform duration-500" />
-                <span className="relative z-10">Create New Presentation</span>
-                <ArrowRight className="w-6 h-6 relative z-10 group-hover:translate-x-2 transition-transform duration-300" />
-                
-                {/* Outer glow */}
-                <span className="absolute inset-0 rounded-[2rem] bg-gradient-to-r from-purple-400 to-indigo-400 opacity-0 group-hover:opacity-40 blur-2xl transition-opacity duration-300"></span>
+                <Sparkles className="w-5 h-5 group-hover:rotate-12 transition-transform duration-300" />
+                <span>Create New Presentation</span>
+                <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform duration-300" />
               </button>
             </div>
           </div>
 
-          {/* Right Visual - Laptop with Floating Badges (6 Cols) */}
-          <div className="lg:col-span-6 flex items-center justify-center relative">
-            {/* Decorative floating elements */}
-            <div className="absolute -top-6 right-10 text-cyan-400 text-2xl animate-pulse">✦</div>
-            <div className="absolute top-1/3 -left-6 text-purple-400 text-lg animate-pulse delay-150">✦</div>
-            <div className="absolute bottom-10 right-1/4 text-pink-400 text-sm animate-pulse delay-300">✦</div>
+          {/* Right Visual - Laptop with Mountain Scene */}
+          <div className="lg:col-span-7 flex items-center justify-center relative min-h-[450px]">
+            {/* Decorative stars */}
+            <div className="absolute top-6 right-20 text-white text-lg opacity-50">✦</div>
+            <div className="absolute top-12 left-16 text-purple-300 text-sm opacity-40" style={{animationDelay: '0.7s'}}>+</div>
+            <div className="absolute bottom-24 right-32 text-cyan-300 text-xs opacity-30">✦</div>
 
-            {/* Main Laptop Container */}
-            <div className="relative w-full max-w-[550px] perspective-1000">
+            {/* Main Container */}
+            <div className="relative w-full max-w-[700px]">
               {/* Floating Badge: "In Seconds Create Slides" - Top Left */}
-              <div className="absolute -top-8 left-4 z-30 px-4 py-2 rounded-xl bg-gradient-to-r from-[#0a1428] to-[#0d1a3d] border border-cyan-400/50 shadow-lg shadow-cyan-500/30 animate-float">
+              <div className="absolute -top-6 left-8 z-30 px-3.5 py-2 rounded-xl bg-[#1e3a5f]/90 backdrop-blur-md border border-cyan-400/50 shadow-lg shadow-cyan-500/30 animate-float">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-lg bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center">
-                    <Zap className="w-4 h-4 text-cyan-400 fill-cyan-400" />
+                  <Zap className="w-5 h-5 text-cyan-400 fill-cyan-400 animate-pulse" />
+                  <div className="text-xs">
+                    <div className="text-cyan-300 font-medium">In Seconds</div>
+                    <div className="text-white font-semibold">Create Slides</div>
                   </div>
-                  <div>
-                    <div className="text-[10px] text-cyan-300 font-semibold">In Seconds</div>
-                    <div className="text-xs text-white font-bold">Create Slides</div>
+                </div>
+              </div>
+
+              {/* Floating 3D AI Badge - Top Center with Orbital Rings */}
+              <div className="absolute -top-12 left-1/2 -translate-x-1/2 z-40 animate-float" style={{animationDelay: '0.2s'}}>
+                <div className="relative w-28 h-28">
+                  {/* Outer orbital ring */}
+                  <div className="absolute inset-0 rounded-full border-2 border-dashed border-purple-400/30 animate-spin-slow"></div>
+                  {/* Inner glowing ring */}
+                  <div className="absolute inset-2 rounded-full border border-purple-500/50 blur-sm animate-pulse"></div>
+                  {/* AI Badge */}
+                  <div className="absolute inset-5 rounded-2xl bg-gradient-to-br from-[#6366f1] via-[#7c3aed] to-[#8b5cf6] shadow-2xl shadow-purple-600/70 flex items-center justify-center border-2 border-purple-300/40 hover:scale-110 transition-transform duration-300">
+                    <span className="text-3xl font-black text-white drop-shadow-lg">AI</span>
                   </div>
+                  {/* Orbiting sparkles */}
+                  <div className="absolute -top-1 left-1/2 w-2.5 h-2.5 rounded-full bg-purple-300 shadow-lg shadow-purple-400 animate-pulse"></div>
+                  <div className="absolute -bottom-1 right-2 w-2 h-2 rounded-full bg-cyan-400 shadow-lg shadow-cyan-400 animate-pulse" style={{animationDelay: '0.5s'}}></div>
                 </div>
               </div>
 
               {/* Floating Badge: "AI-Powered Smart Content" - Top Right */}
-              <div className="absolute -top-4 right-0 z-30 px-4 py-2 rounded-xl bg-gradient-to-r from-[#1a0d2e] to-[#2d1b3d] border border-purple-400/50 shadow-lg shadow-purple-500/30 animate-float delay-200">
+              <div className="absolute top-2 -right-6 z-30 px-3.5 py-2 rounded-xl bg-[#2d1b4a]/90 backdrop-blur-md border border-purple-400/50 shadow-lg shadow-purple-500/30 animate-float" style={{animationDelay: '0.3s'}}>
                 <div className="flex items-center gap-2">
-                  <Sparkles className="w-5 h-5 text-purple-400" />
-                  <div>
-                    <div className="text-[10px] text-purple-300 font-semibold">AI-Powered</div>
-                    <div className="text-xs text-white font-bold">Smart Content</div>
+                  <Sparkles className="w-5 h-5 text-purple-400 animate-bounce" style={{animationDelay: '0.3s'}} />
+                  <div className="text-xs">
+                    <div className="text-purple-300 font-medium">AI-Powered</div>
+                    <div className="text-white font-semibold">Smart Content</div>
                   </div>
                 </div>
               </div>
 
-              {/* Floating Badge: "Stunning Designs & Templates" - Bottom Right */}
-              <div className="absolute bottom-4 -right-4 z-30 px-4 py-2 rounded-xl bg-gradient-to-r from-[#2d1810] to-[#3d2416] border border-orange-400/50 shadow-lg shadow-orange-500/30 animate-float delay-400">
-                <div className="flex items-center gap-2">
-                  <Palette className="w-5 h-5 text-orange-400" />
-                  <div>
-                    <div className="text-[10px] text-orange-300 font-semibold">Stunning Designs</div>
-                    <div className="text-xs text-white font-bold">Templates</div>
-                  </div>
-                </div>
-              </div>
+              {/* Laptop Container */}
+              <div className="relative w-full mt-20">
+                {/* Screen */}
+                <div className="relative bg-gradient-to-b from-[#2c3e50] via-[#1a1f2e] to-[#0f1419] rounded-t-[2rem] border-[7px] border-gray-800 shadow-2xl overflow-hidden p-3">
+                  {/* Presentation Slide with 3D Design Graphics */}
+                  <div className="relative bg-gradient-to-br from-blue-900 via-purple-900 to-black rounded-xl aspect-video overflow-hidden">
+                    {/* Left Sidebar with Slide Thumbnails */}
+                    <div className="absolute left-0 top-0 bottom-0 w-16 bg-slate-900/50 border-r border-purple-500/30 p-2 space-y-2 flex flex-col items-center">
+                      <div className="w-12 h-9 rounded bg-gradient-to-br from-blue-600 to-blue-800 border border-blue-500/60 shadow-lg"></div>
+                      <div className="w-12 h-9 rounded bg-gradient-to-br from-purple-600 to-pink-800 border border-purple-500/60"></div>
+                      <div className="w-12 h-9 rounded bg-gradient-to-br from-indigo-600 to-purple-800 border border-indigo-500/60"></div>
+                    </div>
 
-              {/* 3D Laptop Frame */}
-              <div className="relative w-full transform rotate-y-12 transition-transform duration-500 hover:rotate-y-0">
-                {/* Laptop Screen */}
-                <div className="relative bg-gradient-to-b from-slate-800 to-slate-900 rounded-t-2xl border-4 border-slate-700 shadow-2xl overflow-hidden p-3">
-                  {/* Screen Content */}
-                  <div className="relative bg-gradient-to-br from-[#1a2847] to-[#0f1836] rounded-lg aspect-video flex items-center justify-center overflow-hidden">
-                    {/* Presentation Preview */}
-                    <div className="w-full h-full relative">
-                      {/* Laptop screen shows presentation slide */}
-                      <div className="absolute inset-0 bg-gradient-to-br from-purple-900/40 via-blue-900/30 to-indigo-900/40 p-4 flex flex-col justify-between">
-                        <div className="flex items-center justify-between">
-                          <div className="w-16 h-2 rounded bg-white/30"></div>
-                          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-cyan-400 to-blue-500 border-2 border-white/20"></div>
-                        </div>
-                        <div className="text-center space-y-2">
-                          <h3 className="text-lg font-bold text-white">Dream Bigger</h3>
-                          <h4 className="text-base font-semibold text-cyan-300">Achieve More</h4>
-                          <div className="text-xs text-slate-300">Powered by AI</div>
-                        </div>
-                        <div className="flex gap-1.5 justify-center">
-                          <div className="w-1.5 h-1.5 rounded-full bg-purple-400"></div>
-                          <div className="w-1.5 h-1.5 rounded-full bg-blue-400"></div>
-                          <div className="w-1.5 h-1.5 rounded-full bg-white/40"></div>
-                        </div>
+                    {/* Main Canvas Area with 3D Design Elements */}
+                    <div className="ml-16 relative h-full flex items-center justify-center p-8 bg-gradient-to-br from-slate-100 via-blue-50 to-purple-50">
+                      {/* Top Badge */}
+                      <div className="absolute top-4 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-cyan-100 border border-cyan-300 shadow-sm">
+                        <span className="text-cyan-700 text-xs font-semibold">Powered by AI</span>
                       </div>
-                      
-                      {/* Mountain illustration */}
-                      <div className="absolute bottom-0 right-0 w-32 h-20 opacity-60">
-                        <div className="absolute bottom-0 right-8 w-16 h-16 bg-gradient-to-t from-purple-600/30 to-transparent clip-triangle"></div>
+
+                      {/* 3D Design Elements - Center */}
+                      <div className="relative w-full h-full flex items-center justify-center">
+                        {/* Play Button Circle */}
+                        <div className="absolute left-1/4 top-1/4 w-16 h-16 rounded-full bg-gradient-to-br from-blue-500 to-blue-700 shadow-2xl flex items-center justify-center hover:scale-110 transition-transform duration-300 animate-bounce" style={{animationDelay: '0.1s'}}>
+                          <svg className="w-8 h-8 text-white fill-current translate-x-1" viewBox="0 0 24 24">
+                            <polygon points="5 3 19 12 5 21"/>
+                          </svg>
+                        </div>
+
+                        {/* Purple Triangle Shape */}
+                        <div className="absolute left-1/3 top-1/2 -translate-y-1/2 hover:scale-110 transition-transform duration-300 animate-pulse">
+                          <div className="w-0 h-0 border-l-12 border-r-12 border-b-24 border-l-transparent border-r-transparent border-b-purple-500 shadow-2xl" style={{
+                            borderLeft: '24px solid transparent',
+                            borderRight: '24px solid transparent',
+                            borderBottom: '48px solid #a855f7',
+                            filter: 'drop-shadow(0 10px 20px rgba(168, 85, 247, 0.5))'
+                          }}></div>
+                        </div>
+
+                        {/* Blue Wave Shape */}
+                        <div className="absolute right-1/4 top-1/3 hover:scale-105 transition-transform duration-300 animate-bounce" style={{animationDelay: '0.2s'}}>
+                          <svg className="w-24 h-16 text-blue-500" viewBox="0 0 100 60" fill="currentColor">
+                            <path d="M 0 30 Q 15 10, 30 30 T 60 30 T 100 30 L 100 60 L 0 60 Z" />
+                          </svg>
+                        </div>
+
+                        {/* Pink/Purple Gradient Circle */}
+                        <div className="absolute right-1/4 top-1/4 w-20 h-20 rounded-full bg-gradient-to-br from-pink-400 via-purple-500 to-indigo-600 shadow-2xl opacity-90 hover:scale-110 transition-transform duration-300 animate-bounce" style={{animationDelay: '0.3s'}}></div>
+                      </div>
+
+                      {/* Bottom Navigation Dots */}
+                      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
+                        <div className="w-2 h-2 rounded-full bg-purple-600"></div>
+                        <div className="w-2 h-2 rounded-full bg-blue-400"></div>
+                        <div className="w-2 h-2 rounded-full bg-gray-400"></div>
                       </div>
                     </div>
                   </div>
                 </div>
-                
-                {/* Laptop Base/Keyboard */}
-                <div className="relative h-4 bg-gradient-to-b from-slate-700 to-slate-800 rounded-b-2xl shadow-lg">
-                  <div className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-transparent via-purple-500/50 to-transparent"></div>
+
+                {/* Laptop Base */}
+                <div className="relative h-7 bg-gradient-to-b from-gray-700 via-gray-800 to-gray-900 rounded-b-[2rem] shadow-2xl">
+                  <div className="absolute inset-x-0 bottom-0 h-3 bg-gradient-to-r from-transparent via-indigo-500/30 to-transparent"></div>
+                </div>
+
+                {/* Circular Glowing Platform - Prominent Blue/Purple */}
+                <div className="absolute -bottom-10 left-1/2 -translate-x-1/2 w-[95%] h-8 rounded-full bg-gradient-to-r from-blue-600/40 via-purple-600/60 to-indigo-600/40 blur-3xl"></div>
+                <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 w-[75%] h-5 rounded-full bg-gradient-to-r from-blue-500/60 via-purple-500/80 to-indigo-500/60 blur-2xl"></div>
+                <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 w-[60%] h-3 rounded-full bg-gradient-to-r from-blue-400/70 via-purple-400/90 to-indigo-400/70 blur-xl"></div>
+              </div>
+
+              {/* Plant Pot - Bottom Left */}
+              <div className="absolute bottom-6 -left-12 z-20 hover:scale-110 transition-transform duration-300 animate-bounce" style={{animationDelay: '0.4s'}}>
+                <div className="relative w-16 h-20">
+                  {/* Green leaves/plant */}
+                  <div className="absolute top-0 left-1/2 -translate-x-1/2 w-14 h-12 rounded-t-full bg-gradient-to-b from-emerald-400 to-green-600 shadow-lg"></div>
+                  <div className="absolute top-2 left-1/2 -translate-x-1/2 w-10 h-8 rounded-t-full bg-gradient-to-b from-emerald-500 to-green-700"></div>
+                  {/* Purple/gray pot */}
+                  <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-11 h-9 bg-gradient-to-b from-indigo-200 to-indigo-400 rounded-b-xl shadow-xl border-t-2 border-indigo-300"></div>
                 </div>
               </div>
 
-              {/* Glowing Platform Base */}
-              <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 w-4/5 h-3 rounded-full bg-gradient-to-r from-purple-500/40 via-blue-500/60 to-indigo-500/40 blur-xl"></div>
-
               {/* PowerPoint Icon - Bottom Right */}
-              <div className="absolute -bottom-10 -right-8 z-30 w-20 h-20 rounded-2xl bg-gradient-to-br from-orange-500 via-orange-600 to-red-600 shadow-2xl shadow-orange-500/50 flex items-center justify-center text-white font-black text-4xl rotate-6 hover:rotate-0 hover:scale-110 transition-all duration-300 border-4 border-white/10">
-                P
+              <div className="absolute bottom-2 -right-8 z-30 w-20 h-20 rounded-2xl bg-gradient-to-br from-[#ff6b35] to-[#f7931e] shadow-2xl shadow-orange-600/50 flex items-center justify-center transform -rotate-6 hover:rotate-0 hover:scale-125 transition-all duration-300 animate-bounce" style={{animationDelay: '0.5s'}}>
+                <span className="text-white font-black text-4xl drop-shadow-lg">P</span>
               </div>
 
-              {/* Decorative Plant - Bottom Left */}
-              <div className="absolute -bottom-6 -left-12 z-20 w-16 h-20 opacity-80">
-                <div className="w-14 h-14 rounded-t-full bg-gradient-to-b from-emerald-500/60 to-green-600/70 border-4 border-emerald-400/30"></div>
-                <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-8 h-8 rounded-b-lg bg-gradient-to-b from-slate-600 to-slate-700 border-2 border-slate-500"></div>
+              {/* Floating Badge: "Stunning Designs Templates" - Bottom Right */}
+              <div className="absolute bottom-20 -right-2 z-30 px-3.5 py-2 rounded-xl bg-[#3d2817]/90 backdrop-blur-md border border-orange-400/50 shadow-lg shadow-orange-500/30 animate-float" style={{animationDelay: '0.5s'}}>
+                <div className="flex items-center gap-2">
+                  <Palette className="w-5 h-5 text-orange-400 animate-pulse" />
+                  <div className="text-xs">
+                    <div className="text-orange-300 font-medium">Stunning Designs</div>
+                    <div className="text-white font-semibold">Templates</div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -323,105 +364,35 @@ export default function PPTMakerPage() {
       <style jsx>{`
         @keyframes float {
           0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(-10px); }
+          50% { transform: translateY(-12px); }
         }
         .animate-float {
-          animation: float 3s ease-in-out infinite;
+          animation: float 3.5s ease-in-out infinite;
         }
-        .delay-200 {
-          animation-delay: 200ms;
+        @keyframes spin-slow {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
         }
-        .delay-400 {
-          animation-delay: 400ms;
+        .animate-spin-slow {
+          animation: spin-slow 20s linear infinite;
         }
-        .perspective-1000 {
-          perspective: 1000px;
+        @keyframes fade-in-up {
+          from {
+            opacity: 0;
+            transform: translateY(30px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
         }
-        .rotate-y-12 {
-          transform: rotateY(-12deg);
-        }
-        .rotate-y-0 {
-          transform: rotateY(0deg);
-        }
-        .clip-triangle {
-          clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+        .animate-fade-in-up {
+          animation: fade-in-up 0.8s ease-out;
         }
       `}</style>
 
       {/* ========================================================================= */}
-      {/* 2. STATS & PROMO STRIP (5 Cards in a Row - Exact Match with Image 2)      */}
-      {/* ========================================================================= */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
-        {/* Card 1: 250+ Presentations Created */}
-        <div className="p-4 rounded-2xl bg-[#0c142c] border border-white/10 hover:border-purple-500/40 transition-all flex items-center gap-3.5 shadow-md">
-          <div className="w-11 h-11 rounded-xl bg-purple-500/15 border border-purple-500/30 text-purple-400 flex items-center justify-center shrink-0">
-            <Layers className="w-5 h-5" />
-          </div>
-          <div>
-            <div className="text-lg font-black text-white leading-none">250+</div>
-            <div className="text-xs text-slate-400 font-medium mt-1">Presentations Created</div>
-          </div>
-        </div>
-
-        {/* Card 2: 4.9/5 User Rating */}
-        <div className="p-4 rounded-2xl bg-[#0c142c] border border-white/10 hover:border-emerald-500/40 transition-all flex items-center gap-3.5 shadow-md">
-          <div className="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0">
-            <Star className="w-5 h-5 fill-emerald-400" />
-          </div>
-          <div>
-            <div className="text-lg font-black text-white leading-none">4.9/5</div>
-            <div className="text-xs text-slate-400 font-medium mt-1">User Rating</div>
-          </div>
-        </div>
-
-        {/* Card 3: 50K+ Downloads */}
-        <div className="p-4 rounded-2xl bg-[#0c142c] border border-white/10 hover:border-blue-500/40 transition-all flex items-center gap-3.5 shadow-md">
-          <div className="w-11 h-11 rounded-xl bg-blue-500/15 border border-blue-500/30 text-blue-400 flex items-center justify-center shrink-0">
-            <Download className="w-5 h-5" />
-          </div>
-          <div>
-            <div className="text-lg font-black text-white leading-none">50K+</div>
-            <div className="text-xs text-slate-400 font-medium mt-1">Downloads</div>
-          </div>
-        </div>
-
-        {/* Card 4: Pro Users 10K+ */}
-        <div className="p-4 rounded-2xl bg-[#0c142c] border border-white/10 hover:border-amber-500/40 transition-all flex items-center gap-3.5 shadow-md">
-          <div className="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center shrink-0">
-            <Crown className="w-5 h-5" />
-          </div>
-          <div>
-            <div className="text-xs text-slate-400 font-medium">Pro Users</div>
-            <div className="text-lg font-black text-white leading-none mt-1">10K+</div>
-          </div>
-        </div>
-
-        {/* Card 5: Promo Card (Get 50% OFF Upgrade Now -> with Gift illustration) */}
-        <div
-          onClick={() => showToast("50% OFF Coupon applied to Pro Plan!")}
-          className="col-span-2 sm:col-span-1 p-3.5 rounded-2xl bg-gradient-to-r from-purple-900/40 via-pink-900/40 to-amber-900/40 border border-pink-500/30 hover:border-pink-400 transition-all cursor-pointer flex items-center justify-between shadow-md group"
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-rose-500 flex items-center justify-center text-white shrink-0 shadow-md">
-              <Gift className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="text-xs font-black text-amber-300 tracking-wide uppercase">
-                Get 50% OFF
-              </div>
-              <div className="text-[11px] text-pink-200 group-hover:text-white font-semibold transition-colors flex items-center gap-1">
-                <span>Upgrade Now</span>
-                <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
-              </div>
-            </div>
-          </div>
-
-          <div className="text-2xl group-hover:scale-110 transition-transform">🎁</div>
-        </div>
-      </div>
-
-      {/* ========================================================================= */}
-      {/* 3. MAIN FORM CARD: CREATE YOUR AI PRESENTATION                            */}
+      {/* 2. MAIN FORM CARD: CREATE YOUR AI PRESENTATION                            */}
       {/* ========================================================================= */}
       <div id="presentation-builder-card" className="scroll-mt-6 rounded-3xl bg-[#0c142c]/95 border border-white/10 p-6 sm:p-8 md:p-9 shadow-2xl space-y-7 relative">
         {/* Card Top Header */}
