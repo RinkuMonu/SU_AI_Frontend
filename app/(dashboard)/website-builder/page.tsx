@@ -3426,14 +3426,33 @@ Shall I generate your custom website draft now?`;
                         <button
                           key={idx}
                           onClick={() => handleOptionSelect(opt)}
-                          className="group px-3 py-1.5 sm:py-2 bg-[#7C3AED]/20 hover:bg-[#7C3AED]/40 border border-[#7C3AED]/40 text-[#C4B5FD] hover:text-white rounded-xl text-xs font-medium transition-all duration-300 cursor-pointer flex items-center gap-1.5 hover:scale-105 hover:shadow-lg hover:shadow-purple-500/25 active:scale-95"
+                          className="group relative px-3 py-2 sm:py-2.5 bg-gradient-to-r from-[#7C3AED]/20 to-[#6D28D9]/20 hover:from-[#7C3AED]/50 hover:to-[#6D28D9]/50 border border-[#7C3AED]/40 hover:border-[#7C3AED]/70 text-[#C4B5FD] hover:text-white rounded-xl text-xs sm:text-sm font-semibold transition-all duration-300 cursor-pointer flex items-center justify-center gap-2 hover:scale-110 hover:shadow-xl hover:shadow-purple-500/40 active:scale-95 overflow-hidden"
                         >
+                          {/* Shimmer effect on hover */}
+                          <span className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                            <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700"></span>
+                          </span>
+                          
+                          {/* Icon based on action type */}
                           {(opt.label || opt.name).includes("Confirm") || (opt.label || opt.name).includes("Generate") ? (
-                            <Zap className="w-3.5 h-3.5 group-hover:rotate-12 group-hover:scale-110 transition-transform duration-300" />
+                            <Zap className="w-4 h-4 group-hover:rotate-12 group-hover:scale-125 transition-transform duration-300 relative z-10" />
                           ) : (opt.label || opt.name).includes("Change") || (opt.label || opt.name).includes("Edit") ? (
-                            <Settings className="w-3.5 h-3.5 group-hover:rotate-180 transition-transform duration-300" />
+                            <Settings className="w-4 h-4 group-hover:rotate-180 transition-transform duration-300 relative z-10" />
+                          ) : (opt.label || opt.name).includes("Upload") || (opt.label || opt.name).includes("My Logo") ? (
+                            <span className="text-base group-hover:scale-125 transition-transform duration-300 relative z-10">📤</span>
+                          ) : (opt.label || opt.name).includes("Saved") || (opt.label || opt.name).includes("Use") ? (
+                            <span className="text-base group-hover:scale-125 transition-transform duration-300 relative z-10">✅</span>
+                          ) : (opt.label || opt.name).includes("Auto") || (opt.label || opt.name).includes("AI") ? (
+                            <Sparkles className="w-4 h-4 group-hover:rotate-12 group-hover:scale-125 transition-transform duration-300 relative z-10" />
+                          ) : (opt.label || opt.name).includes("Brand Kit") || (opt.label || opt.name).includes("Open") ? (
+                            <ExternalLink className="w-4 h-4 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform duration-300 relative z-10" />
+                          ) : (opt.label || opt.name).includes("Recommend") ? (
+                            <span className="text-base group-hover:scale-125 transition-transform duration-300 relative z-10">💡</span>
+                          ) : (opt.label || opt.name).includes("Build") || (opt.label || opt.name).includes("Direct") ? (
+                            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300 relative z-10" />
                           ) : null}
-                          {opt.label || opt.name}
+                          
+                          <span className="relative z-10">{opt.label || opt.name}</span>
                         </button>
                       );
                     })}
