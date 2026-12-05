@@ -113,20 +113,20 @@ export default function DownloadPage() {
 
             </div>
             
-            {/* Right Hero Image */}
-            <div className="w-full lg:w-[55%] relative flex items-center justify-center mt-6 lg:mt-0 md:min-h-[540px] lg:min-h-[580px]">
-              {/* Back Phone (App Screenshot) */}
-              <div className="relative md:absolute w-[235px] h-[475px] lg:w-[255px] lg:h-[515px] z-20 md:rotate-6 md:translate-x-20 lg:translate-x-24 md:translate-y-8 hidden md:block transition-transform duration-500 hover:rotate-3 hover:translate-y-6">
-                <div className="absolute inset-0 bg-black rounded-[38px] border-[8px] border-slate-800 shadow-2xl overflow-hidden shadow-black/40">
-                  <div className="absolute top-0 w-full h-6 bg-black rounded-b-3xl z-10 mx-auto left-0 right-0 max-w-[130px]" />
-                  <img src="/ss.png" alt="App screenshot" className="w-full h-full object-cover" />
+            {/* Right Hero Image - Side by Side */}
+            <div className="w-full lg:w-[55%] relative flex items-center justify-center gap-5 lg:gap-7 mt-6 lg:mt-0">
+              {/* Left Phone (Splash Screen) */}
+              <div className="relative w-[240px] h-[480px] sm:w-[255px] sm:h-[510px] md:w-[235px] md:h-[475px] lg:w-[255px] lg:h-[515px] shrink-0 transition-transform duration-500 hover:-translate-y-2">
+                <div className="absolute inset-0 bg-black rounded-[36px] sm:rounded-[40px] border-[8px] border-black shadow-2xl overflow-hidden shadow-indigo-500/20">
+                  <div className="absolute top-0 w-full h-6 bg-black rounded-b-2xl sm:rounded-b-3xl z-10 mx-auto left-0 right-0 max-w-[120px] sm:max-w-[130px]" />
+                  <img src="/splash.png" alt="App splash" className="w-full h-full object-cover" />
                 </div>
               </div>
-              {/* Front Phone (Splash Screen) */}
-              <div className="relative md:absolute w-[240px] h-[480px] sm:w-[260px] sm:h-[520px] md:w-[260px] md:h-[525px] lg:w-[275px] lg:h-[555px] z-30 md:-rotate-6 md:-translate-x-16 lg:-translate-x-20 md:-translate-y-2 transition-transform duration-500 hover:-rotate-3 hover:-translate-y-4">
-                <div className="absolute inset-0 bg-black rounded-[36px] sm:rounded-[40px] border-[8px] sm:border-[9px] border-black shadow-2xl overflow-hidden shadow-indigo-500/25">
-                  <div className="absolute top-0 w-full h-6 bg-black rounded-b-2xl sm:rounded-b-3xl z-10 mx-auto left-0 right-0 max-w-[120px] sm:max-w-[140px]" />
-                  <img src="/splash.png" alt="App splash" className="w-full h-full object-cover" />
+              {/* Right Phone (App Screenshot) */}
+              <div className="relative hidden md:block md:w-[235px] md:h-[475px] lg:w-[255px] lg:h-[515px] shrink-0 md:translate-y-4 transition-transform duration-500 hover:translate-y-2">
+                <div className="absolute inset-0 bg-black rounded-[38px] border-[8px] border-slate-800 shadow-2xl overflow-hidden shadow-black/35">
+                  <div className="absolute top-0 w-full h-6 bg-black rounded-b-3xl z-10 mx-auto left-0 right-0 max-w-[130px]" />
+                  <img src="/ss.png" alt="App screenshot" className="w-full h-full object-cover" />
                 </div>
               </div>
             </div>
