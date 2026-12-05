@@ -138,70 +138,69 @@ export function RecentActivityList() {
           <button
             onClick={handleRefresh}
             disabled={isRefreshing}
-            className="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white border border-white/10 text-xs transition-colors cursor-pointer flex items-center gap-1.5 shrink-0"
+            className="group relative overflow-hidden px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 hover:text-white border border-white/10 text-xs transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-0.5 active:scale-95 cursor-pointer flex items-center gap-1.5 shrink-0"
             title="Refresh recent activity"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? "animate-spin text-purple-400" : ""}`} />
-            <span>Refresh</span>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/15 to-transparent"
+            />
+            <RefreshCw
+              className={`relative z-10 w-3.5 h-3.5 transition-transform duration-500 ease-out ${
+                isRefreshing ? "animate-spin text-purple-400" : "group-hover:rotate-180"
+              }`}
+            />
+            <span className="relative z-10">Refresh</span>
           </button>
         </div>
 
         {/* Filter Pills matching Reference Image 2 */}
         <div className="flex items-center gap-2 pt-3 overflow-x-auto custom-scrollbar pb-1">
-          <button
-            onClick={() => setFilter("all")}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer whitespace-nowrap ${
-              filter === "all"
-                ? "bg-[#be32ff] text-white shadow-md shadow-[#be32ff]/25"
-                : "bg-white/5 text-slate-400 hover:text-white hover:bg-white/10 border border-white/5"
-            }`}
-          >
-            All Activity
-          </button>
-          <button
-            onClick={() => setFilter("content")}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer whitespace-nowrap ${
-              filter === "content"
-                ? "bg-[#be32ff] text-white shadow-md shadow-[#be32ff]/25"
-                : "bg-white/5 text-slate-400 hover:text-white hover:bg-white/10 border border-white/5"
-            }`}
-          >
-            Posts &amp; Content
-          </button>
-          <button
-            onClick={() => setFilter("social")}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer whitespace-nowrap ${
-              filter === "social"
-                ? "bg-[#be32ff] text-white shadow-md shadow-[#be32ff]/25"
-                : "bg-white/5 text-slate-400 hover:text-white hover:bg-white/10 border border-white/5"
-            }`}
-          >
-            Social Accounts
-          </button>
-          <button
-            onClick={() => setFilter("ai_generation")}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer whitespace-nowrap ${
-              filter === "ai_generation"
-                ? "bg-[#be32ff] text-white shadow-md shadow-[#be32ff]/25"
-                : "bg-white/5 text-slate-400 hover:text-white hover:bg-white/10 border border-white/5"
-            }`}
-          >
-            AI Studio
-          </button>
+          {(
+            [
+              { id: "all", label: "All Activity" },
+              { id: "content", label: "Posts & Content" },
+              { id: "social", label: "Social Accounts" },
+              { id: "ai_generation", label: "AI Studio" },
+            ] as const
+          ).map((tab) => {
+            const isActive = filter === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setFilter(tab.id)}
+                className={`group relative overflow-hidden px-3.5 py-1.5 rounded-full text-xs font-medium transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-0.5 active:scale-95 cursor-pointer whitespace-nowrap ${
+                  isActive
+                    ? "bg-[#be32ff] text-white shadow-md shadow-[#be32ff]/25"
+                    : "bg-white/5 text-slate-400 hover:text-white hover:bg-white/10 border border-white/5"
+                }`}
+              >
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/20 to-transparent"
+                />
+                <span className="relative z-10">{tab.label}</span>
+              </button>
+            );
+          })}
         </div>
       </CardHeader>
 
       {/* Activity List Content matching Reference Image 2 */}
       <CardContent className="p-4 sm:p-6 pt-1 flex-1">
         <div className="space-y-2.5">
-          {filteredActivities.slice(0, 5).map((item) => (
+          {filteredActivities.slice(0, 5).map((item, idx) => (
             <Link
               key={item.id}
               href={item.actionUrl || "/content"}
-              className="group p-3 sm:p-3.5 rounded-xl bg-white/[0.02] hover:bg-white/[0.05] border border-white/5 hover:border-purple-500/30 transition-all flex items-center justify-between gap-3"
+              style={{ animationDelay: `${idx * 45}ms` }}
+              className="group p-3 sm:p-3.5 rounded-xl bg-white/[0.02] hover:bg-white/[0.05] border border-white/5 hover:border-purple-500/30 hover:-translate-y-0.5 active:scale-[0.99] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] flex items-center justify-between gap-3 animate-in fade-in slide-in-from-bottom-2"
             >
               <div className="flex items-center gap-3 min-w-0 flex-1">
-                {renderIcon(item.title, item.category)}
+                <div className="transition-transform duration-300 group-hover:scale-110">
+                  {renderIcon(item.title, item.category)}
+                </div>
 
                 <div className="truncate flex-1">
                   <div className="flex items-center gap-2">
@@ -218,8 +217,8 @@ export function RecentActivityList() {
 
               <div className="flex items-center gap-2 shrink-0 text-slate-500 text-xs font-mono">
                 <span>Just now</span>
-                <div className="w-6 h-6 rounded-full bg-white/5 flex items-center justify-center text-slate-400 group-hover:text-white group-hover:bg-purple-600/30 transition-all">
-                  <ChevronRight className="w-3.5 h-3.5" />
+                <div className="w-6 h-6 rounded-full bg-white/5 flex items-center justify-center text-slate-400 group-hover:text-white group-hover:bg-purple-600/30 transition-all duration-300">
+                  <ChevronRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
                 </div>
               </div>
             </Link>

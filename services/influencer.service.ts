@@ -651,6 +651,15 @@ const influencerService = {
 
   getDashboardSummary: async (): Promise<{ success: boolean; data: DashboardSummary }> => {
     try {
+      const res = await api.get('/api/v1/influencer/content');
+      return res.data;
+    } catch {
+      return { success: false, data: [] };
+    }
+  },
+
+  getOpportunitySummary: async (): Promise<{ success: boolean; data: { available_opportunities: number; new_opportunities: number; active_collaborations: number; completed_collaborations: number; total_earnings: number } }> => {
+    try {
       const res = await api.get('/api/v1/influencer/dashboard');
       const d = res.data?.data;
       if (d) {

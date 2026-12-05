@@ -330,7 +330,7 @@ export const Step1Upload: React.FC<Step1UploadProps> = ({
   };
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-300">
+    <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
       {/* Hidden file input for adding new photos */}
       <input
         ref={fileInputRef}
@@ -353,7 +353,10 @@ export const Step1Upload: React.FC<Step1UploadProps> = ({
       {/* Main Grid: Upload Product Images on Left, Category on Right - Option 3 Spec */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Column: Product Images (7 cols) */}
-        <section style={{ backgroundColor: "#081226", fontFamily: "'Roboto', sans-serif" }} className="lg:col-span-7 border border-[#1e2a4a] rounded-3xl p-5 sm:p-6 shadow-xl space-y-4">
+        <section
+          style={{ backgroundColor: "#081226", fontFamily: "'Roboto', sans-serif", animationDelay: "100ms" }}
+          className="lg:col-span-7 border border-[#1e2a4a] rounded-3xl p-5 sm:p-6 shadow-xl space-y-4 animate-in fade-in slide-in-from-left-4 duration-500"
+        >
           {/* Header */}
           <div>
             <div className="flex items-center gap-2">
@@ -392,7 +395,8 @@ export const Step1Upload: React.FC<Step1UploadProps> = ({
                 return (
                   <div
                     key={img.id}
-                    className="relative aspect-square rounded-xl overflow-hidden border border-white/10 bg-[#0E1838] shadow group"
+                    style={{ animationDelay: `${slotIndex * 60}ms` }}
+                    className="relative aspect-square rounded-xl overflow-hidden border border-white/10 bg-[#0E1838] shadow group animate-in fade-in zoom-in-95 duration-400"
                   >
                     <img
                       src={img.previewUrl}
@@ -452,7 +456,8 @@ export const Step1Upload: React.FC<Step1UploadProps> = ({
                   key={`empty_${slotIndex}`}
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="aspect-square rounded-2xl border border-dashed border-[#26314c] bg-[#0c1630]/60 hover:border-[#8b5cf6] hover:bg-[#2F1262]/20 transition-all flex flex-col items-center justify-center cursor-pointer group shadow-sm"
+                  style={{ animationDelay: `${slotIndex * 60}ms` }}
+                  className="aspect-square rounded-2xl border border-dashed border-[#26314c] bg-[#0c1630]/60 hover:border-[#8b5cf6] hover:bg-[#2F1262]/20 transition-all duration-300 flex flex-col items-center justify-center cursor-pointer group shadow-sm hover:scale-[1.04] hover:shadow-lg hover:shadow-purple-500/15 animate-in fade-in duration-400"
                 >
                   <span className="text-purple-400 text-2xl font-normal leading-none mb-1 group-hover:scale-110 group-hover:text-purple-300 transition-all">
                     +
@@ -474,11 +479,11 @@ export const Step1Upload: React.FC<Step1UploadProps> = ({
             onDragLeave={() => setIsDragging(false)}
             onDrop={handleDrop}
             onClick={() => fileInputRef.current?.click()}
-            className={`rounded-3xl border border-dashed border-[#302254] bg-[#0c1630]/70 hover:border-[#8b5cf6] hover:bg-[#0c1630] transition-all p-6 sm:p-7 flex flex-col items-center justify-center text-center cursor-pointer shadow-inner ${
-              isDragging ? "border-[#8b5cf6] bg-[#0c1630]" : ""
+            className={`rounded-3xl border border-dashed border-[#302254] bg-[#0c1630]/70 hover:border-[#8b5cf6] hover:bg-[#0c1630] transition-all duration-300 p-6 sm:p-7 flex flex-col items-center justify-center text-center cursor-pointer shadow-inner animate-in fade-in slide-in-from-bottom-2 duration-500 group ${
+              isDragging ? "border-[#8b5cf6] bg-[#0c1630] scale-[1.01] shadow-lg shadow-purple-500/20" : "hover:scale-[1.005] hover:shadow-md hover:shadow-purple-500/10"
             }`}
           >
-            <UploadCloud className="w-10 h-10 text-purple-400 mb-2 stroke-[1.5]" />
+            <UploadCloud className={`w-10 h-10 text-purple-400 mb-2 stroke-[1.5] transition-transform duration-300 ${isDragging ? "scale-110 text-purple-300" : "group-hover:scale-110 group-hover:text-purple-300"}`} />
             <p className="text-xs sm:text-sm text-slate-200">
               Drag &amp; drop product images here or{" "}
               <span className="text-purple-300 font-medium hover:underline">browse files</span>
@@ -492,10 +497,10 @@ export const Step1Upload: React.FC<Step1UploadProps> = ({
                 style={{
                   background: "linear-gradient(135deg, rgba(47, 18, 98, 0.45) 0%, rgba(20, 10, 45, 0.25) 100%)",
                 }}
-                className="px-5 py-2.5 rounded-full border border-[#8b5cf6]/35 hover:border-[#8b5cf6]/70 text-purple-100 hover:text-white text-xs font-normal flex items-center gap-2 transition-all cursor-pointer shadow-md"
+                className="px-5 py-2.5 rounded-full border border-[#8b5cf6]/35 hover:border-[#8b5cf6]/70 text-purple-100 hover:text-white text-xs font-normal flex items-center gap-2 transition-all duration-300 cursor-pointer shadow-md hover:scale-[1.04] hover:shadow-lg hover:shadow-purple-500/20 group"
               >
-                <UploadCloud className="w-4 h-4 text-purple-300" />
-                <span>Upload photo</span>
+                <UploadCloud className="w-4 h-4 text-purple-300 transition-transform duration-300 group-hover:-translate-y-0.5" />
+                <span>Upload Photo</span>
               </button>
 
               <button
@@ -504,9 +509,9 @@ export const Step1Upload: React.FC<Step1UploadProps> = ({
                 style={{
                   background: "linear-gradient(135deg, rgba(47, 18, 98, 0.55) 0%, rgba(20, 10, 45, 0.3) 100%)",
                 }}
-                className="px-6 py-2.5 rounded-full border border-[#8b5cf6]/50 hover:border-[#8b5cf6] text-purple-100 hover:text-white text-xs font-normal flex items-center gap-2 shadow-lg shadow-purple-950/40 transition-all cursor-pointer"
+                className="px-6 py-2.5 rounded-full border border-[#8b5cf6]/50 hover:border-[#8b5cf6] text-purple-100 hover:text-white text-xs font-normal flex items-center gap-2 shadow-lg shadow-purple-950/40 transition-all duration-300 cursor-pointer hover:scale-[1.04] hover:shadow-xl hover:shadow-purple-500/25 group"
               >
-                <Camera className="w-4 h-4 text-purple-200" />
+                <Camera className="w-4 h-4 text-purple-200 transition-transform duration-300 group-hover:scale-110" />
                 <span className="text-purple-100">Take Photo</span>
               </button>
             </div>
@@ -531,7 +536,10 @@ export const Step1Upload: React.FC<Step1UploadProps> = ({
         </section>
 
         {/* Right Column: Product Category (5 cols) - Option 3 Pixel Match */}
-        <section style={{ backgroundColor: "#081226", fontFamily: "'Roboto', sans-serif" }} className="lg:col-span-5 border border-[#1e2a4a] rounded-3xl p-5 sm:p-6 shadow-xl space-y-4">
+        <section
+          style={{ backgroundColor: "#081226", fontFamily: "'Roboto', sans-serif", animationDelay: "200ms" }}
+          className="lg:col-span-5 border border-[#1e2a4a] rounded-3xl p-5 sm:p-6 shadow-xl space-y-4 animate-in fade-in slide-in-from-right-4 duration-500"
+        >
           {/* Header */}
           <div>
             <div className="flex items-center gap-2">
@@ -553,7 +561,7 @@ export const Step1Upload: React.FC<Step1UploadProps> = ({
 
           {/* 2-Column Category Grid with Option 3 Checkmark Badge */}
           <div className="grid grid-cols-2 gap-2.5">
-            {DISPLAY_CATEGORIES.map((cat) => {
+            {DISPLAY_CATEGORIES.map((cat, idx) => {
               const isSelected = productCategory === cat.id;
               const IconComp = cat.icon;
 
@@ -568,40 +576,50 @@ export const Step1Upload: React.FC<Step1UploadProps> = ({
                       ? "linear-gradient(135deg, rgba(47, 18, 98, 0.45) 0%, rgba(13, 15, 27, 0.85) 100%)"
                       : "none",
                     boxShadow: isSelected
-                      ? "0 0 10px rgba(139, 92, 246, 0.25)"
+                      ? "0 0 18px rgba(139, 92, 246, 0.35), 0 0 6px rgba(139, 92, 246, 0.2) inset"
                       : "none",
                     borderColor: isSelected ? "#8b5cf6" : undefined,
+                    animationDelay: `${idx * 60}ms`,
                   }}
-                  className={`p-3 rounded-2xl border text-left transition-all duration-200 cursor-pointer flex items-center justify-between ${
-                    isSelected
-                      ? "border-[#8b5cf6] text-purple-100"
-                      : "border-[#26314c] hover:border-slate-400 text-slate-300 hover:text-white"
-                  }`}
+                  className={`p-3 rounded-2xl border text-left transition-all duration-300 cursor-pointer flex items-center justify-between
+                    animate-in fade-in slide-in-from-bottom-3
+                    hover:scale-[1.04] hover:-translate-y-0.5 active:scale-[0.97] active:translate-y-0
+                    group relative overflow-hidden
+                    ${isSelected
+                      ? "border-[#8b5cf6] text-purple-100 shadow-[0_0_18px_rgba(139,92,246,0.35)] hover:shadow-[0_0_24px_rgba(139,92,246,0.5)]"
+                      : "border-[#26314c] hover:border-purple-500/50 text-slate-300 hover:text-white hover:shadow-[0_4px_20px_rgba(139,92,246,0.15)]"
+                    }`}
                 >
-                  <div className="flex items-center gap-2.5 min-w-0">
+                  {/* Shimmer sweep on hover */}
+                  <span className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-in-out bg-gradient-to-r from-transparent via-white/5 to-transparent" />
+
+                  <div className="flex items-center gap-2.5 min-w-0 relative z-10">
                     <div
                       style={{
                         background: "linear-gradient(135deg, rgba(47, 18, 98, 0.5) 0%, rgba(20, 10, 45, 0.25) 100%)",
                       }}
-                      className={`p-2 rounded-xl shrink-0 border transition-all ${
-                        isSelected ? "border-[#8b5cf6] text-purple-200" : "border-[#8b5cf6]/20 text-purple-300"
-                      }`}
+                      className={`p-2 rounded-xl shrink-0 border transition-all duration-300
+                        group-hover:scale-110 group-hover:shadow-[0_0_10px_rgba(139,92,246,0.4)]
+                        ${isSelected
+                          ? "border-[#8b5cf6] text-purple-200 scale-105 shadow-[0_0_8px_rgba(139,92,246,0.3)]"
+                          : "border-[#8b5cf6]/20 text-purple-300"
+                        }`}
                     >
-                      <IconComp className="w-4 h-4 text-[#c084fc] stroke-[1.8]" />
+                      <IconComp className={`w-4 h-4 text-[#c084fc] stroke-[1.8] transition-transform duration-300 ${isSelected ? "scale-110" : "group-hover:rotate-6"}`} />
                     </div>
-                    <span className="text-[11px] sm:text-xs font-normal truncate leading-tight">
+                    <span className="text-[11px] sm:text-xs font-normal truncate leading-tight transition-colors duration-200 group-hover:text-white">
                       {cat.label}
                     </span>
                   </div>
 
-                  {/* Circle Checkmark Badge for Selected Item */}
+                  {/* Circle Checkmark Badge — pops in when selected */}
                   {isSelected && (
-                    <span 
+                    <span
                       style={{
                         background: "linear-gradient(135deg, rgba(47, 18, 98, 0.6) 0%, rgba(20, 10, 45, 0.35) 100%)",
-                        boxShadow: "0 0 6px rgba(139, 92, 246, 0.25)",
+                        boxShadow: "0 0 8px rgba(139, 92, 246, 0.4)",
                       }}
-                      className="w-5 h-5 rounded-full border border-[#8b5cf6] text-purple-100 flex items-center justify-center shrink-0 ml-1.5"
+                      className="w-5 h-5 rounded-full border border-[#8b5cf6] text-purple-100 flex items-center justify-center shrink-0 ml-1.5 relative z-10 animate-in zoom-in-50 duration-300"
                     >
                       <Check className="w-3 h-3 stroke-[3]" />
                     </span>
@@ -622,26 +640,41 @@ export const Step1Upload: React.FC<Step1UploadProps> = ({
       </div>
 
       {/* Bottom Action Footer - Option 3 Pixel Match */}
-      <div className="flex items-center justify-between pt-2">
+      <div className="flex items-center justify-between pt-2 animate-in fade-in slide-in-from-bottom-2 duration-500" style={{ animationDelay: "300ms" }}>
+        {/* Back Button */}
         <button
           type="button"
           onClick={onBack}
-          className="px-6 py-2.5 rounded-full bg-[#0c1630] hover:bg-[#152347] border border-[#26314c] text-slate-300 hover:text-white text-xs font-normal flex items-center gap-2 transition-all cursor-pointer shadow-sm"
+          className="relative overflow-hidden px-6 py-2.5 rounded-full bg-[#0c1630] border border-[#26314c] text-slate-300 text-xs font-normal flex items-center gap-2 cursor-pointer
+            transition-all duration-300
+            hover:border-purple-500/40 hover:text-white hover:bg-[#0e1a3a]
+            hover:scale-[1.05] hover:-translate-y-0.5 hover:shadow-[0_4px_16px_rgba(139,92,246,0.15)]
+            active:scale-[0.97] active:translate-y-0 group"
         >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Back</span>
+          {/* Shimmer */}
+          <span className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-600 ease-in-out bg-gradient-to-r from-transparent via-white/5 to-transparent" />
+          <ArrowLeft className="w-4 h-4 transition-transform duration-300 group-hover:-translate-x-1 relative z-10" />
+          <span className="relative z-10">Back</span>
         </button>
 
+        {/* Continue Button */}
         <button
           type="button"
           onClick={onNext}
           style={{
             background: "linear-gradient(95deg, #7d36fa 0%, #9534fd 18%, #b233fe 36%, #c835ef 52%, #df3dbb 68%, #ee4795 82%, #f76f7b 92%, #fc9a5d 100%)",
           }}
-          className="px-9 py-3.5 rounded-full text-white font-medium text-xs sm:text-sm shadow-xl shadow-purple-600/35 hover:opacity-95 flex items-center gap-2 cursor-pointer transition-all"
+          className="relative overflow-hidden px-9 py-3.5 rounded-full text-white font-medium text-xs sm:text-sm
+            shadow-xl shadow-purple-600/35
+            transition-all duration-300
+            hover:shadow-[0_0_40px_rgba(240,68,155,0.55)] hover:scale-[1.04] hover:-translate-y-0.5
+            active:scale-[0.98] active:translate-y-0
+            flex items-center gap-2 cursor-pointer group"
         >
-          <span className="text-white font-medium">Continue to AI Enhancement</span>
-          <ArrowRight className="w-4 h-4 text-white stroke-[2.2]" />
+          {/* Shimmer sweep */}
+          <span className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-in-out bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+          <span className="text-white font-medium relative z-10">Continue to AI Enhancement</span>
+          <ArrowRight className="w-4 h-4 text-white stroke-[2.2] transition-transform duration-300 group-hover:translate-x-1 relative z-10" />
         </button>
       </div>
       {/* Hidden canvas for capturing frame */}

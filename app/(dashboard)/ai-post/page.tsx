@@ -739,9 +739,11 @@ export default function AIPostPage() {
         hashtags: editedHashtags.split(" ").filter(t => t.trim() !== "").map(t => t.replace("#", ""))
       };
       await api.post("/api/v1/content/save", { post: postToSave });
-      setPublishSuccessMessage("Post saved successfully to your Content Library!");
+      setPublishSuccessMessage("Post Saved Successfully! ✓");
+      setTimeout(() => setPublishSuccessMessage(null), 4000);
     } catch (e) {
-      setPublishSuccessMessage("Saved to local drafts.");
+      setPublishSuccessMessage("Saved Successfully to local drafts! ✓");
+      setTimeout(() => setPublishSuccessMessage(null), 4000);
     }
   };
 
@@ -800,8 +802,8 @@ export default function AIPostPage() {
         caption: `${editedCaption}\n\n${editedCta}\n\n${editedHashtags}`.trim(),
       });
       
-      setPublishSuccessMessage(`Successfully Published to ${targetName}!`);
-      setTimeout(() => setPublishSuccessMessage(null), 8000);
+      setPublishSuccessMessage(`Published Successfully to ${targetName}! ✓`);
+      setTimeout(() => setPublishSuccessMessage(null), 5000);
     } catch (e: any) {
       console.error(`Error publishing to ${targetName}:`, e);
       let errMsg = e.response?.data?.detail || e.message || `Failed to publish to ${targetName}. Please check account connection.`;
@@ -823,7 +825,7 @@ export default function AIPostPage() {
   const effectiveBrandName = loadedBrandKit?.business_name || user?.businessName || user?.name || "My Brand";
 
   return (
-    <main className="py-6 sm:py-8 px-3 sm:px-6 max-w-[1520px] 2xl:max-w-[1680px] mx-auto space-y-6">
+    <main className="py-6 sm:py-8 px-3 sm:px-6 max-w-[1520px] 2xl:max-w-[1680px] mx-auto space-y-6 animate-in fade-in duration-500">
       
       {/* ──────────────────────────────────────────────────
           Page Header with "My Posts" Library Action
@@ -854,7 +856,7 @@ export default function AIPostPage() {
           Content Type Selection Cards (Square Shape matching Image 1 & Colors matching Image 3)
          ────────────────────────────────────────────────── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-        {CONTENT_TYPES.map((type) => {
+        {CONTENT_TYPES.map((type, index) => {
           const Icon = type.icon;
           const isSelected = selectedContentType === type.id;
           return (
@@ -867,29 +869,30 @@ export default function AIPostPage() {
                 backgroundImage: isSelected
                   ? "linear-gradient(135deg, #16182c 0%, #0d0f1b 100%)"
                   : "none",
+                animationDelay: `${index * 100}ms`,
               }}
-              className={`relative p-5 rounded-2xl border text-left transition-all duration-200 cursor-pointer flex flex-col justify-between group min-h-[145px] ${
+              className={`relative p-5 rounded-2xl border text-left transition-all duration-300 cursor-pointer flex flex-col justify-between group min-h-[145px] animate-in fade-in slide-in-from-bottom-4 ${
                 isSelected
-                  ? "border-[#8b5cf6] shadow-lg shadow-[#7c3aed]/20 ring-1 ring-[#8b5cf6]/60"
-                  : "border-[#282c3f] hover:border-white/20 hover:bg-[#161a2c]"
+                  ? "border-[#8b5cf6] shadow-lg shadow-[#7c3aed]/20 ring-1 ring-[#8b5cf6]/60 scale-[1.02]"
+                  : "border-[#282c3f] hover:border-white/20 hover:bg-[#161a2c] hover:scale-[1.01] hover:shadow-lg hover:shadow-purple-500/10"
               }`}
             >
               <div className="flex items-center justify-between w-full">
                 <div
-                  className={`w-12 h-12 rounded-xl flex items-center justify-center transition-colors ${
+                  className={`w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-300 ${
                     isSelected
-                      ? "bg-[#241445] border border-purple-500/40 text-[#d378fd] shadow-md"
-                      : "bg-[#1b1139] border border-white/5 text-[#d378fd] group-hover:text-white group-hover:bg-[#241445]"
+                      ? "bg-[#241445] border border-purple-500/40 text-[#d378fd] shadow-md shadow-purple-500/30 scale-110"
+                      : "bg-[#1b1139] border border-white/5 text-[#d378fd] group-hover:text-white group-hover:bg-[#241445] group-hover:scale-110 group-hover:shadow-lg group-hover:shadow-purple-500/20"
                   }`}
                 >
-                  <Icon className={`w-6 h-6 text-inherit ${type.filled ? "fill-current" : ""}`} />
+                  <Icon className={`w-6 h-6 text-inherit transition-transform duration-300 group-hover:scale-110 ${type.filled ? "fill-current" : ""}`} />
                 </div>
 
                 <span
-                  className={`px-3.5 py-1 rounded-full text-xs font-normal transition-all ${
+                  className={`px-3.5 py-1 rounded-full text-xs font-normal transition-all duration-300 ${
                     isSelected
-                      ? "bg-[#3b1154] border border-purple-500/40 text-purple-200"
-                      : "bg-[#222634] border border-white/10 text-slate-300 group-hover:border-white/20 group-hover:text-white"
+                      ? "bg-[#3b1154] border border-purple-500/40 text-purple-200 animate-in fade-in slide-in-from-right-2"
+                      : "bg-[#222634] border border-white/10 text-slate-300 group-hover:border-white/20 group-hover:text-white group-hover:bg-[#2a2f42]"
                   }`}
                 >
                   {isSelected ? "Selected" : "Select"}
@@ -983,13 +986,13 @@ export default function AIPostPage() {
                     }
                   }}
                   title={isListening ? "Listening... click to stop" : "Speak to describe prompt"}
-                  className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-all cursor-pointer ${
+                  className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 cursor-pointer group ${
                     isListening
-                      ? "bg-rose-500 text-white shadow-[0_0_15px_rgba(244,63,94,0.6)] animate-pulse border border-rose-400"
-                      : "bg-[#252837] hover:bg-[#323648] text-slate-300 hover:text-white"
+                      ? "bg-rose-500 text-white shadow-[0_0_20px_rgba(244,63,94,0.7)] animate-pulse border border-rose-400 scale-110"
+                      : "bg-[#252837] hover:bg-[#323648] text-slate-300 hover:text-white hover:scale-110 hover:shadow-lg hover:shadow-purple-500/20"
                   }`}
                 >
-                  <Mic className="w-5 h-5" />
+                  <Mic className={`w-5 h-5 transition-transform duration-300 ${isListening ? 'scale-110' : 'group-hover:scale-110 group-hover:-translate-y-0.5'}`} />
                   {isListening && (
                     <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-rose-400 animate-ping" />
                   )}
@@ -1000,13 +1003,13 @@ export default function AIPostPage() {
                   type="button"
                   onClick={() => setShowCatalogSelector(true)}
                   title="Select product or aspect ratio"
-                  className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-all cursor-pointer ${
+                  className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 cursor-pointer group ${
                     productIds.length > 0 || selectedAspectRatio !== "1:1"
-                      ? "bg-[#2f1f4e] border border-[#a855f7] text-[#c084fc] shadow-md shadow-purple-900/40"
-                      : "bg-[#252837] hover:bg-[#323648] text-slate-300 hover:text-white"
+                      ? "bg-[#2f1f4e] border border-[#a855f7] text-[#c084fc] shadow-lg shadow-purple-900/50 scale-105 hover:scale-110 hover:shadow-xl hover:shadow-purple-500/40"
+                      : "bg-[#252837] hover:bg-[#323648] text-slate-300 hover:text-white hover:scale-110 hover:shadow-lg hover:shadow-purple-500/20"
                   }`}
                 >
-                  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <svg className="w-5 h-5 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M4 8V6a2 2 0 0 1 2-2h2" />
                     <path d="M16 4h2a2 2 0 0 1 2 2v2" />
                     <path d="M20 16v2a2 2 0 0 1-2 2h-2" />
@@ -1015,7 +1018,7 @@ export default function AIPostPage() {
                     <polyline points="14 9 16.5 12 14 15" />
                   </svg>
                   {productIds.length > 0 && (
-                    <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-purple-600 text-white text-[10px] font-bold flex items-center justify-center">
+                    <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-purple-600 text-white text-[10px] font-bold flex items-center justify-center animate-in zoom-in-50 duration-300 shadow-md">
                       {productIds.length}
                     </span>
                   )}
@@ -1029,19 +1032,19 @@ export default function AIPostPage() {
                     if (input) input.click();
                   }}
                   title="Upload reference photo (Max 4)"
-                  className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-all cursor-pointer ${
+                  className={`relative w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 cursor-pointer group ${
                     uploadedImages.length > 0
-                      ? "bg-[#2f1f4e] border border-[#a855f7] text-[#c084fc] shadow-md shadow-purple-900/40"
-                      : "bg-[#252837] hover:bg-[#323648] text-slate-300 hover:text-white"
+                      ? "bg-[#2f1f4e] border border-[#a855f7] text-[#c084fc] shadow-lg shadow-purple-900/50 scale-105 hover:scale-110 hover:shadow-xl hover:shadow-purple-500/40"
+                      : "bg-[#252837] hover:bg-[#323648] text-slate-300 hover:text-white hover:scale-110 hover:shadow-lg hover:shadow-purple-500/20"
                   }`}
                 >
-                  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <svg className="w-5 h-5 transition-transform duration-300 group-hover:scale-110 group-hover:-translate-y-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6" />
-                    <path d="M15 5h6" />
-                    <path d="M18 2v6" />
+                    <path d="M15 5h6" className="group-hover:stroke-[2.5] transition-all" />
+                    <path d="M18 2v6" className="group-hover:stroke-[2.5] transition-all" />
                   </svg>
                   {uploadedImages.length > 0 && (
-                    <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-purple-600 text-white text-[10px] font-bold flex items-center justify-center">
+                    <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-purple-600 text-white text-[10px] font-bold flex items-center justify-center animate-in zoom-in-50 duration-300 shadow-md">
                       {uploadedImages.length}
                     </span>
                   )}
@@ -1116,11 +1119,12 @@ export default function AIPostPage() {
                       background: isSelected
                         ? "linear-gradient(135deg, #2F1262 0%, #000000 100%)"
                         : "#161a29",
+                      animationDelay: `${idx * 80}ms`,
                     }}
-                    className={`px-8 sm:px-9 py-3 rounded-full border transition-all cursor-pointer font-normal shadow-sm min-w-[170px] text-center ${
+                    className={`px-8 sm:px-9 py-3 rounded-full border transition-all duration-300 cursor-pointer font-normal shadow-sm min-w-[170px] text-center animate-in fade-in slide-in-from-bottom-2 hover:scale-105 hover:-translate-y-0.5 ${
                       isSelected
                         ? "border-[#8b5cf6] text-purple-100 shadow-md shadow-purple-950/50"
-                        : "border-[#2a3045] text-slate-200 hover:bg-[#1f2438] hover:border-slate-400 hover:text-white"
+                        : "border-[#2a3045] text-slate-200 hover:bg-[#1f2438] hover:border-slate-400 hover:text-white hover:shadow-lg"
                     }`}
                   >
                     {s}
@@ -1169,10 +1173,10 @@ export default function AIPostPage() {
                           ? "linear-gradient(135deg, #2F1262 0%, #000000 100%)"
                           : "#141a2e",
                       }}
-                      className={`px-6 sm:px-7 py-2.5 rounded-full text-xs sm:text-sm font-normal whitespace-nowrap transition-all cursor-pointer border shadow-sm ${
+                      className={`px-6 sm:px-7 py-2.5 rounded-full text-xs sm:text-sm font-normal whitespace-nowrap transition-all duration-300 cursor-pointer border shadow-sm hover:scale-105 hover:-translate-y-0.5 ${
                         isSelected
-                          ? "border-[#8b5cf6] text-purple-100 shadow-md shadow-purple-950/50"
-                          : "border-[#26314c] text-slate-300 hover:border-slate-400 hover:text-white hover:bg-[#1a233c]"
+                          ? "border-[#8b5cf6] text-purple-100 shadow-md shadow-purple-950/50 scale-105"
+                          : "border-[#26314c] text-slate-300 hover:border-slate-400 hover:text-white hover:bg-[#1a233c] hover:shadow-lg"
                       }`}
                     >
                       {plat.name}
@@ -1206,10 +1210,10 @@ export default function AIPostPage() {
                           ? "linear-gradient(135deg, #2F1262 0%, #000000 100%)"
                           : "#141a2e",
                       }}
-                      className={`px-6 sm:px-7 py-2.5 rounded-full text-xs sm:text-sm font-normal whitespace-nowrap transition-all cursor-pointer border shadow-sm ${
+                      className={`px-6 sm:px-7 py-2.5 rounded-full text-xs sm:text-sm font-normal whitespace-nowrap transition-all duration-300 cursor-pointer border shadow-sm hover:scale-105 hover:-translate-y-0.5 ${
                         isSelected
-                          ? "border-[#8b5cf6] text-purple-100 shadow-md shadow-purple-950/50"
-                          : "border-[#26314c] text-slate-300 hover:border-slate-400 hover:text-white hover:bg-[#1a233c]"
+                          ? "border-[#8b5cf6] text-purple-100 shadow-md shadow-purple-950/50 scale-105"
+                          : "border-[#26314c] text-slate-300 hover:border-slate-400 hover:text-white hover:bg-[#1a233c] hover:shadow-lg"
                       }`}
                     >
                       {obj.name}
@@ -1288,7 +1292,7 @@ export default function AIPostPage() {
 
         {/* ── RIGHT COLUMN: Live Generated-Post Preview & Actions matching Image 1 ── */}
         <div className="lg:col-span-5 sticky top-6 space-y-4">
-          <div className="rounded-3xl bg-[#0e101d] border border-white/10 p-5 sm:p-6 shadow-2xl space-y-4">
+          <div className="rounded-3xl bg-[#0e101d] border border-white/10 p-5 sm:p-6 shadow-2xl space-y-4 animate-in fade-in slide-in-from-right-4 duration-500">
             
             {/* Header matching Image 1 */}
             <div className="flex items-center justify-between">
@@ -1298,19 +1302,19 @@ export default function AIPostPage() {
               <button
                 type="button"
                 onClick={toggleEdit}
-                className="px-4 py-1.5 rounded-full border border-white/10 bg-[#16182c] text-xs text-slate-300 hover:text-white hover:border-white/20 flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="px-4 py-1.5 rounded-full border border-white/10 bg-[#16182c] text-xs text-slate-300 hover:text-white hover:border-white/20 hover:bg-[#1e2232] hover:border-purple-500/30 flex items-center gap-1.5 transition-all duration-300 cursor-pointer group hover:scale-105 hover:shadow-lg hover:shadow-purple-500/20"
               >
-                <Edit2 className="w-3.5 h-3.5" />
+                <Edit2 className="w-3.5 h-3.5 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-12" />
                 <span>{isEditing ? "Done" : "Edit"}</span>
               </button>
             </div>
 
             {/* Visual Display matching Image 1 */}
-            <div className="relative aspect-square w-full rounded-2xl overflow-hidden bg-black/60 border border-white/5 flex items-center justify-center shadow-inner">
+            <div className="relative aspect-square w-full rounded-2xl overflow-hidden bg-black/60 border border-white/5 flex items-center justify-center shadow-inner transition-all duration-300">
               {loading ? (
-                <div className="flex flex-col items-center justify-center text-center p-6 space-y-3">
+                <div className="flex flex-col items-center justify-center text-center p-6 space-y-3 animate-in fade-in duration-500">
                   <Loader2 className="w-10 h-10 text-purple-400 animate-spin" />
-                  <p className="text-xs text-purple-200 font-medium">Synthesizing commercial post visual...</p>
+                  <p className="text-xs text-purple-200 font-medium animate-pulse">Synthesizing commercial post visual...</p>
                 </div>
               ) : generatedPost ? (
                 <img
@@ -1319,11 +1323,11 @@ export default function AIPostPage() {
                     generatedPost.creative_direction || editedHeadline || creativeInstruction
                   )}
                   alt="Generated Post"
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover animate-in fade-in zoom-in-95 duration-700"
                 />
               ) : (
-                <div className="flex flex-col items-center justify-center text-center p-6 space-y-2">
-                  <Sparkles className="w-10 h-10 text-purple-400/60 mb-1" />
+                <div className="flex flex-col items-center justify-center text-center p-6 space-y-2 animate-in fade-in duration-300">
+                  <Sparkles className="w-10 h-10 text-purple-400/60 mb-1 animate-pulse" />
                   <p className="text-xs text-slate-400">Post visual will appear here</p>
                 </div>
               )}
@@ -1354,9 +1358,9 @@ export default function AIPostPage() {
             )}
 
             {/* Footer Action Buttons matching Image 3 & Image 4 */}
-            <div className="flex items-center gap-3 pt-2">
+            <div className="flex items-center gap-3 pt-2 animate-in fade-in slide-in-from-bottom-2 duration-500" style={{ animationDelay: "200ms" }}>
               {/* Regenerate button with outer gradient highlight matching Image 4 */}
-              <div className="flex-1 p-[1.5px] rounded-full bg-gradient-to-r from-[#7d36fa] via-[#be32ff] to-[#fc9a5d] shadow-md shadow-purple-950/40">
+              <div className="flex-1 p-[1.5px] rounded-full bg-gradient-to-r from-[#7d36fa] via-[#be32ff] to-[#fc9a5d] shadow-sm shadow-purple-950/30 transition-all duration-300 hover:shadow-lg hover:shadow-purple-500/25 hover:scale-[1.03] group">
                 <button
                   type="button"
                   onClick={() => {
@@ -1367,10 +1371,12 @@ export default function AIPostPage() {
                     }
                   }}
                   disabled={loading || isRegeneratingImage}
-                  className="w-full h-11.5 rounded-full bg-[#12121e] hover:bg-[#1a1a2c] text-white text-sm font-normal flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+                  className="w-full h-11.5 rounded-full bg-[#12121e] hover:bg-[#1a1a2c] text-white text-sm font-normal flex items-center justify-center gap-2 transition-all duration-300 cursor-pointer disabled:opacity-50 hover:scale-[1.01] relative overflow-hidden"
                 >
-                  <RefreshCw className={`w-4 h-4 ${loading || isRegeneratingImage ? 'animate-spin' : ''}`} />
-                  <span>Regenerate</span>
+                  {/* Animated gradient background on hover */}
+                  <span className="absolute inset-0 bg-gradient-to-r from-purple-900/0 via-purple-700/10 to-purple-900/0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 group-hover:animate-pulse"></span>
+                  <RefreshCw className={`w-4 h-4 transition-transform duration-500 relative z-10 ${loading || isRegeneratingImage ? 'animate-spin' : 'group-hover:rotate-[360deg]'}`} />
+                  <span className="relative z-10">Regenerate</span>
                 </button>
               </div>
 
@@ -1381,38 +1387,38 @@ export default function AIPostPage() {
                 style={{
                   background: "linear-gradient(95deg, #7d36fa 0%, #9534fd 18%, #b233fe 36%, #c835ef 52%, #df3dbb 68%, #ee4795 82%, #f76f7b 92%, #fc9a5d 100%)",
                 }}
-                className="flex-1 h-12 rounded-full text-white text-sm font-medium flex items-center justify-center gap-2 shadow-lg shadow-purple-600/35 hover:opacity-95 transition-all cursor-pointer"
+                className="flex-1 h-12 rounded-full text-white text-sm font-medium flex items-center justify-center gap-2 shadow-lg shadow-purple-600/35 hover:opacity-95 hover:scale-[1.03] hover:shadow-xl hover:shadow-purple-500/40 transition-all duration-300 cursor-pointer group active:scale-95"
               >
-                <Download className="w-4 h-4 text-white stroke-[2.2]" />
+                <Download className="w-4 h-4 text-white stroke-[2.2] transition-transform duration-300 group-hover:translate-y-0.5 group-hover:scale-110 group-active:translate-y-1" />
                 <span className="text-white font-medium">Download</span>
               </button>
             </div>
 
             {/* Secondary Save, Schedule, Publish Actions */}
             {generatedPost && (
-              <div className="pt-3 border-t border-white/10 grid grid-cols-3 gap-2">
+              <div className="pt-3 border-t border-white/10 grid grid-cols-3 gap-2 animate-in fade-in slide-in-from-bottom-2 duration-500" style={{ animationDelay: "300ms" }}>
                 <button
                   type="button"
                   onClick={savePost}
-                  className="py-2.5 px-3 rounded-xl bg-[#16182c] border border-white/10 text-xs font-medium text-slate-300 hover:text-white flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  className="py-2.5 px-3 rounded-xl bg-[#16182c] border border-white/10 text-xs font-medium text-slate-300 hover:text-white hover:border-emerald-500/40 hover:bg-[#1e2232] flex items-center justify-center gap-1.5 transition-all duration-300 cursor-pointer hover:scale-105 hover:-translate-y-0.5 group"
                 >
-                  <Save className="w-3.5 h-3.5 text-emerald-400" />
+                  <Save className="w-3.5 h-3.5 text-emerald-400 transition-transform duration-300 group-hover:scale-110" />
                   <span>Save</span>
                 </button>
                 <button
                   type="button"
                   onClick={schedulePost}
-                  className="py-2.5 px-3 rounded-xl bg-[#16182c] border border-white/10 text-xs font-medium text-slate-300 hover:text-white flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  className="py-2.5 px-3 rounded-xl bg-[#16182c] border border-white/10 text-xs font-medium text-slate-300 hover:text-white hover:border-blue-500/40 hover:bg-[#1e2232] flex items-center justify-center gap-1.5 transition-all duration-300 cursor-pointer hover:scale-105 hover:-translate-y-0.5 group"
                 >
-                  <Calendar className="w-3.5 h-3.5 text-blue-400" />
+                  <Calendar className="w-3.5 h-3.5 text-blue-400 transition-transform duration-300 group-hover:scale-110" />
                   <span>Schedule</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowPublishModal(true)}
-                  className="py-2.5 px-3 rounded-xl bg-purple-600/30 border border-purple-500/40 text-xs font-medium text-purple-200 hover:bg-purple-600/50 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  className="py-2.5 px-3 rounded-xl bg-purple-600/30 border border-purple-500/40 text-xs font-medium text-purple-200 hover:bg-purple-600/50 hover:border-purple-400/60 flex items-center justify-center gap-1.5 transition-all duration-300 cursor-pointer hover:scale-105 hover:-translate-y-0.5 group"
                 >
-                  <Send className="w-3.5 h-3.5" />
+                  <Send className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
                   <span>Publish</span>
                 </button>
               </div>
@@ -1423,8 +1429,9 @@ export default function AIPostPage() {
             style={{
               fontFamily: "'Roboto', sans-serif",
               background: "linear-gradient(135deg, rgba(32, 16, 56, 0.45) 0%, rgba(14, 16, 29, 0.95) 100%)",
+              animationDelay: "100ms"
             }}
-            className="rounded-3xl border border-white/10 p-5 sm:p-6 shadow-2xl space-y-4"
+            className="rounded-3xl border border-white/10 p-5 sm:p-6 shadow-2xl space-y-4 animate-in fade-in slide-in-from-right-4 duration-500"
           >
             {/* Header: Title on left, Regenerate on right */}
             <div className="flex items-center justify-between">
@@ -1441,9 +1448,9 @@ export default function AIPostPage() {
                   }
                 }}
                 disabled={loading}
-                className="px-3.5 py-1.5 rounded-full border border-white/10 bg-[#16182c] hover:bg-[#20243d] text-xs text-slate-300 hover:text-white flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+                className="px-3.5 py-1.5 rounded-full border border-white/10 bg-[#16182c] hover:bg-[#20243d] hover:border-purple-500/30 text-xs text-slate-300 hover:text-white flex items-center gap-1.5 transition-all duration-300 cursor-pointer disabled:opacity-50 group hover:scale-105 hover:shadow-lg hover:shadow-purple-500/20"
               >
-                <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+                <RefreshCw className={`w-3.5 h-3.5 transition-transform duration-300 ${loading ? 'animate-spin' : 'group-hover:rotate-180'}`} />
                 <span>Regenerate</span>
               </button>
             </div>
@@ -1468,11 +1475,11 @@ export default function AIPostPage() {
                   setEditedCta(ctas[nextIdx]);
                 }}
                 title="Click to change Call to Action"
-                className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#24133d] hover:bg-[#341b57] border border-[#7c3aed] text-xs text-purple-200 shadow-sm transition-all cursor-pointer group"
+                className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#24133d] hover:bg-[#341b57] border border-[#7c3aed] hover:border-purple-400 text-xs text-purple-200 shadow-sm hover:shadow-md hover:shadow-purple-500/30 transition-all duration-300 cursor-pointer group hover:scale-105"
               >
-                <span className="group-hover:text-white font-medium">{editedCta || "Shop Now"}</span>
-                <span className="text-purple-400/80">|</span>
-                <span>Link in Bio</span>
+                <span className="group-hover:text-white font-medium transition-colors duration-300">{editedCta || "Shop Now"}</span>
+                <span className="text-purple-400/80 group-hover:text-purple-300 transition-colors duration-300">|</span>
+                <span className="group-hover:text-white transition-colors duration-300">Link in Bio</span>
               </button>
             </div>
 
@@ -1486,18 +1493,18 @@ export default function AIPostPage() {
               <button
                 type="button"
                 onClick={savePost}
-                className="flex-1 py-2.5 px-4 rounded-full bg-[#1a1e2e] hover:bg-[#23283c] border border-white/10 text-white text-xs font-normal flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                className="flex-1 py-2.5 px-4 rounded-full bg-[#1a1e2e] hover:bg-[#23283c] border border-white/10 hover:border-emerald-500/40 text-white text-xs font-normal flex items-center justify-center gap-2 transition-all duration-300 cursor-pointer group hover:scale-105 hover:shadow-lg hover:shadow-emerald-500/20"
               >
-                <Bookmark className="w-3.5 h-3.5" />
+                <Bookmark className="w-3.5 h-3.5 transition-transform duration-300 group-hover:scale-110 group-hover:-translate-y-0.5 text-emerald-400" />
                 <span>Save</span>
               </button>
 
               <button
                 type="button"
                 onClick={schedulePost}
-                className="flex-1 py-2.5 px-4 rounded-full bg-[#1a1e2e] hover:bg-[#23283c] border border-white/10 text-white text-xs font-normal flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                className="flex-1 py-2.5 px-4 rounded-full bg-[#1a1e2e] hover:bg-[#23283c] border border-white/10 hover:border-blue-500/40 text-white text-xs font-normal flex items-center justify-center gap-2 transition-all duration-300 cursor-pointer group hover:scale-105 hover:shadow-lg hover:shadow-blue-500/20"
               >
-                <Calendar className="w-3.5 h-3.5" />
+                <Calendar className="w-3.5 h-3.5 transition-transform duration-300 group-hover:scale-110 group-hover:-translate-y-0.5 text-blue-400" />
                 <span>Schedule</span>
               </button>
 
@@ -1507,9 +1514,9 @@ export default function AIPostPage() {
                 style={{
                   background: "linear-gradient(95deg, #7d36fa 0%, #9534fd 18%, #b233fe 36%, #c835ef 52%, #df3dbb 68%, #ee4795 82%, #f76f7b 92%, #fc9a5d 100%)",
                 }}
-                className="flex-1 py-2.5 px-5 rounded-full text-white text-xs sm:text-sm font-medium flex items-center justify-center gap-2 shadow-lg shadow-purple-600/35 hover:opacity-95 transition-all cursor-pointer"
+                className="flex-1 py-2.5 px-5 rounded-full text-white text-xs sm:text-sm font-medium flex items-center justify-center gap-2 shadow-lg shadow-purple-600/35 hover:opacity-95 hover:scale-105 hover:shadow-xl hover:shadow-purple-500/40 transition-all duration-300 cursor-pointer group"
               >
-                <Send className="w-3.5 h-3.5 text-white stroke-[2.2]" />
+                <Send className="w-3.5 h-3.5 text-white stroke-[2.2] transition-transform duration-300 group-hover:translate-x-1 group-hover:-translate-y-0.5" />
                 <span className="text-white font-medium">Publish</span>
               </button>
             </div>
@@ -1520,7 +1527,7 @@ export default function AIPostPage() {
         {/* ── Additional Options matching Image 2 & 3 (Full Width Desktop) ── */}
         <div
           style={{ fontFamily: "'Roboto', sans-serif" }}
-          className="rounded-3xl bg-[#0e101d] border border-white/10 p-5 sm:p-7 space-y-4 shadow-sm"
+          className="rounded-3xl bg-[#0e101d] border border-white/10 p-5 sm:p-7 space-y-4 shadow-sm animate-in fade-in slide-in-from-bottom-4 duration-500"
         >
           <h3 className="text-xl font-normal text-white tracking-wide">
             Additional Options
@@ -1530,10 +1537,11 @@ export default function AIPostPage() {
             {/* Option 1: Render Title & Badge Text on Image */}
             <div
               onClick={() => setIncludeTextOnImage(!includeTextOnImage)}
-              className="flex items-center justify-between p-4 rounded-2xl bg-[#141727] border border-[#232738] hover:border-slate-500 transition-all cursor-pointer group"
+              style={{ animationDelay: "0ms" }}
+              className="flex items-center justify-between p-4 rounded-2xl bg-[#141727] border border-[#232738] hover:border-slate-500 hover:bg-[#1a1e30] transition-all duration-300 cursor-pointer group animate-in fade-in slide-in-from-left-3 hover:scale-[1.01] hover:-translate-y-0.5 hover:shadow-lg hover:shadow-purple-500/10"
             >
               <div className="flex items-center gap-3.5">
-                <div className="w-10 h-10 rounded-xl bg-[#2d1b54] border border-[#7c3aed]/40 flex items-center justify-center text-purple-200 font-bold text-base shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-[#2d1b54] border border-[#7c3aed]/40 flex items-center justify-center text-purple-200 font-bold text-base shrink-0 transition-all duration-300 group-hover:scale-110 group-hover:bg-[#3a2268] group-hover:shadow-md group-hover:shadow-purple-500/30">
                   T
                 </div>
                 <div>
@@ -1546,24 +1554,25 @@ export default function AIPostPage() {
                 </div>
               </div>
               <div
-                className={`w-6 h-6 rounded-lg flex items-center justify-center transition-all ${
+                className={`w-6 h-6 rounded-lg flex items-center justify-center transition-all duration-300 ${
                   includeTextOnImage
-                    ? "bg-[#7c3aed] text-white shadow-md shadow-purple-900/40"
-                    : "border border-[#3b4259] bg-[#1a1e30]"
+                    ? "bg-[#7c3aed] text-white shadow-md shadow-purple-900/40 scale-110"
+                    : "border border-[#3b4259] bg-[#1a1e30] group-hover:border-purple-500/30 group-hover:scale-105"
                 }`}
               >
-                {includeTextOnImage && <Check className="w-4 h-4 stroke-[2.5]" />}
+                {includeTextOnImage && <Check className="w-4 h-4 stroke-[2.5] animate-in zoom-in-50 duration-300" />}
               </div>
             </div>
 
             {/* Option 2: Include Promotional Offer or Discount */}
             <div
               onClick={() => setIncludeOffer(!includeOffer)}
-              className="flex items-center justify-between p-4 rounded-2xl bg-[#141727] border border-[#232738] hover:border-slate-500 transition-all cursor-pointer group"
+              style={{ animationDelay: "80ms" }}
+              className="flex items-center justify-between p-4 rounded-2xl bg-[#141727] border border-[#232738] hover:border-slate-500 hover:bg-[#1a1e30] transition-all duration-300 cursor-pointer group animate-in fade-in slide-in-from-left-3 hover:scale-[1.01] hover:-translate-y-0.5 hover:shadow-lg hover:shadow-purple-500/10"
             >
               <div className="flex items-center gap-3.5">
-                <div className="w-10 h-10 rounded-xl bg-[#2d1b54] border border-[#7c3aed]/40 flex items-center justify-center text-purple-200 shrink-0">
-                  <Tag className="w-5 h-5" />
+                <div className="w-10 h-10 rounded-xl bg-[#2d1b54] border border-[#7c3aed]/40 flex items-center justify-center text-purple-200 shrink-0 transition-all duration-300 group-hover:scale-110 group-hover:bg-[#3a2268] group-hover:shadow-md group-hover:shadow-purple-500/30">
+                  <Tag className="w-5 h-5 transition-transform duration-300 group-hover:rotate-12" />
                 </div>
                 <div>
                   <h4 className="text-sm font-medium text-white group-hover:text-purple-200 transition-colors">
@@ -1575,24 +1584,25 @@ export default function AIPostPage() {
                 </div>
               </div>
               <div
-                className={`w-6 h-6 rounded-lg flex items-center justify-center transition-all ${
+                className={`w-6 h-6 rounded-lg flex items-center justify-center transition-all duration-300 ${
                   includeOffer
-                    ? "bg-[#7c3aed] text-white shadow-md shadow-purple-900/40"
-                    : "border border-[#3b4259] bg-[#1a1e30]"
+                    ? "bg-[#7c3aed] text-white shadow-md shadow-purple-900/40 scale-110"
+                    : "border border-[#3b4259] bg-[#1a1e30] group-hover:border-purple-500/30 group-hover:scale-105"
                 }`}
               >
-                {includeOffer && <Check className="w-4 h-4 stroke-[2.5]" />}
+                {includeOffer && <Check className="w-4 h-4 stroke-[2.5] animate-in zoom-in-50 duration-300" />}
               </div>
             </div>
 
             {/* Option 3: Overlay Saved Brand Logo */}
             <div
               onClick={() => setIncludeLogo(!includeLogo)}
-              className="flex items-center justify-between p-4 rounded-2xl bg-[#141727] border border-[#232738] hover:border-slate-500 transition-all cursor-pointer group"
+              style={{ animationDelay: "160ms" }}
+              className="flex items-center justify-between p-4 rounded-2xl bg-[#141727] border border-[#232738] hover:border-slate-500 hover:bg-[#1a1e30] transition-all duration-300 cursor-pointer group animate-in fade-in slide-in-from-left-3 hover:scale-[1.01] hover:-translate-y-0.5 hover:shadow-lg hover:shadow-purple-500/10"
             >
               <div className="flex items-center gap-3.5">
-                <div className="w-10 h-10 rounded-xl bg-[#2d1b54] border border-[#7c3aed]/40 flex items-center justify-center text-purple-200 shrink-0">
-                  <ImageIcon className="w-5 h-5" />
+                <div className="w-10 h-10 rounded-xl bg-[#2d1b54] border border-[#7c3aed]/40 flex items-center justify-center text-purple-200 shrink-0 transition-all duration-300 group-hover:scale-110 group-hover:bg-[#3a2268] group-hover:shadow-md group-hover:shadow-purple-500/30">
+                  <ImageIcon className="w-5 h-5 transition-transform duration-300 group-hover:scale-110" />
                 </div>
                 <div>
                   <h4 className="text-sm font-medium text-white group-hover:text-purple-200 transition-colors">
@@ -1604,13 +1614,13 @@ export default function AIPostPage() {
                 </div>
               </div>
               <div
-                className={`w-6 h-6 rounded-lg flex items-center justify-center transition-all ${
+                className={`w-6 h-6 rounded-lg flex items-center justify-center transition-all duration-300 ${
                   includeLogo
-                    ? "bg-[#7c3aed] text-white shadow-md shadow-purple-900/40"
-                    : "border border-[#3b4259] bg-[#1a1e30]"
+                    ? "bg-[#7c3aed] text-white shadow-md shadow-purple-900/40 scale-110"
+                    : "border border-[#3b4259] bg-[#1a1e30] group-hover:border-purple-500/30 group-hover:scale-105"
                 }`}
               >
-                {includeLogo && <Check className="w-4 h-4 stroke-[2.5]" />}
+                {includeLogo && <Check className="w-4 h-4 stroke-[2.5] animate-in zoom-in-50 duration-300" />}
               </div>
             </div>
 
@@ -1621,11 +1631,12 @@ export default function AIPostPage() {
                 setGenerateCaptions(nextVal);
                 setGenerateHashtags(nextVal);
               }}
-              className="flex items-center justify-between p-4 rounded-2xl bg-[#141727] border border-[#232738] hover:border-slate-500 transition-all cursor-pointer group"
+              style={{ animationDelay: "240ms" }}
+              className="flex items-center justify-between p-4 rounded-2xl bg-[#141727] border border-[#232738] hover:border-slate-500 hover:bg-[#1a1e30] transition-all duration-300 cursor-pointer group animate-in fade-in slide-in-from-left-3 hover:scale-[1.01] hover:-translate-y-0.5 hover:shadow-lg hover:shadow-purple-500/10"
             >
               <div className="flex items-center gap-3.5">
-                <div className="w-10 h-10 rounded-xl bg-[#2d1b54] border border-[#7c3aed]/40 flex items-center justify-center text-purple-200 shrink-0">
-                  <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <div className="w-10 h-10 rounded-xl bg-[#2d1b54] border border-[#7c3aed]/40 flex items-center justify-center text-purple-200 shrink-0 transition-all duration-300 group-hover:scale-110 group-hover:bg-[#3a2268] group-hover:shadow-md group-hover:shadow-purple-500/30">
+                  <svg className="w-5 h-5 transition-transform duration-300 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <rect width="18" height="14" x="3" y="5" rx="2" ry="2"/>
                     <path d="M7 15h4M15 15h2M7 11h2M13 11h4"/>
                   </svg>
@@ -1640,13 +1651,13 @@ export default function AIPostPage() {
                 </div>
               </div>
               <div
-                className={`w-6 h-6 rounded-lg flex items-center justify-center transition-all ${
+                className={`w-6 h-6 rounded-lg flex items-center justify-center transition-all duration-300 ${
                   generateCaptions
-                    ? "bg-[#7c3aed] text-white shadow-md shadow-purple-900/40"
-                    : "border border-[#3b4259] bg-[#1a1e30]"
+                    ? "bg-[#7c3aed] text-white shadow-md shadow-purple-900/40 scale-110"
+                    : "border border-[#3b4259] bg-[#1a1e30] group-hover:border-purple-500/30 group-hover:scale-105"
                 }`}
               >
-                {generateCaptions && <Check className="w-4 h-4 stroke-[2.5]" />}
+                {generateCaptions && <Check className="w-4 h-4 stroke-[2.5] animate-in zoom-in-50 duration-300" />}
               </div>
             </div>
           </div>
@@ -1661,17 +1672,20 @@ export default function AIPostPage() {
             style={{
               background: "linear-gradient(95deg, #7d36fa 0%, #9534fd 18%, #b233fe 36%, #c835ef 52%, #df3dbb 68%, #ee4795 82%, #f76f7b 92%, #fc9a5d 100%)",
             }}
-            className="rounded-full text-white px-14 sm:px-20 py-4 font-medium hover:opacity-95 transition-all flex items-center justify-center gap-3 shadow-xl shadow-purple-600/35 text-base sm:text-lg cursor-pointer min-w-[320px] max-w-[440px]"
+            className="rounded-full text-white px-14 sm:px-20 py-4 font-medium hover:opacity-95 hover:scale-[1.03] transition-all duration-300 flex items-center justify-center gap-3 shadow-lg shadow-purple-600/25 hover:shadow-xl hover:shadow-purple-500/30 text-base sm:text-lg cursor-pointer min-w-[320px] max-w-[440px] disabled:opacity-70 disabled:cursor-not-allowed group relative overflow-hidden"
           >
+            {/* Animated shine effect on hover */}
+            <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 group-hover:animate-[shimmer_1.5s_ease-in-out_infinite]"></span>
+            
             {loading ? (
               <>
-                <Loader2 className="w-5 h-5 animate-spin text-white" />
-                <span className="text-white font-medium">Generating AI Post...</span>
+                <Loader2 className="w-5 h-5 animate-spin text-white relative z-10" />
+                <span className="text-white font-medium relative z-10">Generating AI Post...</span>
               </>
             ) : (
               <>
-                <span className="text-white font-medium">Generate Post</span>
-                <ArrowRight className="w-5 h-5 text-white stroke-[2.2]" />
+                <span className="text-white font-medium relative z-10">Generate Post</span>
+                <ArrowRight className="w-5 h-5 text-white stroke-[2.2] transition-transform duration-300 group-hover:translate-x-2 relative z-10" />
               </>
             )}
           </button>
@@ -1681,74 +1695,92 @@ export default function AIPostPage() {
           Publish Platform Selection Modal
          ────────────────────────────────────────────────── */}
       {showPublishModal && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
-          <div className="bg-[#0b1630] border border-border rounded-2xl p-6 max-w-md w-full shadow-2xl space-y-5 relative">
-            <div className="flex justify-between items-center border-b border-border/50 pb-4">
-              <h3 className="text-base font-bold text-white flex items-center gap-2">
-                <Send className="w-4 h-4 text-brand-purple" />
-                <span>Select Platform to Publish</span>
-              </h3>
-              <button 
-                type="button"
-                onClick={() => setShowPublishModal(false)}
-                className="text-text-muted hover:text-white p-1 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
+        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-300">
+          <div 
+            className="bg-gradient-to-br from-[#0f1629] to-[#0a0e1f] border border-purple-500/20 rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl space-y-5 relative animate-in zoom-in-95 slide-in-from-bottom-4 duration-500"
+            style={{
+              boxShadow: "0 20px 60px rgba(139, 92, 246, 0.15), 0 0 1px rgba(139, 92, 246, 0.3)"
+            }}
+          >
+            {/* Gradient glow effect */}
+            <div className="absolute -inset-0.5 bg-gradient-to-r from-purple-600 via-pink-500 to-orange-400 rounded-3xl opacity-10 blur-xl"></div>
+            
+            <div className="relative z-10 space-y-5">
+              {/* Header */}
+              <div className="flex justify-between items-center border-b border-white/10 pb-4">
+                <h3 className="text-lg font-bold text-white flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-purple-500/30">
+                    <Send className="w-4 h-4 text-white" />
+                  </div>
+                  <span>Select Platform to Publish</span>
+                </h3>
+                <button 
+                  type="button"
+                  onClick={() => setShowPublishModal(false)}
+                  className="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-white/10 transition-all duration-300 cursor-pointer group hover:rotate-90"
+                >
+                  <X className="w-5 h-5 transition-transform duration-300" />
+                </button>
+              </div>
 
-            <p className="text-xs text-text-muted leading-relaxed">
-              Select which connected social channel you want to publish this post to:
-            </p>
+              {/* Description */}
+              <p className="text-sm text-slate-300 leading-relaxed">
+                Select which connected social channel you want to publish this post to:
+              </p>
 
-            <div className="space-y-2.5">
-              <button
-                type="button"
-                onClick={() => handlePublishPlatform('instagram')}
-                disabled={isPublishingInstagram || isPublishingFacebook || isPublishingLinkedIn}
-                className="w-full flex items-center justify-center gap-2.5 py-3 px-4 rounded-xl bg-gradient-to-r from-[#833ab4] via-[#fd1d1d] to-[#fcb045] hover:opacity-95 text-white font-bold text-xs sm:text-sm transition-all shadow-md disabled:opacity-50 cursor-pointer"
-              >
-                {isPublishingInstagram ? (
-                  <><Loader2 className="w-4 h-4 animate-spin" /> Publishing to Instagram...</>
-                ) : (
-                  <>
-                    <InstagramIcon className="w-4 h-4" />
-                    <span>Publish to Instagram</span>
-                  </>
-                )}
-              </button>
+              {/* Platform Buttons */}
+              <div className="space-y-3">
+                <button
+                  type="button"
+                  onClick={() => handlePublishPlatform('instagram')}
+                  disabled={isPublishingInstagram || isPublishingFacebook || isPublishingLinkedIn}
+                  style={{ animationDelay: "100ms" }}
+                  className="w-full flex items-center justify-center gap-3 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-[#833ab4] via-[#fd1d1d] to-[#fcb045] hover:opacity-95 hover:scale-[1.02] text-white font-bold text-sm transition-all duration-300 shadow-lg shadow-pink-500/25 hover:shadow-xl hover:shadow-pink-500/40 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer group animate-in fade-in slide-in-from-left-2"
+                >
+                  {isPublishingInstagram ? (
+                    <><Loader2 className="w-5 h-5 animate-spin" /> <span>Publishing to Instagram...</span></>
+                  ) : (
+                    <>
+                      <InstagramIcon className="w-5 h-5 transition-transform duration-300 group-hover:scale-110" />
+                      <span>Publish to Instagram</span>
+                    </>
+                  )}
+                </button>
 
-              <button
-                type="button"
-                onClick={() => handlePublishPlatform('facebook')}
-                disabled={isPublishingFacebook || isPublishingInstagram || isPublishingLinkedIn}
-                className="w-full flex items-center justify-center gap-2.5 py-3 px-4 rounded-xl bg-[#1877F2] hover:bg-[#166fe5] text-white font-bold text-xs sm:text-sm transition-all shadow-md disabled:opacity-50 cursor-pointer"
-              >
-                {isPublishingFacebook ? (
-                  <><Loader2 className="w-4 h-4 animate-spin" /> Publishing to Facebook...</>
-                ) : (
-                  <>
-                    <FacebookIcon className="w-4 h-4" />
-                    <span>Publish to Facebook</span>
-                  </>
-                )}
-              </button>
+                <button
+                  type="button"
+                  onClick={() => handlePublishPlatform('facebook')}
+                  disabled={isPublishingFacebook || isPublishingInstagram || isPublishingLinkedIn}
+                  style={{ animationDelay: "200ms" }}
+                  className="w-full flex items-center justify-center gap-3 py-3.5 px-4 rounded-2xl bg-[#1877F2] hover:bg-[#166fe5] hover:scale-[1.02] text-white font-bold text-sm transition-all duration-300 shadow-lg shadow-blue-500/25 hover:shadow-xl hover:shadow-blue-500/40 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer group animate-in fade-in slide-in-from-left-2"
+                >
+                  {isPublishingFacebook ? (
+                    <><Loader2 className="w-5 h-5 animate-spin" /> <span>Publishing to Facebook...</span></>
+                  ) : (
+                    <>
+                      <FacebookIcon className="w-5 h-5 transition-transform duration-300 group-hover:scale-110" />
+                      <span>Publish to Facebook</span>
+                    </>
+                  )}
+                </button>
 
-              <button
-                type="button"
-                onClick={() => handlePublishPlatform('linkedin')}
-                disabled={isPublishingFacebook || isPublishingInstagram || isPublishingLinkedIn}
-                className="w-full flex items-center justify-center gap-2.5 py-3 px-4 rounded-xl bg-[#0A66C2] hover:bg-[#095196] text-white font-bold text-xs sm:text-sm transition-all shadow-md disabled:opacity-50 cursor-pointer"
-              >
-                {isPublishingLinkedIn ? (
-                  <><Loader2 className="w-4 h-4 animate-spin" /> Opening LinkedIn...</>
-                ) : (
-                  <>
-                    <LinkedinIcon className="w-4 h-4" />
-                    <span>Publish to LinkedIn</span>
-                  </>
-                )}
-              </button>
+                <button
+                  type="button"
+                  onClick={() => handlePublishPlatform('linkedin')}
+                  disabled={isPublishingFacebook || isPublishingInstagram || isPublishingLinkedIn}
+                  style={{ animationDelay: "300ms" }}
+                  className="w-full flex items-center justify-center gap-3 py-3.5 px-4 rounded-2xl bg-[#0A66C2] hover:bg-[#095196] hover:scale-[1.02] text-white font-bold text-sm transition-all duration-300 shadow-lg shadow-blue-600/25 hover:shadow-xl hover:shadow-blue-600/40 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer group animate-in fade-in slide-in-from-left-2"
+                >
+                  {isPublishingLinkedIn ? (
+                    <><Loader2 className="w-5 h-5 animate-spin" /> <span>Opening LinkedIn...</span></>
+                  ) : (
+                    <>
+                      <LinkedinIcon className="w-5 h-5 transition-transform duration-300 group-hover:scale-110" />
+                      <span>Publish to LinkedIn</span>
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -1862,7 +1894,15 @@ export default function AIPostPage() {
         open={!!publishSuccessMessage}
         onClose={() => setPublishSuccessMessage(null)}
         type="success"
-        title="Published Successfully"
+        title={
+          publishSuccessMessage?.includes("Saved") 
+            ? "Saved Successfully" 
+            : publishSuccessMessage?.includes("Published") 
+            ? "Published Successfully" 
+            : publishSuccessMessage?.includes("scheduled")
+            ? "Scheduled Successfully"
+            : "Success"
+        }
         message={publishSuccessMessage || ""}
       />
     </main>
