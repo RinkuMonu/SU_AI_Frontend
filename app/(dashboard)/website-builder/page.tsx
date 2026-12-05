@@ -3309,8 +3309,9 @@ Shall I generate your custom website draft now?`;
             <button
               onClick={handleClear}
               title="Reset conversation and data"
-              className="text-xs px-2 sm:px-2.5 py-1 sm:py-1.5 bg-white/10 hover:bg-white/20 rounded-md text-gray-300 transition cursor-pointer"
+              className="group text-xs px-2 sm:px-2.5 py-1 sm:py-1.5 bg-white/10 hover:bg-white/20 rounded-md text-gray-300 transition-all duration-300 cursor-pointer hover:scale-105 hover:shadow-lg hover:shadow-white/10 active:scale-95 flex items-center gap-1.5"
             >
+              <Trash2 className="w-3 h-3 group-hover:rotate-12 group-hover:scale-110 transition-transform duration-300" />
               Clear
             </button>
             <button
@@ -3319,8 +3320,9 @@ Shall I generate your custom website draft now?`;
                 startNewSession(language || "English");
               }}
               title="Start brand new project"
-              className="text-xs px-2 sm:px-2.5 py-1 sm:py-1.5 bg-purple-600 hover:bg-purple-700 rounded-md text-white font-medium transition cursor-pointer"
+              className="group text-xs px-2 sm:px-2.5 py-1 sm:py-1.5 bg-purple-600 hover:bg-purple-700 rounded-md text-white font-medium transition-all duration-300 cursor-pointer hover:scale-105 hover:shadow-lg hover:shadow-purple-500/30 active:scale-95 flex items-center gap-1.5"
             >
+              <Plus className="w-3 h-3 group-hover:rotate-90 transition-transform duration-300" />
               New Project
             </button>
           </div>
@@ -3328,14 +3330,14 @@ Shall I generate your custom website draft now?`;
 
         {/* Persistent Business Context Indicator */}
         {businessContext.businessName && (
-          <div className="px-3.5 sm:px-4 py-2 bg-purple-950/40 border-b border-white/5 flex items-center justify-between text-xs shrink-0">
+          <div className="px-3.5 sm:px-4 py-2 bg-purple-950/40 border-b border-white/5 flex items-center justify-between text-xs shrink-0 animate-in fade-in slide-in-from-top-2 duration-300">
             <span className="text-purple-300 font-medium flex items-center gap-1.5 truncate">
-              <Sparkles className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+              <Sparkles className="w-3.5 h-3.5 text-purple-400 shrink-0 animate-pulse" />
               <span className="truncate">{businessContext.businessName}</span>
               {businessContext.businessCategory && <span className="opacity-75 hidden sm:inline">· {businessContext.businessCategory}</span>}
             </span>
             {businessContext.selectedTemplateName && (
-              <span className="text-[10px] sm:text-[11px] px-2 py-0.5 bg-white/10 text-gray-300 rounded font-medium truncate max-w-[120px] sm:max-w-[150px]">
+              <span className="text-[10px] sm:text-[11px] px-2 py-0.5 bg-white/10 text-gray-300 rounded font-medium truncate max-w-[120px] sm:max-w-[150px] animate-in fade-in zoom-in duration-300 delay-150">
                 {businessContext.selectedTemplateName}
               </span>
             )}
@@ -3360,9 +3362,9 @@ Shall I generate your custom website draft now?`;
 
                 {/* Brand Kit Logo Creation Banner */}
                 {msg.data?.brand_kit_required && (
-                  <div className="mt-2.5 p-3 sm:p-3.5 bg-gradient-to-r from-purple-900/40 via-indigo-900/30 to-purple-950/40 border border-purple-500/40 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 w-full">
+                  <div className="mt-2.5 p-3 sm:p-3.5 bg-gradient-to-r from-purple-900/40 via-indigo-900/30 to-purple-950/40 border border-purple-500/40 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 w-full animate-in fade-in slide-in-from-left-3 duration-300">
                     <div className="flex items-center gap-2.5">
-                      <div className="p-2 bg-purple-500/20 rounded-lg text-purple-300 shrink-0">
+                      <div className="p-2 bg-purple-500/20 rounded-lg text-purple-300 shrink-0 animate-pulse">
                         <Sparkles className="w-4 h-4 text-purple-400" />
                       </div>
                       <div>
@@ -3374,10 +3376,10 @@ Shall I generate your custom website draft now?`;
                     </div>
                     <button
                       onClick={() => window.open("/brand-kit", "_blank")}
-                      className="w-full sm:w-auto px-3 py-1.5 bg-purple-600 hover:bg-purple-500 text-white rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 shrink-0 shadow-sm cursor-pointer"
+                      className="group w-full sm:w-auto px-3 py-1.5 bg-purple-600 hover:bg-purple-500 text-white rounded-lg text-xs font-bold transition-all duration-300 flex items-center justify-center gap-1.5 shrink-0 shadow-sm cursor-pointer hover:scale-105 hover:shadow-lg hover:shadow-purple-500/30 active:scale-95"
                     >
                       <span>Open Brand Kit</span>
-                      <ExternalLink className="w-3 h-3" />
+                      <ExternalLink className="w-3 h-3 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-300" />
                     </button>
                   </div>
                 )}
@@ -3394,22 +3396,22 @@ Shall I generate your custom website draft now?`;
                           <button
                             key={idx}
                             onClick={() => handleOptionSelect(opt)}
-                            className={`w-full text-left p-2.5 sm:p-3 rounded-xl border transition cursor-pointer flex flex-col gap-1 ${
+                            className={`group w-full text-left p-2.5 sm:p-3 rounded-xl border transition-all duration-300 cursor-pointer flex flex-col gap-1 hover:scale-[1.02] active:scale-[0.98] ${
                               isSelected
-                                ? "bg-purple-900/40 border-purple-400 shadow-md shadow-purple-950/50"
-                                : "bg-white/5 hover:bg-white/10 border-white/10"
+                                ? "bg-purple-900/40 border-purple-400 shadow-lg shadow-purple-500/25 animate-in fade-in zoom-in duration-300"
+                                : "bg-white/5 hover:bg-white/10 border-white/10 hover:border-purple-400/30 hover:shadow-md hover:shadow-purple-500/10"
                             }`}
                           >
                             <div className="flex items-center justify-between">
                               <span className="font-bold text-xs sm:text-sm text-white flex items-center gap-1.5">
-                                {isSelected && <Check className="w-3.5 h-3.5 text-purple-400" />}
+                                {isSelected && <Check className="w-3.5 h-3.5 text-purple-400 animate-in zoom-in spin-in duration-300" />}
                                 {opt.name}
                               </span>
-                              <span className="text-[9px] sm:text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300">
+                              <span className="text-[9px] sm:text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 group-hover:bg-purple-500/30 transition-colors duration-300">
                                 {opt.label?.split("(")[1]?.replace(")", "") || "Template"}
                               </span>
                             </div>
-                            <p className="text-[11px] sm:text-xs text-gray-400 leading-snug">{opt.description}</p>
+                            <p className="text-[11px] sm:text-xs text-gray-400 leading-snug group-hover:text-gray-300 transition-colors duration-300">{opt.description}</p>
                           </button>
                         );
                       }
@@ -3418,8 +3420,13 @@ Shall I generate your custom website draft now?`;
                         <button
                           key={idx}
                           onClick={() => handleOptionSelect(opt)}
-                          className="px-3 py-1.5 sm:py-2 bg-[#7C3AED]/20 hover:bg-[#7C3AED]/40 border border-[#7C3AED]/40 text-[#C4B5FD] hover:text-white rounded-xl text-xs font-medium transition cursor-pointer flex items-center gap-1"
+                          className="group px-3 py-1.5 sm:py-2 bg-[#7C3AED]/20 hover:bg-[#7C3AED]/40 border border-[#7C3AED]/40 text-[#C4B5FD] hover:text-white rounded-xl text-xs font-medium transition-all duration-300 cursor-pointer flex items-center gap-1.5 hover:scale-105 hover:shadow-lg hover:shadow-purple-500/25 active:scale-95"
                         >
+                          {(opt.label || opt.name).includes("Confirm") || (opt.label || opt.name).includes("Generate") ? (
+                            <Zap className="w-3.5 h-3.5 group-hover:rotate-12 group-hover:scale-110 transition-transform duration-300" />
+                          ) : (opt.label || opt.name).includes("Change") || (opt.label || opt.name).includes("Edit") ? (
+                            <Settings className="w-3.5 h-3.5 group-hover:rotate-180 transition-transform duration-300" />
+                          ) : null}
                           {opt.label || opt.name}
                         </button>
                       );
@@ -3431,8 +3438,11 @@ Shall I generate your custom website draft now?`;
           })}
 
           {loading && (
-            <div className="flex items-center gap-2 p-3 bg-purple-950/30 border border-purple-500/20 rounded-2xl max-w-[85%] text-xs text-purple-300">
-              <div className="w-2 h-2 rounded-full bg-purple-400 animate-ping"></div>
+            <div className="flex items-center gap-2 p-3 bg-purple-950/30 border border-purple-500/20 rounded-2xl max-w-[85%] text-xs text-purple-300 animate-in fade-in slide-in-from-left-3 duration-300">
+              <div className="relative w-2 h-2">
+                <div className="absolute w-2 h-2 rounded-full bg-purple-400 animate-ping"></div>
+                <div className="w-2 h-2 rounded-full bg-purple-400"></div>
+              </div>
               <span>{isGenerating ? "Crafting business website..." : "AI is thinking..."}</span>
             </div>
           )}
@@ -3448,25 +3458,25 @@ Shall I generate your custom website draft now?`;
                 const bCat = generatedSiteData?.business_category || businessContext.businessCategory || "business";
                 handleSend(`Change hero image to fresh ${bCat} photography`);
               }}
-              className="text-[10px] sm:text-[11px] whitespace-nowrap px-2.5 py-1 bg-white/5 hover:bg-white/10 text-gray-300 rounded-md border border-white/10 transition cursor-pointer"
+              className="group text-[10px] sm:text-[11px] whitespace-nowrap px-2.5 py-1 bg-white/5 hover:bg-white/10 text-gray-300 rounded-md border border-white/10 transition-all duration-300 cursor-pointer hover:scale-105 hover:shadow-md hover:shadow-purple-500/10 active:scale-95 hover:border-purple-400/30"
             >
               🖼️ Change Hero Image
             </button>
             <button
               onClick={() => handleSend("Make the hero section punchier and more compelling")}
-              className="text-[10px] sm:text-[11px] whitespace-nowrap px-2.5 py-1 bg-white/5 hover:bg-white/10 text-gray-300 rounded-md border border-white/10 transition cursor-pointer"
+              className="group text-[10px] sm:text-[11px] whitespace-nowrap px-2.5 py-1 bg-white/5 hover:bg-white/10 text-gray-300 rounded-md border border-white/10 transition-all duration-300 cursor-pointer hover:scale-105 hover:shadow-md hover:shadow-purple-500/10 active:scale-95 hover:border-purple-400/30"
             >
               ✨ Revise Headline
             </button>
             <button
               onClick={() => handleSend("Update website colors")}
-              className="text-[10px] sm:text-[11px] whitespace-nowrap px-2.5 py-1 bg-white/5 hover:bg-white/10 text-gray-300 rounded-md border border-white/10 transition cursor-pointer"
+              className="group text-[10px] sm:text-[11px] whitespace-nowrap px-2.5 py-1 bg-white/5 hover:bg-white/10 text-gray-300 rounded-md border border-white/10 transition-all duration-300 cursor-pointer hover:scale-105 hover:shadow-md hover:shadow-purple-500/10 active:scale-95 hover:border-purple-400/30"
             >
               🎨 Update Colors
             </button>
             <button
               onClick={() => handleSend("Add a featured gallery section")}
-              className="text-[10px] sm:text-[11px] whitespace-nowrap px-2.5 py-1 bg-white/5 hover:bg-white/10 text-gray-300 rounded-md border border-white/10 transition cursor-pointer"
+              className="group text-[10px] sm:text-[11px] whitespace-nowrap px-2.5 py-1 bg-white/5 hover:bg-white/10 text-gray-300 rounded-md border border-white/10 transition-all duration-300 cursor-pointer hover:scale-105 hover:shadow-md hover:shadow-purple-500/10 active:scale-95 hover:border-purple-400/30"
             >
               ➕ Add Gallery
             </button>
@@ -3497,20 +3507,20 @@ Shall I generate your custom website draft now?`;
                 type="button"
                 onClick={startListening}
                 title="Voice input"
-                className={`p-1.5 sm:p-2 rounded-full transition cursor-pointer ${
-                  isListening ? "bg-red-500 text-white animate-pulse" : "text-gray-400 hover:text-white"
+                className={`group p-1.5 sm:p-2 rounded-full transition-all duration-300 cursor-pointer hover:scale-110 active:scale-95 ${
+                  isListening ? "bg-red-500 text-white animate-pulse" : "text-gray-400 hover:text-white hover:bg-white/10"
                 }`}
               >
-                <Mic className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                <Mic className="w-3.5 h-3.5 sm:w-4 sm:h-4 group-hover:scale-110 transition-transform duration-300" />
               </button>
               <button
                 type="button"
                 onClick={() => handleSend()}
                 disabled={loading || !input.trim()}
                 title="Send"
-                className="p-1.5 sm:p-2 bg-purple-600 rounded-full text-white hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition cursor-pointer"
+                className="group p-1.5 sm:p-2 bg-purple-600 rounded-full text-white hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 cursor-pointer hover:scale-110 hover:shadow-lg hover:shadow-purple-500/30 active:scale-95"
               >
-                <Send className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                <Send className="w-3.5 h-3.5 sm:w-4 sm:h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-300" />
               </button>
             </div>
           </div>
@@ -3577,29 +3587,29 @@ Shall I generate your custom website draft now?`;
               <button
                 onClick={() => setPreviewDevice("desktop")}
                 title="Desktop viewport (100% width)"
-                className={`p-1.5 rounded-md transition ${
+                className={`group p-1.5 rounded-md transition-all duration-300 hover:scale-110 active:scale-95 ${
                   previewDevice === "desktop" ? "bg-purple-600 text-white shadow-xs" : "text-gray-400 hover:text-white"
                 }`}
               >
-                <Monitor className="w-3.5 h-3.5" />
+                <Monitor className="w-3.5 h-3.5 group-hover:scale-110 transition-transform duration-300" />
               </button>
               <button
                 onClick={() => setPreviewDevice("tablet")}
                 title="Tablet viewport (768px width)"
-                className={`p-1.5 rounded-md transition ${
+                className={`group p-1.5 rounded-md transition-all duration-300 hover:scale-110 active:scale-95 ${
                   previewDevice === "tablet" ? "bg-purple-600 text-white shadow-xs" : "text-gray-400 hover:text-white"
                 }`}
               >
-                <Tablet className="w-3.5 h-3.5" />
+                <Tablet className="w-3.5 h-3.5 group-hover:scale-110 transition-transform duration-300" />
               </button>
               <button
                 onClick={() => setPreviewDevice("mobile")}
                 title="Mobile viewport (375px width)"
-                className={`p-1.5 rounded-md transition ${
+                className={`group p-1.5 rounded-md transition-all duration-300 hover:scale-110 active:scale-95 ${
                   previewDevice === "mobile" ? "bg-purple-600 text-white shadow-xs" : "text-gray-400 hover:text-white"
                 }`}
               >
-                <Smartphone className="w-3.5 h-3.5" />
+                <Smartphone className="w-3.5 h-3.5 group-hover:scale-110 transition-transform duration-300" />
               </button>
             </div>
           </div>
@@ -3611,12 +3621,12 @@ Shall I generate your custom website draft now?`;
               <div className="relative">
                 <button
                   onClick={() => setShowVersionDropdown(!showVersionDropdown)}
-                  className="flex items-center gap-1 px-2 sm:px-2.5 py-1 sm:py-1.5 text-xs font-medium text-gray-300 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg transition cursor-pointer"
+                  className="group flex items-center gap-1 px-2 sm:px-2.5 py-1 sm:py-1.5 text-xs font-medium text-gray-300 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg transition-all duration-300 cursor-pointer hover:scale-105 hover:shadow-md hover:shadow-purple-500/10 active:scale-95"
                   title="Version history and restore"
                 >
-                  <Clock className="w-3.5 h-3.5 text-purple-400" />
+                  <Clock className="w-3.5 h-3.5 text-purple-400 group-hover:rotate-12 transition-transform duration-300" />
                   <span>v{currentVersion}</span>
-                  <ChevronDown className="w-3 h-3 text-gray-400" />
+                  <ChevronDown className="w-3 h-3 text-gray-400 group-hover:translate-y-0.5 transition-transform duration-300" />
                 </button>
 
                 {showVersionDropdown && (
@@ -3654,10 +3664,10 @@ Shall I generate your custom website draft now?`;
                 href={`/preview/${siteId}`}
                 target="_blank"
                 rel="noreferrer"
-                className="hidden sm:flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-gray-300 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg transition cursor-pointer"
+                className="group hidden sm:flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-gray-300 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg transition-all duration-300 cursor-pointer hover:scale-105 hover:shadow-md hover:shadow-blue-500/10 active:scale-95"
                 title="Open live preview in new tab"
               >
-                <ExternalLink className="w-3.5 h-3.5 text-blue-400" />
+                <ExternalLink className="w-3.5 h-3.5 text-blue-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-300" />
                 <span className="hidden md:inline">Live View</span>
               </a>
             )}
@@ -3667,10 +3677,10 @@ Shall I generate your custom website draft now?`;
               <button
                 onClick={handleExportPdf}
                 disabled={exportLoading === "pdf"}
-                className="flex items-center gap-1 px-2 sm:px-2.5 py-1 sm:py-1.5 text-xs font-medium text-gray-200 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg transition cursor-pointer disabled:opacity-50"
+                className="group flex items-center gap-1 px-2 sm:px-2.5 py-1 sm:py-1.5 text-xs font-medium text-gray-200 hover:text-white bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg transition-all duration-300 cursor-pointer disabled:opacity-50 hover:scale-105 hover:shadow-md hover:shadow-rose-500/10 active:scale-95"
                 title="Export website as PDF"
               >
-                <FileText className="w-3.5 h-3.5 text-rose-400" />
+                <FileText className="w-3.5 h-3.5 text-rose-400 group-hover:scale-110 transition-transform duration-300" />
                 <span className="hidden xl:inline">{exportLoading === "pdf" ? "Exporting..." : "Export PDF"}</span>
               </button>
             )}
@@ -3680,9 +3690,12 @@ Shall I generate your custom website draft now?`;
               <button
                 onClick={handleExportZip}
                 disabled={exportLoading === "zip"}
-                className="flex items-center gap-1 px-2.5 py-1 sm:py-1.5 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition shadow-md shadow-blue-600/20 cursor-pointer disabled:opacity-50"
+                className="group flex items-center gap-1 px-2.5 py-1 sm:py-1.5 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-all duration-300 shadow-md shadow-blue-600/20 cursor-pointer disabled:opacity-50 hover:scale-105 hover:shadow-lg hover:shadow-blue-500/30 active:scale-95"
                 title="Download HTML/CSS ZIP archive"
               >
+                <Download className="w-3.5 h-3.5 group-hover:translate-y-0.5 transition-transform duration-300" />
+                <span className="hidden md:inline">{exportLoading === "zip" ? "Zipping..." : "ZIP"}</span>
+              </button>
                 <Download className="w-3.5 h-3.5" />
                 <span className="hidden md:inline">{exportLoading === "zip" ? "Zipping..." : "ZIP"}</span>
               </button>
@@ -3692,24 +3705,24 @@ Shall I generate your custom website draft now?`;
             <button
               onClick={handleFinalizeWebsite}
               disabled={isFinalized || !generatedSiteData}
-              className={`flex items-center gap-1 px-2.5 sm:px-3 py-1 sm:py-1.5 text-xs font-semibold rounded-lg transition shadow-md cursor-pointer ${
+              className={`group flex items-center gap-1 px-2.5 sm:px-3 py-1 sm:py-1.5 text-xs font-semibold rounded-lg transition-all duration-300 shadow-md cursor-pointer hover:scale-105 active:scale-95 ${
                 isFinalized
-                  ? "bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 cursor-default"
-                  : "text-white bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 shadow-purple-600/20 disabled:opacity-50 disabled:cursor-not-allowed"
+                  ? "bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 cursor-default animate-in zoom-in duration-300"
+                  : "text-white bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 shadow-purple-600/20 hover:shadow-lg hover:shadow-purple-500/30 disabled:opacity-50 disabled:cursor-not-allowed"
               }`}
               title="Finalize website"
             >
-              <CheckCircle2 className="w-3.5 h-3.5" />
+              <CheckCircle2 className={`w-3.5 h-3.5 ${isFinalized ? '' : 'group-hover:rotate-12'} transition-transform duration-300`} />
               <span className="hidden sm:inline">{isFinalized ? "Finalized" : "Finalize"}</span>
             </button>
 
             {/* Fullscreen Button */}
             <button
               onClick={() => setIsFullscreen(!isFullscreen)}
-              className="p-1 sm:p-1.5 text-gray-400 hover:text-white hover:bg-white/10 rounded-lg transition cursor-pointer"
+              className="group p-1 sm:p-1.5 text-gray-400 hover:text-white hover:bg-white/10 rounded-lg transition-all duration-300 cursor-pointer hover:scale-110 active:scale-95"
               title={isFullscreen ? "Exit Fullscreen" : "Fullscreen Preview"}
             >
-              {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+              {isFullscreen ? <Minimize2 className="w-4 h-4 group-hover:scale-90 transition-transform duration-300" /> : <Maximize2 className="w-4 h-4 group-hover:scale-110 transition-transform duration-300" />}
             </button>
           </div>
         </div>
