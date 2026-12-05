@@ -28,6 +28,7 @@ import { useAuth } from '@/components/auth/AuthProvider';
 import influencerService, { InfluencerProfile } from '@/services/influencer.service';
 import { chatService } from '@/services/chat.service';
 import { influencerSocialService } from '@/services/influencer-social.service';
+import { marketplaceService } from '@/services/marketplace.service';
 import { creatorOnboardingService } from '@/services/creator-onboarding.service';
 
 interface NavItem {

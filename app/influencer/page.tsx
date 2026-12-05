@@ -332,7 +332,6 @@ export default function InfluencerDashboard() {
   const [failedLogoIds, setFailedLogoIds] = useState<Record<string, boolean>>({});
   const [failedCoverIds, setFailedCoverIds] = useState<Record<string, boolean>>({});
   const [avatarLoadError, setAvatarLoadError] = useState(false);
-  const [showSearchInput, setShowSearchInput] = useState(false);
 
   // Sync live search from global Influencer Layout header
   useEffect(() => {
@@ -359,6 +358,9 @@ export default function InfluencerDashboard() {
   const [submittingPitch, setSubmittingPitch] = useState(false);
   const [pitchSuccess, setPitchSuccess] = useState(false);
   const [pitchError, setPitchError] = useState<string | null>(null);
+  const [showNotifications, setShowNotifications] = useState(false);
+  const [serverNotifications, setServerNotifications] = useState<any[]>([]);
+  const [readNotificationIds, setReadNotificationIds] = useState<Record<string, boolean>>({});
 
   // Close notification panel on click-outside or Escape
   useEffect(() => {
