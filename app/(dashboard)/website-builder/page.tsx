@@ -3555,7 +3555,7 @@ Shall I generate your custom website draft now?`;
         }`}
       >
         {/* Preview Toolbar */}
-        <div className="h-14 border-b border-white/10 flex items-center justify-between px-2 sm:px-4 md:px-6 bg-[#0B0F19] shrink-0 gap-2 overflow-x-auto no-scrollbar">
+        <div className="h-14 border-b border-white/10 flex items-center justify-between px-2 sm:px-4 md:px-6 bg-[#0B0F19] shrink-0 gap-2 overflow-x-hidden no-scrollbar">
           
           {/* Left Toolbar Items: Credits / Badges */}
           <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
@@ -3615,48 +3615,6 @@ Shall I generate your custom website draft now?`;
 
           {/* Right Toolbar Items: Actions, Exports, Fullscreen */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            {/* Version History Dropdown */}
-            {versionHistory.length > 0 && (
-              <div className="relative">
-                <button
-                  onClick={() => setShowVersionDropdown(!showVersionDropdown)}
-                  className="group flex items-center gap-1 px-2 sm:px-2.5 py-1 sm:py-1.5 text-xs font-medium text-gray-300 bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg transition-all duration-300 cursor-pointer hover:scale-105 hover:shadow-md hover:shadow-purple-500/10 active:scale-95"
-                  title="Version history and restore"
-                >
-                  <Clock className="w-3.5 h-3.5 text-purple-400 group-hover:rotate-12 transition-transform duration-300" />
-                  <span>v{currentVersion}</span>
-                  <ChevronDown className="w-3 h-3 text-gray-400 group-hover:translate-y-0.5 transition-transform duration-300" />
-                </button>
-
-                {showVersionDropdown && (
-                  <div className="absolute right-0 mt-2 w-56 sm:w-64 bg-[#1F2937] border border-white/15 rounded-xl shadow-2xl p-2 z-50 animate-in fade-in slide-in-from-top-2">
-                    <div className="text-[11px] font-semibold text-gray-400 px-2 py-1 uppercase tracking-wider">
-                      Version History
-                    </div>
-                    <div className="max-h-52 overflow-y-auto space-y-1 mt-1 custom-scrollbar">
-                      {versionHistory.map((item) => (
-                        <button
-                          key={item.version}
-                          onClick={() => handleRestoreVersion(item.version)}
-                          className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs flex items-center justify-between transition cursor-pointer ${
-                            item.version === currentVersion
-                              ? "bg-purple-600 text-white font-semibold"
-                              : "text-gray-300 hover:bg-white/10"
-                          }`}
-                        >
-                          <div className="truncate">
-                            <span className="font-bold">v{item.version}</span>
-                            <span className="ml-1 text-[11px] opacity-80 truncate">{item.label}</span>
-                          </div>
-                          <span className="text-[10px] opacity-60 ml-2 whitespace-nowrap">{item.timestamp}</span>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-
             {/* Live View link */}
             {siteId && (
               <a
