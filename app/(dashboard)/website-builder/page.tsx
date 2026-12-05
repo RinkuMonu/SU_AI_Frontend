@@ -3219,46 +3219,100 @@ Shall I generate your custom website draft now?`;
       const { jsPDF } = await import('jspdf');
       
       const iframe = iframeRef.current;
-      if (!iframe || !iframe.contentDocument) {
-        alert("Unable to access website preview");
+      if (!iframe || !iframe.contentWindow || !iframe.contentDocument) {
+        alert("Unable to access website preview. Please wait for the website to load completely.");
         setExportLoading(null);
         return;
       }
 
-      // Get the body element from iframe
-      const iframeBody = iframe.contentDocument.body;
+      // Wait a bit for iframe to be fully loaded
+      await new Promise(resolve => setTimeout(resolve, 500));
+
+      // Get the entire HTML document from iframe
+      const iframeDoc = iframe.contentDocument;
+      const iframeBody = iframeDoc.body;
       
-      if (!iframeBody) {
-        alert("Website content not found");
+      if (!iframeBody || !iframeBody.innerHTML) {
+        alert("Website content not ready. Please wait and try again.");
         setExportLoading(null);
         return;
       }
 
-      // Create a temporary container with the iframe content
-      const clonedContent = iframeBody.cloneNode(true) as HTMLElement;
+      // Copy and sanitize styles from iframe (remove unsupported color functions)
+      const iframeStyles = Array.from(iframeDoc.styleSheets)
+        .map(styleSheet => {
+          try {
+            return Array.from(styleSheet.cssRules)
+              .map(rule => {
+                let cssText = rule.cssText;
+                // Remove oklab, oklch, and other modern color functions that html2canvas doesn't support
+                cssText = cssText.replace(/oklab\([^)]*\)/gi, 'rgb(0,0,0)');
+                cssText = cssText.replace(/oklch\([^)]*\)/gi, 'rgb(0,0,0)');
+                cssText = cssText.replace(/color-mix\([^)]*\)/gi, 'rgb(0,0,0)');
+                return cssText;
+              })
+              .join('\n');
+          } catch (e) {
+            return '';
+          }
+        })
+        .join('\n');
+
+      // Create a temporary container outside viewport
       const tempContainer = document.createElement('div');
-      tempContainer.style.position = 'absolute';
-      tempContainer.style.left = '-9999px';
+      tempContainer.style.position = 'fixed';
+      tempContainer.style.top = '-10000px';
+      tempContainer.style.left = '-10000px';
       tempContainer.style.width = '1200px';
-      tempContainer.appendChild(clonedContent);
+      tempContainer.style.backgroundColor = '#ffffff';
+      
+      // Create style element
+      const styleElement = document.createElement('style');
+      styleElement.textContent = iframeStyles;
+      tempContainer.appendChild(styleElement);
+      
+      // Clone and append body content
+      const contentClone = iframeBody.cloneNode(true) as HTMLElement;
+      tempContainer.appendChild(contentClone);
+      
       document.body.appendChild(tempContainer);
 
-      // Capture the content as canvas
+      // Small delay to ensure rendering
+      await new Promise(resolve => setTimeout(resolve, 300));
+
+      // Capture with html2canvas
       const canvas = await html2canvas(tempContainer, {
-        scale: 2,
+        scale: 1.5,
         useCORS: true,
         allowTaint: true,
         backgroundColor: '#ffffff',
+        logging: false,
+        width: 1200,
         windowWidth: 1200,
-        scrollY: 0,
-        scrollX: 0,
+        onclone: (clonedDoc) => {
+          // Additional sanitization on cloned document
+          const allElements = clonedDoc.querySelectorAll('*');
+          allElements.forEach((el: any) => {
+            if (el.style) {
+              // Remove any remaining modern color functions from inline styles
+              const style = el.getAttribute('style');
+              if (style) {
+                const sanitized = style
+                  .replace(/oklab\([^)]*\)/gi, 'rgb(0,0,0)')
+                  .replace(/oklch\([^)]*\)/gi, 'rgb(0,0,0)')
+                  .replace(/color-mix\([^)]*\)/gi, 'rgb(0,0,0)');
+                el.setAttribute('style', sanitized);
+              }
+            }
+          });
+        }
       });
 
       // Remove temp container
       document.body.removeChild(tempContainer);
 
       // Create PDF
-      const imgData = canvas.toDataURL('image/jpeg', 0.95);
+      const imgData = canvas.toDataURL('image/jpeg', 0.9);
       const pdf = new jsPDF({
         orientation: 'portrait',
         unit: 'mm',
@@ -3268,23 +3322,27 @@ Shall I generate your custom website draft now?`;
 
       const pdfWidth = pdf.internal.pageSize.getWidth();
       const pdfHeight = pdf.internal.pageSize.getHeight();
-      const imgWidth = canvas.width;
-      const imgHeight = canvas.height;
-      const ratio = Math.min(pdfWidth / imgWidth, pdfHeight / imgHeight);
-      const imgX = (pdfWidth - imgWidth * ratio) / 2;
-      const imgY = 0;
+      const canvasWidth = canvas.width;
+      const canvasHeight = canvas.height;
+      
+      // Calculate dimensions to fit in PDF
+      const ratio = pdfWidth / canvasWidth;
+      const imgWidth = pdfWidth;
+      const imgHeight = canvasHeight * ratio;
 
-      // Handle multi-page PDF
-      let heightLeft = imgHeight * ratio;
+      // Add pages if content is longer than one page
+      let heightLeft = imgHeight;
       let position = 0;
 
-      pdf.addImage(imgData, 'JPEG', imgX, imgY, imgWidth * ratio, imgHeight * ratio);
+      // First page
+      pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
       heightLeft -= pdfHeight;
 
+      // Additional pages if needed
       while (heightLeft > 0) {
-        position = heightLeft - imgHeight * ratio;
+        position = heightLeft - imgHeight;
         pdf.addPage();
-        pdf.addImage(imgData, 'JPEG', imgX, position, imgWidth * ratio, imgHeight * ratio);
+        pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
         heightLeft -= pdfHeight;
       }
 
@@ -3294,7 +3352,7 @@ Shall I generate your custom website draft now?`;
 
     } catch (error) {
       console.error("PDF export error:", error);
-      alert("Failed to export PDF. Please try again.");
+      alert("Failed to export PDF. Error: " + (error as Error).message);
     } finally {
       setTimeout(() => setExportLoading(null), 1000);
     }
