@@ -3213,14 +3213,34 @@ Shall I generate your custom website draft now?`;
     if (!generatedSiteData) return;
     setExportLoading("pdf");
     try {
-      if (iframeRef.current?.contentWindow) {
-        iframeRef.current.contentWindow.focus();
-        iframeRef.current.contentWindow.print();
-      } else {
-        window.print();
+      // Get the iframe content
+      const iframe = iframeRef.current;
+      if (!iframe || !iframe.contentWindow) {
+        alert("Unable to access website preview");
+        return;
       }
+
+      // Trigger browser's print dialog which allows saving as PDF
+      iframe.contentWindow.print();
+      
+      // Alternative: If you want to generate PDF server-side, uncomment below:
+      /*
+      const response = await websiteBuilderService.exportPdf(siteId);
+      const blob = new Blob([response], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${(generatedSiteData.business_name || 'website').toLowerCase().replace(/[^a-z0-9]/g, '_')}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      */
+    } catch (error) {
+      console.error("PDF export error:", error);
+      alert("Failed to export PDF. Please try again.");
     } finally {
-      setExportLoading(null);
+      setTimeout(() => setExportLoading(null), 1000);
     }
   };
 
@@ -3309,9 +3329,8 @@ Shall I generate your custom website draft now?`;
             <button
               onClick={handleClear}
               title="Reset conversation and data"
-              className="group text-xs px-2 sm:px-2.5 py-1 sm:py-1.5 bg-white/10 hover:bg-white/20 rounded-md text-gray-300 transition-all duration-300 cursor-pointer hover:scale-105 hover:shadow-lg hover:shadow-white/10 active:scale-95 flex items-center gap-1.5"
+              className="text-xs px-2 sm:px-2.5 py-1 sm:py-1.5 bg-white/10 hover:bg-white/20 rounded-md text-gray-300 transition-all duration-300 cursor-pointer hover:scale-105 hover:shadow-lg hover:shadow-white/10 active:scale-95"
             >
-              <Trash2 className="w-3 h-3 group-hover:rotate-12 group-hover:scale-110 transition-transform duration-300" />
               Clear
             </button>
             <button
@@ -3697,21 +3716,6 @@ Shall I generate your custom website draft now?`;
                 <span className="hidden md:inline">{exportLoading === "zip" ? "Zipping..." : "ZIP"}</span>
               </button>
             )}
-
-            {/* Finalize Button */}
-            <button
-              onClick={handleFinalizeWebsite}
-              disabled={isFinalized || !generatedSiteData}
-              className={`group flex items-center gap-1 px-2.5 sm:px-3 py-1 sm:py-1.5 text-xs font-semibold rounded-lg transition-all duration-300 shadow-md cursor-pointer hover:scale-105 active:scale-95 ${
-                isFinalized
-                  ? "bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 cursor-default animate-in zoom-in duration-300"
-                  : "text-white bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 shadow-purple-600/20 hover:shadow-lg hover:shadow-purple-500/30 disabled:opacity-50 disabled:cursor-not-allowed"
-              }`}
-              title="Finalize website"
-            >
-              <CheckCircle2 className={`w-3.5 h-3.5 ${isFinalized ? '' : 'group-hover:rotate-12'} transition-transform duration-300`} />
-              <span className="hidden sm:inline">{isFinalized ? "Finalized" : "Finalize"}</span>
-            </button>
 
             {/* Fullscreen Button */}
             <button
