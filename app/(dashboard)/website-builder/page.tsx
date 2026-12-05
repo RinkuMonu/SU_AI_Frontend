@@ -3696,9 +3696,6 @@ Shall I generate your custom website draft now?`;
                 <Download className="w-3.5 h-3.5 group-hover:translate-y-0.5 transition-transform duration-300" />
                 <span className="hidden md:inline">{exportLoading === "zip" ? "Zipping..." : "ZIP"}</span>
               </button>
-                <Download className="w-3.5 h-3.5" />
-                <span className="hidden md:inline">{exportLoading === "zip" ? "Zipping..." : "ZIP"}</span>
-              </button>
             )}
 
             {/* Finalize Button */}
