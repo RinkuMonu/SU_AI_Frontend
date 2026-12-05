@@ -325,7 +325,7 @@ export function BillingReportModal({ isOpen, onClose }: BillingReportModalProps)
               type="button"
               onClick={handleDownload}
               disabled={!report || downloading}
-              className="group relative overflow-hidden flex-1 sm:flex-none px-5 py-2 rounded-full text-xs font-semibold text-white bg-gradient-to-r from-[#8b5cf6] via-[#c026d3] to-[#ec4899] hover:brightness-110 shadow-[0_6px_22px_rgba(192,38,211,0.4)] hover:shadow-[0_8px_28px_rgba(236,72,153,0.55)] hover:-translate-y-0.5 active:scale-95 flex items-center justify-center gap-1.5 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] cursor-pointer disabled:opacity-50"
+              className="group relative overflow-hidden flex-1 sm:flex-none px-3 sm:px-5 py-2 rounded-full text-[11px] sm:text-xs font-semibold text-white bg-gradient-to-r from-[#8b5cf6] via-[#c026d3] to-[#ec4899] hover:brightness-110 shadow-[0_6px_22px_rgba(192,38,211,0.4)] hover:shadow-[0_8px_28px_rgba(236,72,153,0.55)] hover:-translate-y-0.5 active:scale-95 flex items-center justify-center gap-1.5 whitespace-nowrap transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] cursor-pointer disabled:opacity-50"
             >
               <span
                 aria-hidden="true"

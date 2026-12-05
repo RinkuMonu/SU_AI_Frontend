@@ -1538,9 +1538,9 @@ export default function AIPostPage() {
             <div
               onClick={() => setIncludeTextOnImage(!includeTextOnImage)}
               style={{ animationDelay: "0ms" }}
-              className="flex items-center justify-between p-4 rounded-2xl bg-[#141727] border border-[#232738] hover:border-slate-500 hover:bg-[#1a1e30] transition-all duration-300 cursor-pointer group animate-in fade-in slide-in-from-left-3 hover:scale-[1.01] hover:-translate-y-0.5 hover:shadow-lg hover:shadow-purple-500/10"
+              className="flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl bg-[#141727] border border-[#232738] hover:border-slate-500 hover:bg-[#1a1e30] transition-all duration-300 cursor-pointer group animate-in fade-in slide-in-from-left-3 hover:scale-[1.01] hover:-translate-y-0.5 hover:shadow-lg hover:shadow-purple-500/10"
             >
-              <div className="flex items-center gap-3.5">
+              <div className="flex items-center gap-3 min-w-0 flex-1">
                 <div className="w-10 h-10 rounded-xl bg-[#2d1b54] border border-[#7c3aed]/40 flex items-center justify-center text-purple-200 font-bold text-base shrink-0 transition-all duration-300 group-hover:scale-110 group-hover:bg-[#3a2268] group-hover:shadow-md group-hover:shadow-purple-500/30">
                   T
                 </div>
@@ -1554,7 +1554,7 @@ export default function AIPostPage() {
                 </div>
               </div>
               <div
-                className={`w-6 h-6 rounded-lg flex items-center justify-center transition-all duration-300 ${
+                className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 transition-all duration-300 ${
                   includeTextOnImage
                     ? "bg-[#7c3aed] text-white shadow-md shadow-purple-900/40 scale-110"
                     : "border border-[#3b4259] bg-[#1a1e30] group-hover:border-purple-500/30 group-hover:scale-105"
@@ -1568,9 +1568,9 @@ export default function AIPostPage() {
             <div
               onClick={() => setIncludeOffer(!includeOffer)}
               style={{ animationDelay: "80ms" }}
-              className="flex items-center justify-between p-4 rounded-2xl bg-[#141727] border border-[#232738] hover:border-slate-500 hover:bg-[#1a1e30] transition-all duration-300 cursor-pointer group animate-in fade-in slide-in-from-left-3 hover:scale-[1.01] hover:-translate-y-0.5 hover:shadow-lg hover:shadow-purple-500/10"
+              className="flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl bg-[#141727] border border-[#232738] hover:border-slate-500 hover:bg-[#1a1e30] transition-all duration-300 cursor-pointer group animate-in fade-in slide-in-from-left-3 hover:scale-[1.01] hover:-translate-y-0.5 hover:shadow-lg hover:shadow-purple-500/10"
             >
-              <div className="flex items-center gap-3.5">
+              <div className="flex items-center gap-3 min-w-0 flex-1">
                 <div className="w-10 h-10 rounded-xl bg-[#2d1b54] border border-[#7c3aed]/40 flex items-center justify-center text-purple-200 shrink-0 transition-all duration-300 group-hover:scale-110 group-hover:bg-[#3a2268] group-hover:shadow-md group-hover:shadow-purple-500/30">
                   <Tag className="w-5 h-5 transition-transform duration-300 group-hover:rotate-12" />
                 </div>
@@ -1584,7 +1584,7 @@ export default function AIPostPage() {
                 </div>
               </div>
               <div
-                className={`w-6 h-6 rounded-lg flex items-center justify-center transition-all duration-300 ${
+                className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 transition-all duration-300 ${
                   includeOffer
                     ? "bg-[#7c3aed] text-white shadow-md shadow-purple-900/40 scale-110"
                     : "border border-[#3b4259] bg-[#1a1e30] group-hover:border-purple-500/30 group-hover:scale-105"
@@ -1598,9 +1598,9 @@ export default function AIPostPage() {
             <div
               onClick={() => setIncludeLogo(!includeLogo)}
               style={{ animationDelay: "160ms" }}
-              className="flex items-center justify-between p-4 rounded-2xl bg-[#141727] border border-[#232738] hover:border-slate-500 hover:bg-[#1a1e30] transition-all duration-300 cursor-pointer group animate-in fade-in slide-in-from-left-3 hover:scale-[1.01] hover:-translate-y-0.5 hover:shadow-lg hover:shadow-purple-500/10"
+              className="flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl bg-[#141727] border border-[#232738] hover:border-slate-500 hover:bg-[#1a1e30] transition-all duration-300 cursor-pointer group animate-in fade-in slide-in-from-left-3 hover:scale-[1.01] hover:-translate-y-0.5 hover:shadow-lg hover:shadow-purple-500/10"
             >
-              <div className="flex items-center gap-3.5">
+              <div className="flex items-center gap-3 min-w-0 flex-1">
                 <div className="w-10 h-10 rounded-xl bg-[#2d1b54] border border-[#7c3aed]/40 flex items-center justify-center text-purple-200 shrink-0 transition-all duration-300 group-hover:scale-110 group-hover:bg-[#3a2268] group-hover:shadow-md group-hover:shadow-purple-500/30">
                   <ImageIcon className="w-5 h-5 transition-transform duration-300 group-hover:scale-110" />
                 </div>
@@ -1614,7 +1614,7 @@ export default function AIPostPage() {
                 </div>
               </div>
               <div
-                className={`w-6 h-6 rounded-lg flex items-center justify-center transition-all duration-300 ${
+                className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 transition-all duration-300 ${
                   includeLogo
                     ? "bg-[#7c3aed] text-white shadow-md shadow-purple-900/40 scale-110"
                     : "border border-[#3b4259] bg-[#1a1e30] group-hover:border-purple-500/30 group-hover:scale-105"
@@ -1632,9 +1632,9 @@ export default function AIPostPage() {
                 setGenerateHashtags(nextVal);
               }}
               style={{ animationDelay: "240ms" }}
-              className="flex items-center justify-between p-4 rounded-2xl bg-[#141727] border border-[#232738] hover:border-slate-500 hover:bg-[#1a1e30] transition-all duration-300 cursor-pointer group animate-in fade-in slide-in-from-left-3 hover:scale-[1.01] hover:-translate-y-0.5 hover:shadow-lg hover:shadow-purple-500/10"
+              className="flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl bg-[#141727] border border-[#232738] hover:border-slate-500 hover:bg-[#1a1e30] transition-all duration-300 cursor-pointer group animate-in fade-in slide-in-from-left-3 hover:scale-[1.01] hover:-translate-y-0.5 hover:shadow-lg hover:shadow-purple-500/10"
             >
-              <div className="flex items-center gap-3.5">
+              <div className="flex items-center gap-3 min-w-0 flex-1">
                 <div className="w-10 h-10 rounded-xl bg-[#2d1b54] border border-[#7c3aed]/40 flex items-center justify-center text-purple-200 shrink-0 transition-all duration-300 group-hover:scale-110 group-hover:bg-[#3a2268] group-hover:shadow-md group-hover:shadow-purple-500/30">
                   <svg className="w-5 h-5 transition-transform duration-300 group-hover:scale-110" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <rect width="18" height="14" x="3" y="5" rx="2" ry="2"/>
@@ -1651,7 +1651,7 @@ export default function AIPostPage() {
                 </div>
               </div>
               <div
-                className={`w-6 h-6 rounded-lg flex items-center justify-center transition-all duration-300 ${
+                className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 transition-all duration-300 ${
                   generateCaptions
                     ? "bg-[#7c3aed] text-white shadow-md shadow-purple-900/40 scale-110"
                     : "border border-[#3b4259] bg-[#1a1e30] group-hover:border-purple-500/30 group-hover:scale-105"

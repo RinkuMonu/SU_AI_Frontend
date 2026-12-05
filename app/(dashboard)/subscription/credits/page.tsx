@@ -345,7 +345,7 @@ export default function CreditUsagePage() {
         </div>
 
         {/* Type Filter Buttons */}
-        <div className="flex items-center gap-1 bg-[#150F26] p-1 rounded-xl border border-white/10 overflow-x-auto">
+        <div className="flex items-center gap-1 bg-[#150F26] p-1 rounded-xl border border-white/10 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
           {(["ALL", "DEBITS", "CREDITS"] as const).map((filter) => {
             const label = filter === "ALL" ? "All Activity" : filter === "DEBITS" ? "Usage / Debits (-)" : "Allocations / Credits (+)";
             return (
@@ -356,7 +356,7 @@ export default function CreditUsagePage() {
                   setTypeFilter(filter);
                   setCurrentPage(1);
                 }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-normal transition-all cursor-pointer whitespace-nowrap ${
+                className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-normal transition-all cursor-pointer whitespace-nowrap ${
                   typeFilter === filter
                     ? "bg-brand-purple text-white shadow-md"
                     : "text-text-muted hover:text-white"
@@ -407,13 +407,13 @@ export default function CreditUsagePage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left text-text-muted">
-              <thead className="text-xs uppercase bg-surface-elevated/50 text-text-muted border-b border-border">
+              <thead className="text-[11px] sm:text-xs uppercase bg-surface-elevated/50 text-text-muted border-b border-border">
                 <tr>
-                  <th className="px-6 py-4 font-normal">Date &amp; Time</th>
-                  <th className="px-6 py-4 font-normal">Feature / Activity</th>
-                  <th className="px-6 py-4 font-normal">Change</th>
-                  <th className="px-6 py-4 font-normal">Balance After</th>
-                  <th className="px-6 py-4 font-normal text-right">Status</th>
+                  <th className="px-3 py-3 sm:px-6 sm:py-4 font-normal whitespace-nowrap">Date &amp; Time</th>
+                  <th className="px-3 py-3 sm:px-6 sm:py-4 font-normal whitespace-nowrap">Feature / Activity</th>
+                  <th className="px-3 py-3 sm:px-6 sm:py-4 font-normal whitespace-nowrap">Change</th>
+                  <th className="px-3 py-3 sm:px-6 sm:py-4 font-normal whitespace-nowrap">Balance After</th>
+                  <th className="px-3 py-3 sm:px-6 sm:py-4 font-normal whitespace-nowrap text-right">Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/40">
@@ -426,14 +426,14 @@ export default function CreditUsagePage() {
                       key={tx.id || idx}
                       className="hover:bg-surface-elevated/20 transition-colors"
                     >
-                      <td className="px-6 py-4 text-xs font-mono whitespace-nowrap text-text-muted">
+                      <td className="px-3 py-3 sm:px-6 sm:py-4 text-[11px] sm:text-xs font-mono whitespace-nowrap text-text-muted">
                         {tx.created_at
                           ? format(new Date(tx.created_at), "MMM d, yyyy h:mm a")
                           : "Recent"}
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-3 py-3 sm:px-6 sm:py-4">
                         <div className="flex items-center gap-2">
-                          <span className="font-normal text-white text-xs sm:text-sm">
+                          <span className="font-normal text-white text-xs sm:text-sm whitespace-nowrap">
                             {displayAction}
                           </span>
                           {tx.description && tx.description !== displayAction && (
@@ -443,7 +443,7 @@ export default function CreditUsagePage() {
                           )}
                         </div>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
+                      <td className="px-3 py-3 sm:px-6 sm:py-4 whitespace-nowrap">
                         <span
                           className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-normal ${
                             isDebit

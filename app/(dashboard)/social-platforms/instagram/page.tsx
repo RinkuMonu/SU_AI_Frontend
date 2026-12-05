@@ -569,24 +569,24 @@ export default function InstagramIntegrationPage() {
             <CardContent className="p-5 sm:p-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-1.5">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
+                  <div className="flex items-start sm:items-center gap-3">
+                    <div className="p-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 shrink-0">
                       <ShieldCheck className="w-5 h-5 text-emerald-400" />
                     </div>
-                    <div className="flex items-center gap-2.5">
-                      <h3 className="text-lg font-normal text-white tracking-wide">Instagram Account Connected</h3>
-                      <span className="flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                    <div className="flex items-center gap-2 flex-wrap min-w-0">
+                      <h3 className="text-base sm:text-lg font-normal text-white tracking-wide">Instagram Account Connected</h3>
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-normal bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 whitespace-nowrap shrink-0">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                         Saved &amp; Active
                       </span>
                     </div>
                   </div>
-                  <p className="text-sm text-slate-300 font-normal tracking-wide pl-11">
+                  <p className="text-xs sm:text-sm text-slate-300 font-normal tracking-wide sm:pl-11">
                     Your Instagram Business account is active and ready for automated social media posting.
                   </p>
                   {igAccountId && (
-                    <div className="pt-1.5 pl-11">
-                      <span className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-[#081226] border border-[#1e2a4a] text-xs font-mono text-emerald-400">
+                    <div className="pt-1 sm:pl-11">
+                      <span className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-[#081226] border border-[#1e2a4a] text-xs font-mono text-emerald-400 max-w-full overflow-x-auto">
                         <UserCheck className="w-3.5 h-3.5 text-slate-400" />
                         <span className="text-xs text-slate-400 font-sans">ACCOUNT ID:</span>
                         {igAccountId}
@@ -599,7 +599,7 @@ export default function InstagramIntegrationPage() {
                   variant="outline"
                   onClick={handleDisconnect}
                   disabled={isDisconnecting}
-                  className="border-red-500/30 text-red-400 hover:bg-red-500/10 text-xs sm:text-sm h-9 px-4 rounded-xl flex items-center gap-2 shrink-0 self-start sm:self-center cursor-pointer"
+                  className="w-full sm:w-auto justify-center border-red-500/30 text-red-400 hover:bg-red-500/10 text-xs sm:text-sm h-9 px-4 rounded-xl flex items-center gap-2 shrink-0 self-start sm:self-center cursor-pointer"
                 >
                   {isDisconnecting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
                   <span>Disconnect Account</span>
