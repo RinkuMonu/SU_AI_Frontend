@@ -1203,18 +1203,8 @@ export const PhotoshootWorkflowContainer: React.FC<PhotoshootWorkflowContainerPr
     setState(createInitialState(mode));
   };
 
-  const canNavigateToStep = (targetStep: 1 | 2 | 3 | 4 | 5): boolean => {
-    if (targetStep === state.step) return true;
-    if (targetStep <= state.highestStepReached) return true;
-    if (targetStep === 2) return state.uploadedImages.length > 0;
-    if (targetStep === 3) return state.enhancedVariations.length > 0;
-    if (targetStep === 4) {
-      return isAvatarMode
-        ? Boolean(state.selectedModelId) && state.selectedStyles.length > 0
-        : state.selectedStyles.length > 0;
-    }
-    if (targetStep === 5) return state.finalResults.length > 0;
-    return false;
+  const canNavigateToStep = (_targetStep: 1 | 2 | 3 | 4 | 5): boolean => {
+    return true;
   };
 
   return (

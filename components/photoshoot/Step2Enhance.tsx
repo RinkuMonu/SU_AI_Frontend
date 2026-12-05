@@ -127,7 +127,9 @@ export const Step2Enhance: React.FC<Step2EnhanceProps> = ({
             ) : (
               <RotateCcw className="w-3.5 h-3.5 text-purple-300" />
             )}
-            <span>Regenerate Looks</span>
+            <span>
+              Regenerate Looks
+            </span>
           </button>
         </div>
 
@@ -395,7 +397,7 @@ export const Step2Enhance: React.FC<Step2EnhanceProps> = ({
               />
             </div>
           ) : (
-            /* View Mode 2: Side-by-Side Dual Card View */
+            /* View Mode 2: Side-by-Side Dual card view */
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="rounded-xl border border-white/10 bg-[#090d1f] p-3 space-y-2">
                 <div className="flex items-center justify-between text-xs font-semibold text-neutral-300">
