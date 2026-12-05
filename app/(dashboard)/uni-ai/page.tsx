@@ -1,29 +1,29 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import { 
+import {
   Bot,
   Search,
   Scan,
   ArrowUp,
-  Mic, 
-  Plus, 
-  MessageSquare, 
-  Trash2, 
-  ChevronLeft, 
-  ChevronRight, 
-  Settings, 
-  Sparkles, 
-  Copy, 
-  Check, 
-  Download, 
-  ExternalLink, 
-  Film, 
-  Image as ImageIcon, 
-  ArrowRight, 
-  Camera, 
-  Volume2, 
-  Calendar, 
+  Mic,
+  Plus,
+  MessageSquare,
+  Trash2,
+  ChevronLeft,
+  ChevronRight,
+  Settings,
+  Sparkles,
+  Copy,
+  Check,
+  Download,
+  ExternalLink,
+  Film,
+  Image as ImageIcon,
+  ArrowRight,
+  Camera,
+  Volume2,
+  Calendar,
   Layers,
   Send
 } from "lucide-react";
@@ -90,8 +90,8 @@ function FormattedMessage({ content }: { content: string }) {
         const cleanLine = isBullet
           ? trimmed.replace(/^[\*\-•]\s+/, "")
           : isNumber
-          ? trimmed.replace(/^\d+\.\s+/, "")
-          : line;
+            ? trimmed.replace(/^\d+\.\s+/, "")
+            : line;
 
         // Parse bold (**text**), italics (*text*), and code (`code`)
         const parts = cleanLine.split(/(\*\*.*?\*\*|\*[^*]+?\*|`[^`]+?`)/g);
@@ -176,7 +176,7 @@ export default function UniAIPage() {
       if (saved) {
         try {
           return JSON.parse(saved);
-        } catch (e) {}
+        } catch (e) { }
       }
     }
     return [createSession()];
@@ -320,25 +320,25 @@ export default function UniAIPage() {
         (e?.response?.status === 401
           ? "Session expire ho gayi. Please dubara login karein."
           : e?.response?.status === 500
-          ? "Server error aa gaya. Backend logs check karein."
-          : "Network error aa gaya. Phir se try karein.");
+            ? "Server error aa gaya. Backend logs check karein."
+            : "Network error aa gaya. Phir se try karein.");
 
       setSessions((prev) =>
         prev.map((s) =>
           s.id !== activeId
             ? s
             : {
-                ...s,
-                messages: [
-                  ...s.messages,
-                  { 
-                    id: (Date.now() + 1).toString(), 
-                    role: "ai", 
-                    content: errMsg,
-                    action: typeof errMsg === 'string' && errMsg.includes("Business profile not found") ? "setup_brand" : undefined,
-                  },
-                ],
-              }
+              ...s,
+              messages: [
+                ...s.messages,
+                {
+                  id: (Date.now() + 1).toString(),
+                  role: "ai",
+                  content: errMsg,
+                  action: typeof errMsg === 'string' && errMsg.includes("Business profile not found") ? "setup_brand" : undefined,
+                },
+              ],
+            }
         )
       );
     } finally {
@@ -387,10 +387,10 @@ export default function UniAIPage() {
 
           {hasMedia && (
             <div className="relative rounded-xl overflow-hidden border border-white/10 group">
-              <img 
-                src={data.image_url || data.media_url} 
-                alt="Generated post preview" 
-                className="w-full max-h-72 object-cover transition-transform duration-300 group-hover:scale-[1.01]" 
+              <img
+                src={data.image_url || data.media_url}
+                alt="Generated post preview"
+                className="w-full max-h-72 object-cover transition-transform duration-300 group-hover:scale-[1.01]"
               />
               <a
                 href={data.image_url || data.media_url}
@@ -589,16 +589,15 @@ export default function UniAIPage() {
   if (!mounted) return null;
 
   return (
-    <div 
-      style={{ backgroundColor: "#081226", fontFamily: "'Roboto', sans-serif" }} 
+    <div
+      style={{ backgroundColor: "#081226", fontFamily: "'Roboto', sans-serif" }}
       className="-my-6 -mx-4 sm:-mx-6 md:-mx-8 w-[calc(100%+2rem)] sm:w-[calc(100%+3rem)] md:w-[calc(100%+4rem)] max-w-none h-[calc(100vh-64px)] flex relative overflow-hidden"
     >
       {/* ── Sidebar: Image 1 UI with Image 3 #081226 Color Code ── */}
-      <div 
+      <div
         style={{ backgroundColor: "#081226" }}
-        className={`transition-all duration-300 ease-in-out overflow-hidden border-r border-[#1e2a4a] flex flex-col shrink-0 ${
-          sidebarOpen ? "w-64 min-w-[16rem]" : "w-0 min-w-0"
-        }`}
+        className={`transition-all duration-300 ease-in-out overflow-hidden border-r border-[#1e2a4a] flex flex-col shrink-0 ${sidebarOpen ? "w-64 min-w-[16rem]" : "w-0 min-w-0"
+          }`}
       >
         {/* Sidebar Header matching Image 1: [Bot] UNI AI Assistant / Speaks Hindi & English (font-normal, larger text) */}
         <div className="p-4 border-b border-[#1e2a4a]">
@@ -645,11 +644,10 @@ export default function UniAIPage() {
               style={s.id === activeId ? {
                 backgroundColor: "rgba(40, 18, 77, 0.55)",
               } : {}}
-              className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl cursor-pointer transition-all group ${
-                s.id === activeId 
-                  ? "border border-[#8b5cf6]/40 text-white" 
-                  : "border border-transparent text-slate-300 hover:text-white hover:bg-white/5"
-              }`}
+              className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl cursor-pointer transition-all group ${s.id === activeId
+                ? "border border-[#8b5cf6]/40 text-white"
+                : "border border-transparent text-slate-300 hover:text-white hover:bg-white/5"
+                }`}
             >
               <span className={`text-[15px] truncate flex-1 pr-2 font-normal ${s.id === activeId ? "text-white" : "text-slate-300"}`}>
                 {s.title}
@@ -677,11 +675,11 @@ export default function UniAIPage() {
       </button>
 
       {/* ── Main Chat Area: Matching Image 2 with Color Code #081226 ── */}
-      <div 
-        style={{ 
+      <div
+        style={{
           backgroundColor: "#081226",
           backgroundImage: "radial-gradient(ellipse at 50% 35%, rgba(56, 21, 109, 0.45) 0%, #081226 72%)"
-        }} 
+        }}
         className="flex-1 flex flex-col overflow-hidden relative"
       >
         {/* Render either Fresh Welcome State (Image 2) or Active Chat Messages */}
@@ -763,17 +761,16 @@ export default function UniAIPage() {
                       onChange={(e) => setInput(e.target.value)}
                       onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && handleSend()}
                       placeholder="Describe your prompt..."
-                      className="flex-1 bg-transparent border-none text-white placeholder:text-slate-500 outline-none text-base font-normal px-2"
+                      className="flex-1 min-w-0 bg-transparent border-none text-white placeholder:text-slate-500 outline-none text-sm sm:text-base font-normal px-2"
                     />
-                    <div className="flex items-center gap-2 shrink-0 pr-1">
+                    <div className="flex items-center gap-1.5 shrink-0 pr-1.5">
                       {/* Button 1: Mic */}
                       <button
                         type="button"
                         onClick={startListening}
                         title={isListening ? "Listening..." : "Click to speak"}
-                        className={`w-9 h-9 rounded-full bg-[#1e2538] hover:bg-[#28324a] active:scale-95 flex items-center justify-center transition-all cursor-pointer shrink-0 ${
-                          isListening ? "bg-red-500/20 text-red-400 animate-pulse border border-red-500/40" : "text-slate-300 hover:text-white"
-                        }`}
+                        className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#1e2538] hover:bg-[#28324a] active:scale-95 flex items-center justify-center transition-all cursor-pointer shrink-0 ${isListening ? "bg-red-500/20 text-red-400 animate-pulse border border-red-500/40" : "text-slate-300 hover:text-white"
+                          }`}
                       >
                         <Mic className="w-4 h-4" />
                       </button>
@@ -832,16 +829,15 @@ export default function UniAIPage() {
               {/* Message Stream */}
               <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
                 {userMessages.map((msg) => (
-                  <div 
-                    key={msg.id} 
+                  <div
+                    key={msg.id}
                     className={`flex flex-col ${msg.role === "user" ? "items-end" : "items-start"}`}
                   >
                     <div
-                      className={`max-w-[85%] sm:max-w-[75%] p-4 rounded-2xl shadow-lg transition-all ${
-                        msg.role === "user" 
-                          ? "bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-br-xs" 
-                          : "bg-[#101935] border border-[#1e2a4a] text-white rounded-bl-xs"
-                      }`}
+                      className={`max-w-[85%] sm:max-w-[75%] p-4 rounded-2xl shadow-lg transition-all ${msg.role === "user"
+                        ? "bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-br-xs"
+                        : "bg-[#101935] border border-[#1e2a4a] text-white rounded-bl-xs"
+                        }`}
                     >
                       {msg.role === "ai" ? (
                         <div className="space-y-2">
@@ -861,10 +857,10 @@ export default function UniAIPage() {
                     <div className="p-4 rounded-2xl bg-[#101935] border border-[#1e2a4a] text-slate-400 text-xs font-semibold flex items-center gap-2.5">
                       <span className="flex gap-1 items-center">
                         {[0, 1, 2].map((i) => (
-                          <span 
-                            key={i} 
-                            className="w-1.5 h-1.5 rounded-full bg-purple-400 inline-block animate-bounce" 
-                            style={{ animationDelay: `${i * 0.15}s` }} 
+                          <span
+                            key={i}
+                            className="w-1.5 h-1.5 rounded-full bg-purple-400 inline-block animate-bounce"
+                            style={{ animationDelay: `${i * 0.15}s` }}
                           />
                         ))}
                       </span>
@@ -900,60 +896,59 @@ export default function UniAIPage() {
                     className="flex-1 bg-transparent border-none text-white placeholder:text-slate-500 outline-none text-base font-normal px-2"
                   />
                   <div className="flex items-center gap-2 shrink-0 pr-1">
-                      {/* Button 1: Mic */}
-                      <button
-                        type="button"
-                        onClick={startListening}
-                        title={isListening ? "Listening..." : "Click to speak"}
-                        className={`w-9 h-9 rounded-full bg-[#1e2538] hover:bg-[#28324a] active:scale-95 flex items-center justify-center transition-all cursor-pointer shrink-0 ${
-                          isListening ? "bg-red-500/20 text-red-400 animate-pulse border border-red-500/40" : "text-slate-300 hover:text-white"
+                    {/* Button 1: Mic */}
+                    <button
+                      type="button"
+                      onClick={startListening}
+                      title={isListening ? "Listening..." : "Click to speak"}
+                      className={`w-9 h-9 rounded-full bg-[#1e2538] hover:bg-[#28324a] active:scale-95 flex items-center justify-center transition-all cursor-pointer shrink-0 ${isListening ? "bg-red-500/20 text-red-400 animate-pulse border border-red-500/40" : "text-slate-300 hover:text-white"
                         }`}
-                      >
-                        <Mic className="w-4 h-4" />
-                      </button>
+                    >
+                      <Mic className="w-4 h-4" />
+                    </button>
 
-                      {/* Button 2: Document with Plus (Upload / New Template) */}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (fileInputRef.current) {
-                            fileInputRef.current.click();
-                          } else {
-                            const templatePrompt = "Analyze latest product & draft a high-converting promotional post";
-                            setInput(templatePrompt);
-                            handleSend(templatePrompt);
-                          }
-                        }}
-                        className="w-9 h-9 rounded-full bg-[#1e2538] hover:bg-[#28324a] active:scale-95 text-slate-300 hover:text-white flex items-center justify-center transition-all cursor-pointer shrink-0"
-                        title="Upload product image / Add prompt"
-                      >
-                        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9" />
-                          <path d="M18 2v6" />
-                          <path d="M15 5h6" />
-                        </svg>
-                      </button>
+                    {/* Button 2: Document with Plus (Upload / New Template) */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (fileInputRef.current) {
+                          fileInputRef.current.click();
+                        } else {
+                          const templatePrompt = "Analyze latest product & draft a high-converting promotional post";
+                          setInput(templatePrompt);
+                          handleSend(templatePrompt);
+                        }
+                      }}
+                      className="w-9 h-9 rounded-full bg-[#1e2538] hover:bg-[#28324a] active:scale-95 text-slate-300 hover:text-white flex items-center justify-center transition-all cursor-pointer shrink-0"
+                      title="Upload product image / Add prompt"
+                    >
+                      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9" />
+                        <path d="M18 2v6" />
+                        <path d="M15 5h6" />
+                      </svg>
+                    </button>
 
-                      {/* Button 3: Purple Send Paper Plane */}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (input.trim()) {
-                            handleSend();
-                          } else {
-                            const defaultMsg = "Diwali sale instagram post create karke do";
-                            setInput(defaultMsg);
-                            handleSend(defaultMsg);
-                          }
-                        }}
-                        className="w-9 h-9 rounded-full bg-[#5225b8] hover:bg-[#6232cf] active:scale-95 text-white flex items-center justify-center transition-all cursor-pointer shrink-0 shadow-md shadow-purple-950/40 border border-[#7a49e6]/40"
-                        title="Send message"
-                      >
-                        <svg className="w-4 h-4 text-white fill-white ml-0.5" viewBox="0 0 24 24">
-                          <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
-                        </svg>
-                      </button>
-                    </div>
+                    {/* Button 3: Purple Send Paper Plane */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (input.trim()) {
+                          handleSend();
+                        } else {
+                          const defaultMsg = "Diwali sale instagram post create karke do";
+                          setInput(defaultMsg);
+                          handleSend(defaultMsg);
+                        }
+                      }}
+                      className="w-9 h-9 rounded-full bg-[#5225b8] hover:bg-[#6232cf] active:scale-95 text-white flex items-center justify-center transition-all cursor-pointer shrink-0 shadow-md shadow-purple-950/40 border border-[#7a49e6]/40"
+                      title="Send message"
+                    >
+                      <svg className="w-4 h-4 text-white fill-white ml-0.5" viewBox="0 0 24 24">
+                        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
+                      </svg>
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>

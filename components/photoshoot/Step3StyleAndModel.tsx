@@ -149,10 +149,10 @@ export const Step3StyleAndModel: React.FC<Step3StyleAndModelProps> = ({
                 >
                   <Users className="w-4 h-4 text-[#c084fc] stroke-[1.8]" />
                 </span>
-                <div className="flex items-center gap-2.5 flex-wrap">
+                <div className="flex items-center gap-2 flex-wrap min-w-0 flex-1">
                   <h2 
-                    style={{ fontSize: "22px", fontFamily: "'Roboto', sans-serif" }}
-                    className="font-normal text-white tracking-normal leading-tight"
+                    style={{ fontFamily: "'Roboto', sans-serif" }}
+                    className="text-lg sm:text-[22px] font-normal text-white tracking-normal leading-tight"
                   >
                     Select AI Fashion Model
                   </h2>

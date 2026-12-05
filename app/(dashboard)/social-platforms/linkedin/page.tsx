@@ -394,7 +394,7 @@ export default function LinkedinIntegrationPage() {
               onClick={handleUpdate} 
               disabled={isUpdating} 
               style={{ background: "linear-gradient(90deg, #fc9a5d 0%, #f0449b 33%, #be32ff 66%, #7d36fa 100%)" }}
-              className="w-full h-11 hover:opacity-95 text-white font-normal rounded-xl text-sm sm:text-base tracking-wide transition-all shadow-md cursor-pointer mt-2"
+              className="w-full h-10 hover:opacity-95 text-white font-normal rounded-xl text-xs sm:text-sm tracking-wide transition-all shadow-md cursor-pointer mt-2"
             >
               {isUpdating ? (
                 <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Saving...</>

@@ -393,8 +393,8 @@ export function ContentGenerator({ initialType, initialProductId, onGenerate, is
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-purple/10 border border-brand-purple/20 text-brand-purple text-xs font-normal self-start sm:self-auto">
-            <Sparkles className="w-3.5 h-3.5 animate-pulse" />
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-purple/10 border border-brand-purple/20 text-brand-purple text-[11px] font-normal whitespace-nowrap shrink-0 self-start sm:self-auto">
+            <Sparkles className="w-3 h-3 animate-pulse shrink-0" />
             <span>AI Copywriter &amp; Visuals</span>
           </div>
         </div>

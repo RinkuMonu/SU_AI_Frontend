@@ -1092,7 +1092,7 @@ export function BrandKitRegistrationModal({
               Step {currentStepIndex + 1} of {steps.length}
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-normal tracking-wide text-white mt-1">
+          <h1 className="text-lg sm:text-2xl font-normal tracking-wide text-white mt-1">
             Business Information
           </h1>
         </div>
@@ -1146,7 +1146,7 @@ export function BrandKitRegistrationModal({
               key={st.id}
               type="button"
               onClick={() => setCurrentStep(st.id)}
-              className={`flex flex-col sm:flex-row items-center justify-center gap-2 py-2 sm:py-2.5 px-3 sm:px-4 rounded-xl text-xs sm:text-sm font-normal transition-all cursor-pointer ${
+              className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-1.5 sm:py-2 px-1.5 sm:px-3 rounded-lg sm:rounded-xl text-[10px] sm:text-xs font-normal transition-all cursor-pointer ${
                 isActive
                   ? "border border-[#5b21b6]/40 text-white shadow-sm"
                   : isDone
@@ -1707,13 +1707,13 @@ export function BrandKitRegistrationModal({
 
                 {/* AI LOGO GENERATION EXPANDABLE STUDIO */}
                 {showAiStudio && (
-                  <div id="ai-logo-customization-studio" className="mt-4 p-4 sm:p-6 rounded-2xl bg-[#090C19] border border-white/10 space-y-5 animate-in fade-in">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 pb-3 border-b border-white/10">
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-9 h-9 rounded-xl bg-[#261720] border border-[#f0449b]/25 flex items-center justify-center shrink-0 shadow-sm">
+                  <div id="ai-logo-customization-studio" className="mt-3 p-3.5 sm:p-4 rounded-2xl bg-[#090C19] border border-white/10 space-y-3.5 animate-in fade-in">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 pb-2 border-b border-white/10">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-8 h-8 rounded-xl bg-[#261720] border border-[#f0449b]/25 flex items-center justify-center shrink-0 shadow-sm">
                           <StoreGradientIcon className="w-4 h-4" />
                         </div>
-                        <h3 className="text-lg sm:text-2xl font-normal text-white">
+                        <h3 className="text-base sm:text-lg font-normal text-white">
                           AI Logo Customization Studio
                         </h3>
                       </div>
@@ -1749,11 +1749,11 @@ export function BrandKitRegistrationModal({
                     )}
 
                     {/* 1. Logo Style Selector */}
-                    <div className="space-y-3">
-                      <label className="text-base sm:text-lg font-normal text-slate-200 block">
+                    <div className="space-y-2">
+                      <label className="text-xs sm:text-sm font-normal text-slate-200 block">
                         Select Logo Direction / Style
                       </label>
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
                         {LOGO_STYLES.map((st) => {
                           const isSel = selectedLogoStyle === st.id;
                           return (
@@ -1761,7 +1761,7 @@ export function BrandKitRegistrationModal({
                               key={st.id}
                               type="button"
                               onClick={() => setSelectedLogoStyle(st.id)}
-                              className={`p-4 sm:p-5 rounded-2xl text-left transition-all flex flex-col justify-between min-h-[125px] sm:min-h-[140px] bg-[#081226] ${
+                              className={`p-3 sm:p-3.5 rounded-xl text-left transition-all flex flex-col justify-between min-h-[96px] sm:min-h-[108px] bg-[#081226] ${
                                 isSel
                                   ? "border-2 border-white/40 shadow-md"
                                   : "border border-white/10 hover:border-white/20"
@@ -1986,7 +1986,7 @@ export function BrandKitRegistrationModal({
                         <StoreGradientIcon className="w-4 h-4" />
                       </div>
                       <div>
-                        <h2 className="text-xl sm:text-2xl font-normal text-white tracking-wide">Brand Typography</h2>
+                        <h2 className="text-base sm:text-lg font-normal text-white tracking-wide">Brand Typography</h2>
                         <p className="text-xs sm:text-sm text-text-muted mt-0.5">Primary font used across posts and titles</p>
                       </div>
                     </div>
@@ -2034,7 +2034,7 @@ export function BrandKitRegistrationModal({
                       <StoreGradientIcon className="w-4 h-4" />
                     </div>
                     <div>
-                      <h2 className="text-xl sm:text-2xl font-normal text-white tracking-wide">Brand Personality</h2>
+                      <h2 className="text-base sm:text-lg font-normal text-white tracking-wide">Brand Personality</h2>
                       <p className="text-xs sm:text-sm text-text-muted mt-0.5">Guides caption tone and copywriting</p>
                     </div>
                   </div>
@@ -2065,14 +2065,14 @@ export function BrandKitRegistrationModal({
               </div>
 
               {/* 3. COLOR PALETTE WITH SMART PRESETS & LIVE PICKER */}
-              <div className="p-5 sm:p-6 rounded-2xl bg-[#0E1122]/90 border border-white/10 shadow-lg space-y-4">
+              <div className="p-4 sm:p-5 rounded-2xl bg-[#0E1122]/90 border border-white/10 shadow-lg space-y-3">
                 <div className="flex items-center gap-3 pb-2 border-b border-white/5">
-                  <div className="w-9 h-9 rounded-xl bg-[#261720] border border-[#f0449b]/25 flex items-center justify-center shrink-0 shadow-sm">
+                  <div className="w-8 h-8 rounded-xl bg-[#261720] border border-[#f0449b]/25 flex items-center justify-center shrink-0 shadow-sm">
                     <StoreGradientIcon className="w-4 h-4" />
                   </div>
                   <div>
-                    <h2 className="text-xl sm:text-2xl font-normal text-white tracking-wide">Brand Color Palette</h2>
-                    <p className="text-xs sm:text-sm text-text-muted mt-0.5">Used for ads banner, gradients and typography accents</p>
+                    <h2 className="text-base sm:text-lg font-normal text-white tracking-wide">Brand Color Palette</h2>
+                    <p className="text-xs text-text-muted mt-0.5">Used for ads banner, gradients and typography accents</p>
                   </div>
                 </div>
 
@@ -2093,7 +2093,7 @@ export function BrandKitRegistrationModal({
                 <button
                   type="button"
                   onClick={() => setCurrentStep("basics")}
-                  className="w-full sm:w-auto px-6 h-11 sm:h-12 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                  className="w-full sm:w-auto px-5 h-10 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
                   <ArrowLeft className="w-4 h-4" />
                   <span>Back to basic</span>
@@ -2103,7 +2103,7 @@ export function BrandKitRegistrationModal({
                   <button
                     type="button"
                     onClick={handleSkipToDashboard}
-                    className="flex-1 sm:flex-initial px-6 h-11 sm:h-12 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                    className="flex-1 sm:flex-initial px-5 h-10 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
                   >
                     Skip for Now
                   </button>
@@ -2114,7 +2114,7 @@ export function BrandKitRegistrationModal({
                       setFormError(null);
                       setCurrentStep("audience");
                     }}
-                    className="flex-1 sm:flex-initial px-8 h-11 sm:h-12 rounded-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] via-[#be32ff] to-[#7d36fa] text-white font-medium text-sm sm:text-base flex items-center justify-center gap-2 hover:opacity-95 shadow-[0_4px_20px_rgba(240,68,155,0.35)] transition-all cursor-pointer"
+                    className="flex-1 sm:flex-initial px-6 h-10 rounded-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] via-[#be32ff] to-[#7d36fa] text-white font-medium text-xs sm:text-sm flex items-center justify-center gap-2 hover:opacity-95 shadow-[0_4px_20px_rgba(240,68,155,0.35)] transition-all cursor-pointer"
                   >
                     <span>Continue</span>
                     <ArrowRight className="w-4 h-4" />
@@ -2348,7 +2348,7 @@ export function BrandKitRegistrationModal({
                 <button
                   type="button"
                   onClick={() => setCurrentStep("identity")}
-                  className="w-full sm:w-auto px-6 h-11 sm:h-12 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                  className="w-full sm:w-auto px-5 h-10 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
                   <ArrowLeft className="w-4 h-4" />
                   <span>Back to basic</span>
@@ -2358,7 +2358,7 @@ export function BrandKitRegistrationModal({
                   <button
                     type="button"
                     onClick={handleSkipToDashboard}
-                    className="flex-1 sm:flex-initial px-6 h-11 sm:h-12 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                    className="flex-1 sm:flex-initial px-5 h-10 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
                   >
                     Skip for Now
                   </button>
@@ -2369,7 +2369,7 @@ export function BrandKitRegistrationModal({
                       setFormError(null);
                       setCurrentStep("review");
                     }}
-                    className="flex-1 sm:flex-initial px-8 h-11 sm:h-12 rounded-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] via-[#be32ff] to-[#7d36fa] text-white font-medium text-sm sm:text-base flex items-center justify-center gap-2 hover:opacity-95 shadow-[0_4px_20px_rgba(240,68,155,0.35)] transition-all cursor-pointer"
+                    className="flex-1 sm:flex-initial px-6 h-10 rounded-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] via-[#be32ff] to-[#7d36fa] text-white font-medium text-xs sm:text-sm flex items-center justify-center gap-2 hover:opacity-95 shadow-[0_4px_20px_rgba(240,68,155,0.35)] transition-all cursor-pointer"
                   >
                     <span>Continue</span>
                     <ArrowRight className="w-4 h-4" />
