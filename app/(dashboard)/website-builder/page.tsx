@@ -3580,28 +3580,8 @@ Shall I generate your custom website draft now?`;
             )}
           </div>
 
-          {/* Center Toolbar Items: Multi-Page Switcher & Device Screen Size Switchers */}
+          {/* Center Toolbar Items: Device Screen Size Switchers */}
           <div className="flex items-center gap-2 shrink-0">
-            {generatedSiteData?.pages && generatedSiteData.pages.length > 1 && (
-              <div className="hidden md:flex items-center bg-black/40 p-0.5 rounded-lg border border-white/10 gap-0.5">
-                {generatedSiteData.pages.map((p: any, idx: number) => {
-                  const pageId = (p.name || `page-${idx + 1}`).toLowerCase().replace(/[^a-z0-9]/g, "-");
-                  const isAct = activePreviewPage === pageId || (!activePreviewPage && idx === 0);
-                  return (
-                    <button
-                      key={p.name || idx}
-                      onClick={() => handleSwitchPreviewPage(p.name)}
-                      className={`px-2.5 py-1 rounded-md text-xs font-semibold transition cursor-pointer ${
-                        isAct ? "bg-purple-600 text-white shadow-xs" : "text-gray-400 hover:text-white"
-                      }`}
-                    >
-                      {p.name}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-
             <div className="hidden sm:flex items-center bg-black/40 p-0.5 rounded-lg border border-white/10">
               <button
                 onClick={() => setPreviewDevice("desktop")}
