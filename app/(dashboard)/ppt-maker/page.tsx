@@ -41,6 +41,7 @@ import {
   FileSpreadsheet,
   Maximize2,
   ChevronLeft,
+  ChevronRight,
   Sliders,
   Sparkle,
   Share2,
@@ -51,6 +52,32 @@ import {
   Target,
   Compass,
 } from "lucide-react";
+import api, { getBaseUrl } from "@/lib/api";
+
+interface PPTSlidePreview {
+  slide_number: number;
+  layout: string;
+  title: string;
+  subtitle: string;
+  image_url: string;
+  speaker_notes?: string;
+}
+
+interface PPTGenerationResult {
+  presentation_id: string;
+  filename: string;
+  created_at: string;
+  llm_provider: string;
+  llm_model: string;
+  llm_notice?: string | null;
+  previews: PPTSlidePreview[];
+  download_url: string;
+  preview_url: string;
+  context?: {
+    deck_title?: string;
+    subtitle?: string;
+  };
+}
 
 export default function PPTMakerPage() {
   // Form State - Step 1: Basic Information
@@ -96,6 +123,8 @@ export default function PPTMakerPage() {
   const [isDemoModalOpen, setIsDemoModalOpen] = useState(false);
   const [isGeneratedModalOpen, setIsGeneratedModalOpen] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [generatedResult, setGeneratedResult] = useState<PPTGenerationResult | null>(null);
+  const [activePreviewIndex, setActivePreviewIndex] = useState(0);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // Smooth scroll to top of wizard card when step changes
@@ -142,21 +171,210 @@ export default function PPTMakerPage() {
     }
   };
 
-  const handleGenerate = () => {
+  const handleGenerate = async () => {
     setIsGenerating(true);
-    setTimeout(() => {
-      setIsGenerating(false);
+    try {
+      const slideCount = Math.min(20, Math.max(3, Number(numberOfSlides) || 10));
+      const payload = {
+        topic: topic.trim(),
+        presentation_type:
+          presentationType && presentationType !== "Select Type"
+            ? presentationType
+            : "Pitch Deck",
+        target_audience: targetAudience.trim() || "Professionals",
+        description: description.trim(),
+        category,
+        number_of_slides: slideCount,
+        language,
+        tone,
+        content_density: contentDensity,
+        key_focus_points: keyFocusPoints.trim(),
+        include_cta: includeCta,
+        cta_text: ctaText.trim() || "Book a demo at dhandagrow.com",
+        design_theme: designTheme,
+        font_style: fontStyle,
+        aspect_ratio: aspectRatio,
+        layout_style: layoutStyle,
+        include_charts: includeCharts,
+        include_tables: includeTables,
+        include_speaker_notes: includeSpeakerNotes,
+        include_brand_logo: includeBrandLogo,
+        brand_name: brandName.trim() || "DhandaGrow AI",
+      };
+
+      const res = await api.post<PPTGenerationResult>("/api/v1/ppt/generate", payload);
+      setGeneratedResult(res.data);
+      setActivePreviewIndex(0);
       setIsGeneratedModalOpen(true);
       showToast("✨ AI Presentation generated successfully!");
-    }, 1200);
+    } catch (err: any) {
+      const detail = err?.response?.data?.detail;
+      const msg =
+        typeof detail === "string"
+          ? detail
+          : detail?.message || err?.message || "Failed to generate presentation.";
+      showToast(`❌ ${msg}`);
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  const handleDownload = async (format: "pptx" | "pdf") => {
+    if (!generatedResult?.presentation_id) return;
+    try {
+      const baseUrl = getBaseUrl();
+      const url = `${baseUrl}/api/v1/ppt/${encodeURIComponent(
+        generatedResult.presentation_id
+      )}/download?format=${format}`;
+      const res = await fetch(url);
+      if (!res.ok) {
+        throw new Error(`Download failed (${res.status})`);
+      }
+      const blob = await res.blob();
+      const blobUrl = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = blobUrl;
+      const baseName = (generatedResult.filename || "presentation.pptx").replace(/\.pptx$/i, "");
+      a.download = `${baseName}.${format}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(blobUrl);
+      showToast(`✅ ${format.toUpperCase()} downloaded!`);
+    } catch (err: any) {
+      showToast(`❌ ${err?.message || `Failed to download ${format.toUpperCase()}`}`);
+    }
   };
 
   const templates = [
-    { title: "Business Pitch Deck", cat: "Business", slides: 12, icon: Briefcase },
-    { title: "Marketing Strategy 2026", cat: "Marketing", slides: 15, icon: TrendingUp },
-    { title: "Educational Workshop", cat: "Education", slides: 10, icon: GraduationCap },
-    { title: "Financial Q4 Report", cat: "Finance", slides: 12, icon: DollarSign },
+    {
+      title: "Business Pitch Deck",
+      cat: "Business",
+      slides: 12,
+      icon: Briefcase,
+      presentationType: "Pitch Deck",
+      targetAudience: "Investors",
+      description:
+        "Investor-ready startup pitch covering market opportunity, problem statement, AI solution, traction metrics, and 12-month growth roadmap.",
+      language: "English",
+      tone: "Persuasive",
+      contentDensity: "Balanced",
+      keyFocusPoints: "Problem, Solution, Market Size, Traction, Business Model, Funding Ask",
+      includeCta: true,
+      ctaText: "Schedule an investor follow-up at dhandagrow.com",
+      designTheme: "Deep Midnight",
+      fontStyle: "Modern Sans",
+      aspectRatio: "16:9 Widescreen",
+      layoutStyle: "Modern Gradient",
+      includeAIImages: true,
+      includeCharts: true,
+      includeSpeakerNotes: true,
+      includeIcons: true,
+      includeTables: true,
+    },
+    {
+      title: "Marketing Strategy 2026",
+      cat: "Marketing",
+      slides: 15,
+      icon: TrendingUp,
+      presentationType: "Marketing Strategy",
+      targetAudience: "Marketing Teams",
+      description:
+        "Full-funnel 2026 growth blueprint spanning omnichannel acquisition, AI content automation, influencer ROI, and quarterly campaign KPIs.",
+      language: "English",
+      tone: "Inspiring",
+      contentDensity: "Balanced",
+      keyFocusPoints: "Audience Personas, Channel Mix, Content Calendar, CAC & ROAS, Q1-Q4 Targets",
+      includeCta: true,
+      ctaText: "Launch your 2026 campaign with DhandaGrow",
+      designTheme: "Sunset Glow",
+      fontStyle: "Bold Impact",
+      aspectRatio: "16:9 Widescreen",
+      layoutStyle: "Modern Gradient",
+      includeAIImages: true,
+      includeCharts: true,
+      includeSpeakerNotes: true,
+      includeIcons: true,
+      includeTables: true,
+    },
+    {
+      title: "Educational Workshop",
+      cat: "Education",
+      slides: 10,
+      icon: GraduationCap,
+      presentationType: "Training & Workshop",
+      targetAudience: "Students & Learners",
+      description:
+        "Interactive hands-on training deck with clear learning objectives, step-by-step concepts, practical examples, and key takeaways.",
+      language: "English",
+      tone: "Conversational",
+      contentDensity: "Concise",
+      keyFocusPoints: "Learning Goals, Core Concepts, Live Walkthrough, Best Practices, Q&A",
+      includeCta: true,
+      ctaText: "Download workshop exercises & resources",
+      designTheme: "Emerald Growth",
+      fontStyle: "Modern Sans",
+      aspectRatio: "16:9 Widescreen",
+      layoutStyle: "Clean Minimal",
+      includeAIImages: true,
+      includeCharts: false,
+      includeSpeakerNotes: true,
+      includeIcons: true,
+      includeTables: true,
+    },
+    {
+      title: "Financial Q4 Report",
+      cat: "Finance",
+      slides: 12,
+      icon: DollarSign,
+      presentationType: "Quarterly Report",
+      targetAudience: "Executive Leadership",
+      description:
+        "Executive Q4 financial performance review highlighting revenue growth, margin expansion, unit economics, and FY forecast.",
+      language: "English",
+      tone: "Professional",
+      contentDensity: "In-Depth",
+      keyFocusPoints: "Revenue vs Target, EBITDA & Margins, Cost Breakdown, Cash Flow, FY Outlook",
+      includeCta: true,
+      ctaText: "Review detailed Q4 board appendix",
+      designTheme: "Royal Amethyst",
+      fontStyle: "Executive Serif",
+      aspectRatio: "16:9 Widescreen",
+      layoutStyle: "Corporate Clean",
+      includeAIImages: false,
+      includeCharts: true,
+      includeSpeakerNotes: true,
+      includeIcons: true,
+      includeTables: true,
+    },
   ];
+
+  const applyTemplate = (tmpl: (typeof templates)[number]) => {
+    setTopic(tmpl.title);
+    setCategory(tmpl.cat);
+    setNumberOfSlides(tmpl.slides);
+    setPresentationType(tmpl.presentationType);
+    setTargetAudience(tmpl.targetAudience);
+    setDescription(tmpl.description);
+    setLanguage(tmpl.language);
+    setTone(tmpl.tone);
+    setContentDensity(tmpl.contentDensity);
+    setKeyFocusPoints(tmpl.keyFocusPoints);
+    setIncludeCta(tmpl.includeCta);
+    setCtaText(tmpl.ctaText);
+    setDesignTheme(tmpl.designTheme);
+    setFontStyle(tmpl.fontStyle);
+    setAspectRatio(tmpl.aspectRatio);
+    setLayoutStyle(tmpl.layoutStyle);
+    setIncludeAIImages(tmpl.includeAIImages);
+    setIncludeCharts(tmpl.includeCharts);
+    setIncludeSpeakerNotes(tmpl.includeSpeakerNotes);
+    setIncludeIcons(tmpl.includeIcons);
+    setIncludeTables(tmpl.includeTables);
+    setCurrentStep(1);
+    setIsTemplateModalOpen(false);
+    showToast(`✨ Loaded "${tmpl.title}" with all preset options!`);
+  };
 
   return (
     <div className="min-h-screen bg-[#081226] text-white font-sans -mx-4 sm:-mx-6 md:-mx-8 -my-6 p-2 sm:p-3 md:p-4 space-y-3">
@@ -1180,13 +1398,7 @@ export default function PPTMakerPage() {
                 return (
                   <div
                     key={idx}
-                    onClick={() => {
-                      setTopic(tmpl.title);
-                      setCategory(tmpl.cat);
-                      setNumberOfSlides(tmpl.slides);
-                      setIsTemplateModalOpen(false);
-                      showToast(`Loaded ${tmpl.title}!`);
-                    }}
+                    onClick={() => applyTemplate(tmpl)}
                     className="p-4 rounded-2xl bg-[#070d1e] border border-white/10 hover:border-purple-400/60 hover:bg-[#111a3b] transition-all cursor-pointer flex items-center justify-between group"
                   >
                     <div className="flex items-center gap-3">
@@ -1284,7 +1496,8 @@ export default function PPTMakerPage() {
               <div>
                 <h3 className="text-xl font-bold text-white">Presentation Ready!</h3>
                 <p className="text-xs text-slate-400">
-                  Topic: <strong className="text-white">{topic}</strong> • {numberOfSlides} Slides Generated
+                  Topic: <strong className="text-white">{generatedResult?.context?.deck_title || topic}</strong> •{" "}
+                  {generatedResult?.previews?.length || numberOfSlides} Slides Generated
                 </p>
               </div>
             </div>
@@ -1326,8 +1539,8 @@ export default function PPTMakerPage() {
                   }}
                   className="cursor-pointer px-4 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 hover:border-amber-400/50 text-amber-300 text-xs font-bold flex items-center gap-2 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-amber-500/15 active:scale-95 transition-all duration-300"
                 >
-                  <Presentation className="w-4 h-4 text-amber-400" />
-                  <span>Open in Google Slides</span>
+                  <Download className="w-4 h-4 text-amber-400" />
+                  <span>Download .pptx</span>
                 </button>
                 <button
                   type="button"
@@ -1347,8 +1560,8 @@ export default function PPTMakerPage() {
                   }}
                   className="cursor-pointer px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 hover:border-purple-400/50 text-white text-xs font-semibold flex items-center gap-2 hover:scale-105 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-purple-500/20 active:scale-95 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
                 >
-                  <Download className="w-4 h-4" />
-                  <span>Download .pptx</span>
+                  <FileText className="w-4 h-4" />
+                  <span>Download .pdf</span>
                 </button>
               </div>
 

@@ -332,7 +332,11 @@ export default function InfluencerDashboard() {
   const [failedLogoIds, setFailedLogoIds] = useState<Record<string, boolean>>({});
   const [failedCoverIds, setFailedCoverIds] = useState<Record<string, boolean>>({});
   const [avatarLoadError, setAvatarLoadError] = useState(false);
-  const [showSearchInput, setShowSearchInput] = useState(false);
+
+  // Notification Panel States
+  const [showNotifications, setShowNotifications] = useState(false);
+  const [readNotificationIds, setReadNotificationIds] = useState<Record<string, boolean>>({});
+  const [serverNotifications, setServerNotifications] = useState<InfluencerNotificationItem[]>([]);
 
   // Sync live search from global Influencer Layout header
   useEffect(() => {
