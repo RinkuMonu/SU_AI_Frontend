@@ -3212,30 +3212,86 @@ Shall I generate your custom website draft now?`;
   const handleExportPdf = async () => {
     if (!generatedSiteData) return;
     setExportLoading("pdf");
+    
     try {
-      // Get the iframe content
+      // Dynamic import to avoid SSR issues
+      const html2canvas = (await import('html2canvas')).default;
+      const { jsPDF } = await import('jspdf');
+      
       const iframe = iframeRef.current;
-      if (!iframe || !iframe.contentWindow) {
+      if (!iframe || !iframe.contentDocument) {
         alert("Unable to access website preview");
+        setExportLoading(null);
         return;
       }
 
-      // Trigger browser's print dialog which allows saving as PDF
-      iframe.contentWindow.print();
+      // Get the body element from iframe
+      const iframeBody = iframe.contentDocument.body;
       
-      // Alternative: If you want to generate PDF server-side, uncomment below:
-      /*
-      const response = await websiteBuilderService.exportPdf(siteId);
-      const blob = new Blob([response], { type: 'application/pdf' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${(generatedSiteData.business_name || 'website').toLowerCase().replace(/[^a-z0-9]/g, '_')}.pdf`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      */
+      if (!iframeBody) {
+        alert("Website content not found");
+        setExportLoading(null);
+        return;
+      }
+
+      // Create a temporary container with the iframe content
+      const clonedContent = iframeBody.cloneNode(true) as HTMLElement;
+      const tempContainer = document.createElement('div');
+      tempContainer.style.position = 'absolute';
+      tempContainer.style.left = '-9999px';
+      tempContainer.style.width = '1200px';
+      tempContainer.appendChild(clonedContent);
+      document.body.appendChild(tempContainer);
+
+      // Capture the content as canvas
+      const canvas = await html2canvas(tempContainer, {
+        scale: 2,
+        useCORS: true,
+        allowTaint: true,
+        backgroundColor: '#ffffff',
+        windowWidth: 1200,
+        scrollY: 0,
+        scrollX: 0,
+      });
+
+      // Remove temp container
+      document.body.removeChild(tempContainer);
+
+      // Create PDF
+      const imgData = canvas.toDataURL('image/jpeg', 0.95);
+      const pdf = new jsPDF({
+        orientation: 'portrait',
+        unit: 'mm',
+        format: 'a4',
+        compress: true
+      });
+
+      const pdfWidth = pdf.internal.pageSize.getWidth();
+      const pdfHeight = pdf.internal.pageSize.getHeight();
+      const imgWidth = canvas.width;
+      const imgHeight = canvas.height;
+      const ratio = Math.min(pdfWidth / imgWidth, pdfHeight / imgHeight);
+      const imgX = (pdfWidth - imgWidth * ratio) / 2;
+      const imgY = 0;
+
+      // Handle multi-page PDF
+      let heightLeft = imgHeight * ratio;
+      let position = 0;
+
+      pdf.addImage(imgData, 'JPEG', imgX, imgY, imgWidth * ratio, imgHeight * ratio);
+      heightLeft -= pdfHeight;
+
+      while (heightLeft > 0) {
+        position = heightLeft - imgHeight * ratio;
+        pdf.addPage();
+        pdf.addImage(imgData, 'JPEG', imgX, position, imgWidth * ratio, imgHeight * ratio);
+        heightLeft -= pdfHeight;
+      }
+
+      // Download PDF
+      const fileName = `${(generatedSiteData.business_name || 'website').toLowerCase().replace(/[^a-z0-9]/g, '_')}_website.pdf`;
+      pdf.save(fileName);
+
     } catch (error) {
       console.error("PDF export error:", error);
       alert("Failed to export PDF. Please try again.");
