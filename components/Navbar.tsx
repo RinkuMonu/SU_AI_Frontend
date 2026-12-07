@@ -138,7 +138,7 @@ function ThemePullCord() {
             : 'text-slate-900 drop-shadow-[0_0_14px_rgba(255,255,255,0.5)]'
         }`}
       >
-        <Bell className="w-10 h-10 fill-slate-950 stroke-slate-700 stroke-[1.5]" />
+        <Bell className="w-11 h-11 fill-slate-950 stroke-slate-700 stroke-[1.5]" />
       </div>
     </div>
   );

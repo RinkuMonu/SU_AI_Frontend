@@ -583,7 +583,8 @@ html.light-theme {
 
 html.light-theme img,
 html.light-theme video,
-html.light-theme canvas {
+html.light-theme canvas,
+html.light-theme nav a[href="/"] svg {
   filter: invert(1) hue-rotate(180deg);
 }
 
@@ -736,7 +737,8 @@ html.light-theme {
 
 html.light-theme img,
 html.light-theme video,
-html.light-theme canvas {
+html.light-theme canvas,
+html.light-theme nav a[href="/"] svg {
   filter: invert(1) hue-rotate(180deg);
 }
 
