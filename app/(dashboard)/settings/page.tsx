@@ -498,12 +498,12 @@ export default function SettingsPage() {
       </div>
 
       {/* Account Type Selector Tabs */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 p-2 rounded-2xl bg-surface border border-border">
-        <div className="flex items-center gap-1.5 p-1 bg-surface-elevated/70 rounded-xl border border-border/50">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-4 p-2 rounded-2xl bg-surface border border-border">
+        <div className="flex items-center gap-1.5 p-1 bg-surface-elevated/70 rounded-xl border border-border/50 w-full sm:w-auto">
           <button
             type="button"
             onClick={() => setActiveTab('user')}
-            className={`flex items-center gap-2.5 px-4 py-2 rounded-lg text-sm font-normal tracking-wide transition-all cursor-pointer ${
+            className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 sm:gap-2.5 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-normal tracking-wide whitespace-nowrap transition-all cursor-pointer ${
               activeTab === 'user'
                 ? 'bg-brand-gradient text-white shadow-md'
                 : 'text-text-muted hover:text-white hover:bg-surface-secondary'
@@ -519,7 +519,7 @@ export default function SettingsPage() {
           <button
             type="button"
             onClick={() => setActiveTab('business')}
-            className={`flex items-center gap-2.5 px-4 py-2 rounded-lg text-sm font-normal tracking-wide transition-all cursor-pointer ${
+            className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 sm:gap-2.5 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-normal tracking-wide whitespace-nowrap transition-all cursor-pointer ${
               activeTab === 'business'
                 ? 'bg-brand-gradient text-white shadow-md'
                 : 'text-text-muted hover:text-white hover:bg-surface-secondary'
@@ -944,9 +944,10 @@ export default function SettingsPage() {
                     )}
                   </div>
                 ) : (
-                  <div className="flex items-center justify-center sm:justify-start gap-2">
-                    <span className="text-xs text-text-muted flex items-center gap-1.5 bg-white/[0.03] px-3 py-1.5 rounded-lg border border-border/40">
-                      <Lock className="w-3.5 h-3.5 text-text-muted" /> Logo locked in view mode. Click <span className="text-slate-200 font-normal">Edit Business Details</span> to change.
+                  <div className="flex items-center justify-center sm:justify-start">
+                    <span className="text-[11px] sm:text-xs text-text-muted inline-flex items-start sm:items-center gap-1.5 bg-white/[0.03] px-3 py-1.5 rounded-lg border border-border/40 text-left">
+                      <Lock className="w-3.5 h-3.5 text-text-muted shrink-0 mt-0.5 sm:mt-0" />
+                      <span>Logo locked in view mode. Click <span className="text-slate-200 font-medium">Edit Business Details</span> to change.</span>
                     </span>
                   </div>
                 )}

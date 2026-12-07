@@ -332,8 +332,8 @@ export default function SubscriptionPage() {
             <span>/</span>
             <span className="text-white font-medium">All Subscription Plans</span>
           </div>
-          <h1 className="text-3xl font-bold tracking-tight text-white flex items-center gap-2.5">
-            <Crown className="w-7 h-7 text-brand-purple" />
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-center gap-2">
+            <Crown className="w-5 h-5 sm:w-6 sm:h-6 text-brand-purple shrink-0" />
             <span>All Subscription Plans</span>
           </h1>
           <p className="text-text-muted text-xs sm:text-sm mt-1">
@@ -406,13 +406,13 @@ export default function SubscriptionPage() {
       )}
 
       {/* Overview Cards Section */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 sm:gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card className="bg-surface border-border shadow-md">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-xs font-medium text-text-muted uppercase tracking-wider">Current Active Plan</CardTitle>
+          <CardHeader className="pb-1.5 pt-3.5 px-4 sm:pt-5 sm:px-6">
+            <CardTitle className="text-[11px] sm:text-xs font-medium text-text-muted uppercase tracking-wider">Current Active Plan</CardTitle>
           </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-white uppercase flex items-center gap-2">
+          <CardContent className="px-4 pb-3.5 sm:px-6 sm:pb-5">
+            <div className="text-lg sm:text-2xl font-bold text-white uppercase flex items-center gap-2">
               <span>{currentPlanName}</span>
               <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-brand-purple/20 text-purple-300 border border-brand-purple/30">
                 {subscription.status}
@@ -594,7 +594,7 @@ export default function SubscriptionPage() {
                         </span>
                       )}
                     </div>
-                    <h3 className="text-xl font-bold text-white mt-0.5">{plan.name}</h3>
+                    <h3 className="text-lg sm:text-xl font-bold text-white mt-0.5">{plan.name}</h3>
                     <div className="mt-2 inline-flex items-center gap-1.5 bg-white/10 text-white text-[10.5px] xl:text-[11px] font-medium px-2.5 py-1 rounded-full border border-white/10 max-w-full">
                       <Zap className="w-3 h-3 text-brand-purple fill-brand-purple shrink-0" />
                       <span className="truncate">{plan.creditBadge}</span>

@@ -177,7 +177,7 @@ export default function SocialPlatformsOverviewPage() {
   return (
     <div 
       style={{ backgroundColor: "#081226", fontFamily: "'Roboto', sans-serif" }} 
-      className="-my-6 -mx-4 sm:-mx-6 md:-mx-8 px-4 sm:px-6 py-4 h-[calc(100vh-64px)] max-h-[calc(100vh-64px)] overflow-hidden flex flex-col justify-start animate-in fade-in duration-300"
+      className="mt-2 mb-4 -mx-4 sm:-mx-6 md:-mx-8 px-4 sm:px-6 py-4 min-h-[calc(100vh-64px)] flex flex-col justify-start animate-in fade-in duration-300"
     >
       <div className="max-w-6xl mx-auto w-full space-y-3.5 flex-1 flex flex-col justify-start">
         {/* Page Header */}
@@ -208,20 +208,20 @@ export default function SocialPlatformsOverviewPage() {
               </div>
               <div>
                 {/* Non-bold, expanded tracking title */}
-                <h1 className="text-2xl sm:text-3xl font-normal tracking-wide text-white">
+                <h1 className="text-xl sm:text-2xl font-normal tracking-wide text-white">
                   Social Media Connectivity
                 </h1>
-                <p className="text-sm text-slate-400 mt-1 font-normal tracking-wide">
+                <p className="text-xs sm:text-sm text-slate-400 mt-0.5 font-normal tracking-wide">
                   Manage your connected accounts, authorization statuses, and auto-publishing permissions.
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 w-full sm:w-auto shrink-0">
             <button
               onClick={() => setIsCreateAccountOpen(true)}
-              className="px-4 py-2.5 rounded-xl bg-[#0c1630] hover:bg-[#152348] border border-[#1e2a4a] text-sm font-normal text-white flex items-center gap-2 transition-colors cursor-pointer tracking-wide"
+              className="flex-1 sm:flex-initial justify-center px-3.5 py-2 rounded-xl bg-[#0c1630] hover:bg-[#152348] border border-[#1e2a4a] text-xs sm:text-sm font-normal text-white flex items-center gap-2 transition-colors cursor-pointer tracking-wide"
             >
               <UserPlus className="w-4 h-4 text-blue-400" />
               <span>Create New Account</span>
@@ -239,8 +239,8 @@ export default function SocialPlatformsOverviewPage() {
         </div>
 
         {/* Onboarding Requirement Status Banner */}
-        <div className="p-3 sm:p-3.5 rounded-xl bg-[#0c1630] border border-[#1e2a4a] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-sm shrink-0">
-          <div className="flex items-center gap-3.5">
+        <div className="p-3 rounded-xl bg-[#0c1630] border border-[#1e2a4a] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 sm:gap-3 shadow-sm shrink-0">
+          <div className="flex items-center gap-3">
             {connectionState.hasAtLeastOne ? (
               <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
                 <ShieldCheck className="w-5 h-5" />
@@ -252,10 +252,10 @@ export default function SocialPlatformsOverviewPage() {
             )}
             <div>
               {/* Non-bold, expanded banner title */}
-              <h3 className="font-normal text-white text-base tracking-wide">
+              <h3 className="font-normal text-white text-sm sm:text-base tracking-wide">
                 Onboarding Requirement: {connectionState.hasAtLeastOne ? "Complete" : "Action Required"}
               </h3>
-              <p className="text-xs sm:text-sm text-slate-400 mt-0.5 font-normal tracking-wide">
+              <p className="text-xs text-slate-400 mt-0.5 font-normal tracking-wide">
                 {connectionState.hasAtLeastOne
                   ? `You have connected ${connectionState.connectedCount} of 3 supported platform(s). Content scheduling and automated publishing are unlocked.`
                   : "Connect at least one platform (Instagram, Facebook, or LinkedIn) to complete business onboarding."}

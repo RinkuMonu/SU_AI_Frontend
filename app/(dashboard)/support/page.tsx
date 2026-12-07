@@ -663,7 +663,7 @@ export default function SupportPage() {
                     <Button
                       size="sm"
                       variant="outline"
-                      onClick={() => handleReopenConversation(activeConversation.id)}
+                      onClick={() => activeConversation?.id && handleReopenConversation(activeConversation.id)}
                       className="border-amber-500/30 text-amber-400 hover:bg-amber-500/10 text-xs font-semibold h-8 px-3 rounded-lg cursor-pointer"
                     >
                       <RotateCcw className="w-3.5 h-3.5 mr-1" />
@@ -816,6 +816,12 @@ export default function SupportPage() {
                     <Input
                       value={messageInput}
                       onChange={(e) => setMessageInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' && !e.shiftKey) {
+                          e.preventDefault();
+                          handleSendMessage(e as any);
+                        }
+                      }}
                       placeholder={
                         activeConversation?.status === "Resolved"
                           ? "Query is resolved. Type to reply and reopen..."
@@ -836,8 +842,8 @@ export default function SupportPage() {
                   {/* Send Button */}
                   <Button
                     type="submit"
-                    disabled={!messageInput.trim() && !attachedImage}
-                    className="h-11 px-5 bg-gradient-to-r from-[#9333EA] via-[#BE32FF] to-[#7D36FA] hover:opacity-90 text-white rounded-xl shadow-md shadow-purple-500/25 cursor-pointer shrink-0 font-normal tracking-wide text-xs transition-opacity"
+                    disabled={(!messageInput.trim() && !attachedImage) || !activeConversation}
+                    className="h-11 px-5 bg-gradient-to-r from-[#9333EA] via-[#BE32FF] to-[#7D36FA] hover:opacity-90 text-white rounded-xl shadow-md shadow-purple-500/25 cursor-pointer shrink-0 font-normal tracking-wide text-xs transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <Send className="w-4 h-4 mr-1.5" />
                     Send

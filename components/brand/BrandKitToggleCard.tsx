@@ -75,7 +75,7 @@ function AnimatedBrandSwitch({
         aria-checked={enabled}
         aria-label="Toggle Brand Kit auto-apply"
         onClick={handleClick}
-        className={`group relative inline-flex h-8 w-14 shrink-0 cursor-pointer items-center rounded-full p-1 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-[1.04] active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400/70 ${
+        className={`group relative inline-flex h-7 w-12 sm:h-8 sm:w-14 shrink-0 cursor-pointer items-center rounded-full p-1 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-[1.04] active:scale-95 focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400/70 ${
           enabled
             ? "bg-gradient-to-r from-[#8b5cf6] via-[#c026d3] to-[#ec4899] border border-fuchsia-300/45 shadow-[0_0_22px_rgba(192,38,211,0.52),inset_0_1px_1px_rgba(255,255,255,0.28)]"
             : "bg-[#141726] border border-white/15 hover:border-purple-400/45 shadow-[inset_0_2px_6px_rgba(0,0,0,0.65)]"
@@ -106,9 +106,9 @@ function AnimatedBrandSwitch({
         {/* Spring-animated Thumb with Stretch on Press */}
         <span
           aria-hidden="true"
-          className={`pointer-events-none relative z-10 flex h-6 w-6 items-center justify-center rounded-full bg-white shadow-[0_2px_8px_rgba(0,0,0,0.4),0_0_10px_rgba(255,255,255,0.45)] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-active:w-7 ${
+          className={`pointer-events-none relative z-10 flex h-5 w-5 sm:h-6 sm:w-6 items-center justify-center rounded-full bg-white shadow-[0_2px_8px_rgba(0,0,0,0.4),0_0_10px_rgba(255,255,255,0.45)] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-active:w-6 sm:group-active:w-7 ${
             enabled
-              ? "translate-x-6 group-active:translate-x-5"
+              ? "translate-x-5 sm:translate-x-6 group-active:translate-x-4 sm:group-active:translate-x-5"
               : "translate-x-0"
           }`}
         >
@@ -520,29 +520,29 @@ export function BrandKitToggleCard({
             </div>
           ) : (
             /* Incomplete or Missing Brand Kit for paths that require manual setup */
-            <div className="rounded-xl bg-amber-500/10 border border-amber-500/30 p-3.5 space-y-2.5 animate-in fade-in duration-200">
-              <div className="flex items-start gap-2.5">
-                <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
-                <div className="text-xs">
-                  <h4 className="font-bold text-amber-300">
+            <div className="rounded-xl bg-amber-500/10 border border-amber-500/30 p-3 space-y-2 animate-in fade-in duration-200">
+              <div className="flex items-start gap-2">
+                <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                <div className="text-[11px]">
+                  <h4 className="font-semibold text-amber-300 text-xs">
                     No Complete Brand Kit Found
                   </h4>
-                  <p className="text-amber-200/80 mt-0.5 leading-relaxed">
+                  <p className="text-amber-200/80 mt-0.5 leading-snug">
                     Set up your business name, brand colors, typography, and logo to enable 1-click automatic brand alignment.
                   </p>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-amber-500/20">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-amber-500/20">
                 <span className="text-[11px] text-text-muted">
                   Manual customization controls below will be used in the meantime.
                 </span>
                 <Link
                   href="/brand"
-                  className="inline-flex items-center gap-1 text-xs font-bold text-amber-300 hover:text-white bg-amber-500/20 hover:bg-amber-500/30 px-3 py-1 rounded-lg border border-amber-500/30 transition-colors"
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-300 hover:text-white bg-amber-500/20 hover:bg-amber-500/30 px-2.5 py-1 rounded-lg border border-amber-500/30 transition-colors"
                 >
                   <span>Complete Brand Kit</span>
-                  <ChevronRight className="w-3.5 h-3.5" />
+                  <ChevronRight className="w-3 h-3" />
                 </Link>
               </div>
             </div>

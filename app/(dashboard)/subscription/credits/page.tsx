@@ -26,6 +26,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { subscriptionService } from "@/services/subscription.service";
 import { Subscription, CreditTransaction } from "@/types/subscription";
+import { SubscriptionHeaderNav } from "@/components/plans/SubscriptionHeaderNav";
 
 export default function CreditUsagePage() {
   const [subscription, setSubscription] = useState<Subscription | null>(null);
@@ -41,6 +42,11 @@ export default function CreditUsagePage() {
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 12;
+
+  // Export JSON Dialog state (Scale Pop + Soft Focus animation)
+  const [isExportDialogOpen, setIsExportDialogOpen] = useState(false);
+  const [isClosingExportDialog, setIsClosingExportDialog] = useState(false);
+  const [exportSuccess, setExportSuccess] = useState(false);
 
   const fetchCreditData = async () => {
     try {
@@ -64,9 +70,39 @@ export default function CreditUsagePage() {
     fetchCreditData();
   }, []);
 
+  const openExportDialog = () => {
+    setExportSuccess(false);
+    setIsClosingExportDialog(false);
+    setIsExportDialogOpen(true);
+  };
+
+  const closeExportDialog = () => {
+    if (isClosingExportDialog) return;
+    setIsClosingExportDialog(true);
+    setTimeout(() => {
+      setIsExportDialogOpen(false);
+      setIsClosingExportDialog(false);
+      setExportSuccess(false);
+    }, 220);
+  };
+
   const handleExportJSON = () => {
-    if (transactions.length === 0) return;
-    const blob = new Blob([JSON.stringify(transactions, null, 2)], {
+    const payload =
+      filteredTransactions.length > 0
+        ? filteredTransactions
+        : {
+            exported_at: new Date().toISOString(),
+            plan_id: subscription?.plan_id || "FREE",
+            summary: {
+              credits_remaining: stats.totalRemaining,
+              credits_allocated: stats.totalAllocated,
+              credits_used: stats.totalUsed,
+              posts_created: stats.postsCreated,
+              reels_created: stats.reelsCreated,
+            },
+            transactions: [],
+          };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
       type: "application/json",
     });
     const url = URL.createObjectURL(blob);
@@ -77,6 +113,11 @@ export default function CreditUsagePage() {
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
+
+    setExportSuccess(true);
+    setTimeout(() => {
+      closeExportDialog();
+    }, 450);
   };
 
   // Filter & Search logic
@@ -158,101 +199,58 @@ export default function CreditUsagePage() {
             <span>/</span>
             <span className="text-white font-medium">AI Token/Credit Usage</span>
           </div>
-          <h1 className="text-3xl font-bold tracking-tight text-white flex items-center gap-2.5">
+          <h1 className="text-3xl font-medium tracking-tight text-white flex items-center gap-2.5">
             <Zap className="w-7 h-7 text-brand-purple fill-brand-purple" />
             <span>AI Token/Credit Usage</span>
           </h1>
-          <p className="text-xs text-text-muted mt-1">
+          <p className="text-xs text-text-muted mt-1 font-normal">
             Audit your AI token consumption, remaining credit reserves, and deduction ledger per AI feature.
           </p>
         </div>
 
-        {/* Navigation Tabs (1st: Plan, 2nd: Transaction & AutoPay, 3rd: Credit) */}
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          <Link
-            href="/subscription"
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-text-muted hover:text-white bg-surface border border-border hover:border-brand-purple/40 transition-all cursor-pointer shadow-sm"
-          >
-            <Crown className="w-3.5 h-3.5 text-brand-purple" />
-            <span>Plan</span>
-          </Link>
-
-          <Link
-            href="/subscription/transactions"
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-text-muted hover:text-white bg-surface border border-border hover:border-brand-purple/40 transition-all cursor-pointer shadow-sm"
-          >
-            <FileText className="w-3.5 h-3.5 text-brand-purple" />
-            <span>Transaction &amp; AutoPay</span>
-          </Link>
-
-          <Link
-            href="/subscription/credits"
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-white bg-brand-purple/20 border border-brand-purple/50 shadow-sm transition-all"
-          >
-            <Zap className="w-3.5 h-3.5 text-brand-purple fill-brand-purple" />
-            <span>Credit</span>
-          </Link>
-
-          <Button
-            variant="outline"
-            onClick={fetchCreditData}
-            disabled={loading}
-            className="border-border hover:bg-surface-elevated text-white text-xs cursor-pointer ml-1"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${loading ? "animate-spin" : ""}`} />
-            <span>Refresh</span>
-          </Button>
-
-          <Button
-            variant="outline"
-            onClick={handleExportJSON}
-            disabled={transactions.length === 0}
-            className="border-border hover:bg-surface-elevated text-white text-xs cursor-pointer"
-          >
-            <Download className="w-3.5 h-3.5 mr-1.5 text-purple-400" />
-            <span>Export JSON</span>
-          </Button>
-
-          <Link
-            href="/subscription"
-            className="inline-flex items-center gap-1 px-3.5 py-2 text-xs font-semibold rounded-lg bg-gradient-to-r from-[#C026D3] to-[#9333EA] text-white shadow-md hover:brightness-110 transition-all cursor-pointer"
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Get More Credits</span>
-          </Link>
-        </div>
+        <SubscriptionHeaderNav
+          activeTab="credits"
+          onRefresh={fetchCreditData}
+          refreshing={loading}
+          exportLabel="Export JSON"
+          onExport={openExportDialog}
+          showGetCredits
+        />
       </div>
 
       {error && (
         <div className="p-4 bg-red-500/10 border border-red-500/30 text-red-400 rounded-xl flex items-center gap-2.5">
           <AlertCircle className="w-5 h-5 shrink-0" />
-          <span className="font-medium text-sm">{error}</span>
+          <span className="font-normal text-sm">{error}</span>
         </div>
       )}
 
       {/* KPI Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Remaining Credits Card */}
-        <Card className="bg-surface border-border shadow-md relative overflow-hidden">
-          <div className="absolute right-0 top-0 w-24 h-24 bg-brand-purple/10 rounded-bl-full blur-2xl pointer-events-none" />
-          <CardContent className="p-5 space-y-3">
+        <Card className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#19132b]/95 via-[#10111f]/95 to-[#0b0d16]/95 backdrop-blur-md border border-white/10 hover:border-purple-400/50 shadow-[0_8px_28px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,255,255,0.06)] hover:shadow-[0_14px_34px_rgba(192,38,211,0.24)] hover:-translate-y-1 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]">
+          <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-purple-500/80 via-fuchsia-500/80 to-transparent opacity-85" />
+          <div className="pointer-events-none absolute -right-8 -top-8 w-24 h-24 rounded-full bg-purple-500/15 blur-2xl group-hover:bg-fuchsia-500/25 transition-colors duration-300" />
+          <div className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/[0.06] to-transparent" />
+          <CardContent className="relative p-5 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-text-muted">Available Balance</span>
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              <span className="text-xs font-medium text-slate-300/90">Available Balance</span>
+              <span className="text-[10px] font-medium uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 inline-flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                 Active
               </span>
             </div>
             <div className="flex items-baseline gap-2">
-              <span className="text-3xl font-extrabold text-white flex items-center gap-1.5">
-                <Zap className="w-6 h-6 text-brand-purple fill-brand-purple" />
+              <span className="text-3xl font-medium text-white flex items-center gap-1.5 tracking-tight">
+                <Zap className="w-6 h-6 text-fuchsia-400 fill-fuchsia-400 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-12" />
                 {stats.totalRemaining}
               </span>
-              <span className="text-xs text-text-muted">/ {stats.totalAllocated} Total</span>
+              <span className="text-xs text-slate-400">/ {stats.totalAllocated} Total</span>
             </div>
             {/* Visual Bar */}
-            <div className="w-full bg-white/5 h-2 rounded-full overflow-hidden">
+            <div className="w-full bg-white/[0.06] h-2 rounded-full overflow-hidden border border-white/5">
               <div
-                className="bg-gradient-to-r from-purple-500 to-pink-500 h-full rounded-full transition-all duration-500"
+                className="bg-gradient-to-r from-purple-500 via-fuchsia-500 to-pink-500 h-full rounded-full transition-all duration-500 shadow-[0_0_12px_rgba(217,70,239,0.5)]"
                 style={{
                   width: `${stats.totalAllocated > 0 ? Math.min(100, Math.round((stats.totalRemaining / stats.totalAllocated) * 100)) : 100}%`,
                 }}
@@ -262,46 +260,68 @@ export default function CreditUsagePage() {
         </Card>
 
         {/* Used Credits Card */}
-        <Card className="bg-surface border-border shadow-md">
-          <CardContent className="p-5 space-y-2">
-            <span className="text-xs font-medium text-text-muted">Credits Consumed</span>
-            <div className="text-2xl font-bold text-amber-400 flex items-center gap-1.5">
-              <TrendingDown className="w-5 h-5 text-amber-400" />
-              <span>{stats.totalUsed}</span>
-              <span className="text-xs text-text-muted font-normal">({stats.usedPercent}% used)</span>
+        <Card className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#1f1714]/95 via-[#11111b]/95 to-[#0b0d16]/95 backdrop-blur-md border border-white/10 hover:border-amber-400/45 shadow-[0_8px_28px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,255,255,0.06)] hover:shadow-[0_14px_34px_rgba(245,158,11,0.18)] hover:-translate-y-1 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]">
+          <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-amber-400/80 via-orange-400/70 to-transparent opacity-85" />
+          <div className="pointer-events-none absolute -right-8 -top-8 w-24 h-24 rounded-full bg-amber-500/15 blur-2xl group-hover:bg-amber-400/25 transition-colors duration-300" />
+          <div className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/[0.06] to-transparent" />
+          <CardContent className="relative p-5 space-y-2.5">
+            <div className="flex items-start justify-between gap-2">
+              <span className="text-xs font-medium text-slate-300/90">Credits Consumed</span>
+              <span className="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-400 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
+                <TrendingDown className="w-4 h-4" />
+              </span>
             </div>
-            <span className="text-[11px] text-text-muted block">
+            <div className="text-2xl font-medium text-amber-400 flex items-baseline gap-1.5 tracking-tight">
+              <span>{stats.totalUsed}</span>
+              <span className="text-xs text-slate-400 font-normal">({stats.usedPercent}% used)</span>
+            </div>
+            <span className="text-[11px] text-slate-400 block">
               Deducted across posts, reels, and AI tools
             </span>
           </CardContent>
         </Card>
 
         {/* Plan Allocation Card */}
-        <Card className="bg-surface border-border shadow-md">
-          <CardContent className="p-5 space-y-2">
-            <span className="text-xs font-medium text-text-muted">Plan Credit Limit</span>
-            <div className="text-2xl font-bold text-white flex items-center gap-1.5">
-              <Layers className="w-5 h-5 text-purple-400" />
+        <Card className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#141728]/95 via-[#0f111c]/95 to-[#0b0d16]/95 backdrop-blur-md border border-white/10 hover:border-indigo-400/45 shadow-[0_8px_28px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,255,255,0.06)] hover:shadow-[0_14px_34px_rgba(99,102,241,0.2)] hover:-translate-y-1 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]">
+          <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-indigo-500/80 via-blue-400/70 to-transparent opacity-85" />
+          <div className="pointer-events-none absolute -right-8 -top-8 w-24 h-24 rounded-full bg-indigo-500/15 blur-2xl group-hover:bg-indigo-400/25 transition-colors duration-300" />
+          <div className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/[0.06] to-transparent" />
+          <CardContent className="relative p-5 space-y-2.5">
+            <div className="flex items-start justify-between gap-2">
+              <span className="text-xs font-medium text-slate-300/90">Plan Credit Limit</span>
+              <span className="w-8 h-8 rounded-xl bg-indigo-500/15 border border-indigo-400/30 flex items-center justify-center text-indigo-300 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">
+                <Layers className="w-4 h-4" />
+              </span>
+            </div>
+            <div className="text-2xl font-medium text-white flex items-center gap-1.5 tracking-tight">
               <span>{stats.totalAllocated}</span>
             </div>
-            <span className="text-[11px] text-text-muted block">
-              Plan: <strong className="text-white uppercase">{subscription?.plan_id || "Free"}</strong>
+            <span className="text-[11px] text-slate-400 block">
+              Plan: <span className="text-white uppercase font-medium">{subscription?.plan_id || "Free"}</span>
             </span>
           </CardContent>
         </Card>
 
         {/* Generations Summary */}
-        <Card className="bg-surface border-border shadow-md">
-          <CardContent className="p-5 space-y-2">
-            <span className="text-xs font-medium text-text-muted">AI Output Produced</span>
-            <div className="text-2xl font-bold text-white flex items-center gap-2">
-              <span>{stats.postsCreated + stats.reelsCreated}</span>
-              <span className="text-xs font-normal text-text-muted">creatives</span>
+        <Card className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#101c1a]/95 via-[#0f131b]/95 to-[#0b0d16]/95 backdrop-blur-md border border-white/10 hover:border-emerald-400/45 shadow-[0_8px_28px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,255,255,0.06)] hover:shadow-[0_14px_34px_rgba(16,185,129,0.2)] hover:-translate-y-1 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]">
+          <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-emerald-400/80 via-teal-400/70 to-transparent opacity-85" />
+          <div className="pointer-events-none absolute -right-8 -top-8 w-24 h-24 rounded-full bg-emerald-500/15 blur-2xl group-hover:bg-emerald-400/25 transition-colors duration-300" />
+          <div className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/[0.06] to-transparent" />
+          <CardContent className="relative p-5 space-y-2.5">
+            <div className="flex items-start justify-between gap-2">
+              <span className="text-xs font-medium text-slate-300/90">AI Output Produced</span>
+              <span className="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-400 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-12">
+                <Sparkles className="w-4 h-4" />
+              </span>
             </div>
-            <div className="text-[11px] text-text-muted flex items-center gap-3">
-              <span>Posts: <strong className="text-white">{stats.postsCreated}</strong></span>
+            <div className="text-2xl font-medium text-white flex items-baseline gap-2 tracking-tight">
+              <span>{stats.postsCreated + stats.reelsCreated}</span>
+              <span className="text-xs font-normal text-slate-400">creatives</span>
+            </div>
+            <div className="text-[11px] text-slate-400 flex items-center gap-3">
+              <span>Posts: <span className="text-white font-medium">{stats.postsCreated}</span></span>
               <span>•</span>
-              <span>Reels: <strong className="text-white">{stats.reelsCreated}</strong></span>
+              <span>Reels: <span className="text-white font-medium">{stats.reelsCreated}</span></span>
             </div>
           </CardContent>
         </Card>
@@ -325,7 +345,7 @@ export default function CreditUsagePage() {
         </div>
 
         {/* Type Filter Buttons */}
-        <div className="flex items-center gap-1 bg-[#150F26] p-1 rounded-xl border border-white/10 overflow-x-auto">
+        <div className="flex items-center gap-1 bg-[#150F26] p-1 rounded-xl border border-white/10 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
           {(["ALL", "DEBITS", "CREDITS"] as const).map((filter) => {
             const label = filter === "ALL" ? "All Activity" : filter === "DEBITS" ? "Usage / Debits (-)" : "Allocations / Credits (+)";
             return (
@@ -336,7 +356,7 @@ export default function CreditUsagePage() {
                   setTypeFilter(filter);
                   setCurrentPage(1);
                 }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-normal transition-all cursor-pointer whitespace-nowrap ${
                   typeFilter === filter
                     ? "bg-brand-purple text-white shadow-md"
                     : "text-text-muted hover:text-white"
@@ -352,7 +372,7 @@ export default function CreditUsagePage() {
         <button
           type="button"
           onClick={() => setSortOrder(prev => prev === "desc" ? "asc" : "desc")}
-          className="px-3 py-2 rounded-xl text-xs font-medium text-text-muted hover:text-white bg-white/[0.03] border border-white/10 transition-colors cursor-pointer shrink-0"
+          className="px-3 py-2 rounded-xl text-xs font-normal text-text-muted hover:text-white bg-white/[0.03] border border-white/10 transition-colors cursor-pointer shrink-0"
         >
           {sortOrder === "desc" ? "Newest First" : "Oldest First"}
         </button>
@@ -363,7 +383,7 @@ export default function CreditUsagePage() {
         {filteredTransactions.length === 0 ? (
           <CardContent className="py-16 text-center text-text-muted space-y-3">
             <Zap className="w-10 h-10 text-text-muted/40 mx-auto" />
-            <h3 className="text-base font-semibold text-white">No credit activity found</h3>
+            <h3 className="text-base font-normal text-white">No credit activity found</h3>
             <p className="text-xs text-text-muted/70 max-w-sm mx-auto">
               {searchTerm || typeFilter !== "ALL"
                 ? "No transactions match your current search or filter criteria. Try resetting filters."
@@ -387,13 +407,13 @@ export default function CreditUsagePage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm text-left text-text-muted">
-              <thead className="text-xs uppercase bg-surface-elevated/50 text-text-muted border-b border-border">
+              <thead className="text-[11px] sm:text-xs uppercase bg-surface-elevated/50 text-text-muted border-b border-border">
                 <tr>
-                  <th className="px-6 py-4 font-medium">Date &amp; Time</th>
-                  <th className="px-6 py-4 font-medium">Feature / Activity</th>
-                  <th className="px-6 py-4 font-medium">Change</th>
-                  <th className="px-6 py-4 font-medium">Balance After</th>
-                  <th className="px-6 py-4 font-medium text-right">Status</th>
+                  <th className="px-3 py-3 sm:px-6 sm:py-4 font-normal whitespace-nowrap">Date &amp; Time</th>
+                  <th className="px-3 py-3 sm:px-6 sm:py-4 font-normal whitespace-nowrap">Feature / Activity</th>
+                  <th className="px-3 py-3 sm:px-6 sm:py-4 font-normal whitespace-nowrap">Change</th>
+                  <th className="px-3 py-3 sm:px-6 sm:py-4 font-normal whitespace-nowrap">Balance After</th>
+                  <th className="px-3 py-3 sm:px-6 sm:py-4 font-normal whitespace-nowrap text-right">Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/40">
@@ -406,14 +426,14 @@ export default function CreditUsagePage() {
                       key={tx.id || idx}
                       className="hover:bg-surface-elevated/20 transition-colors"
                     >
-                      <td className="px-6 py-4 text-xs font-mono whitespace-nowrap text-text-muted">
+                      <td className="px-3 py-3 sm:px-6 sm:py-4 text-[11px] sm:text-xs font-mono whitespace-nowrap text-text-muted">
                         {tx.created_at
                           ? format(new Date(tx.created_at), "MMM d, yyyy h:mm a")
                           : "Recent"}
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-3 py-3 sm:px-6 sm:py-4">
                         <div className="flex items-center gap-2">
-                          <span className="font-semibold text-white text-xs sm:text-sm">
+                          <span className="font-normal text-white text-xs sm:text-sm whitespace-nowrap">
                             {displayAction}
                           </span>
                           {tx.description && tx.description !== displayAction && (
@@ -423,9 +443,9 @@ export default function CreditUsagePage() {
                           )}
                         </div>
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
+                      <td className="px-3 py-3 sm:px-6 sm:py-4 whitespace-nowrap">
                         <span
-                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-normal ${
                             isDebit
                               ? "bg-rose-500/15 text-rose-400 border border-rose-500/30"
                               : "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
@@ -442,13 +462,13 @@ export default function CreditUsagePage() {
                         </span>
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap">
-                        <span className="font-semibold text-white font-mono text-xs">
+                        <span className="font-normal text-white font-mono text-xs">
                           {tx.balance_after}
                         </span>
                         <span className="text-[10px] text-text-muted ml-1">remaining</span>
                       </td>
                       <td className="px-6 py-4 text-right whitespace-nowrap">
-                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-normal text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
                           <CheckCircle2 className="w-3 h-3" />
                           Recorded
                         </span>
@@ -465,11 +485,11 @@ export default function CreditUsagePage() {
         {filteredTransactions.length > pageSize && (
           <div className="flex items-center justify-between px-6 py-4 bg-surface-elevated/20 border-t border-border text-xs text-text-muted">
             <div>
-              Showing <strong className="text-white">{(currentPage - 1) * pageSize + 1}</strong> to{" "}
-              <strong className="text-white">
+              Showing <span className="text-white">{(currentPage - 1) * pageSize + 1}</span> to{" "}
+              <span className="text-white">
                 {Math.min(currentPage * pageSize, filteredTransactions.length)}
-              </strong>{" "}
-              of <strong className="text-white">{filteredTransactions.length}</strong> activity records
+              </span>{" "}
+              of <span className="text-white">{filteredTransactions.length}</span> activity records
             </div>
 
             <div className="flex items-center gap-2">
@@ -484,7 +504,7 @@ export default function CreditUsagePage() {
                 Previous
               </Button>
 
-              <span className="px-2 font-medium text-white">
+              <span className="px-2 font-normal text-white">
                 {currentPage} / {totalPages}
               </span>
 
@@ -502,6 +522,119 @@ export default function CreditUsagePage() {
           </div>
         )}
       </Card>
+
+      {/* Export JSON Dialog with Scale Pop & Soft Focus animation */}
+      {isExportDialogOpen && (
+        <div
+          onClick={closeExportDialog}
+          style={{
+            animation: isClosingExportDialog
+              ? "exportBackdropOut 220ms ease-in forwards"
+              : "exportBackdropIn 260ms ease-out forwards",
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70"
+        >
+          <style>{`
+            @keyframes exportBackdropIn {
+              from { opacity: 0; backdrop-filter: blur(0px); }
+              to { opacity: 1; backdrop-filter: blur(8px); }
+            }
+            @keyframes exportBackdropOut {
+              from { opacity: 1; backdrop-filter: blur(8px); }
+              to { opacity: 0; backdrop-filter: blur(0px); }
+            }
+            @keyframes exportScalePopIn {
+              0% {
+                opacity: 0;
+                transform: scale(0.72) translateY(8px);
+                filter: blur(6px);
+              }
+              70% {
+                opacity: 1;
+                transform: scale(1.035) translateY(-1px);
+                filter: blur(0px);
+              }
+              100% {
+                opacity: 1;
+                transform: scale(1) translateY(0px);
+                filter: blur(0px);
+              }
+            }
+            @keyframes exportScalePopOut {
+              0% {
+                opacity: 1;
+                transform: scale(1);
+                filter: blur(0px);
+              }
+              100% {
+                opacity: 0;
+                transform: scale(0.72) translateY(6px);
+                filter: blur(4px);
+              }
+            }
+          `}</style>
+
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="export-json-dialog-title"
+            onClick={(e) => e.stopPropagation()}
+            style={{
+              animation: isClosingExportDialog
+                ? "exportScalePopOut 220ms cubic-bezier(0.4, 0, 1, 1) forwards"
+                : "exportScalePopIn 340ms cubic-bezier(0.22, 1, 0.36, 1) forwards",
+            }}
+            className="relative w-full max-w-sm rounded-3xl bg-[#111322]/95 border border-white/15 p-6 text-center shadow-[0_24px_70px_rgba(0,0,0,0.85),0_0_45px_rgba(168,85,247,0.18)]"
+          >
+            <div className="w-11 h-11 mx-auto rounded-full bg-purple-500/15 border border-purple-400/35 flex items-center justify-center shadow-[0_0_20px_rgba(168,85,247,0.25)]">
+              {exportSuccess ? (
+                <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+              ) : (
+                <Download className="w-5 h-5 text-purple-400" />
+              )}
+            </div>
+
+            <h3
+              id="export-json-dialog-title"
+              className="mt-4 text-lg font-normal text-white tracking-tight"
+            >
+              {exportSuccess ? "JSON Exported" : "Export credit usage?"}
+            </h3>
+            <p className="mt-1.5 text-xs font-normal text-slate-400 leading-relaxed">
+              {filteredTransactions.length > 0
+                ? `${filteredTransactions.length} credit ledger records will be saved to "ai-credit-usage-${new Date().toISOString().split("T")[0]}.json".`
+                : `Your current plan summary and ledger snapshot will be saved as JSON.`}
+            </p>
+
+            <div className="mt-5 grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={closeExportDialog}
+                className="h-10 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-normal text-slate-200 hover:text-white active:scale-95 transition-all cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleExportJSON}
+                className="h-10 rounded-full bg-gradient-to-r from-[#7d36fa] via-[#be32ff] to-[#f0449b] hover:opacity-95 text-xs font-normal text-white shadow-[0_6px_22px_rgba(190,50,255,0.35)] active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-1.5"
+              >
+                {exportSuccess ? (
+                  <>
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>Downloaded</span>
+                  </>
+                ) : (
+                  <>
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Export</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

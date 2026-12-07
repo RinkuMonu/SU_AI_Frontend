@@ -648,16 +648,16 @@ export default function FestivalsPage() {
                 return (
                   <div
                     key={f.name + f.date + "-" + i}
+                    className="aspect-[16/9] sm:aspect-auto sm:min-h-[180px]"
                     style={{
                       position: "relative",
                       backgroundColor: "#1a1a2e", // fallback color
                       borderRadius: 16,
-                      padding: "18px 16px",
+                      padding: "10px 12px",
                       display: "flex",
                       flexDirection: "column",
                       justifyContent: "flex-end",
-                      gap: 8,
-                      minHeight: 200,
+                      gap: 6,
                       overflow: "hidden",
                       border: existing ? "2px solid #7C3AED" : "1px solid rgba(255,255,255,0.08)",
                       boxShadow: "0 4px 12px rgba(0,0,0,0.2)",
@@ -674,6 +674,7 @@ export default function FestivalsPage() {
                         width: "100%",
                         height: "100%",
                         objectFit: "cover",
+                        objectPosition: "center",
                         zIndex: 0,
                         opacity: 0.8
                       }}
