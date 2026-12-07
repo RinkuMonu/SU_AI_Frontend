@@ -17,6 +17,9 @@ function saveCookieConsent(prefs: CookiePreferences) {
   const value = encodeURIComponent(JSON.stringify(prefs));
   const maxAge = 60 * 60 * 24 * 365; // 1 year
   document.cookie = `${STORAGE_KEY}=${value}; max-age=${maxAge}; path=/; SameSite=Lax`;
+  document.cookie = `dhandagrow_cookie_essential=${prefs.essential}; max-age=${maxAge}; path=/; SameSite=Lax`;
+  document.cookie = `dhandagrow_cookie_analytics=${prefs.analytics}; max-age=${maxAge}; path=/; SameSite=Lax`;
+  document.cookie = `dhandagrow_cookie_marketing=${prefs.marketing}; max-age=${maxAge}; path=/; SameSite=Lax`;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
   } catch {
@@ -44,12 +47,26 @@ export function CookieConsent() {
 
   useEffect(() => {
     if (!hasCookieConsent()) {
-      const timer = setTimeout(() => setVisible(true), 800);
-      return () => clearTimeout(timer);
+      setVisible(true);
     }
   }, []);
 
-  if (!visible) return null;
+  if (!visible) {
+    return (
+      <button
+        type="button"
+        onClick={() => {
+          setShowCustomize(true);
+          setVisible(true);
+        }}
+        aria-label="Manage cookie preferences"
+        className="fixed bottom-4 left-4 z-[9998] flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0B1222]/90 hover:bg-[#141e38] border border-purple-500/30 text-xs text-slate-300 hover:text-white shadow-lg backdrop-blur-md transition-all cursor-pointer"
+      >
+        <Cookie className="w-3.5 h-3.5 text-purple-300" />
+        <span>Cookies</span>
+      </button>
+    );
+  }
 
   const handleAcceptAll = () => {
     saveCookieConsent({
@@ -85,7 +102,7 @@ export function CookieConsent() {
     <div
       role="dialog"
       aria-label="Cookie consent"
-      className="fixed bottom-4 left-4 right-4 sm:left-6 sm:right-auto sm:max-w-md z-50 rounded-2xl bg-[#0B1222]/95 backdrop-blur-xl border border-purple-500/30 p-4 sm:p-5 text-white shadow-[0_20px_60px_rgba(15,23,42,0.75)] animate-in fade-in slide-in-from-bottom-4 duration-300"
+      className="fixed bottom-4 left-4 right-4 sm:left-6 sm:right-auto sm:max-w-md z-[9999] rounded-2xl bg-[#0B1222]/95 backdrop-blur-xl border border-purple-500/30 p-4 sm:p-5 text-white shadow-[0_20px_60px_rgba(15,23,42,0.75)] transition-all duration-300"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2.5">
