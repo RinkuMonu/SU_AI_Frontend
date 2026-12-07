@@ -7,7 +7,7 @@ import Link from 'next/link';
 import {
   Search, Rocket, Sparkles, Share2, MessageCircle, BarChart3, CreditCard,
   Globe, ShieldCheck, ChevronDown, ArrowRight, Bot, MessageSquare,
-  Mail, HelpCircle, Activity, CheckCircle2, FileText, Command
+  Mail, HelpCircle, Activity, CheckCircle2, FileText, Command, X
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -38,7 +38,7 @@ const categories = [
     color: "text-pink-400",
     bgColor: "bg-pink-400/10",
     borderColor: "group-hover:border-pink-400/30",
-    links: ["Instagram connection", "Instagram Autopilot", "Instagram DM AI", "Social Media Calendar", "Publish website"]
+    links: ["Instagram connection", "Instagram Autopilot", "Instagram DM AI", "Social Media Calendar", "Publishing"]
   },
   {
     title: "Social AI",
@@ -88,12 +88,78 @@ const categories = [
 ];
 
 const popularGuides = [
-  { title: "Create your first AI post", icon: Sparkles, desc: "A step-by-step guide to generating your first AI social media post." },
-  { title: "Generate your first AI reel", icon: Share2, desc: "Learn how to turn text into highly engaging Instagram Reels instantly." },
-  { title: "Set up your business profile", icon: Rocket, desc: "Complete your brand profile so AI understands your tone and style." },
-  { title: "Connect Instagram", icon: MessageSquare, desc: "Link your Instagram account to enable Autopilot and DM AI features." },
-  { title: "Connect Social", icon: MessageCircle, desc: "Start automating your Social business conversations in 5 minutes." },
-  { title: "Create your first campaign", icon: BarChart3, desc: "Launch an AI-generated ad campaign and track your leads effortlessly." }
+  {
+    title: "Create your first AI post",
+    icon: Sparkles,
+    desc: "A step-by-step guide to generating your first AI social media post.",
+    href: "/features/ai-post-maker",
+    steps: [
+      "Open AI Post Maker from your dashboard sidebar.",
+      "Enter your topic, offer, or product details in simple Hinglish or English.",
+      "Select your preferred style, aspect ratio, and brand tone.",
+      "Click Generate to get ready-to-post visuals, caption, and hashtags, then publish or schedule."
+    ]
+  },
+  {
+    title: "Generate your first AI reel",
+    icon: Share2,
+    desc: "Learn how to turn text into highly engaging Instagram Reels instantly.",
+    href: "/features/ai-reel-maker",
+    steps: [
+      "Go to Image and Reel Generation > Create Reel in the sidebar.",
+      "Choose your product or type a short script/idea for your reel.",
+      "Pick a voiceover style, language, and visual theme (like Festival Special or Product Showcase).",
+      "Click Generate Reel, preview the scenes, and export or publish directly to Instagram."
+    ]
+  },
+  {
+    title: "Set up your business profile",
+    icon: Rocket,
+    desc: "Complete your brand profile so AI understands your tone and style.",
+    href: "/onboarding",
+    steps: [
+      "Open Onboarding or Brand Kit (/brand) from your dashboard.",
+      "Add your business name, industry category, city, and target audience.",
+      "Upload your logo, brand colors, and sample product photos.",
+      "Save your Brand Kit — all future AI posts, reels, and ads will automatically match your brand identity."
+    ]
+  },
+  {
+    title: "Connect Instagram",
+    icon: MessageSquare,
+    desc: "Link your Instagram account to enable Autopilot and DM AI features.",
+    href: "/social-platforms/instagram",
+    steps: [
+      "Ensure your Instagram account is switched to a Business or Creator account and linked to a Facebook Page.",
+      "Go to Social Platforms > Instagram in your dashboard sidebar.",
+      "Click Connect Instagram and approve the required publishing & insights permissions.",
+      "Once connected, you can publish AI posts and reels directly with 1 click."
+    ]
+  },
+  {
+    title: "Connect Social",
+    icon: MessageCircle,
+    desc: "Start automating your Social business conversations in 5 minutes.",
+    href: "/social-platforms",
+    steps: [
+      "Navigate to Social Platforms > Overview in your dashboard.",
+      "Select the platform you want to connect (Instagram, Facebook, or LinkedIn).",
+      "Authorize your page or account via the secure sign-in popup.",
+      "Use AI Calendar to schedule and automate posts across all connected channels."
+    ]
+  },
+  {
+    title: "Create your first campaign",
+    icon: BarChart3,
+    desc: "Launch an AI-generated ad campaign and track your leads effortlessly.",
+    href: "/features/ai-ads",
+    steps: [
+      "Open Campaigns (/campaigns) from your dashboard.",
+      "Define your campaign objective, target city/audience, and promotional offer.",
+      "Let UNI AI generate a complete multi-day strategy with posts, reels, and ad copies.",
+      "Review the assets, launch your campaign, and monitor performance inside Analytics."
+    ]
+  }
 ];
 
 const faqs = [
@@ -115,7 +181,7 @@ const HELP_LINK_ROUTES: Record<string, string> = {
   "Brand setup": "/brand",
   "First AI creation": "/features/ai-post-maker",
 
-  //AI Features
+  // AI Features
   "AI Post Maker": "/features/ai-post-maker",
   "AI Reel Maker": "/features/ai-reel-maker",
   "AI Photoshoot": "/features/ai-photoshoot",
@@ -160,16 +226,15 @@ const HELP_LINK_ROUTES: Record<string, string> = {
   // Security & Privacy
   "Account security": "/settings",
   "Privacy": "/legal/privacy-policy",
-  "Data": "/legal/private-policy",
+  "Data": "/legal/privacy-policy",
   "Cookies": "/legal/cookie-policy",
   "Security practices": "/legal/terms-of-service"
 };
 
-
-
 export default function HelpCenterPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [openFaq, setOpenFaq] = useState<number | null>(null);
+  const [selectedGuide, setSelectedGuide] = useState<(typeof popularGuides)[number] | null>(null);
 
   const toggleFaq = (index: number) => {
     setOpenFaq(openFaq === index ? null : index);
@@ -312,10 +377,11 @@ export default function HelpCenterPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
             {filteredGuides.map((guide, idx) => (
-              <Link
+              <button
                 key={idx}
-                href="#"
-                className="group flex gap-4 sm:gap-5 bg-white/[0.02] border border-white/5 rounded-2xl sm:rounded-[20px] p-4 sm:p-6 backdrop-blur-sm hover:bg-white/[0.04] hover:border-white/10 transition-all duration-300"
+                type="button"
+                onClick={() => setSelectedGuide(guide)}
+                className="text-left group flex gap-4 sm:gap-5 bg-white/[0.02] border border-white/5 rounded-2xl sm:rounded-[20px] p-4 sm:p-6 backdrop-blur-sm hover:bg-white/[0.04] hover:border-white/10 transition-all duration-300"
               >
                 <div className="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center text-slate-300 shrink-0 group-hover:bg-indigo-500/20 group-hover:text-indigo-400 transition-colors">
                   <guide.icon className="w-5 h-5" />
@@ -327,7 +393,7 @@ export default function HelpCenterPage() {
                     Read Guide <ArrowRight className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" />
                   </span>
                 </div>
-              </Link>
+              </button>
             ))}
           </div>
         </div>
@@ -496,6 +562,65 @@ export default function HelpCenterPage() {
 
         </div>
       </section>
+
+      {selectedGuide && (
+        <div
+          onClick={() => setSelectedGuide(null)}
+          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-[#0d0d16] border border-white/10 rounded-2xl sm:rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative text-slate-200"
+          >
+            <button
+              type="button"
+              onClick={() => setSelectedGuide(null)}
+              className="absolute top-5 right-5 text-slate-400 hover:text-white transition-colors"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-11 h-11 rounded-xl bg-indigo-500/15 flex items-center justify-center text-indigo-400 shrink-0">
+                <selectedGuide.icon className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-xl font-bold text-white">{selectedGuide.title}</h3>
+                <p className="text-xs text-slate-400 mt-0.5">Step-by-Step Guide</p>
+              </div>
+            </div>
+
+            <p className="text-sm text-slate-400 mb-5">{selectedGuide.desc}</p>
+
+            <ol className="space-y-3 mb-6">
+              {selectedGuide.steps.map((step, i) => (
+                <li key={i} className="flex items-start gap-3 text-sm text-slate-200 bg-white/[0.03] border border-white/5 rounded-xl p-3">
+                  <span className="w-6 h-6 rounded-full bg-indigo-500/20 text-indigo-400 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                    {i + 1}
+                  </span>
+                  <span>{step}</span>
+                </li>
+              ))}
+            </ol>
+
+            <div className="flex items-center justify-end gap-3">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setSelectedGuide(null)}
+                className="border-white/10 hover:bg-white/10 text-slate-300"
+              >
+                Close
+              </Button>
+              <Button asChild className="bg-indigo-600 hover:bg-indigo-500 text-white">
+                <Link href={selectedGuide.href}>
+                  Open Feature <ArrowRight className="w-4 h-4 ml-1" />
+                </Link>
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <Footer />
     </main>
