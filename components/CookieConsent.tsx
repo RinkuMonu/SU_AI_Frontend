@@ -102,11 +102,11 @@ export function CookieConsent() {
     <div
       role="dialog"
       aria-label="Cookie consent"
-      className="fixed bottom-4 left-4 right-4 sm:left-6 sm:right-auto sm:max-w-md z-[9999] rounded-2xl bg-[#0B1222]/95 backdrop-blur-xl border border-purple-500/30 p-4 sm:p-5 text-white shadow-[0_20px_60px_rgba(15,23,42,0.75)] transition-all duration-300"
+      className="fixed bottom-4 left-4 right-4 sm:left-6 sm:right-auto sm:max-w-md z-[9999] rounded-2xl bg-gradient-to-br from-[#0e172e]/95 via-[#0B1222]/95 to-[#160f29]/95 backdrop-blur-xl border border-purple-500/35 p-4 sm:p-5 text-white shadow-[0_25px_70px_rgba(109,40,217,0.35)] transition-all duration-300"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-purple-500/20 border border-purple-400/30 flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-purple-500/20 border border-purple-400/30 flex items-center justify-center shrink-0 hover:scale-110 hover:bg-purple-500/30 transition-all duration-300">
             <Cookie className="w-4 h-4 text-purple-300" />
           </div>
           <div>
@@ -118,7 +118,7 @@ export function CookieConsent() {
           type="button"
           onClick={handleEssentialOnly}
           aria-label="Close cookie banner"
-          className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+          className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 hover:rotate-90 transition-all duration-300 cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
@@ -133,8 +133,8 @@ export function CookieConsent() {
       </p>
 
       {showCustomize && (
-        <div className="mt-3 space-y-2 rounded-xl bg-white/[0.04] border border-white/10 p-3 text-xs">
-          <div className="flex items-center justify-between">
+        <div className="mt-3 space-y-1.5 rounded-xl bg-white/[0.04] border border-white/10 p-3 text-xs">
+          <div className="flex items-center justify-between rounded-lg px-2 -mx-2 py-1 hover:bg-white/[0.06] transition-colors duration-200">
             <div>
               <div className="font-medium text-white">Essential Cookies</div>
               <div className="text-[11px] text-slate-400">Required for login and core features</div>
@@ -144,7 +144,7 @@ export function CookieConsent() {
             </span>
           </div>
 
-          <label className="flex items-center justify-between cursor-pointer pt-1 border-t border-white/5">
+          <label className="flex items-center justify-between cursor-pointer pt-1.5 border-t border-white/5 rounded-lg px-2 -mx-2 py-1 hover:bg-white/[0.06] transition-colors duration-200">
             <div>
               <div className="font-medium text-white">Analytics</div>
               <div className="text-[11px] text-slate-400">Helps us improve performance</div>
@@ -157,7 +157,7 @@ export function CookieConsent() {
             />
           </label>
 
-          <label className="flex items-center justify-between cursor-pointer pt-1 border-t border-white/5">
+          <label className="flex items-center justify-between cursor-pointer pt-1.5 border-t border-white/5 rounded-lg px-2 -mx-2 py-1 hover:bg-white/[0.06] transition-colors duration-200">
             <div>
               <div className="font-medium text-white">Marketing</div>
               <div className="text-[11px] text-slate-400">Personalized offers and updates</div>
@@ -176,7 +176,7 @@ export function CookieConsent() {
         <button
           type="button"
           onClick={handleAcceptAll}
-          className="flex-1 px-3.5 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs font-semibold shadow-lg shadow-purple-500/25 transition-all cursor-pointer"
+          className="flex-1 px-3.5 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs font-semibold shadow-lg shadow-purple-500/30 hover:shadow-purple-500/50 hover:-translate-y-0.5 hover:scale-[1.02] active:scale-95 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] cursor-pointer"
         >
           Accept All
         </button>
@@ -184,7 +184,7 @@ export function CookieConsent() {
           <button
             type="button"
             onClick={handleSavePreferences}
-            className="flex-1 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-medium transition-all cursor-pointer"
+            className="flex-1 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 hover:border-purple-400/40 text-white text-xs font-medium hover:-translate-y-0.5 hover:scale-[1.02] active:scale-95 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] cursor-pointer"
           >
             Save Preferences
           </button>
@@ -192,7 +192,7 @@ export function CookieConsent() {
           <button
             type="button"
             onClick={handleEssentialOnly}
-            className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-slate-200 text-xs font-medium transition-all cursor-pointer"
+            className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 hover:border-purple-400/40 text-slate-200 text-xs font-medium hover:-translate-y-0.5 hover:scale-[1.02] active:scale-95 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] cursor-pointer"
           >
             Essential Only
           </button>
@@ -201,10 +201,10 @@ export function CookieConsent() {
           type="button"
           onClick={() => setShowCustomize((prev) => !prev)}
           aria-label="Customize cookie settings"
-          className="p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white transition-all cursor-pointer"
+          className="group p-2 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 hover:border-purple-400/40 text-slate-300 hover:text-white hover:-translate-y-0.5 active:scale-95 transition-all duration-300 cursor-pointer"
           title="Customize"
         >
-          <Settings2 className="w-4 h-4" />
+          <Settings2 className="w-4 h-4 group-hover:rotate-45 transition-transform duration-300" />
         </button>
       </div>
     </div>
