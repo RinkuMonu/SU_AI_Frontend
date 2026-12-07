@@ -1988,7 +1988,7 @@ export default function InfluencerDashboard() {
                     </div>
 
                     {/* Visual Showcase Preview + Location & Collaboration Type */}
-                    <div className="h-28 rounded-xl overflow-hidden bg-gradient-to-br from-[#191230] via-[#120d22] to-[#0b0d17] relative border border-white/5 w-full min-w-0">
+                    <div className="h-36 sm:h-32 md:h-28 rounded-xl overflow-hidden bg-gradient-to-br from-[#191230] via-[#120d22] to-[#0b0d17] relative border border-white/5 w-full min-w-0">
                       {(opp.cover_image || opp.business_logo) && !failedCoverIds[opp.id] ? (
                         <img
                           src={opp.cover_image || opp.business_logo}

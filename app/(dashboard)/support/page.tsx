@@ -428,7 +428,7 @@ export default function SupportPage() {
     return (
         <div
             style={{ fontFamily: "var(--font-roboto), 'Roboto', sans-serif" }}
-            className="max-w-7xl mx-auto space-y-6 animate-in fade-in duration-500 pb-16 font-roboto"
+            className="max-w-7xl mx-auto space-y-6 animate-in fade-in duration-500 pb-2 font-roboto"
         >
 
             {/* ========================================================================= */}
@@ -614,7 +614,7 @@ export default function SupportPage() {
 
                     {/* Right Main Chatroom Window */}
                     <div className="lg:col-span-8">
-                        <Card className="bg-surface border-border shadow-2xl flex flex-col h-[340px] sm:h-[380px] relative overflow-hidden">
+                        <Card className="bg-surface border-border shadow-2xl flex flex-col h-[460px] sm:h-[520px] lg:h-[560px] relative overflow-hidden">
 
                             {/* Chatroom Header */}
                             <div className="p-3 sm:p-4 border-b border-border/70 bg-surface-elevated/60 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
