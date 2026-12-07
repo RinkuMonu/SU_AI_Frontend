@@ -25,6 +25,7 @@ import {
 import { Logo } from "@/components/ui/Logo";
 import { userService } from "@/services/user.service";
 import { businessService } from "@/services/business.service";
+import { notificationsService, UserNotificationItem } from "@/services/notifications.service";
 import { useSidebar } from "@/components/layout/SidebarContext";
 import { isMobileViewport, startDashboardTour } from "@/components/tour/DashboardTour";
 import { sanitizeUserNames } from "@/lib/user-name";
@@ -113,21 +114,66 @@ export function Navbar() {
     };
   }, []);
 
-  const [notifications, setNotifications] = useState([
-    { id: 1, title: "New Google Review", message: "Sanjay Verma left a 5-star review.", time: "5m ago", unread: true },
-    { id: 2, title: "Campaign Generated", message: "Summer Fashion Sale 2026 is ready.", time: "1h ago", unread: true },
-    { id: 3, title: "New Message", message: "Customer asked a question about delivery.", time: "2h ago", unread: false },
-  ]);
+  const [notifications, setNotifications] = useState<UserNotificationItem[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [notifLoading, setNotifLoading] = useState(false);
 
-  const markAsRead = (id: number) => {
-    setNotifications(notifications.map(n => n.id === id ? { ...n, unread: false } : n));
+  const loadNotifications = async () => {
+    if (!user) return;
+    try {
+      setNotifLoading(true);
+      const res = await notificationsService.getNotifications(1, 10);
+      setNotifications(res.notifications);
+      setUnreadCount(res.unread_count);
+    } catch {
+      // Silently ignore if backend is temporarily unreachable
+    } finally {
+      setNotifLoading(false);
+    }
   };
 
-  const markAllAsRead = () => {
-    setNotifications(notifications.map(n => ({ ...n, unread: false })));
+  useEffect(() => {
+    if (!user) return;
+    void loadNotifications();
+    const interval = setInterval(() => {
+      void notificationsService.getUnreadCount().then(setUnreadCount).catch(() => {});
+    }, 30000);
+    return () => clearInterval(interval);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id, (user as any)?._id]);
+
+  const markAsRead = async (notif: UserNotificationItem) => {
+    if (!notif.is_read) {
+      setNotifications((prev) => prev.map((n) => (n.id === notif.id ? { ...n, is_read: true } : n)));
+      setUnreadCount((c) => Math.max(0, c - 1));
+      notificationsService.markAsRead(notif.id).catch(() => {});
+    }
+    setShowNotifications(false);
+    router.push(`/notifications?open=${encodeURIComponent(notif.id)}`);
   };
 
-  const hasUnread = notifications.some(n => n.unread);
+  const markAllAsRead = async () => {
+    setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
+    setUnreadCount(0);
+    notificationsService.markAllAsRead().catch(() => {});
+  };
+
+  const formatNotifTime = (iso?: string | null) => {
+    if (!iso) return 'Just now';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return 'Just now';
+    const diffMs = Date.now() - d.getTime();
+    const mins = Math.floor(diffMs / 60000);
+    if (mins < 1) return 'Just now';
+    if (mins < 60) return `${mins}m ago`;
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return `${hrs}h ago`;
+    const days = Math.floor(hrs / 24);
+    if (days < 7) return `${days}d ago`;
+    return d.toLocaleDateString();
+  };
+
+  const hasUnread = unreadCount > 0 || notifications.some((n) => !n.is_read);
 
   const isBusiness = user?.role === 'business' || user?.role === 'businessman' || user?.accountType === 'business';
 
@@ -226,45 +272,64 @@ export function Navbar() {
               type="button" 
               className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#181132] hover:bg-[#201742] border border-[#5b21b6]/40 flex items-center justify-center text-white relative transition-all cursor-pointer focus:outline-none shadow-sm"
               onClick={() => {
-                setShowNotifications(!showNotifications);
+                const next = !showNotifications;
+                setShowNotifications(next);
                 setShowProfileMenu(false);
+                if (next) void loadNotifications();
               }}
               title="Notifications"
             >
               <span className="sr-only">View notifications</span>
               <Bell className="h-5 w-5 text-white" aria-hidden="true" />
+              {unreadCount > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#f0449b] text-white text-[10px] font-bold flex items-center justify-center border-2 border-[#071023]">
+                  {unreadCount > 9 ? '9+' : unreadCount}
+                </span>
+              )}
             </button>
             
             {showNotifications && (
               <div className="absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] origin-top-right rounded-xl bg-surface-elevated py-1 shadow-2xl border border-border ring-1 ring-black/20 focus:outline-none animate-in fade-in slide-in-from-top-2 z-50">
                 <div className="px-4 py-3 border-b border-border flex justify-between items-center bg-white/[0.02]">
                   <h3 className="text-sm font-semibold text-white">Notifications</h3>
-                  <button className="text-xs text-brand-coral hover:text-brand-pink font-medium transition-colors" onClick={markAllAsRead}>
-                    Mark all as read
-                  </button>
+                  {hasUnread && (
+                    <button className="text-xs text-brand-coral hover:text-brand-pink font-medium transition-colors cursor-pointer" onClick={markAllAsRead}>
+                      Mark all as read
+                    </button>
+                  )}
                 </div>
                 <div className="max-h-96 overflow-y-auto custom-scrollbar">
-                  {notifications.map((notif) => (
-                    <div 
-                      key={notif.id} 
-                      className={`px-4 py-3 hover:bg-surface-secondary cursor-pointer flex gap-3 transition-colors ${notif.unread ? 'bg-brand-purple/10' : ''}`}
-                      onClick={() => markAsRead(notif.id)}
-                    >
-                      <div className="mt-0.5">
-                        {notif.unread ? <Circle className="h-2.5 w-2.5 fill-brand-purple text-brand-purple" /> : <CheckCircle2 className="h-3 w-3 text-text-muted" />}
+                  {notifLoading && notifications.length === 0 ? (
+                    <div className="px-4 py-8 text-center text-xs text-text-muted">Loading notifications...</div>
+                  ) : notifications.length === 0 ? (
+                    <div className="px-4 py-8 text-center text-xs text-text-muted">No notifications yet.</div>
+                  ) : (
+                    notifications.map((notif) => (
+                      <div 
+                        key={notif.id} 
+                        className={`px-4 py-3 hover:bg-surface-secondary cursor-pointer flex gap-3 transition-colors ${!notif.is_read ? 'bg-brand-purple/10' : ''}`}
+                        onClick={() => void markAsRead(notif)}
+                      >
+                        <div className="mt-1 shrink-0">
+                          {!notif.is_read ? <Circle className="h-2.5 w-2.5 fill-brand-purple text-brand-purple" /> : <CheckCircle2 className="h-3 w-3 text-text-muted" />}
+                        </div>
+                        <div className="flex-1 min-w-0 space-y-1">
+                          <p className="text-sm font-medium leading-snug text-white truncate">{notif.title}</p>
+                          <p className="text-xs text-text-secondary line-clamp-2">{notif.message}</p>
+                          <p className="text-[10px] text-text-muted">{formatNotifTime(notif.created_at)}</p>
+                        </div>
                       </div>
-                      <div className="flex-1 space-y-1">
-                        <p className="text-sm font-medium leading-none text-white">{notif.title}</p>
-                        <p className="text-xs text-text-secondary">{notif.message}</p>
-                        <p className="text-[10px] text-text-muted">{notif.time}</p>
-                      </div>
-                    </div>
-                  ))}
+                    ))
+                  )}
                 </div>
                 <div className="px-4 py-2.5 border-t border-border text-center bg-white/[0.01]">
-                  <button className="text-xs text-text-muted hover:text-white font-medium transition-colors" onClick={() => setShowNotifications(false)}>
+                  <Link
+                    href="/notifications"
+                    className="text-xs text-brand-coral hover:text-brand-pink font-medium transition-colors block w-full"
+                    onClick={() => setShowNotifications(false)}
+                  >
                     View all notifications
-                  </button>
+                  </Link>
                 </div>
               </div>
             )}

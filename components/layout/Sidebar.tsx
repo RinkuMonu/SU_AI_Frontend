@@ -27,12 +27,14 @@ import {
   UserCheck,
   Box,
   Presentation,
+  Bell,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { Logo } from "@/components/ui/Logo";
 import { CreditIndicator } from "@/components/layout/CreditIndicator";
 import { useSidebar } from "@/components/layout/SidebarContext";
+import { notificationsService } from "@/services/notifications.service";
 
 const InstagramIcon = ({ className }: { className?: string }) => (
   <svg viewBox="0 0 24 24" fill="url(#ig-grad)" className={className}>
@@ -127,6 +129,7 @@ export const navigation = [
     ],
   },
   { id: "tour-nav-support", name: "Support", href: "/support", icon: Headphones },
+  { id: "tour-nav-notifications", name: "Notifications", href: "/notifications", icon: Bell },
   { id: "tour-nav-settings", name: "Settings", href: "/settings", icon: Settings },
 ];
 
@@ -141,6 +144,26 @@ export function Sidebar() {
     "Social Platforms": ["/social-platforms"].some(p => pathname.startsWith(p)),
     "Billing & Plans": pathname.startsWith("/subscription"),
   });
+  const [unreadNotifCount, setUnreadNotifCount] = useState(0);
+
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    const refreshCount = () => {
+      notificationsService
+        .getUnreadCount()
+        .then((count) => {
+          if (active) setUnreadNotifCount(count);
+        })
+        .catch(() => {});
+    };
+    refreshCount();
+    const interval = setInterval(refreshCount, 30000);
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
+  }, [user, pathname]);
 
   useEffect(() => {
     if (pathname.startsWith("/subscription")) {
@@ -365,7 +388,12 @@ export function Sidebar() {
               )}
               aria-hidden="true"
             />
-            <span className="relative z-10 truncate">{item.name}</span>
+            <span className="relative z-10 truncate flex-1">{item.name}</span>
+            {item.href === "/notifications" && unreadNotifCount > 0 && (
+              <span className="relative z-10 ml-2 px-1.5 py-0.5 min-w-[20px] text-center rounded-full text-[10px] font-bold bg-[#f0449b] text-white">
+                {unreadNotifCount > 99 ? "99+" : unreadNotifCount}
+              </span>
+            )}
           </Link>
         );
       })}
