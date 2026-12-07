@@ -520,7 +520,7 @@ export default function AnalyticsPage() {
                     <span className="text-[11px] font-bold text-white block">Top Velocity Format</span>
                     <span className="text-xs text-[#C084FC] font-semibold">Short-Form Reels (43 Active)</span>
                   </div>
-                  <Button size="sm" className="h-7 text-xs bg-gradient-to-r from-[#7C3AED] via-[#9333EA] to-[#BE32FF] hover:opacity-95 text-white shadow-md shadow-purple-600/30 font-medium cursor-pointer" asChild>
+                  <Button size="sm" className="h-7 text-xs bg-gradient-to-r from-[#7C3AED] via-[#9333EA] to-[#BE32FF] hover:from-[#8B5CF6] hover:to-[#D946EF] text-white shadow-[0_0_15px_rgba(147,51,234,0.5)] hover:shadow-[0_0_25px_rgba(190,50,255,0.8)] hover:scale-110 hover:-translate-y-0.5 active:scale-95 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] font-medium cursor-pointer animate-pulse hover:animate-none" asChild>
                     <Link href="/create/reel">Launch</Link>
                   </Button>
                 </div>
