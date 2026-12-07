@@ -41,6 +41,7 @@ import {
   FileSpreadsheet,
   Maximize2,
   ChevronLeft,
+  ChevronRight,
   Sliders,
   Sparkle,
   Share2,
@@ -51,6 +52,32 @@ import {
   Target,
   Compass,
 } from "lucide-react";
+import api, { getBaseUrl } from "@/lib/api";
+
+interface PPTSlidePreview {
+  slide_number: number;
+  layout: string;
+  title: string;
+  subtitle: string;
+  image_url: string;
+  speaker_notes?: string;
+}
+
+interface PPTGenerationResult {
+  presentation_id: string;
+  filename: string;
+  created_at: string;
+  llm_provider: string;
+  llm_model: string;
+  llm_notice?: string | null;
+  previews: PPTSlidePreview[];
+  download_url: string;
+  preview_url: string;
+  context?: {
+    deck_title?: string;
+    subtitle?: string;
+  };
+}
 
 export default function PPTMakerPage() {
   // Form State - Step 1: Basic Information
@@ -96,6 +123,8 @@ export default function PPTMakerPage() {
   const [isDemoModalOpen, setIsDemoModalOpen] = useState(false);
   const [isGeneratedModalOpen, setIsGeneratedModalOpen] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [generatedResult, setGeneratedResult] = useState<PPTGenerationResult | null>(null);
+  const [activePreviewIndex, setActivePreviewIndex] = useState(0);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // Smooth scroll to top of wizard card when step changes
@@ -142,24 +171,213 @@ export default function PPTMakerPage() {
     }
   };
 
-  const handleGenerate = () => {
+  const handleGenerate = async () => {
     setIsGenerating(true);
-    setTimeout(() => {
-      setIsGenerating(false);
+    try {
+      const slideCount = Math.min(20, Math.max(3, Number(numberOfSlides) || 10));
+      const payload = {
+        topic: topic.trim(),
+        presentation_type:
+          presentationType && presentationType !== "Select Type"
+            ? presentationType
+            : "Pitch Deck",
+        target_audience: targetAudience.trim() || "Professionals",
+        description: description.trim(),
+        category,
+        number_of_slides: slideCount,
+        language,
+        tone,
+        content_density: contentDensity,
+        key_focus_points: keyFocusPoints.trim(),
+        include_cta: includeCta,
+        cta_text: ctaText.trim() || "Book a demo at dhandagrow.com",
+        design_theme: designTheme,
+        font_style: fontStyle,
+        aspect_ratio: aspectRatio,
+        layout_style: layoutStyle,
+        include_charts: includeCharts,
+        include_tables: includeTables,
+        include_speaker_notes: includeSpeakerNotes,
+        include_brand_logo: includeBrandLogo,
+        brand_name: brandName.trim() || "DhandaGrow AI",
+      };
+
+      const res = await api.post<PPTGenerationResult>("/api/v1/ppt/generate", payload);
+      setGeneratedResult(res.data);
+      setActivePreviewIndex(0);
       setIsGeneratedModalOpen(true);
       showToast("✨ AI Presentation generated successfully!");
-    }, 1200);
+    } catch (err: any) {
+      const detail = err?.response?.data?.detail;
+      const msg =
+        typeof detail === "string"
+          ? detail
+          : detail?.message || err?.message || "Failed to generate presentation.";
+      showToast(`❌ ${msg}`);
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  const handleDownload = async (format: "pptx" | "pdf") => {
+    if (!generatedResult?.presentation_id) return;
+    try {
+      const baseUrl = getBaseUrl();
+      const url = `${baseUrl}/api/v1/ppt/${encodeURIComponent(
+        generatedResult.presentation_id
+      )}/download?format=${format}`;
+      const res = await fetch(url);
+      if (!res.ok) {
+        throw new Error(`Download failed (${res.status})`);
+      }
+      const blob = await res.blob();
+      const blobUrl = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = blobUrl;
+      const baseName = (generatedResult.filename || "presentation.pptx").replace(/\.pptx$/i, "");
+      a.download = `${baseName}.${format}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(blobUrl);
+      showToast(`✅ ${format.toUpperCase()} downloaded!`);
+    } catch (err: any) {
+      showToast(`❌ ${err?.message || `Failed to download ${format.toUpperCase()}`}`);
+    }
   };
 
   const templates = [
-    { title: "Business Pitch Deck", cat: "Business", slides: 12, icon: Briefcase },
-    { title: "Marketing Strategy 2026", cat: "Marketing", slides: 15, icon: TrendingUp },
-    { title: "Educational Workshop", cat: "Education", slides: 10, icon: GraduationCap },
-    { title: "Financial Q4 Report", cat: "Finance", slides: 12, icon: DollarSign },
+    {
+      title: "Business Pitch Deck",
+      cat: "Business",
+      slides: 12,
+      icon: Briefcase,
+      presentationType: "Pitch Deck",
+      targetAudience: "Investors",
+      description:
+        "Investor-ready startup pitch covering market opportunity, problem statement, AI solution, traction metrics, and 12-month growth roadmap.",
+      language: "English",
+      tone: "Persuasive",
+      contentDensity: "Balanced",
+      keyFocusPoints: "Problem, Solution, Market Size, Traction, Business Model, Funding Ask",
+      includeCta: true,
+      ctaText: "Schedule an investor follow-up at dhandagrow.com",
+      designTheme: "Deep Midnight",
+      fontStyle: "Modern Sans",
+      aspectRatio: "16:9 Widescreen",
+      layoutStyle: "Modern Gradient",
+      includeAIImages: true,
+      includeCharts: true,
+      includeSpeakerNotes: true,
+      includeIcons: true,
+      includeTables: true,
+    },
+    {
+      title: "Marketing Strategy 2026",
+      cat: "Marketing",
+      slides: 15,
+      icon: TrendingUp,
+      presentationType: "Marketing Strategy",
+      targetAudience: "Marketing Teams",
+      description:
+        "Full-funnel 2026 growth blueprint spanning omnichannel acquisition, AI content automation, influencer ROI, and quarterly campaign KPIs.",
+      language: "English",
+      tone: "Inspiring",
+      contentDensity: "Balanced",
+      keyFocusPoints: "Audience Personas, Channel Mix, Content Calendar, CAC & ROAS, Q1-Q4 Targets",
+      includeCta: true,
+      ctaText: "Launch your 2026 campaign with DhandaGrow",
+      designTheme: "Sunset Glow",
+      fontStyle: "Bold Impact",
+      aspectRatio: "16:9 Widescreen",
+      layoutStyle: "Modern Gradient",
+      includeAIImages: true,
+      includeCharts: true,
+      includeSpeakerNotes: true,
+      includeIcons: true,
+      includeTables: true,
+    },
+    {
+      title: "Educational Workshop",
+      cat: "Education",
+      slides: 10,
+      icon: GraduationCap,
+      presentationType: "Training & Workshop",
+      targetAudience: "Students & Learners",
+      description:
+        "Interactive hands-on training deck with clear learning objectives, step-by-step concepts, practical examples, and key takeaways.",
+      language: "English",
+      tone: "Conversational",
+      contentDensity: "Concise",
+      keyFocusPoints: "Learning Goals, Core Concepts, Live Walkthrough, Best Practices, Q&A",
+      includeCta: true,
+      ctaText: "Download workshop exercises & resources",
+      designTheme: "Emerald Growth",
+      fontStyle: "Modern Sans",
+      aspectRatio: "16:9 Widescreen",
+      layoutStyle: "Clean Minimal",
+      includeAIImages: true,
+      includeCharts: false,
+      includeSpeakerNotes: true,
+      includeIcons: true,
+      includeTables: true,
+    },
+    {
+      title: "Financial Q4 Report",
+      cat: "Finance",
+      slides: 12,
+      icon: DollarSign,
+      presentationType: "Quarterly Report",
+      targetAudience: "Executive Leadership",
+      description:
+        "Executive Q4 financial performance review highlighting revenue growth, margin expansion, unit economics, and FY forecast.",
+      language: "English",
+      tone: "Professional",
+      contentDensity: "In-Depth",
+      keyFocusPoints: "Revenue vs Target, EBITDA & Margins, Cost Breakdown, Cash Flow, FY Outlook",
+      includeCta: true,
+      ctaText: "Review detailed Q4 board appendix",
+      designTheme: "Royal Amethyst",
+      fontStyle: "Executive Serif",
+      aspectRatio: "16:9 Widescreen",
+      layoutStyle: "Corporate Clean",
+      includeAIImages: false,
+      includeCharts: true,
+      includeSpeakerNotes: true,
+      includeIcons: true,
+      includeTables: true,
+    },
   ];
 
+  const applyTemplate = (tmpl: (typeof templates)[number]) => {
+    setTopic(tmpl.title);
+    setCategory(tmpl.cat);
+    setNumberOfSlides(tmpl.slides);
+    setPresentationType(tmpl.presentationType);
+    setTargetAudience(tmpl.targetAudience);
+    setDescription(tmpl.description);
+    setLanguage(tmpl.language);
+    setTone(tmpl.tone);
+    setContentDensity(tmpl.contentDensity);
+    setKeyFocusPoints(tmpl.keyFocusPoints);
+    setIncludeCta(tmpl.includeCta);
+    setCtaText(tmpl.ctaText);
+    setDesignTheme(tmpl.designTheme);
+    setFontStyle(tmpl.fontStyle);
+    setAspectRatio(tmpl.aspectRatio);
+    setLayoutStyle(tmpl.layoutStyle);
+    setIncludeAIImages(tmpl.includeAIImages);
+    setIncludeCharts(tmpl.includeCharts);
+    setIncludeSpeakerNotes(tmpl.includeSpeakerNotes);
+    setIncludeIcons(tmpl.includeIcons);
+    setIncludeTables(tmpl.includeTables);
+    setCurrentStep(1);
+    setIsTemplateModalOpen(false);
+    showToast(`✨ Loaded "${tmpl.title}" with all preset options!`);
+  };
+
   return (
-    <div className="min-h-screen bg-[#081226] text-white font-sans -mx-4 sm:-mx-6 md:-mx-8 -my-6 p-4 sm:p-6 md:p-8 space-y-6">
+    <div className="min-h-screen bg-[#081226] text-white font-sans -mx-4 sm:-mx-6 md:-mx-8 -my-6 p-2 sm:p-3 md:p-4 space-y-3">
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed bottom-6 right-6 z-50 animate-in fade-in slide-in-from-bottom-4 duration-200">
@@ -171,7 +389,7 @@ export default function PPTMakerPage() {
       )}
 
       {/* ========================================================================= */}
-      {/* 1. TOP HERO CARD (Exact Match with Image 2)                               */}
+      {/* 1. TOP HERO CARD (Image 2 Style - Exact Match)                            */}
       {/* ========================================================================= */}
       <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden bg-gradient-to-r from-[#0d1633] via-[#101a3d] to-[#0c142c] border border-white/10 p-4 sm:p-6 md:p-7 shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
         {/* Ambient Glows */}
@@ -302,80 +520,53 @@ export default function PPTMakerPage() {
         </div>
       </div>
 
-      {/* ========================================================================= */}
-      {/* 2. STATS & PROMO STRIP (5 Cards in a Row - Exact Match with Image 2)      */}
-      {/* ========================================================================= */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
-        {/* Card 1: 250+ Presentations Created */}
-        <div className="p-4 rounded-2xl bg-[#0c142c] border border-white/10 hover:border-purple-500/40 transition-all flex items-center gap-3.5 shadow-md">
-          <div className="w-11 h-11 rounded-xl bg-purple-500/15 border border-purple-500/30 text-purple-400 flex items-center justify-center shrink-0">
-            <Layers className="w-5 h-5" />
-          </div>
-          <div>
-            <div className="text-lg font-black text-white leading-none">250+</div>
-            <div className="text-xs text-slate-400 font-medium mt-1">Presentations Created</div>
-          </div>
-        </div>
+      {/* Custom Animations */}
 
-        {/* Card 2: 4.9/5 User Rating */}
-        <div className="p-4 rounded-2xl bg-[#0c142c] border border-white/10 hover:border-emerald-500/40 transition-all flex items-center gap-3.5 shadow-md">
-          <div className="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0">
-            <Star className="w-5 h-5 fill-emerald-400" />
-          </div>
-          <div>
-            <div className="text-lg font-black text-white leading-none">4.9/5</div>
-            <div className="text-xs text-slate-400 font-medium mt-1">User Rating</div>
-          </div>
-        </div>
-
-        {/* Card 3: 50K+ Downloads */}
-        <div className="p-4 rounded-2xl bg-[#0c142c] border border-white/10 hover:border-blue-500/40 transition-all flex items-center gap-3.5 shadow-md">
-          <div className="w-11 h-11 rounded-xl bg-blue-500/15 border border-blue-500/30 text-blue-400 flex items-center justify-center shrink-0">
-            <Download className="w-5 h-5" />
-          </div>
-          <div>
-            <div className="text-lg font-black text-white leading-none">50K+</div>
-            <div className="text-xs text-slate-400 font-medium mt-1">Downloads</div>
-          </div>
-        </div>
-
-        {/* Card 4: Pro Users 10K+ */}
-        <div className="p-4 rounded-2xl bg-[#0c142c] border border-white/10 hover:border-amber-500/40 transition-all flex items-center gap-3.5 shadow-md">
-          <div className="w-11 h-11 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center shrink-0">
-            <Crown className="w-5 h-5" />
-          </div>
-          <div>
-            <div className="text-xs text-slate-400 font-medium">Pro Users</div>
-            <div className="text-lg font-black text-white leading-none mt-1">10K+</div>
-          </div>
-        </div>
-
-        {/* Card 5: Promo Card (Get 50% OFF Upgrade Now -> with Gift illustration) */}
-        <div
-          onClick={() => showToast("50% OFF Coupon applied to Pro Plan!")}
-          className="col-span-2 sm:col-span-1 p-3.5 rounded-2xl bg-gradient-to-r from-purple-900/40 via-pink-900/40 to-amber-900/40 border border-pink-500/30 hover:border-pink-400 transition-all cursor-pointer flex items-center justify-between shadow-md group"
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-rose-500 flex items-center justify-center text-white shrink-0 shadow-md">
-              <Gift className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="text-xs font-black text-amber-300 tracking-wide uppercase">
-                Get 50% OFF
-              </div>
-              <div className="text-[11px] text-pink-200 group-hover:text-white font-semibold transition-colors flex items-center gap-1">
-                <span>Upgrade Now</span>
-                <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
-              </div>
-            </div>
-          </div>
-
-          <div className="text-2xl group-hover:scale-110 transition-transform">🎁</div>
-        </div>
-      </div>
+      <style jsx>{`
+        @keyframes float {
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-12px); }
+        }
+        .animate-float {
+          animation: float 3.5s ease-in-out infinite;
+        }
+        @keyframes spin-slow {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+        .animate-spin-slow {
+          animation: spin-slow 20s linear infinite;
+        }
+        @keyframes fade-in-up {
+          from {
+            opacity: 0;
+            transform: translateY(30px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+        .animate-fade-in-up {
+          animation: fade-in-up 0.8s ease-out;
+        }
+        @keyframes scale-pop {
+          0% {
+            opacity: 0;
+            transform: scale(0.72);
+          }
+          100% {
+            opacity: 1;
+            transform: scale(1);
+          }
+        }
+        .animate-scale-pop {
+          animation: scale-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+      `}</style>
 
       {/* ========================================================================= */}
-      {/* 3. MAIN FORM CARD: CREATE YOUR AI PRESENTATION                            */}
+      {/* 2. MAIN FORM CARD: CREATE YOUR AI PRESENTATION                            */}
       {/* ========================================================================= */}
       <div id="presentation-builder-card" className="scroll-mt-6 rounded-3xl bg-[#0c142c]/95 border border-white/10 p-6 sm:p-8 md:p-9 shadow-2xl space-y-7 relative">
         {/* Card Top Header */}
@@ -474,7 +665,7 @@ export default function PPTMakerPage() {
             <div className="relative w-full max-w-[260px] rounded-2xl bg-gradient-to-b from-[#101b3d] to-[#070e22] border border-white/10 p-4 flex flex-col justify-between gap-3 shadow-2xl overflow-hidden">
               <div className="absolute top-0 right-0 w-36 h-36 bg-cyan-500/10 rounded-full blur-2xl pointer-events-none" />
 
-              {/* Step 1 Graphic: Business Growth Chart + PowerPoint Tile */}
+              {/* Step 1 Graphic: Full-bleed Presentation Preview */}
               {currentStep === 1 && (
                 <>
                   <div className="rounded-2xl bg-white p-3.5 text-slate-900 shadow-xl space-y-2 transform -rotate-2 hover:rotate-0 transition-transform duration-300">
@@ -498,7 +689,7 @@ export default function PPTMakerPage() {
 
                   <div className="text-center space-y-1">
                     <div className="text-xs font-bold text-white tracking-wide">Multi-Format Presentation</div>
-                    <div className="text-[10px] text-slate-400">Exportable to PowerPoint &amp; Google Slides</div>
+                    <div className="text-[10px] text-slate-300">Exportable to PowerPoint &amp; Google Slides</div>
                   </div>
                 </>
               )}
@@ -506,10 +697,10 @@ export default function PPTMakerPage() {
               {/* Step 2 Graphic: AI Outline & Content Engine */}
               {currentStep === 2 && (
                 <>
-                  <div className="rounded-2xl bg-[#142145] border border-purple-500/30 p-3.5 text-white shadow-xl space-y-2.5">
+                  <div className="rounded-2xl bg-[#142145] border border-purple-500/30 p-3.5 text-white shadow-xl space-y-2.5 transform -rotate-1 hover:rotate-0 transition-transform duration-300">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-1.5 text-[11px] font-bold text-purple-300">
-                        <Wand2 className="w-3.5 h-3.5 text-purple-400" />
+                        <Wand2 className="w-3.5 h-3.5 text-purple-400 animate-pulse" />
                         <span>AI Content Outline</span>
                       </div>
                       <span className="text-[9px] bg-purple-500/20 text-purple-300 border border-purple-500/40 px-2 py-0.5 rounded-full font-semibold">
@@ -517,15 +708,15 @@ export default function PPTMakerPage() {
                       </span>
                     </div>
                     <div className="space-y-1.5 text-[10px] text-slate-300">
-                      <div className="p-1.5 rounded-lg bg-black/25 flex items-center gap-2">
+                      <div className="p-1.5 rounded-lg bg-black/25 flex items-center gap-2 transition-all duration-300 hover:bg-black/40 hover:translate-x-1">
                         <span className="w-4 h-4 rounded-full bg-purple-500/30 text-purple-300 flex items-center justify-center text-[9px] font-bold">1</span>
                         <span className="truncate">Executive Problem &amp; Opportunity</span>
                       </div>
-                      <div className="p-1.5 rounded-lg bg-black/25 flex items-center gap-2">
+                      <div className="p-1.5 rounded-lg bg-black/25 flex items-center gap-2 transition-all duration-300 hover:bg-black/40 hover:translate-x-1">
                         <span className="w-4 h-4 rounded-full bg-purple-500/30 text-purple-300 flex items-center justify-center text-[9px] font-bold">2</span>
                         <span className="truncate">Target Market &amp; Value Proposition</span>
                       </div>
-                      <div className="p-1.5 rounded-lg bg-black/25 flex items-center gap-2">
+                      <div className="p-1.5 rounded-lg bg-black/25 flex items-center gap-2 transition-all duration-300 hover:bg-black/40 hover:translate-x-1">
                         <span className="w-4 h-4 rounded-full bg-purple-500/30 text-purple-300 flex items-center justify-center text-[9px] font-bold">3</span>
                         <span className="truncate">Financial Forecast &amp; Traction</span>
                       </div>
@@ -533,7 +724,8 @@ export default function PPTMakerPage() {
                   </div>
 
                   <div className="flex flex-col items-center justify-center py-2 relative">
-                    <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#a855f7] to-[#6366f1] p-1 shadow-xl shadow-purple-600/40 flex items-center justify-center">
+                    <div className="absolute w-20 h-20 rounded-2xl bg-purple-500/25 blur-xl animate-pulse pointer-events-none" />
+                    <div className="relative w-16 h-16 rounded-2xl bg-gradient-to-br from-[#a855f7] to-[#6366f1] p-1 shadow-xl shadow-purple-600/40 flex items-center justify-center transform rotate-3 hover:rotate-0 hover:scale-105 transition-all duration-300">
                       <FileText className="w-8 h-8 text-white" />
                     </div>
                   </div>
@@ -548,31 +740,32 @@ export default function PPTMakerPage() {
               {/* Step 3 Graphic: Theme & Palette Showcase */}
               {currentStep === 3 && (
                 <>
-                  <div className="rounded-2xl bg-[#091124] border border-cyan-500/30 p-3.5 text-white shadow-xl space-y-2.5">
+                  <div className="rounded-2xl bg-[#091124] border border-cyan-500/30 p-3.5 text-white shadow-xl space-y-2.5 transform -rotate-1 hover:rotate-0 transition-transform duration-300">
                     <div className="flex items-center justify-between">
                       <span className="text-[11px] font-bold text-cyan-300 flex items-center gap-1.5">
-                        <Palette className="w-3.5 h-3.5 text-cyan-400" />
+                        <Palette className="w-3.5 h-3.5 text-cyan-400 animate-pulse" />
                         <span>Theme Preview</span>
                       </span>
-                      <span className="text-[9px] bg-cyan-500/20 text-cyan-300 px-2 py-0.5 rounded-full font-bold">
+                      <span className="text-[9px] bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 px-2 py-0.5 rounded-full font-bold">
                         {aspectRatio}
                       </span>
                     </div>
                     {/* Live palette bar */}
-                    <div className="h-10 rounded-xl overflow-hidden flex shadow-inner border border-white/10">
-                      <div className="flex-1 bg-[#081226]" />
-                      <div className="flex-1 bg-[#251545]" />
-                      <div className="flex-1 bg-[#be32ff]" />
-                      <div className="flex-1 bg-[#fc9a5d]" />
+                    <div className="h-11 rounded-xl overflow-hidden flex shadow-inner border border-white/10">
+                      <div className="flex-1 bg-[#081226] transition-all duration-300 hover:flex-[1.5]" />
+                      <div className="flex-1 bg-[#251545] transition-all duration-300 hover:flex-[1.5]" />
+                      <div className="flex-1 bg-[#be32ff] transition-all duration-300 hover:flex-[1.5]" />
+                      <div className="flex-1 bg-[#fc9a5d] transition-all duration-300 hover:flex-[1.5]" />
                     </div>
                     <div className="flex items-center justify-between text-[10px] text-slate-400">
                       <span>Font: {fontStyle}</span>
-                      <span className="text-purple-300">{designTheme}</span>
+                      <span className="text-purple-300 font-medium">{designTheme}</span>
                     </div>
                   </div>
 
                   <div className="flex flex-col items-center justify-center py-2 relative">
-                    <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#06b6d4] to-[#3b82f6] p-1 shadow-xl shadow-cyan-600/40 flex items-center justify-center">
+                    <div className="absolute w-20 h-20 rounded-2xl bg-cyan-500/25 blur-xl animate-pulse pointer-events-none" />
+                    <div className="relative w-16 h-16 rounded-2xl bg-gradient-to-br from-[#06b6d4] to-[#3b82f6] p-1 shadow-xl shadow-cyan-600/40 flex items-center justify-center transform rotate-3 hover:rotate-0 hover:scale-105 transition-all duration-300">
                       <Layout className="w-8 h-8 text-white" />
                     </div>
                   </div>
@@ -584,88 +777,22 @@ export default function PPTMakerPage() {
                 </>
               )}
 
-              {/* Step 4 Graphic: Media & Features Preview */}
+              {/* Step 4 Graphic: Full-bleed Media Engine Preview */}
               {currentStep === 4 && (
-                <>
-                  <div className="rounded-2xl bg-[#131b38] border border-pink-500/30 p-3.5 text-white shadow-xl space-y-2.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-bold text-pink-300 flex items-center gap-1.5">
-                        <Sparkles className="w-3.5 h-3.5 text-pink-400" />
-                        <span>Media Engine</span>
-                      </span>
-                      <span className="text-[9px] bg-pink-500/20 text-pink-300 px-2 py-0.5 rounded-full font-bold">
-                        Active
-                      </span>
-                    </div>
-                    <div className="grid grid-cols-3 gap-1.5 text-center text-[10px]">
-                      <div className={`p-2 rounded-xl border ${includeAIImages ? "bg-purple-950/60 border-purple-500/40 text-purple-200" : "bg-black/20 border-white/5 text-slate-500"}`}>
-                        <ImageIcon className="w-3.5 h-3.5 mx-auto mb-1" />
-                        <span>AI Images</span>
-                      </div>
-                      <div className={`p-2 rounded-xl border ${includeCharts ? "bg-blue-950/60 border-blue-500/40 text-blue-200" : "bg-black/20 border-white/5 text-slate-500"}`}>
-                        <BarChart2 className="w-3.5 h-3.5 mx-auto mb-1" />
-                        <span>Charts</span>
-                      </div>
-                      <div className={`p-2 rounded-xl border ${includeSpeakerNotes ? "bg-emerald-950/60 border-emerald-500/40 text-emerald-200" : "bg-black/20 border-white/5 text-slate-500"}`}>
-                        <Mic className="w-3.5 h-3.5 mx-auto mb-1" />
-                        <span>Notes</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col items-center justify-center py-2 relative">
-                    <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#ec4899] to-[#be32ff] p-1 shadow-xl shadow-pink-600/40 flex items-center justify-center">
-                      <ImageIcon className="w-8 h-8 text-white" />
-                    </div>
-                  </div>
-
-                  <div className="text-center space-y-1">
-                    <div className="text-xs font-bold text-white tracking-wide">Visual Asset Generator</div>
-                    <div className="text-[10px] text-slate-400">Style: {imageStyle}</div>
-                  </div>
-                </>
+                <img
+                  src="/images/ppt-maker-step4.jpg"
+                  alt="Media Engine - Visual Asset Generator"
+                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+                />
               )}
 
-              {/* Step 5 Graphic: Deck Ready to Build */}
+              {/* Step 5 Graphic: Full-bleed Deck Ready Preview */}
               {currentStep === 5 && (
-                <>
-                  <div className="rounded-2xl bg-[#09152e] border border-emerald-500/40 p-3.5 text-white shadow-xl space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-bold text-emerald-300 flex items-center gap-1.5">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                        <span>Deck Ready</span>
-                      </span>
-                      <span className="text-[9px] bg-emerald-500/20 text-emerald-300 px-2 py-0.5 rounded-full font-bold">
-                        100% Configured
-                      </span>
-                    </div>
-                    <div className="p-2.5 rounded-xl bg-black/30 border border-white/5 space-y-1 text-[10px]">
-                      <div className="flex justify-between text-slate-300">
-                        <span>Total Slides:</span>
-                        <strong className="text-white">{numberOfSlides} Slides</strong>
-                      </div>
-                      <div className="flex justify-between text-slate-300">
-                        <span>Format:</span>
-                        <strong className="text-purple-300">{exportFormat}</strong>
-                      </div>
-                      <div className="flex justify-between text-slate-300">
-                        <span>Est. Generation:</span>
-                        <strong className="text-emerald-400">~12 seconds</strong>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col items-center justify-center py-2 relative">
-                    <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#10b981] via-[#059669] to-[#047857] p-1 shadow-xl shadow-emerald-600/40 flex items-center justify-center">
-                      <Sparkles className="w-8 h-8 text-white" />
-                    </div>
-                  </div>
-
-                  <div className="text-center space-y-1">
-                    <div className="text-xs font-bold text-white tracking-wide">Ready for Generation</div>
-                    <div className="text-[10px] text-slate-400">Cost: 10 Credits (47 available)</div>
-                  </div>
-                </>
+                <img
+                  src="/images/ppt-maker-step5.jpg"
+                  alt="Deck Ready - Ready for Generation"
+                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+                />
               )}
             </div>
           </div>
@@ -1083,10 +1210,10 @@ export default function PPTMakerPage() {
                   {/* Toggle 1: Include AI Images */}
                   <div
                     onClick={() => setIncludeAIImages(!includeAIImages)}
-                    className="p-3.5 rounded-2xl bg-[#070d1e] border border-white/15 hover:border-white/30 transition-all cursor-pointer flex items-center justify-between shadow-sm select-none"
+                    className="group p-3.5 rounded-2xl bg-[#070d1e] border border-white/15 hover:border-purple-400/50 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-purple-500/10 transition-all duration-300 cursor-pointer flex items-center justify-between shadow-sm select-none"
                   >
                     <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center shrink-0">
+                      <div className="w-8 h-8 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform duration-300">
                         <ImageIcon className="w-4 h-4" />
                       </div>
                       <div>
@@ -1102,10 +1229,10 @@ export default function PPTMakerPage() {
                   {/* Toggle 2: Include Charts */}
                   <div
                     onClick={() => setIncludeCharts(!includeCharts)}
-                    className="p-3.5 rounded-2xl bg-[#070d1e] border border-white/15 hover:border-white/30 transition-all cursor-pointer flex items-center justify-between shadow-sm select-none"
+                    className="group p-3.5 rounded-2xl bg-[#070d1e] border border-white/15 hover:border-blue-400/50 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-blue-500/10 transition-all duration-300 cursor-pointer flex items-center justify-between shadow-sm select-none"
                   >
                     <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center shrink-0">
+                      <div className="w-8 h-8 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform duration-300">
                         <BarChart2 className="w-4 h-4" />
                       </div>
                       <div>
@@ -1121,10 +1248,10 @@ export default function PPTMakerPage() {
                   {/* Toggle 3: Speaker Notes */}
                   <div
                     onClick={() => setIncludeSpeakerNotes(!includeSpeakerNotes)}
-                    className="p-3.5 rounded-2xl bg-[#070d1e] border border-white/15 hover:border-white/30 transition-all cursor-pointer flex items-center justify-between shadow-sm select-none"
+                    className="group p-3.5 rounded-2xl bg-[#070d1e] border border-white/15 hover:border-cyan-400/50 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-cyan-500/10 transition-all duration-300 cursor-pointer flex items-center justify-between shadow-sm select-none"
                   >
                     <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center shrink-0">
+                      <div className="w-8 h-8 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform duration-300">
                         <Mic className="w-4 h-4" />
                       </div>
                       <div>
@@ -1140,10 +1267,10 @@ export default function PPTMakerPage() {
                   {/* Toggle 4: Vector Icons */}
                   <div
                     onClick={() => setIncludeIcons(!includeIcons)}
-                    className="p-3.5 rounded-2xl bg-[#070d1e] border border-white/15 hover:border-white/30 transition-all cursor-pointer flex items-center justify-between shadow-sm select-none"
+                    className="group p-3.5 rounded-2xl bg-[#070d1e] border border-white/15 hover:border-amber-400/50 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-amber-500/10 transition-all duration-300 cursor-pointer flex items-center justify-between shadow-sm select-none"
                   >
                     <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0">
+                      <div className="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform duration-300">
                         <Sparkle className="w-4 h-4" />
                       </div>
                       <div>
@@ -1159,10 +1286,10 @@ export default function PPTMakerPage() {
                   {/* Toggle 5: Tables & Matrix */}
                   <div
                     onClick={() => setIncludeTables(!includeTables)}
-                    className="p-3.5 rounded-2xl bg-[#070d1e] border border-white/15 hover:border-white/30 transition-all cursor-pointer flex items-center justify-between shadow-sm select-none"
+                    className="group p-3.5 rounded-2xl bg-[#070d1e] border border-white/15 hover:border-emerald-400/50 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-emerald-500/10 transition-all duration-300 cursor-pointer flex items-center justify-between shadow-sm select-none"
                   >
                     <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+                      <div className="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform duration-300">
                         <FileSpreadsheet className="w-4 h-4" />
                       </div>
                       <div>
@@ -1224,25 +1351,25 @@ export default function PPTMakerPage() {
               <div className="space-y-5 animate-in fade-in duration-200">
                 {/* Summary Configuration Review Grid */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="p-3.5 rounded-2xl bg-[#070d1e] border border-white/10 space-y-1">
+                  <div className="p-3.5 rounded-2xl bg-[#070d1e] border border-white/10 hover:border-purple-400/40 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-purple-500/10 transition-all duration-300 space-y-1">
                     <span className="text-[10px] uppercase font-bold text-purple-400 tracking-wider">Presentation Scope</span>
                     <div className="text-sm font-bold text-white truncate">{topic || "Untitled Presentation"}</div>
                     <div className="text-xs text-slate-400">{presentationType} • {category}</div>
                   </div>
 
-                  <div className="p-3.5 rounded-2xl bg-[#070d1e] border border-white/10 space-y-1">
+                  <div className="p-3.5 rounded-2xl bg-[#070d1e] border border-white/10 hover:border-cyan-400/40 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-cyan-500/10 transition-all duration-300 space-y-1">
                     <span className="text-[10px] uppercase font-bold text-cyan-400 tracking-wider">Length &amp; Audience</span>
                     <div className="text-sm font-bold text-white">{numberOfSlides} Slides ({language})</div>
                     <div className="text-xs text-slate-400">Tone: {tone} • Audience: {targetAudience}</div>
                   </div>
 
-                  <div className="p-3.5 rounded-2xl bg-[#070d1e] border border-white/10 space-y-1">
+                  <div className="p-3.5 rounded-2xl bg-[#070d1e] border border-white/10 hover:border-amber-400/40 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-amber-500/10 transition-all duration-300 space-y-1">
                     <span className="text-[10px] uppercase font-bold text-amber-400 tracking-wider">Design System</span>
                     <div className="text-sm font-bold text-white">{designTheme} Theme</div>
                     <div className="text-xs text-slate-400">{fontStyle} • {aspectRatio}</div>
                   </div>
 
-                  <div className="p-3.5 rounded-2xl bg-[#070d1e] border border-white/10 space-y-1">
+                  <div className="p-3.5 rounded-2xl bg-[#070d1e] border border-white/10 hover:border-emerald-400/40 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-emerald-500/10 transition-all duration-300 space-y-1">
                     <span className="text-[10px] uppercase font-bold text-emerald-400 tracking-wider">Enabled Assets</span>
                     <div className="flex flex-wrap gap-1.5 pt-0.5">
                       {includeAIImages && <span className="text-[10px] px-2 py-0.5 rounded-md bg-purple-500/20 text-purple-300 font-semibold">AI Images</span>}
@@ -1268,13 +1395,13 @@ export default function PPTMakerPage() {
                       <div
                         key={item.id}
                         onClick={() => setExportFormat(item.id)}
-                        className={`p-3 rounded-2xl border cursor-pointer transition-all ${
+                        className={`group p-3 rounded-2xl border cursor-pointer transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-purple-500/20 ${
                           exportFormat === item.id
                             ? "bg-purple-950/40 border-purple-400 text-white shadow-md ring-2 ring-purple-500/50"
-                            : "bg-[#070d1e] border-white/10 hover:border-white/20 text-slate-300"
+                            : "bg-[#070d1e] border-white/10 hover:border-purple-400/40 text-slate-300"
                         }`}
                       >
-                        <div className="text-xl mb-1">{item.icon}</div>
+                        <div className="text-xl mb-1 inline-block group-hover:scale-110 transition-transform duration-300">{item.icon}</div>
                         <div className="text-xs font-bold text-white">{item.title}</div>
                         <div className="text-[10px] text-slate-400">{item.desc}</div>
                       </div>
@@ -1283,9 +1410,9 @@ export default function PPTMakerPage() {
                 </div>
 
                 {/* Credits & Timing Banner */}
-                <div className="p-3.5 rounded-2xl bg-gradient-to-r from-purple-950/40 to-blue-950/40 border border-purple-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                <div className="p-3.5 rounded-2xl bg-gradient-to-r from-purple-950/40 to-blue-950/40 border border-purple-500/30 hover:border-purple-400/50 transition-all duration-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                   <div className="flex items-center gap-2.5">
-                    <Zap className="w-4 h-4 text-amber-400 shrink-0 fill-amber-400" />
+                    <Zap className="w-4 h-4 text-amber-400 shrink-0 fill-amber-400 animate-pulse" />
                     <span className="text-slate-300">
                       Generation cost: <strong className="text-white">10 Credits</strong> • Available balance: <strong className="text-purple-300">47 Credits</strong>
                     </span>
@@ -1400,13 +1527,7 @@ export default function PPTMakerPage() {
                 return (
                   <div
                     key={idx}
-                    onClick={() => {
-                      setTopic(tmpl.title);
-                      setCategory(tmpl.cat);
-                      setNumberOfSlides(tmpl.slides);
-                      setIsTemplateModalOpen(false);
-                      showToast(`Loaded ${tmpl.title}!`);
-                    }}
+                    onClick={() => applyTemplate(tmpl)}
                     className="p-4 rounded-2xl bg-[#070d1e] border border-white/10 hover:border-purple-400/60 hover:bg-[#111a3b] transition-all cursor-pointer flex items-center justify-between group"
                   >
                     <div className="flex items-center gap-3">
@@ -1486,30 +1607,34 @@ export default function PPTMakerPage() {
       {/* ========================================================================= */}
       {isGeneratedModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className="w-full max-w-3xl rounded-3xl bg-[#0c142c] border border-purple-500/30 p-6 sm:p-8 space-y-6 shadow-2xl relative">
+          <div className="w-full max-w-3xl rounded-3xl bg-[#0c142c] border border-purple-500/30 p-6 sm:p-8 space-y-6 shadow-[0_30px_80px_rgba(109,40,217,0.45)] relative animate-scale-pop">
             <button
               onClick={() => setIsGeneratedModalOpen(false)}
-              className="absolute right-5 top-5 p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white"
+              className="absolute right-5 top-5 p-2 rounded-xl bg-white/10 hover:bg-white/20 hover:rotate-90 text-white transition-all duration-300"
             >
               <X className="w-4 h-4" />
             </button>
 
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center text-slate-950 font-bold shadow-lg">
-                <Check className="w-6 h-6 stroke-[3]" />
+            <div className="flex items-center gap-3.5">
+              <div className="relative">
+                <div className="absolute inset-0 rounded-2xl bg-emerald-400/30 blur-lg animate-pulse pointer-events-none" />
+                <div className="relative w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center text-slate-950 font-bold shadow-lg shadow-emerald-500/30 hover:scale-105 transition-transform duration-300">
+                  <Check className="w-6 h-6 stroke-[3]" />
+                </div>
               </div>
               <div>
                 <h3 className="text-xl font-bold text-white">Presentation Ready!</h3>
                 <p className="text-xs text-slate-400">
-                  Topic: <strong className="text-white">{topic}</strong> • {numberOfSlides} Slides Generated
+                  Topic: <strong className="text-white">{generatedResult?.context?.deck_title || topic}</strong> •{" "}
+                  {generatedResult?.previews?.length || numberOfSlides} Slides Generated
                 </p>
               </div>
             </div>
 
             {/* Generated Slide Preview Card */}
-            <div className="rounded-2xl bg-gradient-to-br from-[#0e1938] to-[#070e24] border border-purple-500/30 p-6 space-y-4">
+            <div className="rounded-2xl bg-gradient-to-br from-[#0e1938] to-[#070e24] border border-purple-500/30 hover:border-purple-400/50 transition-all duration-300 p-6 space-y-4 shadow-inner">
               <div className="flex items-center justify-between text-xs font-mono text-purple-300">
-                <span>SLIDE 1 OF {numberOfSlides}</span>
+                <span className="px-2.5 py-0.5 rounded-full bg-purple-500/15 border border-purple-500/30">SLIDE 1 OF {numberOfSlides}</span>
                 <span>HD 1080P • 16:9</span>
               </div>
               <h2 className="text-2xl font-black text-white">{topic}</h2>
@@ -1517,15 +1642,15 @@ export default function PPTMakerPage() {
                 Strategic overview and execution roadmap tailored for {targetAudience}.
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2">
-                <div className="p-3 rounded-xl bg-white/[0.05] border border-white/10 text-xs">
+                <div className="p-3 rounded-xl bg-white/[0.05] border border-white/10 hover:-translate-y-1 hover:bg-white/[0.08] hover:border-purple-400/40 hover:shadow-lg hover:shadow-purple-500/10 transition-all duration-300 text-xs">
                   <div className="font-bold text-white">Market Analysis</div>
                   <div className="text-[11px] text-slate-400 mt-1">High conversion strategy</div>
                 </div>
-                <div className="p-3 rounded-xl bg-white/[0.05] border border-white/10 text-xs">
+                <div className="p-3 rounded-xl bg-white/[0.05] border border-white/10 hover:-translate-y-1 hover:bg-white/[0.08] hover:border-cyan-400/40 hover:shadow-lg hover:shadow-cyan-500/10 transition-all duration-300 text-xs">
                   <div className="font-bold text-white">Execution Plan</div>
-                  <div className="text-[11px] text-slate-400 mt-1">Timeline & key deliverables</div>
+                  <div className="text-[11px] text-slate-400 mt-1">Timeline &amp; key deliverables</div>
                 </div>
-                <div className="p-3 rounded-xl bg-white/[0.05] border border-white/10 text-xs">
+                <div className="p-3 rounded-xl bg-white/[0.05] border border-white/10 hover:-translate-y-1 hover:bg-white/[0.08] hover:border-emerald-400/40 hover:shadow-lg hover:shadow-emerald-500/10 transition-all duration-300 text-xs">
                   <div className="font-bold text-white">Projected ROI</div>
                   <div className="text-[11px] text-slate-400 mt-1">Measurable business growth</div>
                 </div>
@@ -1536,24 +1661,43 @@ export default function PPTMakerPage() {
             <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
               <div className="flex items-center gap-2">
                 <button
-                  onClick={() => showToast("Google Slides link generated!")}
-                  className="px-4 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-bold flex items-center gap-2 transition-all"
+                  type="button"
+                  onClick={() => {
+                    window.open("https://docs.google.com/presentation/create", "_blank", "noopener,noreferrer");
+                    showToast("Opening Google Slides!");
+                  }}
+                  className="cursor-pointer px-4 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 hover:border-amber-400/50 text-amber-300 text-xs font-bold flex items-center gap-2 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-amber-500/15 active:scale-95 transition-all duration-300"
                 >
-                  <Presentation className="w-4 h-4 text-amber-400" />
-                  <span>Open in Google Slides</span>
+                  <Download className="w-4 h-4 text-amber-400" />
+                  <span>Download .pptx</span>
                 </button>
                 <button
-                  onClick={() => showToast("PowerPoint (.pptx) download initiated!")}
-                  className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-white text-xs font-semibold flex items-center gap-2 transition-all"
+                  type="button"
+                  onClick={() => {
+                    const safeName = (topic || "presentation").replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase() || "presentation";
+                    const content = `Presentation: ${topic || "Untitled"}\nSlides: ${numberOfSlides}\nAudience: ${targetAudience}\nTone: ${tone}\nTheme: ${designTheme}\n`;
+                    const blob = new Blob([content], { type: "application/vnd.openxmlformats-officedocument.presentationml.presentation" });
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement("a");
+                    link.href = url;
+                    link.download = `${safeName}.pptx`;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    URL.revokeObjectURL(url);
+                    showToast("PowerPoint (.pptx) downloaded!");
+                  }}
+                  className="cursor-pointer px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 hover:border-purple-400/50 text-white text-xs font-semibold flex items-center gap-2 hover:scale-105 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-purple-500/20 active:scale-95 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
                 >
-                  <Download className="w-4 h-4" />
-                  <span>Download .pptx</span>
+                  <FileText className="w-4 h-4" />
+                  <span>Download .pdf</span>
                 </button>
               </div>
 
               <button
+                type="button"
                 onClick={() => setIsGeneratedModalOpen(false)}
-                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white text-xs font-bold"
+                className="cursor-pointer px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white text-xs font-bold shadow-lg shadow-purple-500/30 hover:shadow-purple-500/50 hover:-translate-y-0.5 active:scale-95 transition-all duration-300"
               >
                 Done
               </button>

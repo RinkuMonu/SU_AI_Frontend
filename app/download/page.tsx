@@ -87,8 +87,11 @@ export default function DownloadPage() {
                   rel="noopener noreferrer"
                   className="h-[54px] sm:h-[60px] bg-black rounded-xl px-5 sm:px-6 flex items-center gap-3 hover:scale-105 transition-transform w-full sm:w-auto justify-center"
                 >
-                  <svg viewBox="0 0 24 24" className="w-7 h-7 sm:w-8 sm:h-8 text-white fill-current shrink-0" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M3.609 1.814L13.792 12 3.61 22.186c-.164-.176-.265-.436-.265-.746V2.56c0-.31.101-.57.264-.746zm10.978 10.932l2.368 2.368-4.887 2.822-1.996-1.996 4.515-3.194zm4.515-3.194l-4.515-3.194 1.996-1.996 4.887 2.822-2.368 2.368zm-5.836 2.477L2.83 2.593c.189-.115.424-.182.68-.182.235 0 .452.057.632.155l14.863 8.58-5.74 5.883zM3.51 22.775c.18.098.397.155.632.155.256 0 .491-.067.68-.182l14.863-8.58-5.74-5.883-10.435 14.49z"/>
+                  <svg viewBox="0 0 24 24" className="w-7 h-7 sm:w-8 sm:h-8 shrink-0" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .609-.92z" fill="#00D2FF" />
+                    <path d="M17.207 8.585L13.792 12l3.415 3.415 3.86-2.206c.69-.394.69-1.024 0-1.418l-3.86-2.206z" fill="#FFD500" />
+                    <path d="M3.609 22.186L13.792 12l3.415 3.415-12.562 7.177c-.41.234-.82.138-1.036-.406z" fill="#FF3A44" />
+                    <path d="M3.609 1.814c.216-.544.626-.64 1.036-.406l12.562 7.177L13.792 12 3.609 1.814z" fill="#00F076" />
                   </svg>
                   <div className="flex flex-col items-start">
                     <span className="text-[10px] text-white/80 font-medium uppercase tracking-wider leading-none">GET IT ON</span>
@@ -114,17 +117,19 @@ export default function DownloadPage() {
             </div>
             
             {/* Right Hero Image */}
-            <div className="w-full lg:w-[55%] relative flex justify-center mt-4 lg:mt-0">
-              <div className="relative md:w-[245px] md:h-[490px] lg:w-[260px] lg:h-[520px] z-20 -rotate-12 translate-x-10 translate-y-10 hidden md:block">
-                <div className="absolute inset-0 bg-black rounded-[38px] border-[8px] border-slate-800 shadow-2xl overflow-hidden shadow-black/50">
-                  <div className="absolute top-0 w-full h-6 bg-black rounded-b-3xl z-10 mx-auto left-0 right-0 max-w-[130px]" />
-                  <img src="/ss.png" alt="App screenshot" className="w-full h-full object-cover opacity-90" />
-                </div>
-              </div>
-              <div className="relative md:absolute w-[240px] h-[480px] sm:w-[260px] sm:h-[520px] md:w-[265px] md:h-[530px] lg:w-[280px] lg:h-[560px] z-30 md:top-0 md:-rotate-6">
-                <div className="absolute inset-0 bg-black rounded-[36px] sm:rounded-[40px] border-[8px] sm:border-[9px] border-black shadow-2xl overflow-hidden shadow-indigo-500/20">
+            <div className="w-full lg:w-[55%] relative flex items-center justify-center gap-6 lg:gap-8 mt-6 lg:mt-0 md:min-h-[540px] lg:min-h-[580px]">
+              {/* Front Phone (Splash Screen) */}
+              <div className="relative w-[240px] h-[480px] sm:w-[260px] sm:h-[520px] md:w-[250px] md:h-[505px] lg:w-[265px] lg:h-[535px] z-30 md:-rotate-3 transition-transform duration-500 hover:rotate-0 hover:-translate-y-2 shrink-0">
+                <div className="absolute inset-0 bg-black rounded-[36px] sm:rounded-[40px] border-[8px] sm:border-[9px] border-black shadow-2xl overflow-hidden shadow-indigo-500/25">
                   <div className="absolute top-0 w-full h-6 bg-black rounded-b-2xl sm:rounded-b-3xl z-10 mx-auto left-0 right-0 max-w-[120px] sm:max-w-[140px]" />
                   <img src="/splash.png" alt="App splash" className="w-full h-full object-cover" />
+                </div>
+              </div>
+              {/* Back Phone (App Screenshot) */}
+              <div className="relative w-[235px] h-[475px] lg:w-[255px] lg:h-[515px] z-20 md:rotate-3 md:translate-y-6 hidden md:block transition-transform duration-500 hover:rotate-0 hover:translate-y-4 shrink-0">
+                <div className="absolute inset-0 bg-black rounded-[38px] border-[8px] border-slate-800 shadow-2xl overflow-hidden shadow-black/40">
+                  <div className="absolute top-0 w-full h-6 bg-black rounded-b-3xl z-10 mx-auto left-0 right-0 max-w-[130px]" />
+                  <img src="/ss.png" alt="App screenshot" className="w-full h-full object-cover" />
                 </div>
               </div>
             </div>
@@ -279,7 +284,12 @@ export default function DownloadPage() {
                         rel="noopener noreferrer"
                         className="min-h-[48px] h-[48px] bg-black rounded-xl w-full sm:flex-1 flex items-center justify-center gap-2 hover:scale-105 transition-transform px-4"
                      >
-                        <Play className="w-4 h-4 text-white fill-current shrink-0" />
+                        <svg viewBox="0 0 24 24" className="w-5 h-5 shrink-0" xmlns="http://www.w3.org/2000/svg">
+                          <path d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .609-.92z" fill="#00D2FF" />
+                          <path d="M17.207 8.585L13.792 12l3.415 3.415 3.86-2.206c.69-.394.69-1.024 0-1.418l-3.86-2.206z" fill="#FFD500" />
+                          <path d="M3.609 22.186L13.792 12l3.415 3.415-12.562 7.177c-.41.234-.82.138-1.036-.406z" fill="#FF3A44" />
+                          <path d="M3.609 1.814c.216-.544.626-.64 1.036-.406l12.562 7.177L13.792 12 3.609 1.814z" fill="#00F076" />
+                        </svg>
                         <div className="flex flex-col items-start">
                            <span className="text-[8px] text-white/80 font-medium leading-none">GET IT ON</span>
                            <span className="text-sm text-white font-semibold leading-tight whitespace-nowrap">Google Play</span>
@@ -291,7 +301,7 @@ export default function DownloadPage() {
                         rel="noopener noreferrer"
                         className="min-h-[48px] h-[48px] bg-black rounded-xl w-full sm:flex-1 flex items-center justify-center gap-2 hover:scale-105 transition-transform px-4"
                      >
-                        <svg viewBox="0 0 24 24" className="w-4 h-4 text-white fill-current shrink-0" xmlns="http://www.w3.org/2000/svg">
+                        <svg viewBox="0 0 24 24" className="w-5 h-5 text-white fill-current shrink-0" xmlns="http://www.w3.org/2000/svg">
                           <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.19 2.31-.88 3.5-.8 1.56.03 2.88.54 3.92 1.44-2.58 1.63-2.12 4.79.52 5.86-1.01 2.36-2.1 4.54-3.02 5.67zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/>
                         </svg>
                         <div className="flex flex-col items-start">

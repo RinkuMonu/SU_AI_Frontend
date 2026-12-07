@@ -389,7 +389,7 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
             </Button>
           )}
           <Button variant="default" size="sm" asChild>
-            <a href="https://play.google.com/store/apps/details?id=com.dhandagrow" target="_blank" rel="noopener noreferrer">Get the App</a>
+            <Link href="/download">Get the App</Link>
           </Button>
         </div>
 

@@ -24,8 +24,6 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { subscriptionService } from "@/services/subscription.service";
-import { format } from "date-fns";
-import { SubscriptionHeaderNav } from "@/components/plans/SubscriptionHeaderNav";
 import { paymentService, CreatePaymentResponse } from "@/services/payment.service";
 import { Subscription, PlanConfig } from "@/types/subscription";
 import {
@@ -55,9 +53,6 @@ export default function SubscriptionPage() {
   const [upgradeSuccess, setUpgradeSuccess] = useState<string | null>(null);
   const [upgradeError, setUpgradeError] = useState<string | null>(null);
   const [generatingReport, setGeneratingReport] = useState<boolean>(false);
-  const [isExportStatementOpen, setIsExportStatementOpen] = useState<boolean>(false);
-  const [isClosingExportStatement, setIsClosingExportStatement] = useState<boolean>(false);
-  const [exportStatementSuccess, setExportStatementSuccess] = useState<boolean>(false);
   const [isCreatingPayment, setIsCreatingPayment] = useState<boolean>(false);
   const [paymentFailurePopup, setPaymentFailurePopup] = useState<{
     open: boolean;
@@ -268,185 +263,27 @@ export default function SubscriptionPage() {
     router.push(`/checkout?plan=${encodeURIComponent(plan.id)}&cycle=${encodeURIComponent(selectedCycle)}`);
   };
 
-  const openExportStatementDialog = () => {
-    setExportStatementSuccess(false);
-    setUpgradeError(null);
-    setIsClosingExportStatement(false);
-    setIsExportStatementOpen(true);
-  };
-
-  const closeExportStatementDialog = () => {
-    if (generatingReport) return;
-    setIsClosingExportStatement(true);
-    setTimeout(() => {
-      setIsExportStatementOpen(false);
-      setIsClosingExportStatement(false);
-      setExportStatementSuccess(false);
-    }, 220);
-  };
-
   const handleGenerateReport = async () => {
     try {
       setGeneratingReport(true);
       setUpgradeError(null);
-      setExportStatementSuccess(false);
-
       const reportData = await subscriptionService.getBillingReport();
-      const txList: any[] = Array.isArray(reportData?.payment_transactions)
-        ? reportData.payment_transactions
-        : [];
-      const activeSub = reportData?.subscription || subscription || {};
-      const planLabel = String(
-        activeSub?.plan_display_name || activeSub?.plan_name || "Free Plan"
-      );
-      const billingStatus = String(activeSub?.status || "active");
-      const billingCycle = String(activeSub?.billing_cycle || "monthly");
-      const creditsRemaining =
-        reportData?.credits_remaining ??
-        activeSub?.credits_remaining ??
-        0;
-
-      const { default: jsPDF } = await import("jspdf");
-      const { default: autoTable } = await import("jspdf-autotable");
-
-      const doc = new jsPDF({
-        orientation: "landscape",
-        unit: "pt",
-        format: "a4",
+      const blob = new Blob([JSON.stringify(reportData, null, 2)], {
+        type: "application/json",
       });
-
-      const pageWidth = doc.internal.pageSize.getWidth();
-
-      // Header Banner
-      doc.setFillColor(15, 23, 42);
-      doc.rect(0, 0, pageWidth, 84, "F");
-
-      doc.setTextColor(255, 255, 255);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(18);
-      doc.text("DhandaGrow AI - Billing & Subscription Statement", 40, 38);
-
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(10);
-      doc.setTextColor(203, 213, 225);
-      doc.text(
-        `Generated: ${format(new Date(), "dd MMM yyyy, hh:mm a")}  |  Plan: ${planLabel} (${billingCycle})  |  Status: ${billingStatus}  |  Credits Remaining: ${Number(creditsRemaining).toLocaleString()}`,
-        40,
-        60
-      );
-
-      // Summary Pills Row
-      const totalPaid = txList
-        .filter((tx) => {
-          const s = String(tx?.status || "").toLowerCase();
-          return s === "paid" || s === "captured" || s === "success" || s === "completed";
-        })
-        .reduce((acc, tx) => acc + Number(tx?.amount_rupees || 0), 0);
-
-      autoTable(doc, {
-        startY: 102,
-        head: [["Current Plan", "Billing Cycle", "Account Status", "Credits Remaining", "Transactions Count", "Total Settled"]],
-        body: [[
-          planLabel,
-          billingCycle.toUpperCase(),
-          billingStatus.toUpperCase(),
-          Number(creditsRemaining).toLocaleString(),
-          String(txList.length),
-          `Rs. ${totalPaid.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
-        ]],
-        styles: {
-          fontSize: 9,
-          cellPadding: 7,
-          textColor: [30, 41, 59],
-          fontStyle: "bold",
-        },
-        headStyles: {
-          fillColor: [124, 58, 237],
-          textColor: [255, 255, 255],
-          fontStyle: "bold",
-        },
-        margin: { left: 40, right: 40 },
-      });
-
-      const summaryEndY = (doc as any).lastAutoTable?.finalY || 165;
-
-      const tableRows =
-        txList.length > 0
-          ? txList.map((tx: any, idx: number) => {
-              const dt = tx?.created_at
-                ? format(new Date(tx.created_at), "dd MMM yyyy, HH:mm")
-                : "-";
-              const amt = Number(tx?.amount_rupees || 0).toFixed(2);
-              return [
-                String(idx + 1),
-                dt,
-                String(tx?.razorpay_order_id || tx?.order_id || tx?.id || "-"),
-                String(tx?.plan_display_name || tx?.plan_name || planLabel),
-                String(tx?.billing_cycle || billingCycle),
-                String(tx?.payment_type || "subscription"),
-                String(tx?.payment_method || tx?.method || "Online"),
-                `Rs. ${amt}`,
-                String(tx?.status || "pending").toUpperCase(),
-              ];
-            })
-          : [[
-              "1",
-              format(new Date(), "dd MMM yyyy, HH:mm"),
-              "-",
-              planLabel,
-              billingCycle,
-              "subscription",
-              "-",
-              "Rs. 0.00",
-              "NO TRANSACTIONS YET",
-            ]];
-
-      autoTable(doc, {
-        startY: summaryEndY + 18,
-        head: [["#", "Date", "Order / Ref ID", "Plan", "Cycle", "Type", "Method", "Amount", "Status"]],
-        body: tableRows,
-        styles: {
-          fontSize: 8.5,
-          cellPadding: 6,
-          textColor: [30, 41, 59],
-          lineColor: [226, 232, 240],
-          lineWidth: 0.5,
-        },
-        headStyles: {
-          fillColor: [30, 41, 59],
-          textColor: [255, 255, 255],
-          fontStyle: "bold",
-        },
-        alternateRowStyles: {
-          fillColor: [248, 250, 252],
-        },
-        margin: { left: 40, right: 40 },
-      });
-
-      const pageCount = doc.getNumberOfPages();
-      for (let i = 1; i <= pageCount; i++) {
-        doc.setPage(i);
-        doc.setFontSize(8);
-        doc.setTextColor(100, 116, 139);
-        doc.text(
-          `DhandaGrow AI Billing Statement - Page ${i} of ${pageCount}`,
-          40,
-          doc.internal.pageSize.getHeight() - 18
-        );
-      }
-
-      const fileName = `DhandaGrow_Billing_Statement_${format(new Date(), "yyyyMMdd_HHmm")}.pdf`;
-      doc.save(fileName);
-
-      setExportStatementSuccess(true);
-      setUpgradeSuccess("Billing statement PDF generated and downloaded successfully!");
-      setTimeout(() => {
-        closeExportStatementDialog();
-      }, 850);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `billing-report-${new Date().toISOString().split("T")[0]}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      setUpgradeSuccess("Billing report generated and downloaded successfully!");
     } catch (err: any) {
       console.error("Failed to generate billing report", err);
       setUpgradeError(
-        err?.response?.data?.detail || "Failed to generate PDF billing statement."
+        err?.response?.data?.detail || "Failed to generate billing report from server."
       );
     } finally {
       setGeneratingReport(false);
@@ -504,12 +341,46 @@ export default function SubscriptionPage() {
           </p>
         </div>
 
-        <SubscriptionHeaderNav
-          activeTab="plan"
-          exportLabel="Export Statement"
-          onExport={openExportStatementDialog}
-          exporting={generatingReport}
-        />
+        {/* Navigation Tabs (1st: Plan, 2nd: Transaction & AutoPay, 3rd: Credit) */}
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <Link
+            href="/subscription"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-white bg-brand-purple/20 border border-brand-purple/50 shadow-sm transition-all"
+          >
+            <Crown className="w-3.5 h-3.5 text-brand-purple" />
+            <span>Plan</span>
+          </Link>
+
+          <Link
+            href="/subscription/transactions"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-text-muted hover:text-white bg-surface border border-border hover:border-brand-purple/40 transition-all cursor-pointer shadow-sm"
+          >
+            <FileText className="w-3.5 h-3.5 text-brand-purple" />
+            <span>Transaction &amp; AutoPay</span>
+          </Link>
+
+          <Link
+            href="/subscription/credits"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-text-muted hover:text-white bg-surface border border-border hover:border-brand-purple/40 transition-all cursor-pointer shadow-sm"
+          >
+            <Zap className="w-3.5 h-3.5 text-brand-purple fill-brand-purple" />
+            <span>Credit</span>
+          </Link>
+
+          <Button
+            onClick={handleGenerateReport}
+            disabled={generatingReport}
+            variant="outline"
+            className="border-border hover:bg-surface-elevated text-white text-xs shrink-0 flex items-center gap-1.5 cursor-pointer"
+          >
+            {generatingReport ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin text-purple-400" />
+            ) : (
+              <Download className="w-3.5 h-3.5 text-purple-400" />
+            )}
+            <span>Export Statement</span>
+          </Button>
+        </div>
       </div>
 
       {upgradeSuccess && (
@@ -880,148 +751,6 @@ export default function SubscriptionPage() {
           </div>
         </div>
       )}
-
-      {/* Animated Export Statement PDF Dialog (Scale Pop + Soft Focus) */}
-      {isExportStatementOpen && (
-        <div
-          onClick={closeExportStatementDialog}
-          className={`fixed inset-0 z-[120] flex items-center justify-center p-4 bg-black/65 ${
-            isClosingExportStatement ? "sub-export-backdrop-out" : "sub-export-backdrop-in"
-          }`}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className={`relative w-full max-w-[360px] rounded-3xl bg-[#111322]/95 border border-white/15 p-6 text-center shadow-[0_24px_70px_rgba(0,0,0,0.65)] ${
-              isClosingExportStatement ? "sub-export-dialog-out" : "sub-export-dialog-in"
-            }`}
-          >
-            <div className="w-12 h-12 rounded-2xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center mx-auto mb-3.5">
-              {exportStatementSuccess ? (
-                <CheckCircle2 className="w-5 h-5 text-emerald-400 animate-in zoom-in duration-200" />
-              ) : generatingReport ? (
-                <Loader2 className="w-5 h-5 text-purple-400 animate-spin" />
-              ) : (
-                <FileText className="w-5 h-5 text-purple-400" />
-              )}
-            </div>
-
-            <h3 className="text-base font-bold text-white tracking-tight">
-              {exportStatementSuccess ? "Statement Downloaded!" : "Export Statement as PDF?"}
-            </h3>
-            <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">
-              {exportStatementSuccess ? (
-                "Your billing & subscription statement PDF has been downloaded."
-              ) : (
-                <>
-                  Download your{" "}
-                  <span className="text-slate-200 font-medium">
-                    Billing &amp; Subscription Statement
-                  </span>{" "}
-                  including active plan, credits, and transaction history as a formatted PDF file.
-                </>
-              )}
-            </p>
-
-            <div className="mt-5 grid grid-cols-2 gap-2.5">
-              <button
-                type="button"
-                onClick={closeExportStatementDialog}
-                disabled={generatingReport}
-                className="px-4 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold text-slate-200 transition-all duration-200 hover:-translate-y-0.5 active:scale-95 disabled:opacity-50 cursor-pointer"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleGenerateReport}
-                disabled={generatingReport || exportStatementSuccess}
-                className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-purple-500 to-fuchsia-500 hover:from-purple-400 hover:to-fuchsia-400 text-xs font-semibold text-white shadow-lg shadow-purple-500/30 transition-all duration-200 hover:-translate-y-0.5 active:scale-95 disabled:opacity-60 flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                {generatingReport ? (
-                  <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    <span>Exporting...</span>
-                  </>
-                ) : exportStatementSuccess ? (
-                  <>
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>Exported</span>
-                  </>
-                ) : (
-                  <>
-                    <Download className="w-3.5 h-3.5" />
-                    <span>Export PDF</span>
-                  </>
-                )}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      <style jsx>{`
-        @keyframes subExportBackdropIn {
-          from {
-            opacity: 0;
-            backdrop-filter: blur(0px);
-          }
-          to {
-            opacity: 1;
-            backdrop-filter: blur(10px);
-          }
-        }
-        @keyframes subExportBackdropOut {
-          from {
-            opacity: 1;
-            backdrop-filter: blur(10px);
-          }
-          to {
-            opacity: 0;
-            backdrop-filter: blur(0px);
-          }
-        }
-        @keyframes subExportScalePopIn {
-          0% {
-            opacity: 0;
-            transform: scale(0.72);
-            filter: blur(8px);
-          }
-          65% {
-            opacity: 1;
-            transform: scale(1.035);
-            filter: blur(0px);
-          }
-          100% {
-            opacity: 1;
-            transform: scale(1);
-            filter: blur(0px);
-          }
-        }
-        @keyframes subExportScalePopOut {
-          0% {
-            opacity: 1;
-            transform: scale(1);
-            filter: blur(0px);
-          }
-          100% {
-            opacity: 0;
-            transform: scale(0.72);
-            filter: blur(6px);
-          }
-        }
-        .sub-export-backdrop-in {
-          animation: subExportBackdropIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
-        .sub-export-backdrop-out {
-          animation: subExportBackdropOut 0.22s cubic-bezier(0.4, 0, 1, 1) forwards;
-        }
-        .sub-export-dialog-in {
-          animation: subExportScalePopIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
-        .sub-export-dialog-out {
-          animation: subExportScalePopOut 0.22s cubic-bezier(0.4, 0, 1, 1) forwards;
-        }
-      `}</style>
     </div>
   );
 }
