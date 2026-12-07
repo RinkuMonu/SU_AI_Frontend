@@ -54,20 +54,20 @@ export default async function LegalPage({ params }: { params: Promise<{ slug: st
         <div className="absolute -bottom-40 left-1/3 w-72 sm:w-96 h-72 sm:h-96 bg-pink-600/10 rounded-full blur-[120px] sm:blur-[140px]" />
       </div>
 
-      <div className="relative z-10 pt-24 pb-16 sm:pt-28 sm:pb-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 pt-20 pb-12 sm:pt-24 sm:pb-16 lg:pt-28 lg:pb-20 max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
         
         {/* Breadcrumb & Navigation */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 sm:mb-8">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 mb-5 sm:mb-8">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 text-sm text-slate-400 hover:text-white transition-colors w-fit"
+            className="inline-flex items-center gap-2 text-xs sm:text-sm text-slate-400 hover:text-white transition-colors w-fit shrink-0"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Back to Home</span>
           </Link>
 
           {/* Quick legal tabs */}
-          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 sm:overflow-x-auto py-1">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 py-1">
             {navPolicies.map((p) => (
               <Link
                 key={p.slug}
@@ -85,30 +85,30 @@ export default async function LegalPage({ params }: { params: Promise<{ slug: st
         </div>
 
         {/* Hero Header Card */}
-        <div className="bg-gradient-to-b from-white/[0.07] to-white/[0.02] border border-white/10 rounded-2xl sm:rounded-3xl p-5 sm:p-10 mb-8 sm:mb-10 shadow-2xl relative overflow-hidden backdrop-blur-xl">
-          <div className="absolute top-0 right-0 w-64 sm:w-80 h-64 sm:h-80 bg-gradient-to-bl from-pink-500/10 via-purple-500/10 to-transparent rounded-full blur-3xl pointer-events-none" />
+        <div className="bg-gradient-to-b from-white/[0.07] to-white/[0.02] border border-white/10 rounded-2xl sm:rounded-3xl p-4 sm:p-7 md:p-10 mb-6 sm:mb-10 shadow-2xl relative overflow-hidden backdrop-blur-xl">
+          <div className="absolute top-0 right-0 w-48 sm:w-80 h-48 sm:h-80 bg-gradient-to-bl from-pink-500/10 via-purple-500/10 to-transparent rounded-full blur-3xl pointer-events-none" />
 
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-4">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-500/10 border border-pink-500/20 text-pink-400 text-xs font-semibold">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-3 sm:mb-4">
+            <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-pink-500/10 border border-pink-500/20 text-pink-400 text-[11px] sm:text-xs font-semibold">
               <ShieldCheck className="w-3.5 h-3.5 shrink-0" /> Official Legal Document
             </span>
             {policy.lastUpdated && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-slate-300 text-xs font-medium">
+              <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-white/5 border border-white/10 text-slate-300 text-[11px] sm:text-xs font-medium">
                 <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" /> Effective & Last Updated: {policy.lastUpdated}
               </span>
             )}
             {policy.poweredBy && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-300 text-xs font-medium">
+              <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-300 text-[11px] sm:text-xs font-medium">
                 <Building2 className="w-3.5 h-3.5 shrink-0" /> Powered by {policy.poweredBy}
               </span>
             )}
           </div>
 
-          <h1 className="text-2xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-white mb-3 sm:mb-4">
+          <h1 className="text-xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold tracking-tight text-white mb-2.5 sm:mb-4 break-words">
             {policy.title}
           </h1>
 
-          <p className="text-sm sm:text-base md:text-lg text-slate-300 leading-relaxed max-w-4xl font-normal">
+          <p className="text-xs sm:text-base md:text-lg text-slate-300 leading-relaxed max-w-4xl font-normal break-words">
             {policy.content.introduction}
           </p>
         </div>
@@ -155,11 +155,11 @@ export default async function LegalPage({ params }: { params: Promise<{ slug: st
                   </div>
                   <div className="flex items-start gap-2 text-slate-400">
                     <MapPin className="w-4 h-4 text-purple-400 shrink-0 mt-0.5" />
-                    <span>{policy.company.address}</span>
+                    <span className="min-w-0 break-words">{policy.company.address}</span>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
                     <Mail className="w-4 h-4 text-purple-400 shrink-0" />
-                    <a href={`mailto:${policy.company.email}`} className="text-purple-300 hover:underline">
+                    <a href={`mailto:${policy.company.email}`} className="text-purple-300 hover:underline break-all min-w-0">
                       {policy.company.email}
                     </a>
                   </div>
@@ -169,11 +169,11 @@ export default async function LegalPage({ params }: { params: Promise<{ slug: st
                       {policy.company.mobile}
                     </a>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
                     <Globe className="w-4 h-4 text-purple-400 shrink-0" />
-                    <a href={policy.website || 'https://dhandagrow.com'} target="_blank" rel="noopener noreferrer" className="text-purple-300 hover:underline flex items-center gap-1">
+                    <a href={policy.website || 'https://dhandagrow.com'} target="_blank" rel="noopener noreferrer" className="text-purple-300 hover:underline flex items-center gap-1 break-all min-w-0">
                       {policy.website || 'https://dhandagrow.com'}
-                      <ExternalLink className="w-3 h-3" />
+                      <ExternalLink className="w-3 h-3 shrink-0" />
                     </a>
                   </div>
                 </div>
@@ -189,19 +189,19 @@ export default async function LegalPage({ params }: { params: Promise<{ slug: st
                 <section
                   key={index}
                   id={`section-${secNumber}`}
-                  className="bg-white/[0.03] border border-white/10 rounded-2xl p-5 sm:p-8 backdrop-blur-md hover:border-white/20 transition-all scroll-mt-24 shadow-lg group"
+                  className="bg-white/[0.03] border border-white/10 rounded-2xl p-4 sm:p-6 md:p-8 backdrop-blur-md hover:border-white/20 transition-all scroll-mt-24 shadow-lg group"
                 >
                   <div className="flex items-baseline gap-2.5 sm:gap-3 mb-3 sm:mb-4 border-b border-white/5 pb-3">
-                    <span className="font-mono text-sm sm:text-base font-bold text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-pink-500">
+                    <span className="font-mono text-sm sm:text-base font-bold text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-pink-500 shrink-0">
                       {String(secNumber).padStart(2, '0')}.
                     </span>
-                    <h2 className="text-lg sm:text-2xl font-bold text-white tracking-tight group-hover:text-pink-300 transition-colors">
+                    <h2 className="text-base sm:text-xl md:text-2xl font-bold text-white tracking-tight group-hover:text-pink-300 transition-colors break-words min-w-0">
                       {section.title}
                     </h2>
                   </div>
 
                   {section.content && (
-                    <div className="text-slate-300 leading-relaxed text-sm sm:text-base whitespace-pre-line space-y-3 font-normal">
+                    <div className="text-slate-300 leading-relaxed text-xs sm:text-sm md:text-base whitespace-pre-line space-y-3 font-normal break-words">
                       {section.content}
                     </div>
                   )}
@@ -209,7 +209,7 @@ export default async function LegalPage({ params }: { params: Promise<{ slug: st
                   {/* Section 2 Plans Table for Credit Policy */}
                   {policy.slug === 'credit-policy' && secNumber === 2 && (
                     <div className="mt-4 overflow-x-auto rounded-xl border border-white/10 bg-white/[0.02]">
-                      <table className="w-full text-left text-xs sm:text-sm">
+                      <table className="w-full min-w-[460px] text-left text-xs sm:text-sm">
                         <thead>
                           <tr className="border-b border-white/10 bg-white/5 text-slate-300 font-semibold">
                             <th className="py-3 px-4">Plan</th>
@@ -293,11 +293,11 @@ export default async function LegalPage({ params }: { params: Promise<{ slug: st
 
                   {/* Render standard items for non-table sections or non-credit-policy */}
                   {!(policy.slug === 'credit-policy' && (secNumber === 2 || secNumber === 3)) && section.items && section.items.length > 0 && (
-                    <ul className="space-y-2.5 mt-4 text-slate-300 text-sm sm:text-base">
+                    <ul className="space-y-2.5 mt-4 text-slate-300 text-xs sm:text-sm md:text-base">
                       {section.items.map((item, itemIndex) => (
-                        <li key={itemIndex} className="flex items-start gap-3 leading-relaxed">
+                        <li key={itemIndex} className="flex items-start gap-2.5 sm:gap-3 leading-relaxed">
                           <div className="mt-2 w-1.5 h-1.5 rounded-full bg-gradient-to-r from-pink-500 to-purple-500 shrink-0 shadow-sm" />
-                          <span>{item}</span>
+                          <span className="min-w-0 break-words">{item}</span>
                         </li>
                       ))}
                     </ul>

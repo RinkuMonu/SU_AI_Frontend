@@ -284,13 +284,13 @@ export default function SelectRolePage() {
   }
 
   return (
-    <div className="min-h-[100dvh] overflow-x-hidden overflow-y-auto relative bg-[#090A15] text-white flex flex-col justify-between selection:bg-brand-purple selection:text-white">
+    <div className="h-[100dvh] overflow-x-hidden overflow-y-auto relative bg-[#090A15] text-white flex flex-col justify-between selection:bg-brand-purple selection:text-white">
       {/* Background radial gradient glow effects matching the reference design */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-gradient-to-b from-[#6B21A8]/25 via-[#BE32FF]/10 to-transparent blur-[120px] pointer-events-none -z-10" />
       <div className="absolute bottom-0 right-1/4 w-[450px] h-[300px] bg-gradient-to-tl from-[#F0449B]/15 via-[#FC9A5D]/10 to-transparent blur-[100px] pointer-events-none -z-10" />
 
       {/* Main Content Container */}
-      <main className="w-full max-w-5xl lg:max-w-6xl mx-auto px-4 sm:px-8 py-4 sm:py-6 flex-1 flex flex-col justify-between">
+      <main className="w-full max-w-5xl lg:max-w-6xl mx-auto px-4 sm:px-8 pt-4 pb-8 sm:py-6 flex-1 flex flex-col justify-between">
         {/* Top Header Bar - Clean navigation, no sign in / sign up buttons */}
         <header className="flex items-center justify-between mb-2 sm:mb-4 shrink-0">
           <button

@@ -228,7 +228,7 @@ export default function AnalyticsPage() {
   }, [data?.marketing_score?.score]);
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-500 pb-16">
+    <div className="space-y-6 animate-in fade-in duration-500 pb-16 overflow-x-hidden">
       {/* Visual Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-5">
         <div className="flex items-center gap-3">

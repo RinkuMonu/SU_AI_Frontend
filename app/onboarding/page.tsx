@@ -5026,10 +5026,10 @@ export default function OnboardingPage() {
           SCREEN 2: CHOOSE YOUR BUSINESS SERVICES (New Screen)
       ══════════════════════════════════════════════════════════════════════ */}
       {currentStepObj.id === "business_services" && (
-        <div className="w-full max-w-5xl mx-auto py-4 sm:py-6 flex flex-col justify-between min-h-[540px] sm:min-h-[580px] animate-in fade-in duration-400 relative z-10 px-4 sm:px-6">
+        <div className="w-full max-w-5xl mx-auto py-3 sm:py-6 pb-8 flex flex-col justify-between min-h-[540px] sm:min-h-[580px] animate-in fade-in duration-400 relative z-10 px-3 sm:px-6">
           <div>
             {/* Top Bar: Back button + Long Gradient Progress Bar (Image 4) */}
-            <div className="flex items-center w-full mb-6">
+            <div className="flex items-center w-full mb-4 sm:mb-6">
               <button
                 type="button"
                 onClick={handleServicesBack}
@@ -5038,7 +5038,7 @@ export default function OnboardingPage() {
               >
                 <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
               </button>
-              <div className="flex-1 h-1.5 sm:h-2 bg-slate-800 rounded-full overflow-hidden ml-4 sm:ml-6">
+              <div className="flex-1 h-1.5 sm:h-2 bg-slate-800 rounded-full overflow-hidden ml-4 sm:ml-6 mr-12 sm:mr-14">
                 <div
                   className="h-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] via-[#be32ff] to-[#7d36fa] rounded-full transition-all duration-500 shadow-[0_0_10px_rgba(240,68,155,0.5)]"
                   style={{ width: "25%" }}
@@ -5047,8 +5047,8 @@ export default function OnboardingPage() {
             </div>
 
             {/* Heading & Subtitle Area (Image 4) */}
-            <div className="mb-6 text-left">
-              <h1 className="text-2xl sm:text-3xl font-normal text-white tracking-tight">
+            <div className="mb-4 sm:mb-6 text-left">
+              <h1 className="text-xl sm:text-3xl font-normal text-white tracking-tight">
                 Choose your{" "}
                 <span className="font-normal bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] via-[#be32ff] to-[#7d36fa] bg-clip-text text-transparent">
                   business services
@@ -5060,9 +5060,9 @@ export default function OnboardingPage() {
             </div>
 
             {/* Services Cards: 4 Top Row + 4 Bottom Row (with Coming Soon state) */}
-            <div className="space-y-4 sm:space-y-6 my-3 sm:my-4">
+            <div className="space-y-2.5 sm:space-y-6 my-2 sm:my-4">
               {/* Row 1: Top 4 Cards */}
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-5 md:gap-6">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-5 md:gap-6">
                 {BUSINESS_SERVICES_OPTIONS.slice(0, 4).map((srv) => {
                   const isComingSoon = Boolean((srv as any).comingSoon);
                   const isSelected = !isComingSoon && selectedServices.includes(srv.id);
@@ -5076,7 +5076,7 @@ export default function OnboardingPage() {
                           handleToggleService(srv.id);
                         }
                       }}
-                      className={`p-4 sm:p-5 rounded-2xl border transition-all duration-200 flex flex-col justify-start min-h-[150px] sm:min-h-[164px] relative select-none ${
+                      className={`p-3 sm:p-5 rounded-xl sm:rounded-2xl border transition-all duration-200 flex flex-col justify-start min-h-[126px] sm:min-h-[164px] relative select-none ${
                         isComingSoon
                           ? "bg-[#0d1424]/70 border-slate-800/60 opacity-60 cursor-not-allowed"
                           : isSelected
@@ -5084,21 +5084,21 @@ export default function OnboardingPage() {
                             : "bg-[#10172B] border-slate-800 hover:border-slate-700 hover:bg-[#131C36] cursor-pointer"
                       }`}
                     >
-                      <div className="flex items-start justify-between w-full mb-3.5">
-                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${srv.iconBg} ${isComingSoon ? "opacity-60" : ""}`}>
-                          <IconComp className={`w-5 h-5 ${srv.iconColor}`} fill="currentColor" fillOpacity={0.25} />
+                      <div className="flex items-start justify-between w-full mb-2.5 sm:mb-3.5 gap-1">
+                        <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl flex items-center justify-center shrink-0 ${srv.iconBg} ${isComingSoon ? "opacity-60" : ""}`}>
+                          <IconComp className={`w-4 h-4 sm:w-5 sm:h-5 ${srv.iconColor}`} fill="currentColor" fillOpacity={0.25} />
                         </div>
                         {isComingSoon && (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-gradient-to-r from-[#be32ff]/20 to-[#f0449b]/20 text-purple-200 border border-purple-500/30 shadow-xs">
+                          <span className="px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-medium bg-gradient-to-r from-[#be32ff]/20 to-[#f0449b]/20 text-purple-200 border border-purple-500/30 shadow-xs whitespace-nowrap">
                             Coming Soon
                           </span>
                         )}
                       </div>
-                      <div className="flex-1 flex flex-col justify-start">
-                        <h3 className={`text-sm sm:text-base font-normal tracking-normal leading-snug ${isComingSoon ? "text-slate-400" : "text-white"}`}>
+                      <div className="flex-1 flex flex-col justify-start min-w-0">
+                        <h3 className={`text-xs sm:text-base font-normal tracking-normal leading-snug ${isComingSoon ? "text-slate-400" : "text-white"}`}>
                           {srv.title}
                         </h3>
-                        <p className="text-[11px] sm:text-xs text-slate-400 mt-1.5 leading-snug font-normal line-clamp-2">
+                        <p className="text-[10px] sm:text-xs text-slate-400 mt-1 sm:mt-1.5 leading-snug font-normal line-clamp-2">
                           {srv.desc}
                         </p>
                       </div>
@@ -5108,7 +5108,7 @@ export default function OnboardingPage() {
               </div>
 
               {/* Row 2: Bottom 4 Cards (Leads, CRM, AI Marketing Agent as Coming Soon) */}
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-5 md:gap-6">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-5 md:gap-6">
                 {BUSINESS_SERVICES_OPTIONS.slice(4).map((srv) => {
                   const isComingSoon = Boolean((srv as any).comingSoon);
                   const isSelected = !isComingSoon && selectedServices.includes(srv.id);
@@ -5122,7 +5122,7 @@ export default function OnboardingPage() {
                           handleToggleService(srv.id);
                         }
                       }}
-                      className={`p-4 sm:p-5 rounded-2xl border transition-all duration-200 flex flex-col justify-start min-h-[150px] sm:min-h-[164px] relative select-none ${
+                      className={`p-3 sm:p-5 rounded-xl sm:rounded-2xl border transition-all duration-200 flex flex-col justify-start min-h-[126px] sm:min-h-[164px] relative select-none ${
                         isComingSoon
                           ? "bg-[#0d1424]/70 border-slate-800/60 opacity-60 cursor-not-allowed"
                           : isSelected
@@ -5130,21 +5130,21 @@ export default function OnboardingPage() {
                             : "bg-[#10172B] border-slate-800 hover:border-slate-700 hover:bg-[#131C36] cursor-pointer"
                       }`}
                     >
-                      <div className="flex items-start justify-between w-full mb-3.5">
-                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${srv.iconBg} ${isComingSoon ? "opacity-60" : ""}`}>
-                          <IconComp className={`w-5 h-5 ${srv.iconColor}`} fill="currentColor" fillOpacity={0.25} />
+                      <div className="flex items-start justify-between w-full mb-2.5 sm:mb-3.5 gap-1">
+                        <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl flex items-center justify-center shrink-0 ${srv.iconBg} ${isComingSoon ? "opacity-60" : ""}`}>
+                          <IconComp className={`w-4 h-4 sm:w-5 sm:h-5 ${srv.iconColor}`} fill="currentColor" fillOpacity={0.25} />
                         </div>
                         {isComingSoon && (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-gradient-to-r from-[#be32ff]/20 to-[#f0449b]/20 text-purple-200 border border-purple-500/30 shadow-xs">
+                          <span className="px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-medium bg-gradient-to-r from-[#be32ff]/20 to-[#f0449b]/20 text-purple-200 border border-purple-500/30 shadow-xs whitespace-nowrap">
                             Coming Soon
                           </span>
                         )}
                       </div>
-                      <div className="flex-1 flex flex-col justify-start">
-                        <h3 className={`text-sm sm:text-base font-normal tracking-normal leading-snug ${isComingSoon ? "text-slate-400" : "text-white"}`}>
+                      <div className="flex-1 flex flex-col justify-start min-w-0">
+                        <h3 className={`text-xs sm:text-base font-normal tracking-normal leading-snug ${isComingSoon ? "text-slate-400" : "text-white"}`}>
                           {srv.title}
                         </h3>
-                        <p className="text-[11px] sm:text-xs text-slate-400 mt-1.5 leading-snug font-normal line-clamp-2">
+                        <p className="text-[10px] sm:text-xs text-slate-400 mt-1 sm:mt-1.5 leading-snug font-normal line-clamp-2">
                           {srv.desc}
                         </p>
                       </div>
@@ -5205,7 +5205,7 @@ export default function OnboardingPage() {
               >
                 <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
               </button>
-              <div className="flex-1 h-1.5 sm:h-2 bg-slate-800 rounded-full overflow-hidden ml-4 sm:ml-6">
+              <div className="flex-1 h-1.5 sm:h-2 bg-slate-800 rounded-full overflow-hidden ml-4 sm:ml-6 mr-12 sm:mr-14">
                 <div
                   className="h-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] via-[#be32ff] to-[#7d36fa] rounded-full transition-all duration-500 shadow-[0_0_10px_rgba(240,68,155,0.5)]"
                   style={{ width: "50%" }}
@@ -8005,7 +8005,7 @@ export default function OnboardingPage() {
               >
                 <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
               </button>
-              <div className="flex-1 h-1.5 sm:h-2 bg-slate-800 rounded-full overflow-hidden ml-4 sm:ml-6">
+              <div className="flex-1 h-1.5 sm:h-2 bg-slate-800 rounded-full overflow-hidden ml-4 sm:ml-6 mr-12 sm:mr-14">
                 <div
                   className="h-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] via-[#be32ff] to-[#7d36fa] rounded-full transition-all duration-500 shadow-[0_0_10px_rgba(240,68,155,0.5)]"
                   style={{ width: "35%" }}
@@ -8424,7 +8424,7 @@ export default function OnboardingPage() {
               >
                 <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
               </button>
-              <div className="flex-1 h-1.5 sm:h-2 bg-slate-800 rounded-full overflow-hidden ml-4 sm:ml-6">
+              <div className="flex-1 h-1.5 sm:h-2 bg-slate-800 rounded-full overflow-hidden ml-4 sm:ml-6 mr-12 sm:mr-14">
                 <div
                   className="h-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] via-[#be32ff] to-[#7d36fa] rounded-full transition-all duration-500 shadow-[0_0_10px_rgba(240,68,155,0.5)]"
                   style={{ width: "35%" }}
