@@ -564,6 +564,29 @@ img, video, canvas, [role="img"] {
 /* ==========================================================================
    Driver.js Custom Dark Neon Theme for DhandaGrow
    ========================================================================== */
+html {
+  transition: filter 0.35s ease;
+}
+
+@keyframes cord-sway {
+  0%, 100% { transform: translateX(-50%) rotate(-4deg); }
+  50% { transform: translateX(-50%) rotate(4deg); }
+}
+
+.animate-cord-sway {
+  animation: cord-sway 2.8s ease-in-out infinite;
+}
+
+html.light-theme {
+  filter: invert(0.94) hue-rotate(180deg) saturate(1.15);
+}
+
+html.light-theme img,
+html.light-theme video,
+html.light-theme canvas {
+  filter: invert(1) hue-rotate(180deg);
+}
+
 .dhandagrow-driver-popover.driver-popover {
   background: linear-gradient(145deg, #10162f 0%, #0C1021 60%, #150e29 100%) !important;
   color: #F8FAFC !important;
@@ -694,7 +717,30 @@ img, video, canvas, [role="img"] {
 
 /* Mobile Responsive overrides for Driver.js Popover */
 @media (max-width: 640px) {
-  .dhandagrow-driver-popover.driver-popover {
+  html {
+  transition: filter 0.35s ease;
+}
+
+@keyframes cord-sway {
+  0%, 100% { transform: translateX(-50%) rotate(-4deg); }
+  50% { transform: translateX(-50%) rotate(4deg); }
+}
+
+.animate-cord-sway {
+  animation: cord-sway 2.8s ease-in-out infinite;
+}
+
+html.light-theme {
+  filter: invert(0.94) hue-rotate(180deg) saturate(1.15);
+}
+
+html.light-theme img,
+html.light-theme video,
+html.light-theme canvas {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+.dhandagrow-driver-popover.driver-popover {
     max-width: calc(100vw - 28px) !important;
     min-width: 270px !important;
     padding: 14px 16px !important;
