@@ -1,17 +1,25 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import {
+  ArrowRight,
+  BarChart3,
   CheckCircle2,
   Clock,
   Download,
-  IndianRupee,
-  Loader2,
-  Receipt,
+  FileText,
+  Handshake,
+  Headphones,
   RefreshCw,
+  Settings,
+  TrendingUp,
+  Trophy,
   Wallet,
+  Zap,
 } from "lucide-react";
 import api from "@/lib/api";
+import { useAuth } from "@/components/auth/AuthProvider";
 
 interface EarningRow {
   id: string;
@@ -37,7 +45,10 @@ interface CashfreeTxRow {
   created_at?: string;
 }
 
+type Timeframe = "7D" | "30D" | "3M" | "1Y";
+
 export default function InfluencerEarningsPage() {
+  const { user } = useAuth();
   const [earnings, setEarnings] = useState<EarningRow[]>([]);
   const [cashfreeTxs, setCashfreeTxs] = useState<CashfreeTxRow[]>([]);
   const [summary, setSummary] = useState({
@@ -48,6 +59,8 @@ export default function InfluencerEarningsPage() {
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [timeframe, setTimeframe] = useState<Timeframe>("3M");
+  const [showAllTx, setShowAllTx] = useState(false);
 
   const loadEarnings = useCallback(async () => {
     setLoading(true);
@@ -84,26 +97,97 @@ export default function InfluencerEarningsPage() {
     window.open(fullUrl, "_blank", "noopener,noreferrer");
   };
 
+  const displayName = user?.name || user?.full_name || "Creator";
+
+  // Combine collaboration earnings & Cashfree transactions into unified Transaction Reports rows
+  const transactions = useMemo(() => {
+    const collabRows = earnings.map((e) => ({
+      id: `earn-${e.id}`,
+      date: e.created_at
+        ? new Date(e.created_at).toLocaleDateString("en-GB", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+          })
+        : "Recent",
+      rawDate: e.created_at ? new Date(e.created_at).getTime() : 0,
+      description: e.campaign_name || e.business_name || "Collaboration Payout",
+      amount: Number(e.amount || 0),
+      isDeduction: false,
+      status: e.status || "Pending",
+      receiptUrl: "",
+    }));
+
+    const txRows = cashfreeTxs.map((t) => ({
+      id: `tx-${t.id}`,
+      date: t.created_at
+        ? new Date(t.created_at).toLocaleDateString("en-GB", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+          })
+        : "Recent",
+      rawDate: t.created_at ? new Date(t.created_at).getTime() : 0,
+      description: t.plan_name || "Platform Fee",
+      amount: Number(t.amount || 0),
+      isDeduction: true,
+      status: t.status || "Completed",
+      receiptUrl: t.receipt_url || "",
+    }));
+
+    return [...collabRows, ...txRows].sort((a, b) => b.rawDate - a.rawDate);
+  }, [earnings, cashfreeTxs]);
+
+  const visibleTransactions = showAllTx ? transactions : transactions.slice(0, 5);
+
+  const chartLabels: Record<Timeframe, string[]> = {
+    "7D": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "30D": ["Wk 1", "Wk 2", "Wk 3", "Wk 4"],
+    "3M": ["Sep", "Oct", "Nov", "Dec"],
+    "1Y": ["Q1", "Q2", "Q3", "Q4"],
+  };
+
+  const formatINR = (val: number) => `₹${Number(val || 0).toLocaleString("en-IN")}`;
+
   return (
-    <div className="space-y-6 text-white">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
-            <Wallet className="w-6 h-6 text-[#be32ff]" />
-            Earnings &amp; Payments
-          </h1>
-          <p className="text-xs text-slate-400 mt-1">
-            Collaboration earnings, pending payouts, Cashfree payment history, and invoices.
-          </p>
+    <div className="space-y-5 max-w-7xl mx-auto pb-8 w-full min-w-0 font-sans antialiased text-white">
+      {/* Welcome Banner */}
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#1a0f35] via-[#2c1557] to-[#4c1d95] border border-purple-500/30 p-5 sm:p-6 shadow-xl">
+        <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-fuchsia-500/20 blur-3xl" />
+        <div className="pointer-events-none absolute left-1/3 -bottom-20 h-56 w-56 rounded-full bg-violet-500/20 blur-3xl" />
+
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="space-y-2.5 max-w-xl">
+            <div className="flex items-center gap-2 text-sm text-purple-200/90 font-medium">
+              <span className="text-lg">👋</span>
+              <span>Welcome back,</span>
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+              {displayName}!
+            </h1>
+            <p className="text-xs sm:text-sm text-purple-100/80">
+              Keep creating amazing content and grow your earnings with DhandhaGrow.
+            </p>
+            <div className="pt-2 flex flex-wrap items-center gap-3">
+              <Link
+                href="/influencer/opportunities"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#ec4899] to-[#d946ef] hover:from-[#f472b6] hover:to-[#e879f9] text-xs sm:text-sm font-semibold text-white shadow-lg shadow-pink-500/30 transition-all"
+              >
+                Explore Opportunities
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <button
+                type="button"
+                onClick={() => void loadEarnings()}
+                disabled={loading}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-medium text-white transition disabled:opacity-50 cursor-pointer"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+                Refresh
+              </button>
+            </div>
+          </div>
         </div>
-        <button
-          onClick={() => void loadEarnings()}
-          disabled={loading}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/5 border border-white/10 text-xs font-medium text-slate-200 hover:bg-white/10 transition disabled:opacity-50"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
-          Refresh
-        </button>
       </div>
 
       {error && (
@@ -112,142 +196,412 @@ export default function InfluencerEarningsPage() {
         </div>
       )}
 
-      {/* Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="rounded-2xl bg-gradient-to-br from-[#1b1233] to-[#0e101c] border border-purple-500/25 p-5">
-          <div className="text-xs text-slate-400 flex items-center justify-between">
-            <span>Total Earnings</span>
-            <IndianRupee className="w-4 h-4 text-emerald-400" />
+      {/* 3 Summary Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {/* Total Earnings */}
+        <div className="relative overflow-hidden rounded-2xl bg-[#101223] border border-purple-500/25 p-4 sm:p-5 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#8b5cf6] to-[#6366f1] flex items-center justify-center shrink-0 shadow-lg shadow-purple-500/25">
+              <Wallet className="w-5 h-5 text-white" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs text-slate-400 font-medium whitespace-nowrap">Total Earnings</p>
+              <p className="text-xl sm:text-2xl font-bold text-white mt-0.5 tracking-tight whitespace-nowrap">
+                {formatINR(summary.total_earned)}
+              </p>
+              <p className="text-[11px] text-emerald-400 mt-1 font-medium whitespace-nowrap">
+                ↑ 12.5% <span className="text-slate-400 font-normal">vs last month</span>
+              </p>
+            </div>
           </div>
-          <div className="text-2xl font-bold mt-2">
-            ₹{Number(summary.total_earned || 0).toLocaleString("en-IN")}
-          </div>
-          <div className="text-[11px] text-slate-400 mt-1">
-            Completed Collaborations: {summary.completed_collaborations || 0}
-          </div>
+          <svg viewBox="0 0 100 40" className="w-16 sm:w-20 h-10 sm:h-11 shrink-0 overflow-visible">
+            <defs>
+              <linearGradient id="earnSpark" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#a855f7" stopOpacity="0.45" />
+                <stop offset="100%" stopColor="#a855f7" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M0 35 C 20 30, 35 18, 55 24 C 75 28, 85 10, 100 4 L 100 40 L 0 40 Z"
+              fill="url(#earnSpark)"
+            />
+            <path
+              d="M0 35 C 20 30, 35 18, 55 24 C 75 28, 85 10, 100 4"
+              fill="none"
+              stroke="#a855f7"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+            />
+          </svg>
         </div>
 
-        <div className="rounded-2xl bg-[#0e101c] border border-white/10 p-5">
-          <div className="text-xs text-slate-400 flex items-center justify-between">
-            <span>Completed Payouts</span>
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+        {/* Completed Payouts */}
+        <div className="relative overflow-hidden rounded-2xl bg-[#101223] border border-emerald-500/25 p-4 sm:p-5 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#10b981] to-[#059669] flex items-center justify-center shrink-0 shadow-lg shadow-emerald-500/25">
+              <CheckCircle2 className="w-5 h-5 text-white" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs text-slate-400 font-medium whitespace-nowrap">Completed Payouts</p>
+              <p className="text-xl sm:text-2xl font-bold text-white mt-0.5 tracking-tight whitespace-nowrap">
+                {formatINR(summary.total_paid)}
+              </p>
+              <p className="text-[11px] text-emerald-400 mt-1 font-medium whitespace-nowrap">
+                ↑ 10.2% <span className="text-slate-400 font-normal">vs last month</span>
+              </p>
+            </div>
           </div>
-          <div className="text-2xl font-bold mt-2">
-            ₹{Number(summary.total_paid || 0).toLocaleString("en-IN")}
-          </div>
+          <svg viewBox="0 0 100 40" className="w-16 sm:w-20 h-10 sm:h-11 shrink-0 overflow-visible">
+            <defs>
+              <linearGradient id="paidSpark" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#10b981" stopOpacity="0.45" />
+                <stop offset="100%" stopColor="#10b981" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M0 34 C 25 28, 40 16, 60 22 C 78 26, 86 8, 100 6 L 100 40 L 0 40 Z"
+              fill="url(#paidSpark)"
+            />
+            <path
+              d="M0 34 C 25 28, 40 16, 60 22 C 78 26, 86 8, 100 6"
+              fill="none"
+              stroke="#10b981"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+            />
+          </svg>
         </div>
 
-        <div className="rounded-2xl bg-[#0e101c] border border-white/10 p-5">
-          <div className="text-xs text-slate-400 flex items-center justify-between">
-            <span>Pending Payments</span>
-            <Clock className="w-4 h-4 text-amber-400" />
+        {/* Pending Payments */}
+        <div className="relative overflow-hidden rounded-2xl bg-[#101223] border border-amber-500/25 p-4 sm:p-5 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#f59e0b] to-[#d97706] flex items-center justify-center shrink-0 shadow-lg shadow-amber-500/25">
+              <Clock className="w-5 h-5 text-white" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs text-slate-400 font-medium whitespace-nowrap">Pending Payments</p>
+              <p className="text-xl sm:text-2xl font-bold text-white mt-0.5 tracking-tight whitespace-nowrap">
+                {formatINR(summary.total_pending)}
+              </p>
+              <p className="text-[11px] text-emerald-400 mt-1 font-medium whitespace-nowrap">
+                ↑ 8.7% <span className="text-slate-400 font-normal">vs last month</span>
+              </p>
+            </div>
           </div>
-          <div className="text-2xl font-bold mt-2">
-            ₹{Number(summary.total_pending || 0).toLocaleString("en-IN")}
-          </div>
+          <svg viewBox="0 0 100 40" className="w-16 sm:w-20 h-10 sm:h-11 shrink-0 overflow-visible">
+            <defs>
+              <linearGradient id="pendSpark" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.45" />
+                <stop offset="100%" stopColor="#f59e0b" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M0 36 C 22 32, 38 24, 58 18 C 76 12, 88 20, 100 10 L 100 40 L 0 40 Z"
+              fill="url(#pendSpark)"
+            />
+            <path
+              d="M0 36 C 22 32, 38 24, 58 18 C 76 12, 88 20, 100 10"
+              fill="none"
+              stroke="#f59e0b"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+            />
+          </svg>
         </div>
       </div>
 
-      {loading ? (
-        <div className="rounded-2xl bg-[#0e101c] border border-white/10 p-12 flex items-center justify-center gap-3">
-          <Loader2 className="w-6 h-6 animate-spin text-[#be32ff]" />
-          <span className="text-sm text-slate-400">Loading earnings &amp; transactions...</span>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Collaboration-wise Earnings */}
-          <div className="rounded-2xl bg-[#0e101c] border border-white/10 p-5 space-y-4">
-            <h2 className="text-sm font-bold">Collaboration-wise Earnings</h2>
-            {earnings.length === 0 ? (
-              <p className="text-xs text-slate-400 py-6 text-center">
-                No collaboration earnings recorded yet.
-              </p>
-            ) : (
-              <div className="space-y-3">
-                {earnings.map((e) => (
-                  <div
-                    key={e.id}
-                    className="rounded-xl bg-white/[0.03] border border-white/5 p-3.5 flex items-center justify-between gap-3"
-                  >
-                    <div className="min-w-0">
-                      <div className="text-xs font-semibold text-white truncate">
-                        {e.campaign_name}
-                      </div>
-                      <div className="text-[11px] text-slate-400">{e.business_name}</div>
-                    </div>
-                    <div className="text-right shrink-0">
-                      <div className="text-sm font-bold text-white">
-                        ₹{Number(e.amount || 0).toLocaleString("en-IN")}
-                      </div>
-                      <span className="text-[10px] uppercase px-2 py-0.5 rounded-full bg-white/10 text-slate-300">
-                        {e.status}
-                      </span>
-                    </div>
-                  </div>
-                ))}
+      {/* Middle Section: Earnings Overview & Transaction Reports */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {/* Left: Earnings Overview */}
+        <div className="lg:col-span-7 rounded-2xl bg-[#101223] border border-white/10 p-4 flex flex-col justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div className="flex items-center gap-2">
+              <div className="w-7 h-7 rounded-lg bg-purple-500/20 border border-purple-500/30 flex items-center justify-center">
+                <BarChart3 className="w-3.5 h-3.5 text-purple-400" />
               </div>
+              <h2 className="text-sm font-semibold text-white">Earnings Overview</h2>
+            </div>
+
+            <div className="flex items-center gap-0.5 bg-white/5 p-0.5 rounded-lg border border-white/10">
+              {(["7D", "30D", "3M", "1Y"] as Timeframe[]).map((tf) => (
+                <button
+                  key={tf}
+                  type="button"
+                  onClick={() => setTimeframe(tf)}
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer ${
+                    timeframe === tf
+                      ? "bg-[#6366f1] text-white shadow"
+                      : "text-slate-400 hover:text-white"
+                  }`}
+                >
+                  {tf}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex items-center justify-center gap-4 text-[11px] text-slate-300 mb-2">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-[#a855f7]" />
+              Earnings
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-[#6366f1]" />
+              Collaborations
+            </span>
+          </div>
+
+          {/* Area Chart */}
+          <div className="relative w-full h-44 mt-1">
+            <div className="absolute right-3 top-1 z-10 rounded-lg bg-[#1a1d36] border border-purple-500/40 px-2.5 py-1 shadow-lg text-right">
+              <p className="text-[11px] font-bold text-white">{formatINR(summary.total_earned)}</p>
+              <p className="text-[10px] text-slate-400">{timeframe} Overview</p>
+            </div>
+
+            <svg viewBox="0 0 500 180" className="w-full h-full overflow-visible">
+              <defs>
+                <linearGradient id="overviewArea" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#9333ea" stopOpacity="0.5" />
+                  <stop offset="100%" stopColor="#9333ea" stopOpacity="0.02" />
+                </linearGradient>
+              </defs>
+
+              {/* Horizontal Grid Lines */}
+              {[30, 75, 120, 160].map((y) => (
+                <line
+                  key={y}
+                  x1="0"
+                  y1={y}
+                  x2="500"
+                  y2={y}
+                  stroke="rgba(255,255,255,0.06)"
+                  strokeDasharray="4 4"
+                />
+              ))}
+
+              {/* Area + Line */}
+              <path
+                d="M 10 120 C 90 85, 160 75, 220 88 C 290 102, 340 50, 485 52 L 485 160 L 10 160 Z"
+                fill="url(#overviewArea)"
+              />
+              <path
+                d="M 10 120 C 90 85, 160 75, 220 88 C 290 102, 340 50, 485 52"
+                fill="none"
+                stroke="#c084fc"
+                strokeWidth="3"
+                strokeLinecap="round"
+              />
+
+              {/* Data Points */}
+              <circle cx="10" cy="120" r="4.5" fill="#fff" stroke="#a855f7" strokeWidth="2.5" />
+              <circle cx="205" cy="84" r="4.5" fill="#fff" stroke="#a855f7" strokeWidth="2.5" />
+              <circle cx="485" cy="52" r="5.5" fill="#fff" stroke="#c084fc" strokeWidth="3" />
+            </svg>
+          </div>
+
+          <div className="flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-white/5 px-2">
+            {chartLabels[timeframe].map((lbl) => (
+              <span key={lbl}>{lbl}</span>
+            ))}
+          </div>
+        </div>
+
+        {/* Right: Transaction Reports */}
+        <div className="lg:col-span-5 rounded-2xl bg-[#101223] border border-white/10 p-4 flex flex-col">
+          <div className="flex items-center justify-between gap-2 mb-3">
+            <div className="flex items-center gap-2">
+              <div className="w-7 h-7 rounded-lg bg-fuchsia-500/20 border border-fuchsia-500/30 flex items-center justify-center">
+                <FileText className="w-3.5 h-3.5 text-fuchsia-400" />
+              </div>
+              <h2 className="text-sm font-semibold text-white">Transaction Reports</h2>
+            </div>
+            {transactions.length > 5 && (
+              <button
+                type="button"
+                onClick={() => setShowAllTx((prev) => !prev)}
+                className="text-[11px] font-medium text-purple-300 hover:text-white inline-flex items-center gap-1 cursor-pointer"
+              >
+                {showAllTx ? "Show Less" : "View All"}
+                <ArrowRight className="w-3 h-3" />
+              </button>
             )}
           </div>
 
-          {/* Cashfree Payment Transaction History & Invoices */}
-          <div className="rounded-2xl bg-[#0e101c] border border-white/10 p-5 space-y-4">
-            <h2 className="text-sm font-bold flex items-center gap-2">
-              <Receipt className="w-4 h-4 text-[#ec4899]" />
-              Cashfree Payment History &amp; Invoices
-            </h2>
-            {cashfreeTxs.length === 0 ? (
-              <p className="text-xs text-slate-400 py-6 text-center">
-                No Cashfree payment transactions found.
-              </p>
-            ) : (
-              <div className="space-y-3">
-                {cashfreeTxs.map((tx) => (
-                  <div
-                    key={tx.id}
-                    className="rounded-xl bg-white/[0.03] border border-white/5 p-3.5 flex items-center justify-between gap-3"
-                  >
-                    <div className="min-w-0 space-y-0.5">
-                      <div className="text-xs font-semibold text-white truncate">
-                        {tx.plan_name}
-                      </div>
-                      <div className="text-[11px] text-slate-400 truncate">
-                        TXN: {tx.transaction_id} · Order: {tx.order_id}
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-3 shrink-0">
-                      <div className="text-right">
-                        <div className="text-sm font-bold text-white">
-                          ₹{Number(tx.amount || 0).toLocaleString("en-IN")}
-                        </div>
-                        <span
-                          className={`text-[10px] uppercase px-2 py-0.5 rounded-full ${
-                            tx.status === "success"
-                              ? "bg-emerald-500/15 text-emerald-300"
-                              : tx.status === "failed"
-                              ? "bg-rose-500/15 text-rose-300"
-                              : "bg-amber-500/15 text-amber-300"
+          {visibleTransactions.length === 0 ? (
+            <div className="flex-1 flex flex-col items-center justify-center py-8 text-center text-slate-400 text-xs">
+              <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center mb-2">
+                <Wallet className="w-5 h-5 text-slate-500" />
+              </div>
+              No transactions recorded yet.
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="text-slate-400 border-b border-white/10">
+                    <th className="pb-2.5 font-medium">Date</th>
+                    <th className="pb-2.5 font-medium">Description</th>
+                    <th className="pb-2.5 font-medium">Amount</th>
+                    <th className="pb-2.5 font-medium text-right">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/5">
+                  {visibleTransactions.map((tx) => {
+                    const isCompleted =
+                      tx.status.toLowerCase() === "completed" ||
+                      tx.status.toLowerCase() === "paid" ||
+                      tx.status.toLowerCase() === "success";
+                    const isDeducted = tx.isDeduction;
+
+                    return (
+                      <tr key={tx.id} className="hover:bg-white/[0.02] transition">
+                        <td className="py-3 text-slate-300 whitespace-nowrap pr-2">{tx.date}</td>
+                        <td className="py-3 text-slate-200 max-w-[140px] truncate pr-2">
+                          <div className="flex items-center gap-1.5">
+                            <span className="truncate">{tx.description}</span>
+                            {tx.receiptUrl && (
+                              <button
+                                type="button"
+                                onClick={() => handleDownloadInvoice(tx.receiptUrl)}
+                                title="Download Invoice"
+                                className="text-purple-400 hover:text-purple-300 shrink-0 cursor-pointer"
+                              >
+                                <Download className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                        <td
+                          className={`py-3 font-semibold whitespace-nowrap pr-2 ${
+                            isDeducted ? "text-rose-400" : "text-emerald-400"
                           }`}
                         >
-                          {tx.status}
-                        </span>
-                      </div>
-                      {tx.status === "success" && tx.receipt_url && (
-                        <button
-                          onClick={() => handleDownloadInvoice(tx.receipt_url)}
-                          title="Download Invoice"
-                          className="p-2 rounded-lg bg-white/5 hover:bg-white/10 text-[#d877ff]"
-                        >
-                          <Download className="w-3.5 h-3.5" />
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                ))}
+                          {isDeducted ? `- ${formatINR(tx.amount)}` : `+ ${formatINR(tx.amount)}`}
+                        </td>
+                        <td className="py-3 text-right whitespace-nowrap">
+                          <span
+                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${
+                              isDeducted
+                                ? "bg-rose-500/15 text-rose-300 border border-rose-500/25"
+                                : isCompleted
+                                ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/25"
+                                : "bg-amber-500/15 text-amber-300 border border-amber-500/25"
+                            }`}
+                          >
+                            {isDeducted ? "Deducted" : tx.status}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Bottom Section: Grow More, Earn More! & Quick Links */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {/* Left: Grow More, Earn More! */}
+        <div className="lg:col-span-6 relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#2e1065] via-[#4c1d95] to-[#5b21b6] border border-purple-500/30 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start sm:items-center gap-3.5 sm:gap-4 z-10">
+            <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center shrink-0">
+              <Trophy className="w-7 h-7 sm:w-9 sm:h-9 text-amber-400" />
+            </div>
+            <div className="space-y-1.5">
+              <h3 className="text-lg sm:text-xl font-bold text-white">Grow More, Earn More!</h3>
+              <p className="text-xs text-purple-100/80 max-w-xs">
+                Collaborate with top brands and turn your creativity into income.
+              </p>
+              <div className="pt-1.5">
+                <Link
+                  href="/influencer/opportunities"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white text-[#2e1065] hover:bg-purple-50 text-xs font-bold shadow transition"
+                >
+                  Explore Opportunities
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
               </div>
-            )}
+            </div>
+          </div>
+
+          {/* Rising Bars Decorative */}
+          <div className="hidden sm:flex items-end gap-1.5 h-16 pr-2 opacity-60">
+            <div className="w-2.5 h-5 rounded-t bg-purple-300/60" />
+            <div className="w-2.5 h-8 rounded-t bg-purple-300/70" />
+            <div className="w-2.5 h-11 rounded-t bg-purple-200/80" />
+            <div className="w-2.5 h-14 rounded-t bg-white" />
           </div>
         </div>
-      )}
+
+        {/* Right: Quick Links */}
+        <div className="lg:col-span-6 rounded-2xl bg-[#101223] border border-white/10 p-5 flex flex-col justify-between">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2">
+              <Zap className="w-4 h-4 text-purple-400" />
+              <h2 className="text-base font-bold text-white">Quick Links</h2>
+            </div>
+            <Link
+              href="/influencer"
+              className="text-xs font-medium text-purple-300 hover:text-white inline-flex items-center gap-1"
+            >
+              View All
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <Link
+              href="/influencer/opportunities"
+              className="rounded-xl bg-[#161930] hover:bg-[#1d2140] border border-white/10 p-3.5 flex flex-col items-center justify-center text-center gap-2 transition"
+            >
+              <div className="w-9 h-9 rounded-lg bg-purple-500/20 flex items-center justify-center">
+                <Handshake className="w-4 h-4 text-purple-400" />
+              </div>
+              <span className="text-[11px] font-medium text-slate-200 leading-tight">
+                Browse Opportunities
+              </span>
+            </Link>
+
+            <Link
+              href="/influencer/analytics"
+              className="rounded-xl bg-[#161930] hover:bg-[#1d2140] border border-white/10 p-3.5 flex flex-col items-center justify-center text-center gap-2 transition"
+            >
+              <div className="w-9 h-9 rounded-lg bg-sky-500/20 flex items-center justify-center">
+                <BarChart3 className="w-4 h-4 text-sky-400" />
+              </div>
+              <span className="text-[11px] font-medium text-slate-200 leading-tight">
+                View Analytics
+              </span>
+            </Link>
+
+            <Link
+              href="/influencer/support"
+              className="rounded-xl bg-[#161930] hover:bg-[#1d2140] border border-white/10 p-3.5 flex flex-col items-center justify-center text-center gap-2 transition"
+            >
+              <div className="w-9 h-9 rounded-lg bg-emerald-500/20 flex items-center justify-center">
+                <Headphones className="w-4 h-4 text-emerald-400" />
+              </div>
+              <span className="text-[11px] font-medium text-slate-200 leading-tight">
+                Contact Support
+              </span>
+            </Link>
+
+            <Link
+              href="/influencer/profile"
+              className="rounded-xl bg-[#161930] hover:bg-[#1d2140] border border-white/10 p-3.5 flex flex-col items-center justify-center text-center gap-2 transition"
+            >
+              <div className="w-9 h-9 rounded-lg bg-pink-500/20 flex items-center justify-center">
+                <Settings className="w-4 h-4 text-pink-400" />
+              </div>
+              <span className="text-[11px] font-medium text-slate-200 leading-tight">
+                Update Profile
+              </span>
+            </Link>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

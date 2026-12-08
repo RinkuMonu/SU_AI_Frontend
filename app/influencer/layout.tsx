@@ -332,7 +332,7 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
       )}
 
       {/* Main Content Area */}
-      <div className={`w-full md:pl-64 flex flex-col bg-[#08090d] min-w-0 ${isChats ? 'h-[calc(100dvh-4rem)] md:h-auto md:min-h-screen overflow-hidden md:overflow-x-hidden' : 'min-h-screen overflow-x-hidden'}`}>
+      <div className={`w-full md:pl-64 flex flex-col bg-[#08090d] min-w-0 ${isChats ? 'h-[calc(100dvh-4rem)] md:h-auto md:min-h-screen overflow-hidden md:overflow-x-clip' : 'min-h-screen overflow-x-clip'}`}>
         <main className={`flex-1 w-full max-w-7xl mx-auto min-w-0 flex flex-col ${isChats ? 'p-0 sm:p-5 md:p-6 h-full' : isPortfolio ? 'p-3 sm:p-5 md:p-6 pb-1 sm:pb-2' : 'p-3 sm:p-5 md:p-6'}`}>
           {needsOnboardingPayment ? (
             <OnboardingPaymentGate onSuccess={() => setNeedsOnboardingPayment(false)} />

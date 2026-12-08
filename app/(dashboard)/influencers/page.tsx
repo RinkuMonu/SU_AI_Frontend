@@ -1619,20 +1619,23 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
   };
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6">
+    <div className="p-3 sm:p-6 max-w-7xl mx-auto space-y-4 sm:space-y-6">
       {/* Header */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-gradient-to-r from-white/[0.03] to-white/[0.01] p-6 rounded-2xl border border-white/10">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-gradient-to-r from-white/[0.03] to-white/[0.01] p-4 sm:p-6 rounded-2xl border border-white/10">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-purple/20 text-brand-purple border border-brand-purple/30 flex items-center gap-1">
-              <ShieldCheck className="w-3.5 h-3.5" /> Verified Marketplace
+          <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+            <span className="px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-semibold bg-brand-purple/20 text-brand-purple border border-brand-purple/30 flex items-center gap-1 whitespace-nowrap">
+              <ShieldCheck className="w-3.5 h-3.5 shrink-0" /> Verified Marketplace
             </span>
-            <span className="text-xs text-white/50">Real Creators & Protected Escrow</span>
+            <span className="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider whitespace-nowrap">
+              Coming Soon
+            </span>
+            <span className="text-[11px] sm:text-xs text-white/50">Real Creators &amp; Protected Escrow</span>
           </div>
-          <h1 className="text-3xl font-bold text-white mt-1">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-white mt-1.5">
             Influencer Marketplace
           </h1>
-          <p className="text-white/60 text-sm mt-1">
+          <p className="text-white/60 text-xs sm:text-sm mt-1">
             Discover verified creators, send structured collaboration requests, execute agreements, and collaborate seamlessly.
           </p>
         </div>
@@ -1670,26 +1673,26 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="bg-[#141522] border border-white/10 justify-start rounded-xl p-1 h-12 mb-6 overflow-x-auto">
-          <TabsTrigger value="discover" className="rounded-lg data-[state=active]:bg-brand-purple data-[state=active]:text-white h-10 px-5 text-sm">
-            <Users className="w-4 h-4 mr-2" /> Discover Creators
+        <TabsList className="w-full flex flex-nowrap gap-1 bg-[#141522] border border-white/10 justify-start rounded-xl p-1 h-auto mb-4 sm:mb-6 overflow-x-auto overflow-y-hidden">
+          <TabsTrigger value="discover" className="flex flex-row items-center rounded-lg data-[state=active]:bg-brand-purple data-[state=active]:text-white h-8 sm:h-9 px-2.5 sm:px-4 text-[11px] sm:text-xs whitespace-nowrap shrink-0">
+            <Users className="w-3.5 h-3.5 mr-1.5 shrink-0" /> Discover Creators
           </TabsTrigger>
-          <TabsTrigger value="collaborations" className="rounded-lg data-[state=active]:bg-brand-purple data-[state=active]:text-white h-10 px-5 text-sm relative">
-            <Layers className="w-4 h-4 mr-2" /> Collaborations &amp; Requests
+          <TabsTrigger value="collaborations" className="flex flex-row items-center rounded-lg data-[state=active]:bg-brand-purple data-[state=active]:text-white h-8 sm:h-9 px-2.5 sm:px-4 text-[11px] sm:text-xs whitespace-nowrap shrink-0 relative">
+            <Layers className="w-3.5 h-3.5 mr-1.5 shrink-0" /> Collaborations &amp; Requests
             {(hiringRequests.length + crmCampaigns.length + applications.length + collaborations.length) > 0 && (
-              <span className="ml-2 bg-[#fc9a5d] text-black font-bold text-xs px-2 py-0.5 rounded-full">
+              <span className="ml-1.5 bg-[#fc9a5d] text-black font-bold text-[10px] px-1.5 py-0.5 rounded-full">
                 {hiringRequests.length + crmCampaigns.length + applications.length + collaborations.length}
               </span>
             )}
           </TabsTrigger>
-          <TabsTrigger value="shortlist" className="rounded-lg data-[state=active]:bg-brand-purple data-[state=active]:text-white h-10 px-5 text-sm">
-            <Bookmark className="w-4 h-4 mr-2" /> Shortlist
+          <TabsTrigger value="shortlist" className="flex flex-row items-center rounded-lg data-[state=active]:bg-brand-purple data-[state=active]:text-white h-8 sm:h-9 px-2.5 sm:px-4 text-[11px] sm:text-xs whitespace-nowrap shrink-0">
+            <Bookmark className="w-3.5 h-3.5 mr-1.5 shrink-0" /> Shortlist
             {shortlist.length > 0 && (
-              <span className="ml-2 bg-brand-pink text-white text-xs px-2 py-0.5 rounded-full">{shortlist.length}</span>
+              <span className="ml-1.5 bg-brand-pink text-white text-[10px] px-1.5 py-0.5 rounded-full">{shortlist.length}</span>
             )}
           </TabsTrigger>
-          <TabsTrigger value="crm" className="rounded-lg data-[state=active]:bg-brand-purple data-[state=active]:text-white h-10 px-5 text-sm">
-            <BarChart2 className="w-4 h-4 mr-2" /> Campaign CRM
+          <TabsTrigger value="crm" className="flex flex-row items-center rounded-lg data-[state=active]:bg-brand-purple data-[state=active]:text-white h-8 sm:h-9 px-2.5 sm:px-4 text-[11px] sm:text-xs whitespace-nowrap shrink-0">
+            <BarChart2 className="w-3.5 h-3.5 mr-1.5 shrink-0" /> Campaign CRM
           </TabsTrigger>
         </TabsList>
 

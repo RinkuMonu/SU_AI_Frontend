@@ -411,7 +411,7 @@ export default function InfluencerPortfolioPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#080914] text-white p-4 sm:p-6 lg:p-8">
+    <div className="w-full overflow-x-clip bg-[#080914] text-white p-3 sm:p-6 lg:p-8 pb-12">
       <div className="max-w-6xl mx-auto space-y-6">
         {/* Top Navigation Bar */}
         <div className="flex flex-wrap items-center justify-between gap-4">

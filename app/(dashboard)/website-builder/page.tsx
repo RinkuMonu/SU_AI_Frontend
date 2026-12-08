@@ -3297,7 +3297,7 @@ Shall I generate your custom website draft now?`;
       <div
         className={`${
           activeMobileView === "chat" ? "flex" : "hidden"
-        } lg:flex w-full lg:w-[420px] xl:w-[460px] lg:min-w-[380px] lg:max-w-[490px] flex-col border-r border-white/10 bg-[#111827] z-10 relative shadow-2xl h-full overflow-hidden`}
+        } lg:flex w-full lg:w-[420px] xl:w-[460px] lg:min-w-[380px] lg:max-w-[490px] flex-col border-r border-white/10 bg-[#111827] z-10 relative shadow-2xl flex-1 min-h-0 lg:flex-none lg:h-full overflow-hidden`}
       >
         <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleFileChange} />
 
@@ -3509,7 +3509,7 @@ Shall I generate your custom website draft now?`;
         )}
 
         {/* Chat Input Area */}
-        <div className="p-3 sm:p-4 pb-3.5 sm:pb-4.5 border-t border-white/10 bg-[#0B0F19] shrink-0 z-20">
+        <div className="p-3 sm:p-4 pb-5 sm:pb-4.5 border-t border-white/10 bg-[#0B0F19] shrink-0 z-20">
           <div className="relative flex items-center">
             <input
               type="text"

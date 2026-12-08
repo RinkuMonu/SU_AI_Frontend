@@ -40,9 +40,9 @@ export const CreatorStepper: React.FC<CreatorStepperProps> = ({
           <Logo size="default" variant="horizontal" theme="dark" />
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           {currentStep === 1 ? (
-            <span className="inline-flex px-2.5 sm:px-4 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-xs font-medium uppercase tracking-wider bg-gradient-to-r from-[#6D28D9] to-[#9333EA] text-white border border-purple-400/30 whitespace-nowrap">
+            <span className="hidden sm:inline-flex px-3 sm:px-4 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-xs font-medium uppercase tracking-wider bg-gradient-to-r from-[#6D28D9] to-[#9333EA] text-white border border-purple-400/30 whitespace-nowrap">
               Creator Onboarding
             </span>
           ) : currentStep <= 6 ? (

@@ -720,25 +720,25 @@ export default function FacebookIntegrationPage() {
         {/* Fast Facebook Connect Card (Spacious & Buttons Below Subtext) */}
         {!isActuallyConnected && (
           <Card className="bg-[#0c1630] border-[#1e2a4a] shadow-lg rounded-2xl overflow-hidden">
-            <CardContent className="p-5 sm:p-6 space-y-4">
-              <div className="space-y-1.5">
-                <div className="flex items-center gap-3">
-                  <FacebookIcon className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 drop-shadow-sm" />
-                  <h3 className="text-lg sm:text-xl font-normal text-white tracking-wide">
+            <CardContent className="p-4 sm:p-5 space-y-3">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2.5">
+                  <FacebookIcon className="w-8 h-8 sm:w-9 sm:h-9 shrink-0 drop-shadow-sm" />
+                  <h3 className="text-base sm:text-lg font-normal text-white tracking-wide">
                     Fast Facebook OAuth Connect
                   </h3>
                 </div>
-                <p className="text-sm text-slate-300 font-normal tracking-wide leading-relaxed max-w-2xl">
+                <p className="text-xs sm:text-sm text-slate-300 font-normal tracking-wide leading-relaxed max-w-2xl">
                   Log in with Facebook to automatically grant permissions (<code className="text-blue-300 font-mono text-xs">pages_show_list</code>, <code className="text-blue-300 font-mono text-xs">public_profile</code>) and retrieve your Facebook Pages securely.
                 </p>
               </div>
 
               {/* Buttons placed BELOW sub text with proper spacing */}
-              <div className="flex items-center gap-3 flex-wrap pt-1">
+              <div className="flex items-center gap-2 sm:gap-3 flex-wrap pt-1">
                 <Button
                   onClick={() => handleFacebookLogin(false, "public_profile,email,pages_show_list,pages_read_engagement,pages_manage_posts")}
                   disabled={isLoggingIn || isReRequesting}
-                  className="h-10 px-4 bg-gradient-to-r from-blue-600 via-blue-500 to-indigo-600 hover:opacity-95 text-white font-normal rounded-xl text-sm flex items-center justify-center gap-2 shadow-md cursor-pointer"
+                  className="w-full sm:w-auto h-9 sm:h-10 px-3.5 bg-gradient-to-r from-blue-600 via-blue-500 to-indigo-600 hover:opacity-95 text-white font-normal rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md cursor-pointer"
                 >
                   {isLoggingIn ? (
                     <>
@@ -757,7 +757,7 @@ export default function FacebookIntegrationPage() {
                   variant="outline"
                   onClick={() => handleFacebookLogin(false, "public_profile,email,pages_show_list")}
                   disabled={isLoggingIn || isReRequesting}
-                  className="h-10 px-4 border-blue-400/30 bg-blue-500/10 hover:bg-blue-500/20 text-blue-300 font-normal rounded-xl text-sm flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full sm:w-auto h-9 sm:h-10 px-3.5 border-blue-400/30 bg-blue-500/10 hover:bg-blue-500/20 text-blue-300 font-normal rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer"
                   title="Safe connect with basic permissions"
                 >
                   <ShieldCheck className="w-4 h-4 text-emerald-400" />
@@ -1023,7 +1023,7 @@ export default function FacebookIntegrationPage() {
               onClick={handleSaveSettings} 
               disabled={isUpdating} 
               style={{ background: "linear-gradient(90deg, #fc9a5d 0%, #f0449b 33%, #be32ff 66%, #7d36fa 100%)" }}
-              className="w-full h-11 hover:opacity-95 text-white font-normal rounded-xl text-sm sm:text-base tracking-wide transition-all shadow-md cursor-pointer mt-2"
+              className="w-full h-10 hover:opacity-95 text-white font-normal rounded-xl text-xs sm:text-sm tracking-wide transition-all shadow-md cursor-pointer mt-2"
             >
               {isUpdating ? (
                 <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Saving Facebook Credentials...</>

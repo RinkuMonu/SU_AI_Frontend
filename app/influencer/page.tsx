@@ -333,11 +333,6 @@ export default function InfluencerDashboard() {
   const [failedCoverIds, setFailedCoverIds] = useState<Record<string, boolean>>({});
   const [avatarLoadError, setAvatarLoadError] = useState(false);
 
-  // Notification Panel States
-  const [showNotifications, setShowNotifications] = useState(false);
-  const [readNotificationIds, setReadNotificationIds] = useState<Record<string, boolean>>({});
-  const [serverNotifications, setServerNotifications] = useState<InfluencerNotificationItem[]>([]);
-
   // Sync live search from global Influencer Layout header
   useEffect(() => {
     const handleHeaderSearch = (e: Event) => {
@@ -363,6 +358,9 @@ export default function InfluencerDashboard() {
   const [submittingPitch, setSubmittingPitch] = useState(false);
   const [pitchSuccess, setPitchSuccess] = useState(false);
   const [pitchError, setPitchError] = useState<string | null>(null);
+  const [showNotifications, setShowNotifications] = useState(false);
+  const [serverNotifications, setServerNotifications] = useState<any[]>([]);
+  const [readNotificationIds, setReadNotificationIds] = useState<Record<string, boolean>>({});
 
   // Close notification panel on click-outside or Escape
   useEffect(() => {
@@ -1990,7 +1988,7 @@ export default function InfluencerDashboard() {
                     </div>
 
                     {/* Visual Showcase Preview + Location & Collaboration Type */}
-                    <div className="h-28 rounded-xl overflow-hidden bg-gradient-to-br from-[#191230] via-[#120d22] to-[#0b0d17] relative border border-white/5 w-full min-w-0">
+                    <div className="h-36 sm:h-32 md:h-28 rounded-xl overflow-hidden bg-gradient-to-br from-[#191230] via-[#120d22] to-[#0b0d17] relative border border-white/5 w-full min-w-0">
                       {(opp.cover_image || opp.business_logo) && !failedCoverIds[opp.id] ? (
                         <img
                           src={opp.cover_image || opp.business_logo}

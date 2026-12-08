@@ -44,8 +44,9 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
       <body className={`${inter.variable} ${roboto.variable} font-sans antialiased bg-background text-foreground min-h-screen`} suppressHydrationWarning>
-        <script
+        <Script
           id="anti-screenshare-early"
+          strategy="afterInteractive"
           dangerouslySetInnerHTML={{
             __html: `
               try {

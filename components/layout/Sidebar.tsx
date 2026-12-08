@@ -159,7 +159,7 @@ export function Sidebar() {
   };
 
   const renderNavItems = (onItemClick?: () => void) => (
-    <nav className="flex-1 space-y-1.5 px-3 py-4 overflow-y-auto scrollbar-none">
+    <nav className="flex-1 space-y-1.5 px-3 py-4 overflow-y-auto custom-scrollbar">
       {navigation.map((item: any, index: number) => {
         const staggerDelay = `${Math.min(index * 25, 250)}ms`;
 
@@ -184,7 +184,7 @@ export function Sidebar() {
                   "group relative overflow-hidden w-full flex items-center justify-between px-3 py-2 text-sm font-medium rounded-2xl transition-all duration-200 ease-out",
                   isHighlighted
                     ? "bg-gradient-to-b from-[#2F1262] to-[#000000] border border-[#4c1d95]/40 text-white shadow-[0_4px_20px_rgba(47,18,98,0.4)]"
-                    : "text-slate-400 hover:bg-white/[0.04] hover:text-white hover:translate-x-1"
+                    : "text-slate-400 hover:bg-white/[0.04] hover:text-white"
                 )}
               >
                 <span className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/[0.05] to-transparent" />
@@ -287,7 +287,7 @@ export function Sidebar() {
                             "group relative overflow-hidden flex items-center px-3 py-2 text-sm font-medium rounded-2xl transition-all duration-200 ease-out active:scale-[0.98]",
                             isExactActive
                               ? "bg-gradient-to-b from-[#2F1262] to-[#000000] border border-[#4c1d95]/40 text-white shadow-[0_4px_20px_rgba(47,18,98,0.4)]"
-                              : "text-slate-400 hover:bg-white/[0.04] hover:text-white hover:translate-x-1"
+                              : "text-slate-400 hover:bg-white/[0.04] hover:text-white"
                           )}
                         >
                           <span className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/[0.05] to-transparent" />
@@ -378,7 +378,7 @@ export function Sidebar() {
       <button
         type="button"
         onClick={onLogoutClick || logout}
-        className="group relative overflow-hidden flex w-full items-center px-3 py-2 text-sm font-medium rounded-md text-text-muted hover:bg-red-500/10 hover:text-red-500 transition-all duration-200 ease-out cursor-pointer hover:translate-x-1 active:scale-[0.98]"
+        className="group relative overflow-hidden flex w-full items-center px-3 py-2 text-sm font-medium rounded-2xl text-slate-400 hover:bg-red-500/10 hover:text-red-500 transition-all duration-200 ease-out cursor-pointer active:scale-[0.98]"
       >
         <LogOut className="mr-3 h-5 w-5 text-text-muted group-hover:text-red-500 transition-transform duration-200 group-hover:-translate-x-0.5 group-hover:scale-110" />
         <span>Logout</span>
@@ -411,7 +411,7 @@ export function Sidebar() {
           />
 
           {/* Slide-in Drawer */}
-          <div className="relative flex flex-col w-72 max-w-[85vw] h-full bg-[#071023] border-r border-white/5 shadow-2xl z-10 animate-in slide-in-from-left duration-250">
+          <div className="relative flex flex-col w-72 max-w-[85vw] h-full bg-[#071023] border-r border-white/5 shadow-2xl z-10 animate-in slide-in-from-left duration-300">
             <div className="flex h-16 items-center justify-between px-6 border-b border-white/5 min-w-0">
               <Link
                 href="/dashboard"
@@ -423,7 +423,7 @@ export function Sidebar() {
               <button
                 type="button"
                 onClick={() => setSidebarOpen(false)}
-                className="p-1.5 rounded-lg text-text-muted hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer shrink-0"
                 title="Close sidebar"
               >
                 <X className="w-5 h-5" />

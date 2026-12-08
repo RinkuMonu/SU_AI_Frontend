@@ -278,13 +278,13 @@ export function Navbar() {
                 setShowProfileMenu(!showProfileMenu);
                 setShowNotifications(false);
               }}
-              className="flex items-center gap-3 pl-1.5 pr-4 py-1.5 sm:py-2 rounded-full bg-[#181132] hover:bg-[#201742] border border-[#5b21b6]/40 transition-all cursor-pointer group focus:outline-none shadow-sm"
+              className="flex items-center gap-0 sm:gap-3 p-0.5 sm:pl-1.5 sm:pr-4 sm:py-1.5 rounded-full bg-[#181132] hover:bg-[#201742] border border-[#5b21b6]/40 transition-all cursor-pointer group focus:outline-none shadow-sm"
               aria-expanded={showProfileMenu}
               aria-haspopup="true"
               id="user-menu-button"
             >
               <div className="relative">
-                <div className="h-9 w-9 sm:h-10 sm:w-10 rounded-full border border-white/20 overflow-hidden shrink-0 group-hover:scale-105 transition-transform bg-black flex items-center justify-center">
+                <div className="h-8 w-8 sm:h-10 sm:w-10 rounded-full border border-white/20 overflow-hidden shrink-0 group-hover:scale-105 transition-transform bg-black flex items-center justify-center">
                   {avatarUrl && !imageError ? (
                     <img 
                       src={avatarUrl} 

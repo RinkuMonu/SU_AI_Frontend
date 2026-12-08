@@ -391,17 +391,133 @@ export default function PPTMakerPage() {
       {/* ========================================================================= */}
       {/* 1. TOP HERO CARD (Image 2 Style - Exact Match)                            */}
       {/* ========================================================================= */}
-      <div className="group relative rounded-3xl overflow-hidden bg-gradient-to-br from-[#0B1222] via-[#1a1b4b] to-[#2d1b69] border border-purple-500/30 shadow-[0_30px_80px_rgba(109,40,217,0.5)] animate-fade-in-up">
-        <img
-          src="/images/ppt-maker-hero.jpg"
-          alt="AI PPT Maker - Create Stunning Presentations with the Power of AI"
-          className="w-full h-auto object-cover block transition-transform duration-700 group-hover:scale-[1.02]"
-        />
-        <button
-          onClick={handleNextStep}
-          aria-label="Create New Presentation"
-          className="absolute left-[4%] bottom-[13%] w-[33%] h-[15%] rounded-full cursor-pointer bg-transparent hover:bg-white/5 transition-colors"
-        />
+      <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden bg-gradient-to-r from-[#0d1633] via-[#101a3d] to-[#0c142c] border border-white/10 p-4 sm:p-6 md:p-7 shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
+        {/* Ambient Glows */}
+        <div className="absolute top-0 right-1/4 w-[450px] h-[350px] bg-gradient-to-bl from-cyan-500/15 via-purple-500/20 to-transparent blur-[90px] pointer-events-none" />
+        <div className="absolute -bottom-10 -left-10 w-[300px] h-[300px] bg-blue-500/10 blur-[80px] pointer-events-none" />
+
+        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-center">
+          {/* Left Text & CTA Column (7 Cols) */}
+          <div className="lg:col-span-7 space-y-2.5 sm:space-y-3">
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight leading-tight">
+              <span className="text-[#38bdf8]">AI </span>
+              <span className="text-white">PPT Maker</span>
+            </h1>
+
+            <h2 className="text-lg sm:text-xl md:text-2xl font-extrabold text-white tracking-tight leading-snug">
+              Create Stunning Presentations with the{" "}
+              <span className="bg-gradient-to-r from-purple-400 via-pink-400 to-[#f97316] bg-clip-text text-transparent">
+                Power of AI.
+              </span>
+            </h2>
+
+            <p className="text-slate-300 text-xs sm:text-sm leading-normal">
+              Turn your ideas into professional, visually appealing presentations in seconds with AI.
+            </p>
+
+            {/* CTA Buttons */}
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 pt-1">
+              <button
+                onClick={handleNextStep}
+                className="inline-flex items-center gap-2 px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl sm:rounded-2xl bg-[#081226] hover:bg-[#0d1c3a] border border-purple-500/40 hover:border-purple-400 text-white text-xs sm:text-sm font-bold transition-all shadow-lg shadow-black/50 group"
+              >
+                <Sparkles className="w-4 h-4 text-purple-400 group-hover:rotate-12 transition-transform" />
+                <span>Create New Presentation</span>
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              </button>
+
+              <button
+                onClick={() => setIsDemoModalOpen(true)}
+                className="inline-flex items-center gap-2 px-4 py-2.5 sm:px-5 sm:py-3 rounded-xl sm:rounded-2xl bg-white/[0.07] hover:bg-white/[0.12] border border-white/15 text-white text-xs sm:text-sm font-semibold transition-all"
+              >
+                <Play className="w-4 h-4 text-white fill-white" />
+                <span>Watch Demo</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Right Visual 3D Graphic Composition (5 Cols) */}
+          <div className="lg:col-span-5 flex items-center justify-center relative">
+            {/* Floating Energy Sparks */}
+            <div className="absolute -top-4 right-8 text-cyan-400 text-xl animate-pulse">✦</div>
+            <div className="absolute top-1/2 -left-4 text-purple-400 text-sm animate-pulse">✦</div>
+            <div className="absolute bottom-4 right-1/4 text-pink-400 text-xs animate-pulse">✦</div>
+
+            {/* Lightning bolt badge */}
+            <div className="absolute -top-2 left-6 w-9 h-9 rounded-full bg-gradient-to-br from-cyan-400 to-blue-600 p-0.5 shadow-lg shadow-cyan-500/40 z-20 flex items-center justify-center">
+              <Zap className="w-4 h-4 text-white fill-white" />
+            </div>
+
+            {/* 3D Composition Container */}
+            <div className="relative w-full max-w-[260px] sm:max-w-[320px] lg:max-w-[350px] aspect-[4/3] flex items-center justify-center">
+              {/* Back tilted photo card */}
+              <div className="absolute left-0 top-6 w-36 h-28 rounded-2xl bg-gradient-to-br from-blue-600/40 to-cyan-500/20 border border-white/20 p-2 shadow-xl -rotate-12 transform hover:rotate-0 transition-transform duration-500 overflow-hidden">
+                <div className="w-full h-full rounded-xl bg-gradient-to-br from-[#121c3b] to-[#0a1126] flex flex-col justify-between p-2">
+                  <div className="w-12 h-1.5 rounded bg-white/40" />
+                  <div className="h-10 rounded-lg bg-gradient-to-r from-amber-500/40 via-rose-500/30 to-purple-500/40 border border-white/10" />
+                  <div className="flex gap-1">
+                    <div className="w-6 h-1 rounded bg-white/30" />
+                    <div className="w-10 h-1 rounded bg-white/20" />
+                  </div>
+                </div>
+              </div>
+
+              {/* Right tilted charts card */}
+              <div className="absolute right-0 top-4 w-36 h-32 rounded-2xl bg-gradient-to-br from-purple-600/40 to-pink-500/20 border border-white/20 p-2 shadow-xl rotate-12 transform hover:rotate-0 transition-transform duration-500 overflow-hidden">
+                <div className="w-full h-full rounded-xl bg-[#0d1633] p-2 flex flex-col justify-between">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[9px] font-mono text-purple-300">Growth 4.8x</span>
+                    <BarChart2 className="w-3.5 h-3.5 text-purple-400" />
+                  </div>
+                  {/* Mini bar chart */}
+                  <div className="flex items-end gap-1.5 h-14 justify-between pt-2">
+                    <div className="w-3 h-5 rounded-t bg-purple-500/40" />
+                    <div className="w-3 h-8 rounded-t bg-purple-500/60" />
+                    <div className="w-3 h-10 rounded-t bg-purple-500/80" />
+                    <div className="w-3 h-13 rounded-t bg-gradient-to-t from-purple-500 to-pink-400" />
+                  </div>
+                </div>
+              </div>
+
+              {/* Center Main Tablet Frame with AI Robot & Headline */}
+              <div className="relative z-10 w-72 h-44 rounded-2xl bg-gradient-to-b from-[#182347] to-[#0a1024] border-2 border-white/25 shadow-2xl p-2.5 flex flex-col justify-between transform -rotate-3 hover:rotate-0 transition-transform duration-500">
+                {/* Tablet Screen */}
+                <div className="w-full h-full rounded-xl bg-gradient-to-r from-[#0d1838] via-[#101f4a] to-[#0b1430] p-3 flex items-center justify-between relative overflow-hidden">
+                  <div className="space-y-1.5 max-w-[150px] relative z-10">
+                    <div className="text-[10px] font-bold tracking-wider uppercase text-cyan-300">
+                      DhandaGrow Presentation
+                    </div>
+                    <h3 className="text-sm font-black text-white leading-tight">
+                      AI Power for a Smarter Tomorrow
+                    </h3>
+                    <p className="text-[9px] text-slate-300 font-mono">
+                      Innovate • Automate • Grow
+                    </p>
+                  </div>
+
+                  {/* Robot Avatar Graphic */}
+                  <div className="relative z-10 w-20 h-20 rounded-2xl bg-gradient-to-br from-cyan-500/20 via-purple-500/20 to-pink-500/20 border border-cyan-400/30 flex items-center justify-center">
+                    <div className="w-14 h-14 rounded-full bg-gradient-to-br from-white via-slate-200 to-slate-400 border-2 border-cyan-400 shadow-lg flex items-center justify-center relative">
+                      {/* Robot Eye & Visor */}
+                      <div className="w-9 h-3 rounded-full bg-slate-900 border border-cyan-400 flex items-center justify-around px-1">
+                        <div className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
+                        <div className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
+                      </div>
+                      <div className="absolute -top-1 w-2 h-1 rounded-t bg-cyan-400" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* 3D Glossy PowerPoint "P" Icon in Foreground */}
+              <div className="absolute -bottom-2 right-6 z-20 w-14 h-14 rounded-2xl bg-gradient-to-br from-[#ea580c] via-[#f97316] to-[#fb923c] p-0.5 shadow-2xl shadow-orange-500/50 transform rotate-6 hover:scale-110 transition-transform duration-300">
+                <div className="w-full h-full rounded-[14px] bg-gradient-to-br from-[#d946ef]/20 to-[#c2410c] flex items-center justify-center text-white font-black text-2xl drop-shadow-md">
+                  P
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Custom Animations */}
@@ -491,14 +607,14 @@ export default function PPTMakerPage() {
         {/* Stepper Progress Bar (1: Basic Information, 2: Content Settings, 3: Design & Style, 4: Media & Features, 5: Review & Generate) */}
         <div className="relative py-2 max-w-4xl mx-auto">
           {/* Horizontal Connecting Line */}
-          <div className="absolute top-5 left-6 right-6 h-0.5 bg-white/10 -z-0">
+          <div className="absolute top-[19px] sm:top-5 left-5 right-5 sm:left-6 sm:right-6 h-0.5 bg-white/10 -z-0">
             <div
               className="h-full bg-gradient-to-r from-[#fc9a5d] via-[#be32ff] to-[#7d36fa] transition-all duration-300"
               style={{ width: `${((currentStep - 1) / 4) * 100}%` }}
             />
           </div>
 
-          <div className="grid grid-cols-5 gap-2 relative z-10 text-center">
+          <div className="grid grid-cols-5 gap-1 sm:gap-2 relative z-10 text-center">
             {[
               { num: 1, title: "Basic Information" },
               { num: 2, title: "Content Settings" },
@@ -511,11 +627,11 @@ export default function PPTMakerPage() {
               return (
                 <div
                   key={step.num}
-                  className="flex flex-col items-center gap-2 cursor-pointer group"
+                  className="flex flex-col items-center gap-1 sm:gap-2 cursor-pointer group"
                   onClick={() => setCurrentStep(step.num)}
                 >
                   <div
-                    className={`w-8 h-8 rounded-full font-bold text-xs flex items-center justify-center transition-all ${
+                    className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full font-bold text-[11px] sm:text-xs flex items-center justify-center transition-all ${
                       isActive
                         ? "bg-[#be32ff] text-white shadow-lg shadow-[#be32ff]/50 ring-4 ring-[#be32ff]/30 scale-105"
                         : isPast
@@ -526,7 +642,7 @@ export default function PPTMakerPage() {
                     {isPast ? <Check className="w-4 h-4 text-purple-300" /> : step.num}
                   </div>
                   <span
-                    className={`text-[11px] sm:text-xs transition-colors ${
+                    className={`text-[9px] sm:text-xs leading-tight transition-colors ${
                       isActive
                         ? "text-purple-300 font-bold"
                         : isPast
@@ -543,22 +659,35 @@ export default function PPTMakerPage() {
         </div>
 
         {/* Form Body: 2 Columns (Left Dynamic 3D Illustration Graphic + Right Form Fields) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start pt-2">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start pt-1">
           {/* Left Column (4 cols): Dynamic 3D Illustration Graphic for each step */}
-          <div className="lg:col-span-4 flex items-center justify-center pt-2">
-            <div className="relative w-full max-w-[300px] aspect-[4/5] rounded-3xl bg-gradient-to-b from-[#101b3d] to-[#070e22] border border-white/10 p-5 flex flex-col justify-between shadow-2xl overflow-hidden">
+          <div className="lg:col-span-4 flex items-center justify-center">
+            <div className="relative w-full max-w-[260px] rounded-2xl bg-gradient-to-b from-[#101b3d] to-[#070e22] border border-white/10 p-4 flex flex-col justify-between gap-3 shadow-2xl overflow-hidden">
               <div className="absolute top-0 right-0 w-36 h-36 bg-cyan-500/10 rounded-full blur-2xl pointer-events-none" />
 
               {/* Step 1 Graphic: Full-bleed Presentation Preview */}
               {currentStep === 1 && (
                 <>
-                  <img
-                    src="/images/ppt-maker-preview.jpg"
-                    alt="Multi-Format Presentation"
-                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#070e22] via-[#070e22]/40 to-transparent pointer-events-none" />
-                  <div className="relative z-10 mt-auto text-center space-y-1">
+                  <div className="rounded-2xl bg-white p-3.5 text-slate-900 shadow-xl space-y-2 transform -rotate-2 hover:rotate-0 transition-transform duration-300">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-bold text-slate-800">Business Growth</span>
+                      <span className="text-[9px] font-mono text-emerald-600 bg-emerald-100 px-1.5 py-0.5 rounded-full font-bold">+140%</span>
+                    </div>
+                    <div className="h-14 rounded-lg bg-slate-50 border border-slate-200 p-1 flex items-end justify-between gap-1.5">
+                      <div className="w-full h-4 rounded-sm bg-blue-300" />
+                      <div className="w-full h-7 rounded-sm bg-blue-400" />
+                      <div className="w-full h-10 rounded-sm bg-blue-500" />
+                      <div className="w-full h-13 rounded-sm bg-gradient-to-t from-blue-600 to-indigo-600" />
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col items-center justify-center py-1 relative">
+                    <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#ea580c] via-[#f97316] to-[#fb923c] p-1 shadow-2xl shadow-orange-500/50 transform rotate-6 hover:scale-105 transition-transform duration-300 flex items-center justify-center">
+                      <span className="text-white font-black text-3xl drop-shadow-md">P</span>
+                    </div>
+                  </div>
+
+                  <div className="text-center space-y-1">
                     <div className="text-xs font-bold text-white tracking-wide">Multi-Format Presentation</div>
                     <div className="text-[10px] text-slate-300">Exportable to PowerPoint &amp; Google Slides</div>
                   </div>
@@ -669,14 +798,14 @@ export default function PPTMakerPage() {
           </div>
 
           {/* Right Column (8 cols): Step Specific Form Fields */}
-          <div className="lg:col-span-8 space-y-5">
+          <div className="lg:col-span-8 space-y-3.5">
             {/* ================================================================= */}
             {/* STEP 1: BASIC INFORMATION                                         */}
             {/* ================================================================= */}
             {currentStep === 1 && (
-              <div className="space-y-5 animate-in fade-in duration-200">
+              <div className="space-y-3.5 animate-in fade-in duration-200">
                 {/* Row 1: Topic, Presentation Type, Target Audience */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   {/* Presentation Topic */}
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs font-semibold text-slate-300">
@@ -693,7 +822,7 @@ export default function PPTMakerPage() {
                       onChange={(e) => setTopic(e.target.value)}
                       placeholder="e.g. AI in Digital Marketing"
                       maxLength={100}
-                      className="w-full h-11 px-3.5 rounded-xl bg-[#070d1e] border border-white/15 text-white text-xs sm:text-sm focus:outline-none focus:border-purple-400 placeholder-slate-500 transition-colors"
+                      className="w-full h-10 px-3.5 rounded-xl bg-[#070d1e] border border-white/15 text-white text-xs sm:text-sm focus:outline-none focus:border-purple-400 placeholder-slate-500 transition-colors"
                     />
                   </div>
 
@@ -765,20 +894,20 @@ export default function PPTMakerPage() {
                   </div>
 
                   {/* Number of Slides & Language */}
-                  <div className="md:col-span-6 space-y-4">
+                  <div className="md:col-span-6 space-y-3">
                     {/* Number of Slides */}
                     <div className="space-y-1.5">
                       <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
                         <Layers className="w-3.5 h-3.5 text-purple-400" />
                         <span>Number of Slides</span>
                       </label>
-                      <div className="flex flex-wrap items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         {[5, 10, 15, 20].map((num) => (
                           <button
                             key={num}
                             type="button"
                             onClick={() => setNumberOfSlides(num)}
-                            className={`w-11 h-10 rounded-xl text-xs font-bold transition-all ${
+                            className={`w-9 h-8 rounded-lg text-xs font-bold transition-all ${
                               numberOfSlides === num
                                 ? "bg-purple-600 text-white shadow-md shadow-purple-600/40 ring-2 ring-purple-400"
                                 : "bg-[#070d1e] border border-white/15 text-slate-300 hover:border-white/30"
@@ -790,7 +919,7 @@ export default function PPTMakerPage() {
                         <button
                           type="button"
                           onClick={() => setNumberOfSlides(12)}
-                          className={`px-3 h-10 rounded-xl text-xs font-semibold transition-all ${
+                          className={`px-2.5 h-8 rounded-lg text-xs font-semibold transition-all ${
                             typeof numberOfSlides === "string" || numberOfSlides === 12
                               ? "bg-purple-600/30 border border-purple-400 text-purple-200"
                               : "bg-[#070d1e] border border-white/15 text-slate-400 hover:text-white"
@@ -811,7 +940,7 @@ export default function PPTMakerPage() {
                         <select
                           value={language}
                           onChange={(e) => setLanguage(e.target.value)}
-                          className="w-full h-11 px-3.5 pr-8 rounded-xl bg-[#070d1e] border border-white/15 text-white text-xs sm:text-sm focus:outline-none focus:border-purple-400 appearance-none transition-colors"
+                          className="w-full h-9 px-3.5 pr-8 rounded-xl bg-[#070d1e] border border-white/15 text-white text-xs sm:text-sm focus:outline-none focus:border-purple-400 appearance-none transition-colors"
                         >
                           <option value="English">🇮🇳 English</option>
                           <option value="Hinglish">🇮🇳 Hinglish</option>
@@ -1208,7 +1337,7 @@ export default function PPTMakerPage() {
                       value={brandName}
                       onChange={(e) => setBrandName(e.target.value)}
                       placeholder="e.g. DhandaGrow AI / MyCompany"
-                      className="w-full h-11 px-3.5 rounded-xl bg-[#070d1e] border border-white/15 text-white text-xs sm:text-sm focus:outline-none focus:border-purple-400 placeholder-slate-500 transition-colors"
+                      className="w-full h-10 px-3.5 rounded-xl bg-[#070d1e] border border-white/15 text-white text-xs sm:text-sm focus:outline-none focus:border-purple-400 placeholder-slate-500 transition-colors"
                     />
                   </div>
                 </div>
