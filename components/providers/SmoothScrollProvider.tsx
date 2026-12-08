@@ -124,10 +124,19 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
     const t1 = setTimeout(() => lenis.resize(), 150);
     const t2 = setTimeout(() => lenis.resize(), 450);
 
+    let resizeObserver: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined' && document.body) {
+      resizeObserver = new ResizeObserver(() => {
+        lenis.resize();
+      });
+      resizeObserver.observe(document.body);
+    }
+
     return () => {
       cancelAnimationFrame(rafId);
       clearTimeout(t1);
       clearTimeout(t2);
+      resizeObserver?.disconnect();
     };
   }, [pathname]);
 

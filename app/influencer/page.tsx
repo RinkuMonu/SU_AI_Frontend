@@ -1835,7 +1835,7 @@ export default function InfluencerDashboard() {
             </p>
           </div>
 
-          <div className="flex items-center gap-3 self-start sm:self-auto shrink-0">
+          <div className="flex flex-wrap items-center gap-3 self-start sm:self-auto shrink-0">
             <div className="relative">
               <MapPin className="w-3.5 h-3.5 text-neutral-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
@@ -1858,7 +1858,7 @@ export default function InfluencerDashboard() {
         </div>
 
         {/* Category Filter Pills */}
-        <div className="w-full max-w-full overflow-x-auto custom-scrollbar py-1 pb-2 flex items-center gap-2 text-xs min-w-0">
+        <div className="w-full max-w-full overflow-x-auto overscroll-x-contain touch-pan-x custom-scrollbar py-1 pb-2 flex items-center gap-2 text-xs min-w-0">
           {SMB_CATEGORIES.map((cat) => (
             <button
               key={cat}

@@ -440,7 +440,7 @@ export function ContentGenerator({ initialType, initialProductId, onGenerate, is
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
                 <Label className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
-                  <span className="w-5 h-5 rounded-full bg-brand-purple/20 text-brand-purple text-xs font-bold flex items-center justify-center">1</span>
+                  <span className="w-5 h-5 rounded-full bg-brand-purple/20 text-brand-purple text-xs font-bold flex items-center justify-center shrink-0">1</span>
                   Product Photos (Up to 4)
                 </Label>
                 <p className="text-[11px] text-text-muted mt-0.5">
@@ -589,7 +589,7 @@ export function ContentGenerator({ initialType, initialProductId, onGenerate, is
              ══════════════════════════════════════════ */}
           <div className="space-y-4 rounded-2xl bg-[#091226] border border-border/80 p-4 sm:p-5">
             <Label className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
-              <span className="w-5 h-5 rounded-full bg-brand-purple/20 text-brand-purple text-xs font-bold flex items-center justify-center">2</span>
+              <span className="w-5 h-5 rounded-full bg-brand-purple/20 text-brand-purple text-xs font-bold flex items-center justify-center shrink-0">2</span>
               Product Details &amp; Highlights
             </Label>
 
@@ -738,7 +738,7 @@ export function ContentGenerator({ initialType, initialProductId, onGenerate, is
           <div className="space-y-3 rounded-2xl bg-[#091226] border border-border/80 p-4 sm:p-5">
             <div className="flex items-center justify-between">
               <Label className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
-                <span className="w-5 h-5 rounded-full bg-brand-purple/20 text-brand-purple text-xs font-bold flex items-center justify-center">3</span>
+                <span className="w-5 h-5 rounded-full bg-brand-purple/20 text-brand-purple text-xs font-bold flex items-center justify-center shrink-0">3</span>
                 Select Content Type
               </Label>
               <span className="text-[11px] text-text-muted">Choose your desired output format</span>
@@ -786,14 +786,14 @@ export function ContentGenerator({ initialType, initialProductId, onGenerate, is
               SECTION 4: Platform, Language & Tone
              ══════════════════════════════════════════ */}
           <div className="space-y-4 rounded-2xl bg-[#091226] border border-border/80 p-4 sm:p-5">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <Label className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
-                <span className="w-5 h-5 rounded-full bg-brand-purple/20 text-brand-purple text-xs font-bold flex items-center justify-center">4</span>
+                <span className="w-5 h-5 rounded-full bg-brand-purple/20 text-brand-purple text-xs font-bold flex items-center justify-center shrink-0">4</span>
                 Platform &amp; Language Options
               </Label>
               {useBrandKit && isBrandKitComplete && (
-                <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full flex items-center gap-1">
-                  <CheckCircle2 className="w-3 h-3" /> Brand Voice Applied
+                <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-full flex items-center gap-1 shrink-0 whitespace-nowrap">
+                  <CheckCircle2 className="w-3 h-3 shrink-0" /> Brand Voice Applied
                 </span>
               )}
             </div>

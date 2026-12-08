@@ -43,6 +43,208 @@ import influencerService, { InfluencerProfile } from '@/services/influencer.serv
 
 type FilterCategory = 'all' | 'brands' | 'collaborations' | 'unread';
 
+const DEFAULT_INFLUENCER_CONVERSATIONS: ChatConversation[] = [
+  {
+    id: 'conv-myntra',
+    business_user_id: 'biz-myntra',
+    creator_user_id: 'influencer',
+    business_id: 'biz-myntra',
+    business_name: 'Myntra',
+    business_logo: 'https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=200&q=80',
+    business_category: 'Fashion & Apparel',
+    is_verified: true,
+    is_online: true,
+    last_message: "Hi Sejal! We'd like to collaborate for our upcoming fashion campaign...",
+    last_message_at: '10:24 AM',
+    unread_count: 2,
+    campaign_id: 'camp-myntra-1',
+    campaign_name: 'Myntra Summer Fashion Reel Collab',
+    campaign_budget: 25000,
+    campaign_deliverables: ['1 Instagram Reel (60s)', '2 Story Slides with Sticker Link'],
+    campaign_status: 'In Progress',
+    category: 'collaborations',
+  },
+  {
+    id: 'conv-nykaa',
+    business_user_id: 'biz-nykaa',
+    creator_user_id: 'influencer',
+    business_id: 'biz-nykaa',
+    business_name: 'Nykaa',
+    business_logo: 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=200&q=80',
+    business_category: 'Beauty & Skincare',
+    is_verified: true,
+    is_online: true,
+    last_message: 'Please share your media kit and availability for next week.',
+    last_message_at: 'Yesterday',
+    unread_count: 1,
+    campaign_id: 'camp-nykaa-2',
+    campaign_name: 'Nykaa Festive Glow Product Review',
+    campaign_budget: 20000,
+    campaign_deliverables: ['1 Detailed Review Video', 'High-Res Product Photos'],
+    campaign_status: 'Pending Submission',
+    category: 'brands',
+  },
+  {
+    id: 'conv-zara',
+    business_user_id: 'biz-zara',
+    creator_user_id: 'influencer',
+    business_id: 'biz-zara',
+    business_name: 'ZARA',
+    business_logo: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=200&q=80',
+    business_category: 'Luxury & Lifestyle',
+    is_verified: true,
+    is_online: false,
+    last_message: 'Your deliverables have been received. Thanks for the great content!',
+    last_message_at: 'Oct 28',
+    unread_count: 0,
+    campaign_id: 'camp-zara-3',
+    campaign_name: 'ZARA Urban Lifestyle Autumn Shoot',
+    campaign_budget: 35000,
+    campaign_deliverables: ['1 Outfit Styling Reel', '3 Feed Carousel Posts'],
+    campaign_status: 'Completed',
+    category: 'collaborations',
+  },
+  {
+    id: 'conv-mamaearth',
+    business_user_id: 'biz-mamaearth',
+    creator_user_id: 'influencer',
+    business_id: 'biz-mamaearth',
+    business_name: 'Mamaearth',
+    business_logo: 'https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=200&q=80',
+    business_category: 'Natural Skincare',
+    is_verified: false,
+    is_online: false,
+    last_message: 'Are you interested in our new skincare campaign?',
+    last_message_at: 'Oct 25',
+    unread_count: 0,
+    campaign_id: 'camp-mamaearth-4',
+    campaign_name: 'Organic Vitamin C Serum Launch',
+    campaign_budget: 18000,
+    campaign_deliverables: ['1 Unboxing Reel', '1 Story Tag'],
+    campaign_status: 'Offer Received',
+    category: 'brands',
+  },
+];
+
+const DEFAULT_INFLUENCER_MESSAGES: Record<string, ChatMessageItem[]> = {
+  'conv-myntra': [
+    {
+      id: 'm1',
+      conversation_id: 'conv-myntra',
+      sender_id: 'biz-myntra',
+      sender_name: 'Myntra Brand Team',
+      sender_role: 'business',
+      text: "Hi Sejal! We'd like to collaborate for our upcoming summer fashion collection. Are you interested?",
+      created_at: '10:24 AM',
+      read: true,
+      status: 'read',
+    },
+    {
+      id: 'm2',
+      conversation_id: 'conv-myntra',
+      sender_id: 'influencer',
+      sender_name: 'Sejal Gupta',
+      sender_role: 'influencer',
+      text: "Hi! Yes, I'm interested. Please share the campaign brief and deliverables.",
+      created_at: '10:32 AM',
+      read: true,
+      status: 'read',
+    },
+    {
+      id: 'm3',
+      conversation_id: 'conv-myntra',
+      sender_id: 'biz-myntra',
+      sender_name: 'Myntra Brand Team',
+      sender_role: 'business',
+      text: 'Awesome! Here is the campaign brief for the summer reel. Deliverables are 1 reel & 2 stories.',
+      attachments: [
+        {
+          id: 'att-1',
+          name: 'Myntra_Summer2026_Brief.pdf',
+          url: '#',
+          type: 'campaign_brief',
+          size: '1.4 MB',
+        },
+      ],
+      created_at: '10:34 AM',
+      read: false,
+      status: 'delivered',
+    },
+    {
+      id: 'm4',
+      conversation_id: 'conv-myntra',
+      sender_id: 'biz-myntra',
+      sender_name: 'Myntra Brand Team',
+      sender_role: 'business',
+      text: 'Let us know if the proposed budget of ₹25,000 works for you!',
+      created_at: '10:35 AM',
+      read: false,
+      status: 'delivered',
+    },
+  ],
+  'conv-nykaa': [
+    {
+      id: 'n1',
+      conversation_id: 'conv-nykaa',
+      sender_id: 'biz-nykaa',
+      sender_name: 'Nykaa Partnerships',
+      sender_role: 'business',
+      text: 'Hey! We loved your recent skincare reel and would love to send over our new Festive Glow Kit.',
+      created_at: 'Yesterday',
+      read: true,
+      status: 'read',
+    },
+    {
+      id: 'n2',
+      conversation_id: 'conv-nykaa',
+      sender_id: 'biz-nykaa',
+      sender_name: 'Nykaa Partnerships',
+      sender_role: 'business',
+      text: 'Please share your media kit and availability for next week.',
+      created_at: 'Yesterday',
+      read: false,
+      status: 'delivered',
+    },
+  ],
+  'conv-zara': [
+    {
+      id: 'z1',
+      conversation_id: 'conv-zara',
+      sender_id: 'influencer',
+      sender_name: 'Sejal Gupta',
+      sender_role: 'influencer',
+      text: 'Hi ZARA team, I have uploaded the final high-res outfit shoot reel and carousel photos for approval.',
+      created_at: 'Oct 27',
+      read: true,
+      status: 'read',
+    },
+    {
+      id: 'z2',
+      conversation_id: 'conv-zara',
+      sender_id: 'biz-zara',
+      sender_name: 'ZARA Brand Lead',
+      sender_role: 'business',
+      text: 'Your deliverables have been received. Thanks for the great content!',
+      created_at: 'Oct 28',
+      read: true,
+      status: 'read',
+    },
+  ],
+  'conv-mamaearth': [
+    {
+      id: 'me1',
+      conversation_id: 'conv-mamaearth',
+      sender_id: 'biz-mamaearth',
+      sender_name: 'Mamaearth Outreach',
+      sender_role: 'business',
+      text: 'Are you interested in our new skincare campaign? Budget is ₹18,000.',
+      created_at: 'Oct 25',
+      read: true,
+      status: 'read',
+    },
+  ],
+};
+
 function InfluencerChatsContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -83,6 +285,7 @@ function InfluencerChatsContent() {
   const [showBrandInfoModal, setShowBrandInfoModal] = useState(false);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const localDemoMessagesRef = useRef<Record<string, ChatMessageItem[]>>({ ...DEFAULT_INFLUENCER_MESSAGES });
   const chatInputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const emojiPickerRef = useRef<HTMLDivElement>(null);
@@ -185,7 +388,7 @@ function InfluencerChatsContent() {
       try {
         setLoading(true);
         const [loadedConvs, profRes] = await Promise.all([
-          chatService.getConversations(userId),
+          chatService.getConversations(userId).catch(() => [] as ChatConversation[]),
           influencerService.getMyProfile().catch(() => null)
         ]);
 
@@ -195,17 +398,18 @@ function InfluencerChatsContent() {
           setCreatorProfile(profRes.data);
         }
 
-        setConversations(loadedConvs);
+        const effectiveConvs = loadedConvs.length > 0 ? loadedConvs : DEFAULT_INFLUENCER_CONVERSATIONS;
+        setConversations(effectiveConvs);
 
         // Check if query params specify a conversation
         const queryConvId = searchParams.get('convId') || searchParams.get('id') || searchParams.get('conversationId');
         const queryBrand = searchParams.get('brand');
 
-        let targetId = loadedConvs[0]?.id || null;
-        if (queryConvId && loadedConvs.some(c => c.id === queryConvId)) {
+        let targetId = effectiveConvs[0]?.id || null;
+        if (queryConvId && effectiveConvs.some(c => c.id === queryConvId)) {
           targetId = queryConvId;
         } else if (queryBrand) {
-          const matched = loadedConvs.find(c => c.business_name.toLowerCase() === queryBrand.toLowerCase());
+          const matched = effectiveConvs.find(c => c.business_name.toLowerCase() === queryBrand.toLowerCase());
           if (matched) targetId = matched.id;
         }
 
@@ -231,6 +435,15 @@ function InfluencerChatsContent() {
     let isMounted = true;
     async function loadThread() {
       setChatError(null);
+      if (activeConvId && activeConvId in localDemoMessagesRef.current) {
+        const demoMsgs = localDemoMessagesRef.current[activeConvId] || [];
+        if (isMounted) {
+          setMessages(demoMsgs);
+          setConversations(prev => prev.map(c => c.id === activeConvId ? { ...c, unread_count: 0 } : c));
+        }
+        return;
+      }
+
       try {
         const msgs = await chatService.getMessages(activeConvId!, userId);
         if (isMounted) {
@@ -297,13 +510,33 @@ function InfluencerChatsContent() {
     const creatorName = creatorProfile?.fullName || creatorProfile?.full_name || user?.name || user?.fullName || 'Creator';
 
     try {
-      const sentMsg = await chatService.sendMessage(
-        activeConvId,
-        text,
-        creatorName,
-        userId,
-        pendingAttachment ? [pendingAttachment] : undefined
-      );
+      let sentMsg: ChatMessageItem;
+      if (activeConvId in localDemoMessagesRef.current) {
+        sentMsg = {
+          id: `msg-${Date.now()}`,
+          conversation_id: activeConvId,
+          sender_id: userId || 'influencer',
+          sender_name: creatorName,
+          sender_role: 'influencer',
+          text,
+          attachments: pendingAttachment ? [pendingAttachment] : undefined,
+          created_at: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          read: true,
+          status: 'sent',
+        };
+        localDemoMessagesRef.current[activeConvId] = [
+          ...(localDemoMessagesRef.current[activeConvId] || []),
+          sentMsg,
+        ];
+      } else {
+        sentMsg = await chatService.sendMessage(
+          activeConvId,
+          text,
+          creatorName,
+          userId,
+          pendingAttachment ? [pendingAttachment] : undefined
+        );
+      }
 
       setMessages(prev => [...prev, sentMsg]);
       setMessageInput('');
@@ -379,7 +612,7 @@ function InfluencerChatsContent() {
   };
 
   return (
-    <div className="flex flex-col h-full md:h-[calc(100vh-3rem)] max-w-7xl mx-auto rounded-none md:rounded-3xl border-0 md:border border-white/10 bg-[#08090d] overflow-hidden shadow-2xl overscroll-none w-full">
+    <div className="flex flex-col flex-1 min-h-0 h-full md:flex-none md:h-[calc(100dvh-3rem)] max-w-7xl mx-auto rounded-none md:rounded-3xl border-0 md:border border-white/10 bg-[#08090d] overflow-hidden shadow-2xl overscroll-none w-full min-w-0">
       
       {/* Split-Screen Container */}
       <div className="flex flex-1 min-h-0 overflow-hidden relative w-full">
@@ -517,7 +750,7 @@ function InfluencerChatsContent() {
           </div>
 
           {/* Conversation List */}
-          <div className="flex-1 overflow-y-auto divide-y divide-white/5 scrollbar-thin scrollbar-thumb-white/10 overscroll-contain touch-pan-y">
+          <div data-lenis-prevent className="flex-1 overflow-y-auto divide-y divide-white/5 scrollbar-thin scrollbar-thumb-white/10 overscroll-contain touch-pan-y">
             {loading ? (
               <div className="p-4 space-y-3">
                 {[1, 2, 3, 4].map(i => (
@@ -857,10 +1090,11 @@ function InfluencerChatsContent() {
 
               {/* Message Thread Area */}
               <div 
+                data-lenis-prevent
                 onClick={() => {
                   if (showEmojiPicker) setShowEmojiPicker(false);
                 }}
-                className="flex-1 overflow-y-auto p-3.5 sm:p-5 space-y-3.5 sm:space-y-4 scrollbar-thin scrollbar-thumb-white/10 overscroll-contain touch-pan-y"
+                className="flex-1 min-h-0 w-full min-w-0 overflow-y-auto p-3 sm:p-5 space-y-3.5 sm:space-y-4 scrollbar-thin scrollbar-thumb-white/10 overscroll-contain touch-pan-y"
               >
                 {/* Date separator */}
                 <div className="flex items-center justify-center my-2">
@@ -982,20 +1216,6 @@ function InfluencerChatsContent() {
                 <div ref={messagesEndRef} />
               </div>
 
-              {/* Quick Suggestion Chips */}
-              <div className="px-3 sm:px-4 py-1.5 bg-[#0c0d17]/60 border-t border-white/5 overflow-x-auto scrollbar-none flex items-center gap-1.5 touch-pan-x overscroll-contain shrink-0">
-                {quickReplies.map((qr, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => handleSendMessage(qr)}
-                    className="px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] font-medium text-neutral-300 hover:text-white whitespace-nowrap transition-colors"
-                  >
-                    {qr}
-                  </button>
-                ))}
-              </div>
-
               {/* Attachment Preview Chip */}
               {pendingAttachment && (
                 <div className="px-3.5 sm:px-4 py-2 bg-[#141525] border-t border-white/10 flex items-center justify-between text-xs shrink-0">
@@ -1044,7 +1264,7 @@ function InfluencerChatsContent() {
                     e.preventDefault();
                     handleSendMessage();
                   }}
-                  className="flex items-center gap-2"
+                  className="flex items-center gap-1.5 sm:gap-2 w-full min-w-0"
                 >
                   {/* Native Hidden File Input for File Explorer */}
                   <input
@@ -1065,7 +1285,7 @@ function InfluencerChatsContent() {
                   </button>
 
                   {/* Input field */}
-                  <div className="flex-1 relative">
+                  <div className="flex-1 min-w-0 relative">
                     <input
                       ref={chatInputRef}
                       type="text"

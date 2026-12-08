@@ -369,7 +369,7 @@ export default function InfluencerOpportunitiesPage() {
     : businesses;
 
   return (
-    <div className="space-y-8 pb-10">
+    <div className="space-y-8 pb-10 w-full min-w-0">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-white/10">
         <div>
@@ -931,7 +931,10 @@ export default function InfluencerOpportunitiesPage() {
         open={Boolean(selectedBusiness)}
         onOpenChange={(open) => !open && setSelectedBusiness(null)}
       >
-        <DialogContent className="bg-[#0e0f17] border border-white/10 text-white max-w-lg">
+        <DialogContent
+          data-lenis-prevent
+          className="bg-[#0e0f17] border border-white/10 text-white max-w-lg max-h-[90vh] overflow-y-auto custom-scrollbar"
+        >
           {selectedBusiness && (
             <>
               <DialogHeader>
@@ -1045,7 +1048,10 @@ export default function InfluencerOpportunitiesPage() {
         open={Boolean(detailRequest)}
         onOpenChange={(open) => !open && setDetailRequest(null)}
       >
-        <DialogContent className="bg-[#0e0f17] border border-white/10 text-white max-w-lg">
+        <DialogContent
+          data-lenis-prevent
+          className="bg-[#0e0f17] border border-white/10 text-white max-w-lg max-h-[90vh] overflow-y-auto custom-scrollbar"
+        >
           {detailRequest && (
             <>
               <DialogHeader>
@@ -1149,7 +1155,10 @@ export default function InfluencerOpportunitiesPage() {
           !submittingResponse && setConfirmModal((prev) => ({ ...prev, open }))
         }
       >
-        <DialogContent className="bg-[#0e0f17] border border-white/10 text-white max-w-md">
+        <DialogContent
+          data-lenis-prevent
+          className="bg-[#0e0f17] border border-white/10 text-white max-w-md max-h-[90vh] overflow-y-auto custom-scrollbar"
+        >
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-white capitalize">
               Confirm {confirmModal.action} Response
@@ -1250,7 +1259,10 @@ export default function InfluencerOpportunitiesPage() {
         open={Boolean(sendBizTarget)}
         onOpenChange={(open) => !sendingBizReq && !open && setSendBizTarget(null)}
       >
-        <DialogContent className="bg-[#0e0f17] border border-white/10 text-white max-w-lg max-h-[90vh] overflow-y-auto custom-scrollbar">
+        <DialogContent
+          data-lenis-prevent
+          className="bg-[#0e0f17] border border-white/10 text-white max-w-lg max-h-[90vh] overflow-y-auto custom-scrollbar"
+        >
           {sendBizTarget && (
             <>
               <DialogHeader>

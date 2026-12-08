@@ -37,6 +37,7 @@ export default function InfluencerPortfolioPage() {
   const [profile, setProfile] = useState<InfluencerProfile | null>(null);
   const [copied, setCopied] = useState(false);
   const [downloading, setDownloading] = useState(false);
+  const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
   const [timeframe, setTimeframe] = useState('Last 6 Months');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const timeframeOptions = ['Last 30 Days', 'Last 3 Months', 'Last 6 Months', 'Year to Date'];
@@ -63,10 +64,28 @@ export default function InfluencerPortfolioPage() {
     }).catch(() => {});
   }, [user]);
 
-  const fullName = profile?.fullName || profile?.full_name || user?.name || 'Sejal Sharma';
-  const username = profile?.username?.replace(/^@/, '') || 'sejal';
+  const fullName = profile?.fullName || profile?.full_name || user?.name || 'Creator';
+  const username = profile?.username?.replace(/^@/, '') || 'creator';
   const location = profile?.location || 'India';
-  const avatarUrl = profile?.profile_image || '/team/avatar-sejal-gupta.webp';
+  const rawAvatar =
+    profile?.profile_image ||
+    (profile as any)?.avatar ||
+    (profile as any)?.avatar_url ||
+    user?.avatar ||
+    (user as any)?.profile_image ||
+    (user as any)?.avatar_url ||
+    '';
+  const avatarUrl = (() => {
+    if (!rawAvatar || typeof rawAvatar !== 'string') return '';
+    const trimmed = rawAvatar.trim();
+    if (!trimmed || trimmed === 'null' || trimmed === 'undefined') return '';
+    if (trimmed.startsWith('data:') || trimmed.startsWith('blob:') || trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+      return trimmed;
+    }
+    const base = (process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000').replace(/\/+$/, '');
+    return `${base}${trimmed.startsWith('/') ? '' : '/'}${trimmed}`;
+  })();
+  const showAvatarImg = Boolean(avatarUrl && failedAvatarUrl !== avatarUrl);
 
   const handleCopyLink = () => {
     if (typeof window !== 'undefined') {
@@ -335,15 +354,19 @@ export default function InfluencerPortfolioPage() {
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 text-center sm:text-left flex-1 min-w-0">
             {/* Glowing Avatar */}
             <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full p-1 bg-gradient-to-tr from-[#38bdf8] via-[#be32ff] to-[#f0449b] shadow-xl shadow-purple-500/30 shrink-0">
-              <div className="w-full h-full rounded-full bg-[#0b0c13] overflow-hidden">
-                <img
-                  src={avatarUrl}
-                  alt={fullName}
-                  className="w-full h-full object-cover"
-                  onError={(e) => {
-                    (e.currentTarget as HTMLImageElement).src = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80';
-                  }}
-                />
+              <div className="w-full h-full rounded-full bg-[#0b0c13] overflow-hidden flex items-center justify-center">
+                {showAvatarImg ? (
+                  <img
+                    src={avatarUrl}
+                    alt={fullName}
+                    className="w-full h-full object-cover"
+                    onError={() => setFailedAvatarUrl(avatarUrl)}
+                  />
+                ) : (
+                  <div className="w-full h-full bg-gradient-to-tr from-[#fc9a5d] via-[#f0449b] to-[#be32ff] flex items-center justify-center text-3xl sm:text-4xl font-bold text-white select-none">
+                    {fullName.charAt(0).toUpperCase()}
+                  </div>
+                )}
               </div>
               <div className="absolute bottom-1 right-1 w-6 h-6 rounded-full bg-[#38bdf8] text-white flex items-center justify-center border-2 border-[#1b0a3b] shadow-md">
                 <Check className="w-3.5 h-3.5 stroke-[3]" />

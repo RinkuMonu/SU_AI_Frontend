@@ -255,15 +255,23 @@ export default function InfluencerSupportPage() {
   const isResolved = String(activeDetail?.status || "").toLowerCase() === "resolved";
 
   return (
-    <div className="space-y-6 pb-10">
+    <div className="space-y-6 pb-10 max-w-7xl mx-auto w-full min-w-0 animate-in fade-in duration-300">
       {/* Support Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-white/10">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight flex items-center gap-2.5">
-            <Headphones className="w-7 h-7 text-[#be32ff]" />
-            Support &amp; Help Center
-          </h1>
-          <p className="text-xs sm:text-sm text-neutral-400 mt-1">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight flex items-center gap-2.5">
+              <span className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#fc9a5d] via-[#f0449b] to-[#be32ff] flex items-center justify-center shadow-lg shadow-purple-500/25 shrink-0">
+                <Headphones className="w-4 h-4 text-white" />
+              </span>
+              Support &amp; Help Center
+            </h1>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-[11px] font-medium text-emerald-300">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              Support Team Online
+            </span>
+          </div>
+          <p className="text-xs sm:text-sm text-neutral-400 mt-1.5">
             Direct support conversations, query tracking, and creator assistance.
           </p>
         </div>
@@ -286,10 +294,10 @@ export default function InfluencerSupportPage() {
             type="button"
             size="sm"
             onClick={() => setActiveMode("chat")}
-            className={`text-xs h-9 border-0 ${
+            className={`text-xs h-9 border-0 transition-all active:scale-95 ${
               activeMode === "chat"
-                ? "bg-gradient-to-r from-[#be32ff] to-[#ec4899] text-white"
-                : "bg-white/5 text-neutral-300 hover:text-white"
+                ? "bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-white shadow-md shadow-purple-500/20"
+                : "bg-white/5 text-neutral-300 hover:text-white hover:bg-white/10"
             }`}
           >
             <MessageSquare className="w-3.5 h-3.5 mr-1.5" />
@@ -303,10 +311,10 @@ export default function InfluencerSupportPage() {
               setTicketSuccess(null);
               setActiveMode("contact");
             }}
-            className={`text-xs h-9 border-0 ${
+            className={`text-xs h-9 border-0 transition-all active:scale-95 ${
               activeMode === "contact"
-                ? "bg-gradient-to-r from-[#be32ff] to-[#ec4899] text-white"
-                : "bg-white/5 text-neutral-300 hover:text-white"
+                ? "bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-white shadow-md shadow-purple-500/20"
+                : "bg-white/5 text-neutral-300 hover:text-white hover:bg-white/10"
             }`}
           >
             <Plus className="w-3.5 h-3.5 mr-1.5" />
@@ -323,13 +331,14 @@ export default function InfluencerSupportPage() {
       )}
 
       {activeMode === "contact" ? (
-        <Card className="bg-[#0e0f17] border-white/10 rounded-2xl max-w-2xl">
-          <CardHeader>
-            <CardTitle className="text-base font-bold text-white">
+        <Card className="bg-[#0e0f17] border-white/10 rounded-2xl max-w-2xl mx-auto shadow-2xl animate-in fade-in duration-200">
+          <CardHeader className="border-b border-white/5 pb-4">
+            <CardTitle className="text-base font-bold text-white flex items-center gap-2">
+              <Plus className="w-4 h-4 text-[#f0449b]" />
               Submit a New Support Query
             </CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="pt-5">
             {ticketError && (
               <div className="mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-200 flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
@@ -382,19 +391,19 @@ export default function InfluencerSupportPage() {
                   className="w-full rounded-xl bg-[#151724] border border-white/10 px-3 py-2 text-xs text-white placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-[#be32ff]/50"
                 />
               </div>
-              <div className="flex justify-end gap-2">
+              <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
                 <Button
                   type="button"
                   variant="outline"
                   onClick={() => setActiveMode("chat")}
-                  className="border-white/10 bg-white/5 text-white text-xs"
+                  className="w-full sm:w-auto border-white/10 bg-white/5 hover:bg-white/10 text-white text-xs"
                 >
                   Back to Conversations
                 </Button>
                 <Button
                   type="submit"
                   disabled={submittingTicket}
-                  className="bg-gradient-to-r from-[#be32ff] to-[#ec4899] text-white text-xs border-0"
+                  className="w-full sm:w-auto bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-white text-xs border-0 shadow-md shadow-purple-500/20 hover:opacity-95"
                 >
                   {submittingTicket ? (
                     <>
@@ -485,12 +494,58 @@ export default function InfluencerSupportPage() {
           {/* Chat Window */}
           <div className="lg:col-span-8 flex flex-col min-h-[460px]">
             {!activeDetail ? (
-              <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
-                <MessageSquare className="w-10 h-10 text-[#be32ff]/50 mb-3" />
-                <h3 className="text-sm font-bold text-white">Select a Support Conversation</h3>
-                <p className="text-xs text-neutral-400 mt-1 max-w-sm">
-                  Choose an existing ticket on the left or create a new support query.
-                </p>
+              <div className="flex-1 flex flex-col items-center justify-center p-6 sm:p-10 text-center space-y-5 relative overflow-hidden">
+                <div className="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-[#be32ff]/10 blur-3xl pointer-events-none" />
+                <div className="absolute -bottom-24 -left-24 w-64 h-64 rounded-full bg-[#fc9a5d]/10 blur-3xl pointer-events-none" />
+
+                <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-[#fc9a5d]/20 via-[#f0449b]/20 to-[#be32ff]/20 border border-purple-500/30 flex items-center justify-center shadow-lg shadow-purple-500/10 relative z-10">
+                  <MessageSquare className="w-7 h-7 text-[#be32ff]" />
+                </div>
+
+                <div className="space-y-1.5 max-w-md relative z-10">
+                  <h3 className="text-base sm:text-lg font-bold text-white">Select a Support Conversation</h3>
+                  <p className="text-xs text-neutral-400 leading-relaxed">
+                    Choose an existing ticket on the left to view replies, or start a new support query with our creator assistance team.
+                  </p>
+                </div>
+
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={() => {
+                    setTicketError(null);
+                    setTicketSuccess(null);
+                    setActiveMode("contact");
+                  }}
+                  className="bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-white text-xs h-9 px-5 border-0 shadow-md shadow-purple-500/20 hover:opacity-95 transition-all active:scale-95 relative z-10"
+                >
+                  <Plus className="w-3.5 h-3.5 mr-1.5" />
+                  Start New Support Query
+                </Button>
+
+                {/* Quick Topic Shortcuts */}
+                <div className="pt-2 space-y-2 max-w-md w-full relative z-10">
+                  <p className="text-[11px] text-neutral-500 font-medium uppercase tracking-wider">
+                    Quick Topics
+                  </p>
+                  <div className="flex flex-wrap items-center justify-center gap-1.5">
+                    {SUPPORT_CATEGORIES.slice(0, 4).map((cat) => (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => {
+                          setCategory(cat);
+                          setTicketError(null);
+                          setTicketSuccess(null);
+                          setActiveMode("contact");
+                        }}
+                        className="px-3 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/10 border border-white/10 hover:border-purple-500/40 text-[11px] text-neutral-300 hover:text-white transition-all cursor-pointer"
+                      >
+                        {cat}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
             ) : (
               <>
@@ -531,7 +586,7 @@ export default function InfluencerSupportPage() {
                   )}
                 </div>
 
-                <div className="flex-1 overflow-y-auto p-4 space-y-3 custom-scrollbar">
+                <div data-lenis-prevent className="flex-1 overflow-y-auto p-4 space-y-3 custom-scrollbar">
                   {loadingDetail ? (
                     <div className="flex items-center justify-center py-10 text-xs text-neutral-400 gap-2">
                       <Loader2 className="w-4 h-4 animate-spin text-[#be32ff]" />

@@ -1653,7 +1653,7 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
             variant="outline"
             disabled={loading || refreshing}
             onClick={handleRefreshMarketplace}
-            className="bg-white/5 border-white/15 hover:bg-white/10 hover:border-brand-purple/40 text-white text-xs h-9 px-4 rounded-xl hover:scale-105 transition-all duration-300 shadow-md hover:shadow-[0_0_20px_rgba(190,50,255,0.3)]"
+            className="group bg-white/5 border-white/15 hover:bg-white/10 hover:border-brand-purple/40 text-white text-xs h-9 px-4 rounded-xl hover:scale-105 transition-all duration-300 shadow-md hover:shadow-[0_0_20px_rgba(190,50,255,0.3)]"
           >
             <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${(loading || refreshing) ? 'animate-spin text-brand-purple' : 'group-hover:rotate-180 transition-transform duration-500'}`} />
             {(loading || refreshing) ? 'Refreshing...' : 'Refresh'}
@@ -1670,11 +1670,11 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="bg-[#141522] border border-white/10 justify-start rounded-xl p-1 h-12 mb-6 overflow-x-auto">
-          <TabsTrigger value="discover" className="rounded-lg data-[state=active]:bg-brand-purple data-[state=active]:text-white h-10 px-5 text-sm">
+        <TabsList className="bg-[#141522] border border-white/10 justify-start rounded-xl p-1 h-12 mb-6 overflow-x-auto max-w-full">
+          <TabsTrigger value="discover" className="rounded-lg data-[state=active]:bg-brand-purple data-[state=active]:text-white h-10 px-5 text-sm shrink-0 whitespace-nowrap">
             <Users className="w-4 h-4 mr-2" /> Discover Creators
           </TabsTrigger>
-          <TabsTrigger value="collaborations" className="rounded-lg data-[state=active]:bg-brand-purple data-[state=active]:text-white h-10 px-5 text-sm relative">
+          <TabsTrigger value="collaborations" className="rounded-lg data-[state=active]:bg-brand-purple data-[state=active]:text-white h-10 px-5 text-sm relative shrink-0 whitespace-nowrap">
             <Layers className="w-4 h-4 mr-2" /> Collaborations &amp; Requests
             {(hiringRequests.length + crmCampaigns.length + applications.length + collaborations.length) > 0 && (
               <span className="ml-2 bg-[#fc9a5d] text-black font-bold text-xs px-2 py-0.5 rounded-full">
@@ -1682,13 +1682,13 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
               </span>
             )}
           </TabsTrigger>
-          <TabsTrigger value="shortlist" className="rounded-lg data-[state=active]:bg-brand-purple data-[state=active]:text-white h-10 px-5 text-sm">
+          <TabsTrigger value="shortlist" className="rounded-lg data-[state=active]:bg-brand-purple data-[state=active]:text-white h-10 px-5 text-sm shrink-0 whitespace-nowrap">
             <Bookmark className="w-4 h-4 mr-2" /> Shortlist
             {shortlist.length > 0 && (
               <span className="ml-2 bg-brand-pink text-white text-xs px-2 py-0.5 rounded-full">{shortlist.length}</span>
             )}
           </TabsTrigger>
-          <TabsTrigger value="crm" className="rounded-lg data-[state=active]:bg-brand-purple data-[state=active]:text-white h-10 px-5 text-sm">
+          <TabsTrigger value="crm" className="rounded-lg data-[state=active]:bg-brand-purple data-[state=active]:text-white h-10 px-5 text-sm shrink-0 whitespace-nowrap">
             <BarChart2 className="w-4 h-4 mr-2" /> Campaign CRM
           </TabsTrigger>
         </TabsList>
@@ -1696,7 +1696,7 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
         {/* TAB 1: DISCOVER CREATORS */}
         <TabsContent value="discover" className="space-y-6">
           {/* Filter Bar */}
-          <form onSubmit={handleSearch} className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-3 bg-[#141522] p-4 rounded-xl border border-white/10">
+          <form onSubmit={handleSearch} className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 bg-[#141522] p-4 rounded-xl border border-white/10">
             <div>
               <label className="text-xs text-white/60 mb-1 block">Search</label>
               <input
