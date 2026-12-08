@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import Link from 'next/link';
 import { 
   BarChart3, 
@@ -20,9 +20,13 @@ import {
   Play,
   MessageCircle,
   Send,
-  Video
+  Video,
+  CheckCheck,
+  MessageSquare,
+  Briefcase
 } from 'lucide-react';
 import { useAuth } from '@/components/auth/AuthProvider';
+import influencerService from '@/services/influencer.service';
 
 type Timeframe = '7D' | '30D' | '90D' | '1Y';
 
@@ -31,6 +35,117 @@ export default function InfluencerAnalyticsPage() {
   const [selectedTimeframe, setSelectedTimeframe] = useState<Timeframe>('30D');
   const [dateDropdownOpen, setDateDropdownOpen] = useState(false);
   const [selectedDateRange, setSelectedDateRange] = useState('Last 30 Days');
+
+  const notificationRef = useRef<HTMLDivElement>(null);
+  const [showNotifications, setShowNotifications] = useState(false);
+  const [notificationsLoading, setNotificationsLoading] = useState(true);
+  const [serverNotifications, setServerNotifications] = useState<any[]>([]);
+  const [readNotificationIds, setReadNotificationIds] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (notificationRef.current && !notificationRef.current.contains(e.target as Node)) {
+        setShowNotifications(false);
+      }
+    };
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowNotifications(false);
+    };
+    if (showNotifications) {
+      document.addEventListener('mousedown', handleClickOutside);
+      document.addEventListener('keydown', handleEscape);
+    }
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [showNotifications]);
+
+  useEffect(() => {
+    let active = true;
+    const loadNotifications = async () => {
+      setNotificationsLoading(true);
+      try {
+        const res = await influencerService.getNotifications(1, 15);
+        if (!active) return;
+        if (Array.isArray(res?.notifications)) {
+          setServerNotifications(res.notifications);
+          const serverReads: Record<string, boolean> = {};
+          for (const n of res.notifications) {
+            if (n.is_read) serverReads[`srv-${n.id}`] = true;
+          }
+          setReadNotificationIds((prev) => ({ ...prev, ...serverReads }));
+        }
+      } catch {
+        // Silently handle notification fetch failure
+      } finally {
+        if (active) setNotificationsLoading(false);
+      }
+    };
+    loadNotifications();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const notifications = useMemo(() => {
+    return serverNotifications.map((sn) => {
+      const lowerType = (sn.type || '').toLowerCase();
+      return {
+        id: `srv-${sn.id}`,
+        title: sn.title || 'Marketplace Notification',
+        description: sn.message || '',
+        timestamp: sn.created_at || '',
+        href:
+          sn.action_url ||
+          (lowerType.includes('chat') || lowerType.includes('message')
+            ? '/influencer/chats'
+            : lowerType.includes('collab') || lowerType.includes('offer')
+            ? '/influencer/opportunities'
+            : '/influencer/notifications'),
+        type:
+          lowerType.includes('chat') || lowerType.includes('message')
+            ? 'message'
+            : lowerType.includes('offer') || lowerType.includes('invite')
+            ? 'offer'
+            : 'collaboration',
+      };
+    });
+  }, [serverNotifications]);
+
+  const unreadNotificationCount = useMemo(
+    () => notifications.filter((n) => !readNotificationIds[n.id]).length,
+    [notifications, readNotificationIds]
+  );
+
+  const markNotificationRead = (id: string) => {
+    setReadNotificationIds((prev) => ({ ...prev, [id]: true }));
+    if (id.startsWith('srv-')) {
+      const rawId = id.slice(4);
+      influencerService.markNotificationRead(rawId).catch(() => {});
+    }
+  };
+
+  const markAllNotificationsRead = () => {
+    const updated: Record<string, boolean> = { ...readNotificationIds };
+    for (const n of notifications) {
+      updated[n.id] = true;
+    }
+    setReadNotificationIds(updated);
+    influencerService.markAllNotificationsRead().catch(() => {});
+  };
+
+  const formatRelativeTime = (iso?: string) => {
+    if (!iso) return 'Just now';
+    const diffMs = Date.now() - new Date(iso).getTime();
+    if (Number.isNaN(diffMs) || diffMs < 60000) return 'Just now';
+    const mins = Math.floor(diffMs / 60000);
+    if (mins < 60) return `${mins}m ago`;
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return `${hrs}h ago`;
+    const days = Math.floor(hrs / 24);
+    return `${days}d ago`;
+  };
 
   const dateRangeOptions = [
     'Last 7 Days',
@@ -198,17 +313,129 @@ export default function InfluencerAnalyticsPage() {
             )}
           </div>
 
-          {/* Notification Bell with Badge */}
-          <button 
-            type="button"
-            aria-label="Notifications"
-            className="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-neutral-300 hover:text-white relative transition-colors cursor-pointer"
-          >
-            <Bell className="w-4 h-4" />
-            <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#f0449b] text-white text-[9px] font-medium flex items-center justify-center shadow-md">
-              3
-            </span>
-          </button>
+          {/* Notification Bell + Interactive Dropdown Panel */}
+          <div className="relative" ref={notificationRef}>
+            <button 
+              type="button"
+              onClick={() => setShowNotifications((prev) => !prev)}
+              aria-expanded={showNotifications}
+              aria-haspopup="true"
+              aria-label="Notifications"
+              className="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-neutral-300 hover:text-white relative transition-colors cursor-pointer"
+              title="Notifications"
+            >
+              <Bell className="w-4 h-4" />
+              {unreadNotificationCount > 0 && (
+                <span
+                  aria-label={`${unreadNotificationCount} unread notifications`}
+                  className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#f0449b] text-white text-[9px] font-medium flex items-center justify-center shadow-md"
+                >
+                  {unreadNotificationCount > 9 ? '9+' : unreadNotificationCount}
+                </span>
+              )}
+            </button>
+
+            {showNotifications && (
+              <div
+                role="region"
+                aria-label="Notifications panel"
+                className="absolute right-0 mt-2 w-80 sm:w-96 max-w-[calc(100vw-2rem)] rounded-2xl bg-[#0e0f19] border border-white/15 shadow-2xl shadow-black/70 overflow-hidden z-50 animate-in fade-in slide-in-from-top-2 duration-150"
+              >
+                <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between gap-2 bg-white/[0.02]">
+                  <div className="flex items-center gap-2">
+                    <Bell className="w-4 h-4 text-[#f0449b]" />
+                    <h3 className="text-xs font-semibold text-white">Notifications</h3>
+                    {unreadNotificationCount > 0 && (
+                      <span className="px-1.5 py-0.5 rounded-full bg-[#f0449b]/20 text-[#f0449b] border border-[#f0449b]/30 text-[10px] font-medium">
+                        {unreadNotificationCount} new
+                      </span>
+                    )}
+                  </div>
+                  {notifications.length > 0 && unreadNotificationCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={markAllNotificationsRead}
+                      className="text-[11px] text-purple-300 hover:text-white font-medium flex items-center gap-1 cursor-pointer transition-colors"
+                    >
+                      <CheckCheck className="w-3 h-3" />
+                      <span>Mark all read</span>
+                    </button>
+                  )}
+                </div>
+
+                <div className="max-h-80 overflow-y-auto divide-y divide-white/5 custom-scrollbar">
+                  {notificationsLoading ? (
+                    <div className="p-4 space-y-3">
+                      {[1, 2, 3].map((idx) => (
+                        <div key={idx} className="flex items-start gap-2.5">
+                          <div className="w-7 h-7 rounded-lg bg-white/10 animate-pulse shrink-0" />
+                          <div className="flex-1 space-y-1.5">
+                            <div className="h-3 w-3/4 rounded bg-white/10 animate-pulse" />
+                            <div className="h-2.5 w-full rounded bg-white/5 animate-pulse" />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : notifications.length === 0 ? (
+                    <div className="py-8 px-4 text-center space-y-1.5">
+                      <Bell className="w-7 h-7 text-neutral-600 mx-auto" />
+                      <p className="text-xs font-medium text-white">All caught up</p>
+                      <p className="text-[11px] text-neutral-400">
+                        No new notifications right now. Collaboration offers and updates will show here.
+                      </p>
+                    </div>
+                  ) : (
+                    notifications.map((notif) => {
+                      const isRead = Boolean(readNotificationIds[notif.id]);
+                      return (
+                        <Link
+                          key={notif.id}
+                          href={notif.href}
+                          onClick={() => {
+                            markNotificationRead(notif.id);
+                            setShowNotifications(false);
+                          }}
+                          className={`flex items-start gap-3 p-3.5 hover:bg-white/[0.04] transition-colors ${
+                            isRead ? 'opacity-70' : 'bg-purple-500/[0.04]'
+                          }`}
+                        >
+                          <div className="w-7 h-7 rounded-lg bg-purple-500/15 border border-purple-500/30 flex items-center justify-center shrink-0 mt-0.5">
+                            {notif.type === 'message' ? (
+                              <MessageSquare className="w-3.5 h-3.5 text-[#be32ff]" />
+                            ) : notif.type === 'offer' ? (
+                              <Sparkles className="w-3.5 h-3.5 text-[#f0449b]" />
+                            ) : (
+                              <Briefcase className="w-3.5 h-3.5 text-emerald-400" />
+                            )}
+                          </div>
+                          <div className="min-w-0 flex-1 space-y-0.5">
+                            <div className="flex items-center justify-between gap-2">
+                              <p className="text-xs font-medium text-white truncate">{notif.title}</p>
+                              {!isRead && <span className="w-2 h-2 rounded-full bg-[#f0449b] shrink-0" />}
+                            </div>
+                            <p className="text-[11px] text-neutral-400 line-clamp-2">{notif.description}</p>
+                            <span className="text-[10px] text-neutral-500 block pt-0.5">
+                              {formatRelativeTime(notif.timestamp)}
+                            </span>
+                          </div>
+                        </Link>
+                      );
+                    })
+                  )}
+                </div>
+
+                <div className="px-4 py-2.5 border-t border-white/10 bg-white/[0.02] flex items-center justify-between">
+                  <Link
+                    href="/influencer/notifications"
+                    onClick={() => setShowNotifications(false)}
+                    className="text-[11px] text-purple-300 hover:text-white font-medium transition-colors"
+                  >
+                    View all notifications
+                  </Link>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
@@ -548,16 +775,16 @@ export default function InfluencerAnalyticsPage() {
           
           <div className="space-y-4">
             {/* Header */}
-            <div className="flex items-center justify-between pb-2 border-b border-white/5">
-              <div className="flex items-center gap-2">
-                <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
-                <h2 className="text-sm sm:text-base font-medium text-white">
+            <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/5">
+              <div className="flex items-center gap-2 min-w-0">
+                <Star className="w-4 h-4 text-amber-400 fill-amber-400 shrink-0" />
+                <h2 className="text-sm sm:text-base font-medium text-white truncate">
                   Top Performing Content
                 </h2>
               </div>
               <Link
                 href="/influencer/content"
-                className="text-xs font-medium text-[#be32ff] hover:text-[#d87aff] flex items-center gap-1 transition-colors"
+                className="text-xs font-medium text-[#be32ff] hover:text-[#d87aff] flex items-center gap-1 transition-colors shrink-0 whitespace-nowrap"
               >
                 <span>View All</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -565,10 +792,10 @@ export default function InfluencerAnalyticsPage() {
             </div>
 
             {/* Split Content: Video Thumbnail + Metrics Details */}
-            <div className="flex items-start gap-3.5">
+            <div className="flex items-start gap-3">
               
               {/* Creator Festive Look Thumbnail */}
-              <div className="relative w-28 sm:w-32 aspect-[4/5] rounded-2xl overflow-hidden bg-black/40 shrink-0 border border-white/10 shadow-lg group cursor-pointer">
+              <div className="relative w-24 sm:w-28 aspect-[4/5] rounded-2xl overflow-hidden bg-black/40 shrink-0 border border-white/10 shadow-lg group cursor-pointer">
                 <img
                   src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80"
                   alt="Diwali Special Look"
@@ -593,7 +820,7 @@ export default function InfluencerAnalyticsPage() {
               {/* Right Post Stats */}
               <div className="min-w-0 space-y-2 flex-1">
                 <div>
-                  <h3 className="text-sm font-medium text-white truncate">
+                  <h3 className="text-sm font-medium text-white line-clamp-2 leading-snug">
                     Diwali Special Look ✨
                   </h3>
                   <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-medium border border-emerald-500/30">
@@ -602,7 +829,7 @@ export default function InfluencerAnalyticsPage() {
                 </div>
 
                 {/* Likes, Comments, Shares */}
-                <div className="flex items-center gap-2.5 text-xs text-neutral-300 pt-1">
+                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-neutral-300 pt-1">
                   <span className="flex items-center gap-1">
                     <Heart className="w-3.5 h-3.5 text-rose-400 fill-rose-400" />
                     <span>12.5K</span>

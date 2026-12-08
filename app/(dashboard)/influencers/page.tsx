@@ -1670,26 +1670,26 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="bg-[#141522] border border-white/10 justify-start rounded-xl p-1 h-12 mb-6 overflow-x-auto max-w-full">
-          <TabsTrigger value="discover" className="rounded-lg data-[state=active]:bg-brand-purple data-[state=active]:text-white h-10 px-5 text-sm shrink-0 whitespace-nowrap">
-            <Users className="w-4 h-4 mr-2" /> Discover Creators
+        <TabsList className="bg-[#141522] border border-white/10 justify-start rounded-xl p-1 h-11 sm:h-12 mb-6 flex flex-nowrap items-center gap-1 overflow-x-auto overflow-y-hidden no-scrollbar w-full sm:w-fit max-w-full">
+          <TabsTrigger value="discover" className="rounded-lg data-[state=active]:bg-brand-purple data-[state=active]:text-white h-9 sm:h-10 px-3 sm:px-5 text-xs sm:text-sm shrink-0 whitespace-nowrap flex flex-row items-center justify-center">
+            <Users className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1.5 sm:mr-2 shrink-0" /> Discover Creators
           </TabsTrigger>
-          <TabsTrigger value="collaborations" className="rounded-lg data-[state=active]:bg-brand-purple data-[state=active]:text-white h-10 px-5 text-sm relative shrink-0 whitespace-nowrap">
-            <Layers className="w-4 h-4 mr-2" /> Collaborations &amp; Requests
+          <TabsTrigger value="collaborations" className="rounded-lg data-[state=active]:bg-brand-purple data-[state=active]:text-white h-9 sm:h-10 px-3 sm:px-5 text-xs sm:text-sm relative shrink-0 whitespace-nowrap flex flex-row items-center justify-center">
+            <Layers className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1.5 sm:mr-2 shrink-0" /> Collaborations &amp; Requests
             {(hiringRequests.length + crmCampaigns.length + applications.length + collaborations.length) > 0 && (
               <span className="ml-2 bg-[#fc9a5d] text-black font-bold text-xs px-2 py-0.5 rounded-full">
                 {hiringRequests.length + crmCampaigns.length + applications.length + collaborations.length}
               </span>
             )}
           </TabsTrigger>
-          <TabsTrigger value="shortlist" className="rounded-lg data-[state=active]:bg-brand-purple data-[state=active]:text-white h-10 px-5 text-sm shrink-0 whitespace-nowrap">
-            <Bookmark className="w-4 h-4 mr-2" /> Shortlist
+          <TabsTrigger value="shortlist" className="rounded-lg data-[state=active]:bg-brand-purple data-[state=active]:text-white h-9 sm:h-10 px-3 sm:px-5 text-xs sm:text-sm shrink-0 whitespace-nowrap flex flex-row items-center justify-center">
+            <Bookmark className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1.5 sm:mr-2 shrink-0" /> Shortlist
             {shortlist.length > 0 && (
               <span className="ml-2 bg-brand-pink text-white text-xs px-2 py-0.5 rounded-full">{shortlist.length}</span>
             )}
           </TabsTrigger>
-          <TabsTrigger value="crm" className="rounded-lg data-[state=active]:bg-brand-purple data-[state=active]:text-white h-10 px-5 text-sm shrink-0 whitespace-nowrap">
-            <BarChart2 className="w-4 h-4 mr-2" /> Campaign CRM
+          <TabsTrigger value="crm" className="rounded-lg data-[state=active]:bg-brand-purple data-[state=active]:text-white h-9 sm:h-10 px-3 sm:px-5 text-xs sm:text-sm shrink-0 whitespace-nowrap flex flex-row items-center justify-center">
+            <BarChart2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1.5 sm:mr-2 shrink-0" /> Campaign CRM
           </TabsTrigger>
         </TabsList>
 

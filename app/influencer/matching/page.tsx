@@ -194,7 +194,7 @@ export default function SmartBusinessMatchingPage() {
             return (
               <div
                 key={biz.id}
-                className="w-full min-w-0 max-w-full overflow-hidden rounded-xl sm:rounded-2xl bg-[#0e101c] border border-white/10 p-2.5 sm:p-4 flex flex-col justify-between gap-2 sm:gap-3 hover:border-[#be32ff]/40 transition-all"
+                className="w-full max-w-[420px] mx-auto sm:max-w-none min-w-0 overflow-hidden rounded-xl sm:rounded-2xl bg-[#0e101c] border border-white/10 p-3 sm:p-4 flex flex-col justify-between gap-2.5 sm:gap-3 hover:border-[#be32ff]/40 transition-all"
               >
                 <div className="space-y-1.5 min-w-0">
                   <div className="flex items-start justify-between gap-2">

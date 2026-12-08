@@ -1247,8 +1247,8 @@ export default function InfluencerDashboard() {
         </div>
 
         {/* Top Header Utilities */}
-        <div className="relative z-20 flex flex-wrap items-center justify-between gap-3 min-w-0">
-          <div className="min-w-0 flex-1">
+        <div className="relative z-20 flex flex-col sm:flex-row sm:items-center justify-between gap-3 min-w-0">
+          <div className="min-w-0 sm:flex-1">
             <span className="text-[11px] font-medium text-purple-300/80 tracking-wider block mb-0.5 uppercase">
               Creator Dashboard
             </span>
@@ -1988,14 +1988,18 @@ export default function InfluencerDashboard() {
                     </div>
 
                     {/* Visual Showcase Preview + Location & Collaboration Type */}
-                    <div className="h-36 sm:h-32 md:h-28 rounded-xl overflow-hidden bg-gradient-to-br from-[#191230] via-[#120d22] to-[#0b0d17] relative border border-white/5 w-full min-w-0">
+                    <div className="h-32 md:h-28 rounded-xl overflow-hidden bg-gradient-to-br from-[#191230] via-[#120d22] to-[#0b0d17] relative border border-white/5 w-full min-w-0 flex items-center justify-center">
                       {(opp.cover_image || opp.business_logo) && !failedCoverIds[opp.id] ? (
                         <img
                           src={opp.cover_image || opp.business_logo}
                           alt={opp.campaign_title}
                           loading="lazy"
                           decoding="async"
-                          className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300"
+                          className={`group-hover:scale-105 transition-transform duration-300 ${
+                            opp.cover_image
+                              ? 'w-full h-full object-cover object-center'
+                              : 'max-h-20 max-w-[70%] object-contain'
+                          }`}
                           onError={() => setFailedCoverIds((prev) => ({ ...prev, [opp.id]: true }))}
                         />
                       ) : (
