@@ -193,13 +193,7 @@ export default function UniAIPage() {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [isListening, setIsListening] = useState(false);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-
-  useEffect(() => {
-    if (typeof window !== "undefined" && window.innerWidth >= 768) {
-      setSidebarOpen(true);
-    }
-  }, []);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mounted, setMounted] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
@@ -599,18 +593,10 @@ export default function UniAIPage() {
       style={{ backgroundColor: "#081226", fontFamily: "'Roboto', sans-serif" }}
       className="-my-6 -mx-4 sm:-mx-6 md:-mx-8 w-[calc(100%+2rem)] sm:w-[calc(100%+3rem)] md:w-[calc(100%+4rem)] max-w-none h-[calc(100vh-64px)] flex relative overflow-hidden"
     >
-      {/* ── Mobile Sidebar Backdrop ── */}
-      {sidebarOpen && (
-        <div
-          onClick={() => setSidebarOpen(false)}
-          className="fixed inset-0 bg-black/60 backdrop-blur-xs z-30 md:hidden"
-        />
-      )}
-
       {/* ── Sidebar: Image 1 UI with Image 3 #081226 Color Code ── */}
       <div
         style={{ backgroundColor: "#081226" }}
-        className={`absolute md:relative inset-y-0 left-0 z-40 md:z-auto transition-all duration-300 ease-in-out overflow-hidden border-r border-[#1e2a4a] flex flex-col shrink-0 ${sidebarOpen ? "w-64 min-w-[16rem] translate-x-0" : "w-0 min-w-0 -translate-x-full md:translate-x-0"
+        className={`transition-all duration-300 ease-in-out overflow-hidden border-r border-[#1e2a4a] flex flex-col shrink-0 ${sidebarOpen ? "w-64 min-w-[16rem]" : "w-0 min-w-0"
           }`}
       >
         {/* Sidebar Header matching Image 1: [Bot] UNI AI Assistant / Speaks Hindi & English (font-normal, larger text) */}
@@ -634,10 +620,7 @@ export default function UniAIPage() {
         <div className="p-3 border-b border-[#1e2a4a]">
           <button
             type="button"
-            onClick={() => {
-              startNewChat();
-              if (typeof window !== "undefined" && window.innerWidth < 768) setSidebarOpen(false);
-            }}
+            onClick={startNewChat}
             className="w-full flex items-center gap-3 px-3 py-2 rounded-xl bg-transparent hover:bg-white/5 border border-transparent text-white transition-all cursor-pointer group"
           >
             <div className="w-9 h-9 rounded-full bg-[#2e1363] border border-[#8b5cf6]/40 flex items-center justify-center text-purple-200 group-hover:border-[#8b5cf6] transition-colors shrink-0">
@@ -657,10 +640,7 @@ export default function UniAIPage() {
           {sessions.map((s) => (
             <div
               key={s.id}
-              onClick={() => {
-                setActiveId(s.id);
-                if (typeof window !== "undefined" && window.innerWidth < 768) setSidebarOpen(false);
-              }}
+              onClick={() => setActiveId(s.id)}
               style={s.id === activeId ? {
                 backgroundColor: "rgba(40, 18, 77, 0.55)",
               } : {}}
@@ -688,7 +668,7 @@ export default function UniAIPage() {
       <button
         onClick={() => setSidebarOpen((v) => !v)}
         title={sidebarOpen ? "Hide sidebar" : "Show sidebar"}
-        className="absolute top-1/2 z-50 md:z-10 -translate-y-1/2 border border-[#1e2a4a] text-slate-400 hover:text-white py-2 px-1 rounded-r-lg transition-all duration-300 cursor-pointer shadow-lg"
+        className="absolute top-1/2 z-10 -translate-y-1/2 border border-[#1e2a4a] text-slate-400 hover:text-white py-2 px-1 rounded-r-lg transition-all duration-300 cursor-pointer shadow-lg"
         style={{ left: sidebarOpen ? 256 : 0, backgroundColor: "#081226" }}
       >
         {sidebarOpen ? <ChevronLeft size={14} /> : <ChevronRight size={14} />}
@@ -721,9 +701,9 @@ export default function UniAIPage() {
                 </div>
 
                 {/* Bottom Suggestions Chips & Input Bar matching Image 2 & Image 3 */}
-                <div className="w-full max-w-3xl mx-auto px-3 sm:px-4 pb-4 sm:pb-6 space-y-3 sm:space-y-4">
+                <div className="w-full max-w-3xl mx-auto px-4 pb-6 space-y-4">
                   {/* Suggestion Chips */}
-                  <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
+                  <div className="flex flex-wrap items-center justify-center gap-2.5">
                     {[
                       "Diwali sale instagram post",
                       "Viral Reel Script (0-3s Hook)",
@@ -735,7 +715,7 @@ export default function UniAIPage() {
                         key={promptText}
                         type="button"
                         onClick={() => handleSend(promptText)}
-                        className="px-3.5 sm:px-5 py-1.5 sm:py-2.5 rounded-full bg-[#0c1630] hover:bg-[#152348] border border-[#1e2a4a] hover:border-[#8b5cf6]/50 text-slate-300 hover:text-white text-xs sm:text-sm font-normal transition-all cursor-pointer shadow-sm"
+                        className="px-5 py-2.5 rounded-full bg-[#0c1630] hover:bg-[#152348] border border-[#1e2a4a] hover:border-[#8b5cf6]/50 text-slate-300 hover:text-white text-xs sm:text-sm font-normal transition-all cursor-pointer shadow-sm"
                       >
                         {promptText}
                       </button>
@@ -759,7 +739,7 @@ export default function UniAIPage() {
                   />
 
                   {/* Input Pill Bar matching Image 3 with fully clickable circular buttons */}
-                  <div className="flex items-center gap-1.5 sm:gap-2.5 bg-[#0c1630] border border-[#1e2a4a] focus-within:border-[#8b5cf6]/70 rounded-full px-2.5 sm:px-4 py-2 sm:py-2.5 shadow-2xl transition-all">
+                  <div className="flex items-center gap-2.5 bg-[#0c1630] border border-[#1e2a4a] focus-within:border-[#8b5cf6]/70 rounded-full px-4 py-2.5 shadow-2xl transition-all">
                     <button
                       type="button"
                       onClick={() => {
@@ -854,7 +834,7 @@ export default function UniAIPage() {
                     className={`flex flex-col ${msg.role === "user" ? "items-end" : "items-start"}`}
                   >
                     <div
-                      className={`max-w-[90%] sm:max-w-[75%] p-3 sm:p-4 rounded-2xl shadow-lg transition-all ${msg.role === "user"
+                      className={`max-w-[85%] sm:max-w-[75%] p-4 rounded-2xl shadow-lg transition-all ${msg.role === "user"
                         ? "bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-br-xs"
                         : "bg-[#101935] border border-[#1e2a4a] text-white rounded-bl-xs"
                         }`}

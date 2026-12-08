@@ -1196,7 +1196,7 @@ export default function InfluencerDashboard() {
   const perfMetrics = dashboard?.performance_metrics;
 
   return (
-    <div className="space-y-5 sm:space-y-6 animate-in fade-in duration-300 font-sans pb-16 w-full max-w-full min-w-0">
+    <div className="space-y-5 sm:space-y-6 animate-in fade-in duration-300 font-sans pb-12 w-full max-w-full min-w-0 overflow-x-clip">
       {/* Hidden File Input for Banner Upload */}
       <input
         type="file"
