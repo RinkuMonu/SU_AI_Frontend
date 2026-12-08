@@ -118,27 +118,57 @@ function ThemePullCord() {
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
       title={isLight ? 'Pull to switch to Dark Theme' : 'Pull to switch to Light Theme'}
-      className={`hidden lg:flex flex-col items-center absolute top-full left-1/2 -translate-x-1/2 z-50 cursor-grab active:cursor-grabbing select-none group origin-top ${
+      className={`hidden lg:flex flex-col items-center absolute top-full -right-6 z-50 cursor-grab active:cursor-grabbing select-none group origin-top ${
         isDragging ? '' : 'animate-cord-sway'
       }`}
     >
-      {/* Hanging Thread */}
+      {/* Hanging Chain */}
       <div
-        className="w-[3.5px] rounded-full bg-gradient-to-b from-slate-800 via-slate-700 to-slate-900 origin-top"
+        className="w-3 origin-top"
         style={{
           height: `${170 + pullY + scrollBounce}px`,
           transition: isDragging ? 'none' : 'height 0.45s cubic-bezier(0.34, 1.56, 0.64, 1)',
+          backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='18' viewBox='0 0 12 18'%3E%3Crect x='3.5' y='1' width='5' height='10' rx='2.5' fill='none' stroke='%231e293b' stroke-width='2'/%3E%3Cline x1='6' y1='9' x2='6' y2='17' stroke='%231e293b' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")`,
+          backgroundRepeat: 'repeat-y',
+          backgroundPosition: 'center top',
         }}
       />
-      {/* Pull Bell Icon */}
+      {/* Classic Hanging Bell */}
       <div
-        className={`p-1.5 rounded-full flex items-center justify-center transition-all duration-300 group-hover:scale-125 ${
+        className={`-mt-1 flex items-center justify-center transition-all duration-300 group-hover:scale-125 ${
           isLight
-            ? 'text-slate-950 drop-shadow-[0_4px_12px_rgba(15,23,42,0.45)]'
-            : 'text-slate-900 drop-shadow-[0_0_14px_rgba(255,255,255,0.5)]'
+            ? 'drop-shadow-[0_6px_12px_rgba(15,23,42,0.4)]'
+            : 'drop-shadow-[0_0_14px_rgba(255,255,255,0.45)]'
         }`}
       >
-        <Bell className="w-11 h-11 fill-slate-950 stroke-slate-700 stroke-[1.5]" />
+        <svg viewBox="0 0 64 72" className="w-12 h-14" xmlns="http://www.w3.org/2000/svg">
+          {/* Top Ring */}
+          <circle cx="32" cy="10" r="6" fill="none" stroke="#1e293b" strokeWidth="3.5" />
+          <circle cx="32" cy="12" r="2.5" fill="#1e293b" />
+          {/* Bell Body */}
+          <path
+            d="M32 15C21 15 16 23 15 35c-.7 8-4.5 13-8 16h50c-3.5-3-7.3-8-8-16-1-12-6-20-17-20z"
+            fill="#1e293b"
+          />
+          {/* Inner Highlight */}
+          <path
+            d="M22 22c-3 4-4 10-4.5 15-.4 4-2 8-4 10"
+            fill="none"
+            stroke="#f8fafc"
+            strokeWidth="2"
+            strokeLinecap="round"
+            opacity="0.8"
+          />
+          {/* Flared Rim */}
+          <path
+            d="M7 52c0 3 11.2 5.5 25 5.5S57 55 57 52"
+            fill="#1e293b"
+            stroke="#f8fafc"
+            strokeWidth="1.5"
+          />
+          {/* Clapper */}
+          <ellipse cx="32" cy="61" rx="4" ry="5" fill="#1e293b" stroke="#f8fafc" strokeWidth="1.5" />
+        </svg>
       </div>
     </div>
   );
