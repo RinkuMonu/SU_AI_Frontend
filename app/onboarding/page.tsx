@@ -4857,12 +4857,12 @@ export default function OnboardingPage() {
             "website_connect",
             "website_url",
           ].includes(currentStepObj.id)
-        ? "h-screen h-[100dvh] max-h-screen overflow-hidden py-1.5 sm:py-2 px-3 sm:px-6 select-none"
+        ? "h-screen h-[100dvh] max-h-screen overflow-y-auto md:overflow-hidden py-1.5 sm:py-2 px-3 sm:px-6 select-none"
         : ["website_photos", "maps_photos", "photos"].includes(currentStepObj.id)
         ? "min-h-screen py-4 sm:py-6 px-3 sm:px-6 overflow-y-auto overflow-x-hidden"
         : "min-h-screen py-2 sm:py-3 lg:py-2.5 px-3 sm:px-6 overflow-y-auto overflow-x-hidden"
     } bg-[#081226] text-[#ededf2] flex flex-col justify-between relative selection:bg-[#be32ff]/30 ${
-      ["website_photos", "maps_photos", "photos"].includes(currentStepObj.id) ? "overflow-y-auto" : "overflow-hidden"
+      ["website_photos", "maps_photos", "photos"].includes(currentStepObj.id) ? "overflow-y-auto" : "overflow-y-auto md:overflow-hidden"
     }`}>
       {/* Top right Logout / Exit to Login button */}
       <div className="absolute top-3 right-3 sm:top-4 sm:right-6 z-50 flex items-center gap-2">
@@ -5193,7 +5193,7 @@ export default function OnboardingPage() {
           SCREEN 3: WHERE DOES YOUR BUSINESS LIVE ONLINE? (Designer Screenshot 2)
       ══════════════════════════════════════════════════════════════════════ */}
       {currentStepObj.id === "presence" && (
-        <div className="w-full max-w-5xl lg:max-w-6xl mx-auto pt-1 sm:pt-2 pb-2 flex flex-col justify-start animate-in fade-in duration-400 relative z-10 px-4 sm:px-6">
+        <div className="w-full max-w-5xl lg:max-w-6xl mx-auto pt-2 sm:pt-4 pb-20 sm:pb-8 flex flex-col justify-start animate-in fade-in duration-400 relative z-10 px-4 sm:px-6">
           <div>
             {/* Top Bar: Back button + Long Gradient Progress Bar (Image 5) */}
             <div className="flex items-center w-full mb-3 sm:mb-4">
@@ -6484,7 +6484,7 @@ export default function OnboardingPage() {
           SCREEN: IS THIS YOUR BUSINESS? (Part 2 - Exact Reference Image 2)
       ══════════════════════════════════════════════════════════════════════ */}
       {currentStepObj.id === "business_details_2" && (
-        <div className="w-full max-w-6xl lg:max-w-7xl xl:max-w-[1400px] mx-auto h-full flex flex-col justify-between animate-in fade-in duration-400 relative z-10 px-4 sm:px-8 lg:px-12 xl:px-16 py-1 overflow-hidden select-none">
+        <div className="w-full max-w-6xl lg:max-w-7xl xl:max-w-[1400px] mx-auto min-h-full md:h-full flex flex-col justify-between animate-in fade-in duration-400 relative z-10 px-4 sm:px-8 lg:px-12 xl:px-16 pt-1 pb-24 md:py-1 md:overflow-hidden select-none">
           <div className="space-y-3 sm:space-y-3.5">
             {/* Top Header: Back button + Progress bar (~58%) */}
             <div className="flex items-center gap-3 w-full mb-1 sm:mb-1.5">
@@ -6751,7 +6751,7 @@ export default function OnboardingPage() {
           SCREEN: WHAT'S YOUR BUSINESS LIKE? (Exact Reference Image 1)
       ══════════════════════════════════════════════════════════════════════ */}
       {currentStepObj.id === "brand_preferences" && (
-        <div className="w-full max-w-6xl lg:max-w-7xl xl:max-w-[1400px] mx-auto h-full flex flex-col justify-between animate-in fade-in duration-400 relative z-10 px-4 sm:px-8 lg:px-12 xl:px-16 py-1 overflow-hidden select-none">
+        <div className="w-full max-w-6xl lg:max-w-7xl xl:max-w-[1400px] mx-auto min-h-full md:h-full flex flex-col justify-between animate-in fade-in duration-400 relative z-10 px-4 sm:px-8 lg:px-12 xl:px-16 pt-1 pb-24 md:py-1 md:overflow-hidden select-none">
           <div className="space-y-3 sm:space-y-3.5">
             {/* Top Header: Back button + Progress bar (~70%) */}
             <div className="flex items-center gap-3 w-full mb-1 sm:mb-1.5">
@@ -6942,7 +6942,7 @@ export default function OnboardingPage() {
           SCREEN: BRAND SERVICES & AUDIENCE (Expanded Broad Layout, Fits 100vh with Zero Scroll)
       ══════════════════════════════════════════════════════════════════════ */}
       {currentStepObj.id === "brand_services" && (
-        <div className="w-full max-w-6xl lg:max-w-7xl xl:max-w-[1400px] mx-auto h-full flex flex-col justify-between animate-in fade-in duration-400 relative z-10 px-4 sm:px-8 lg:px-12 xl:px-16 py-1 overflow-hidden select-none">
+        <div className="w-full max-w-6xl lg:max-w-7xl xl:max-w-[1400px] mx-auto min-h-full md:h-full flex flex-col justify-between animate-in fade-in duration-400 relative z-10 px-4 sm:px-8 lg:px-12 xl:px-16 pt-1 pb-24 md:py-1 md:overflow-hidden select-none">
           <div className="space-y-3 sm:space-y-3.5">
             {/* Top Header: Back button + Progress bar (~78%) */}
             <div className="flex items-center gap-3 w-full mb-1 sm:mb-1.5">
