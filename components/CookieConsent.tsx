@@ -102,8 +102,10 @@ export function CookieConsent() {
     <div
       role="dialog"
       aria-label="Cookie consent"
-      className="fixed bottom-4 left-4 right-4 sm:left-6 sm:right-auto sm:max-w-md z-[9999] rounded-2xl bg-gradient-to-br from-[#0e172e]/95 via-[#0B1222]/95 to-[#160f29]/95 backdrop-blur-xl border border-purple-500/35 p-4 sm:p-5 text-white shadow-[0_25px_70px_rgba(109,40,217,0.35)] transition-all duration-300"
+      className="fixed bottom-4 left-4 right-4 sm:left-6 sm:right-auto sm:max-w-md z-[9999] rounded-2xl rounded-bl-sm bg-gradient-to-br from-[#0e172e]/95 via-[#0B1222]/95 to-[#160f29]/95 backdrop-blur-xl border border-purple-500/35 p-4 sm:p-5 text-white shadow-[0_25px_70px_rgba(109,40,217,0.35)] transition-all duration-300"
     >
+      {/* Speech-bubble tail on bottom-left */}
+      <div className="hidden sm:block absolute -left-2 bottom-4 w-4 h-4 rotate-45 bg-[#0B1222] border-l border-b border-purple-500/35 pointer-events-none" />
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <div className="w-9 h-9 rounded-xl bg-purple-500/20 border border-purple-400/30 flex items-center justify-center shrink-0 hover:scale-110 hover:bg-purple-500/30 transition-all duration-300">

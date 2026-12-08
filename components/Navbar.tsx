@@ -8,7 +8,8 @@ import {
   X,
   ChevronDown,
   Building2,
-  LogOut
+  LogOut,
+  Bell
 } from 'lucide-react';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { Button } from './ui/button';
@@ -34,6 +35,146 @@ interface NavbarProps {
 }
 
 const emptySubscribe = () => () => {};
+
+function ThemePullCord() {
+  const [isLight, setIsLight] = useState(false);
+  const [pullY, setPullY] = useState(0);
+  const [scrollBounce, setScrollBounce] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const startYRef = React.useRef(0);
+  const draggedRef = React.useRef(false);
+  const toggledInDragRef = React.useRef(false);
+
+  React.useEffect(() => {
+    try {
+      const saved = localStorage.getItem('dhandagrow_theme');
+      if (saved === 'light') {
+        setIsLight(true);
+        document.documentElement.classList.add('light-theme');
+      }
+    } catch {}
+  }, []);
+
+  React.useEffect(() => {
+    let timeout: ReturnType<typeof setTimeout>;
+    const onScroll = () => {
+      setScrollBounce(14);
+      clearTimeout(timeout);
+      timeout = setTimeout(() => setScrollBounce(0), 180);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      clearTimeout(timeout);
+    };
+  }, []);
+
+  const toggleTheme = () => {
+    setIsLight((prev) => {
+      const next = !prev;
+      if (next) {
+        document.documentElement.classList.add('light-theme');
+        try { localStorage.setItem('dhandagrow_theme', 'light'); } catch {}
+      } else {
+        document.documentElement.classList.remove('light-theme');
+        try { localStorage.setItem('dhandagrow_theme', 'dark'); } catch {}
+      }
+      return next;
+    });
+  };
+
+  const handlePointerDown = (e: React.PointerEvent) => {
+    e.currentTarget.setPointerCapture(e.pointerId);
+    startYRef.current = e.clientY;
+    draggedRef.current = false;
+    toggledInDragRef.current = false;
+    setIsDragging(true);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent) => {
+    if (!isDragging) return;
+    const delta = Math.max(0, Math.min(44, e.clientY - startYRef.current));
+    if (delta > 6) draggedRef.current = true;
+    if (delta >= 16 && !toggledInDragRef.current) {
+      toggledInDragRef.current = true;
+      toggleTheme();
+    }
+    setPullY(delta);
+  };
+
+  const handlePointerUp = () => {
+    if (!isDragging) return;
+    if (!draggedRef.current && !toggledInDragRef.current) {
+      toggleTheme();
+    }
+    setIsDragging(false);
+    setPullY(0);
+  };
+
+  return (
+    <div
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerUp}
+      title={isLight ? 'Pull to switch to Dark Theme' : 'Pull to switch to Light Theme'}
+      className={`hidden lg:flex flex-col items-center absolute top-full -right-6 z-50 cursor-grab active:cursor-grabbing select-none group origin-top ${
+        isDragging ? '' : 'animate-cord-sway'
+      }`}
+    >
+      {/* Hanging Chain */}
+      <div
+        className="w-3 origin-top"
+        style={{
+          height: `${170 + pullY + scrollBounce}px`,
+          transition: isDragging ? 'none' : 'height 0.45s cubic-bezier(0.34, 1.56, 0.64, 1)',
+          backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='18' viewBox='0 0 12 18'%3E%3Crect x='3.5' y='1' width='5' height='10' rx='2.5' fill='none' stroke='%23f59e0b' stroke-width='2'/%3E%3Cline x1='6' y1='9' x2='6' y2='17' stroke='%23fbbf24' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")`,
+          backgroundRepeat: 'repeat-y',
+          backgroundPosition: 'center top',
+        }}
+      />
+      {/* Classic Hanging Golden Bell */}
+      <div
+        className={`-mt-1 flex items-center justify-center transition-all duration-300 group-hover:scale-125 ${
+          isLight
+            ? 'drop-shadow-[0_6px_14px_rgba(217,119,6,0.5)]'
+            : 'drop-shadow-[0_0_18px_rgba(251,191,36,0.6)]'
+        }`}
+      >
+        <svg viewBox="0 0 64 72" className="w-12 h-14" xmlns="http://www.w3.org/2000/svg">
+          {/* Top Ring */}
+          <circle cx="32" cy="10" r="6" fill="none" stroke="#F59E0B" strokeWidth="3.5" />
+          <circle cx="32" cy="12" r="2.5" fill="#FBBF24" />
+          {/* Bell Body */}
+          <path
+            d="M32 15C21 15 16 23 15 35c-.7 8-4.5 13-8 16h50c-3.5-3-7.3-8-8-16-1-12-6-20-17-20z"
+            fill="#F59E0B"
+            stroke="#B45309"
+            strokeWidth="1.5"
+          />
+          {/* Inner Highlight */}
+          <path
+            d="M22 22c-3 4-4 10-4.5 15-.4 4-2 8-4 10"
+            fill="none"
+            stroke="#FEF3C7"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            opacity="0.9"
+          />
+          {/* Flared Rim */}
+          <path
+            d="M7 52c0 3 11.2 5.5 25 5.5S57 55 57 52"
+            fill="#D97706"
+            stroke="#FEF3C7"
+            strokeWidth="1.5"
+          />
+          {/* Clapper */}
+          <ellipse cx="32" cy="61" rx="4" ry="5" fill="#B45309" stroke="#FEF3C7" strokeWidth="1.5" />
+        </svg>
+      </div>
+    </div>
+  );
+}
 
 export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
   const mounted = useSyncExternalStore(
@@ -388,9 +529,15 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
               <Link href={webHref}>Use on Web</Link>
             </Button>
           )}
-          <Button variant="default" size="sm" asChild>
-            <Link href="/download">Get the App</Link>
-          </Button>
+          <div className="relative flex flex-col items-center">
+            <Button variant="default" size="sm" asChild>
+              <Link href="/download">Get the App</Link>
+            </Button>
+            {/* Subtle pulsing battery-style reflection glow under Get the App */}
+            <div className="hidden lg:block absolute -bottom-2 left-1/2 -translate-x-1/2 w-24 h-3.5 rounded-full bg-gradient-to-r from-emerald-400/50 via-cyan-400/60 to-purple-500/50 blur-md animate-pulse pointer-events-none" />
+            {/* Interactive Pull-Cord Theme Toggle */}
+            <ThemePullCord />
+          </div>
         </div>
 
         {/* Mobile Menu Toggle */}
