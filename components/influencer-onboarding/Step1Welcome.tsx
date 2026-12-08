@@ -12,9 +12,9 @@ export const Step1Welcome: React.FC<Step1WelcomeProps> = ({ onNext, isSaving = f
   return (
     <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center py-2 sm:py-4 lg:min-h-[calc(100vh-115px)] animate-in fade-in duration-300">
       {/* Left Column: Headline, Value Propositions, CTA */}
-      <div className="lg:col-span-6 max-w-xl space-y-5">
-        <div className="space-y-2.5">
-          <h1 className="text-3xl sm:text-4xl lg:text-[46px] font-normal text-white tracking-tight leading-[1.12]">
+      <div className="lg:col-span-6 w-full max-w-xl space-y-4 sm:space-y-5">
+        <div className="space-y-2 sm:space-y-2.5">
+          <h1 className="text-2xl sm:text-4xl lg:text-[46px] font-normal text-white tracking-tight leading-[1.15]">
             Become a{" "}
             <span className="block">
               <span
@@ -87,13 +87,13 @@ export const Step1Welcome: React.FC<Step1WelcomeProps> = ({ onNext, isSaving = f
         </div>
 
         {/* Action Button */}
-        <div className="relative z-50 pt-2">
+        <div className="relative z-50 pt-2 px-2 sm:px-0">
           <button
             type="button"
             disabled={isSaving}
             onClick={onNext}
             style={{ background: "linear-gradient(90deg, #7d36fa 0%, #be32ff 33%, #f0449b 67%, #fc9a5d 100%)" }}
-            className="group relative overflow-hidden w-full sm:w-auto px-10 py-3.5 rounded-full text-white font-medium text-sm border border-white/20 transition-all duration-300 flex items-center justify-center gap-2.5 cursor-pointer hover:scale-[1.03] active:scale-[0.98] disabled:opacity-60"
+            className="group relative overflow-hidden w-full sm:w-auto px-10 py-3.5 rounded-full text-white font-medium text-sm border border-white/20 transition-all duration-300 flex items-center justify-center gap-2.5 cursor-pointer hover:scale-[1.02] hover:brightness-110 active:scale-[0.98] disabled:opacity-60"
           >
             <span className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/25 to-transparent" />
             {isSaving ? (

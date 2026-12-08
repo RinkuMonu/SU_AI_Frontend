@@ -282,6 +282,7 @@ export const CreatorOnboardingContainer: React.FC = () => {
               className="h-full w-full object-cover object-[75%_center] sm:object-right opacity-90"
             />
             {/* Seamless midnight-navy gradient blend on the left & top/bottom */}
+            <div className="absolute inset-0 bg-[#071023]/70 sm:bg-transparent" />
             <div className="absolute inset-0 bg-gradient-to-r from-[#071023] via-[#071023]/90 via-[44%] to-transparent" />
             <div className="absolute inset-0 bg-gradient-to-b from-[#071023]/75 via-transparent to-[#071023]/70" />
           </div>
@@ -295,7 +296,7 @@ export const CreatorOnboardingContainer: React.FC = () => {
       )}
 
       {/* Main Container */}
-      <div className="relative z-10 w-full max-w-7xl px-5 sm:px-10 lg:px-14 py-4 sm:py-5 mx-auto flex-1 flex flex-col">
+      <div className="relative z-10 w-full max-w-7xl px-4 sm:px-10 lg:px-14 py-4 sm:py-5 mx-auto flex-1 flex flex-col overflow-x-hidden">
         {/* Top Header & Horizontal Progress Tracker */}
         <CreatorStepper
           currentStep={currentStep}

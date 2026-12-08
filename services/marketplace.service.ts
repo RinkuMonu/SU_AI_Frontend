@@ -223,58 +223,99 @@ export const marketplaceService = {
         if (params.page) searchParams.append('page', params.page.toString());
         if (params.limit) searchParams.append('limit', params.limit.toString());
       }
-      const query = searchParams.toString() ? `?${searchParams.toString()}` : '';
-      try {
-        const res = await api.get(`/api/v1/marketplace/discover${query}`);
-        if (res.data?.data) return res.data;
-      } catch {
-        // Fallback to influencers endpoint if marketplace route is not mounted
-        try {
-          const infRes = await api.get(`/api/v1/influencers/discover${query}`);
-          if (infRes.data?.data && Array.isArray(infRes.data.data)) {
-            const mappedItems: MarketplaceInfluencer[] = infRes.data.data.map((inf: any) => {
-              const cleanUsername = (inf.username || "creator").replace(/^@+/, "");
-              const cleanLocation = inf.location && !inf.location.toLowerCase().includes("none") && !inf.location.toLowerCase().includes("null") ? inf.location : "";
-              const realFollowers = (inf.follower_count !== undefined && inf.follower_count !== null) ? Number(inf.follower_count) : 0;
-              const realEngagement = (inf.engagement_rate !== undefined && inf.engagement_rate !== null) ? Number(inf.engagement_rate) : 0.0;
-              const realPrice = (inf.expectedPricePerPost !== undefined && inf.expectedPricePerPost !== null) ? Number(inf.expectedPricePerPost) : 5000;
-              return {
-                id: inf.id,
-                user_id: inf.user_id,
-                fullName: inf.fullName || cleanUsername.replace(/_/g, ' ').replace(/\b\w/g, (c: string) => c.toUpperCase()),
-                username: cleanUsername,
-                email: inf.email,
-                niche: inf.category || inf.niche || "Fashion",
-                category: inf.category || inf.niche || "Fashion",
-                bio: inf.bio,
-                location: cleanLocation,
-                profile_image: inf.profile_image,
-                is_verified: inf.is_verified !== undefined ? inf.is_verified : true,
-                follower_count: realFollowers,
-                engagement_rate: realEngagement,
-                expectedPricePerPost: realPrice,
-                connected_platforms: inf.connected_platforms && inf.connected_platforms.length > 0 ? inf.connected_platforms : ["instagram"],
-                platforms_data: [
-                  {
-                    platform: "instagram",
-                    username: cleanUsername,
-                    followers: realFollowers,
-                    engagement_rate: realEngagement,
-                  }
-                ]
-              };
-            });
-            return {
-              success: true,
-              data: {
-                items: mappedItems,
-                pagination: { total: mappedItems.length, page: 1, limit: 12, total_pages: 1 }
-              }
-            };
-          }
-        } catch {
-          // Silently return empty items
-        }
+      const infParams = new URLSearchParams();
+      if (params) {
+        if (params.niche && params.niche !== 'all') infParams.append('category', params.niche);
+        if (params.platform && params.platform !== 'all') infParams.append('platform', params.platform);
+        if (params.min_followers) infParams.append('min_followers', params.min_followers.toString());
+        if (params.location && params.location !== 'all') infParams.append('location', params.location);
+      }
+      const infQuery = infParams.toString() ? `?${infParams.toString()}` : '';
+      const infRes = await api.get(`/api/v1/influencers/discover${infQuery}`);
+      if (infRes.data?.data && Array.isArray(infRes.data.data)) {
+        const mappedItems: MarketplaceInfluencer[] = infRes.data.data.map((inf: any) => {
+          const cleanUsername = (inf.username || '').replace(/^@+/, '');
+          const cleanLocation =
+            inf.location &&
+            !String(inf.location).toLowerCase().includes('none') &&
+            !String(inf.location).toLowerCase().includes('null')
+              ? String(inf.location)
+              : '';
+          const realFollowers =
+            inf.follower_count !== undefined && inf.follower_count !== null
+              ? Number(inf.follower_count)
+              : Number(inf.followers || 0);
+          const realEngagement =
+            inf.engagement_rate !== undefined && inf.engagement_rate !== null
+              ? Number(inf.engagement_rate)
+              : 0;
+          const realPrice =
+            inf.expectedPricePerPost !== undefined && inf.expectedPricePerPost !== null
+              ? Number(inf.expectedPricePerPost)
+              : inf.expected_rate !== undefined && inf.expected_rate !== null
+              ? Number(inf.expected_rate)
+              : undefined;
+
+          const platforms: string[] = Array.isArray(inf.connected_platforms)
+            ? inf.connected_platforms
+            : [
+                inf.instagram_url ? 'instagram' : '',
+                inf.youtube_url ? 'youtube' : '',
+                inf.facebook_url ? 'facebook' : '',
+                inf.linkedin_url ? 'linkedin' : '',
+              ].filter(Boolean);
+
+          const isVerified = Boolean(
+            inf.is_verified === true ||
+              String(inf.verification_status || '').toUpperCase() === 'VERIFIED'
+          );
+
+          return {
+            id: inf.id || inf.user_id,
+            user_id: inf.user_id || inf.id,
+            fullName:
+              inf.fullName ||
+              inf.full_name ||
+              inf.name ||
+              (cleanUsername ? cleanUsername.replace(/_/g, ' ').replace(/\b\w/g, (c: string) => c.toUpperCase()) : 'Creator'),
+            username: cleanUsername || 'creator',
+            niche: inf.category || inf.primary_niche || (Array.isArray(inf.niches) ? inf.niches[0] : '') || '',
+            category: inf.category || inf.primary_niche || (Array.isArray(inf.niches) ? inf.niches[0] : '') || '',
+            bio: inf.bio || '',
+            location: cleanLocation,
+            profile_image: inf.profile_image || inf.profileImageUrl || inf.avatar_url || '',
+            is_verified: isVerified,
+            follower_count: realFollowers,
+            engagement_rate: realEngagement,
+            expectedPricePerPost: realPrice,
+            connected_platforms: platforms,
+            platforms_data: Array.isArray(inf.platforms_data) ? inf.platforms_data : [],
+            collaboration_info: inf.collaboration_info,
+            // Preserve raw extra fields (portfolio, niches, verification_status, social_accounts) safely without private email/phone
+            ...(Array.isArray(inf.niches) ? { niches: inf.niches } : {}),
+            ...(Array.isArray(inf.portfolio)
+              ? { portfolio: inf.portfolio }
+              : Array.isArray(inf.portfolio_preview)
+              ? { portfolio: inf.portfolio_preview }
+              : {}),
+            ...(typeof inf.portfolio_count === 'number' ? { portfolio_count: inf.portfolio_count } : {}),
+            ...(inf.social_accounts && typeof inf.social_accounts === 'object' ? { social_accounts: inf.social_accounts } : {}),
+            ...(inf.cover_image || inf.banner_image ? { cover_image: inf.cover_image || inf.banner_image } : {}),
+            ...(inf.verification_status ? { verification_status: inf.verification_status } : {}),
+          } as MarketplaceInfluencer;
+        });
+        return {
+          success: true,
+          data: {
+            items: mappedItems,
+            pagination: {
+              total: mappedItems.length,
+              page: params?.page || 1,
+              limit: params?.limit || 12,
+              total_pages: Math.max(1, Math.ceil(mappedItems.length / (params?.limit || 12))),
+            },
+          },
+        };
       }
       return { success: false, data: { items: [], pagination: { total: 0, page: 1, limit: 12, total_pages: 1 } } };
     } catch {
@@ -464,8 +505,23 @@ export const marketplaceService = {
 
   // Creator Earnings
   getEarningsLedger: async (): Promise<{ success: boolean; data: any }> => {
-    const res = await api.get('/api/v1/marketplace/earnings');
-    return res.data;
+    try {
+      const res = await api.get('/api/v1/marketplace/earnings');
+      return res.data;
+    } catch (err: any) {
+      if (err?.response?.status === 404) {
+        return {
+          success: true,
+          data: {
+            total_earned: 0,
+            available_balance: 0,
+            pending_escrow: 0,
+            transactions: [],
+          },
+        };
+      }
+      throw err;
+    }
   },
 
   // Admin

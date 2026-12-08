@@ -272,7 +272,7 @@ export function AvailablePlansModal({
             </button>
             <h2
               id="available-plans-title"
-              className="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight text-white flex items-center gap-2"
+              className="text-xl sm:text-2xl md:text-3xl font-semibold tracking-tight text-white flex items-center gap-2"
             >
               <span>Available</span>
               <span className="bg-gradient-to-r from-[#FF6B8B] via-[#E040FB] to-[#A855F7] bg-clip-text text-transparent">
@@ -342,16 +342,16 @@ export function AvailablePlansModal({
                 key={cycle}
                 type="button"
                 onClick={() => setSelectedCycle(cycle)}
-                className={`flex-1 py-1.5 sm:py-2 px-2 sm:px-3 rounded-full text-[11px] sm:text-xs font-semibold transition-all cursor-pointer text-center flex items-center justify-center gap-1 ${
+                className={`flex-1 py-1.5 sm:py-2 px-2 sm:px-3 rounded-full text-[11px] sm:text-xs font-medium transition-all duration-300 cursor-pointer text-center flex items-center justify-center gap-1 ${
                   selectedCycle === cycle
-                    ? "bg-gradient-to-r from-[#C026D3] to-[#9333EA] text-white shadow-md"
+                    ? "bg-gradient-to-r from-[#C026D3] to-[#9333EA] text-white shadow-md shadow-purple-500/30"
                     : "text-gray-400 hover:text-white"
                 }`}
               >
                 <span>{label}</span>
                 {badge && (
                   <span
-                    className={`text-[9px] sm:text-[10px] px-1 sm:px-1.5 py-px rounded-full font-bold ${
+                    className={`text-[9px] sm:text-[10px] px-1 sm:px-1.5 py-px rounded-full font-medium ${
                       cycle === "quarterly"
                         ? "bg-emerald-500/20 text-emerald-300"
                         : "bg-pink-500/20 text-pink-300"
@@ -377,22 +377,22 @@ export function AvailablePlansModal({
           return (
             <div
               key={plan.id}
-              className={`rounded-2xl transition-all relative overflow-hidden ${
+              className={`rounded-2xl transition-all duration-300 relative overflow-hidden hover:-translate-y-0.5 hover:shadow-xl hover:shadow-purple-500/15 ${
                 isCurrent
                   ? "bg-[#1E1238] border-2 border-[#EC4899] shadow-lg shadow-pink-500/10"
-                  : "bg-[#18102E]/90 border border-white/10 hover:border-purple-500/30"
+                  : "bg-[#18102E]/90 border border-white/10 hover:border-purple-400/40"
               }`}
             >
               {/* Card Inner Content */}
               <div className="p-4 sm:p-5">
                 {/* Row 1: Badges */}
                 <div className="flex items-center justify-between gap-2 mb-2">
-                  <span className="inline-block bg-[#4C1D95]/80 text-[#E9D5FF] text-[10px] sm:text-[11px] font-bold px-2.5 py-0.5 sm:py-1 rounded-full uppercase tracking-wider border border-purple-400/20">
+                  <span className="inline-block bg-[#4C1D95]/80 text-[#E9D5FF] text-[10px] sm:text-[11px] font-medium px-2.5 py-0.5 sm:py-1 rounded-full uppercase tracking-wider border border-purple-400/20">
                     {plan.planBadge}
                   </span>
 
                   {isCurrent && (
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-[11px] font-bold text-white bg-gradient-to-r from-[#F43F5E] to-[#F59E0B] shadow-sm">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 sm:py-1 rounded-full text-[10px] sm:text-[11px] font-medium text-white bg-gradient-to-r from-[#F43F5E] to-[#F59E0B] shadow-sm">
                       <Crown className="w-3 h-3 fill-current" />
                       Current Plan
                     </span>
@@ -402,7 +402,7 @@ export function AvailablePlansModal({
                 {/* Row 2: Plan Name + Price */}
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
-                    <h3 className="text-lg sm:text-xl font-bold text-white truncate">
+                    <h3 className="text-lg sm:text-xl font-semibold text-white truncate">
                       {plan.name}
                     </h3>
                     <p className="text-[11px] sm:text-xs text-gray-400 mt-0.5 leading-relaxed line-clamp-2">
@@ -411,7 +411,7 @@ export function AvailablePlansModal({
                   </div>
 
                   <div className="text-right shrink-0">
-                    <div className="text-xl sm:text-2xl font-extrabold text-white whitespace-nowrap">
+                    <div className="text-xl sm:text-2xl font-semibold text-white whitespace-nowrap">
                       {formatCurrencyINR(priceInfo.displayPrice)}
                     </div>
                     <div className="text-[10px] sm:text-[11px] text-gray-400 font-medium">
@@ -431,7 +431,7 @@ export function AvailablePlansModal({
                 </div>
 
                 {/* Row 3: Credit Badge (Clean Chip) */}
-                <div className="mt-2.5 inline-flex items-center gap-1.5 bg-purple-900/60 border border-purple-500/30 text-purple-200 text-[10px] sm:text-xs font-semibold px-2.5 py-1 rounded-lg shadow-sm">
+                <div className="mt-2.5 inline-flex items-center gap-1.5 bg-purple-900/60 border border-purple-500/30 text-purple-200 text-[10px] sm:text-xs font-medium px-2.5 py-1 rounded-lg shadow-sm">
                   <Zap className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-400 fill-current shrink-0" />
                   <span>{plan.creditBadge}</span>
                 </div>

@@ -71,7 +71,7 @@ function Model() {
 
 export function PhoneModel() {
   return (
-    <div className="w-full h-full min-h-[400px] relative z-20">
+    <div className="w-full h-full min-h-[320px] sm:min-h-[400px] relative z-20">
       <Canvas camera={{ position: [0, 0, 10], fov: 45 }} className="w-full h-full">
         <ambientLight intensity={1.5} />
         <directionalLight position={[10, 10, 5]} intensity={2} />

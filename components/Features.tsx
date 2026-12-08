@@ -145,11 +145,10 @@ export function Features() {
   const [publishedPlatforms, setPublishedPlatforms] = useState<string[]>([]);
   const [publishingProgress, setPublishingProgress] = useState<number>(0);
 
-  const [currentVideoUrl, setCurrentVideoUrl] = useState<string>(PRESET_REELS[0].videoUrl);
-
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
   const activePreset = PRESET_REELS[activePresetIndex];
+  const currentVideoUrl = activePreset.videoUrl;
 
   // Self-running Autonomous Showcase Loop with bulletproof timer tracking
   useEffect(() => {
@@ -167,19 +166,18 @@ export function Features() {
     const preset = PRESET_REELS[activePresetIndex];
     const targetText = preset.prompt;
 
-    // Sync video URL immediately with active preset
-    setCurrentVideoUrl(preset.videoUrl);
-    setDisplayedText('');
-    setPhase('typing');
-    setGeneratingProgress(0);
-    setPublishedPlatforms([]);
-    setPublishingProgress(0);
-
     let charIdx = 0;
 
     // STEP 1: Auto-Type Prompt character by character (recursive safeTimeout avoids setInterval flooding)
     const typeNextChar = () => {
       if (isCancelled) return;
+      if (charIdx === 0) {
+        setDisplayedText('');
+        setPhase('typing');
+        setGeneratingProgress(0);
+        setPublishedPlatforms([]);
+        setPublishingProgress(0);
+      }
       charIdx++;
       setDisplayedText(targetText.slice(0, charIdx));
 
@@ -308,7 +306,7 @@ export function Features() {
       <div className="absolute top-0 left-1/4 w-[500px] h-[300px] bg-orange-100/35 blur-[130px] rounded-full pointer-events-none" />
       <div className="absolute bottom-0 right-1/4 w-[550px] h-[350px] bg-purple-100/40 blur-[130px] rounded-full pointer-events-none" />
 
-      <div className=" w-full max-w-7xl mx-auto px-3  sm:px-6 lg:px-8 relative z-10">
+      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 
         {/* Main 2-Column Showcase */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-10 lg:gap-12 items-center">
@@ -469,10 +467,10 @@ export function Features() {
           <div className="lg:col-span-5 w-full min-w-0 flex flex-col items-center justify-center">
 
             {/* Realistic Smartphone Chassis */}
-            <div className="relative w-full max-w-[240px] min-[375px]:max-w-[260px] sm:max-w-[320px] lg:max-w-[340px] mx-auto bg-slate-900 rounded-[32px] sm:rounded-[48px] p-2 sm:p-2.5 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.35),0_0_0_1px_rgba(255,255,255,0.15)] ring-1 ring-slate-800">
+            <div className="relative w-full max-w-[240px] min-[375px]:max-w-[260px] sm:max-w-[300px] lg:max-w-[300px] xl:max-w-[320px] mx-auto bg-slate-900 rounded-[32px] sm:rounded-[48px] p-2 sm:p-2.5 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.35),0_0_0_1px_rgba(255,255,255,0.15)] ring-1 ring-slate-800">
 
               {/* Outer Phone Bezel Highlights */}
-              <div className="absolute inset-0 rounded-[48px] border-2 border-white/20 pointer-events-none" />
+              <div className="absolute inset-0 rounded-[32px] sm:rounded-[48px] border-2 border-white/20 pointer-events-none" />
 
               {/* Inner Smartphone Screen */}
               <div className="relative w-full aspect-[9/18] rounded-[26px] sm:rounded-[40px] overflow-hidden bg-black flex flex-col justify-between">
@@ -674,9 +672,9 @@ export function Features() {
                               : 'bg-white/5 border-white/10'
                               }`}
                           >
-                            <div className="flex items-center gap-2.5">
+                            <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
                               {/* Brand Icon Badge */}
-                              <div className={`w-8 h-8 rounded-xl bg-gradient-to-tr ${platform.bgGradient} flex items-center justify-center shrink-0 shadow-xs`}>
+                              <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg sm:rounded-xl bg-gradient-to-tr ${platform.bgGradient} flex items-center justify-center shrink-0 shadow-xs`}>
                                 {platform.id === 'instagram' && (
                                   <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none">
                                     <rect width="20" height="20" x="2" y="2" rx="5" ry="5" className="stroke-white" strokeWidth="2" />
@@ -701,18 +699,18 @@ export function Features() {
                                 )}
                               </div>
 
-                              <div className="text-left">
-                                <p className="text-xs font-bold text-white leading-tight">
+                              <div className="text-left min-w-0">
+                                <p className="text-[11px] sm:text-xs font-bold text-white leading-tight truncate">
                                   {platform.name}
                                 </p>
-                                <p className="text-[10px] text-white/60 font-medium">
+                                <p className="text-[9px] sm:text-[10px] text-white/60 font-medium truncate">
                                   {platform.type}
                                 </p>
                               </div>
                             </div>
 
                             {/* Status Indicator */}
-                            <div className="flex items-center gap-1.5">
+                            <div className="flex items-center gap-1.5 shrink-0">
                               {isDone ? (
                                 <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-400 bg-emerald-500/20 px-2 py-0.5 rounded-full border border-emerald-500/30">
                                   <Check className="w-3 h-3 stroke-[3]" />
@@ -780,33 +778,33 @@ export function Features() {
 
                       {/* Live Platform Chips */}
                       <div className="grid grid-cols-2 gap-1.5 mb-3.5">
-                        <div className="flex items-center gap-1.5 bg-white/10 px-2 py-1.5 rounded-xl border border-white/10 text-left">
-                          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                          <span className="text-[10px] font-bold text-white truncate">Instagram Reels</span>
+                        <div className="flex items-center gap-1.5 bg-white/10 px-1.5 sm:px-2 py-1.5 rounded-xl border border-white/10 text-left min-w-0">
+                          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+                          <span className="text-[9px] sm:text-[10px] font-bold text-white truncate">Instagram Reels</span>
                         </div>
-                        <div className="flex items-center gap-1.5 bg-white/10 px-2 py-1.5 rounded-xl border border-white/10 text-left">
-                          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                          <span className="text-[10px] font-bold text-white truncate">Facebook Watch</span>
+                        <div className="flex items-center gap-1.5 bg-white/10 px-1.5 sm:px-2 py-1.5 rounded-xl border border-white/10 text-left min-w-0">
+                          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+                          <span className="text-[9px] sm:text-[10px] font-bold text-white truncate">Facebook Watch</span>
                         </div>
-                        <div className="flex items-center gap-1.5 bg-white/10 px-2 py-1.5 rounded-xl border border-white/10 text-left">
-                          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                          <span className="text-[10px] font-bold text-white truncate">LinkedIn Video</span>
+                        <div className="flex items-center gap-1.5 bg-white/10 px-1.5 sm:px-2 py-1.5 rounded-xl border border-white/10 text-left min-w-0">
+                          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+                          <span className="text-[9px] sm:text-[10px] font-bold text-white truncate">LinkedIn Video</span>
                         </div>
-                        <div className="flex items-center gap-1.5 bg-white/10 px-2 py-1.5 rounded-xl border border-white/10 text-left">
-                          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                          <span className="text-[10px] font-bold text-white truncate">YouTube Shorts</span>
+                        <div className="flex items-center gap-1.5 bg-white/10 px-1.5 sm:px-2 py-1.5 rounded-xl border border-white/10 text-left min-w-0">
+                          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+                          <span className="text-[9px] sm:text-[10px] font-bold text-white truncate">YouTube Shorts</span>
                         </div>
                       </div>
 
                       {/* Reach & Analytics Metric Highlight */}
-                      <div className="bg-emerald-950/40 border border-emerald-500/30 rounded-xl p-2.5 mb-3 text-left">
-                        <div className="flex items-center justify-between text-[10px] text-emerald-200/90 font-medium">
+                      <div className="bg-emerald-950/40 border border-emerald-500/30 rounded-xl p-2 sm:p-2.5 mb-3 text-left">
+                        <div className="flex items-center justify-between gap-1 text-[9px] sm:text-[10px] text-emerald-200/90 font-medium">
                           <span>⚡ Peak Audience Slot</span>
-                          <span className="font-bold text-emerald-300">Auto-Scheduled</span>
+                          <span className="font-bold text-emerald-300 shrink-0">Auto-Scheduled</span>
                         </div>
-                        <div className="flex items-center justify-between text-[11px] font-extrabold text-white mt-1">
+                        <div className="flex items-center justify-between gap-1 text-[10px] sm:text-[11px] font-extrabold text-white mt-1">
                           <span>Est. Initial Reach</span>
-                          <span className="text-emerald-400 font-mono">~45K-80K Views</span>
+                          <span className="text-emerald-400 font-mono shrink-0">~45K-80K Views</span>
                         </div>
                       </div>
 

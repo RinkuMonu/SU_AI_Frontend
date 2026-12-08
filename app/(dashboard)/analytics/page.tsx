@@ -166,9 +166,9 @@ export default function AnalyticsPage() {
       const parts = item.date.split("-");
       const dateLabel = parts.length === 3
         ? new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2])).toLocaleDateString("en-US", {
-            month: "short",
-            day: "numeric",
-          })
+          month: "short",
+          day: "numeric",
+        })
         : item.date;
 
       return {
@@ -228,7 +228,7 @@ export default function AnalyticsPage() {
   }, [data?.marketing_score?.score]);
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-500 pb-16">
+    <div className="space-y-6 animate-in fade-in duration-500 pb-16 overflow-x-hidden">
       {/* Visual Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-5">
         <div className="flex items-center gap-3">
@@ -236,11 +236,11 @@ export default function AnalyticsPage() {
             <TrendingUp className="h-6 w-6" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
                 Marketing Visual Analytics
               </h1>
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-brand-gradient text-white shadow-sm">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-brand-gradient text-white shadow-sm whitespace-nowrap shrink-0">
                 <Sparkles className="w-3 h-3" /> AI Visual Engine
               </span>
             </div>
@@ -251,16 +251,15 @@ export default function AnalyticsPage() {
         </div>
 
         {/* Timeframe Selector & Refresh */}
-        <div className="flex items-center gap-2 self-start sm:self-auto bg-surface p-1 rounded-xl border border-border">
+        <div className="flex items-center gap-1 sm:gap-2 self-start sm:self-auto w-full sm:w-auto justify-between sm:justify-start bg-surface p-1 rounded-xl border border-border overflow-x-auto">
           {ranges.map((r) => (
             <button
               key={r}
               onClick={() => setRange(r)}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                range === r
+              className={`px-2.5 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${range === r
                   ? "bg-brand-gradient text-white shadow-md shadow-brand-purple/20"
                   : "text-text-muted hover:text-white hover:bg-white/5"
-              }`}
+                }`}
             >
               Last {r} Days
             </button>
@@ -546,44 +545,40 @@ export default function AnalyticsPage() {
                 </div>
 
                 {/* Metric filter pills */}
-                <div className="flex items-center gap-1 bg-surface-secondary p-1 rounded-lg border border-border text-xs">
+                <div className="flex items-center gap-1 bg-surface-secondary p-1 rounded-lg border border-border text-[11px] sm:text-xs self-start sm:self-auto shrink-0">
                   <button
                     onClick={() => setActiveMetricFilter("all")}
-                    className={`px-2.5 py-1 rounded-md font-medium transition-all ${
-                      activeMetricFilter === "all"
+                    className={`px-2 sm:px-2.5 py-1 rounded-md font-medium whitespace-nowrap transition-all ${activeMetricFilter === "all"
                         ? "bg-brand-purple text-white shadow-sm"
                         : "text-text-muted hover:text-white"
-                    }`}
+                      }`}
                   >
                     All
                   </button>
                   <button
                     onClick={() => setActiveMetricFilter("reels")}
-                    className={`px-2.5 py-1 rounded-md font-medium transition-all ${
-                      activeMetricFilter === "reels"
+                    className={`px-2 sm:px-2.5 py-1 rounded-md font-medium whitespace-nowrap transition-all ${activeMetricFilter === "reels"
                         ? "bg-brand-purple text-white shadow-sm"
                         : "text-text-muted hover:text-white"
-                    }`}
+                      }`}
                   >
                     Reels
                   </button>
                   <button
                     onClick={() => setActiveMetricFilter("posts")}
-                    className={`px-2.5 py-1 rounded-md font-medium transition-all ${
-                      activeMetricFilter === "posts"
+                    className={`px-2 sm:px-2.5 py-1 rounded-md font-medium whitespace-nowrap transition-all ${activeMetricFilter === "posts"
                         ? "bg-brand-purple text-white shadow-sm"
                         : "text-text-muted hover:text-white"
-                    }`}
+                      }`}
                   >
                     Posts
                   </button>
                   <button
                     onClick={() => setActiveMetricFilter("generations")}
-                    className={`px-2.5 py-1 rounded-md font-medium transition-all ${
-                      activeMetricFilter === "generations"
+                    className={`px-2.5 py-1 rounded-md font-medium transition-all ${activeMetricFilter === "generations"
                         ? "bg-brand-purple text-white shadow-sm"
                         : "text-text-muted hover:text-white"
-                    }`}
+                      }`}
                   >
                     AI Total
                   </button>

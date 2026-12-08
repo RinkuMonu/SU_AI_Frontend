@@ -569,24 +569,24 @@ export default function InstagramIntegrationPage() {
             <CardContent className="p-5 sm:p-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-1.5">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
+                  <div className="flex items-start sm:items-center gap-3">
+                    <div className="p-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 shrink-0">
                       <ShieldCheck className="w-5 h-5 text-emerald-400" />
                     </div>
-                    <div className="flex items-center gap-2.5">
-                      <h3 className="text-lg font-normal text-white tracking-wide">Instagram Account Connected</h3>
-                      <span className="flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-normal bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                    <div className="flex items-center gap-2 flex-wrap min-w-0">
+                      <h3 className="text-base sm:text-lg font-normal text-white tracking-wide">Instagram Account Connected</h3>
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-normal bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 whitespace-nowrap shrink-0">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                         Saved &amp; Active
                       </span>
                     </div>
                   </div>
-                  <p className="text-sm text-slate-300 font-normal tracking-wide pl-11">
+                  <p className="text-xs sm:text-sm text-slate-300 font-normal tracking-wide sm:pl-11">
                     Your Instagram Business account is active and ready for automated social media posting.
                   </p>
                   {igAccountId && (
-                    <div className="pt-1.5 pl-11">
-                      <span className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-[#081226] border border-[#1e2a4a] text-xs font-mono text-emerald-400">
+                    <div className="pt-1 sm:pl-11">
+                      <span className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-[#081226] border border-[#1e2a4a] text-xs font-mono text-emerald-400 max-w-full overflow-x-auto">
                         <UserCheck className="w-3.5 h-3.5 text-slate-400" />
                         <span className="text-xs text-slate-400 font-sans">ACCOUNT ID:</span>
                         {igAccountId}
@@ -599,7 +599,7 @@ export default function InstagramIntegrationPage() {
                   variant="outline"
                   onClick={handleDisconnect}
                   disabled={isDisconnecting}
-                  className="border-red-500/30 text-red-400 hover:bg-red-500/10 text-xs sm:text-sm h-9 px-4 rounded-xl flex items-center gap-2 shrink-0 self-start sm:self-center cursor-pointer"
+                  className="w-full sm:w-auto justify-center border-red-500/30 text-red-400 hover:bg-red-500/10 text-xs sm:text-sm h-9 px-4 rounded-xl flex items-center gap-2 shrink-0 self-start sm:self-center cursor-pointer"
                 >
                   {isDisconnecting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
                   <span>Disconnect Account</span>
@@ -609,23 +609,23 @@ export default function InstagramIntegrationPage() {
           </Card>
         ) : (
           <Card className="bg-[#0c1630] border-[#1e2a4a] shadow-lg rounded-2xl overflow-hidden">
-            <CardContent className="p-5 sm:p-6 space-y-4">
-              <div className="space-y-1.5">
+            <CardContent className="p-4 sm:p-5 space-y-3">
+              <div className="space-y-1">
                 <div className="flex items-center gap-2.5">
-                  <InstagramIcon className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 drop-shadow-sm" />
-                  <h3 className="text-lg sm:text-xl font-normal text-white tracking-wide">Fast Instagram Connect</h3>
+                  <InstagramIcon className="w-8 h-8 sm:w-9 sm:h-9 shrink-0 drop-shadow-sm" />
+                  <h3 className="text-base sm:text-lg font-normal text-white tracking-wide">Fast Instagram Connect</h3>
                 </div>
-                <p className="text-sm text-slate-300 font-normal tracking-wide max-w-xl leading-relaxed">
+                <p className="text-xs sm:text-sm text-slate-300 font-normal tracking-wide max-w-xl leading-relaxed">
                   Connect your Instagram account to automatically authorize graph permissions and enable 1-click publishing for AI posts and reels.
                 </p>
               </div>
 
-              <div className="flex items-center gap-3 flex-wrap pt-1">
+              <div className="flex items-center gap-2 sm:gap-3 flex-wrap pt-1">
                 <Button
                   onClick={handleInstagramLogin}
                   disabled={isLoggingIn || isConnectingFb}
                   style={{ background: "linear-gradient(90deg, #fc9a5d 0%, #f0449b 33%, #be32ff 66%, #7d36fa 100%)" }}
-                  className="h-10 px-4 hover:opacity-95 text-white font-normal text-sm rounded-xl shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer"
+                  className="w-full sm:w-auto h-9 sm:h-10 px-3.5 hover:opacity-95 text-white font-normal text-xs sm:text-sm rounded-xl shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer"
                   title="Connect directly via Instagram Basic Display &amp; Graph API"
                 >
                   {isLoggingIn ? (
@@ -645,7 +645,7 @@ export default function InstagramIntegrationPage() {
                   variant="outline"
                   onClick={handleConnectViaFacebook}
                   disabled={isLoggingIn || isConnectingFb}
-                  className="h-10 px-4 border-blue-500/30 bg-blue-500/10 hover:bg-blue-500/20 text-blue-300 font-normal text-sm rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer"
+                  className="w-full sm:w-auto h-9 sm:h-10 px-3.5 border-blue-500/30 bg-blue-500/10 hover:bg-blue-500/20 text-blue-300 font-normal text-xs sm:text-sm rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer"
                 >
                   <FacebookIcon className="h-4 w-4" />
                   Via Facebook Page
@@ -655,7 +655,7 @@ export default function InstagramIntegrationPage() {
                   variant="outline"
                   onClick={handleQuickConnect}
                   disabled={isUpdating}
-                  className="h-10 px-4 border-[#1e2a4a] bg-[#162138] hover:bg-[#1e2d4d] text-slate-300 font-normal text-sm rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer"
+                  className="w-full sm:w-auto h-9 sm:h-10 px-3.5 border-[#1e2a4a] bg-[#162138] hover:bg-[#1e2d4d] text-slate-300 font-normal text-xs sm:text-sm rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer"
                   title="Instant connect for testing AI posts and reels"
                 >
                   <Sparkles className="w-4 h-4 text-amber-400" />
@@ -668,21 +668,21 @@ export default function InstagramIntegrationPage() {
 
         {/* Manual Credentials Card */}
         <Card className="bg-[#0c1630] border-[#1e2a4a] shadow-lg rounded-2xl overflow-hidden">
-          <CardHeader className="py-4 px-5 sm:px-6 border-b border-[#1e2a4a]/60">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <InstagramIcon className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 drop-shadow-sm" />
-                <CardTitle className="text-white text-lg sm:text-xl font-normal tracking-wide">
+          <CardHeader className="py-3.5 px-4 sm:px-5 border-b border-[#1e2a4a]/60">
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <InstagramIcon className="w-8 h-8 sm:w-9 sm:h-9 shrink-0 drop-shadow-sm" />
+                <CardTitle className="text-white text-base sm:text-lg font-normal tracking-wide">
                   Instagram Graph API Credentials
                 </CardTitle>
               </div>
-              <span className="text-xs text-slate-400 font-normal">Meta Graph API v19.0</span>
+              <span className="text-[11px] sm:text-xs text-slate-400 font-normal whitespace-nowrap">Meta Graph API v19.0</span>
             </div>
-            <CardDescription className="text-xs sm:text-sm text-slate-400 font-normal mt-1">
+            <CardDescription className="text-xs text-slate-400 font-normal mt-1">
               Credentials are saved locally in your browser and synchronized with your business account.
             </CardDescription>
           </CardHeader>
-          <CardContent className="p-5 sm:p-6 space-y-5">
+          <CardContent className="p-4 sm:p-5 space-y-4">
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <Label className="text-white text-sm sm:text-base font-normal tracking-wide">Instagram Account ID</Label>
@@ -734,7 +734,7 @@ export default function InstagramIntegrationPage() {
               onClick={() => handleUpdate()} 
               disabled={isUpdating || isLoggingIn} 
               style={{ background: "linear-gradient(90deg, #fc9a5d 0%, #f0449b 33%, #be32ff 66%, #7d36fa 100%)" }}
-              className="w-full hover:opacity-95 text-white transition-all font-normal text-sm sm:text-base tracking-wide h-11 cursor-pointer rounded-xl shadow-[0_0_15px_rgba(190,50,255,0.25)] mt-2"
+              className="w-full hover:opacity-95 text-white transition-all font-normal text-xs sm:text-sm tracking-wide h-10 cursor-pointer rounded-xl shadow-[0_0_15px_rgba(190,50,255,0.25)] mt-2"
             >
               {isUpdating ? (
                 <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Saving Credentials...</>

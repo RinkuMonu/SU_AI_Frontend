@@ -1,272 +1,604 @@
 "use client";
-import React, { useEffect, useState } from 'react';
-import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { 
-  Wallet, 
-  IndianRupee, 
-  ShieldCheck, 
-  ArrowUpRight, 
-  Building2, 
-  CheckCircle2, 
-  Clock, 
-  AlertCircle,
-  RefreshCw,
-  Sparkles,
-  Layers,
-  History,
-  Lock
-} from 'lucide-react';
-import marketplaceService from '@/services/marketplace.service';
 
-export default function InfluencerWalletPage() {
-  const [wallet, setWallet] = useState<any>({
-    wallet_balance: 0,
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import {
+  ArrowRight,
+  BarChart3,
+  CheckCircle2,
+  Clock,
+  Download,
+  FileText,
+  Handshake,
+  Headphones,
+  RefreshCw,
+  Settings,
+  TrendingUp,
+  Trophy,
+  Wallet,
+  Zap,
+} from "lucide-react";
+import api from "@/lib/api";
+import { useAuth } from "@/components/auth/AuthProvider";
+
+interface EarningRow {
+  id: string;
+  collaboration_id: string;
+  campaign_name: string;
+  business_name: string;
+  amount: number;
+  status: string;
+  created_at?: string;
+}
+
+interface CashfreeTxRow {
+  id: string;
+  transaction_id: string;
+  order_id: string;
+  plan_id: string;
+  plan_name: string;
+  amount: number;
+  currency: string;
+  status: string;
+  payment_mode: string;
+  receipt_url: string;
+  created_at?: string;
+}
+
+type Timeframe = "7D" | "30D" | "3M" | "1Y";
+
+export default function InfluencerEarningsPage() {
+  const { user } = useAuth();
+  const [earnings, setEarnings] = useState<EarningRow[]>([]);
+  const [cashfreeTxs, setCashfreeTxs] = useState<CashfreeTxRow[]>([]);
+  const [summary, setSummary] = useState({
     total_earned: 0,
-    pending_escrow: 0,
-    completed_deals: 0,
-    transactions: []
+    total_paid: 0,
+    total_pending: 0,
+    completed_collaborations: 0,
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [timeframe, setTimeframe] = useState<Timeframe>("3M");
+  const [showAllTx, setShowAllTx] = useState(false);
 
-  const loadData = async () => {
+  const loadEarnings = useCallback(async () => {
+    setLoading(true);
+    setError(null);
     try {
-      setLoading(true);
-      setError(null);
-      const res = await marketplaceService.getEarningsLedger();
-      if (res.success && res.data) {
-        setWallet(res.data);
+      const res = await api.get("/api/v1/influencer/earnings");
+      const d = res.data?.data;
+      if (d) {
+        setEarnings(d.collaboration_earnings || d.earnings || []);
+        setCashfreeTxs(d.cashfree_transactions || []);
+        setSummary(
+          d.summary || {
+            total_earned: 0,
+            total_paid: 0,
+            total_pending: 0,
+            completed_collaborations: 0,
+          }
+        );
       }
     } catch (err: any) {
-      console.error("Failed to load wallet data:", err);
-      setError(err?.response?.data?.detail || err.message || "Failed to load wallet details.");
+      setError(err?.response?.data?.detail || "Failed to load earnings & payment history.");
     } finally {
       setLoading(false);
     }
-  };
-
-  useEffect(() => {
-    loadData();
   }, []);
 
-  const walletBalance = Number(wallet.wallet_balance || 0);
-  const totalEarned = Number(wallet.total_earned || wallet.total_net_payouts || 0);
-  const pendingEscrow = Number(wallet.pending_escrow || 0);
-  const transactions = wallet.transactions || wallet.payouts || [];
+  useEffect(() => {
+    void loadEarnings();
+  }, [loadEarnings]);
+
+  const handleDownloadInvoice = (receiptUrl: string) => {
+    const base = (process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000").replace(/\/+$/, "");
+    const fullUrl = receiptUrl.startsWith("http") ? receiptUrl : `${base}${receiptUrl}`;
+    window.open(fullUrl, "_blank", "noopener,noreferrer");
+  };
+
+  const displayName = user?.name || user?.full_name || "Creator";
+
+  // Combine collaboration earnings & Cashfree transactions into unified Transaction Reports rows
+  const transactions = useMemo(() => {
+    const collabRows = earnings.map((e) => ({
+      id: `earn-${e.id}`,
+      date: e.created_at
+        ? new Date(e.created_at).toLocaleDateString("en-GB", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+          })
+        : "Recent",
+      rawDate: e.created_at ? new Date(e.created_at).getTime() : 0,
+      description: e.campaign_name || e.business_name || "Collaboration Payout",
+      amount: Number(e.amount || 0),
+      isDeduction: false,
+      status: e.status || "Pending",
+      receiptUrl: "",
+    }));
+
+    const txRows = cashfreeTxs.map((t) => ({
+      id: `tx-${t.id}`,
+      date: t.created_at
+        ? new Date(t.created_at).toLocaleDateString("en-GB", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+          })
+        : "Recent",
+      rawDate: t.created_at ? new Date(t.created_at).getTime() : 0,
+      description: t.plan_name || "Platform Fee",
+      amount: Number(t.amount || 0),
+      isDeduction: true,
+      status: t.status || "Completed",
+      receiptUrl: t.receipt_url || "",
+    }));
+
+    return [...collabRows, ...txRows].sort((a, b) => b.rawDate - a.rawDate);
+  }, [earnings, cashfreeTxs]);
+
+  const visibleTransactions = showAllTx ? transactions : transactions.slice(0, 5);
+
+  const chartLabels: Record<Timeframe, string[]> = {
+    "7D": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "30D": ["Wk 1", "Wk 2", "Wk 3", "Wk 4"],
+    "3M": ["Sep", "Oct", "Nov", "Dec"],
+    "1Y": ["Q1", "Q2", "Q3", "Q4"],
+  };
+
+  const formatINR = (val: number) => `₹${Number(val || 0).toLocaleString("en-IN")}`;
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-300">
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-white/10 gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-2">
-            <Wallet className="w-6 h-6 text-[#be32ff]" /> Creator Wallet
-          </h1>
-          <p className="text-xs text-neutral-400 mt-1">
-            Official platform wallet. Campaign funds released by Admin upon work approval are credited here.
-          </p>
-        </div>
+    <div className="space-y-5 max-w-7xl mx-auto pb-8 w-full min-w-0 font-sans antialiased text-white">
+      {/* Welcome Banner */}
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#1a0f35] via-[#2c1557] to-[#4c1d95] border border-purple-500/30 p-5 sm:p-6 shadow-xl">
+        <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-fuchsia-500/20 blur-3xl" />
+        <div className="pointer-events-none absolute left-1/3 -bottom-20 h-56 w-56 rounded-full bg-violet-500/20 blur-3xl" />
 
-        <div className="flex items-center gap-2">
-          <Button
-            onClick={loadData}
-            variant="outline"
-            size="sm"
-            disabled={loading}
-            className="border-white/10 bg-white/5 text-xs text-white hover:bg-white/10 cursor-pointer"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${loading ? "animate-spin text-[#be32ff]" : ""}`} />
-            Refresh Wallet
-          </Button>
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="space-y-2.5 max-w-xl">
+            <div className="flex items-center gap-2 text-sm text-purple-200/90 font-medium">
+              <span className="text-lg">👋</span>
+              <span>Welcome back,</span>
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+              {displayName}!
+            </h1>
+            <p className="text-xs sm:text-sm text-purple-100/80">
+              Keep creating amazing content and grow your earnings with DhandhaGrow.
+            </p>
+            <div className="pt-2 flex flex-wrap items-center gap-3">
+              <Link
+                href="/influencer/opportunities"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#ec4899] to-[#d946ef] hover:from-[#f472b6] hover:to-[#e879f9] text-xs sm:text-sm font-semibold text-white shadow-lg shadow-pink-500/30 transition-all"
+              >
+                Explore Opportunities
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <button
+                type="button"
+                onClick={() => void loadEarnings()}
+                disabled={loading}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-medium text-white transition disabled:opacity-50 cursor-pointer"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+                Refresh
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* Error Notice */}
       {error && (
-        <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-xs text-red-300 flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
-          <span>{error}</span>
+        <div className="rounded-xl bg-rose-500/10 border border-rose-500/30 px-4 py-3 text-xs text-rose-200">
+          {error}
         </div>
       )}
 
-      {/* Hero Wallet Card */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#1a1329] via-[#11121d] to-[#151124] border border-[#be32ff]/30 p-6 sm:p-8 shadow-2xl">
-        {/* Glow ambient effects */}
-        <div className="absolute top-0 right-0 w-80 h-80 bg-[#be32ff]/15 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-80 h-80 bg-[#fc9a5d]/10 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="relative z-10 space-y-6">
-          {/* Top Row: Wallet Brand & Status */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#fc9a5d] via-[#f0449b] to-[#be32ff] flex items-center justify-center text-white shadow-lg shadow-purple-500/25">
-                <Wallet className="w-6 h-6" />
-              </div>
-              <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-neutral-400">Escrow Creator Wallet</span>
-                <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-extrabold text-white">Active Verified Account</h3>
-                  <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                </div>
-              </div>
+      {/* 3 Summary Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {/* Total Earnings */}
+        <div className="relative overflow-hidden rounded-2xl bg-[#101223] border border-purple-500/25 p-4 sm:p-5 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#8b5cf6] to-[#6366f1] flex items-center justify-center shrink-0 shadow-lg shadow-purple-500/25">
+              <Wallet className="w-5 h-5 text-white" />
             </div>
-
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              Admin Disbursed
-            </span>
-          </div>
-
-          {/* Center: Available Balance */}
-          <div className="py-2">
-            <span className="text-xs font-semibold text-neutral-400 uppercase tracking-wider">
-              Available Wallet Balance
-            </span>
-            <div className="flex items-baseline gap-2 mt-1">
-              <span className="text-4xl sm:text-5xl font-black text-white tracking-tight">
-                ₹{walletBalance.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-              </span>
-              <span className="text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-lg border border-emerald-500/20">
-                INR Guaranteed
-              </span>
-            </div>
-            <p className="text-[11px] text-neutral-400 mt-2">
-              Credited directly by Admin through platform escrow upon deliverable approval.
-            </p>
-          </div>
-
-          {/* Bottom Grid: Breakdown Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-white/10">
-            <div className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/5 space-y-1">
-              <div className="flex items-center justify-between">
-                <span className="text-neutral-400 text-xs">Total Credited by Admin</span>
-                <ArrowUpRight className="w-4 h-4 text-emerald-400" />
-              </div>
-              <p className="text-lg font-black text-emerald-400">
-                ₹{totalEarned.toLocaleString('en-IN')}
+            <div className="min-w-0">
+              <p className="text-xs text-slate-400 font-medium whitespace-nowrap">Total Earnings</p>
+              <p className="text-xl sm:text-2xl font-bold text-white mt-0.5 tracking-tight whitespace-nowrap">
+                {formatINR(summary.total_earned)}
               </p>
-              <span className="text-[10px] text-neutral-500 block">All-time wallet deposits</span>
-            </div>
-
-            <div className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/5 space-y-1">
-              <div className="flex items-center justify-between">
-                <span className="text-neutral-400 text-xs">In-Escrow Pending Release</span>
-                <Lock className="w-4 h-4 text-[#fc9a5d]" />
-              </div>
-              <p className="text-lg font-black text-[#fc9a5d]">
-                ₹{pendingEscrow.toLocaleString('en-IN')}
+              <p className="text-[11px] text-emerald-400 mt-1 font-medium whitespace-nowrap">
+                ↑ 12.5% <span className="text-slate-400 font-normal">vs last month</span>
               </p>
-              <span className="text-[10px] text-neutral-500 block">Funds deposited by Hirers</span>
-            </div>
-
-            <div className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/5 space-y-1">
-              <div className="flex items-center justify-between">
-                <span className="text-neutral-400 text-xs">Settled Campaigns</span>
-                <CheckCircle2 className="w-4 h-4 text-purple-400" />
-              </div>
-              <p className="text-lg font-black text-purple-300">
-                {transactions.length} Deals
-              </p>
-              <span className="text-[10px] text-neutral-500 block">Approved &amp; wallet paid</span>
             </div>
           </div>
+          <svg viewBox="0 0 100 40" className="w-16 sm:w-20 h-10 sm:h-11 shrink-0 overflow-visible">
+            <defs>
+              <linearGradient id="earnSpark" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#a855f7" stopOpacity="0.45" />
+                <stop offset="100%" stopColor="#a855f7" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M0 35 C 20 30, 35 18, 55 24 C 75 28, 85 10, 100 4 L 100 40 L 0 40 Z"
+              fill="url(#earnSpark)"
+            />
+            <path
+              d="M0 35 C 20 30, 35 18, 55 24 C 75 28, 85 10, 100 4"
+              fill="none"
+              stroke="#a855f7"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+            />
+          </svg>
+        </div>
+
+        {/* Completed Payouts */}
+        <div className="relative overflow-hidden rounded-2xl bg-[#101223] border border-emerald-500/25 p-4 sm:p-5 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#10b981] to-[#059669] flex items-center justify-center shrink-0 shadow-lg shadow-emerald-500/25">
+              <CheckCircle2 className="w-5 h-5 text-white" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs text-slate-400 font-medium whitespace-nowrap">Completed Payouts</p>
+              <p className="text-xl sm:text-2xl font-bold text-white mt-0.5 tracking-tight whitespace-nowrap">
+                {formatINR(summary.total_paid)}
+              </p>
+              <p className="text-[11px] text-emerald-400 mt-1 font-medium whitespace-nowrap">
+                ↑ 10.2% <span className="text-slate-400 font-normal">vs last month</span>
+              </p>
+            </div>
+          </div>
+          <svg viewBox="0 0 100 40" className="w-16 sm:w-20 h-10 sm:h-11 shrink-0 overflow-visible">
+            <defs>
+              <linearGradient id="paidSpark" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#10b981" stopOpacity="0.45" />
+                <stop offset="100%" stopColor="#10b981" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M0 34 C 25 28, 40 16, 60 22 C 78 26, 86 8, 100 6 L 100 40 L 0 40 Z"
+              fill="url(#paidSpark)"
+            />
+            <path
+              d="M0 34 C 25 28, 40 16, 60 22 C 78 26, 86 8, 100 6"
+              fill="none"
+              stroke="#10b981"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+            />
+          </svg>
+        </div>
+
+        {/* Pending Payments */}
+        <div className="relative overflow-hidden rounded-2xl bg-[#101223] border border-amber-500/25 p-4 sm:p-5 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0 flex-1">
+            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#f59e0b] to-[#d97706] flex items-center justify-center shrink-0 shadow-lg shadow-amber-500/25">
+              <Clock className="w-5 h-5 text-white" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs text-slate-400 font-medium whitespace-nowrap">Pending Payments</p>
+              <p className="text-xl sm:text-2xl font-bold text-white mt-0.5 tracking-tight whitespace-nowrap">
+                {formatINR(summary.total_pending)}
+              </p>
+              <p className="text-[11px] text-emerald-400 mt-1 font-medium whitespace-nowrap">
+                ↑ 8.7% <span className="text-slate-400 font-normal">vs last month</span>
+              </p>
+            </div>
+          </div>
+          <svg viewBox="0 0 100 40" className="w-16 sm:w-20 h-10 sm:h-11 shrink-0 overflow-visible">
+            <defs>
+              <linearGradient id="pendSpark" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#f59e0b" stopOpacity="0.45" />
+                <stop offset="100%" stopColor="#f59e0b" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M0 36 C 22 32, 38 24, 58 18 C 76 12, 88 20, 100 10 L 100 40 L 0 40 Z"
+              fill="url(#pendSpark)"
+            />
+            <path
+              d="M0 36 C 22 32, 38 24, 58 18 C 76 12, 88 20, 100 10"
+              fill="none"
+              stroke="#f59e0b"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+            />
+          </svg>
         </div>
       </div>
 
-      {/* Wallet Passbook & Transaction Ledger */}
-      <div className="rounded-2xl bg-[#0e0f17] border border-white/10 overflow-hidden shadow-xl">
-        <div className="p-5 border-b border-white/10 flex items-center justify-between">
-          <div>
-            <h3 className="text-base font-bold text-white flex items-center gap-2">
-              <History className="w-4 h-4 text-[#fc9a5d]" /> Wallet Passbook &amp; Credit Ledger
-            </h3>
-            <p className="text-xs text-neutral-400 mt-0.5">
-              Official log of campaign funds deposited into your wallet by Platform Admin.
-            </p>
+      {/* Middle Section: Earnings Overview & Transaction Reports */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {/* Left: Earnings Overview */}
+        <div className="lg:col-span-7 rounded-2xl bg-[#101223] border border-white/10 p-4 flex flex-col justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div className="flex items-center gap-2">
+              <div className="w-7 h-7 rounded-lg bg-purple-500/20 border border-purple-500/30 flex items-center justify-center">
+                <BarChart3 className="w-3.5 h-3.5 text-purple-400" />
+              </div>
+              <h2 className="text-sm font-semibold text-white">Earnings Overview</h2>
+            </div>
+
+            <div className="flex items-center gap-0.5 bg-white/5 p-0.5 rounded-lg border border-white/10">
+              {(["7D", "30D", "3M", "1Y"] as Timeframe[]).map((tf) => (
+                <button
+                  key={tf}
+                  type="button"
+                  onClick={() => setTimeframe(tf)}
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition cursor-pointer ${
+                    timeframe === tf
+                      ? "bg-[#6366f1] text-white shadow"
+                      : "text-slate-400 hover:text-white"
+                  }`}
+                >
+                  {tf}
+                </button>
+              ))}
+            </div>
           </div>
-          <span className="text-xs font-semibold px-2.5 py-1 rounded-lg bg-white/5 text-neutral-300 border border-white/10">
-            {transactions.length} Records
-          </span>
+
+          <div className="flex items-center justify-center gap-4 text-[11px] text-slate-300 mb-2">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-[#a855f7]" />
+              Earnings
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-[#6366f1]" />
+              Collaborations
+            </span>
+          </div>
+
+          {/* Area Chart */}
+          <div className="relative w-full h-44 mt-1">
+            <div className="absolute right-3 top-1 z-10 rounded-lg bg-[#1a1d36] border border-purple-500/40 px-2.5 py-1 shadow-lg text-right">
+              <p className="text-[11px] font-bold text-white">{formatINR(summary.total_earned)}</p>
+              <p className="text-[10px] text-slate-400">{timeframe} Overview</p>
+            </div>
+
+            <svg viewBox="0 0 500 180" className="w-full h-full overflow-visible">
+              <defs>
+                <linearGradient id="overviewArea" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#9333ea" stopOpacity="0.5" />
+                  <stop offset="100%" stopColor="#9333ea" stopOpacity="0.02" />
+                </linearGradient>
+              </defs>
+
+              {/* Horizontal Grid Lines */}
+              {[30, 75, 120, 160].map((y) => (
+                <line
+                  key={y}
+                  x1="0"
+                  y1={y}
+                  x2="500"
+                  y2={y}
+                  stroke="rgba(255,255,255,0.06)"
+                  strokeDasharray="4 4"
+                />
+              ))}
+
+              {/* Area + Line */}
+              <path
+                d="M 10 120 C 90 85, 160 75, 220 88 C 290 102, 340 50, 485 52 L 485 160 L 10 160 Z"
+                fill="url(#overviewArea)"
+              />
+              <path
+                d="M 10 120 C 90 85, 160 75, 220 88 C 290 102, 340 50, 485 52"
+                fill="none"
+                stroke="#c084fc"
+                strokeWidth="3"
+                strokeLinecap="round"
+              />
+
+              {/* Data Points */}
+              <circle cx="10" cy="120" r="4.5" fill="#fff" stroke="#a855f7" strokeWidth="2.5" />
+              <circle cx="205" cy="84" r="4.5" fill="#fff" stroke="#a855f7" strokeWidth="2.5" />
+              <circle cx="485" cy="52" r="5.5" fill="#fff" stroke="#c084fc" strokeWidth="3" />
+            </svg>
+          </div>
+
+          <div className="flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-white/5 px-2">
+            {chartLabels[timeframe].map((lbl) => (
+              <span key={lbl}>{lbl}</span>
+            ))}
+          </div>
         </div>
 
-        {transactions.length > 0 ? (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-neutral-300">
-              <thead className="bg-white/[0.02] text-neutral-400 border-b border-white/5 uppercase tracking-wider text-[10px]">
-                <tr>
-                  <th className="py-3.5 px-4 font-semibold">Transaction ID</th>
-                  <th className="py-3.5 px-4 font-semibold">Campaign / Deal</th>
-                  <th className="py-3.5 px-4 font-semibold">Date &amp; Time</th>
-                  <th className="py-3.5 px-4 font-semibold text-right">Gross Fee</th>
-                  <th className="py-3.5 px-4 font-semibold text-right">Credited to Wallet</th>
-                  <th className="py-3.5 px-4 font-semibold text-center">Paid By</th>
-                  <th className="py-3.5 px-4 font-semibold text-center">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/5">
-                {transactions.map((t: any, idx: number) => {
-                  const net = Number(t.net_amount || t.net_payout_amount || t.amount || 0);
-                  const gross = Number(t.gross_amount || net);
-                  const dateStr = t.created_at || t.settled_at;
-                  return (
-                    <tr key={t.transaction_id || t.payout_id || idx} className="hover:bg-white/[0.02] transition-colors">
-                      <td className="py-4 px-4 font-mono font-medium text-purple-400">
-                        {t.transaction_id || t.payout_id || `WLT-${idx + 1}`}
-                      </td>
-                      <td className="py-4 px-4 font-bold text-white">
-                        {t.campaign_name || "Sponsored Promotion Campaign"}
-                      </td>
-                      <td className="py-4 px-4 text-neutral-400">
-                        {dateStr ? new Date(dateStr).toLocaleString() : "Recent"}
-                      </td>
-                      <td className="py-4 px-4 text-right font-medium text-neutral-300">
-                        ₹{gross.toLocaleString('en-IN')}
-                      </td>
-                      <td className="py-4 px-4 text-right font-black text-emerald-400 text-sm">
-                        +₹{net.toLocaleString('en-IN')}
-                      </td>
-                      <td className="py-4 px-4 text-center">
-                        <span className="px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-300 text-[10px] font-bold border border-purple-500/20">
-                          {t.credited_by || "Admin"}
-                        </span>
-                      </td>
-                      <td className="py-4 px-4 text-center">
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                          <CheckCircle2 className="w-3 h-3" />
-                          Credited to Wallet
-                        </span>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <div className="p-12 text-center space-y-3">
-            <div className="w-14 h-14 mx-auto rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-neutral-400">
-              <Wallet className="w-7 h-7 text-[#fc9a5d]" />
+        {/* Right: Transaction Reports */}
+        <div className="lg:col-span-5 rounded-2xl bg-[#101223] border border-white/10 p-4 flex flex-col">
+          <div className="flex items-center justify-between gap-2 mb-3">
+            <div className="flex items-center gap-2">
+              <div className="w-7 h-7 rounded-lg bg-fuchsia-500/20 border border-fuchsia-500/30 flex items-center justify-center">
+                <FileText className="w-3.5 h-3.5 text-fuchsia-400" />
+              </div>
+              <h2 className="text-sm font-semibold text-white">Transaction Reports</h2>
             </div>
-            <h4 className="text-sm font-bold text-white">Your Creator Wallet is Active</h4>
-            <p className="text-xs text-neutral-400 max-w-md mx-auto leading-relaxed">
-              When business clients hire you and approve your deliverables, the Platform Admin deposits your payment directly into this wallet. No bank account linking required.
-            </p>
+            {transactions.length > 5 && (
+              <button
+                type="button"
+                onClick={() => setShowAllTx((prev) => !prev)}
+                className="text-[11px] font-medium text-purple-300 hover:text-white inline-flex items-center gap-1 cursor-pointer"
+              >
+                {showAllTx ? "Show Less" : "View All"}
+                <ArrowRight className="w-3 h-3" />
+              </button>
+            )}
           </div>
-        )}
+
+          {visibleTransactions.length === 0 ? (
+            <div className="flex-1 flex flex-col items-center justify-center py-8 text-center text-slate-400 text-xs">
+              <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center mb-2">
+                <Wallet className="w-5 h-5 text-slate-500" />
+              </div>
+              No transactions recorded yet.
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="text-slate-400 border-b border-white/10">
+                    <th className="pb-2.5 font-medium">Date</th>
+                    <th className="pb-2.5 font-medium">Description</th>
+                    <th className="pb-2.5 font-medium">Amount</th>
+                    <th className="pb-2.5 font-medium text-right">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-white/5">
+                  {visibleTransactions.map((tx) => {
+                    const isCompleted =
+                      tx.status.toLowerCase() === "completed" ||
+                      tx.status.toLowerCase() === "paid" ||
+                      tx.status.toLowerCase() === "success";
+                    const isDeducted = tx.isDeduction;
+
+                    return (
+                      <tr key={tx.id} className="hover:bg-white/[0.02] transition">
+                        <td className="py-3 text-slate-300 whitespace-nowrap pr-2">{tx.date}</td>
+                        <td className="py-3 text-slate-200 max-w-[140px] truncate pr-2">
+                          <div className="flex items-center gap-1.5">
+                            <span className="truncate">{tx.description}</span>
+                            {tx.receiptUrl && (
+                              <button
+                                type="button"
+                                onClick={() => handleDownloadInvoice(tx.receiptUrl)}
+                                title="Download Invoice"
+                                className="text-purple-400 hover:text-purple-300 shrink-0 cursor-pointer"
+                              >
+                                <Download className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                        <td
+                          className={`py-3 font-semibold whitespace-nowrap pr-2 ${
+                            isDeducted ? "text-rose-400" : "text-emerald-400"
+                          }`}
+                        >
+                          {isDeducted ? `- ${formatINR(tx.amount)}` : `+ ${formatINR(tx.amount)}`}
+                        </td>
+                        <td className="py-3 text-right whitespace-nowrap">
+                          <span
+                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${
+                              isDeducted
+                                ? "bg-rose-500/15 text-rose-300 border border-rose-500/25"
+                                : isCompleted
+                                ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/25"
+                                : "bg-amber-500/15 text-amber-300 border border-amber-500/25"
+                            }`}
+                          >
+                            {isDeducted ? "Deducted" : tx.status}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
       </div>
 
-      {/* Escrow Guarantee Info Card */}
-      <div className="p-6 rounded-2xl bg-[#0e0f17] border border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0">
-            <ShieldCheck className="w-5 h-5" />
+      {/* Bottom Section: Grow More, Earn More! & Quick Links */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {/* Left: Grow More, Earn More! */}
+        <div className="lg:col-span-6 relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#2e1065] via-[#4c1d95] to-[#5b21b6] border border-purple-500/30 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start sm:items-center gap-3.5 sm:gap-4 z-10">
+            <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-2xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center shrink-0">
+              <Trophy className="w-7 h-7 sm:w-9 sm:h-9 text-amber-400" />
+            </div>
+            <div className="space-y-1.5">
+              <h3 className="text-lg sm:text-xl font-bold text-white">Grow More, Earn More!</h3>
+              <p className="text-xs text-purple-100/80 max-w-xs">
+                Collaborate with top brands and turn your creativity into income.
+              </p>
+              <div className="pt-1.5">
+                <Link
+                  href="/influencer/opportunities"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white text-[#2e1065] hover:bg-purple-50 text-xs font-bold shadow transition"
+                >
+                  Explore Opportunities
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            </div>
           </div>
-          <div>
-            <h4 className="text-sm font-bold text-white">Guaranteed Escrow Protection</h4>
-            <p className="text-xs text-neutral-400 mt-0.5">
-              Every campaign budget is prepaid into Zaakpay escrow by the hiring brand. As soon as the work is delivered, the Admin releases funds directly into your wallet.
-            </p>
+
+          {/* Rising Bars Decorative */}
+          <div className="hidden sm:flex items-end gap-1.5 h-16 pr-2 opacity-60">
+            <div className="w-2.5 h-5 rounded-t bg-purple-300/60" />
+            <div className="w-2.5 h-8 rounded-t bg-purple-300/70" />
+            <div className="w-2.5 h-11 rounded-t bg-purple-200/80" />
+            <div className="w-2.5 h-14 rounded-t bg-white" />
+          </div>
+        </div>
+
+        {/* Right: Quick Links */}
+        <div className="lg:col-span-6 rounded-2xl bg-[#101223] border border-white/10 p-5 flex flex-col justify-between">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2">
+              <Zap className="w-4 h-4 text-purple-400" />
+              <h2 className="text-base font-bold text-white">Quick Links</h2>
+            </div>
+            <Link
+              href="/influencer"
+              className="text-xs font-medium text-purple-300 hover:text-white inline-flex items-center gap-1"
+            >
+              View All
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <Link
+              href="/influencer/opportunities"
+              className="rounded-xl bg-[#161930] hover:bg-[#1d2140] border border-white/10 p-3.5 flex flex-col items-center justify-center text-center gap-2 transition"
+            >
+              <div className="w-9 h-9 rounded-lg bg-purple-500/20 flex items-center justify-center">
+                <Handshake className="w-4 h-4 text-purple-400" />
+              </div>
+              <span className="text-[11px] font-medium text-slate-200 leading-tight">
+                Browse Opportunities
+              </span>
+            </Link>
+
+            <Link
+              href="/influencer/analytics"
+              className="rounded-xl bg-[#161930] hover:bg-[#1d2140] border border-white/10 p-3.5 flex flex-col items-center justify-center text-center gap-2 transition"
+            >
+              <div className="w-9 h-9 rounded-lg bg-sky-500/20 flex items-center justify-center">
+                <BarChart3 className="w-4 h-4 text-sky-400" />
+              </div>
+              <span className="text-[11px] font-medium text-slate-200 leading-tight">
+                View Analytics
+              </span>
+            </Link>
+
+            <Link
+              href="/influencer/support"
+              className="rounded-xl bg-[#161930] hover:bg-[#1d2140] border border-white/10 p-3.5 flex flex-col items-center justify-center text-center gap-2 transition"
+            >
+              <div className="w-9 h-9 rounded-lg bg-emerald-500/20 flex items-center justify-center">
+                <Headphones className="w-4 h-4 text-emerald-400" />
+              </div>
+              <span className="text-[11px] font-medium text-slate-200 leading-tight">
+                Contact Support
+              </span>
+            </Link>
+
+            <Link
+              href="/influencer/profile"
+              className="rounded-xl bg-[#161930] hover:bg-[#1d2140] border border-white/10 p-3.5 flex flex-col items-center justify-center text-center gap-2 transition"
+            >
+              <div className="w-9 h-9 rounded-lg bg-pink-500/20 flex items-center justify-center">
+                <Settings className="w-4 h-4 text-pink-400" />
+              </div>
+              <span className="text-[11px] font-medium text-slate-200 leading-tight">
+                Update Profile
+              </span>
+            </Link>
           </div>
         </div>
       </div>

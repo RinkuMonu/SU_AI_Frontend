@@ -100,8 +100,18 @@ export const paymentService = {
       payload.return_url = `${origin}/payment/success?order_id={order_id}&sub_id={order_id}`;
     }
 
-    // Call Cashfree Payment Gateway endpoint
-    const response = await api.post("/api/v1/payments/subscription/create", payload);
+    // Call Cashfree Payment Gateway endpoint (fallback to standard Cashfree Order if subscription endpoint returns 502)
+    let response;
+    try {
+      response = await api.post("/api/v1/payments/subscription/create", payload);
+    } catch (subErr: any) {
+      const status = subErr?.response?.status;
+      if (status === 502 || status === 500) {
+        response = await api.post("/api/v1/payments/cashfree/order/create", payload);
+      } else {
+        throw subErr;
+      }
+    }
     const data = response.data?.data || response.data;
 
     const subId = data?.subscription_id || data?.order_id || "";

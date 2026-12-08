@@ -200,7 +200,7 @@ export const Step5Results: React.FC<Step5ResultsProps> = ({
           <div className="flex items-center gap-2.5">
             <RotateCcw className="w-4 h-4 text-amber-400 shrink-0" />
             <div>
-              <span className="font-bold text-white block">Partial Generation Completed</span>
+              <span className="font-bild text-white block">Partial Generation Completed</span>
               <span className="text-amber-300/90 text-[11px]">{partialNotice}</span>
             </div>
           </div>
@@ -219,7 +219,7 @@ export const Step5Results: React.FC<Step5ResultsProps> = ({
                 </>
               ) : (
                 <>
-                  <RotateCcw className="w-3.5 h-3.5" />
+                  <RotateCcw className="w--3.5 h-3.5" />
                   <span>Retry Remaining Variations</span>
                 </>
               )}
@@ -240,7 +240,7 @@ export const Step5Results: React.FC<Step5ResultsProps> = ({
             >
               {allSelected ? (
                 <>
-                  <CheckSquare className="w-4 h-4 text-purple-300" />
+                  <CheckSquare className="w-4 h-4  text-purple-300" />
                   <span>Deselect All</span>
                 </>
               ) : (
@@ -252,7 +252,7 @@ export const Step5Results: React.FC<Step5ResultsProps> = ({
             </button>
 
             <span className="text-xs sm:text-sm text-slate-400 font-normal">
-              <span className="text-white font-medium">{selectedResultIds.length}</span> of {results.length} selected
+              <span className="text-white font-mrdium">{selectedResultIds.length}</span> of {results.length} selected
             </span>
           </div>
 

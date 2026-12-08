@@ -250,30 +250,30 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
 
               <div
                 data-lenis-prevent
-                className="w-[1040px] max-w-[calc(100vw-32px)] max-h-[calc(100dvh-88px)] overflow-y-auto overscroll-contain bg-white rounded-3xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.12)] border border-slate-100 p-5 lg:p-7 grid grid-cols-5 gap-4 lg:gap-5 [scrollbar-width:thin] [scrollbar-color:rgba(100,116,139,0.35)_transparent]"
+                className="w-[1040px] max-w-[calc(100vw-32px)] max-h-[calc(100dvh-88px)] overflow-y-auto overscroll-contain bg-gradient-to-br from-[#431d8c]/92 via-[#34166e]/92 to-[#2e1563]/90 backdrop-blur-2xl rounded-3xl shadow-[0_24px_64px_rgba(7,3,20,0.45)] border border-white/20 p-5 lg:p-7 grid grid-cols-5 gap-4 lg:gap-5 [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.22)_transparent]"
               >
                 {featuresMenu.categories.map((category, idx) => (
                   <div key={idx} className="flex flex-col min-w-0">
-                    <div className="flex items-center gap-2 mb-3 pb-3 border-b border-slate-100">
-                      <div className="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center text-indigo-600 shrink-0">
+                    <div className="flex items-center gap-2 mb-3 pb-3 border-b border-white/10">
+                      <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#FC9A5D]/20 via-[#F0449B]/20 to-[#BE32FF]/20 border border-[#F0449B]/35 flex items-center justify-center text-[#F0449B] shrink-0">
                         <category.icon className="w-4 h-4" />
                       </div>
-                      <h3 className="font-semibold text-slate-900 text-sm tracking-tight">{category.title}</h3>
+                      <h3 className="font-semibold text-sm tracking-tight bg-gradient-to-r from-[#FC9A5D] via-[#F0449B] to-[#BE32FF] bg-clip-text text-transparent">{category.title}</h3>
                     </div>
-                    <div className="flex flex-col gap-3.5 lg:gap-4">
+                    <div className="flex flex-col gap-3 lg:gap-3.5">
                       {category.items.map((item, itemIdx) => (
                         <Link
                           key={itemIdx}
                           href={item.route}
                           onClick={() => setIsFeaturesOpen(false)}
-                          className="group/item flex items-start gap-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/70 rounded-lg p-1 -m-1"
+                          className="group/item flex items-start gap-2.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F0449B]/70 rounded-xl p-1.5 -m-1.5 border border-transparent hover:bg-white/[0.06] hover:border-[#BE32FF]/30 transition-all"
                         >
-                          <div className="w-8 h-8 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-400 group-hover/item:bg-indigo-50 group-hover/item:text-indigo-600 group-hover/item:border-indigo-100 transition-colors shrink-0 mt-0.5">
+                          <div className="w-8 h-8 rounded-lg bg-white/[0.06] border border-white/10 flex items-center justify-center text-white/75 group-hover/item:bg-gradient-to-br group-hover/item:from-[#FC9A5D]/25 group-hover/item:to-[#BE32FF]/25 group-hover/item:text-[#FC9A5D] group-hover/item:border-[#F0449B]/40 transition-all shrink-0 mt-0.5">
                             <item.icon className="w-4 h-4" />
                           </div>
                           <div className="flex flex-col min-w-0">
-                            <span className="text-sm font-medium text-slate-700 group-hover/item:text-indigo-600 transition-colors leading-tight">{item.name}</span>
-                            <span className="text-[11px] text-slate-500 line-clamp-2 leading-snug mt-1 transition-colors">{item.description}</span>
+                            <span className="text-sm font-medium text-white/95 group-hover/item:text-[#FC9A5D] transition-colors leading-tight">{item.name}</span>
+                            <span className="text-[11px] text-white/60 group-hover/item:text-white/80 line-clamp-2 leading-snug mt-1 transition-colors">{item.description}</span>
                           </div>
                         </Link>
                       ))}
@@ -299,16 +299,16 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
               {/* Invisible bridge to keep hover active */}
               <div className="absolute -top-4 left-0 w-full h-8 bg-transparent" />
 
-              <div className="w-[280px] bg-white rounded-2xl shadow-[0_20px_50px_-15px_rgba(0,0,0,0.12)] border border-slate-100 p-3 flex flex-col">
-                <Link href="/about" className="group/item flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 transition-colors">
-                  <div className="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-100/60 flex items-center justify-center text-indigo-600 group-hover/item:bg-indigo-600 group-hover/item:text-white transition-all shrink-0 shadow-2xs">
+              <div className="w-[280px] bg-gradient-to-br from-[#431d8c]/92 via-[#34166e]/92 to-[#2e1563]/90 backdrop-blur-2xl rounded-2xl shadow-[0_24px_64px_rgba(7,3,20,0.45)] border border-white/20 p-3 flex flex-col">
+                <Link href="/about" className="group/item flex items-start gap-3 p-2.5 rounded-xl border border-transparent hover:bg-white/[0.06] hover:border-[#BE32FF]/30 transition-all">
+                  <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#FC9A5D]/20 via-[#F0449B]/20 to-[#BE32FF]/20 border border-[#F0449B]/35 flex items-center justify-center text-[#F0449B] group-hover/item:bg-gradient-to-br group-hover/item:from-[#FC9A5D] group-hover/item:to-[#BE32FF] group-hover/item:text-white transition-all shrink-0 shadow-2xs">
                     <Building2 className="w-4 h-4" />
                   </div>
                   <div className="flex flex-col">
-                    <span className="text-sm font-semibold text-slate-800 group-hover/item:text-indigo-600 transition-colors leading-tight">
+                    <span className="text-sm font-semibold text-white/95 group-hover/item:text-[#FC9A5D] transition-colors leading-tight">
                       About Us
                     </span>
-                    <span className="text-[11.5px] text-slate-500 leading-snug mt-1">
+                    <span className="text-[11.5px] text-white/60 group-hover/item:text-white/80 leading-snug mt-1 transition-colors">
                       Our mission, story, and vision
                     </span>
                   </div>
@@ -468,6 +468,7 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
 
           <Link
             href="/#blog"
+            scroll={false}
             onClick={(e) => {
               closeMobileMenu();
               handleAnchorClick(e, '/#blog');
@@ -478,6 +479,7 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
           </Link>
           <Link
             href="/#pricing"
+            scroll={false}
             onClick={(e) => {
               closeMobileMenu();
               handleAnchorClick(e, '/#pricing');
@@ -488,6 +490,7 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
           </Link>
           <Link
             href="/#contact"
+            scroll={false}
             onClick={(e) => {
               closeMobileMenu();
               handleAnchorClick(e, '/#contact');
@@ -533,7 +536,7 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
               </Button>
             )}
             <Button variant="default" className="w-full sm:flex-1 h-10 text-sm font-medium" asChild>
-              <Link href="/download" onClick={closeMobileMenu}>Get the App</Link>
+              <a href="https://play.google.com/store/apps/details?id=com.dhandagrow" target="_blank" rel="noopener noreferrer" onClick={closeMobileMenu}>Get the App</a>
             </Button>
           </div>
         </div>

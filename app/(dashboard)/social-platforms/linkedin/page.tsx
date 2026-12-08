@@ -278,15 +278,15 @@ export default function LinkedinIntegrationPage() {
 
         {/* 1-Click Fast Connect Card */}
         <Card className="bg-[#0c1630] border-[#1e2a4a] shadow-lg rounded-2xl overflow-hidden">
-          <CardHeader className="py-4 px-5 sm:px-6 border-b border-[#1e2a4a]/60">
-            <div className="flex items-center justify-between">
+          <CardHeader className="py-3.5 px-4 sm:px-5 border-b border-[#1e2a4a]/60">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-3">
               <div className="flex items-center gap-2.5">
-                <ShieldCheck className="h-6.5 w-6.5 text-blue-400 shrink-0" />
-                <CardTitle className="text-white text-lg sm:text-xl font-normal tracking-wide">
+                <ShieldCheck className="h-5 w-5 sm:h-6 sm:w-6 text-blue-400 shrink-0" />
+                <CardTitle className="text-white text-base sm:text-lg font-normal tracking-wide">
                   LinkedIn Connection Status
                 </CardTitle>
               </div>
-              <CardDescription className="text-xs sm:text-sm text-slate-400 font-normal mt-1">
+              <CardDescription className="text-xs text-slate-400 font-normal">
                 Authorize to publish posts directly to your LinkedIn feed.
               </CardDescription>
             </div>
@@ -306,7 +306,7 @@ export default function LinkedinIntegrationPage() {
                 </p>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
                 {isConnected ? (
                   <Button
                     onClick={handleDisconnect}
@@ -324,7 +324,7 @@ export default function LinkedinIntegrationPage() {
                   <Button
                     onClick={handleOAuthConnect}
                     disabled={isConnecting}
-                    className="bg-[#0A66C2] hover:bg-[#004182] text-white text-xs sm:text-sm h-10 px-4 font-normal rounded-xl transition-all shadow-md cursor-pointer flex items-center gap-2"
+                    className="w-full sm:w-auto justify-center bg-[#0A66C2] hover:bg-[#004182] text-white text-xs sm:text-sm h-10 px-4 font-normal rounded-xl transition-all shadow-md cursor-pointer flex items-center gap-2"
                   >
                     {isConnecting ? (
                       <><Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> Connecting...</>
@@ -394,7 +394,7 @@ export default function LinkedinIntegrationPage() {
               onClick={handleUpdate} 
               disabled={isUpdating} 
               style={{ background: "linear-gradient(90deg, #fc9a5d 0%, #f0449b 33%, #be32ff 66%, #7d36fa 100%)" }}
-              className="w-full h-11 hover:opacity-95 text-white font-normal rounded-xl text-sm sm:text-base tracking-wide transition-all shadow-md cursor-pointer mt-2"
+              className="w-full h-10 hover:opacity-95 text-white font-normal rounded-xl text-xs sm:text-sm tracking-wide transition-all shadow-md cursor-pointer mt-2"
             >
               {isUpdating ? (
                 <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Saving...</>

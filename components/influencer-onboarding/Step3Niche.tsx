@@ -16,6 +16,7 @@ import {
   ArrowLeft,
   Check,
   Loader2,
+  X,
 } from "lucide-react";
 
 interface Step3NicheProps {
@@ -122,7 +123,7 @@ export const Step3Niche: React.FC<Step3NicheProps> = ({
       )}
 
       {/* 3x3 Grid of 9 Larger Niche Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
         {NICHE_OPTIONS.map((item) => {
           const isSelected = selectedNiches.includes(item.id);
           const Icon = item.icon;
@@ -132,7 +133,7 @@ export const Step3Niche: React.FC<Step3NicheProps> = ({
               key={item.id}
               type="button"
               onClick={() => toggleNiche(item.id)}
-              className={`relative overflow-hidden flex flex-col items-center justify-center min-h-[132px] sm:min-h-[144px] p-5 rounded-2xl border transition-all duration-300 text-center group cursor-pointer hover:-translate-y-1 ${
+              className={`relative overflow-hidden flex flex-col items-center justify-center min-h-[112px] sm:min-h-[144px] p-4 sm:p-5 rounded-2xl border transition-all duration-300 text-center group cursor-pointer hover:-translate-y-1 ${
                 isSelected
                   ? "bg-gradient-to-br from-[#161b3d] via-[#0e1533] to-[#1a1030] border-purple-400/70"
                   : "bg-gradient-to-br from-[#101836]/90 via-[#0B132B]/90 to-[#090f24]/95 hover:from-[#141f45] hover:to-[#0d1633] border-white/10 hover:border-purple-400/35"
@@ -218,25 +219,27 @@ export const Step3Niche: React.FC<Step3NicheProps> = ({
         {selectedNiches.map((n) => (
           <span
             key={n}
-            className="px-3 py-1 rounded-full bg-purple-500/15 border border-purple-400/35 text-purple-200 font-normal"
+            className="inline-flex items-center gap-1.5 pl-3 pr-2 py-1 rounded-full bg-purple-500/15 border border-purple-400/35 text-purple-200 font-normal"
           >
-            {n === "Other" && customNiche.trim() ? customNiche : n}
+            <span>{n === "Other" && customNiche.trim() ? customNiche : n}</span>
+            <button
+              type="button"
+              onClick={() => toggleNiche(n)}
+              aria-label={`Remove ${n}`}
+              className="w-4 h-4 rounded-full hover:bg-purple-400/25 flex items-center justify-center text-purple-300 hover:text-white transition-colors cursor-pointer"
+            >
+              <X className="w-3 h-3" />
+            </button>
           </span>
         ))}
       </div>
 
-      {errorMsg && (
-        <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-normal text-center">
-          {errorMsg}
-        </div>
-      )}
-
       {/* Footer Navigation */}
-      <div className="relative z-50 flex items-center justify-between pt-2">
+      <div className="relative z-50 flex items-center justify-between gap-3 pt-2 pb-4 sm:pb-0">
         <button
           type="button"
           onClick={onBack}
-          className="px-6 py-2.5 rounded-full bg-[#0E1838]/90 hover:bg-[#16234D] border border-white/15 text-slate-300 hover:text-white text-xs sm:text-sm font-normal flex items-center gap-2 cursor-pointer transition-all hover:-translate-x-0.5"
+          className="px-5 sm:px-6 py-2.5 rounded-full bg-[#0E1838]/90 hover:bg-[#16234D] border border-white/15 text-slate-300 hover:text-white text-xs sm:text-sm font-normal flex items-center gap-2 cursor-pointer transition-all hover:-translate-x-0.5 shrink-0"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back</span>
@@ -247,7 +250,7 @@ export const Step3Niche: React.FC<Step3NicheProps> = ({
           disabled={isSaving}
           onClick={handleContinue}
           style={{ background: "linear-gradient(90deg, #7d36fa 0%, #be32ff 33%, #f0449b 67%, #fc9a5d 100%)" }}
-          className="group px-8 py-3 rounded-full text-white font-normal text-xs sm:text-sm border border-white/20 flex items-center gap-2 cursor-pointer transition-all disabled:opacity-60 disabled:cursor-not-allowed hover:scale-[1.02] active:scale-[0.98]"
+          className="group px-6 sm:px-8 py-2.5 sm:py-3 rounded-full text-white font-normal text-xs sm:text-sm border border-white/20 flex items-center gap-2 cursor-pointer transition-all disabled:opacity-60 disabled:cursor-not-allowed hover:scale-[1.02] active:scale-[0.98] shrink-0"
         >
           {isSaving ? (
             <>

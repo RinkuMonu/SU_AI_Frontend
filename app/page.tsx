@@ -16,10 +16,12 @@ import { Pricing } from '@/components/Pricing';
 import { Blog } from '@/components/Blog';
 import { Contact } from '@/components/Contact';
 import { Footer } from '@/components/Footer';
+import { ScrollToHash } from '@/components/ScrollToHash';
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-background selection:bg-primary/30 selection:text-white">
+    <main className="min-h-screen bg-background selection:bg-primary/30 selection:text-white overflow-x-hidden">
+      <ScrollToHash />
       <Navbar />
       <Hero />
       <FeatureHighlights />

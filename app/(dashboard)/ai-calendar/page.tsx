@@ -688,20 +688,21 @@ export default function AICalendarPage() {
           TOP HEADER MATCHING IMAGE 3 GRADIENT & BROAD DESKTOP WIDTH
          ────────────────────────────────────────────────── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/10 max-w-4xl sm:max-w-5xl mx-auto">
-        <div className="flex items-center gap-3.5">
+        <div className="flex items-center gap-3.5 animate-in fade-in slide-in-from-left-4 duration-500">
           <Link
             href="/dashboard"
-            className="w-10 h-10 rounded-full bg-[#181d30] border border-white/10 flex items-center justify-center text-white hover:bg-white/10 hover:border-white/20 transition-all cursor-pointer shrink-0 shadow-sm"
+            className="w-10 h-10 rounded-full bg-[#181d30] border border-white/10 flex items-center justify-center text-white hover:bg-white/10 hover:border-white/20 hover:scale-110 transition-all duration-300 cursor-pointer shrink-0 shadow-sm group"
             title="Back to Dashboard"
           >
-            <ChevronLeft className="w-5 h-5" />
+            <ChevronLeft className="w-5 h-5 transition-transform duration-300 group-hover:-translate-x-0.5" />
           </Link>
           <h1 className="text-2xl sm:text-3xl font-medium tracking-tight whitespace-nowrap">
             <span className="text-white">Calender & </span>
             <span
-              className="font-medium bg-clip-text text-transparent"
+              className="font-medium bg-clip-text text-transparent animate-in fade-in slide-in-from-right-2 duration-700"
               style={{
                 backgroundImage: 'linear-gradient(90deg, #fc9a5d 0%, #f0449b 33%, #be32ff 66%, #7d36fa 100%)',
+                animationDelay: "200ms"
               }}
             >
               Plan Content
@@ -715,7 +716,7 @@ export default function AICalendarPage() {
          ────────────────────────────────────────────────── */}
       <div className="w-full max-w-full mx-auto space-y-6">
         {/* 1. Broad Desktop Calendar Card: Hidden initially, shown only when calendar button is clicked */}
-        <div className="rounded-3xl bg-[#111528]/95 border border-white/10 p-4 sm:p-6 shadow-2xl backdrop-blur-xl relative transition-all">
+        <div className="rounded-3xl bg-[#111528]/95 border border-white/10 p-4 sm:p-6 shadow-2xl backdrop-blur-xl relative transition-all animate-in fade-in slide-in-from-bottom-4 duration-500" style={{ animationDelay: "100ms" }}>
           {/* Calendar Card Top Controls */}
           <div className={`flex flex-wrap items-center justify-between gap-3 ${isCalendarOpen ? "pb-5 border-b border-white/5" : ""}`}>
             {/* Calendar Button: Clicking toggles full calendar */}
@@ -723,12 +724,12 @@ export default function AICalendarPage() {
               <button
                 type="button"
                 onClick={() => setIsCalendarOpen(!isCalendarOpen)}
-                className="inline-flex items-center gap-3 px-6 py-3 sm:px-7 sm:py-3.5 rounded-full bg-[#1c2237] border border-white/10 hover:border-white/20 text-white text-sm sm:text-base font-normal transition-all cursor-pointer shadow-sm group"
+                className="inline-flex items-center gap-3 px-6 py-3 sm:px-7 sm:py-3.5 rounded-full bg-[#1c2237] border border-white/10 hover:border-purple-500/40 hover:bg-[#242a42] text-white text-sm sm:text-base font-normal transition-all duration-300 cursor-pointer shadow-sm hover:shadow-lg hover:shadow-purple-500/10 group hover:scale-[1.02]"
                 title={isCalendarOpen ? "Collapse Calendar" : "Expand Full Calendar"}
               >
-                <CalendarDays className="w-5 h-5 text-slate-300 group-hover:text-purple-300 transition-colors" />
+                <CalendarDays className="w-5 h-5 text-slate-300 group-hover:text-purple-300 transition-all duration-300 group-hover:scale-110" />
                 <span>{currentDate.toLocaleDateString("en-US", { month: "long", year: "numeric" })}</span>
-                <ChevronDown className={`w-4.5 h-4.5 text-slate-400 transition-transform duration-300 ${isCalendarOpen ? "rotate-180 text-purple-300" : ""}`} />
+                <ChevronDown className={`w-4.5 h-4.5 text-slate-400 transition-all duration-300 ${isCalendarOpen ? "rotate-180 text-purple-300" : "group-hover:translate-y-0.5"}`} />
               </button>
 
               {/* Month & Year Selection Popup */}
@@ -782,23 +783,23 @@ export default function AICalendarPage() {
               <button
                 type="button"
                 onClick={handlePrevMonth}
-                className="w-8 h-8 rounded-xl bg-[#1c2237] border border-white/10 text-white/70 hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-xl bg-[#1c2237] border border-white/10 text-white/70 hover:text-white hover:bg-white/10 hover:border-purple-500/30 flex items-center justify-center transition-all duration-300 cursor-pointer group hover:scale-110"
                 title="Previous Month"
               >
-                <ChevronLeft className="w-4 h-4" />
+                <ChevronLeft className="w-4 h-4 transition-transform duration-300 group-hover:-translate-x-0.5" />
               </button>
               <button
                 type="button"
                 onClick={handleNextMonth}
-                className="w-8 h-8 rounded-xl bg-[#1c2237] border border-white/10 text-white/70 hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-xl bg-[#1c2237] border border-white/10 text-white/70 hover:text-white hover:bg-white/10 hover:border-purple-500/30 flex items-center justify-center transition-all duration-300 cursor-pointer group hover:scale-110"
                 title="Next Month"
               >
-                <ChevronRight className="w-4 h-4" />
+                <ChevronRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5" />
               </button>
               <button
                 type="button"
                 onClick={handleToday}
-                className="px-2.5 h-8 rounded-xl bg-[#1c2237] border border-white/10 text-white/80 hover:text-white text-xs font-medium transition-colors cursor-pointer ml-1"
+                className="px-2.5 h-8 rounded-xl bg-[#1c2237] border border-white/10 text-white/80 hover:text-white hover:bg-gradient-to-r hover:from-purple-600/20 hover:to-pink-600/20 hover:border-purple-500/40 text-xs font-medium transition-all duration-300 cursor-pointer ml-1 hover:scale-105 hover:shadow-lg hover:shadow-purple-500/20"
               >
                 Today
               </button>
@@ -927,10 +928,10 @@ export default function AICalendarPage() {
                 key={tabKey}
                 type="button"
                 onClick={() => setActiveContentTab(tabKey)}
-                className={`flex-1 py-2.5 px-3 sm:px-6 rounded-xl text-xs sm:text-sm font-normal transition-all cursor-pointer text-center ${
+                className={`flex-1 py-2.5 px-3 sm:px-6 rounded-xl text-xs sm:text-sm font-normal transition-all duration-300 cursor-pointer text-center group ${
                   isActive
-                    ? "text-white border border-[#5b21b6]/60 shadow-[0_4px_16px_rgba(40,16,80,0.5)]"
-                    : "text-slate-400 hover:text-white hover:bg-white/5"
+                    ? "text-white border border-[#5b21b6]/60 shadow-[0_4px_16px_rgba(40,16,80,0.5)] scale-[1.02]"
+                    : "text-slate-400 hover:text-white hover:bg-white/5 hover:scale-[1.01] hover:border hover:border-white/10"
                 }`}
                 style={
                   isActive
@@ -949,9 +950,9 @@ export default function AICalendarPage() {
         {/* 3. Dynamic Top Banner for Selected Tab */}
         {activeContentTab === "all" && (
           // Image 1 Banner: AI Suggests
-          <div className="rounded-2xl p-4 sm:p-4.5 bg-gradient-to-r from-[#21183c] via-[#1c1834] to-[#12162a] border border-purple-500/20 flex items-center justify-between gap-4 shadow-lg">
+          <div className="rounded-2xl p-4 sm:p-4.5 bg-gradient-to-r from-[#21183c] via-[#1c1834] to-[#12162a] border border-purple-500/20 flex items-center justify-between gap-4 shadow-lg animate-in fade-in slide-in-from-top-2 duration-500">
             <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-xl bg-purple-500/20 text-[#be32ff]">
+              <div className="p-2.5 rounded-xl bg-purple-500/20 text-[#be32ff] animate-pulse">
                 <Sparkles className="w-5 h-5" />
               </div>
               <div>
@@ -961,7 +962,7 @@ export default function AICalendarPage() {
             </div>
             <Button
               onClick={() => handleOpenScheduleForDay(selectedDay || new Date().getDate())}
-              className="bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] hover:opacity-95 text-white text-xs font-medium px-5 py-2 h-9 rounded-xl shadow-md cursor-pointer shrink-0"
+              className="bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] hover:opacity-95 hover:scale-105 text-white text-xs font-medium px-5 py-2 h-9 rounded-xl shadow-md hover:shadow-lg hover:shadow-purple-500/30 transition-all duration-300 cursor-pointer shrink-0"
             >
               Create
             </Button>
@@ -1054,7 +1055,7 @@ export default function AICalendarPage() {
             // Image 1 Cards
             <>
               {/* Card 1: Today's Post - Flat 50% / New Winter Collection */}
-              <div className="rounded-2xl bg-[#131728] border border-white/10 hover:border-white/20 p-3 sm:p-4 transition-all flex items-center gap-3.5 sm:gap-4 shadow-sm group">
+              <div className="rounded-2xl bg-[#131728] border border-white/10 hover:border-purple-500/30 p-3 sm:p-4 transition-all duration-300 flex items-center gap-3.5 sm:gap-4 shadow-sm hover:shadow-lg hover:shadow-purple-500/10 group cursor-pointer">
                 <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden bg-black/40 shrink-0 border border-white/10 relative">
                   <img
                     src="/images/dashboard/quick-action-post.jpg"
@@ -1068,11 +1069,11 @@ export default function AICalendarPage() {
                     <span className="px-3 py-0.5 rounded-full bg-[#7c3aed] text-white text-[10px] sm:text-[11px] font-medium shadow-sm">
                       Today&apos;s Post
                     </span>
-                    <div className="flex items-center gap-2 text-slate-400">
-                      <button type="button" onClick={() => handleOpenScheduleForDay(selectedDay || 4)} className="hover:text-white cursor-pointer p-1">
+                    <div className="flex items-center gap-2 text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                      <button type="button" onClick={() => handleOpenScheduleForDay(selectedDay || 4)} className="hover:text-white hover:bg-white/10 rounded-lg cursor-pointer p-1.5 transition-all duration-200 hover:scale-110" title="Edit">
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
-                      <button type="button" className="hover:text-white cursor-pointer p-1">
+                      <button type="button" className="hover:text-white hover:bg-white/10 rounded-lg cursor-pointer p-1.5 transition-all duration-200 hover:scale-110" title="More options">
                         <MoreVertical className="w-3.5 h-3.5" />
                       </button>
                     </div>
@@ -1090,7 +1091,7 @@ export default function AICalendarPage() {
               </div>
 
               {/* Card 2: Reel - New Winter Collection */}
-              <div className="rounded-2xl bg-[#131728] border border-white/10 hover:border-white/20 p-3 sm:p-4 transition-all flex items-center gap-3.5 sm:gap-4 shadow-sm group">
+              <div className="rounded-2xl bg-[#131728] border border-white/10 hover:border-purple-500/30 p-3 sm:p-4 transition-all duration-300 flex items-center gap-3.5 sm:gap-4 shadow-sm hover:shadow-lg hover:shadow-purple-500/10 group cursor-pointer">
                 <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden bg-black/40 shrink-0 border border-white/10 relative">
                   <img
                     src="/images/dashboard/quick-action-reel.jpg"
@@ -1104,11 +1105,11 @@ export default function AICalendarPage() {
                     <span className="px-3 py-0.5 rounded-full bg-[#9333ea] text-white text-[10px] sm:text-[11px] font-medium shadow-sm">
                       Reel
                     </span>
-                    <div className="flex items-center gap-2 text-slate-400">
-                      <button type="button" onClick={() => handleOpenScheduleForDay(selectedDay || 4)} className="hover:text-white cursor-pointer p-1">
+                    <div className="flex items-center gap-2 text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                      <button type="button" onClick={() => handleOpenScheduleForDay(selectedDay || 4)} className="hover:text-white hover:bg-white/10 rounded-lg cursor-pointer p-1.5 transition-all duration-200 hover:scale-110" title="Edit">
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
-                      <button type="button" className="hover:text-white cursor-pointer p-1">
+                      <button type="button" className="hover:text-white hover:bg-white/10 rounded-lg cursor-pointer p-1.5 transition-all duration-200 hover:scale-110" title="More options">
                         <MoreVertical className="w-3.5 h-3.5" />
                       </button>
                     </div>
@@ -1126,7 +1127,7 @@ export default function AICalendarPage() {
               </div>
 
               {/* Card 3: Post - New Winter Collection */}
-              <div className="rounded-2xl bg-[#131728] border border-white/10 hover:border-white/20 p-3 sm:p-4 transition-all flex items-center gap-3.5 sm:gap-4 shadow-sm group">
+              <div className="rounded-2xl bg-[#131728] border border-white/10 hover:border-purple-500/30 p-3 sm:p-4 transition-all duration-300 flex items-center gap-3.5 sm:gap-4 shadow-sm hover:shadow-lg hover:shadow-purple-500/10 group cursor-pointer">
                 <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden bg-black/40 shrink-0 border border-white/10 relative">
                   <img
                     src="/images/dashboard/quick-action-ai-avatar.jpg"
@@ -1140,11 +1141,11 @@ export default function AICalendarPage() {
                     <span className="px-3 py-0.5 rounded-full bg-[#db2777] text-white text-[10px] sm:text-[11px] font-medium shadow-sm">
                       Post
                     </span>
-                    <div className="flex items-center gap-2 text-slate-400">
-                      <button type="button" onClick={() => handleOpenScheduleForDay(selectedDay || 4)} className="hover:text-white cursor-pointer p-1">
+                    <div className="flex items-center gap-2 text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                      <button type="button" onClick={() => handleOpenScheduleForDay(selectedDay || 4)} className="hover:text-white hover:bg-white/10 rounded-lg cursor-pointer p-1.5 transition-all duration-200 hover:scale-110" title="Edit">
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
-                      <button type="button" className="hover:text-white cursor-pointer p-1">
+                      <button type="button" className="hover:text-white hover:bg-white/10 rounded-lg cursor-pointer p-1.5 transition-all duration-200 hover:scale-110" title="More options">
                         <MoreVertical className="w-3.5 h-3.5" />
                       </button>
                     </div>
@@ -1167,7 +1168,7 @@ export default function AICalendarPage() {
             // Image 2 & 5 Cards
             <>
               {/* Card 1: Today's Post - Flat 50% Off */}
-              <div className="rounded-2xl bg-[#131728] border border-white/10 hover:border-white/20 p-3 sm:p-4 transition-all flex items-center gap-3.5 sm:gap-4 shadow-sm group">
+              <div className="rounded-2xl bg-[#131728] border border-white/10 hover:border-purple-500/30 p-3 sm:p-4 transition-all duration-300 flex items-center gap-3.5 sm:gap-4 shadow-sm hover:shadow-lg hover:shadow-purple-500/10 group cursor-pointer">
                 <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden bg-black/40 shrink-0 border border-white/10 relative">
                   <img
                     src="/images/dashboard/quick-action-post.jpg"
@@ -1181,11 +1182,11 @@ export default function AICalendarPage() {
                     <span className="px-3 py-0.5 rounded-full bg-[#7c3aed] text-white text-[10px] sm:text-[11px] font-medium shadow-sm">
                       Today&apos;s Post
                     </span>
-                    <div className="flex items-center gap-2 text-slate-400">
-                      <button type="button" onClick={() => handleOpenScheduleForDay(selectedDay || 4)} className="hover:text-white cursor-pointer p-1">
+                    <div className="flex items-center gap-2 text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                      <button type="button" onClick={() => handleOpenScheduleForDay(selectedDay || 4)} className="hover:text-white hover:bg-white/10 rounded-lg cursor-pointer p-1.5 transition-all duration-200 hover:scale-110" title="Edit">
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
-                      <button type="button" className="hover:text-white cursor-pointer p-1">
+                      <button type="button" className="hover:text-white hover:bg-white/10 rounded-lg cursor-pointer p-1.5 transition-all duration-200 hover:scale-110" title="More options">
                         <MoreVertical className="w-3.5 h-3.5" />
                       </button>
                     </div>
@@ -1203,7 +1204,7 @@ export default function AICalendarPage() {
               </div>
 
               {/* Card 2: Reel - New Winter Collection */}
-              <div className="rounded-2xl bg-[#131728] border border-white/10 hover:border-white/20 p-3 sm:p-4 transition-all flex items-center gap-3.5 sm:gap-4 shadow-sm group">
+              <div className="rounded-2xl bg-[#131728] border border-white/10 hover:border-purple-500/30 p-3 sm:p-4 transition-all duration-300 flex items-center gap-3.5 sm:gap-4 shadow-sm hover:shadow-lg hover:shadow-purple-500/10 group cursor-pointer">
                 <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden bg-black/40 shrink-0 border border-white/10 relative">
                   <img
                     src="/images/dashboard/quick-action-reel.jpg"
@@ -1217,11 +1218,11 @@ export default function AICalendarPage() {
                     <span className="px-3 py-0.5 rounded-full bg-[#9333ea] text-white text-[10px] sm:text-[11px] font-medium shadow-sm">
                       Reel
                     </span>
-                    <div className="flex items-center gap-2 text-slate-400">
-                      <button type="button" onClick={() => handleOpenScheduleForDay(selectedDay || 4)} className="hover:text-white cursor-pointer p-1">
+                    <div className="flex items-center gap-2 text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                      <button type="button" onClick={() => handleOpenScheduleForDay(selectedDay || 4)} className="hover:text-white hover:bg-white/10 rounded-lg cursor-pointer p-1.5 transition-all duration-200 hover:scale-110" title="Edit">
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
-                      <button type="button" className="hover:text-white cursor-pointer p-1">
+                      <button type="button" className="hover:text-white hover:bg-white/10 rounded-lg cursor-pointer p-1.5 transition-all duration-200 hover:scale-110" title="More options">
                         <MoreVertical className="w-3.5 h-3.5" />
                       </button>
                     </div>
@@ -1239,7 +1240,7 @@ export default function AICalendarPage() {
               </div>
 
               {/* Card 3: Post - New Summer Collection */}
-              <div className="rounded-2xl bg-[#131728] border border-white/10 hover:border-white/20 p-3 sm:p-4 transition-all flex items-center gap-3.5 sm:gap-4 shadow-sm group">
+              <div className="rounded-2xl bg-[#131728] border border-white/10 hover:border-purple-500/30 p-3 sm:p-4 transition-all duration-300 flex items-center gap-3.5 sm:gap-4 shadow-sm hover:shadow-lg hover:shadow-purple-500/10 group cursor-pointer">
                 <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden bg-black/40 shrink-0 border border-white/10 relative">
                   <img
                     src="/images/dashboard/quick-action-ai-avatar.jpg"
@@ -1335,34 +1336,47 @@ export default function AICalendarPage() {
           )}
 
           {activeContentTab === "draft" && (
-            // Image 4 Cards
+            // Image 4 Cards — with hover animation matching other tabs
             <>
               {[1, 2, 3].map((draftNum) => (
                 <div
                   key={`draft-item-${draftNum}`}
-                  className="rounded-2xl bg-[#131728] border border-white/10 hover:border-white/20 p-3 sm:p-4 transition-all flex items-center gap-3.5 sm:gap-4 shadow-sm group"
+                  className="rounded-2xl bg-[#131728] border border-white/10 hover:border-purple-500/30 p-3 sm:p-4 transition-all duration-300 flex items-center gap-3.5 sm:gap-4 shadow-sm hover:shadow-lg hover:shadow-purple-500/10 hover:bg-[#161b30] hover:scale-[1.01] group cursor-pointer"
                 >
                   <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden bg-black/40 shrink-0 border border-white/10 relative">
                     <img
                       src="/images/dashboard/quick-action-post.jpg"
                       alt="thumb"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       onError={(e: any) => { e.target.src = "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=300&q=80"; }}
                     />
+                    {/* Draft badge overlay on thumbnail */}
+                    <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-md bg-black/70 backdrop-blur-sm text-[9px] font-semibold text-slate-300 border border-white/10">
+                      DRAFT
+                    </span>
                   </div>
                   <div className="flex-1 min-w-0 space-y-1.5">
                     <div className="flex items-center justify-between">
-                      <h3 className="text-sm sm:text-base font-medium text-white truncate">Flat 50% Off</h3>
-                      <div className="flex items-center gap-2 text-slate-400">
-                        <button type="button" onClick={() => handleOpenScheduleForDay(selectedDay || 4)} className="hover:text-white cursor-pointer p-1">
+                      <h3 className="text-sm sm:text-base font-medium text-white truncate group-hover:text-purple-100 transition-colors duration-300">Flat 50% Off</h3>
+                      <div className="flex items-center gap-1.5 text-slate-400 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-x-1 group-hover:translate-x-0">
+                        <button
+                          type="button"
+                          onClick={() => handleOpenScheduleForDay(selectedDay || 4)}
+                          className="hover:text-white hover:bg-white/10 rounded-lg cursor-pointer p-1.5 transition-all duration-200 hover:scale-110"
+                          title="Edit"
+                        >
                           <Pencil className="w-3.5 h-3.5" />
                         </button>
-                        <button type="button" className="hover:text-white cursor-pointer p-1">
+                        <button
+                          type="button"
+                          className="hover:text-white hover:bg-white/10 rounded-lg cursor-pointer p-1.5 transition-all duration-200 hover:scale-110"
+                          title="More options"
+                        >
                           <MoreVertical className="w-3.5 h-3.5" />
                         </button>
                       </div>
                     </div>
-                    <p className="text-[11px] text-slate-400">Edited Sep 24, • 9:30 PM</p>
+                    <p className="text-[11px] text-slate-400 group-hover:text-slate-300 transition-colors duration-300">Edited Sep 24, • 9:30 PM</p>
                     <div className="flex items-center gap-2 text-[11px] text-slate-400 pt-0.5">
                       <InstagramIcon className="w-3.5 h-3.5 shrink-0" />
                       <span>Instagram</span>

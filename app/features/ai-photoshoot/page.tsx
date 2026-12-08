@@ -383,11 +383,11 @@ export default function PhotoshootPage() {
   const currentHeroSlide = heroShowcaseSlides[heroSlideIndex];
 
   return (
-    <main className="min-h-screen bg-[#06080f] text-white selection:bg-purple-600/40 selection:text-white font-sans">
+    <main className="min-h-screen overflow-x-clip bg-[#06080f] text-white selection:bg-purple-600/40 selection:text-white font-sans">
       <Navbar />
       
       {/* 1. Cinematic Hero Section */}
-      <section className="relative pt-20 sm:pt-24 lg:pt-24 pb-10 lg:pb-14 overflow-hidden flex flex-col items-center justify-center">
+      <section className="relative pt-24 sm:pt-28 lg:pt-28 pb-10 lg:pb-14 overflow-hidden flex flex-col items-center justify-center">
         {/* Ambient atmospheric glows */}
         <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] bg-purple-900/20 blur-[160px] rounded-full pointer-events-none" />
         <div className="absolute top-10 right-0 w-[500px] h-[500px] bg-pink-900/15 blur-[150px] rounded-full pointer-events-none" />
@@ -641,34 +641,46 @@ export default function PhotoshootPage() {
 
           {/* 3 Step Breakdown Below Transformation */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 max-w-5xl mx-auto mt-6">
-            <div className="p-5 sm:p-6 rounded-2xl bg-[#0d101d] border border-white/10 hover:border-purple-500/40 transition-all">
-              <div className="w-10 h-10 rounded-xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-purple-400 mb-4 font-black">
-                1
+            <div className="group relative overflow-hidden p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-[#171d31] via-[#121726] to-[#0d111d] border border-white/10 shadow-lg hover:-translate-y-1.5 hover:shadow-2xl hover:border-purple-500/40 hover:shadow-purple-500/10 transition-all duration-300 ease-out">
+              <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-purple-400 via-fuchsia-500 to-pink-500 opacity-55 group-hover:opacity-100 transition-opacity duration-300" />
+              <div className="absolute -top-12 -right-12 w-32 h-32 rounded-full blur-3xl bg-purple-500/20 opacity-30 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none" />
+              <div className="relative z-10">
+                <div className="w-10 h-10 rounded-xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-purple-400 mb-4 font-bold group-hover:scale-110 group-hover:-rotate-3 transition-all duration-300 ease-out">
+                  1
+                </div>
+                <h4 className="text-base sm:text-lg font-semibold text-white mb-2 group-hover:text-purple-300 transition-colors duration-300">1. Select Garment or Color</h4>
+                <p className="text-[13px] sm:text-sm text-slate-400 leading-relaxed font-normal">
+                  Choose custom clothing (e.g. Saree, Kurti, Lehenga, Shirt) with color/pattern details, or select directly from your uploaded products.
+                </p>
               </div>
-              <h4 className="text-base sm:text-lg font-bold text-white mb-2">1. Select Garment or Color</h4>
-              <p className="text-[13px] sm:text-sm text-slate-400 leading-relaxed font-normal">
-                Choose custom clothing (e.g. Saree, Kurti, Lehenga, Shirt) with color/pattern details, or select directly from your uploaded products.
-              </p>
             </div>
 
-            <div className="p-5 sm:p-6 rounded-2xl bg-[#0d101d] border border-white/10 hover:border-purple-500/40 transition-all">
-              <div className="w-10 h-10 rounded-xl bg-pink-500/20 border border-pink-500/30 flex items-center justify-center text-pink-400 mb-4 font-black">
-                2
+            <div className="group relative overflow-hidden p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-[#171d31] via-[#121726] to-[#0d111d] border border-white/10 shadow-lg hover:-translate-y-1.5 hover:shadow-2xl hover:border-pink-500/40 hover:shadow-pink-500/10 transition-all duration-300 ease-out">
+              <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-pink-400 via-rose-500 to-fuchsia-500 opacity-55 group-hover:opacity-100 transition-opacity duration-300" />
+              <div className="absolute -top-12 -right-12 w-32 h-32 rounded-full blur-3xl bg-pink-500/20 opacity-30 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none" />
+              <div className="relative z-10">
+                <div className="w-10 h-10 rounded-xl bg-pink-500/20 border border-pink-500/30 flex items-center justify-center text-pink-400 mb-4 font-bold group-hover:scale-110 group-hover:-rotate-3 transition-all duration-300 ease-out">
+                  2
+                </div>
+                <h4 className="text-base sm:text-lg font-semibold text-white mb-2 group-hover:text-pink-300 transition-colors duration-300">2. Model &amp; Style Settings</h4>
+                <p className="text-[13px] sm:text-sm text-slate-400 leading-relaxed font-normal">
+                  Pick model gender, style (Fashion, Bridal, Streetwear), pose (Standing, Walking, Sitting), and set environment (Studio, Palace, Cafe).
+                </p>
               </div>
-              <h4 className="text-base sm:text-lg font-bold text-white mb-2">2. Model &amp; Style Settings</h4>
-              <p className="text-[13px] sm:text-sm text-slate-400 leading-relaxed font-normal">
-                Pick model gender, style (Fashion, Bridal, Streetwear), pose (Standing, Walking, Sitting), and set environment (Studio, Palace, Cafe).
-              </p>
             </div>
 
-            <div className="p-5 sm:p-6 rounded-2xl bg-[#0d101d] border border-white/10 hover:border-purple-500/40 transition-all">
-              <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-400 mb-4 font-black">
-                3
+            <div className="group relative overflow-hidden p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-[#171d31] via-[#121726] to-[#0d111d] border border-white/10 shadow-lg hover:-translate-y-1.5 hover:shadow-2xl hover:border-amber-500/40 hover:shadow-amber-500/10 transition-all duration-300 ease-out">
+              <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-amber-400 via-orange-500 to-yellow-500 opacity-55 group-hover:opacity-100 transition-opacity duration-300" />
+              <div className="absolute -top-12 -right-12 w-32 h-32 rounded-full blur-3xl bg-amber-500/20 opacity-30 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none" />
+              <div className="relative z-10">
+                <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-400 mb-4 font-bold group-hover:scale-110 group-hover:-rotate-3 transition-all duration-300 ease-out">
+                  3
+                </div>
+                <h4 className="text-base sm:text-lg font-semibold text-white mb-2 group-hover:text-amber-300 transition-colors duration-300">3. Instant Fashion Render</h4>
+                <p className="text-[13px] sm:text-sm text-slate-400 leading-relaxed font-normal">
+                  AI synthesizes ray-traced lighting, natural skin tones, and authentic fabric draping in seconds. Download in 4K or publish to catalogs.
+                </p>
               </div>
-              <h4 className="text-base sm:text-lg font-bold text-white mb-2">3. Instant Fashion Render</h4>
-              <p className="text-[13px] sm:text-sm text-slate-400 leading-relaxed font-normal">
-                AI synthesizes ray-traced lighting, natural skin tones, and authentic fabric draping in seconds. Download in 4K or publish to catalogs.
-              </p>
             </div>
           </div>
 
@@ -1182,46 +1194,64 @@ export default function PhotoshootPage() {
                 category: 'Saree & Ethnic Wear',
                 desc: 'Authentic pleats, flowing pallu drapes, and ray-traced golden zari reflections for festive and bridal catalogues.',
                 badge: 'Saree Collection',
-                badgeColor: 'bg-rose-500/20 text-rose-300 border-rose-500/30'
+                badgeColor: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+                cardHover: 'hover:border-rose-500/45 hover:shadow-rose-500/15',
+                topBar: 'from-rose-400 via-pink-500 to-fuchsia-500',
+                glow: 'bg-rose-500/20',
+                titleHover: 'group-hover:text-rose-300'
               },
               {
                 title: 'Kurtis, Suits & Anarkalis',
                 category: 'Women Everyday & Festive',
                 desc: 'Crisp embroidery details, flowy georgette silhouettes, and sunlit outdoor garden settings for modern boutiques.',
                 badge: 'Kurti Showcase',
-                badgeColor: 'bg-pink-500/20 text-pink-300 border-pink-500/30'
+                badgeColor: 'bg-pink-500/15 text-pink-300 border-pink-500/30',
+                cardHover: 'hover:border-pink-500/45 hover:shadow-pink-500/15',
+                topBar: 'from-pink-400 via-fuchsia-500 to-purple-500',
+                glow: 'bg-pink-500/20',
+                titleHover: 'group-hover:text-pink-300'
               },
               {
                 title: 'Royal Sherwanis & Kurtas',
                 category: 'Men Ethnic & Wedding',
                 desc: 'Regal masculine postures, structured brocade collars, and Rajasthani heritage palace architectural backdrops.',
                 badge: 'Men Ethnic',
-                badgeColor: 'bg-amber-500/20 text-amber-300 border-amber-500/30'
+                badgeColor: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+                cardHover: 'hover:border-amber-500/45 hover:shadow-amber-500/15',
+                topBar: 'from-amber-400 via-orange-500 to-yellow-500',
+                glow: 'bg-amber-500/20',
+                titleHover: 'group-hover:text-amber-300'
               },
               {
                 title: 'Gen-Z Streetwear & Drops',
                 category: 'Western & Casuals',
                 desc: 'Oversized heavy cotton tees, dynamic cafe and urban street poses, tailored for modern youth brands.',
                 badge: 'Streetwear Drop',
-                badgeColor: 'bg-purple-500/20 text-purple-300 border-purple-500/30'
+                badgeColor: 'bg-purple-500/15 text-purple-300 border-purple-500/30',
+                cardHover: 'hover:border-purple-500/45 hover:shadow-purple-500/15',
+                topBar: 'from-purple-400 via-violet-500 to-indigo-500',
+                glow: 'bg-purple-500/20',
+                titleHover: 'group-hover:text-purple-300'
               }
             ].map((item, idx) => (
-              <div 
+              <div
                 key={idx}
-                className="bg-[#0d101d] border border-white/10 rounded-2xl p-5 sm:p-6 hover:border-purple-500/50 hover:bg-[#121626] transition-all flex flex-col justify-between"
+                className={`group relative overflow-hidden bg-gradient-to-br from-[#171d31] via-[#121726] to-[#0d111d] border border-white/10 rounded-2xl p-5 sm:p-6 shadow-lg hover:-translate-y-1.5 hover:shadow-2xl transition-all duration-300 ease-out flex flex-col justify-between ${item.cardHover}`}
               >
-                <div>
-                  <span className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full inline-block border mb-3 ${item.badgeColor}`}>
+                <div className={`absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r ${item.topBar} opacity-55 group-hover:opacity-100 transition-opacity duration-300`} />
+                <div className={`absolute -top-12 -right-12 w-32 h-32 rounded-full blur-3xl opacity-30 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none ${item.glow}`} />
+                <div className="relative z-10">
+                  <span className={`text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full inline-block border mb-3 ${item.badgeColor}`}>
                     {item.badge}
                   </span>
-                  <h3 className="text-base sm:text-lg font-bold text-white mb-2 leading-snug">
+                  <h3 className={`text-base sm:text-lg font-semibold text-white mb-2 leading-snug transition-colors duration-300 ${item.titleHover}`}>
                     {item.title}
                   </h3>
                   <p className="text-[13px] sm:text-sm text-slate-400 leading-relaxed font-normal mb-4">
                     {item.desc}
                   </p>
                 </div>
-                <div className="pt-3 border-t border-white/10 text-[11px] sm:text-xs text-purple-400 font-semibold">
+                <div className="relative z-10 pt-3 border-t border-white/10 text-[11px] sm:text-xs text-purple-400 font-semibold">
                   {item.category}
                 </div>
               </div>
@@ -1252,47 +1282,98 @@ export default function PhotoshootPage() {
               {
                 title: "Authentic Indian Skin Tones",
                 desc: "AI models trained on diverse regional Indian complexions, facial aesthetics, and styling for maximum local conversion.",
-                icon: <User className="w-6 h-6 text-purple-400" />
+                badge: "Bharat AI",
+                icon: <User className="w-5 h-5" />,
+                cardHover: "hover:border-purple-500/40 hover:shadow-purple-500/10",
+                topBar: "from-purple-400 via-fuchsia-500 to-pink-500",
+                glow: "bg-purple-500/20",
+                iconWrap: "bg-purple-500/10 border-purple-500/25 text-purple-400 group-hover:bg-purple-500/20",
+                badgeClass: "bg-purple-500/10 text-purple-300 border-purple-500/25",
+                titleHover: "group-hover:text-purple-300"
               },
               {
                 title: "Realistic Fabric Physics & Drape",
                 desc: "Sub-pixel physics simulation renders natural garment folds, pallu falls, pleat shadows, and intricate zari textures.",
-                icon: <Layers className="w-6 h-6 text-pink-400" />
+                badge: "Sub-Pixel",
+                icon: <Layers className="w-5 h-5" />,
+                cardHover: "hover:border-pink-500/40 hover:shadow-pink-500/10",
+                topBar: "from-pink-400 via-rose-500 to-fuchsia-500",
+                glow: "bg-pink-500/20",
+                iconWrap: "bg-pink-500/10 border-pink-500/25 text-pink-400 group-hover:bg-pink-500/20",
+                badgeClass: "bg-pink-500/10 text-pink-300 border-pink-500/25",
+                titleHover: "group-hover:text-pink-300"
               },
               {
                 title: "Controllable Poses & Camera Views",
                 desc: "Choose standing, walking, or sitting poses with front, side, and three-quarter angles for complete catalog coverage.",
-                icon: <Camera className="w-6 h-6 text-amber-400" />
+                badge: "Multi-Angle",
+                icon: <Camera className="w-5 h-5" />,
+                cardHover: "hover:border-amber-500/40 hover:shadow-amber-500/10",
+                topBar: "from-amber-400 via-orange-500 to-yellow-500",
+                glow: "bg-amber-500/20",
+                iconWrap: "bg-amber-500/10 border-amber-500/25 text-amber-400 group-hover:bg-amber-500/20",
+                badgeClass: "bg-amber-500/10 text-amber-300 border-amber-500/25",
+                titleHover: "group-hover:text-amber-300"
               },
               {
                 title: "Catalog & Custom Clothing Mode",
                 desc: "Type category and color directly, or pick products from your store inventory for automated batch fashion shoots.",
-                icon: <Shirt className="w-6 h-6 text-emerald-400" />
+                badge: "Batch Mode",
+                icon: <Shirt className="w-5 h-5" />,
+                cardHover: "hover:border-emerald-500/40 hover:shadow-emerald-500/10",
+                topBar: "from-emerald-400 via-teal-500 to-emerald-500",
+                glow: "bg-emerald-500/20",
+                iconWrap: "bg-emerald-500/10 border-emerald-500/25 text-emerald-400 group-hover:bg-emerald-500/20",
+                badgeClass: "bg-emerald-500/10 text-emerald-300 border-emerald-500/25",
+                titleHover: "group-hover:text-emerald-300"
               },
               {
                 title: "Zero Retouching & Instant 4K",
                 desc: "Commercial 300 DPI high-definition imagery ready immediately for Amazon, Flipkart, Meesho, Myntra, and hoardings.",
-                icon: <Zap className="w-6 h-6 text-blue-400" />
+                badge: "4K Studio",
+                icon: <Zap className="w-5 h-5" />,
+                cardHover: "hover:border-blue-500/40 hover:shadow-blue-500/10",
+                topBar: "from-blue-400 via-sky-500 to-indigo-500",
+                glow: "bg-blue-500/20",
+                iconWrap: "bg-blue-500/10 border-blue-500/25 text-blue-400 group-hover:bg-blue-500/20",
+                badgeClass: "bg-blue-500/10 text-blue-300 border-blue-500/25",
+                titleHover: "group-hover:text-blue-300"
               },
               {
                 title: "Virtual Sets from Studios to Palaces",
                 desc: "Switch between clean white commercial studio backdrops, luxury royal palace arches, modern cafes, and outdoor gardens.",
-                icon: <Store className="w-6 h-6 text-rose-400" />
+                badge: "Royal Sets",
+                icon: <Store className="w-5 h-5" />,
+                cardHover: "hover:border-rose-500/40 hover:shadow-rose-500/10",
+                topBar: "from-rose-400 via-pink-500 to-amber-500",
+                glow: "bg-rose-500/20",
+                iconWrap: "bg-rose-500/10 border-rose-500/25 text-rose-400 group-hover:bg-rose-500/20",
+                badgeClass: "bg-rose-500/10 text-rose-300 border-rose-500/25",
+                titleHover: "group-hover:text-rose-300"
               }
             ].map((feature, idx) => (
-              <div 
+              <div
                 key={idx}
-                className="p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-[#0d101d] border border-white/10 hover:border-purple-500/40 hover:bg-[#121626] transition-all group"
+                className={`group relative overflow-hidden p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-[#171d31] via-[#121726] to-[#0d111d] border border-white/10 shadow-lg hover:-translate-y-1.5 hover:shadow-2xl transition-all duration-300 ease-out ${feature.cardHover}`}
               >
-                <div className="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
-                  {feature.icon}
+                <div className={`absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r ${feature.topBar} opacity-55 group-hover:opacity-100 transition-opacity duration-300`} />
+                <div className={`absolute -top-12 -right-12 w-36 h-36 rounded-full blur-3xl opacity-35 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none ${feature.glow}`} />
+                <div className="relative z-10">
+                  <div className="flex items-start justify-between gap-3 mb-5">
+                    <div className={`w-12 h-12 rounded-2xl border flex items-center justify-center shrink-0 shadow-sm group-hover:scale-110 group-hover:-rotate-3 transition-all duration-300 ease-out ${feature.iconWrap}`}>
+                      {feature.icon}
+                    </div>
+                    <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium border ${feature.badgeClass}`}>
+                      {feature.badge}
+                    </span>
+                  </div>
+                  <h3 className={`text-base sm:text-lg font-semibold text-white mb-2 tracking-tight transition-colors duration-300 ${feature.titleHover}`}>
+                    {feature.title}
+                  </h3>
+                  <p className="text-slate-400 leading-relaxed text-[13px] sm:text-sm font-normal">
+                    {feature.desc}
+                  </p>
                 </div>
-                <h3 className="text-base sm:text-lg font-bold text-white mb-2.5 tracking-tight">
-                  {feature.title}
-                </h3>
-                <p className="text-slate-400 leading-relaxed text-[13px] sm:text-sm font-normal">
-                  {feature.desc}
-                </p>
               </div>
             ))}
           </div>

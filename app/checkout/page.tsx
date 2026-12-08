@@ -271,15 +271,27 @@ function CheckoutContent() {
               </div>
             </div>
 
-            {/* Secure Cashfree Redirection Info */}
-            <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5 flex items-center justify-between text-xs text-gray-400">
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>Payment options (UPI AutoPay, Cards, Bank Account) are selected on Cashfree</span>
+            {/* Payment Method Options (UPI, Debit Card, Credit Card, NetBanking) */}
+            <div className="p-4 rounded-xl bg-white/[0.02] border border-white/10 space-y-3">
+              <div className="flex items-center justify-between text-xs text-gray-300">
+                <div className="flex items-center gap-2 font-medium">
+                  <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <span>Supported Cashfree Payment Methods</span>
+                </div>
+                <span className="text-[11px] font-medium text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
+                  Cashfree Hosted
+                </span>
               </div>
-              <span className="text-[11px] font-medium text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
-                Cashfree Hosted
-              </span>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+                {["Credit Card", "Debit Card", "UPI / AutoPay", "NetBanking"].map((method) => (
+                  <div
+                    key={method}
+                    className="px-3 py-2 rounded-lg bg-white/[0.04] border border-white/10 text-center text-gray-200 font-medium"
+                  >
+                    {method}
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
 

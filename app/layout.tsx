@@ -7,6 +7,7 @@ import { LanguageProvider } from "@/context/LanguageContext";
 import { SecurityShield } from "@/components/security/SecurityShield";
 import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
 import { BackToTop } from "@/components/ui/BackToTop";
+import { CookieConsent } from "@/components/CookieConsent";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -43,8 +44,9 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
       <body className={`${inter.variable} ${roboto.variable} font-sans antialiased bg-background text-foreground min-h-screen`} suppressHydrationWarning>
-        <script
+        <Script
           id="anti-screenshare-early"
+          strategy="afterInteractive"
           dangerouslySetInnerHTML={{
             __html: `
               try {
@@ -181,6 +183,7 @@ export default function RootLayout({
             </AuthProvider>
           </LanguageProvider>
           <BackToTop />
+          <CookieConsent />
         </SmoothScrollProvider>
 
         {/* Hidden Google Translate Mount */}

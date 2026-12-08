@@ -1,5 +1,6 @@
 "use client";
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useMemo } from 'react';
+import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -53,6 +54,9 @@ import marketplaceService, {
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/auth/AuthProvider';
+import { chatService } from '@/services/chat.service';
+import { CollaborationRequestModal, TargetCreatorSummary } from '@/components/influencers/CollaborationRequestModal';
+import { PortfolioPreviewModal } from '@/components/influencers/PortfolioPreviewModal';
 
 export default function InfluencersPage() {
   const router = useRouter();
@@ -85,6 +89,7 @@ export default function InfluencersPage() {
     min_followers: '',
     location: '',
     platform: '',
+    verification: 'all',
     sort_by: 'followers_desc'
   });
   const [appliedFilters, setAppliedFilters] = useState({
@@ -93,8 +98,20 @@ export default function InfluencersPage() {
     min_followers: '',
     location: '',
     platform: '',
+    verification: 'all',
     sort_by: 'followers_desc'
   });
+  const [currentPage, setCurrentPage] = useState(1);
+  const pageSize = 9;
+  const [discoverError, setDiscoverError] = useState<string | null>(null);
+  const [inviteModalOpen, setInviteModalOpen] = useState(false);
+  const [portfolioPreviewOpen, setPortfolioPreviewOpen] = useState(false);
+  const [portfolioPreviewCreator, setPortfolioPreviewCreator] = useState<MarketplaceInfluencer | null>(null);
+  const [inviteTargetCreator, setInviteTargetCreator] = useState<TargetCreatorSummary | null>(null);
+  const [updatingAppId, setUpdatingAppId] = useState<string | null>(null);
+  const [openingChatId, setOpeningChatId] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const [refreshFeedback, setRefreshFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [locationOptions, setLocationOptions] = useState<string[]>([]);
   const [isLocationLoading, setIsLocationLoading] = useState(false);
   const [showLocationDropdown, setShowLocationDropdown] = useState(false);
@@ -323,7 +340,8 @@ export default function InfluencersPage() {
     const activeFilters = overrideFilters || filters;
     try {
       setLoading(true);
-      const [infRes, hiringRes, colRes, shortRes, crmRes, catRes] = await Promise.all([
+      setDiscoverError(null);
+      const [infRes, hiringRes, colRes, appsRes, shortRes, crmRes, catRes] = await Promise.all([
         marketplaceService.discover({
           search: activeFilters.search,
           niche: activeFilters.category,
@@ -331,18 +349,27 @@ export default function InfluencersPage() {
           location: activeFilters.location,
           platform: activeFilters.platform,
           sort_by: activeFilters.sort_by
-        }).catch(() => ({ success: false, data: { items: [], pagination: {} } })),
+        }).catch((err: unknown) => {
+          setDiscoverError(err instanceof Error ? err.message : 'Unable to fetch creators right now.');
+          return { success: false, data: { items: [], pagination: {} } };
+        }),
         marketplaceService.getMyHiringRequests().catch(() => ({ success: false, data: [] })),
         influencerService.getBusinessCollaborations().catch(() => ({ success: true, data: [] })),
+        influencerService.getBusinessApplications().catch(() => ({ success: true, data: [] })),
         influencerService.getShortlist().catch(() => ({ data: [] })),
         influencerService.getCampaigns().catch(() => ({ data: [] })),
         marketplaceService.getCategories().catch(() => ({ success: true, data: [] }))
       ]);
 
       setInfluencers(infRes.data?.items || []);
+      if (infRes && infRes.success === false && (infRes as { message?: string }).message) {
+        setDiscoverError((infRes as { message?: string }).message || null);
+      }
       setAppliedFilters({ ...activeFilters });
+      setCurrentPage(1);
       setHiringRequests(hiringRes.data || []);
       setCollaborations(colRes?.data || []);
+      setApplications(appsRes?.data || []);
       setShortlist(shortRes?.data || []);
       setCrmCampaigns(crmRes?.data || []);
       if (catRes?.data && Array.isArray(catRes.data) && catRes.data.length > 0) {
@@ -350,6 +377,7 @@ export default function InfluencersPage() {
       }
     } catch (e) {
       console.error(e);
+      setDiscoverError('Unable to load influencer marketplace data.');
     } finally {
       setLoading(false);
     }
@@ -359,6 +387,138 @@ export default function InfluencersPage() {
     e.preventDefault();
     fetchData(filters);
   };
+
+  const handleRefreshMarketplace = async () => {
+    if (loading || refreshing) return;
+    setRefreshing(true);
+    setRefreshFeedback(null);
+    try {
+      await fetchData(filters);
+      setRefreshFeedback({ type: 'success', text: 'Marketplace updated' });
+      window.setTimeout(() => setRefreshFeedback(null), 3000);
+    } catch {
+      setRefreshFeedback({ type: 'error', text: 'Refresh failed' });
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
+  useEffect(() => {
+    const intervalId = window.setInterval(() => {
+      if (
+        typeof document !== 'undefined' &&
+        document.visibilityState === 'visible' &&
+        !loading &&
+        !refreshing &&
+        !inviteModalOpen
+      ) {
+        void fetchData(filters);
+      }
+    }, 45000);
+    return () => window.clearInterval(intervalId);
+  });
+
+  const openInviteModal = (inf: MarketplaceInfluencer) => {
+    setInviteTargetCreator({
+      id: inf.id,
+      user_id: inf.user_id || inf.id,
+      fullName: inf.fullName,
+      username: inf.username,
+      profile_image: inf.profile_image,
+      niche: inf.category || inf.niche,
+      expectedPricePerPost: inf.expectedPricePerPost,
+    });
+    setInviteModalOpen(true);
+  };
+
+  const handleApplicationDecision = async (appId: string, decision: 'accepted' | 'rejected') => {
+    setUpdatingAppId(appId);
+    try {
+      await influencerService.updateApplicationStatus(appId, decision);
+      await fetchData();
+    } catch (err: unknown) {
+      console.error('Failed to update application status:', err);
+    } finally {
+      setUpdatingAppId(null);
+    }
+  };
+
+  const handleOpenDirectChat = async (targetUserId: string, collaborationId?: string, campaignId?: string) => {
+    if (!targetUserId) {
+      console.error('No target user ID provided');
+      return;
+    }
+    
+    setOpeningChatId(targetUserId);
+    
+    try {
+      const conv = await chatService.createOrGetConversation({
+        target_user_id: targetUserId,
+        collaboration_id: collaborationId,
+        campaign_id: campaignId,
+      });
+      
+      if (conv && conv.id) {
+        router.push(`/messages?conversationId=${encodeURIComponent(conv.id)}`);
+      } else {
+        throw new Error('Invalid conversation response');
+      }
+    } catch (err: unknown) {
+      console.error('Could not open conversation:', err);
+      
+      // Extract error message
+      let errorMessage = 'Failed to open chat. Please try again.';
+      if (err instanceof Error) {
+        errorMessage = err.message;
+      } else if (typeof err === 'object' && err !== null && 'response' in err) {
+        const axiosError = err as { response?: { data?: { message?: string } } };
+        errorMessage = axiosError.response?.data?.message || errorMessage;
+      }
+      
+      // Show user-friendly error
+      console.warn('Chat error:', errorMessage);
+      
+      // Optional: You could add a toast notification here instead of alert
+      // For now, just log the error - the button will re-enable
+    } finally {
+      setOpeningChatId(null);
+    }
+  };
+
+  const filteredSortedInfluencers = useMemo(() => {
+    const searchQ = (appliedFilters.search || filters.search || '').trim().toLowerCase();
+    const verFilter = appliedFilters.verification || filters.verification || 'all';
+    const sortBy = appliedFilters.sort_by || filters.sort_by || 'followers_desc';
+
+    const list = influencers.filter((inf) => {
+      const rawVerStatus = String((inf as { verification_status?: string }).verification_status || '').toUpperCase();
+      const isPendingReview = !inf.is_verified && (rawVerStatus === 'PENDING' || rawVerStatus === 'PENDING_REVIEW');
+      if (verFilter === 'verified' && !inf.is_verified) return false;
+      if (verFilter === 'pending' && !isPendingReview) return false;
+      if (verFilter === 'unverified' && (inf.is_verified || isPendingReview)) return false;
+      if (searchQ) {
+        const hay = `${inf.fullName} ${inf.username} ${inf.category} ${inf.niche} ${inf.location} ${inf.bio || ''}`.toLowerCase();
+        if (!hay.includes(searchQ)) return false;
+      }
+      return true;
+    });
+
+    return [...list].sort((a, b) => {
+      if (sortBy === 'engagement_desc') {
+        return Number(b.engagement_rate || 0) - Number(a.engagement_rate || 0);
+      }
+      if (sortBy === 'name_asc') {
+        return (a.fullName || '').localeCompare(b.fullName || '');
+      }
+      return Number(b.follower_count || 0) - Number(a.follower_count || 0);
+    });
+  }, [influencers, appliedFilters, filters.search, filters.verification, filters.sort_by]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredSortedInfluencers.length / pageSize));
+  const paginatedInfluencers = useMemo(() => {
+    const start = (currentPage - 1) * pageSize;
+    return filteredSortedInfluencers.slice(start, start + pageSize);
+  }, [filteredSortedInfluencers, currentPage]);
 
   const handleToggleShortlist = async (id: string) => {
     try {
@@ -1467,31 +1627,58 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
             <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-purple/20 text-brand-purple border border-brand-purple/30 flex items-center gap-1">
               <ShieldCheck className="w-3.5 h-3.5" /> Verified Marketplace
             </span>
-            <span className="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[11px] font-extrabold uppercase tracking-wider">
-              Coming Soon
-            </span>
             <span className="text-xs text-white/50">Real Creators & Protected Escrow</span>
           </div>
-          <h1 className="text-3xl font-extrabold text-white mt-1">
+          <h1 className="text-3xl font-bold text-white mt-1">
             Influencer Marketplace
           </h1>
           <p className="text-white/60 text-sm mt-1">
-            Discover verified creators, send legal hiring requests, execute signed electronic agreements, and collaborate seamlessly.
+            Discover verified creators, send structured collaboration requests, execute agreements, and collaborate seamlessly.
           </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {refreshFeedback && (
+            <span
+              className={`text-[11px] font-medium px-2.5 py-1 rounded-full ${
+                refreshFeedback.type === 'success'
+                  ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
+                  : 'bg-red-500/15 text-red-300 border border-red-500/30'
+              }`}
+            >
+              {refreshFeedback.text}
+            </span>
+          )}
+          <Button
+            type="button"
+            variant="outline"
+            disabled={loading || refreshing}
+            onClick={handleRefreshMarketplace}
+            className="bg-white/5 border-white/15 hover:bg-white/10 hover:border-brand-purple/40 text-white text-xs h-9 px-4 rounded-xl hover:scale-105 transition-all duration-300 shadow-md hover:shadow-[0_0_20px_rgba(190,50,255,0.3)]"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${(loading || refreshing) ? 'animate-spin text-brand-purple' : 'group-hover:rotate-180 transition-transform duration-500'}`} />
+            {(loading || refreshing) ? 'Refreshing...' : 'Refresh'}
+          </Button>
+          <Link href="/messages" className="shrink-0">
+            <Button variant="outline" className="relative bg-gradient-to-r from-[#fc9a5d]/10 to-[#f0449b]/10 border-[#fc9a5d]/30 hover:from-[#fc9a5d]/20 hover:to-[#f0449b]/20 hover:border-[#fc9a5d]/50 text-white text-xs h-9 px-4 rounded-xl hover:scale-105 transition-all duration-300 shadow-md hover:shadow-[0_0_25px_rgba(252,154,93,0.4)] overflow-hidden group">
+              <div className="absolute inset-0 bg-gradient-to-r from-[#fc9a5d]/0 via-white/10 to-[#fc9a5d]/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000" />
+              <MessageSquare className="w-4 h-4 mr-2 text-[#fc9a5d] relative z-10 group-hover:scale-110 transition-transform" />
+              <span className="relative z-10">Creator Messages</span>
+            </Button>
+          </Link>
         </div>
       </div>
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="bg-[#141522] border border-white/10 justify-start rounded-xl p-1 h-12 mb-6">
+        <TabsList className="bg-[#141522] border border-white/10 justify-start rounded-xl p-1 h-12 mb-6 overflow-x-auto">
           <TabsTrigger value="discover" className="rounded-lg data-[state=active]:bg-brand-purple data-[state=active]:text-white h-10 px-5 text-sm">
             <Users className="w-4 h-4 mr-2" /> Discover Creators
           </TabsTrigger>
           <TabsTrigger value="collaborations" className="rounded-lg data-[state=active]:bg-brand-purple data-[state=active]:text-white h-10 px-5 text-sm relative">
-            <Layers className="w-4 h-4 mr-2" /> Active Deals & Hiring
-            {hiringRequests.length > 0 && (
+            <Layers className="w-4 h-4 mr-2" /> Collaborations &amp; Requests
+            {(hiringRequests.length + crmCampaigns.length + applications.length + collaborations.length) > 0 && (
               <span className="ml-2 bg-[#fc9a5d] text-black font-bold text-xs px-2 py-0.5 rounded-full">
-                {hiringRequests.length}
+                {hiringRequests.length + crmCampaigns.length + applications.length + collaborations.length}
               </span>
             )}
           </TabsTrigger>
@@ -1619,6 +1806,39 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                 </div>
               )}
             </div>
+            <div>
+              <label className="text-xs text-white/60 mb-1 block">Verification</label>
+              <select
+                value={filters.verification}
+                onChange={e => {
+                  setFilters({ ...filters, verification: e.target.value });
+                  setAppliedFilters(prev => ({ ...prev, verification: e.target.value }));
+                  setCurrentPage(1);
+                }}
+                className="w-full p-2 bg-white/5 border border-white/10 rounded-lg text-white text-sm focus:border-brand-purple focus:outline-none"
+              >
+                <option value="all" className="bg-[#141522]">All Creators</option>
+                <option value="verified" className="bg-[#141522]">Verified</option>
+                <option value="pending" className="bg-[#141522]">Pending Review</option>
+                <option value="unverified" className="bg-[#141522]">Unverified</option>
+              </select>
+            </div>
+            <div>
+              <label className="text-xs text-white/60 mb-1 block">Sort By</label>
+              <select
+                value={filters.sort_by}
+                onChange={e => {
+                  setFilters({ ...filters, sort_by: e.target.value });
+                  setAppliedFilters(prev => ({ ...prev, sort_by: e.target.value }));
+                  setCurrentPage(1);
+                }}
+                className="w-full p-2 bg-white/5 border border-white/10 rounded-lg text-white text-sm focus:border-brand-purple focus:outline-none"
+              >
+                <option value="followers_desc" className="bg-[#141522]">Followers: High to Low</option>
+                <option value="engagement_desc" className="bg-[#141522]">Engagement: High to Low</option>
+                <option value="name_asc" className="bg-[#141522]">Name: A to Z</option>
+              </select>
+            </div>
             <div className="flex items-end">
               <Button type="submit" disabled={loading} className="w-full bg-brand-purple hover:bg-brand-purple/90 text-white font-medium h-[38px] transition-all">
                 {loading ? <Loader2 className="w-4 h-4 mr-1.5 animate-spin" /> : <Search className="w-4 h-4 mr-1.5" />}
@@ -1628,7 +1848,7 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
           </form>
 
           {/* Active Applied Filters Summary */}
-          {(appliedFilters.search || appliedFilters.category || appliedFilters.platform || appliedFilters.min_followers || appliedFilters.location) && (
+          {(appliedFilters.search || appliedFilters.category || appliedFilters.platform || appliedFilters.min_followers || appliedFilters.location || appliedFilters.verification !== 'all') && (
             <div className="flex flex-wrap items-center justify-between gap-2.5 bg-[#171828] border border-brand-purple/40 rounded-xl px-4 py-3 text-xs shadow-md">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-white/70 font-semibold flex items-center gap-1.5">
@@ -1636,7 +1856,7 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                 </span>
                 {appliedFilters.search && (
                   <span className="bg-brand-purple/20 border border-brand-purple/40 text-brand-purple px-2.5 py-1 rounded-full font-medium flex items-center gap-1">
-                    Search: "{appliedFilters.search}"
+                    Search: &quot;{appliedFilters.search}&quot;
                   </span>
                 )}
                 {appliedFilters.category && (
@@ -1659,15 +1879,20 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                     Location: {appliedFilters.location}
                   </span>
                 )}
+                {appliedFilters.verification !== 'all' && (
+                  <span className="bg-brand-purple/20 border border-brand-purple/40 text-brand-purple px-2.5 py-1 rounded-full font-medium flex items-center gap-1 capitalize">
+                    Status: {appliedFilters.verification}
+                  </span>
+                )}
                 <span className="text-white/30 hidden sm:inline">|</span>
                 <span className="text-emerald-400 font-bold bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-md">
-                  {influencers.length} {influencers.length === 1 ? 'creator' : 'creators'} found
+                  {filteredSortedInfluencers.length} {filteredSortedInfluencers.length === 1 ? 'creator' : 'creators'} found
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => {
-                  const reset = { search: '', category: '', min_followers: '', location: '', platform: '', sort_by: 'followers_desc' };
+                  const reset = { search: '', category: '', min_followers: '', location: '', platform: '', verification: 'all', sort_by: 'followers_desc' };
                   setFilters(reset);
                   fetchData(reset);
                 }}
@@ -1678,20 +1903,32 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
             </div>
           )}
 
+          {discoverError && (
+            <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-200 flex items-center justify-between gap-3">
+              <span className="flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+                {discoverError}
+              </span>
+              <Button size="sm" variant="outline" onClick={() => fetchData(filters)} className="border-red-500/30 bg-red-500/10 text-red-200 h-7 text-xs">
+                Retry
+              </Button>
+            </div>
+          )}
+
           {/* Creators Grid */}
           {loading ? (
             <div className="flex flex-col items-center justify-center py-20 space-y-3">
               <Loader2 className="w-8 h-8 animate-spin text-brand-purple" />
               <p className="text-sm text-white/60">Fetching verified influencer profiles from database...</p>
             </div>
-          ) : influencers.length === 0 ? (
+          ) : filteredSortedInfluencers.length === 0 ? (
             <div className="text-center py-16 bg-[#141522] border border-white/10 rounded-2xl p-8">
               <Users className="w-12 h-12 text-white/30 mx-auto mb-3" />
               <h3 className="text-lg font-bold text-white">No Influencers Found</h3>
-              <p className="text-sm text-white/60 mt-1">Try clearing filters or search terms to see available creators.</p>
+              <p className="text-sm text-white/60 mt-1">Try clearing filters or search terms to see registered creators.</p>
               <Button
                 onClick={() => {
-                  const reset = { search: '', category: '', min_followers: '', location: '', platform: '', sort_by: 'followers_desc' };
+                  const reset = { search: '', category: '', min_followers: '', location: '', platform: '', verification: 'all', sort_by: 'followers_desc' };
                   setFilters(reset);
                   fetchData(reset);
                 }}
@@ -1701,160 +1938,493 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
               </Button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {influencers.map((inf) => (
-                <div
-                  key={inf.id}
-                  className="bg-[#141522] border border-white/10 rounded-2xl p-5 hover:border-brand-purple/50 transition-all flex flex-col justify-between group shadow-lg"
-                >
-                  <div>
-                    {/* Top Row: Avatar & Actions */}
-                    <div className="flex justify-between items-start mb-4">
-                      <div className="relative">
-                        <div className="w-16 h-16 rounded-full bg-white/5 overflow-hidden border-2 border-brand-purple/40">
-                          <img
-                            src={inf.profile_image || `https://api.dicebear.com/7.x/avataaars/svg?seed=${inf.username}`}
-                            alt={inf.fullName}
-                            loading="lazy"
-                            decoding="async"
-                            className="w-full h-full object-cover"
-                          />
+            <>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {paginatedInfluencers.map((inf) => {
+                  const detailHref = `/influencers/${encodeURIComponent(inf.user_id || inf.id)}`;
+                  const portfolioList = Array.isArray((inf as { portfolio?: unknown[] }).portfolio)
+                    ? ((inf as { portfolio?: Array<{ title?: string; thumbnail_url?: string; image_url?: string }> }).portfolio || [])
+                    : [];
+                  const nichesList: string[] = Array.isArray((inf as { niches?: string[] }).niches) && ((inf as { niches?: string[] }).niches?.length ?? 0) > 0
+                    ? ((inf as { niches?: string[] }).niches || [])
+                    : [inf.category || inf.niche].filter(Boolean);
+
+                  return (
+                    <div
+                      key={inf.id}
+                      className="bg-[#141522] border border-white/10 rounded-2xl p-5 hover:border-brand-purple/50 transition-all flex flex-col justify-between group shadow-lg"
+                    >
+                      <div>
+                        {/* Top Row: Avatar & Actions */}
+                        <div className="flex justify-between items-start mb-4">
+                          <Link href={detailHref} className="relative block">
+                            <div className="w-16 h-16 rounded-full bg-white/10 overflow-hidden border-2 border-brand-purple/40 flex items-center justify-center">
+                              {inf.profile_image ? (
+                                <img
+                                  src={inf.profile_image}
+                                  alt={inf.fullName}
+                                  loading="lazy"
+                                  decoding="async"
+                                  className="w-full h-full object-cover"
+                                />
+                              ) : (
+                                <span className="text-xl font-bold text-white">
+                                  {(inf.fullName || inf.username || 'C').charAt(0).toUpperCase()}
+                                </span>
+                              )}
+                            </div>
+                            {inf.is_verified && (
+                              <div className="absolute -bottom-1 -right-1 bg-brand-purple text-white p-1 rounded-full shadow" title="Verified Creator">
+                                <ShieldCheck className="w-3.5 h-3.5" />
+                              </div>
+                            )}
+                          </Link>
+                          <div className="flex gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => handleToggleShortlist(inf.id)}
+                              className={`p-2 rounded-full transition-colors ${isShortlisted(inf.id) ? 'bg-brand-pink/20 text-brand-pink' : 'bg-white/5 text-white/50 hover:bg-white/10 hover:text-white'}`}
+                              title={isShortlisted(inf.id) ? 'Saved' : 'Save Influencer'}
+                            >
+                              {isShortlisted(inf.id) ? <BookmarkCheck className="w-4 h-4" /> : <Bookmark className="w-4 h-4" />}
+                            </button>
+                          </div>
                         </div>
-                        {inf.is_verified && (
-                          <div className="absolute -bottom-1 -right-1 bg-brand-purple text-white p-1 rounded-full shadow" title="Verified Creator">
-                            <ShieldCheck className="w-3.5 h-3.5" />
+
+                        {/* Name & Handles */}
+                        <div className="mb-2">
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <Link href={detailHref} className="hover:underline">
+                              <h3 className="text-lg font-bold text-white group-hover:text-brand-purple transition-colors truncate">
+                                {inf.fullName}
+                              </h3>
+                            </Link>
+                            {(() => {
+                              const rawVer = String((inf as { verification_status?: string }).verification_status || '').toUpperCase();
+                              if (inf.is_verified) {
+                                return (
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                                    <ShieldCheck className="w-3 h-3" /> Verified
+                                  </span>
+                                );
+                              }
+                              if (rawVer === 'PENDING' || rawVer === 'PENDING_REVIEW') {
+                                return (
+                                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                                    <Clock className="w-3 h-3" /> Pending Review
+                                  </span>
+                                );
+                              }
+                              return (
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/5 text-slate-300 border border-white/15">
+                                  Unverified
+                                </span>
+                              );
+                            })()}
+                          </div>
+                          <p className="text-xs text-[#fc9a5d] font-semibold">@{inf.username.replace(/^@+/, '')}</p>
+                        </div>
+
+                        {/* Niches & Location Badges */}
+                        <div className="flex flex-wrap gap-1.5 mb-3">
+                          {nichesList.slice(0, 3).map((niche, nIdx) => (
+                            <span key={nIdx} className="text-xs bg-white/5 text-white/80 px-2.5 py-0.5 rounded-md border border-white/10">
+                              {niche}
+                            </span>
+                          ))}
+                          {inf.location && (
+                            <span className="text-xs bg-white/5 text-white/60 px-2.5 py-0.5 rounded-md border border-white/5">
+                              {inf.location}
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Bio */}
+                        {inf.bio ? (
+                          <p className="text-xs text-white/70 line-clamp-2 mb-3">
+                            {inf.bio}
+                          </p>
+                        ) : (
+                          <p className="text-xs text-white/40 italic mb-3">
+                            Creator profile bio not added yet.
+                          </p>
+                        )}
+
+                        {/* Audience Metrics (only when backend provides real values) */}
+                        {(inf.follower_count > 0 || inf.engagement_rate > 0 || (inf.expectedPricePerPost && inf.expectedPricePerPost > 0)) && (
+                          <div className="grid grid-cols-3 gap-2 p-2.5 bg-white/[0.02] border border-white/5 rounded-xl mb-3 text-center">
+                            <div>
+                              <p className="text-[10px] text-white/50">Followers</p>
+                              <p className="text-xs font-bold text-white">
+                                {inf.follower_count > 0 ? `${(inf.follower_count / 1000).toFixed(1)}k` : '—'}
+                              </p>
+                            </div>
+                            <div>
+                              <p className="text-[10px] text-white/50">Engagement</p>
+                              <p className="text-xs font-bold text-emerald-400">
+                                {inf.engagement_rate > 0 ? `${inf.engagement_rate}%` : '—'}
+                              </p>
+                            </div>
+                            <div>
+                              <p className="text-[10px] text-white/50">Indicative</p>
+                              <p className="text-xs font-bold text-[#fc9a5d]">
+                                {inf.expectedPricePerPost && inf.expectedPricePerPost > 0
+                                  ? `₹${inf.expectedPricePerPost.toLocaleString('en-IN')}`
+                                  : '—'}
+                              </p>
+                            </div>
                           </div>
                         )}
-                      </div>
-                      <div className="flex gap-1.5">
-                        <button
-                          onClick={() => handleToggleShortlist(inf.id)}
-                          className={`p-2 rounded-full transition-colors ${isShortlisted(inf.id) ? 'bg-brand-pink/20 text-brand-pink' : 'bg-white/5 text-white/50 hover:bg-white/10 hover:text-white'}`}
-                          title="Shortlist"
-                        >
-                          {isShortlisted(inf.id) ? <BookmarkCheck className="w-4 h-4" /> : <Bookmark className="w-4 h-4" />}
-                        </button>
-                      </div>
-                    </div>
 
-                    {/* Name & Handles */}
-                    <div className="mb-2">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <h3 className="text-lg font-bold text-white group-hover:text-brand-purple transition-colors truncate">
-                          {inf.fullName}
-                        </h3>
-                        {inf.is_verified && <ShieldCheck className="w-4 h-4 text-brand-purple shrink-0" />}
-                        {getPaidRequestForInfluencer(inf) && (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                            <MessageSquare className="w-3 h-3 text-emerald-400" /> Chat Unlocked
+                        {/* Portfolio Preview if available */}
+                        {portfolioList.length > 0 && (
+                          <div className="mb-3 px-2.5 py-2 rounded-xl bg-white/[0.03] border border-white/5 flex items-center justify-between text-[11px] text-slate-300">
+                            <span className="truncate">
+                              Portfolio ({portfolioList.length}): {portfolioList[0]?.title || `${portfolioList.length} work sample${portfolioList.length > 1 ? 's' : ''}`}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setPortfolioPreviewCreator(inf);
+                                setPortfolioPreviewOpen(true);
+                              }}
+                              className="text-[#be32ff] hover:underline shrink-0 ml-2 font-medium"
+                            >
+                              Preview
+                            </button>
+                          </div>
+                        )}
+
+                        {/* Social Connection Status & Platforms */}
+                        <div className="flex flex-wrap items-center gap-1.5 mb-4">
+                          <span
+                            className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
+                              inf.connected_platforms && inf.connected_platforms.length > 0
+                                ? 'bg-sky-500/10 text-sky-300 border-sky-500/25'
+                                : 'bg-white/5 text-slate-400 border-white/10'
+                            }`}
+                          >
+                            {inf.connected_platforms && inf.connected_platforms.length > 0
+                              ? `Social Connected (${inf.connected_platforms.length})`
+                              : 'Social Not Connected'}
                           </span>
-                        )}
+                          {inf.connected_platforms?.map((p, idx) => (
+                            <span key={idx} className="text-[11px] font-semibold text-white/90 bg-white/10 px-2 py-0.5 rounded capitalize">
+                              {p}
+                            </span>
+                          ))}
+                        </div>
                       </div>
-                      <p className="text-xs text-[#fc9a5d] font-semibold">@{inf.username.replace(/^@+/, '')}</p>
-                    </div>
 
-                    {/* Category & Location Badges */}
-                    <div className="flex flex-wrap gap-1.5 mb-3">
-                      <span className="text-xs bg-white/5 text-white/80 px-2.5 py-0.5 rounded-md border border-white/10">
-                        {inf.category || inf.niche}
-                      </span>
-                      {inf.location && (
-                        <span className="text-xs bg-white/5 text-white/60 px-2.5 py-0.5 rounded-md border border-white/5">
-                          {inf.location}
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Bio */}
-                    {inf.bio && (
-                      <p className="text-xs text-white/70 line-clamp-2 mb-4">
-                        {inf.bio}
-                      </p>
-                    )}
-
-                    {/* Metric Cards */}
-                    <div className="grid grid-cols-3 gap-2 p-3 bg-white/[0.02] border border-white/5 rounded-xl mb-4 text-center">
-                      <div>
-                        <p className="text-[10px] text-white/50">Followers</p>
-                        <p className="text-sm font-bold text-white">{(inf.follower_count / 1000).toFixed(1)}k</p>
-                      </div>
-                      <div>
-                        <p className="text-[10px] text-white/50">Engagement</p>
-                        <p className="text-sm font-bold text-emerald-400">{inf.engagement_rate}%</p>
-                      </div>
-                      <div>
-                        <p className="text-[10px] text-white/50">Est. Rate</p>
-                        <p className="text-sm font-bold text-[#fc9a5d]">₹{inf.expectedPricePerPost || 5000}</p>
-                      </div>
-                    </div>
-
-                    {/* Connected Platforms */}
-                    <div className="flex items-center gap-2 mb-4">
-                      <span className="text-[11px] text-white/50">Platforms:</span>
-                      {inf.connected_platforms?.map((p, idx) => (
-                        <span key={idx} className="text-xs font-semibold text-white/90 bg-white/10 px-2 py-0.5 rounded">
-                          {p}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Action Buttons */}
-                  {(() => {
-                    const paidReq = getPaidRequestForInfluencer(inf);
-                    return (
-                      <div className="grid grid-cols-2 gap-2 pt-2 border-t border-white/5">
-                        {paidReq ? (
+                      {/* Card Actions: View Profile + Invite to Collaborate + Quick AI Pitch */}
+                      <div className="space-y-2 pt-2 border-t border-white/5">
+                        <div className="grid grid-cols-2 gap-2">
+                          <Link href={detailHref} className="w-full">
+                            <Button
+                              variant="outline"
+                              className="w-full bg-white/5 border-white/10 hover:bg-white/10 text-white text-xs h-9"
+                            >
+                              <Eye className="w-3.5 h-3.5 mr-1.5" /> View Profile
+                            </Button>
+                          </Link>
                           <Button
-                            onClick={() => openChatModal(paidReq)}
-                            className="bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 hover:opacity-95 text-white font-bold text-xs h-9 border-0 shadow-[0_0_15px_rgba(16,185,129,0.4)]"
+                            onClick={() => openInviteModal(inf)}
+                            className="w-full bg-gradient-to-r from-[#be32ff] to-[#ec4899] hover:opacity-95 text-white font-semibold text-xs h-9 border-0"
                           >
-                            <MessageSquare className="w-3.5 h-3.5 mr-1 text-white" /> Chat
+                            <Send className="w-3.5 h-3.5 mr-1.5" /> Invite
                           </Button>
-                        ) : (
+                        </div>
+                        <div className="flex items-center gap-2">
                           <Button
-                            onClick={() => openHireModal(inf)}
-                            disabled={isSubmittingHiring && hiringInfluencerId === inf.id}
-                            className="bg-gradient-to-r from-[#fc9a5d] to-[#f0449b] hover:opacity-95 text-white font-semibold text-xs h-9 border-0"
+                            onClick={() => handleOpenDirectChat(inf.user_id || inf.id)}
+                            disabled={openingChatId === (inf.user_id || inf.id)}
+                            variant="ghost"
+                            size="sm"
+                            className="flex-1 bg-white/[0.03] hover:bg-white/10 text-slate-300 hover:text-white text-[11px] h-8"
                           >
-                            {isSubmittingHiring && hiringInfluencerId === inf.id ? (
-                              <Loader2 className="w-3.5 h-3.5 animate-spin mr-1" />
+                            {openingChatId === (inf.user_id || inf.id) ? (
+                              <Loader2 className="w-3 h-3 animate-spin mr-1" />
                             ) : (
-                              <Plus className="w-3.5 h-3.5 mr-1" />
+                              <MessageSquare className="w-3 h-3 mr-1" />
                             )}
-                            {isSubmittingHiring && hiringInfluencerId === inf.id ? "Connecting Zaakpay..." : "Hire Influencer"}
+                            Message
                           </Button>
-                        )}
-                        <Button
-                          onClick={() => initiatePitch(inf)}
-                          variant="outline"
-                          className="bg-white/5 border-white/10 hover:bg-white/10 text-white text-xs h-9"
-                        >
-                          <Wand2 className="w-3.5 h-3.5 mr-1" /> AI Pitch
-                        </Button>
+                          <Button
+                            onClick={() => initiatePitch(inf)}
+                            variant="ghost"
+                            size="sm"
+                            className="flex-1 bg-white/[0.03] hover:bg-white/10 text-slate-300 hover:text-white text-[11px] h-8"
+                          >
+                            <Wand2 className="w-3 h-3 mr-1" /> AI Pitch
+                          </Button>
+                        </div>
                       </div>
-                    );
-                  })()}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Pagination */}
+              {totalPages > 1 && (
+                <div className="flex items-center justify-between pt-4 border-t border-white/10">
+                  <span className="text-xs text-white/60">
+                    Showing page {currentPage} of {totalPages} ({filteredSortedInfluencers.length} creators)
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={currentPage <= 1}
+                      onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                      className="border-white/10 bg-white/5 text-white h-8 text-xs"
+                    >
+                      Previous
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={currentPage >= totalPages}
+                      onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                      className="border-white/10 bg-white/5 text-white h-8 text-xs"
+                    >
+                      Next
+                    </Button>
+                  </div>
                 </div>
-              ))}
-            </div>
+              )}
+            </>
           )}
         </TabsContent>
 
-        {/* TAB 2: ACTIVE COLLABORATIONS & HIRING DEALS */}
-        <TabsContent value="collaborations" className="space-y-4">
-          {hiringRequests.length === 0 ? (
+        {/* TAB 2: ACTIVE COLLABORATIONS & REQUESTS */}
+        <TabsContent value="collaborations" className="space-y-6">
+          {/* Sent Marketplace Collaboration Requests (from /api/v1/influencers/campaigns) */}
+          {crmCampaigns.length > 0 && (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-semibold text-white flex items-center gap-2">
+                  <Send className="w-4 h-4 text-[#be32ff]" /> Sent Collaboration Requests ({crmCampaigns.length})
+                </h3>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {crmCampaigns.map((camp) => {
+                  const matchedInf = influencers.find(
+                    (i) => i.id === camp.influencer_id || i.user_id === camp.influencer_id
+                  );
+                  const rawMsg = String(camp.ai_pitch_message || '');
+                  const titleMatch = rawMsg.match(/^\[Campaign:\s*([^\]]+)\]/);
+                  const parsedTitle =
+                    (camp as { campaign_title?: string }).campaign_title ||
+                    (titleMatch ? titleMatch[1].trim() : 'Collaboration Request');
+                  const cleanMsg = rawMsg.replace(/^\[Campaign:[^\]]+\]\s*/, '').trim();
+                  const statusLabel = String(camp.status || 'pending').replace(/_/g, ' ');
+
+                  return (
+                    <div
+                      key={camp.id}
+                      className="relative bg-gradient-to-br from-[#1a1b2e] to-[#141522] border border-white/10 rounded-2xl p-5 space-y-3 flex flex-col justify-between hover:border-purple-500/40 hover:shadow-[0_0_30px_rgba(190,50,255,0.2)] transition-all duration-300 group overflow-hidden"
+                    >
+                      {/* Animated gradient background */}
+                      <div className="absolute inset-0 bg-gradient-to-r from-purple-500/5 via-pink-500/5 to-orange-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                      
+                      <div className="space-y-2.5 relative z-10">
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <h4 className="text-base font-semibold text-white group-hover:text-purple-300 transition-colors">{parsedTitle}</h4>
+                            <p className="text-sm text-[#fc9a5d] font-medium mt-1">
+                              Creator:{' '}
+                              {matchedInf
+                                ? `${matchedInf.fullName} (@${matchedInf.username.replace(/^@+/, '')})`
+                                : camp.influencer_name || camp.influencer_id}
+                            </p>
+                          </div>
+                          <Badge className="bg-purple-500/20 text-purple-300 border-purple-500/40 capitalize text-xs font-medium animate-pulse">
+                            {statusLabel}
+                          </Badge>
+                        </div>
+                        {cleanMsg && (
+                          <p className="text-sm text-white/80 line-clamp-2 whitespace-pre-line leading-relaxed">
+                            {cleanMsg}
+                          </p>
+                        )}
+                        <div className="flex flex-wrap items-center gap-4 text-sm text-white/70 pt-2">
+                          <span>
+                            Budget:{' '}
+                            <strong className="text-white font-bold">
+                              ₹{Number(camp.budget || 0).toLocaleString('en-IN')}
+                            </strong>
+                          </span>
+                          {camp.created_at && (
+                            <span>
+                              Sent: {new Date(camp.created_at).toLocaleDateString()}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3 pt-3 border-t border-white/10 relative z-10">
+                        <Link
+                          href={`/influencers/${encodeURIComponent(camp.influencer_id)}`}
+                          className="flex-1"
+                        >
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="w-full bg-white/5 border-white/15 hover:bg-white/10 hover:border-purple-500/40 text-white text-sm h-9 hover:scale-105 transition-all duration-300 rounded-xl group/btn"
+                          >
+                            <Eye className="w-4 h-4 mr-1.5 group-hover/btn:scale-110 transition-transform" /> Creator Profile
+                          </Button>
+                        </Link>
+                        <Button
+                          size="sm"
+                          disabled={openingChatId === camp.influencer_id}
+                          onClick={() => handleOpenDirectChat(camp.influencer_id, undefined, camp.id)}
+                          className="flex-1 bg-gradient-to-r from-purple-500/20 to-pink-500/20 hover:from-purple-500/30 hover:to-pink-500/30 border border-purple-500/30 hover:border-purple-500/50 text-white text-sm h-9 hover:scale-105 transition-all duration-300 rounded-xl shadow-md hover:shadow-[0_0_20px_rgba(190,50,255,0.3)] group/btn"
+                        >
+                          <MessageSquare className="w-4 h-4 mr-1.5 group-hover/btn:scale-110 transition-transform" /> Message
+                        </Button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Incoming Creator Applications */}
+          {applications.length > 0 && (
+            <div className="space-y-3">
+              <h3 className="text-sm font-semibold text-white flex items-center gap-2">
+                <Users className="w-4 h-4 text-[#ec4899]" /> Creator Applications ({applications.length})
+              </h3>
+              <div className="space-y-3">
+                {applications.map((app) => (
+                  <div
+                    key={app.id}
+                    className="bg-[#141522] border border-white/10 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h4 className="text-sm font-semibold text-white">
+                          {app.campaign_name || 'Collaboration Application'}
+                        </h4>
+                        <Badge className="bg-amber-500/15 text-amber-300 border-amber-500/30 capitalize text-[11px]">
+                          {String(app.status || 'pending')}
+                        </Badge>
+                      </div>
+                      <p className="text-xs text-[#fc9a5d]">
+                        {app.influencer_name}
+                        {app.influencer_category ? ` • ${app.influencer_category}` : ''}
+                      </p>
+                      {app.message && (
+                        <p className="text-xs text-white/70">{app.message}</p>
+                      )}
+                      {app.proposed_price !== undefined && app.proposed_price !== null && (
+                        <p className="text-xs text-emerald-300 font-semibold">
+                          Proposed Budget: ₹{Number(app.proposed_price).toLocaleString('en-IN')}
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      <Button
+                        size="sm"
+                        disabled={updatingAppId === app.id}
+                        onClick={() => handleApplicationDecision(app.id, 'accepted')}
+                        className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs h-8"
+                      >
+                        Accept
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={updatingAppId === app.id}
+                        onClick={() => handleApplicationDecision(app.id, 'rejected')}
+                        className="border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-200 text-xs h-8"
+                      >
+                        Decline
+                      </Button>
+                      {app.influencer_id && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleOpenDirectChat(app.influencer_id, undefined, app.campaign_id)}
+                          className="border-white/10 bg-white/5 text-white text-xs h-8"
+                        >
+                          <MessageSquare className="w-3.5 h-3.5 mr-1" /> Chat
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Shared Active Collaborations (from /api/v1/business/collaborations) */}
+          {collaborations.length > 0 && (
+            <div className="space-y-3">
+              <h3 className="text-sm font-semibold text-white flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-400" /> Shared Collaborations ({collaborations.length})
+              </h3>
+              <div className="space-y-3">
+                {collaborations.map((col) => (
+                  <div
+                    key={col.id}
+                    className="relative bg-gradient-to-br from-[#1a1b2e] to-[#141522] border border-white/10 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-[#f0449b]/40 hover:shadow-[0_0_30px_rgba(240,68,155,0.2)] transition-all duration-300 group overflow-hidden"
+                  >
+                    {/* Animated gradient background */}
+                    <div className="absolute inset-0 bg-gradient-to-r from-[#be32ff]/5 via-[#f0449b]/5 to-[#fc9a5d]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                    
+                    <div className="space-y-1.5 relative z-10">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h4 className="text-sm font-semibold text-white group-hover:text-[#f0449b] transition-colors">
+                          {col.campaign_name || col.campaign_title || 'Active Collaboration'}
+                        </h4>
+                        <Badge className="bg-emerald-500/15 text-emerald-300 border-emerald-500/30 capitalize text-[11px] animate-pulse">
+                          {String(col.status || 'active').replace(/_/g, ' ')}
+                        </Badge>
+                      </div>
+                      <p className="text-xs text-[#fc9a5d] font-medium">
+                        Creator: {col.influencer_name || col.influencer_id}
+                      </p>
+                      <div className="flex flex-wrap items-center gap-4 text-xs text-white/60">
+                        <span>
+                          Agreed Budget:{' '}
+                          <strong className="text-white font-bold">
+                            ₹{Number(col.agreed_price ?? col.budget ?? 0).toLocaleString('en-IN')}
+                          </strong>
+                        </span>
+                        {col.due_date && <span>Due: {col.due_date}</span>}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0 relative z-10">
+                      {col.influencer_id && (
+                        <Button
+                          size="sm"
+                          onClick={() => handleOpenDirectChat(col.influencer_id, col.id, col.campaign_id)}
+                          className="bg-gradient-to-r from-[#be32ff] via-[#f0449b] to-[#fc9a5d] hover:from-[#a020e0] hover:via-[#d03a85] hover:to-[#e88850] text-white text-xs h-9 px-4 border-0 shadow-[0_0_20px_rgba(240,68,155,0.4)] hover:shadow-[0_0_30px_rgba(240,68,155,0.6)] hover:scale-105 transition-all duration-300 rounded-xl"
+                        >
+                          <MessageSquare className="w-3.5 h-3.5 mr-1.5 animate-pulse" /> Open Chat
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {hiringRequests.length === 0 && crmCampaigns.length === 0 && applications.length === 0 && collaborations.length === 0 ? (
             <div className="text-center py-16 bg-[#141522] border border-white/10 rounded-2xl p-8">
               <Layers className="w-12 h-12 text-white/30 mx-auto mb-3" />
-              <h3 className="text-lg font-bold text-white">No Active Collaboration Deals Yet</h3>
+              <h3 className="text-lg font-semibold text-white">No Collaborations or Requests Yet</h3>
               <p className="text-sm text-white/60 mt-1">
-                Browse our verified influencer directory and click &quot;Hire Influencer&quot; to initiate a collaboration.
+                Browse the creator directory and click &quot;Invite&quot; to send a structured collaboration request.
               </p>
               <Button onClick={() => setActiveTab('discover')} className="mt-4 bg-brand-purple text-white">
                 Find Creators
               </Button>
             </div>
-          ) : (
+          ) : hiringRequests.length > 0 ? (
             <div className="space-y-4">
               {hiringRequests.map((req) => (
                 <div
@@ -1868,11 +2438,14 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                       openDetailModal(req);
                     }
                   }}
-                  className="bg-[#141522] border border-white/10 rounded-2xl p-5 hover:border-brand-purple/60 hover:bg-white/[0.03] cursor-pointer transition-all flex flex-col md:flex-row justify-between items-start md:items-center gap-4 group shadow-sm hover:shadow-[0_4px_25px_rgba(190,50,255,0.12)]"
+                  className="relative bg-gradient-to-br from-[#1a1b2e] to-[#141522] border border-white/10 rounded-2xl p-6 hover:border-brand-purple/60 hover:bg-white/[0.03] cursor-pointer transition-all duration-500 flex flex-col md:flex-row justify-between items-start md:items-center gap-4 group shadow-lg hover:shadow-[0_8px_40px_rgba(190,50,255,0.25)] overflow-hidden"
                 >
-                  <div className="space-y-2 flex-1">
+                  {/* Animated gradient background */}
+                  <div className="absolute inset-0 bg-gradient-to-r from-purple-500/5 via-pink-500/5 to-orange-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 animate-pulse" />
+                  
+                  <div className="space-y-2 flex-1 relative z-10">
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <h3 className="text-lg font-bold text-white group-hover:text-[#fc9a5d] transition-colors flex items-center gap-2">
+                      <h3 className="text-lg font-semibold text-white group-hover:text-[#fc9a5d] transition-colors flex items-center gap-2">
                         {req.campaign_name}
                         <ChevronRight className="w-4 h-4 text-white/30 group-hover:text-[#fc9a5d] group-hover:translate-x-1 transition-all" />
                       </h3>
@@ -1909,7 +2482,7 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                   </div>
 
                   {/* Action Triggers based on Lifecycle Status */}
-                  <div className="flex flex-wrap md:flex-col items-stretch gap-2 shrink-0 w-full md:w-auto">
+                  <div className="flex flex-wrap md:flex-col items-stretch gap-2 shrink-0 w-full md:w-auto relative z-10">
                     {/* View Details Action Button */}
                     <Button
                       onClick={(e) => {
@@ -1917,9 +2490,9 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                         openDetailModal(req);
                       }}
                       variant="outline"
-                      className="bg-white/5 border-white/10 hover:bg-white/15 text-white text-xs h-9 px-3.5 flex items-center justify-center gap-1.5"
+                      className="bg-white/5 border-white/10 hover:bg-white/15 hover:border-brand-purple/40 text-white text-xs h-9 px-4 flex items-center justify-center gap-1.5 hover:scale-105 transition-all duration-300 rounded-xl shadow-md hover:shadow-[0_0_20px_rgba(190,50,255,0.3)]"
                     >
-                      <Eye className="w-3.5 h-3.5 text-brand-purple" />
+                      <Eye className="w-3.5 h-3.5 text-brand-purple group-hover:animate-pulse" />
                       <span>View Details</span>
                       <ChevronRight className="w-3 h-3 text-white/40 group-hover:translate-x-0.5 transition-transform" />
                     </Button>
@@ -2074,7 +2647,7 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                 </div>
               ))}
             </div>
-          )}
+          ) : null}
         </TabsContent>
 
         {/* TAB 3: SHORTLIST */}
@@ -3739,56 +4312,56 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
           {selectedHiringDetail && (
             <div className="space-y-4 py-2">
               {/* Creator & Hirer Information Banner */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl bg-white/[0.03] border border-white/10">
-                <div className="space-y-1">
-                  <span className="text-[11px] text-white/40 uppercase tracking-wider font-semibold block">Target Creator</span>
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-[#fc9a5d] to-[#be32ff] flex items-center justify-center font-bold text-white text-sm">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-5 rounded-2xl bg-gradient-to-br from-white/[0.06] to-white/[0.02] border border-white/10 shadow-lg">
+                <div className="space-y-2">
+                  <span className="text-[11px] text-white/50 uppercase tracking-wider font-semibold block">Target Creator</span>
+                  <div className="flex items-center gap-3">
+                    <div className="w-11 h-11 rounded-full bg-gradient-to-tr from-[#fc9a5d] via-[#f0449b] to-[#be32ff] flex items-center justify-center font-bold text-white text-base shadow-[0_0_20px_rgba(240,68,155,0.3)] animate-pulse">
                       {selectedHiringDetail.influencer_name?.[0] || 'C'}
                     </div>
                     <div>
-                      <h4 className="text-sm font-bold text-white">{selectedHiringDetail.influencer_name}</h4>
-                      <p className="text-xs text-[#fc9a5d]">{selectedHiringDetail.influencer_username}</p>
+                      <h4 className="text-base font-bold text-white">{selectedHiringDetail.influencer_name}</h4>
+                      <p className="text-sm text-[#fc9a5d] font-medium">{selectedHiringDetail.influencer_username}</p>
                     </div>
                   </div>
-                  <span className="inline-block mt-1 text-[11px] text-white/60 bg-white/5 border border-white/10 px-2 py-0.5 rounded">
+                  <span className="inline-block mt-2 text-[11px] text-white/70 bg-white/10 border border-white/20 px-3 py-1 rounded-lg backdrop-blur-sm">
                     Platform: {selectedHiringDetail.social_platform || 'Instagram'}
                   </span>
                 </div>
 
-                <div className="space-y-1 sm:border-l sm:border-white/10 sm:pl-4">
-                  <span className="text-[11px] text-white/40 uppercase tracking-wider font-semibold block">Brand / Hirer</span>
+                <div className="space-y-2 sm:border-l sm:border-white/20 sm:pl-5">
+                  <span className="text-[11px] text-white/50 uppercase tracking-wider font-semibold block">Brand / Hirer</span>
                   <div>
-                    <h4 className="text-sm font-bold text-white">{selectedHiringDetail.business_name || selectedHiringDetail.hirer_name}</h4>
-                    <p className="text-xs text-white/60">{selectedHiringDetail.hirer_email}</p>
+                    <h4 className="text-base font-bold text-white">{selectedHiringDetail.business_name || selectedHiringDetail.hirer_name}</h4>
+                    <p className="text-sm text-white/70">{selectedHiringDetail.hirer_email}</p>
                   </div>
-                  <span className="inline-block mt-1 text-[11px] text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded">
+                  <span className="inline-block mt-2 text-[11px] text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-3 py-1 rounded-lg backdrop-blur-sm animate-pulse">
                     Escrow Protected Deal
                   </span>
                 </div>
               </div>
 
               {/* Campaign Scope & Deliverables */}
-              <div className="space-y-2 p-4 rounded-xl bg-white/[0.02] border border-white/10">
-                <h5 className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
-                  <Layers className="w-3.5 h-3.5 text-brand-purple" /> Campaign Scope
+              <div className="space-y-3 p-5 rounded-2xl bg-gradient-to-br from-purple-500/5 to-transparent border border-purple-500/20 shadow-lg">
+                <h5 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                  <Layers className="w-4 h-4 text-brand-purple" /> Campaign Scope
                 </h5>
-                <div className="space-y-2 text-xs">
+                <div className="space-y-3 text-sm">
                   <div>
-                    <span className="text-white/40">Product / Service:</span>
-                    <p className="text-white font-medium mt-0.5">{selectedHiringDetail.product_or_service || "Not specified"}</p>
+                    <span className="text-white/50 block mb-1">Product / Service:</span>
+                    <p className="text-white font-semibold">{selectedHiringDetail.product_or_service || "Not specified"}</p>
                   </div>
                   {selectedHiringDetail.campaign_objectives && (
                     <div>
-                      <span className="text-white/40">Campaign Objectives:</span>
-                      <p className="text-white/80 mt-0.5">{selectedHiringDetail.campaign_objectives}</p>
+                      <span className="text-white/50 block mb-1">Campaign Objectives:</span>
+                      <p className="text-white/90">{selectedHiringDetail.campaign_objectives}</p>
                     </div>
                   )}
                   <div>
-                    <span className="text-white/40 block mb-1">Agreed Deliverables:</span>
-                    <div className="flex flex-wrap gap-1.5">
+                    <span className="text-white/50 block mb-2">Agreed Deliverables:</span>
+                    <div className="flex flex-wrap gap-2">
                       {selectedHiringDetail.deliverables?.map((d, i) => (
-                        <span key={i} className="text-xs bg-brand-purple/15 border border-brand-purple/30 text-purple-200 px-2.5 py-1 rounded-md">
+                        <span key={i} className="text-sm bg-brand-purple/20 border border-brand-purple/40 text-purple-200 px-3 py-1.5 rounded-lg font-medium hover:bg-brand-purple/30 transition-all">
                           ✓ {d}
                         </span>
                       ))}
@@ -3798,22 +4371,22 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
               </div>
 
               {/* Commercials Breakdown */}
-              <div className="p-4 rounded-xl bg-gradient-to-br from-white/[0.04] to-transparent border border-white/10 space-y-2.5">
-                <h5 className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
-                  <IndianRupee className="w-3.5 h-3.5 text-[#fc9a5d]" /> Financial Terms & Escrow
+              <div className="p-5 rounded-2xl bg-gradient-to-br from-orange-500/10 via-pink-500/5 to-transparent border border-orange-500/20 space-y-3 shadow-lg">
+                <h5 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                  <IndianRupee className="w-4 h-4 text-[#fc9a5d] animate-pulse" /> Financial Terms & Escrow
                 </h5>
-                <div className="space-y-2 text-xs">
+                <div className="space-y-2.5 text-sm">
                   <div className="flex justify-between items-center text-white/70">
                     <span>Creator Compensation:</span>
-                    <strong className="text-white font-semibold">₹{Number(selectedHiringDetail.proposed_compensation ?? 0).toLocaleString()}</strong>
+                    <strong className="text-white font-bold">₹{Number(selectedHiringDetail.proposed_compensation ?? 0).toLocaleString()}</strong>
                   </div>
                   <div className="flex justify-between items-center text-white/70">
                     <span>Platform Service & Escrow Protection Fee:</span>
-                    <strong className="text-white font-semibold">₹{Number(selectedHiringDetail.total_platform_fee ?? 0).toLocaleString()} (incl. GST)</strong>
+                    <strong className="text-white font-bold">₹{Number(selectedHiringDetail.total_platform_fee ?? 0).toLocaleString()} (incl. GST)</strong>
                   </div>
-                  <div className="pt-2 border-t border-white/10 flex justify-between items-center text-sm">
-                    <span className="font-bold text-white">Total Deal Value:</span>
-                    <span className="text-base font-extrabold text-[#fc9a5d]">₹{Number(selectedHiringDetail.total_payable ?? 0).toLocaleString()}</span>
+                  <div className="pt-3 border-t border-white/20 flex justify-between items-center">
+                    <span className="font-bold text-white text-base">Total Deal Value:</span>
+                    <span className="text-xl font-extrabold text-[#fc9a5d] animate-pulse">₹{Number(selectedHiringDetail.total_payable ?? 0).toLocaleString()}</span>
                   </div>
                 </div>
               </div>
@@ -3858,12 +4431,12 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
             </div>
           )}
 
-          <DialogFooter className="pt-3 border-t border-white/10 flex flex-wrap gap-2 justify-end">
+          <DialogFooter className="pt-4 border-t border-white/10 flex flex-wrap gap-3 justify-end">
             <Button
               type="button"
               variant="outline"
               onClick={() => setShowDetailModal(false)}
-              className="border-white/10 text-white text-xs hover:bg-white/10"
+              className="border-white/20 text-white text-sm hover:bg-white/10 hover:border-white/30 hover:scale-105 transition-all duration-300 rounded-xl px-5 h-10"
             >
               Close
             </Button>
@@ -3875,9 +4448,9 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                   setShowDetailModal(false);
                   openAgreementModal(selectedHiringDetail);
                 }}
-                className="bg-brand-purple hover:bg-brand-purple/90 text-white font-semibold text-xs h-9 px-4 flex items-center gap-1.5"
+                className="bg-gradient-to-r from-[#be32ff] via-[#8b5cf6] to-[#be32ff] hover:from-[#a020e0] hover:via-[#7c3aed] hover:to-[#a020e0] text-white font-semibold text-sm h-10 px-5 flex items-center gap-2 shadow-[0_0_25px_rgba(190,50,255,0.4)] hover:shadow-[0_0_35px_rgba(190,50,255,0.6)] hover:scale-105 transition-all duration-300 rounded-xl border-0"
               >
-                <FileText className="w-3.5 h-3.5 mr-1" />
+                <FileText className="w-4 h-4 mr-1 group-hover:scale-110 transition-transform" />
                 <span>
                   {['pending_influencer_response', 'agreement_pending', 'accepted'].includes(selectedHiringDetail.status) && !selectedHiringDetail.hirer_signed
                     ? 'Review & Sign Agreement'
@@ -3893,9 +4466,9 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                   setShowDetailModal(false);
                   openPaymentModal(selectedHiringDetail);
                 }}
-                className="bg-gradient-to-r from-[#fc9a5d] to-[#f0449b] hover:opacity-95 text-white font-semibold text-xs h-9 px-4 border-0"
+                className="bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] hover:from-[#e88850] hover:via-[#d03a85] hover:to-[#a020e0] text-white font-semibold text-sm h-10 px-5 border-0 shadow-[0_0_25px_rgba(240,68,155,0.4)] hover:shadow-[0_0_35px_rgba(240,68,155,0.6)] hover:scale-105 transition-all duration-300 rounded-xl group"
               >
-                <CreditCard className="w-3.5 h-3.5 mr-1.5" /> Deposit Escrow (₹{selectedHiringDetail.total_payable})
+                <CreditCard className="w-4 h-4 mr-2 group-hover:scale-110 transition-transform animate-pulse" /> Deposit Escrow (₹{selectedHiringDetail.total_payable})
               </Button>
             )}
 
@@ -3928,6 +4501,31 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <PortfolioPreviewModal
+        open={portfolioPreviewOpen}
+        onClose={() => setPortfolioPreviewOpen(false)}
+        creatorId={portfolioPreviewCreator?.user_id || portfolioPreviewCreator?.id || null}
+        initialCreator={portfolioPreviewCreator as any}
+        onSendCollaboration={(creator) => {
+          openInviteModal({
+            ...(portfolioPreviewCreator || {}),
+            ...(creator as any),
+            id: creator.id || portfolioPreviewCreator?.id || '',
+            user_id: creator.user_id || portfolioPreviewCreator?.user_id || '',
+          } as MarketplaceInfluencer);
+        }}
+      />
+
+      <CollaborationRequestModal
+        open={inviteModalOpen}
+        onOpenChange={setInviteModalOpen}
+        creator={inviteTargetCreator}
+        existingCampaigns={crmCampaigns}
+        onSuccess={(created) => {
+          setCrmCampaigns((prev) => [created, ...prev]);
+        }}
+      />
     </div>
   );
 }

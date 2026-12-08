@@ -348,7 +348,7 @@ export const Step4PromptAndVoice: React.FC<Step4PromptAndVoiceProps> = ({
       </div>
 
       {/* Step 4 Footer Action Bar - Option 3 Visual Match */}
-      <div className="flex items-center justify-between pt-2">
+      <div className="flex items-center justify-between pt-3">
         <button
           type="button"
           onClick={onBack}
@@ -374,8 +374,8 @@ export const Step4PromptAndVoice: React.FC<Step4PromptAndVoiceProps> = ({
         >
           {isGenerating ? (
             <>
-              <Loader2 className="w-4 h-4 animate-spin text-white" />
-              <span>Generating Photoshoot...</span>
+              <Loader2 className="w4 h-4 animate-spin text-white" />
+              <span>Generating Photoshoot.....</span>
             </>
           ) : (
             <>

@@ -95,7 +95,7 @@ export default function DashboardPage() {
     {
       _id: "rec-1",
       title: "AI Recommendation",
-      description: analytics?.recommendation?.text || "Lorem ipsum dolor sit amet consectetur adipiscing elit do eiusmod tempor incididunt.",
+      description: analytics?.recommendation?.text || "Create a new reel or festive post today to boost your weekly engagement.",
       priority: "High",
       recommendedAction: "Take action now to improve your marketing score.",
       actionType: "Create Reel",
@@ -123,7 +123,7 @@ export default function DashboardPage() {
       <DashboardTour />
 
       {paymentSuccessMsg && (
-        <div className="p-4 bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 rounded-2xl flex items-center justify-between shadow-lg animate-in slide-in-from-top-2 duration-300">
+        <div className="p-4 bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg animate-in slide-in-from-top-2 duration-300">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-400 shrink-0">
               <CheckCircle2 className="w-5 h-5" />
@@ -154,7 +154,7 @@ export default function DashboardPage() {
       {/* Top Welcome Header with Gradient Name & Billing / Credits Pills */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 dash-fade-up">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-normal tracking-tight text-white">
+          <h1 className="text-xl sm:text-2xl font-normal tracking-tight text-white">
             {greeting},{" "}
             <span className="bg-gradient-to-r from-[#7d36fa] via-[#be32ff] via-[#f0449b] to-[#fc9a5d] bg-[length:200%_auto] dash-gradient-shift bg-clip-text text-transparent font-normal">
               {
@@ -177,12 +177,12 @@ export default function DashboardPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3 self-start sm:self-auto flex-wrap">
+        <div className="flex items-center gap-2 sm:gap-3 self-start sm:self-auto flex-wrap w-full sm:w-auto">
           {/* Billing report pill matching Image 1 */}
           <button
             type="button"
             onClick={() => setShowReportModal(true)}
-            className="group relative overflow-hidden inline-flex items-center gap-2.5 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-[#181132] hover:bg-[#201742] border border-[#5b21b6]/40 text-white text-xs sm:text-sm font-normal shadow-md hover:-translate-y-0.5 active:scale-95 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] cursor-pointer"
+            className="group relative overflow-hidden inline-flex items-center gap-2 px-3.5 sm:px-5 py-1.5 sm:py-2.5 rounded-full bg-[#181132] hover:bg-[#201742] border border-[#5b21b6]/40 text-white text-xs sm:text-sm font-normal shadow-md hover:-translate-y-0.5 active:scale-95 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] cursor-pointer"
             title="View & Download Billing & Payment Report"
           >
             <span
@@ -196,7 +196,7 @@ export default function DashboardPage() {
           {/* Plan - GROWTH | 1331 Credits pill matching Image 1 */}
           <Link
             href="/subscription"
-            className="relative overflow-hidden inline-flex items-center gap-3 px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-[#181132] hover:bg-[#201742] border border-[#5b21b6]/40 shadow-md hover:-translate-y-0.5 active:scale-95 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group cursor-pointer text-xs sm:text-sm font-normal"
+            className="relative overflow-hidden inline-flex flex-wrap items-center gap-2 sm:gap-3 px-3.5 sm:px-5 py-1.5 sm:py-2.5 rounded-full bg-[#181132] hover:bg-[#201742] border border-[#5b21b6]/40 shadow-md hover:-translate-y-0.5 active:scale-95 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group cursor-pointer text-xs sm:text-sm font-normal"
             title="View Plan Details & Upgrade"
           >
             <span
@@ -216,25 +216,25 @@ export default function DashboardPage() {
             <span className="relative z-10 text-slate-500 font-normal">|</span>
             <div className="relative z-10 flex items-center gap-1.5 text-[#c084fc] font-normal">
               <Zap className="w-4 h-4 fill-[#c084fc] text-[#c084fc] transition-transform duration-300 group-hover:scale-125 group-hover:rotate-12" />
-              <span>{creditBalance ? creditBalance.credits_remaining : 1331} Credits</span>
+              <span>{creditBalance ? creditBalance.credits_remaining : 0} Credits</span>
             </div>
           </Link>
         </div>
       </div>
 
       {/* 4 Stats Cards matching Reference Image 1, 2 (2F1262 & 071023) & 3 */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {/* 1. Post Created */}
         <div
           style={{ animationDelay: "60ms" }}
-          className="relative overflow-hidden rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-[#1d103a]/90 via-[#100c24]/95 to-[#071023] border border-[#2F1262]/60 hover:border-[#b18cf8]/50 hover:shadow-[0_8px_25px_rgba(47,18,98,0.35)] hover:-translate-y-1.5 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group shadow-sm dash-fade-up"
+          className="relative overflow-hidden rounded-2xl p-3.5 sm:p-5 bg-gradient-to-br from-[#1d103a]/90 via-[#100c24]/95 to-[#071023] border border-[#2F1262]/60 hover:border-[#b18cf8]/50 hover:shadow-[0_8px_25px_rgba(47,18,98,0.35)] hover:-translate-y-1.5 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group shadow-sm dash-fade-up"
         >
           <span
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/[0.06] to-transparent"
           />
           <div className="relative flex items-start justify-between">
-            <span className="text-3xl sm:text-4xl font-normal text-[#b18cf8] tracking-tight dash-count-pop">
+            <span className="text-2xl sm:text-3xl font-normal text-[#b18cf8] tracking-tight dash-count-pop">
               {postsCount}
             </span>
             <ImageIcon className="w-5 h-5 text-[#b18cf8] mt-0.5 transition-transform duration-300 ease-out group-hover:scale-115 group-hover:-rotate-6" />
@@ -246,14 +246,14 @@ export default function DashboardPage() {
         {/* 2. Reel Created */}
         <div
           style={{ animationDelay: "120ms" }}
-          className="relative overflow-hidden rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-[#1d103a]/90 via-[#100c24]/95 to-[#071023] border border-[#2F1262]/60 hover:border-[#b18cf8]/50 hover:shadow-[0_8px_25px_rgba(47,18,98,0.35)] hover:-translate-y-1.5 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group shadow-sm dash-fade-up"
+          className="relative overflow-hidden rounded-2xl p-3.5 sm:p-5 bg-gradient-to-br from-[#1d103a]/90 via-[#100c24]/95 to-[#071023] border border-[#2F1262]/60 hover:border-[#b18cf8]/50 hover:shadow-[0_8px_25px_rgba(47,18,98,0.35)] hover:-translate-y-1.5 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group shadow-sm dash-fade-up"
         >
           <span
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/[0.06] to-transparent"
           />
           <div className="relative flex items-start justify-between">
-            <span className="text-3xl sm:text-4xl font-normal text-[#b18cf8] tracking-tight dash-count-pop">
+            <span className="text-2xl sm:text-3xl font-normal text-[#b18cf8] tracking-tight dash-count-pop">
               {reelsCount}
             </span>
             <svg className="w-5 h-5 text-[#b18cf8] mt-0.5 transition-transform duration-300 ease-out group-hover:scale-115 group-hover:rotate-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -268,14 +268,14 @@ export default function DashboardPage() {
         {/* 3. AI Generations */}
         <div
           style={{ animationDelay: "180ms" }}
-          className="relative overflow-hidden rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-[#1d103a]/90 via-[#100c24]/95 to-[#071023] border border-[#2F1262]/60 hover:border-[#b18cf8]/50 hover:shadow-[0_8px_25px_rgba(47,18,98,0.35)] hover:-translate-y-1.5 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group shadow-sm dash-fade-up"
+          className="relative overflow-hidden rounded-2xl p-3.5 sm:p-5 bg-gradient-to-br from-[#1d103a]/90 via-[#100c24]/95 to-[#071023] border border-[#2F1262]/60 hover:border-[#b18cf8]/50 hover:shadow-[0_8px_25px_rgba(47,18,98,0.35)] hover:-translate-y-1.5 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group shadow-sm dash-fade-up"
         >
           <span
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/[0.06] to-transparent"
           />
           <div className="relative flex items-start justify-between">
-            <span className="text-3xl sm:text-4xl font-normal text-[#b18cf8] tracking-tight dash-count-pop">
+            <span className="text-2xl sm:text-3xl font-normal text-[#b18cf8] tracking-tight dash-count-pop">
               {aiGensCount}
             </span>
             <Wand2 className="w-5 h-5 text-[#b18cf8] mt-0.5 transition-transform duration-300 ease-out group-hover:scale-115 group-hover:rotate-12" />
@@ -292,7 +292,7 @@ export default function DashboardPage() {
               className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/[0.06] to-transparent"
             />
             <div className="relative flex items-start justify-between">
-              <span className="text-3xl sm:text-4xl font-normal text-[#b18cf8] tracking-tight dash-count-pop">
+              <span className="text-2xl sm:text-3xl font-normal text-[#b18cf8] tracking-tight dash-count-pop">
                 {marketingScore}/100
               </span>
               <TrendingUp className="w-5 h-5 text-[#b18cf8] mt-0.5 transition-transform duration-300 ease-out group-hover:scale-115 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -316,10 +316,10 @@ export default function DashboardPage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {/* Card 1: Post Created (Full-box image with text overlay at bottom) */}
           <Link href="/ai-post" style={{ animationDelay: "300ms" }} className="block group dash-fade-up">
-            <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-[#0c1020] aspect-[16/10.5] sm:aspect-[16/10] hover:border-purple-500/50 hover:shadow-[0_14px_35px_rgba(190,50,255,0.25)] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-1.5 active:scale-[0.99]">
+            <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-[#0c1020] aspect-[16/8] sm:aspect-[16/10] hover:border-purple-500/50 hover:shadow-[0_14px_35px_rgba(190,50,255,0.25)] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-1.5 active:scale-[0.99]">
               <Image
                 src="/images/dashboard/quick-action-post.jpg"
                 alt="Post Created"
@@ -348,7 +348,7 @@ export default function DashboardPage() {
             style={{ animationDelay: "360ms" }}
             className="block group cursor-not-allowed select-none opacity-85 dash-fade-up"
           >
-            <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-[#0c1020] aspect-[16/10.5] sm:aspect-[16/10] hover:border-purple-500/50 hover:shadow-[0_14px_35px_rgba(190,50,255,0.25)] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-1">
+            <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-[#0c1020] aspect-[16/8] sm:aspect-[16/10] hover:border-purple-500/50 hover:shadow-[0_14px_35px_rgba(190,50,255,0.25)] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-1">
               <Image
                 src="/images/dashboard/quick-action-reel.jpg"
                 alt="Reel Created"
@@ -375,7 +375,7 @@ export default function DashboardPage() {
 
           {/* Card 3: AI Avatar (Full-box image with text overlay at bottom - Scaled larger) */}
           <Link href="/fashion-ai/photoshoot" style={{ animationDelay: "420ms" }} className="block group dash-fade-up">
-            <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-[#0c1020] aspect-[16/10.5] sm:aspect-[16/10] hover:border-purple-500/50 hover:shadow-[0_14px_35px_rgba(190,50,255,0.25)] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-1.5 active:scale-[0.99]">
+            <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-[#0c1020] aspect-[16/8] sm:aspect-[16/10] hover:border-purple-500/50 hover:shadow-[0_14px_35px_rgba(190,50,255,0.25)] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-1.5 active:scale-[0.99]">
               <Image
                 src="/images/dashboard/quick-action-avatar.jpg"
                 alt="AI Avatar"

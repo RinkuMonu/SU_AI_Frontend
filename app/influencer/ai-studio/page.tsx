@@ -226,11 +226,11 @@ export default function InfluencerAIStudioPage() {
               <Wand2 className="w-6 h-6 text-[#be32ff] drop-shadow-[0_0_8px_#be32ff]" />
             </div>
           </div>
-          <div className="min-w-0">
-            <h1 className="text-lg sm:text-xl lg:text-2xl font-medium text-white tracking-tight flex items-center gap-2 whitespace-nowrap">
+          <div className="min-w-0 flex-1">
+            <h1 className="text-lg sm:text-xl lg:text-2xl font-medium text-white tracking-tight flex items-center gap-2">
               <span>Creator AI Content Studio</span>
             </h1>
-            <p className="text-xs sm:text-sm text-neutral-400 font-normal leading-relaxed truncate max-w-2xl">
+            <p className="text-xs sm:text-sm text-neutral-400 font-normal leading-relaxed max-w-2xl">
               Generate viral reel hooks, high-converting brand integration scripts, and persuasive brand pitches with AI.
             </p>
           </div>
@@ -270,8 +270,8 @@ export default function InfluencerAIStudioPage() {
           {/* User Profile Avatar */}
           <div className="w-9 h-9 rounded-full p-0.5 bg-gradient-to-tr from-[#38bdf8] via-[#be32ff] to-[#f0449b] shadow-md shrink-0 overflow-hidden">
             <img
-              src="/team/avatar-sejal-gupta.webp"
-              alt="Creator Profile"
+              src={(user as any)?.profileImageUrl || (user as any)?.profile_image || (user as any)?.avatar || '/team/avatar-sejal-gupta.webp'}
+              alt={user?.name || 'Creator Profile'}
               className="w-full h-full object-cover rounded-full"
               onError={(e) => {
                 (e.currentTarget as HTMLImageElement).src = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80';
@@ -560,7 +560,7 @@ export default function InfluencerAIStudioPage() {
                 <span>Content Type</span>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div className="grid grid-cols-2 gap-2.5">
                 {/* 1. Reel Script */}
                 <button
                   type="button"

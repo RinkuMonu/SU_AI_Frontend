@@ -342,42 +342,69 @@ export default function AIAvatarPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-8">
             {/* Feature Box 1 */}
-            <div className="group relative bg-slate-50 hover:bg-white rounded-3xl sm:rounded-[32px] p-6 sm:p-8 border border-slate-200/80 hover:border-blue-300 flex flex-col h-full hover:shadow-2xl hover:shadow-blue-500/15 hover:-translate-y-2 transition-all duration-300 ease-out cursor-pointer">
-              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white shadow-sm border border-slate-100 flex items-center justify-center mb-5 sm:mb-6 group-hover:scale-110 group-hover:bg-blue-50 group-hover:border-blue-200 group-hover:shadow-md transition-all duration-300 ease-out">
-                <Globe className="w-5 h-5 sm:w-6 sm:h-6 text-blue-500 group-hover:text-blue-600 transition-colors duration-300" />
+            <div className="group relative overflow-hidden bg-slate-50 hover:bg-white rounded-3xl sm:rounded-[32px] p-6 sm:p-8 border border-slate-200/80 hover:border-blue-300 flex flex-col h-full shadow-sm hover:shadow-2xl hover:shadow-blue-500/15 hover:-translate-y-1.5 transition-all duration-300 ease-out cursor-pointer">
+              <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-blue-400 via-sky-500 to-indigo-500 opacity-55 group-hover:opacity-100 transition-opacity duration-300" />
+              <div className="absolute -top-12 -right-12 w-36 h-36 rounded-full blur-3xl bg-blue-400/20 opacity-30 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none" />
+              <div className="relative z-10 flex flex-col flex-1">
+                <div className="flex items-start justify-between gap-3 mb-5 sm:mb-6">
+                  <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white shadow-sm border border-slate-100 flex items-center justify-center group-hover:scale-110 group-hover:-rotate-3 group-hover:bg-blue-50 group-hover:border-blue-200 group-hover:shadow-md transition-all duration-300 ease-out">
+                    <Globe className="w-5 h-5 sm:w-6 sm:h-6 text-blue-500 group-hover:text-blue-600 transition-colors duration-300" />
+                  </div>
+                  <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium bg-blue-50 text-blue-700 border border-blue-200">
+                    100+ Actors
+                  </span>
+                </div>
+                <h3 className="text-lg sm:text-xl font-bold text-slate-900 mb-2 sm:mb-3 group-hover:text-blue-600 transition-colors duration-300">
+                  100+ Diverse Avatars
+                </h3>
+                <p className="text-[13px] sm:text-sm text-slate-600 leading-relaxed flex-1">
+                  Choose from a vast library of professional AI actors of different ages, ethnicities, and professional attire. Perfect for training videos, sales pitches, or social media.
+                </p>
               </div>
-              <h3 className="text-lg sm:text-xl font-bold text-slate-900 mb-2 sm:mb-3 group-hover:text-blue-600 transition-colors duration-300">
-                100+ Diverse Avatars
-              </h3>
-              <p className="text-[13px] sm:text-sm text-slate-600 leading-relaxed flex-1">
-                Choose from a vast library of professional AI actors of different ages, ethnicities, and professional attire. Perfect for training videos, sales pitches, or social media.
-              </p>
             </div>
 
             {/* Feature Box 2 */}
-            <div className="group relative bg-slate-50 hover:bg-white rounded-3xl sm:rounded-[32px] p-6 sm:p-8 border border-slate-200/80 hover:border-blue-300 flex flex-col h-full hover:shadow-2xl hover:shadow-blue-500/15 hover:-translate-y-2 transition-all duration-300 ease-out cursor-pointer">
-              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white shadow-sm border border-slate-100 flex items-center justify-center mb-5 sm:mb-6 group-hover:scale-110 group-hover:bg-blue-50 group-hover:border-blue-200 group-hover:shadow-md transition-all duration-300 ease-out">
-                <UserPlus className="w-5 h-5 sm:w-6 sm:h-6 text-blue-500 group-hover:text-blue-600 transition-colors duration-300" />
+            <div className="group relative overflow-hidden bg-slate-50 hover:bg-white rounded-3xl sm:rounded-[32px] p-6 sm:p-8 border border-slate-200/80 hover:border-indigo-300 flex flex-col h-full shadow-sm hover:shadow-2xl hover:shadow-indigo-500/15 hover:-translate-y-1.5 transition-all duration-300 ease-out cursor-pointer">
+              <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-indigo-400 via-violet-500 to-purple-500 opacity-55 group-hover:opacity-100 transition-opacity duration-300" />
+              <div className="absolute -top-12 -right-12 w-36 h-36 rounded-full blur-3xl bg-indigo-400/20 opacity-30 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none" />
+              <div className="relative z-10 flex flex-col flex-1">
+                <div className="flex items-start justify-between gap-3 mb-5 sm:mb-6">
+                  <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white shadow-sm border border-slate-100 flex items-center justify-center group-hover:scale-110 group-hover:-rotate-3 group-hover:bg-indigo-50 group-hover:border-indigo-200 group-hover:shadow-md transition-all duration-300 ease-out">
+                    <UserPlus className="w-5 h-5 sm:w-6 sm:h-6 text-indigo-500 group-hover:text-indigo-600 transition-colors duration-300" />
+                  </div>
+                  <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium bg-indigo-50 text-indigo-700 border border-indigo-200">
+                    Digital Twin
+                  </span>
+                </div>
+                <h3 className="text-lg sm:text-xl font-bold text-slate-900 mb-2 sm:mb-3 group-hover:text-indigo-600 transition-colors duration-300">
+                  Clone Yourself
+                </h3>
+                <p className="text-[13px] sm:text-sm text-slate-600 leading-relaxed flex-1">
+                  Upload a 2-minute video of yourself speaking, and our AI will create your exact digital twin. Type a script anytime, and your clone will say it with your voice and gestures.
+                </p>
               </div>
-              <h3 className="text-lg sm:text-xl font-bold text-slate-900 mb-2 sm:mb-3 group-hover:text-blue-600 transition-colors duration-300">
-                Clone Yourself
-              </h3>
-              <p className="text-[13px] sm:text-sm text-slate-600 leading-relaxed flex-1">
-                Upload a 2-minute video of yourself speaking, and our AI will create your exact digital twin. Type a script anytime, and your clone will say it with your voice and gestures.
-              </p>
             </div>
 
             {/* Feature Box 3 */}
-            <div className="group relative bg-slate-50 hover:bg-white rounded-3xl sm:rounded-[32px] p-6 sm:p-8 border border-slate-200/80 hover:border-blue-300 flex flex-col h-full hover:shadow-2xl hover:shadow-blue-500/15 hover:-translate-y-2 transition-all duration-300 ease-out cursor-pointer md:col-span-2 lg:col-span-1">
-              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white shadow-sm border border-slate-100 flex items-center justify-center mb-5 sm:mb-6 group-hover:scale-110 group-hover:bg-blue-50 group-hover:border-blue-200 group-hover:shadow-md transition-all duration-300 ease-out">
-                <Languages className="w-5 h-5 sm:w-6 sm:h-6 text-blue-500 group-hover:text-blue-600 transition-colors duration-300" />
+            <div className="group relative overflow-hidden bg-slate-50 hover:bg-white rounded-3xl sm:rounded-[32px] p-6 sm:p-8 border border-slate-200/80 hover:border-cyan-300 flex flex-col h-full shadow-sm hover:shadow-2xl hover:shadow-cyan-500/15 hover:-translate-y-1.5 transition-all duration-300 ease-out cursor-pointer md:col-span-2 lg:col-span-1">
+              <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-cyan-400 via-sky-500 to-blue-500 opacity-55 group-hover:opacity-100 transition-opacity duration-300" />
+              <div className="absolute -top-12 -right-12 w-36 h-36 rounded-full blur-3xl bg-cyan-400/20 opacity-30 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none" />
+              <div className="relative z-10 flex flex-col flex-1">
+                <div className="flex items-start justify-between gap-3 mb-5 sm:mb-6">
+                  <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white shadow-sm border border-slate-100 flex items-center justify-center group-hover:scale-110 group-hover:-rotate-3 group-hover:bg-cyan-50 group-hover:border-cyan-200 group-hover:shadow-md transition-all duration-300 ease-out">
+                    <Languages className="w-5 h-5 sm:w-6 sm:h-6 text-cyan-500 group-hover:text-cyan-600 transition-colors duration-300" />
+                  </div>
+                  <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium bg-cyan-50 text-cyan-700 border border-cyan-200">
+                    50+ Languages
+                  </span>
+                </div>
+                <h3 className="text-lg sm:text-xl font-bold text-slate-900 mb-2 sm:mb-3 group-hover:text-cyan-600 transition-colors duration-300">
+                  Speak 50+ Languages
+                </h3>
+                <p className="text-[13px] sm:text-sm text-slate-600 leading-relaxed flex-1">
+                  Type in English and have your avatar speak perfect Hindi, Marathi, Tamil, or Telugu. Expand your business reach without hiring translators or dubbing artists.
+                </p>
               </div>
-              <h3 className="text-lg sm:text-xl font-bold text-slate-900 mb-2 sm:mb-3 group-hover:text-blue-600 transition-colors duration-300">
-                Speak 50+ Languages
-              </h3>
-              <p className="text-[13px] sm:text-sm text-slate-600 leading-relaxed flex-1">
-                Type in English and have your avatar speak perfect Hindi, Marathi, Tamil, or Telugu. Expand your business reach without hiring translators or dubbing artists.
-              </p>
             </div>
           </div>
         </div>
@@ -445,7 +472,6 @@ export default function AIAvatarPage() {
             <div className="w-full md:w-80 bg-slate-900 rounded-xl p-3.5 sm:p-4 border border-slate-700 shrink-0">
               <div className="text-xs sm:text-sm text-slate-300 font-mono leading-relaxed">
                 {selectedActor.script}
-                <span className="w-2 h-4 inline-block bg-indigo-500 ml-1 animate-pulse align-middle" />
               </div>
             </div>
           </div>
