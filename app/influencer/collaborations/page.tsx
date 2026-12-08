@@ -206,42 +206,51 @@ export default function InfluencerCollaborationsPage() {
   return (
     <div className="space-y-6 pb-10">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-white/10">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight flex items-center gap-2.5">
-            <Handshake className="w-7 h-7 text-[#ec4899]" />
-            My Collaborations
-          </h1>
-          <p className="text-xs sm:text-sm text-neutral-400 mt-1">
-            Shared real-time collaboration records synced with business partners.
-          </p>
+        <div className="flex items-start gap-3">
+          <Link
+            href="/influencer"
+            className="mt-1 p-2 rounded-xl bg-white/5 border border-white/10 text-slate-300 hover:text-white hover:bg-white/10 transition shrink-0"
+            title="Back to Dashboard"
+          >
+            <ArrowLeft className="w-4 h-4" />
+          </Link>
+          <div>
+            <h1 className="text-xl sm:text-3xl font-extrabold text-white tracking-tight flex items-center gap-2.5">
+              <Handshake className="w-6 h-6 sm:w-7 sm:h-7 text-[#60a5fa]" />
+              My Collaborations
+            </h1>
+            <p className="text-xs sm:text-sm text-neutral-400 mt-1">
+              Track active brand sponsorships, submit deliverables for review, and inspect escrow payouts.
+            </p>
+          </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <Button
             type="button"
             variant="outline"
             size="sm"
             disabled={loading}
             onClick={() => void loadCollaborations()}
-            className="h-9 px-3.5 rounded-xl border-white/15 bg-white/5 text-xs text-white"
+            className="h-9 px-3 rounded-xl border-white/15 bg-[#121424] text-xs text-white hover:bg-white/10"
+            title="Refresh"
           >
-            <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${loading ? "animate-spin text-[#be32ff]" : ""}`} />
-            {loading ? "Refreshing..." : "Refresh"}
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-[#be32ff]" : ""}`} />
           </Button>
           <Link href="/influencer/opportunities">
             <Button
-              size="sm"
-              className="h-9 px-4 rounded-xl bg-gradient-to-r from-[#be32ff] to-[#ec4899] text-white text-xs border-0"
-            >
-              <Briefcase className="w-3.5 h-3.5 mr-1.5" /> Browse Opportunities
-            </Button>
-          </Link>
-          <Link href="/influencer">
-            <Button
               variant="outline"
               size="sm"
-              className="h-9 px-4 rounded-xl border-white/15 bg-white/5 text-xs text-white"
+              className="h-9 px-4 rounded-xl border-white/15 bg-[#121424] text-xs font-semibold text-white hover:bg-white/10"
             >
-              <ArrowLeft className="w-3.5 h-3.5 mr-1.5" /> Dashboard
+              Find New Deals
+            </Button>
+          </Link>
+          <Link href="/influencer/chats">
+            <Button
+              size="sm"
+              className="h-9 px-4 rounded-xl bg-gradient-to-r from-[#ff9a5a] via-[#ec4899] to-[#a855f7] text-white text-xs font-semibold border-0 shadow-lg shadow-pink-500/20 hover:opacity-95"
+            >
+              Open Chats
             </Button>
           </Link>
         </div>
@@ -255,10 +264,10 @@ export default function InfluencerCollaborationsPage() {
               key={st}
               type="button"
               onClick={() => setStatusFilter(st)}
-              className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
                 statusFilter === st
-                  ? "bg-gradient-to-r from-[#be32ff] to-[#ec4899] text-white border-transparent"
-                  : "bg-white/5 text-neutral-300 border-white/10 hover:bg-white/10"
+                  ? "bg-gradient-to-r from-[#ff9a5a] via-[#ec4899] to-[#a855f7] text-white border-transparent shadow-md shadow-pink-500/20"
+                  : "bg-[#121424] text-neutral-300 border-white/10 hover:bg-white/10"
               }`}
             >
               {st}

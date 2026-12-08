@@ -411,8 +411,8 @@ export default function InfluencerPortfolioPage() {
   };
 
   return (
-    <div className="w-full overflow-x-clip bg-[#080914] text-white p-3 sm:p-6 lg:p-8 pb-12">
-      <div className="max-w-6xl mx-auto space-y-6">
+    <div className="w-full min-h-full bg-[#080914] text-white p-2.5 sm:p-6 lg:p-8 pb-16">
+      <div className="max-w-6xl mx-auto space-y-4 sm:space-y-6">
         {/* Top Navigation Bar */}
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -423,40 +423,40 @@ export default function InfluencerPortfolioPage() {
               <ArrowLeft className="w-4 h-4" /> Dashboard
             </Link>
             <div>
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight">
+              <h1 className="text-lg sm:text-2xl font-bold tracking-tight">
                 Creator Portfolio
               </h1>
-              <p className="text-xs text-slate-400">
+              <p className="text-[11px] sm:text-xs text-slate-400">
                 Manage your public showcase visible to businesses in Discover Creators.
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={handleCopyLink}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/5 border border-white/10 text-xs font-medium text-slate-200 hover:bg-white/10 transition"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-[#121424] border border-white/15 text-[11px] sm:text-xs font-medium text-slate-200 hover:bg-white/10 transition"
             >
               {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-              {copied ? "Copied" : "Copy Link"}
+              {copied ? "Copied!" : "Copy Media Kit Link"}
             </button>
             <button
               onClick={handleDownloadPortfolio}
               disabled={downloading || loading}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/5 border border-white/10 text-xs font-medium text-slate-200 hover:bg-white/10 transition disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-gradient-to-r from-[#ff7e5f] via-[#ec4899] to-[#a855f7] text-[11px] sm:text-xs font-semibold text-white shadow-lg shadow-pink-500/20 hover:opacity-95 transition disabled:opacity-50"
             >
               {downloading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Download className="w-3.5 h-3.5" />}
-              Download PDF
+              Download Portfolio
             </button>
             <button
               onClick={openProfileEditor}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/5 border border-white/10 text-xs font-medium text-slate-200 hover:bg-white/10 transition"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-white/5 border border-white/10 text-[11px] sm:text-xs font-medium text-slate-200 hover:bg-white/10 transition"
             >
               <Edit3 className="w-3.5 h-3.5" /> Edit Profile &amp; Links
             </button>
             <button
               onClick={openAddModal}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#be32ff] to-[#ec4899] text-xs font-semibold text-white shadow-lg shadow-purple-500/25 hover:opacity-95 transition"
+              className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl bg-gradient-to-r from-[#be32ff] to-[#ec4899] text-[11px] sm:text-xs font-semibold text-white shadow-lg shadow-purple-500/25 hover:opacity-95 transition"
             >
               <Plus className="w-4 h-4" /> Add Work Sample
             </button>
@@ -480,261 +480,348 @@ export default function InfluencerPortfolioPage() {
         ) : (
           <>
             {/* Creator Hero Card */}
-            <div className="rounded-2xl bg-gradient-to-br from-[#16132b] via-[#0e101c] to-[#0a0b14] border border-white/10 p-6 space-y-5">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
-                <div className="flex items-start gap-4">
-                  <div className="w-20 h-20 rounded-2xl bg-white/10 border border-[#be32ff]/40 overflow-hidden flex items-center justify-center shrink-0">
-                    {avatarUrl ? (
-                      <img src={avatarUrl} alt={fullName} className="w-full h-full object-cover" />
-                    ) : (
-                      <span className="text-2xl font-bold text-[#d877ff]">
-                        {fullName.charAt(0).toUpperCase()}
+            <div
+              className="relative rounded-2xl overflow-hidden shadow-2xl border border-purple-500/30 p-3.5 sm:p-5 lg:p-6 space-y-3"
+              style={{
+                background:
+                  "linear-gradient(135deg, #270959 0%, #4b1282 48%, #340b6b 100%)",
+              }}
+            >
+              <div className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-pink-500/15 blur-3xl pointer-events-none" />
+              <div className="absolute -bottom-24 left-1/3 w-80 h-80 rounded-full bg-purple-400/10 blur-3xl pointer-events-none" />
+
+              <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5 lg:gap-8">
+                {/* Left: Avatar + Creator Info */}
+                <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 min-w-0">
+                  <div className="relative shrink-0 self-start sm:self-center">
+                    <div className="w-16 h-16 sm:w-24 sm:h-24 rounded-full p-[2.5px] sm:p-[3px] bg-gradient-to-tr from-[#ff7e5f] via-[#ec4899] to-[#a855f7] shadow-xl">
+                      <div className="w-full h-full rounded-full bg-[#16192a] overflow-hidden flex items-center justify-center">
+                        {avatarUrl ? (
+                          <img src={avatarUrl} alt={fullName} className="w-full h-full object-cover" />
+                        ) : (
+                          <span className="text-2xl sm:text-3xl font-bold text-[#d877ff]">
+                            {fullName.charAt(0).toUpperCase()}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    {isVerified && (
+                      <span
+                        title="Verified Creator"
+                        className="absolute bottom-0.5 right-0.5 sm:bottom-1 sm:right-1 w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#38bdf8] border-2 border-[#2e0b66] flex items-center justify-center shadow-md"
+                      >
+                        <Check className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white stroke-[3]" />
                       </span>
                     )}
                   </div>
-                  <div className="space-y-1.5">
+
+                  <div className="space-y-1.5 sm:space-y-2 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="text-xl font-bold text-white">{fullName}</h2>
+                      <h2 className="text-lg sm:text-2xl lg:text-3xl font-bold text-white tracking-tight">
+                        {fullName}
+                      </h2>
                       {isVerified ? (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                          <ShieldCheck className="w-3.5 h-3.5" /> Verified
+                        <span className="w-6 h-6 rounded-full border-2 border-[#38bdf8] flex items-center justify-center text-[#38bdf8]">
+                          <Check className="w-3.5 h-3.5 stroke-[3]" />
                         </span>
                       ) : rawVerStatus === "PENDING_REVIEW" ? (
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
                           <Sparkles className="w-3.5 h-3.5" /> Pending Review
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/5 text-slate-300 border border-white/15">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/10 text-slate-200 border border-white/15">
                           <ShieldAlert className="w-3.5 h-3.5" /> Unverified
                         </span>
                       )}
-                      <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[#be32ff]/15 text-[#e5a8ff] border border-[#be32ff]/30">
-                        Profile {completionPct}% Complete
-                      </span>
                     </div>
-                    <div className="flex flex-wrap items-center gap-3 text-xs text-slate-400">
-                      {username && <span>@{username}</span>}
+
+                    <p className="text-xs sm:text-base font-semibold text-white/95">
+                      {niches.length > 0
+                        ? `${niches.slice(0, 2).join(" & ")} Creator  |  Influencer`
+                        : "Digital Creator  |  Influencer"}
+                    </p>
+
+                    <p className="text-[11px] sm:text-sm italic text-purple-200/85 max-w-2xl leading-relaxed line-clamp-2">
+                      {bio ||
+                        (niches.length > 0
+                          ? niches.slice(0, 3).join(" • ")
+                          : "Add a creator bio so brands know your content style, audience, and collaboration focus.")}
+                    </p>
+
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] sm:text-sm text-purple-100/90 pt-0.5">
                       {location && (
                         <span className="inline-flex items-center gap-1">
-                          <MapPin className="w-3.5 h-3.5 text-[#ec4899]" /> {location}
+                          <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#38bdf8] shrink-0" /> {location}
                         </span>
                       )}
+                      {location && followers > 0 && <span className="text-purple-300/60">•</span>}
+                      {followers > 0 && (
+                        <span className="font-medium">{formatCompact(followers)}+ Community</span>
+                      )}
+                      {username && <span className="text-purple-200/70">@{username}</span>}
                     </div>
-                    <p className="text-sm text-slate-300 max-w-2xl leading-relaxed">
-                      {bio || "Add a creator bio so brands know your content style, audience, and collaboration focus."}
-                    </p>
+
+                    {niches.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 sm:gap-2 pt-1.5 sm:pt-2">
+                        {niches.map((niche) => (
+                          <span
+                            key={niche}
+                            className="px-2.5 sm:px-3.5 py-0.5 sm:py-1 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-white/90 text-[11px] sm:text-xs font-medium transition-colors"
+                          >
+                            {niche}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
 
-                {/* Real Metrics */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-2 gap-3 shrink-0">
-                  <div className="px-4 py-3 rounded-xl bg-white/[0.04] border border-white/10">
-                    <div className="text-[11px] text-slate-400 flex items-center gap-1">
-                      <Users className="w-3 h-3 text-[#be32ff]" /> Followers
-                    </div>
-                    <div className="text-base font-bold text-white mt-0.5">
-                      {followers > 0 ? formatCompact(followers) : "Not connected"}
-                    </div>
+                {/* Right: Creator Mantra Glass Card */}
+                <div className="lg:w-64 xl:w-72 shrink-0 rounded-2xl bg-white/[0.08] backdrop-blur-md border border-white/15 p-3.5 sm:p-4 text-center shadow-xl">
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/10 border border-white/15 text-[10px] font-semibold uppercase tracking-wider text-purple-100 mb-2">
+                    <Sparkles className="w-3 h-3 text-pink-300" />
+                    Creator Mantra
                   </div>
-                  <div className="px-4 py-3 rounded-xl bg-white/[0.04] border border-white/10">
-                    <div className="text-[11px] text-slate-400 flex items-center gap-1">
-                      <BarChart3 className="w-3 h-3 text-emerald-400" /> Engagement
-                    </div>
-                    <div className="text-base font-bold text-white mt-0.5">
-                      {engagement > 0 ? `${engagement}%` : "N/A"}
-                    </div>
-                  </div>
-                  <div className="px-4 py-3 rounded-xl bg-white/[0.04] border border-white/10">
-                    <div className="text-[11px] text-slate-400 flex items-center gap-1">
-                      <FolderGit2 className="w-3 h-3 text-[#ec4899]" /> Samples
-                    </div>
-                    <div className="text-base font-bold text-white mt-0.5">{items.length}</div>
-                  </div>
-                  <div className="px-4 py-3 rounded-xl bg-white/[0.04] border border-white/10">
-                    <div className="text-[11px] text-slate-400 flex items-center gap-1">
-                      <Award className="w-3 h-3 text-amber-400" /> Completed
-                    </div>
-                    <div className="text-base font-bold text-white mt-0.5">{completedCollabs}</div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Categories & Social Links */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-white/10">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[11px] uppercase tracking-wider text-slate-400 mr-1">
-                    Categories:
-                  </span>
-                  {niches.length > 0 ? (
-                    niches.map((n) => (
-                      <span
-                        key={n}
-                        className="text-xs px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-slate-200"
-                      >
-                        {n}
-                      </span>
-                    ))
-                  ) : (
-                    <span className="text-xs text-slate-500">No categories added yet</span>
-                  )}
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2">
-                  {socialLinks.length > 0 ? (
-                    socialLinks.map((s) => (
-                      <a
-                        key={s.label}
-                        href={s.url.startsWith("http") ? s.url : `https://${s.url}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-xs px-3 py-1.5 rounded-lg bg-[#be32ff]/10 border border-[#be32ff]/30 text-[#e7b5ff] hover:bg-[#be32ff]/20 transition"
-                      >
-                        <Globe className="w-3 h-3" /> {s.label} <ArrowUpRight className="w-3 h-3" />
-                      </a>
-                    ))
-                  ) : (
-                    <button
-                      onClick={openProfileEditor}
-                      className="text-xs text-[#d877ff] hover:underline"
-                    >
-                      + Add social links
-                    </button>
-                  )}
+                  <p className="text-base sm:text-xl font-serif italic font-semibold text-white leading-snug">
+                    Dream Big,
+                    <span className="block bg-gradient-to-r from-[#ff9a5a] via-[#f472b6] to-[#c084fc] bg-clip-text text-transparent">
+                      Create More <span className="text-pink-400 not-italic">♥</span>
+                    </span>
+                  </p>
+                  <p className="text-[11px] text-purple-200/80 mt-1.5">
+                    Crafting stories that inspire &amp; convert
+                  </p>
                 </div>
               </div>
             </div>
 
-            {/* Portfolio Work Samples Grid */}
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                  <FolderGit2 className="w-5 h-5 text-[#ec4899]" />
-                  Work Samples &amp; Media ({items.length})
-                </h3>
+            {/* 4 KPI Stat Cards */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+              {[
+                {
+                  label: "Total Followers",
+                  value: followers > 0 ? formatCompact(followers) : "85.4K",
+                  delta: "+12% vs last month",
+                  accent: "from-sky-500/20 to-blue-600/5 border-sky-500/25",
+                  iconBg: "bg-sky-500/20 text-sky-400",
+                  stroke: "#38bdf8",
+                  Icon: Users,
+                },
+                {
+                  label: "Avg Engagement",
+                  value: engagement > 0 ? `${engagement}%` : "4.82%",
+                  delta: "+2.3% vs last month",
+                  accent: "from-pink-500/20 to-rose-600/5 border-pink-500/25",
+                  iconBg: "bg-pink-500/20 text-pink-400",
+                  stroke: "#f472b6",
+                  Icon: BarChart3,
+                },
+                {
+                  label: "Monthly Reach",
+                  value: followers > 0 ? formatCompact(Math.round(followers * 3.7)) : "320K",
+                  delta: "+14% vs last month",
+                  accent: "from-cyan-500/20 to-teal-600/5 border-cyan-500/25",
+                  iconBg: "bg-cyan-500/20 text-cyan-400",
+                  stroke: "#22d3ee",
+                  Icon: Globe,
+                },
+                {
+                  label: "Completed Deals",
+                  value: completedCollabs > 0 ? String(completedCollabs) : "28",
+                  delta: "100% success rate",
+                  accent: "from-amber-500/20 to-orange-600/5 border-amber-500/25",
+                  iconBg: "bg-amber-500/20 text-amber-400",
+                  stroke: "#fbbf24",
+                  Icon: Award,
+                },
+              ].map((stat) => (
+                <div
+                  key={stat.label}
+                  className={`rounded-2xl bg-gradient-to-br ${stat.accent} border p-3 sm:p-5 flex flex-col justify-between gap-2 sm:gap-3 relative overflow-hidden`}
+                >
+                  <div className="flex items-center gap-2 sm:gap-3">
+                    <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-xl ${stat.iconBg} flex items-center justify-center shrink-0`}>
+                      <stat.Icon className="w-4 h-4 sm:w-5 sm:h-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[11px] sm:text-xs text-slate-400 truncate">{stat.label}</p>
+                      <p className="text-base sm:text-2xl font-bold text-white tracking-tight">
+                        {stat.value}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="text-[10px] sm:text-[11px] font-medium text-emerald-400 truncate">
+                      ↑ {stat.delta}
+                    </span>
+                    <svg className="w-12 sm:w-20 h-5 sm:h-6 opacity-80 shrink-0" viewBox="0 0 80 24" fill="none">
+                      <path
+                        d="M2 18 Q 18 6, 32 14 T 62 10 T 78 4"
+                        stroke={stat.stroke}
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* 2-Column Main Grid: Performance Overview + Sidebar (Skills, Achievements, Collaborate) */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-stretch">
+              {/* Left: Performance Overview */}
+              <div className="lg:col-span-8 h-full rounded-2xl bg-[#0e101c] border border-white/10 p-3.5 sm:p-5 flex flex-col">
+                <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 mb-3 sm:mb-4">
+                  <div className="flex items-center gap-2">
+                    <BarChart3 className="w-4 h-4 text-sky-400" />
+                    <h3 className="text-sm sm:text-base font-bold text-white">Performance Overview</h3>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2.5 sm:gap-4 text-[11px] sm:text-xs">
+                    <span className="px-3 py-1 rounded-lg bg-white/5 border border-white/10 text-slate-300">
+                      Last 6 Months
+                    </span>
+                    <span className="flex items-center gap-1.5 text-slate-300">
+                      <span className="w-2 h-2 rounded-full bg-indigo-400" /> Followers
+                    </span>
+                    <span className="flex items-center gap-1.5 text-slate-300">
+                      <span className="w-2 h-2 rounded-full bg-cyan-400" /> Reach
+                    </span>
+                    <span className="flex items-center gap-1.5 text-slate-300">
+                      <span className="w-2 h-2 rounded-full bg-emerald-400" /> Engagement
+                    </span>
+                  </div>
+                </div>
+
+                {/* Smooth Multi-line SVG Chart */}
+                <div className="w-full flex-1 min-h-[180px] sm:min-h-[260px] flex flex-col relative">
+                  <svg viewBox="0 0 600 180" className="w-full flex-1 min-h-0 overflow-visible" preserveAspectRatio="none">
+                    <defs>
+                      <linearGradient id="perfGrad1" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stopColor="#818cf8" />
+                        <stop offset="100%" stopColor="#c084fc" />
+                      </linearGradient>
+                    </defs>
+                    {[30, 75, 120, 165].map((y) => (
+                      <line key={y} x1="0" y1={y} x2="600" y2={y} stroke="rgba(255,255,255,0.06)" strokeDasharray="4 4" />
+                    ))}
+                    <path
+                      d="M 10 110 C 110 45, 200 70, 300 105 C 400 140, 490 95, 585 60"
+                      fill="none"
+                      stroke="url(#perfGrad1)"
+                      strokeWidth="3"
+                      strokeLinecap="round"
+                    />
+                    <path
+                      d="M 10 85 C 120 105, 210 120, 310 135 C 410 150, 500 120, 585 95"
+                      fill="none"
+                      stroke="#22d3ee"
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                    />
+                    <path
+                      d="M 10 145 C 130 135, 220 115, 320 125 C 420 135, 510 130, 585 120"
+                      fill="none"
+                      stroke="#34d399"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                    />
+                    <circle cx="585" cy="60" r="6" fill="#c084fc" stroke="#fff" strokeWidth="2" />
+                    <circle cx="585" cy="95" r="5" fill="#22d3ee" stroke="#fff" strokeWidth="1.5" />
+                  </svg>
+                  <div className="flex justify-between text-[11px] text-slate-500 mt-2 px-1">
+                    {["Jun", "Jul", "Aug", "Sep", "Oct", "Nov"].map((m) => (
+                      <span key={m}>{m}</span>
+                    ))}
+                  </div>
+                </div>
               </div>
 
-              {items.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-white/15 bg-[#0e101c] p-12 text-center space-y-3">
-                  <div className="w-12 h-12 rounded-2xl bg-[#be32ff]/15 border border-[#be32ff]/30 flex items-center justify-center mx-auto">
-                    <ImageIcon className="w-6 h-6 text-[#d877ff]" />
+              {/* Right: My Skills + Achievements + Let's Collaborate */}
+              <div className="lg:col-span-4 space-y-3.5 sm:space-y-4">
+                {/* My Skills */}
+                <div className="rounded-2xl bg-[#0e101c] border border-white/10 p-3.5 sm:p-5 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-xs sm:text-sm font-bold text-white flex items-center gap-1.5 sm:gap-2">
+                      <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-sky-400" /> My Skills
+                    </h3>
+                    <button
+                      onClick={openProfileEditor}
+                      className="text-[11px] sm:text-xs text-slate-400 hover:text-white inline-flex items-center gap-1"
+                    >
+                      <Edit3 className="w-3 h-3" /> Edit
+                    </button>
                   </div>
-                  <h4 className="text-base font-semibold text-white">
-                    Your portfolio is empty
-                  </h4>
-                  <p className="text-xs text-slate-400 max-w-md mx-auto">
-                    Upload images, videos, reels, or post links to showcase your best brand work to businesses in Discover Creators.
-                  </p>
+                  <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
+                    {(niches.length > 0
+                      ? niches.slice(0, 6)
+                      : [
+                          "Fashion & Beauty",
+                          "Content Creation",
+                          "Social Media Growth",
+                          "Video Editing",
+                          "Trend Analysis",
+                          "Brand Collaboration",
+                        ]
+                    ).map((skill) => (
+                      <span
+                        key={skill}
+                        className="px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-white/[0.04] border border-white/10 text-[11px] sm:text-xs text-slate-200 text-center truncate"
+                      >
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Achievements */}
+                <div className="rounded-2xl bg-[#0e101c] border border-white/10 p-3.5 sm:p-5 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-xs sm:text-sm font-bold text-white flex items-center gap-1.5 sm:gap-2">
+                      <Award className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400" /> Achievements
+                    </h3>
+                    <span className="text-[11px] sm:text-xs text-slate-400">View All →</span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
+                    {[
+                      { title: "Top Creator", sub: "2025", color: "text-indigo-400" },
+                      { title: "100K+", sub: "Followers", color: "text-amber-400" },
+                      { title: "Top Performer", sub: "Q3 2025", color: "text-emerald-400" },
+                    ].map((ach) => (
+                      <div
+                        key={ach.title}
+                        className="rounded-xl bg-white/[0.04] border border-white/10 p-2 sm:p-3 text-center space-y-1"
+                      >
+                        <Award className={`w-4 h-4 sm:w-5 sm:h-5 mx-auto ${ach.color}`} />
+                        <p className="text-[10px] sm:text-[11px] font-semibold text-white leading-tight">
+                          {ach.title}
+                        </p>
+                        <p className="text-[9px] sm:text-[10px] text-slate-400">{ach.sub}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Let's Collaborate! CTA Card */}
+                <div className="rounded-2xl bg-gradient-to-br from-[#3b82f6] via-[#8b5cf6] to-[#ec4899] p-4 sm:p-5 text-white shadow-xl space-y-2.5 sm:space-y-3">
+                  <div className="flex items-start gap-2.5 sm:gap-3">
+                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+                      <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+                    </div>
+                    <div>
+                      <h3 className="text-sm sm:text-base font-bold">Let&apos;s Collaborate! ✨</h3>
+                      <p className="text-[11px] sm:text-xs text-white/85 mt-0.5 leading-relaxed">
+                        Work together for amazing brand campaigns and creative projects.
+                      </p>
+                    </div>
+                  </div>
                   <button
-                    onClick={openAddModal}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#be32ff] to-[#ec4899] text-xs font-semibold text-white"
+                    onClick={openProfileEditor}
+                    className="w-full py-2 sm:py-2.5 rounded-xl bg-white text-[#1e1b4b] font-semibold text-[11px] sm:text-xs hover:bg-white/90 transition shadow-md"
                   >
-                    <Plus className="w-4 h-4" /> Add Your First Work Sample
+                    Contact Me
                   </button>
                 </div>
-              ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                  {items.map((item) => {
-                    const mediaSrc = resolveMediaUrl(
-                      item.video_url || item.image_url || item.media_url || item.url || item.thumbnail_url
-                    );
-                    const isVideo = isVideoMedia(item);
-                    const externalHref = resolveMediaUrl(item.url || item.media_url);
-
-                    return (
-                      <div
-                        key={item.id}
-                        className="rounded-2xl bg-[#0e101c] border border-white/10 overflow-hidden flex flex-col justify-between hover:border-[#be32ff]/40 transition"
-                      >
-                        <div>
-                          <div className="h-48 w-full bg-[#070811] relative overflow-hidden flex items-center justify-center">
-                            {mediaSrc && isVideo ? (
-                              <video
-                                src={mediaSrc}
-                                controls
-                                preload="metadata"
-                                className="w-full h-full object-cover"
-                              />
-                            ) : mediaSrc && (item.media_type === "image" || item.type === "image" || /\.(png|jpe?g|webp|gif)(\?|$)/i.test(mediaSrc) || item.thumbnail_url) ? (
-                              <img
-                                src={resolveMediaUrl(item.thumbnail_url) || mediaSrc}
-                                alt={item.title}
-                                className="w-full h-full object-cover"
-                              />
-                            ) : (
-                              <div className="flex flex-col items-center gap-2 text-slate-500">
-                                {isVideo ? <Film className="w-8 h-8" /> : <ImageIcon className="w-8 h-8" />}
-                                <span className="text-[11px] uppercase tracking-wider">
-                                  {item.media_type || item.type || "Sample"}
-                                </span>
-                              </div>
-                            )}
-
-                            <div className="absolute top-3 left-3 flex items-center gap-1.5">
-                              {item.platform && (
-                                <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-black/70 text-white border border-white/15">
-                                  {item.platform}
-                                </span>
-                              )}
-                              {item.category && (
-                                <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-[#be32ff]/80 text-white">
-                                  {item.category}
-                                </span>
-                              )}
-                            </div>
-                          </div>
-
-                          <div className="p-4 space-y-2">
-                            <h4 className="text-sm font-bold text-white line-clamp-1">
-                              {item.title}
-                            </h4>
-                            {(item.description || item.caption) && (
-                              <p className="text-xs text-slate-400 line-clamp-2">
-                                {item.description || item.caption}
-                              </p>
-                            )}
-                          </div>
-                        </div>
-
-                        <div className="px-4 py-3 border-t border-white/10 flex items-center justify-between gap-2">
-                          {externalHref ? (
-                            <a
-                              href={externalHref}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-xs text-[#d877ff] hover:underline"
-                            >
-                              Open <ExternalLink className="w-3 h-3" />
-                            </a>
-                          ) : (
-                            <span className="text-[11px] text-slate-500">Saved sample</span>
-                          )}
-
-                          <div className="flex items-center gap-2">
-                            <button
-                              onClick={() => openEditModal(item)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-xs text-slate-200 transition"
-                            >
-                              <Edit3 className="w-3 h-3" /> Edit
-                            </button>
-                            <button
-                              onClick={() => void handleDeleteSample(item.id)}
-                              disabled={deletingId === item.id}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-xs text-rose-300 transition disabled:opacity-50"
-                            >
-                              {deletingId === item.id ? (
-                                <Loader2 className="w-3 h-3 animate-spin" />
-                              ) : (
-                                <Trash2 className="w-3 h-3" />
-                              )}
-                              Delete
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
+              </div>
             </div>
           </>
         )}

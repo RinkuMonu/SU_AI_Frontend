@@ -369,27 +369,46 @@ export default function InfluencerOpportunitiesPage() {
     : businesses;
 
   return (
-    <div className="space-y-8 pb-10">
+    <div className="space-y-6 sm:space-y-8 pb-10">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-white/10">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight flex items-center gap-2.5">
-            <Briefcase className="w-7 h-7 text-[#be32ff]" />
-            Opportunities &amp; Businesses
-          </h1>
-          <p className="text-xs sm:text-sm text-neutral-400 mt-1">
-            Respond to incoming brand collaboration requests and discover registered businesses.
-          </p>
-        </div>
-        <Link href="/influencer">
-          <Button
-            variant="outline"
-            size="sm"
-            className="h-9 px-4 rounded-xl border-white/15 bg-white/5 text-xs text-white hover:bg-white/10"
+        <div className="flex items-start gap-3">
+          <Link
+            href="/influencer"
+            className="mt-1 p-2 rounded-xl bg-white/5 border border-white/10 text-slate-300 hover:text-white hover:bg-white/10 transition shrink-0"
+            title="Back to Dashboard"
           >
-            <ArrowLeft className="w-3.5 h-3.5 mr-1.5" /> Back to Dashboard
-          </Button>
-        </Link>
+            <ArrowLeft className="w-4 h-4" />
+          </Link>
+          <div>
+            <h1 className="text-xl sm:text-3xl font-extrabold text-white tracking-tight flex items-center gap-2.5">
+              <Briefcase className="w-6 h-6 sm:w-7 sm:h-7 text-[#ec4899]" />
+              Opportunities Marketplace
+            </h1>
+            <p className="text-xs sm:text-sm text-neutral-400 mt-1">
+              Discover verified commercial collaborations with small and medium-sized businesses, boutiques, and cafes.
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <Link href="/influencer/collaborations">
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-9 px-4 rounded-xl border-white/15 bg-[#121424] text-xs font-semibold text-white hover:bg-white/10"
+            >
+              My Collaborations
+            </Button>
+          </Link>
+          <Link href="/influencer/chats">
+            <Button
+              size="sm"
+              className="h-9 px-4 rounded-xl bg-gradient-to-r from-[#ff9a5a] via-[#ec4899] to-[#a855f7] text-xs font-semibold text-white border-0 shadow-lg shadow-pink-500/20 hover:opacity-95"
+            >
+              Open Chats
+            </Button>
+          </Link>
+        </div>
       </div>
 
       {/* SECTION 1: TWO-WAY COLLABORATION REQUESTS (RECEIVED VS SENT) */}

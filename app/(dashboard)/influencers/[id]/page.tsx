@@ -20,6 +20,10 @@ import {
   AlertCircle,
   Loader2,
   Clock,
+  Copy,
+  Check,
+  Download,
+  Users,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -78,6 +82,15 @@ export default function InfluencerProfileDetailPage({
 
   const [existingCampaigns, setExistingCampaigns] = useState<Campaign[]>([]);
   const [inviteOpen, setInviteOpen] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
+
+  const handleCopyMediaKit = () => {
+    if (typeof window !== "undefined" && navigator.clipboard) {
+      navigator.clipboard.writeText(window.location.href);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2000);
+    }
+  };
 
   useEffect(() => {
     let active = true;
@@ -288,7 +301,28 @@ export default function InfluencerProfileDetailPage({
             Back to Discover Influencers
           </Button>
         </Link>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleCopyMediaKit}
+            className="rounded-xl border-white/15 bg-[#121424] text-slate-200 hover:text-white hover:bg-white/10"
+          >
+            {copiedLink ? (
+              <Check className="w-4 h-4 mr-1.5 text-emerald-400" />
+            ) : (
+              <Copy className="w-4 h-4 mr-1.5" />
+            )}
+            {copiedLink ? "Link Copied!" : "Copy Media Kit Link"}
+          </Button>
+          <Button
+            size="sm"
+            onClick={() => typeof window !== "undefined" && window.print()}
+            className="rounded-xl bg-gradient-to-r from-[#ff7e5f] via-[#ec4899] to-[#a855f7] text-white font-semibold border-0 shadow-lg shadow-pink-500/20 hover:opacity-95"
+          >
+            <Download className="w-4 h-4 mr-1.5" />
+            Download Portfolio
+          </Button>
           <Button
             variant="outline"
             size="sm"
@@ -338,97 +372,124 @@ export default function InfluencerProfileDetailPage({
       )}
 
       {/* Hero Profile Card */}
-      <Card className="bg-[#0e101c] border-white/10 rounded-3xl overflow-hidden shadow-2xl">
-        <div
-          className="h-44 sm:h-52 w-full bg-gradient-to-r from-[#1c1038] via-[#2b1046] to-[#111936] bg-cover bg-center relative"
-          style={bannerUrl ? { backgroundImage: `url(${bannerUrl})` } : undefined}
-        >
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0e101c] via-[#0e101c]/30 to-transparent" />
-        </div>
+      <div
+        className="relative rounded-3xl overflow-hidden shadow-2xl border border-purple-500/30 p-6 sm:p-8 lg:p-10"
+        style={{
+          background:
+            "linear-gradient(135deg, #270959 0%, #4b1282 48%, #340b6b 100%)",
+        }}
+      >
+        {/* Subtle decorative glow */}
+        <div className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-pink-500/15 blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-24 left-1/3 w-80 h-80 rounded-full bg-purple-400/10 blur-3xl pointer-events-none" />
 
-        <CardContent className="px-6 pb-6 -mt-14 relative z-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div className="flex flex-col sm:flex-row sm:items-end gap-4">
-              <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-[#16192a] border-4 border-[#0e101c] overflow-hidden flex items-center justify-center shadow-xl shrink-0">
-                {avatarUrl ? (
-                  <img
-                    src={avatarUrl}
-                    alt={displayName}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <span className="text-3xl font-bold text-white">
-                    {displayName.charAt(0).toUpperCase()}
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6 lg:gap-8">
+          {/* Left: Avatar + Creator Info */}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-6 min-w-0">
+            {/* Circular Avatar with Pink/Purple Ring + Verified Badge */}
+            <div className="relative shrink-0 self-start sm:self-center">
+              <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-full p-[3px] bg-gradient-to-tr from-[#ff7e5f] via-[#ec4899] to-[#a855f7] shadow-xl">
+                <div className="w-full h-full rounded-full bg-[#16192a] overflow-hidden flex items-center justify-center">
+                  {avatarUrl ? (
+                    <img
+                      src={avatarUrl}
+                      alt={displayName}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <span className="text-3xl font-bold text-white">
+                      {displayName.charAt(0).toUpperCase()}
+                    </span>
+                  )}
+                </div>
+              </div>
+              {isVerified && (
+                <span
+                  title="Verified Creator"
+                  className="absolute bottom-1 right-1 w-6 h-6 rounded-full bg-[#38bdf8] border-2 border-[#2e0b66] flex items-center justify-center shadow-md"
+                >
+                  <Check className="w-3.5 h-3.5 text-white stroke-[3]" />
+                </span>
+              )}
+            </div>
+
+            {/* Creator Details */}
+            <div className="space-y-2 min-w-0">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white tracking-tight">
+                  {displayName}
+                </h1>
+                {isVerified && (
+                  <span className="w-6 h-6 rounded-full border-2 border-[#38bdf8] flex items-center justify-center text-[#38bdf8]">
+                    <Check className="w-3.5 h-3.5 stroke-[3]" />
                   </span>
                 )}
               </div>
 
-              <div className="space-y-1.5 pb-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-2xl font-bold text-white">{displayName}</h1>
-                  {isVerified ? (
-                    <Badge className="bg-emerald-500/15 text-emerald-300 border-emerald-500/30 text-[11px] flex items-center gap-1">
-                      <ShieldCheck className="w-3.5 h-3.5" /> Verified Creator
-                    </Badge>
-                  ) : (
-                    <Badge className="bg-white/5 text-slate-300 border-white/10 text-[11px]">
-                      Creator Profile
-                    </Badge>
-                  )}
-                </div>
+              <p className="text-sm sm:text-base font-semibold text-white/95">
+                {niches.length > 0
+                  ? `${niches.slice(0, 2).join(" & ")} Creator  |  Influencer`
+                  : "Digital Creator  |  Influencer"}
+              </p>
 
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400">
-                  {cleanUsername && (
-                    <span className="text-[#d877ff] font-medium">@{cleanUsername}</span>
-                  )}
-                  {creator.location && (
-                    <span className="flex items-center gap-1">
-                      <MapPin className="w-3.5 h-3.5 text-slate-400" />
-                      {creator.location}
-                    </span>
-                  )}
-                  {creator.onboarding_status === "completed" || creator.onboardingCompleted ? (
-                    <span className="flex items-center gap-1 text-emerald-300">
-                      <Clock className="w-3.5 h-3.5" />
-                      Open to Collaborations
-                    </span>
-                  ) : null}
-                </div>
+              <p className="text-xs sm:text-sm italic text-purple-200/85 line-clamp-2 max-w-xl">
+                {creator.bio ||
+                  (niches.length > 0
+                    ? niches.slice(0, 3).join(" • ")
+                    : "Trendy Content • Brand Storytelling • Lifestyle Inspiration")}
+              </p>
+
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-purple-100/90 pt-0.5">
+                {creator.location && (
+                  <span className="flex items-center gap-1.5">
+                    <MapPin className="w-4 h-4 text-[#38bdf8] shrink-0" />
+                    {creator.location}
+                  </span>
+                )}
+                {creator.location && followers > 0 && (
+                  <span className="text-purple-300/60">•</span>
+                )}
+                {followers > 0 && (
+                  <span className="font-medium">
+                    {formatCompactNumber(followers)}+ Community
+                  </span>
+                )}
               </div>
+
+              {/* Niche Pills */}
+              {niches.length > 0 && (
+                <div className="flex flex-wrap gap-2 pt-2">
+                  {niches.map((niche) => (
+                    <span
+                      key={niche}
+                      className="px-3.5 py-1 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-white/90 text-xs font-medium transition-colors"
+                    >
+                      {niche}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
-
-            {typeof creator.ai_match_score === "number" && creator.ai_match_score > 0 && (
-              <div className="px-4 py-2.5 rounded-2xl bg-[#be32ff]/10 border border-[#be32ff]/30 flex items-center gap-2.5 self-start md:self-end">
-                <Sparkles className="w-4 h-4 text-[#d877ff]" />
-                <div>
-                  <div className="text-xs font-bold text-white">
-                    {creator.ai_match_score}% Match Score
-                  </div>
-                  {creator.ai_match_explanation && (
-                    <div className="text-[11px] text-slate-300 max-w-xs line-clamp-1">
-                      {creator.ai_match_explanation}
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
           </div>
 
-          {/* Niches */}
-          {niches.length > 0 && (
-            <div className="flex flex-wrap gap-2 mt-5">
-              {niches.map((niche) => (
-                <Badge
-                  key={niche}
-                  className="bg-white/5 text-slate-200 border-white/10 text-xs px-3 py-1"
-                >
-                  {niche}
-                </Badge>
-              ))}
+          {/* Right: Creator Mantra Glass Card */}
+          <div className="lg:w-72 xl:w-80 shrink-0 rounded-2xl bg-white/[0.08] backdrop-blur-md border border-white/15 p-5 sm:p-6 text-center shadow-xl">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold uppercase tracking-wider text-purple-100 mb-3">
+              <Sparkles className="w-3 h-3 text-pink-300" />
+              Creator Mantra
             </div>
-          )}
-        </CardContent>
-      </Card>
+            <p className="text-xl sm:text-2xl font-serif italic font-semibold text-white leading-snug">
+              Dream Big,
+              <span className="block bg-gradient-to-r from-[#ff9a5a] via-[#f472b6] to-[#c084fc] bg-clip-text text-transparent">
+                Create More <span className="text-pink-400 not-italic">♥</span>
+              </span>
+            </p>
+            <p className="text-xs text-purple-200/80 mt-2.5">
+              Crafting stories that inspire &amp; convert
+            </p>
+          </div>
+        </div>
+      </div>
 
       {/* Main Details Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
