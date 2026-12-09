@@ -569,7 +569,6 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
           <Button variant="default" size="sm" asChild>
             <Link href="/download">Get the App</Link>
           </Button>
-          <ThemeToggleButton />
         </div>
 
         {/* Mobile Menu Toggle */}
