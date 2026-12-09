@@ -1,4 +1,4 @@
-import React, { useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { useGLTF, Environment } from '@react-three/drei';
 import { Physics, RigidBody, CuboidCollider, RapierRigidBody } from '@react-three/rapier';
@@ -116,6 +116,22 @@ function FallingIcon({ url, initialPosition }: { url: string; initialPosition: [
 }
 
 export function FallingIcons() {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const [isVisible, setIsVisible] = useState(true);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        setIsVisible(entry.isIntersecting);
+      },
+      { threshold: 0.02 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   const instances = useMemo(() => {
     const items = [];
     // 15 icons: balanced density and optimal 60fps performance
@@ -134,11 +150,12 @@ export function FallingIcons() {
   }, []);
 
   return (
-    <div className="absolute inset-0 z-0 pointer-events-none opacity-50 select-none">
+    <div ref={containerRef} className="absolute inset-0 z-0 pointer-events-none opacity-50 select-none">
       <Canvas
         camera={{ position: [0, 5, 20], fov: 50 }}
         style={{ pointerEvents: 'none' }}
-        dpr={[1, 1.5]}
+        frameloop={isVisible ? 'always' : 'never'}
+        dpr={[1, 1.25]}
         gl={{ powerPreference: 'low-power', antialias: false }}
       >
         <ambientLight intensity={1.5} />
@@ -146,7 +163,7 @@ export function FallingIcons() {
         <Environment preset="city" />
 
         <React.Suspense fallback={null}>
-          <Physics>
+          <Physics paused={!isVisible}>
             {instances.map((props) => (
               <FallingIcon key={props.id} {...props} />
             ))}

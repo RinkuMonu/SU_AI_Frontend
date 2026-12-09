@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
+import { motion } from 'framer-motion';
 import {
   Sparkles,
   Wand2,
@@ -334,7 +335,13 @@ export function AIPostMaker() {
               LEFT COLUMN: Device Mockup with Virtual Keyboard & Backlight Glow
               "isme device proive left side m aaye"
              ============================================================ */}
-          <div className="lg:col-span-6 flex flex-col items-center justify-start w-full order-2 lg:order-1 relative group min-w-0">
+          <motion.div
+            initial={{ opacity: 0, x: -72 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: false, amount: 0.18 }}
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-6 flex flex-col items-center justify-start w-full order-2 lg:order-1 relative group min-w-0"
+          >
 
             {/* Ambient Backlight Glow behind device */}
             <div className="absolute -inset-4 bg-gradient-to-tr from-cyan-500/20 via-blue-500/10 to-indigo-500/20 rounded-[50px] blur-2xl -z-10 opacity-70 group-hover:opacity-100 transition-opacity duration-700" />
@@ -759,13 +766,19 @@ export function AIPostMaker() {
 
             </div>
 
-          </div>
+          </motion.div>
 
           {/* ============================================================
               RIGHT COLUMN: Studio Content & Auto-Typing Prompt Panel
               "and conetntent right side m with animation ke sath"
              ============================================================ */}
-          <div className="lg:col-span-6 flex flex-col items-start z-10 pointer-events-none select-none cursor-default pt-1 sm:pt-2 order-1 lg:order-2 min-w-0 w-full">
+          <motion.div
+            initial={{ opacity: 0, x: 72 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: false, amount: 0.18 }}
+            transition={{ duration: 0.65, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-6 flex flex-col items-start z-10 pointer-events-none select-none cursor-default pt-1 sm:pt-2 order-1 lg:order-2 min-w-0 w-full"
+          >
 
             {/* Top Badge */}
             <div className="inline-flex flex-wrap items-center gap-2 px-3 sm:px-3.5 py-1.5 rounded-full bg-white border border-slate-200/90 shadow-2xs mb-3 sm:mb-4 animate-fadeIn max-w-full">
@@ -915,7 +928,7 @@ export function AIPostMaker() {
               </div>
             </div>
 
-          </div>
+          </motion.div>
 
         </div>
 

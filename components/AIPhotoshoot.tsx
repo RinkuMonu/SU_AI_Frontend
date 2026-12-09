@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
+import { motion } from 'framer-motion';
 import { 
   Sparkles, 
   Wand2, 
@@ -311,7 +312,13 @@ export function AIPhotoshoot() {
           {/* ============================================================
               LEFT COLUMN: Studio Panel with Live Category & Auto-Typing
              ============================================================ */}
-          <div className="lg:col-span-6 flex flex-col items-start z-10 pointer-events-none select-none cursor-default pt-1 sm:pt-2">
+          <motion.div
+            initial={{ opacity: 0, x: -72 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: false, amount: 0.18 }}
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-6 flex flex-col items-start z-10 pointer-events-none select-none cursor-default pt-1 sm:pt-2"
+          >
             
             {/* Top Badge */}
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200/90 shadow-2xs mb-3 sm:mb-4">
@@ -468,13 +475,19 @@ export function AIPhotoshoot() {
               </div>
             </div>
 
-          </div>
+          </motion.div>
 
           {/* ============================================================
               RIGHT COLUMN: Device Mockup with Virtual Keyboard
               "make it with preview devices keyyboard and type prompt and keybord bnd ho jayegaa"
              ============================================================ */}
-          <div className="lg:col-span-6 flex flex-col items-center justify-start w-full">
+          <motion.div
+            initial={{ opacity: 0, x: 72 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: false, amount: 0.18 }}
+            transition={{ duration: 0.65, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-6 flex flex-col items-center justify-start w-full"
+          >
             
             {/* Tablet Chassis */}
             <div className="relative w-full max-w-[430px] sm:max-w-[470px] bg-slate-900 rounded-[40px] p-3 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.35),0_0_0_1px_rgba(255,255,255,0.15)] ring-1 ring-slate-800">
@@ -933,7 +946,7 @@ export function AIPhotoshoot() {
 
             </div>
 
-          </div>
+          </motion.div>
 
         </div>
 

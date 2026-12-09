@@ -769,3 +769,146 @@ body {
   box-shadow: none !important;
   border: none !important;
 }
+
+/* ── Landing Page Dark / Light Mode Toggle (driven by Navbar Theme Slider) ── */
+html[data-site-theme="dark"] main {
+  background-color: #070b14;
+  color: #f8fafc;
+}
+
+/* Hero bottom curved divider blends cleanly into the dark sections below */
+html[data-site-theme="dark"] main > section:first-of-type svg path.fill-white {
+  fill: #0b1120 !important;
+}
+
+/* Remove harsh light-colored graph/grid overlays in dark mode */
+html[data-site-theme="dark"] main > section:not(:first-of-type) [style*="#f4e8dc"],
+html[data-site-theme="dark"] main > section:not(:first-of-type) [style*="#e2e8f0"],
+html[data-site-theme="dark"] main > section:not(:first-of-type) [style*="rgba(148,163,184"] {
+  background-image: none !important;
+}
+
+html[data-site-theme="dark"] main > section:not(:first-of-type),
+html[data-site-theme="dark"] main > footer {
+  background-color: #0b1120 !important;
+  background-image: none !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+html[data-site-theme="dark"] main > footer img[alt="DhandaGrow"] {
+  filter: brightness(0) invert(1);
+}
+
+html[data-site-theme="dark"] main > footer .lg\:divide-slate-200 > * {
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-white,
+html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-white\/95,
+html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-white\/90,
+html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-white\/85,
+html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-white\/80,
+html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-white\/75,
+html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-\[\#FFFFFF\],
+html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-\[\#ffffff\],
+html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-\[\#fffdfa\],
+html[data-site-theme="dark"] main > footer .bg-white {
+  background-color: #111827 !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+}
+
+html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-slate-50,
+html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-slate-50\/80,
+html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-slate-50\/75,
+html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-slate-50\/70,
+html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-slate-50\/50,
+html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-slate-100,
+html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-\[\#faf9f6\],
+html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-\[\#f8f9fc\],
+html[data-site-theme="dark"] main > footer .bg-slate-100,
+html[data-site-theme="dark"] main > footer .bg-purple-50\/50 {
+  background-color: #161f33 !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-gradient-to-br.from-pink-50\/40,
+html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-gradient-to-r.from-orange-50\/70 {
+  background-image: none !important;
+  background-color: #161f33 !important;
+}
+
+html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-pink-50,
+html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-pink-50\/70 {
+  background-color: rgba(240, 68, 155, 0.14) !important;
+}
+
+html[data-site-theme="dark"] main > section:not(:first-of-type) .text-slate-950,
+html[data-site-theme="dark"] main > section:not(:first-of-type) .text-slate-900,
+html[data-site-theme="dark"] main > section:not(:first-of-type) .text-slate-800,
+html[data-site-theme="dark"] main > section:not(:first-of-type) .text-\[\#0f172a\],
+html[data-site-theme="dark"] main > section:not(:first-of-type) .text-\[\#374151\],
+html[data-site-theme="dark"] main > section:not(:first-of-type) .text-gray-900,
+html[data-site-theme="dark"] main > footer .text-slate-900,
+html[data-site-theme="dark"] main > footer .text-slate-800 {
+  color: #f8fafc !important;
+}
+
+html[data-site-theme="dark"] main > section:not(:first-of-type) .text-slate-700,
+html[data-site-theme="dark"] main > section:not(:first-of-type) .text-slate-600,
+html[data-site-theme="dark"] main > section:not(:first-of-type) .text-\[\#6b7280\],
+html[data-site-theme="dark"] main > section:not(:first-of-type) .text-pink-950\/80,
+html[data-site-theme="dark"] main > section:not(:first-of-type) .text-gray-700,
+html[data-site-theme="dark"] main > section:not(:first-of-type) .text-gray-600,
+html[data-site-theme="dark"] main > footer .text-slate-600 {
+  color: #cbd5e1 !important;
+}
+
+html[data-site-theme="dark"] main > section:not(:first-of-type) .text-slate-500,
+html[data-site-theme="dark"] main > section:not(:first-of-type) .text-slate-400,
+html[data-site-theme="dark"] main > footer .text-slate-500,
+html[data-site-theme="dark"] main > footer .text-slate-400 {
+  color: #94a3b8 !important;
+}
+
+html[data-site-theme="dark"] main > section:not(:first-of-type) .border-slate-300,
+html[data-site-theme="dark"] main > section:not(:first-of-type) .border-slate-300\/90,
+html[data-site-theme="dark"] main > section:not(:first-of-type) .border-slate-200,
+html[data-site-theme="dark"] main > section:not(:first-of-type) .border-slate-200\/95,
+html[data-site-theme="dark"] main > section:not(:first-of-type) .border-slate-200\/90,
+html[data-site-theme="dark"] main > section:not(:first-of-type) .border-slate-200\/80,
+html[data-site-theme="dark"] main > section:not(:first-of-type) .border-slate-100,
+html[data-site-theme="dark"] main > section:not(:first-of-type) .border-slate-100\/80,
+html[data-site-theme="dark"] main > section:not(:first-of-type) .border-pink-200,
+html[data-site-theme="dark"] main > section:not(:first-of-type) .border-pink-200\/90,
+html[data-site-theme="dark"] main > section:not(:first-of-type) .border-pink-200\/80,
+html[data-site-theme="dark"] main > section:not(:first-of-type) .border-orange-100\/60,
+html[data-site-theme="dark"] main > footer .border-slate-200,
+html[data-site-theme="dark"] main > footer .border-slate-100,
+html[data-site-theme="dark"] main > footer .border-purple-100\/50 {
+  border-color: rgba(255, 255, 255, 0.18) !important;
+}
+
+html[data-site-theme="dark"] main > section:not(:first-of-type) input,
+html[data-site-theme="dark"] main > section:not(:first-of-type) textarea {
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+  border-color: rgba(255, 255, 255, 0.26) !important;
+}
+
+html[data-site-theme="dark"] main > section:not(:first-of-type) input::placeholder,
+html[data-site-theme="dark"] main > section:not(:first-of-type) textarea::placeholder {
+  color: #cbd5e1 !important;
+  opacity: 1 !important;
+}
+
+html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-gradient-to-r.from-white,
+html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-gradient-to-l.from-white {
+  --tw-gradient-from: #0b1120 !important;
+  --tw-gradient-via: rgba(11, 17, 32, 0.85) !important;
+}
+
+html[data-site-theme="dark"] .trust-logo-group > div {
+  background-color: rgba(255, 255, 255, 0.92);
+  padding: 6px 14px;
+  border-radius: 9999px;
+}
