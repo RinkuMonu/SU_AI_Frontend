@@ -12,7 +12,9 @@ import {
   Sun,
   Moon
 } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useAuth } from '@/components/auth/AuthProvider';
+import { useTheme } from '@/components/theme/ThemeProvider';
 import { Button } from './ui/button';
 import { cn } from '@/lib/utils';
 import { featuresMenu } from '@/data/features';
@@ -36,6 +38,22 @@ interface NavbarProps {
 }
 
 const emptySubscribe = () => () => {};
+const themeSubscribe = (cb: () => void) => {
+  if (typeof window === 'undefined') return () => {};
+  window.addEventListener('dg-site-theme-change', cb);
+  window.addEventListener('storage', cb);
+  return () => {
+    window.removeEventListener('dg-site-theme-change', cb);
+    window.removeEventListener('storage', cb);
+  };
+};
+const getSiteDarkSnapshot = () => {
+  try {
+    return typeof window !== 'undefined' && localStorage.getItem('dhandagrow_site_theme') === 'dark';
+  } catch {
+    return false;
+  }
+};
 
 function ThemeToggleButton() {
   const [isLight, setIsLight] = useState(false);
@@ -101,9 +119,16 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
     () => true,
     () => false
   );
+  const siteDark = useSyncExternalStore(
+    themeSubscribe,
+    getSiteDarkSnapshot,
+    () => false
+  );
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isPastHero, setIsPastHero] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isFeaturesOpen, setIsFeaturesOpen] = useState(false);
+  const { setTheme } = useTheme();
   const pathname = usePathname();
   const [prevPathname, setPrevPathname] = useState(pathname);
   const featuresRef = useRef<HTMLDivElement>(null);
@@ -148,11 +173,29 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
   ));
 
   useEffect(() => {
+    document.documentElement.dataset.siteTheme = siteDark ? 'dark' : 'light';
+  }, [siteDark]);
+
+  const handleToggleSiteTheme = () => {
+    const nextDark = !siteDark;
+    const mode = nextDark ? 'dark' : 'light';
+    try {
+      document.documentElement.dataset.siteTheme = mode;
+      localStorage.setItem('dhandagrow_site_theme', mode);
+      window.dispatchEvent(new Event('dg-site-theme-change'));
+    } catch {}
+    setTheme(mode);
+  };
+
+  useEffect(() => {
     const handleScroll = () => {
       const scrollY = window.scrollY || document.documentElement.scrollTop || window.pageYOffset || 0;
       const hash = typeof window !== 'undefined' ? window.location.hash : '';
       const isLightHash = hash === '#pricing' || hash === '#blog' || hash === '#contact';
-      setIsScrolled(scrollY > 20 || isLightHash);
+      const nextScrolled = scrollY > 20 || isLightHash;
+      const nextPastHero = scrollY > 440 || isLightHash || (pathname !== '/' && isLightPage);
+      setIsScrolled((prev) => (prev !== nextScrolled ? nextScrolled : prev));
+      setIsPastHero((prev) => (prev !== nextPastHero ? nextPastHero : prev));
     };
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
@@ -161,7 +204,7 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('hashchange', handleScroll);
     };
-  }, []);
+  }, [pathname, isLightPage]);
 
   const handleAnchorClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     if (href.startsWith('/#') || href.startsWith('#')) {
@@ -186,18 +229,23 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
     : '/login/user';
 
   const isLightNav = isLightPage || isScrolled;
+  const isDarkScrolledNav = isLightNav && siteDark && pathname === '/';
 
-  const textColorClass = isLightNav
-    ? 'text-slate-700 hover:text-slate-950'
-    : 'text-white/80 hover:text-white';
+  const textColorClass = isDarkScrolledNav
+    ? 'text-slate-200 hover:text-white'
+    : isLightNav
+      ? 'text-slate-700 hover:text-slate-950'
+      : 'text-white/80 hover:text-white';
 
-  const pillClass = isLightNav
-    ? (isScrolled
-      ? 'bg-white/95 backdrop-blur-xl border border-slate-200/90 shadow-xl shadow-black/8'
-      : 'bg-white/85 backdrop-blur-md border border-slate-200/80 shadow-sm')
-    : isMobileMenuOpen
-      ? 'bg-[#240f4d]/95 backdrop-blur-xl border border-white/15 shadow-lg lg:bg-transparent lg:border-transparent lg:shadow-none lg:backdrop-blur-none'
-      : 'bg-transparent border border-transparent';
+  const pillClass = isDarkScrolledNav
+    ? 'bg-[#0f172a]/92 backdrop-blur-xl border border-white/15 shadow-xl shadow-black/40'
+    : isLightNav
+      ? (isScrolled
+        ? 'bg-white/95 backdrop-blur-xl border border-slate-200/90 shadow-xl shadow-black/8'
+        : 'bg-white/85 backdrop-blur-md border border-slate-200/80 shadow-sm')
+      : isMobileMenuOpen
+        ? 'bg-[#240f4d]/95 backdrop-blur-xl border border-white/15 shadow-lg lg:bg-transparent lg:border-transparent lg:shadow-none lg:backdrop-blur-none'
+        : 'bg-transparent border border-transparent';
 
   return (
     <header
@@ -220,7 +268,7 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
             alt="DhandaGrow"
             width={120}
             height={32}
-            className={cn(" w-auto h-5  object-contain transition-all duration-300", isLightNav ? "" : "brightness-0 invert")}
+            className={cn(" w-auto h-5  object-contain transition-all duration-300", (isLightNav && !isDarkScrolledNav) ? "" : "brightness-0 invert")}
             style={{ width: "auto", height: "auto" }}
             priority
           />
@@ -402,7 +450,71 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
 
         {/* Desktop CTA */}
         <div className="hidden lg:flex items-center gap-2 sm:gap-2.5">
-          <LanguageSelector align="right" variant={isLightNav ? 'light' : 'dark'} />
+          {/* Animated Theme Slider Toggle (slides out from left of Language button right after Hero) */}
+          <AnimatePresence initial={false}>
+            {isPastHero && (
+              <motion.div
+                key="navbar-theme-slider"
+                initial={{ opacity: 0, width: 0, x: 26 }}
+                animate={{ opacity: 1, width: 'auto', x: 0 }}
+                exit={{ opacity: 0, width: 0, x: 26 }}
+                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                className="overflow-hidden shrink-0"
+              >
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={siteDark}
+                  aria-label={siteDark ? 'Switch to light theme' : 'Switch to dark theme'}
+                  onClick={handleToggleSiteTheme}
+                  className={cn(
+                    'relative w-[56px] h-[30px] rounded-full p-0.5 flex items-center justify-between px-1.5 border transition-colors duration-300 cursor-pointer shrink-0',
+                    siteDark
+                      ? 'bg-slate-800 border-purple-400/40 shadow-inner'
+                      : 'bg-amber-50 border-slate-200 shadow-xs'
+                  )}
+                  title={siteDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                >
+                  <Sun
+                    className={cn(
+                      'w-3.5 h-3.5 transition-all duration-300 relative z-10',
+                      siteDark ? 'text-slate-400 scale-75 opacity-55' : 'text-amber-500 scale-100 opacity-100'
+                    )}
+                  />
+                  <Moon
+                    className={cn(
+                      'w-3.5 h-3.5 transition-all duration-300 relative z-10',
+                      siteDark ? 'text-indigo-300 scale-100 opacity-100' : 'text-slate-400 scale-75 opacity-55'
+                    )}
+                  />
+
+                  {/* Sliding Circular Knob with Animated Sun / Moon */}
+                  <motion.span
+                    animate={{ x: siteDark ? 26 : 0 }}
+                    transition={{ type: 'spring', stiffness: 460, damping: 28 }}
+                    className={cn(
+                      'absolute left-0.5 top-0.5 w-[24px] h-[24px] rounded-full flex items-center justify-center shadow-sm z-20',
+                      siteDark
+                        ? 'bg-gradient-to-br from-indigo-600 to-purple-700 text-white'
+                        : 'bg-white border border-amber-200 text-amber-500'
+                    )}
+                  >
+                    <motion.span
+                      key={siteDark ? 'moon' : 'sun'}
+                      initial={{ rotate: -65, scale: 0.6, opacity: 0 }}
+                      animate={{ rotate: 0, scale: 1, opacity: 1 }}
+                      transition={{ duration: 0.28, ease: 'easeOut' }}
+                      className="flex items-center justify-center"
+                    >
+                      {siteDark ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
+                    </motion.span>
+                  </motion.span>
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          <LanguageSelector align="right" variant={isDarkScrolledNav ? 'dark' : isLightNav ? 'light' : 'dark'} />
           {mounted && user ? (
             <>
               <Button
@@ -411,9 +523,11 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
                 asChild
                 className={cn(
                   'hidden lg:flex transition-all',
-                  isLightNav
-                    ? 'border-slate-300 text-slate-800 bg-slate-50/50 hover:bg-slate-100 hover:text-slate-950'
-                    : 'border-white/20 text-white bg-white/5 hover:bg-white/10'
+                  isDarkScrolledNav
+                    ? 'border-white/20 text-white bg-white/5 hover:bg-white/10'
+                    : isLightNav
+                      ? 'border-slate-300 text-slate-800 bg-slate-50/50 hover:bg-slate-100 hover:text-slate-950'
+                      : 'border-white/20 text-white bg-white/5 hover:bg-white/10'
                 )}
               >
                 <Link href={destinationHref}>Dashboard</Link>
@@ -423,9 +537,11 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
                 onClick={logout}
                 className={cn(
                   'hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all border cursor-pointer',
-                  isLightNav
-                    ? 'border-slate-200 text-slate-700 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200'
-                    : 'border-white/15 text-slate-300 hover:bg-rose-500/10 hover:text-rose-400 hover:border-rose-500/30'
+                  isDarkScrolledNav
+                    ? 'border-white/15 text-slate-200 hover:bg-rose-500/15 hover:text-rose-300 hover:border-rose-400/30'
+                    : isLightNav
+                      ? 'border-slate-200 text-slate-700 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200'
+                      : 'border-white/15 text-slate-300 hover:bg-rose-500/10 hover:text-rose-400 hover:border-rose-500/30'
                 )}
                 title="Log out from your account"
               >
@@ -440,9 +556,11 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
               asChild
               className={cn(
                 'hidden lg:flex transition-all',
-                isLightNav
-                  ? 'border-slate-300 text-slate-800 bg-slate-50/50 hover:bg-slate-100 hover:text-slate-950'
-                  : 'border-white/20 text-white bg-white/5 hover:bg-white/10'
+                isDarkScrolledNav
+                  ? 'border-white/20 text-white bg-white/5 hover:bg-white/10'
+                  : isLightNav
+                    ? 'border-slate-300 text-slate-800 bg-slate-50/50 hover:bg-slate-100 hover:text-slate-950'
+                    : 'border-white/20 text-white bg-white/5 hover:bg-white/10'
               )}
             >
               <Link href={webHref}>Use on Web</Link>
