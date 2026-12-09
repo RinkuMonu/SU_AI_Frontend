@@ -1254,92 +1254,404 @@ const sectionsData: SectionCategory[] = [
   }
 ];
 
-const CHART_BAR_SETS: number[][] = [
-  [36, 48, 44, 62, 71, 84, 96],
-  [42, 55, 64, 58, 78, 89, 98],
-];
+interface VisualizationMetrics {
+  trajectoryLabel: string;
+  growthBadge: string;
+  series: number[];
+  bars: number[];
+  leftFooter: string;
+  rightFooter: string;
+  velocityTitle: string;
+  scoreBadge: string;
+}
 
-const CURVE_PATHS: string[] = [
-  'M 0 42 C 26 40, 44 26, 70 28 C 96 30, 114 14, 140 16 C 166 18, 184 6, 210 4',
-  'M 0 44 C 24 34, 48 36, 72 24 C 96 14, 120 20, 144 12 C 170 5, 190 9, 210 3',
-];
+const VISUALIZATION_BY_CARD_ID: Record<string, VisualizationMetrics> = {
+  'facebook-ads': {
+    trajectoryLabel: 'Meta ROAS & Lead Trajectory',
+    growthBadge: '+4.2x Avg ROAS',
+    series: [36, 18, 16, 44, 34, 78, 96],
+    bars: [34, 24, 22, 52, 46, 86, 95],
+    leftFooter: 'Day 1 Pixel Warmup',
+    rightFooter: 'CBO Auto-Scaling',
+    velocityTitle: '7-Day Lead Velocity',
+    scoreBadge: 'CTR 4.1% · 95/100',
+  },
+  'facebook-page': {
+    trajectoryLabel: 'Page Reach & Community Growth',
+    growthBadge: '+185% Org. Reach',
+    series: [16, 66, 30, 76, 46, 88, 82],
+    bars: [28, 72, 42, 79, 54, 89, 83],
+    leftFooter: 'Week 1 Baseline',
+    rightFooter: 'Daily Auto-Engage',
+    velocityTitle: '7-Day Share & Comment Lift',
+    scoreBadge: 'Viral Score 92/100',
+  },
+  'instagram-reels': {
+    trajectoryLabel: 'Reels Views & Save Surge',
+    growthBadge: '+340% Non-Follower',
+    series: [12, 82, 26, 92, 46, 88, 99],
+    bars: [22, 84, 36, 93, 52, 87, 98],
+    leftFooter: '3-Sec Hook Test',
+    rightFooter: 'Explore Feed Spike',
+    velocityTitle: '7-Day Reel Completion',
+    scoreBadge: 'Retention 98/100',
+  },
+  'instagram-dm-funnel': {
+    trajectoryLabel: 'Comment-to-Checkout Pipeline',
+    growthBadge: '38.4% DM Conv.',
+    series: [20, 20, 48, 48, 76, 76, 95],
+    bars: [26, 31, 56, 54, 78, 81, 94],
+    leftFooter: 'Trigger Keyword Setup',
+    rightFooter: 'Instant Payment Link',
+    velocityTitle: '7-Day DM Leads Captured',
+    scoreBadge: 'SLA < 2s · 96/100',
+  },
+  'linkedin-b2b': {
+    trajectoryLabel: 'Decision-Maker Pipeline',
+    growthBadge: '+128 MQLs / Mo',
+    series: [56, 34, 20, 32, 58, 80, 92],
+    bars: [58, 38, 28, 44, 65, 81, 90],
+    leftFooter: 'ICP Profile Warmup',
+    rightFooter: 'Inbound Demo Calls',
+    velocityTitle: '7-Day Exec Impressions',
+    scoreBadge: 'B2B SSI 91/100',
+  },
+  'linkedin-carousels': {
+    trajectoryLabel: 'Carousel Saves & Authority Lift',
+    growthBadge: '+4.8x Doc Saves',
+    series: [24, 74, 36, 84, 50, 76, 94],
+    bars: [32, 76, 44, 86, 56, 78, 93],
+    leftFooter: 'Slide 1 Hook Audit',
+    rightFooter: 'Thought-Leader Boost',
+    velocityTitle: '7-Day Carousel Dwell Time',
+    scoreBadge: 'Engage Rate 93/100',
+  },
+  'threads-viral': {
+    trajectoryLabel: 'Conversational Repost Velocity',
+    growthBadge: '+295% Reposts',
+    series: [18, 76, 22, 88, 38, 95, 84],
+    bars: [28, 79, 34, 90, 48, 96, 86],
+    leftFooter: 'Opening Hot-Take',
+    rightFooter: 'For-You Trend Loop',
+    velocityTitle: '7-Day Reply Thread Depth',
+    scoreBadge: 'Virality 94/100',
+  },
+  'threads-community': {
+    trajectoryLabel: 'Daily Community Engagement',
+    growthBadge: '3.2x Daily Replies',
+    series: [28, 56, 40, 68, 54, 84, 90],
+    bars: [36, 60, 46, 72, 58, 85, 91],
+    leftFooter: 'Seed Discussion',
+    rightFooter: 'Brand Recall Lift',
+    velocityTitle: '7-Day Mention Velocity',
+    scoreBadge: 'Affinity 89/100',
+  },
+  'snapchat-spotlight': {
+    trajectoryLabel: 'Spotlight Youth Viral Curve',
+    growthBadge: '410K Avg Views',
+    series: [10, 14, 24, 18, 86, 68, 98],
+    bars: [18, 22, 32, 26, 88, 72, 97],
+    leftFooter: 'AR Lens Hook',
+    rightFooter: 'Gen-Z Discovery Peak',
+    velocityTitle: '7-Day Swipe & Replay Rate',
+    scoreBadge: 'Gen-Z Index 96/100',
+  },
+  'snapchat-ads': {
+    trajectoryLabel: 'Snap Story Swipe-Up ROAS',
+    growthBadge: '-42% CPA Drop',
+    series: [66, 28, 54, 24, 74, 88, 94],
+    bars: [68, 34, 58, 32, 76, 88, 93],
+    leftFooter: 'First-Frame Motion',
+    rightFooter: 'Direct Store Checkouts',
+    velocityTitle: '7-Day Swipe-Up Conv.',
+    scoreBadge: 'Ad Score 92/100',
+  },
+  'pinterest-pins': {
+    trajectoryLabel: 'Evergreen Visual Pin Saves',
+    growthBadge: '+5.1x Pin Saves',
+    series: [8, 12, 16, 28, 50, 76, 96],
+    bars: [18, 24, 30, 42, 62, 82, 95],
+    leftFooter: 'Board Indexing',
+    rightFooter: 'Long-Tail Shopping Clicks',
+    velocityTitle: '7-Day Outbound Pin Clicks',
+    scoreBadge: 'Visual Match 93/100',
+  },
+  'pinterest-seo': {
+    trajectoryLabel: 'High-Intent Search Keyword Lift',
+    growthBadge: 'Top 3 Visual Rank',
+    series: [28, 60, 30, 68, 42, 82, 92],
+    bars: [34, 64, 38, 71, 49, 83, 91],
+    leftFooter: 'Rich Pin Schema',
+    rightFooter: 'Evergreen Search Traffic',
+    velocityTitle: '7-Day Buyer Search Clicks',
+    scoreBadge: 'SEO Strength 95/100',
+  },
+  'twitter-threads': {
+    trajectoryLabel: 'Real-Time X Thread Reach',
+    growthBadge: '12.4% Eng. Rate',
+    series: [20, 88, 32, 94, 46, 86, 97],
+    bars: [30, 89, 41, 95, 53, 87, 97],
+    leftFooter: 'Breaking Trend Hook',
+    rightFooter: 'Viral Bookmark Wave',
+    velocityTitle: '7-Day Bookmarks & Quotes',
+    scoreBadge: 'Velocity 97/100',
+  },
+  'twitter-growth': {
+    trajectoryLabel: 'Daily Profile Visit Funnel',
+    growthBadge: '+215% Bio Clicks',
+    series: [24, 50, 50, 34, 72, 72, 91],
+    bars: [32, 55, 52, 41, 74, 77, 90],
+    leftFooter: 'Smart Reply Cadence',
+    rightFooter: 'Pinned Bio Link Clicks',
+    velocityTitle: '7-Day Follower Conversion',
+    scoreBadge: 'Authority 90/100',
+  },
+  'telegram-broadcast': {
+    trajectoryLabel: 'Flash-Sale Open Velocity',
+    growthBadge: '78% Open in 15m',
+    series: [40, 92, 36, 96, 52, 98, 92],
+    bars: [46, 93, 42, 97, 58, 99, 91],
+    leftFooter: 'Zero-Algorithm Push',
+    rightFooter: 'Instant Checkout Burst',
+    velocityTitle: '7-Day Broadcast CTR',
+    scoreBadge: 'Delivery 99/100',
+  },
+  'telegram-bot': {
+    trajectoryLabel: 'AI Concierge Auto-Orders',
+    growthBadge: '0.8s Bot Reply',
+    series: [36, 52, 52, 68, 68, 86, 95],
+    bars: [42, 58, 56, 72, 70, 88, 95],
+    leftFooter: '24/7 Spam Shield',
+    rightFooter: 'Catalog Bot Closed Deals',
+    velocityTitle: '7-Day Bot Inquiries',
+    scoreBadge: 'Uptime 99.4%',
+  },
+  'youtube-shorts': {
+    trajectoryLabel: 'Shorts Shelf Algorithm Curve',
+    growthBadge: '750K+ Impressions',
+    series: [14, 46, 20, 74, 54, 92, 99],
+    bars: [24, 52, 30, 77, 61, 93, 98],
+    leftFooter: 'Pattern-Interrupt Hook',
+    rightFooter: '112% Avg View Duration',
+    velocityTitle: '7-Day Subscriber Surge',
+    scoreBadge: 'Retention 98/100',
+  },
+  'youtube-seo': {
+    trajectoryLabel: 'Long-Form Search ROI',
+    growthBadge: '+264% Search Views',
+    series: [48, 26, 16, 44, 72, 85, 92],
+    bars: [52, 33, 24, 50, 74, 86, 92],
+    leftFooter: 'A/B Thumbnail CTR',
+    rightFooter: '24/7 Evergreen Leads',
+    velocityTitle: '7-Day Thumbnail Click Rate',
+    scoreBadge: 'CTR 8.9% · 94/100',
+  },
+};
+
+function buildTrajectoryGeometry(series: number[]) {
+  const width = 220;
+  const topPad = 7;
+  const bottomPad = 53;
+  const spanY = bottomPad - topPad;
+  const points = series.map((val, idx) => ({
+    x: Number(((idx / Math.max(1, series.length - 1)) * width).toFixed(1)),
+    y: Number((bottomPad - (Math.max(4, Math.min(100, val)) / 100) * spanY).toFixed(1)),
+  }));
+
+  if (points.length === 0) {
+    return { linePath: '', areaPath: '', points: [] as { x: number; y: number }[] };
+  }
+
+  let linePath = `M ${points[0].x} ${points[0].y}`;
+  // Smooth tension cubic spline preserving crisp peaks and valleys across all cards
+  for (let i = 0; i < points.length - 1; i += 1) {
+    const p0 = points[i === 0 ? i : i - 1];
+    const p1 = points[i];
+    const p2 = points[i + 1];
+    const p3 = points[i + 2 < points.length ? i + 2 : i + 1];
+    const tension = 0.24;
+    const cp1x = Number((p1.x + (p2.x - p0.x) * tension).toFixed(1));
+    const cp1y = Number((p1.y + (p2.y - p0.y) * tension).toFixed(1));
+    const cp2x = Number((p2.x - (p3.x - p1.x) * tension).toFixed(1));
+    const cp2y = Number((p2.y - (p3.y - p1.y) * tension).toFixed(1));
+    linePath += ` C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${p2.x} ${p2.y}`;
+  }
+
+  const last = points[points.length - 1];
+  const areaPath = `${linePath} L ${last.x} 58 L ${points[0].x} 58 Z`;
+
+  return { linePath, areaPath, points };
+}
 
 function SocialCardVisualization({
   themeColor,
+  subId,
   subIdx,
   platformLabel,
 }: {
   themeColor: string;
+  subId: string;
   subIdx: number;
   platformLabel: string;
 }) {
-  const bars = CHART_BAR_SETS[subIdx % CHART_BAR_SETS.length];
-  const curvePath = CURVE_PATHS[subIdx % CURVE_PATHS.length];
-  const areaPath = `${curvePath} L 210 50 L 0 50 Z`;
+  const fallback: VisualizationMetrics = {
+    trajectoryLabel: `${platformLabel} Growth Trajectory`,
+    growthBadge: subIdx === 0 ? '+248% Reach' : '+3.6x Conversions',
+    series: subIdx === 0 ? [18, 64, 28, 78, 46, 88, 95] : [26, 52, 34, 72, 60, 86, 97],
+    bars: subIdx === 0 ? [28, 66, 36, 80, 52, 88, 96] : [34, 56, 42, 74, 62, 87, 98],
+    leftFooter: 'Week 1 Baseline',
+    rightFooter: 'Live AI Optimization',
+    velocityTitle: '7-Day Velocity & Score',
+    scoreBadge: subIdx === 0 ? 'AI Score 94/100' : 'AI Score 97/100',
+  };
+
+  const metrics = VISUALIZATION_BY_CARD_ID[subId] ?? fallback;
+  const { linePath, areaPath, points } = buildTrajectoryGeometry(metrics.series);
+  const gradId = `chart-grad-${subId.replace(/[^a-z0-9-]/gi, '')}`;
+  const lastPoint = points[points.length - 1] ?? { x: 220, y: 8 };
   const days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
-  const growthLabel = subIdx === 0 ? '+248% Reach' : '+3.6x Conversions';
-  const scoreVal = subIdx === 0 ? '94/100' : '97/100';
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-12 gap-3 mb-3.5">
-      {/* Left: SVG Growth Area Curve */}
+      {/* Left: Unique Animated SVG Trajectory Graph */}
       <div className="md:col-span-6 rounded-xl border border-slate-200/80 bg-white p-3 flex flex-col justify-between">
         <div className="flex items-center justify-between gap-2 mb-1.5">
           <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500">
-            {platformLabel} Growth Trajectory
+            {metrics.trajectoryLabel}
           </span>
           <span
-            className="text-[10.5px] font-mono font-bold px-2 py-0.5 rounded-full"
+            className="text-[10.5px] font-mono font-bold px-2 py-0.5 rounded-full whitespace-nowrap"
             style={{ backgroundColor: `${themeColor}14`, color: themeColor }}
           >
-            {growthLabel}
+            {metrics.growthBadge}
           </span>
         </div>
 
         <svg
-          viewBox="0 0 210 52"
-          className="w-full h-14 overflow-visible"
+          viewBox="0 0 220 60"
+          className="w-full h-16 overflow-visible"
           preserveAspectRatio="none"
           aria-hidden="true"
         >
-          <path d={areaPath} fill={themeColor} fillOpacity="0.11" />
-          <path
-            d={curvePath}
+          <defs>
+            <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={themeColor} stopOpacity="0.28" />
+              <stop offset="100%" stopColor={themeColor} stopOpacity="0.01" />
+            </linearGradient>
+          </defs>
+
+          {/* Subtle baseline mid-guide */}
+          <line
+            x1="0"
+            y1="30"
+            x2="220"
+            y2="30"
+            stroke="currentColor"
+            className="text-slate-200/80"
+            strokeWidth="1"
+            strokeDasharray="3 4"
+            vectorEffect="non-scaling-stroke"
+          />
+
+          <motion.path
+            d={areaPath}
+            fill={`url(#${gradId})`}
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.75, delay: 0.2, ease: 'easeOut' }}
+          />
+          <motion.path
+            d={linePath}
             fill="none"
             stroke={themeColor}
             strokeWidth="2.4"
             strokeLinecap="round"
+            strokeLinejoin="round"
+            vectorEffect="non-scaling-stroke"
+            initial={{ pathLength: 0, opacity: 0.35 }}
+            whileInView={{ pathLength: 1, opacity: 1 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 1.05, ease: [0.22, 1, 0.36, 1] }}
           />
-          <circle cx="210" cy={subIdx === 0 ? 4 : 3} r="3.5" fill={themeColor} />
-          <circle cx="210" cy={subIdx === 0 ? 4 : 3} r="6.5" fill={themeColor} fillOpacity="0.22" />
+
+          {/* Key data point markers popping in cleanly along the curve */}
+          {points.slice(1, -1).map((pt, idx) => (
+            <motion.circle
+              key={idx}
+              cx={pt.x}
+              cy={pt.y}
+              r="2.4"
+              fill="#ffffff"
+              stroke={themeColor}
+              strokeWidth="1.6"
+              vectorEffect="non-scaling-stroke"
+              initial={{ scale: 0, opacity: 0 }}
+              whileInView={{ scale: 1, opacity: 1 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ delay: 0.25 + idx * 0.1, duration: 0.25 }}
+            />
+          ))}
+
+          <motion.circle
+            cx={lastPoint.x}
+            cy={lastPoint.y}
+            r="3.5"
+            fill={themeColor}
+            initial={{ scale: 0, opacity: 0 }}
+            whileInView={{ scale: 1, opacity: 1 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ delay: 0.85, duration: 0.3 }}
+          />
+          <motion.circle
+            cx={lastPoint.x}
+            cy={lastPoint.y}
+            r="7"
+            fill={themeColor}
+            initial={{ scale: 0.5, opacity: 0 }}
+            whileInView={{ scale: [0.85, 1.4, 0.85], opacity: [0.16, 0.36, 0.16] }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ delay: 0.9, duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+          />
         </svg>
 
         <div className="flex items-center justify-between text-[10px] font-mono text-slate-400 pt-1 border-t border-slate-100">
-          <span>Week 1 Baseline</span>
-          <span>Live AI Optimization</span>
+          <span>{metrics.leftFooter}</span>
+          <span>{metrics.rightFooter}</span>
         </div>
       </div>
 
-      {/* Right: 7-Day Activity Histogram + Live AI Score */}
+      {/* Right: Animated 7-Day Activity Histogram + Live AI Score */}
       <div className="md:col-span-6 rounded-xl border border-slate-200/80 bg-white p-3 flex flex-col justify-between">
         <div className="flex items-center justify-between gap-2 mb-2">
           <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500">
-            7-Day Velocity &amp; Score
+            {metrics.velocityTitle}
           </span>
-          <span className="text-[11px] font-mono font-bold text-slate-900">
-            AI Score {scoreVal}
+          <span className="text-[11px] font-mono font-bold text-slate-900 whitespace-nowrap">
+            {metrics.scoreBadge}
           </span>
         </div>
 
-        <div className="grid grid-cols-7 gap-1.5 items-end h-12 px-1">
-          {bars.map((pct, i) => (
+        <div className="grid grid-cols-7 gap-1.5 items-end h-14 px-1">
+          {metrics.bars.map((pct, i) => (
             <div key={i} className="flex flex-col items-center gap-1 h-full justify-end">
-              <div
-                className="w-full rounded-t-md transition-opacity"
+              <motion.div
+                className="w-full rounded-t-md"
                 style={{
                   height: `${pct}%`,
+                  transformOrigin: 'bottom',
                   backgroundColor: themeColor,
-                  opacity: i >= 5 ? 0.95 : 0.35 + i * 0.1,
+                }}
+                initial={{ scaleY: 0.08, opacity: 0.2 }}
+                whileInView={{
+                  scaleY: 1,
+                  opacity: pct >= 76 ? 0.96 : 0.36 + (pct / 100) * 0.45,
+                }}
+                viewport={{ once: true, amount: 0.3 }}
+                transition={{
+                  duration: 0.52,
+                  delay: i * 0.055,
+                  ease: [0.22, 1, 0.36, 1],
                 }}
               />
             </div>
@@ -1539,6 +1851,7 @@ function SocialPlatformCard({
       {/* Rich Data Visualization Strip (Growth Curve + 7-Day Velocity Histogram) */}
       <SocialCardVisualization
         themeColor={category.themeColor}
+        subId={sub.id}
         subIdx={subIdx}
         platformLabel={category.label}
       />

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion, useMotionValueEvent, useScroll, useTransform } from 'framer-motion';
 import { ArrowDown, MapPin, Mail, Phone, Clock, CheckCircle2, AlertCircle, Loader2, Sparkles } from 'lucide-react';
 import api from '@/lib/api';
 
@@ -12,6 +12,8 @@ export function Contact() {
   const bannerStageRef = useRef<HTMLDivElement | null>(null);
   const bannerSlotRef = useRef<HTMLDivElement | null>(null);
   const dockSlotRef = useRef<HTMLDivElement | null>(null);
+  const formCardRef = useRef<HTMLDivElement | null>(null);
+  const [isDocked, setIsDocked] = useState(false);
 
   const [flight, setFlight] = useState<{
     dx: number;
@@ -75,6 +77,27 @@ export function Contact() {
   const flyScale = useTransform(scrollYProgress, [0, 1], [flight.scale, 1]);
   const flyRotate = useTransform(scrollYProgress, [0, 0.72, 1], [2.5, 0.6, 0]);
   const slotHintOpacity = useTransform(scrollYProgress, [0.42, 0.78], [0, 1]);
+
+  const syncDockState = (latest: number) => {
+    const isMobile = typeof window !== 'undefined' && window.innerWidth < 1024;
+    const threshold = isMobile ? 0.65 : 0.94;
+    const docked = latest >= threshold;
+    setIsDocked((prev) => {
+      if (prev && !docked && typeof document !== 'undefined') {
+        const activeEl = document.activeElement as HTMLElement | null;
+        if (activeEl && formCardRef.current?.contains(activeEl)) {
+          activeEl.blur();
+        }
+      }
+      return docked;
+    });
+  };
+
+  useMotionValueEvent(scrollYProgress, 'change', syncDockState);
+
+  useEffect(() => {
+    syncDockState(scrollYProgress.get());
+  }, [scrollYProgress]);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [subject, setSubject] = useState('');
@@ -147,6 +170,7 @@ export function Contact() {
   }, []);
 
   const handleFieldChange = (setter: React.Dispatch<React.SetStateAction<string>>, value: string) => {
+    if (!isDocked) return;
     setter(value);
     if (status !== 'idle') {
       setStatus('idle');
@@ -156,6 +180,7 @@ export function Contact() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isDocked) return;
     setStatus('idle');
     setFeedbackMessage('');
 
@@ -429,6 +454,7 @@ export function Contact() {
               <span className="text-xs font-mono text-slate-500">Card Landing Zone</span>
             </div>
             <motion.div
+              ref={formCardRef}
               style={{
                 x: flyX,
                 y: flyY,
@@ -436,9 +462,16 @@ export function Contact() {
                 rotate: flyRotate,
                 transformOrigin: 'top left',
               }}
-              className="relative z-30 w-full bg-white border border-slate-300/90 rounded-[28px] p-7 sm:p-8 shadow-[0_24px_60px_-15px_rgba(15,23,42,0.18)] will-change-transform"
+              className={`relative z-30 w-full bg-white border border-slate-300/90 rounded-[28px] p-7 sm:p-8 shadow-[0_24px_60px_-15px_rgba(15,23,42,0.18)] will-change-transform ${
+                !isDocked ? 'cursor-default select-none' : ''
+              }`}
             >
-            <form className="space-y-4 relative z-10 flex flex-col h-full" onSubmit={handleSubmit}>
+            <form
+              className={`space-y-4 relative z-10 flex flex-col h-full ${
+                !isDocked ? 'pointer-events-none select-none' : ''
+              }`}
+              onSubmit={handleSubmit}
+            >
               
               {/* Feedback Alert Banner */}
               {status === 'success' && (
@@ -467,9 +500,11 @@ export function Contact() {
                   value={name}
                   onChange={(e) => handleFieldChange(setName, e.target.value)}
                   disabled={isSubmitting}
+                  readOnly={!isDocked}
+                  tabIndex={isDocked ? 0 : -1}
                   placeholder="Your Name" 
                   required
-                  className="w-full bg-slate-50 border border-slate-300 rounded-[14px] px-5 py-3.5 text-slate-950 font-medium placeholder:text-slate-600 focus:outline-none focus:border-[#7c3aed] focus:bg-white focus:ring-2 focus:ring-[#7c3aed]/20 transition-all text-[14px] disabled:opacity-60"
+                  className={`w-full bg-slate-50 border border-slate-300 rounded-[14px] px-5 py-3.5 text-slate-950 font-medium placeholder:text-slate-600 focus:outline-none focus:border-[#7c3aed] focus:bg-white focus:ring-2 focus:ring-[#7c3aed]/20 transition-all text-[14px] disabled:opacity-60 ${!isDocked ? 'cursor-default' : ''}`}
                 />
               </div>
               <div>
@@ -478,9 +513,11 @@ export function Contact() {
                   value={email}
                   onChange={(e) => handleFieldChange(setEmail, e.target.value)}
                   disabled={isSubmitting}
+                  readOnly={!isDocked}
+                  tabIndex={isDocked ? 0 : -1}
                   placeholder="Your Email" 
                   required
-                  className="w-full bg-slate-50 border border-slate-300 rounded-[14px] px-5 py-3.5 text-slate-950 font-medium placeholder:text-slate-600 focus:outline-none focus:border-[#7c3aed] focus:bg-white focus:ring-2 focus:ring-[#7c3aed]/20 transition-all text-[14px] disabled:opacity-60"
+                  className={`w-full bg-slate-50 border border-slate-300 rounded-[14px] px-5 py-3.5 text-slate-950 font-medium placeholder:text-slate-600 focus:outline-none focus:border-[#7c3aed] focus:bg-white focus:ring-2 focus:ring-[#7c3aed]/20 transition-all text-[14px] disabled:opacity-60 ${!isDocked ? 'cursor-default' : ''}`}
                 />
               </div>
               <div>
@@ -489,9 +526,11 @@ export function Contact() {
                   value={subject}
                   onChange={(e) => handleFieldChange(setSubject, e.target.value)}
                   disabled={isSubmitting}
+                  readOnly={!isDocked}
+                  tabIndex={isDocked ? 0 : -1}
                   placeholder="Subject" 
                   required
-                  className="w-full bg-slate-50 border border-slate-300 rounded-[14px] px-5 py-3.5 text-slate-950 font-medium placeholder:text-slate-600 focus:outline-none focus:border-[#7c3aed] focus:bg-white focus:ring-2 focus:ring-[#7c3aed]/20 transition-all text-[14px] disabled:opacity-60"
+                  className={`w-full bg-slate-50 border border-slate-300 rounded-[14px] px-5 py-3.5 text-slate-950 font-medium placeholder:text-slate-600 focus:outline-none focus:border-[#7c3aed] focus:bg-white focus:ring-2 focus:ring-[#7c3aed]/20 transition-all text-[14px] disabled:opacity-60 ${!isDocked ? 'cursor-default' : ''}`}
                 />
               </div>
               <div className="flex-1">
@@ -499,17 +538,24 @@ export function Contact() {
                   value={message}
                   onChange={(e) => handleFieldChange(setMessage, e.target.value)}
                   disabled={isSubmitting}
+                  readOnly={!isDocked}
+                  tabIndex={isDocked ? 0 : -1}
                   placeholder="Your Message" 
                   required
                   rows={5}
-                  className="w-full h-full min-h-[140px] bg-slate-50 border border-slate-300 rounded-[14px] px-5 py-3.5 text-slate-950 font-medium placeholder:text-slate-600 focus:outline-none focus:border-[#7c3aed] focus:bg-white focus:ring-2 focus:ring-[#7c3aed]/20 transition-all text-[14px] resize-none disabled:opacity-60"
+                  className={`w-full h-full min-h-[140px] bg-slate-50 border border-slate-300 rounded-[14px] px-5 py-3.5 text-slate-950 font-medium placeholder:text-slate-600 focus:outline-none focus:border-[#7c3aed] focus:bg-white focus:ring-2 focus:ring-[#7c3aed]/20 transition-all text-[14px] resize-none disabled:opacity-60 ${!isDocked ? 'cursor-default' : ''}`}
                 ></textarea>
               </div>
               
               <button 
                 type="submit" 
-                disabled={isSubmitting}
-                className="w-full mt-2 py-4 rounded-[14px] bg-gradient-to-r from-[#FF6B00] via-[#E11D48] to-[#7C3AED] text-white font-bold hover:opacity-95 hover:shadow-lg hover:shadow-pink-500/25 active:scale-[0.99] transition-all shadow-md text-[14px] cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                disabled={isSubmitting || !isDocked}
+                tabIndex={isDocked ? 0 : -1}
+                className={`w-full mt-2 py-4 rounded-[14px] bg-gradient-to-r from-[#FF6B00] via-[#E11D48] to-[#7C3AED] text-white font-bold transition-all shadow-md text-[14px] flex items-center justify-center gap-2 ${
+                  !isDocked
+                    ? 'cursor-default pointer-events-none'
+                    : 'hover:opacity-95 hover:shadow-lg hover:shadow-pink-500/25 active:scale-[0.99] cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed'
+                }`}
               >
                 {isSubmitting ? (
                   <>
