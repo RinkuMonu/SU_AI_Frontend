@@ -175,6 +175,13 @@ export default function RootLayout({
             `,
           }}
         />
+        <Script
+          id="dhandagrow-theme-init"
+          strategy="beforeInteractive"
+          dangerouslySetInnerHTML={{
+            __html: `try{if(localStorage.getItem('dhandagrow_theme')==='light'){document.documentElement.classList.add('light-theme');}}catch(e){}`,
+          }}
+        />
         <SmoothScrollProvider>
           <SecurityShield />
           <LanguageProvider>
