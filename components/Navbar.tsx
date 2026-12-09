@@ -468,23 +468,23 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
                   aria-label={siteDark ? 'Switch to light theme' : 'Switch to dark theme'}
                   onClick={handleToggleSiteTheme}
                   className={cn(
-                    'relative w-[56px] h-[30px] rounded-full p-0.5 flex items-center justify-between px-1.5 border transition-colors duration-300 cursor-pointer shrink-0',
+                    'relative w-[56px] h-[30px] rounded-full p-0.5 flex items-center justify-between px-1.5 border-[1.5px] transition-colors duration-300 cursor-pointer shrink-0',
                     siteDark
-                      ? 'bg-slate-800 border-purple-400/40 shadow-inner'
-                      : 'bg-amber-50 border-slate-200 shadow-xs'
+                      ? 'bg-slate-800 border-purple-400/70 hover:border-purple-300 shadow-inner'
+                      : 'bg-slate-100 border-slate-400/85 hover:border-slate-600 shadow-xs'
                   )}
                   title={siteDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
                 >
                   <Sun
                     className={cn(
                       'w-3.5 h-3.5 transition-all duration-300 relative z-10',
-                      siteDark ? 'text-slate-400 scale-75 opacity-55' : 'text-amber-500 scale-100 opacity-100'
+                      siteDark ? 'text-slate-400 scale-75 opacity-60' : 'text-amber-600 scale-100 opacity-100'
                     )}
                   />
                   <Moon
                     className={cn(
                       'w-3.5 h-3.5 transition-all duration-300 relative z-10',
-                      siteDark ? 'text-indigo-300 scale-100 opacity-100' : 'text-slate-400 scale-75 opacity-55'
+                      siteDark ? 'text-indigo-200 scale-100 opacity-100' : 'text-slate-600 scale-80 opacity-85'
                     )}
                   />
 
@@ -493,10 +493,10 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
                     animate={{ x: siteDark ? 26 : 0 }}
                     transition={{ type: 'spring', stiffness: 460, damping: 28 }}
                     className={cn(
-                      'absolute left-0.5 top-0.5 w-[24px] h-[24px] rounded-full flex items-center justify-center shadow-sm z-20',
+                      'absolute left-0.5 top-0.5 w-[23px] h-[23px] rounded-full flex items-center justify-center shadow-sm z-20',
                       siteDark
-                        ? 'bg-gradient-to-br from-indigo-600 to-purple-700 text-white'
-                        : 'bg-white border border-amber-200 text-amber-500'
+                        ? 'bg-gradient-to-br from-indigo-500 to-purple-600 border border-white/30 text-white'
+                        : 'bg-white border-[1.5px] border-amber-400 text-amber-600'
                     )}
                   >
                     <motion.span
