@@ -102,7 +102,7 @@ export const socialService = {
   async getConnectUrl(platform: 'instagram' | 'facebook' | 'linkedin'): Promise<string> {
     let endpoint = `/api/v1/social/connect/${platform}`;
     if (platform === 'instagram') {
-      endpoint = '/api/instagram/connect';
+      endpoint = '/api/v1/instagram/connect';
     } else if (platform === 'facebook') {
       endpoint = '/api/v1/facebook/connect';
     } else if (platform === 'linkedin') {

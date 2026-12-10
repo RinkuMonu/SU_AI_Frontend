@@ -284,7 +284,7 @@ export default function FacebookIntegrationPage() {
 
           if (tokenToUse) {
             try {
-              const saveRes = await api.post('/api/facebook/save-token', {
+              const saveRes = await api.post('/api/v1/facebook/save-token', {
                 access_token: finalPageToken || tokenToUse,
                 fb_page_id: finalPageId || undefined,
                 fb_page_name: finalPageName || undefined,
@@ -332,7 +332,7 @@ export default function FacebookIntegrationPage() {
     // 2. Load existing connection details from backend
     async function loadFacebookStatus() {
       try {
-        const res = await api.get('/api/facebook/status');
+        const res = await api.get('/api/v1/facebook/status');
         if (res.data && res.data.connected) {
           setIsConnected(true);
           if (res.data.fb_page_id) setFbPageId(res.data.fb_page_id);
@@ -353,7 +353,7 @@ export default function FacebookIntegrationPage() {
 
           // Check token publish permissions
           try {
-            const verifyRes = await api.get('/api/facebook/verify-token');
+            const verifyRes = await api.get('/api/v1/facebook/verify-token');
             if (verifyRes.data && verifyRes.data.valid && !verifyRes.data.has_publish_permission) {
               setTokenPermissionWarning("Your Facebook Page Token is missing the 'pages_manage_posts' permission. While connected, publishing to Facebook will fail. Please generate a token with 'pages_manage_posts' permission.");
             } else {
@@ -428,7 +428,7 @@ export default function FacebookIntegrationPage() {
         params.append('frontend_url', cleanFrontendUrl);
       }
       const queryStr = params.toString() ? `?${params.toString()}` : '';
-      const endpoint = `/api/facebook/connect${queryStr}`;
+      const endpoint = `/api/v1/facebook/connect${queryStr}`;
       
       const res = await api.get(endpoint);
       const authUrl = res.data.authorization_url || res.data.url;
@@ -490,8 +490,8 @@ export default function FacebookIntegrationPage() {
         throw new Error(graphData.error.message);
       }
 
-      // 2. Server-side discovery fallback via /api/facebook/save-token
-      const backendRes = await api.post('/api/facebook/save-token', {
+      // 2. Server-side discovery fallback via /api/v1/facebook/save-token
+      const backendRes = await api.post('/api/v1/facebook/save-token', {
         access_token: tokenToUse,
         fb_page_id: fbPageId || undefined,
         user_access_token: fbUserToken || undefined
@@ -606,7 +606,7 @@ export default function FacebookIntegrationPage() {
 
     setIsDisconnecting(true);
     try {
-      await api.post('/api/facebook/disconnect');
+      await api.post('/api/v1/facebook/disconnect');
       FacebookService.clearStoredCredentials();
       setIsConnected(false);
       setFbToken("");

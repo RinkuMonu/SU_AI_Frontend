@@ -322,7 +322,7 @@ export const OnboardingService = {
 
   // ─── Marketplace Seller Onboarding Endpoints ───
   saveMarketplacePlatforms: async (payload: SavePlatformsPayload): Promise<any> => {
-    const response = await api.post('/api/v1/onboarding/marketplace-seller/platforms', {
+    const response = await api.post('/api/v1/onboarding/platforms', {
       ...payload,
       onboarding_source: 'marketplace_seller',
     });
@@ -335,7 +335,7 @@ export const OnboardingService = {
   ): Promise<any> => {
     const website_url = typeof payloadOrUrl === 'string' ? payloadOrUrl : (payloadOrUrl?.website_url || '');
     const isSkip = typeof payloadOrUrl === 'string' ? skip : Boolean(payloadOrUrl?.skip_website ?? payloadOrUrl?.skip);
-    const response = await api.post('/api/v1/onboarding/marketplace-seller/website', {
+    const response = await api.post('/api/v1/onboarding/platforms/website', {
       website_url,
       skip: isSkip,
       skip_website: isSkip,
@@ -345,7 +345,7 @@ export const OnboardingService = {
 
   getMarketplaceState: async (): Promise<any> => {
     try {
-      const response = await api.get('/api/v1/onboarding/marketplace-seller/state');
+      const response = await api.get('/api/v1/onboarding/platforms');
       return response.data?.data || response.data;
     } catch (_) {
       return null;
@@ -354,7 +354,7 @@ export const OnboardingService = {
 
   // ─── Wholesale / B2B Onboarding Endpoints ───
   saveWholesalePlatforms: async (payload: SavePlatformsPayload): Promise<any> => {
-    const response = await api.post('/api/v1/onboarding/wholesale-b2b/platforms', {
+    const response = await api.post('/api/v1/onboarding/platforms', {
       ...payload,
       onboarding_source: 'wholesale_b2b',
     });
@@ -367,7 +367,7 @@ export const OnboardingService = {
   ): Promise<any> => {
     const website_url = typeof payloadOrUrl === 'string' ? payloadOrUrl : (payloadOrUrl?.website_url || '');
     const isSkip = typeof payloadOrUrl === 'string' ? skip : Boolean(payloadOrUrl?.skip_website ?? payloadOrUrl?.skip);
-    const response = await api.post('/api/v1/onboarding/wholesale-b2b/website', {
+    const response = await api.post('/api/v1/onboarding/platforms/website', {
       website_url,
       skip: isSkip,
       skip_website: isSkip,
@@ -377,7 +377,7 @@ export const OnboardingService = {
 
   getWholesaleState: async (): Promise<any> => {
     try {
-      const response = await api.get('/api/v1/onboarding/wholesale-b2b/state');
+      const response = await api.get('/api/v1/onboarding/platforms');
       return response.data?.data || response.data;
     } catch (_) {
       return null;
@@ -404,15 +404,10 @@ export const OnboardingService = {
 
   skipSocialOnboarding: async (): Promise<any> => {
     try {
-      const response = await api.post('/api/v1/social/onboarding/skip', {});
+      const response = await api.post('/api/v1/social/skip', {});
       return response.data?.data || response.data;
     } catch (_) {
-      try {
-        const fallback = await api.post('/api/v1/social/skip', {});
-        return fallback.data?.data || fallback.data;
-      } catch {
-        return null;
-      }
+      return null;
     }
   },
 

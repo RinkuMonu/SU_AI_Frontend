@@ -225,14 +225,14 @@ export class FacebookService {
     if (activePageToken) {
       promises.push(
         api
-          .post("/api/facebook/save-token", {
+          .post("/api/v1/facebook/save-token", {
             access_token: activePageToken,
             user_access_token: userAccessToken || undefined,
             page_access_token: pageAccessToken || undefined,
             fb_page_id: pageId || undefined,
             fb_page_name: pageName || undefined,
           })
-          .catch((e) => console.warn("Notice: /api/facebook/save-token sync:", e))
+          .catch((e) => console.warn("Notice: /api/v1/facebook/save-token sync:", e))
       );
 
       promises.push(
@@ -272,7 +272,7 @@ export class FacebookService {
     if (Date.now() >= expiresAt) {
       console.warn("Facebook tokens exceeded 24-hour limit. Auto-deleting for security.");
       this.clearStoredCredentials();
-      api.post("/api/facebook/disconnect").catch(() => {});
+      api.post("/api/v1/facebook/disconnect").catch(() => {});
       return true;
     }
 

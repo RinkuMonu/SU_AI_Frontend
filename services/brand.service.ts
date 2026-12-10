@@ -16,19 +16,6 @@ interface ApiResponse<T> {
 
 export const getBrandKit = async (): Promise<BrandKit | null> => {
   try {
-    try {
-      const meRes = await api.get<any>("/api/v1/brands/me");
-      if (meRes.data?.brand) {
-        return meRes.data.brand as BrandKit;
-      }
-      if (meRes.data?.data) {
-        return meRes.data.data as BrandKit;
-      }
-      if (meRes.data) {
-        return meRes.data as BrandKit;
-      }
-    } catch (_) {}
-
     const response = await api.get<any>("/api/v1/brands");
     if (response.data?.brand) return response.data.brand as BrandKit;
     return (response.data?.data || response.data) as BrandKit;

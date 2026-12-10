@@ -792,8 +792,8 @@ export default function AIPostPage() {
 
     try {
       const endpoint = platformTarget === 'instagram' 
-        ? "/api/v1/instagram/publish-image" 
-        : "/api/v1/facebook/publish-image";
+        ? "/api/v1/instagram/post" 
+        : "/api/v1/facebook/post";
 
       const effectiveImageUrl = generatedPost?.image_url || generatedPost?.media_url;
 
