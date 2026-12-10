@@ -229,7 +229,7 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
     : '/login/user';
 
   const isLightNav = isLightPage || isScrolled;
-  const isDarkScrolledNav = isLightNav && siteDark && pathname === '/';
+  const isDarkScrolledNav = isLightNav && siteDark;
 
   const textColorClass = isDarkScrolledNav
     ? 'text-slate-200 hover:text-white'

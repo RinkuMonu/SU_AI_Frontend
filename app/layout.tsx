@@ -45,7 +45,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
+    <html lang="en" className="light" suppressHydrationWarning>
       <body className={`${inter.variable} ${roboto.variable} font-sans antialiased bg-background text-foreground min-h-screen`} suppressHydrationWarning>
         <Script
           id="anti-screenshare-early"
@@ -182,7 +182,7 @@ export default function RootLayout({
           id="dhandagrow-theme-init"
           strategy="beforeInteractive"
           dangerouslySetInnerHTML={{
-            __html: `try{if(localStorage.getItem('dhandagrow_theme')==='light'){document.documentElement.classList.add('light-theme');}}catch(e){}`,
+            __html: `try{var t=localStorage.getItem('dhandagrow_theme');if(t==='dark'){document.documentElement.classList.add('dark');document.documentElement.classList.remove('light');}else{document.documentElement.classList.remove('dark');document.documentElement.classList.add('light');}}catch(e){}`,
           }}
         />
         <SmoothScrollProvider>

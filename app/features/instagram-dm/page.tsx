@@ -7,7 +7,7 @@ import { MessageCircle, Sparkles, Users, Smartphone, ShieldCheck, Zap } from 'lu
 
 export default function InstagramDMPage() {
   return (
-    <main className="min-h-screen overflow-x-clip bg-slate-50 text-slate-900 font-sans selection:bg-pink-500/30">
+    <main className="min-h-screen overflow-x-clip bg-slate-50 dark:bg-background text-slate-900 dark:text-white font-sans selection:bg-pink-500/30">
       <Navbar />
       
       {/* Hero Section */}
@@ -15,17 +15,17 @@ export default function InstagramDMPage() {
         <div className="flex flex-col lg:flex-row items-center gap-10 lg:gap-16 relative">
           
           <div className="w-full lg:w-1/2 relative z-10 min-w-0">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-pink-100 border border-pink-200 mb-5 sm:mb-6">
-              <MessageCircle className="w-4 h-4 text-pink-600 shrink-0" />
-              <span className="text-xs font-bold text-pink-700 uppercase tracking-wider">Instagram DM AI</span>
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-pink-100 dark:bg-pink-500/20 border border-pink-200 dark:border-pink-400/30 mb-5 sm:mb-6">
+              <MessageCircle className="w-4 h-4 text-pink-600 dark:text-pink-300 shrink-0" />
+              <span className="text-xs font-bold text-pink-700 dark:text-pink-200 uppercase tracking-wider">Instagram DM AI</span>
             </div>
             
-            <h1 className="text-3xl min-[375px]:text-[34px] sm:text-5xl lg:text-[52px] font-semibold mb-4 sm:mb-5 tracking-tight text-slate-900 leading-[1.15]">
+            <h1 className="text-3xl min-[375px]:text-[34px] sm:text-5xl lg:text-[52px] font-semibold mb-4 sm:mb-5 tracking-tight text-slate-900 dark:text-white leading-[1.15]">
               Turn followers into <br className="hidden sm:inline" />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 font-semibold">paying customers.</span>
             </h1>
             
-            <p className="text-sm sm:text-base md:text-[17px] text-slate-600 leading-relaxed mb-7 sm:mb-9 font-normal max-w-xl">
+            <p className="text-sm sm:text-base md:text-[17px] text-slate-600 dark:text-slate-200 leading-relaxed mb-7 sm:mb-9 font-normal max-w-xl">
               Don&apos;t lose sales because you replied too late. Our AI instantly answers DMs, recommends products, sends payment links, and books appointments 24/7 directly inside Instagram.
             </p>
             
@@ -35,18 +35,18 @@ export default function InstagramDMPage() {
               </Button>
             </div>
 
-            <div className="grid grid-cols-3 gap-3 sm:gap-6 mt-8 sm:mt-12 pt-7 sm:pt-10 border-t border-slate-200">
+            <div className="grid grid-cols-3 gap-3 sm:gap-6 mt-8 sm:mt-12 pt-7 sm:pt-10 border-t border-slate-200 dark:border-white/15">
                <div>
-                 <h4 className="text-xl sm:text-3xl font-semibold text-slate-900 mb-0.5 sm:mb-1">0s</h4>
-                 <p className="text-[11px] sm:text-sm font-medium text-slate-500 leading-snug">Response Time</p>
+                 <h4 className="text-xl sm:text-3xl font-semibold text-slate-900 dark:text-white mb-0.5 sm:mb-1">0s</h4>
+                 <p className="text-[11px] sm:text-sm font-medium text-slate-500 dark:text-slate-300 leading-snug">Response Time</p>
                </div>
                <div>
-                 <h4 className="text-xl sm:text-3xl font-semibold text-slate-900 mb-0.5 sm:mb-1">3x</h4>
-                 <p className="text-[11px] sm:text-sm font-medium text-slate-500 leading-snug">More Conversions</p>
+                 <h4 className="text-xl sm:text-3xl font-semibold text-slate-900 dark:text-white mb-0.5 sm:mb-1">3x</h4>
+                 <p className="text-[11px] sm:text-sm font-medium text-slate-500 dark:text-slate-300 leading-snug">More Conversions</p>
                </div>
                <div>
-                 <h4 className="text-xl sm:text-3xl font-semibold text-slate-900 mb-0.5 sm:mb-1">24/7</h4>
-                 <p className="text-[11px] sm:text-sm font-medium text-slate-500 leading-snug">Availability</p>
+                 <h4 className="text-xl sm:text-3xl font-semibold text-slate-900 dark:text-white mb-0.5 sm:mb-1">24/7</h4>
+                 <p className="text-[11px] sm:text-sm font-medium text-slate-500 dark:text-slate-300 leading-snug">Availability</p>
                </div>
             </div>
           </div>
@@ -112,59 +112,59 @@ export default function InstagramDMPage() {
       </section>
 
       {/* Deep Dive Features */}
-      <section className="py-14 sm:py-20 bg-white border-t border-slate-100">
+      <section className="py-14 sm:py-20 bg-white dark:bg-background border-t border-slate-100 dark:border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10 sm:mb-14">
-            <h2 className="text-2xl sm:text-3xl md:text-[36px] font-semibold tracking-tight mb-3 text-slate-900 leading-tight">More than just an auto-responder.</h2>
-            <p className="text-slate-500 text-sm sm:text-base max-w-2xl mx-auto">
+            <h2 className="text-2xl sm:text-3xl md:text-[36px] font-semibold tracking-tight mb-3 text-slate-900 dark:text-white leading-tight">More than just an auto-responder.</h2>
+            <p className="text-slate-500 dark:text-slate-300 text-sm sm:text-base max-w-2xl mx-auto">
               Our AI actually understands context, reads your product catalog, and closes sales like a human salesperson.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 lg:gap-8">
-            <div className="group relative overflow-hidden flex flex-col sm:flex-row gap-4 sm:gap-5 p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-slate-50 to-white border border-slate-200/80 hover:shadow-xl hover:shadow-pink-500/10 hover:border-pink-300 hover:-translate-y-1 transition-all duration-300">
-              <div className="w-12 h-12 sm:w-14 sm:h-14 bg-pink-100 rounded-2xl flex items-center justify-center shrink-0">
-                <Smartphone className="w-5 h-5 sm:w-6 sm:h-6 text-pink-600" />
+            <div className="group relative overflow-hidden flex flex-col sm:flex-row gap-4 sm:gap-5 p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-slate-50 to-white dark:from-[#2c1854] dark:to-[#180d2e] border border-slate-200/80 dark:border-white/15 hover:shadow-xl hover:shadow-pink-500/10 hover:border-pink-300 hover:-translate-y-1 transition-all duration-300">
+              <div className="w-12 h-12 sm:w-14 sm:h-14 bg-pink-100 dark:bg-pink-500/20 rounded-2xl flex items-center justify-center shrink-0">
+                <Smartphone className="w-5 h-5 sm:w-6 sm:h-6 text-pink-600 dark:text-pink-300" />
               </div>
               <div className="min-w-0">
-                <h3 className="text-base sm:text-lg font-semibold text-slate-900 mb-1.5 group-hover:text-pink-600 transition-colors">Comment to DM</h3>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                <h3 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white mb-1.5 group-hover:text-pink-600 dark:group-hover:text-pink-300 transition-colors">Comment to DM</h3>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-200 leading-relaxed">
                   When someone comments &quot;Price&quot; or &quot;Link&quot; on your reel, the AI automatically likes their comment, replies to it, and sends the exact product link straight to their DM.
                 </p>
               </div>
             </div>
 
-            <div className="group relative overflow-hidden flex flex-col sm:flex-row gap-4 sm:gap-5 p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-slate-50 to-white border border-slate-200/80 hover:shadow-xl hover:shadow-purple-500/10 hover:border-purple-300 hover:-translate-y-1 transition-all duration-300">
-              <div className="w-12 h-12 sm:w-14 sm:h-14 bg-purple-100 rounded-2xl flex items-center justify-center shrink-0">
-                <Users className="w-5 h-5 sm:w-6 sm:h-6 text-purple-600" />
+            <div className="group relative overflow-hidden flex flex-col sm:flex-row gap-4 sm:gap-5 p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-slate-50 to-white dark:from-[#2c1854] dark:to-[#180d2e] border border-slate-200/80 dark:border-white/15 hover:shadow-xl hover:shadow-purple-500/10 hover:border-purple-300 hover:-translate-y-1 transition-all duration-300">
+              <div className="w-12 h-12 sm:w-14 sm:h-14 bg-purple-100 dark:bg-purple-500/20 rounded-2xl flex items-center justify-center shrink-0">
+                <Users className="w-5 h-5 sm:w-6 sm:h-6 text-purple-600 dark:text-purple-300" />
               </div>
               <div className="min-w-0">
-                <h3 className="text-base sm:text-lg font-semibold text-slate-900 mb-1.5 group-hover:text-purple-600 transition-colors">Lead Qualification</h3>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                <h3 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white mb-1.5 group-hover:text-purple-600 dark:group-hover:text-purple-300 transition-colors">Lead Qualification</h3>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-200 leading-relaxed">
                   The AI can ask a series of questions to qualify leads (e.g., &quot;What&apos;s your budget?&quot; or &quot;When do you need this?&quot;), collect their phone number, and save it to your CRM.
                 </p>
               </div>
             </div>
 
-            <div className="group relative overflow-hidden flex flex-col sm:flex-row gap-4 sm:gap-5 p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-slate-50 to-white border border-slate-200/80 hover:shadow-xl hover:shadow-indigo-500/10 hover:border-indigo-300 hover:-translate-y-1 transition-all duration-300">
-              <div className="w-12 h-12 sm:w-14 sm:h-14 bg-indigo-100 rounded-2xl flex items-center justify-center shrink-0">
-                <ShieldCheck className="w-5 h-5 sm:w-6 sm:h-6 text-indigo-600" />
+            <div className="group relative overflow-hidden flex flex-col sm:flex-row gap-4 sm:gap-5 p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-slate-50 to-white dark:from-[#2c1854] dark:to-[#180d2e] border border-slate-200/80 dark:border-white/15 hover:shadow-xl hover:shadow-indigo-500/10 hover:border-indigo-300 hover:-translate-y-1 transition-all duration-300">
+              <div className="w-12 h-12 sm:w-14 sm:h-14 bg-indigo-100 dark:bg-indigo-500/20 rounded-2xl flex items-center justify-center shrink-0">
+                <ShieldCheck className="w-5 h-5 sm:w-6 sm:h-6 text-indigo-600 dark:text-indigo-300" />
               </div>
               <div className="min-w-0">
-                <h3 className="text-base sm:text-lg font-semibold text-slate-900 mb-1.5 group-hover:text-indigo-600 transition-colors">Human Handoff</h3>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                <h3 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white mb-1.5 group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors">Human Handoff</h3>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-200 leading-relaxed">
                   If a customer is angry or asks a highly complex question the AI doesn&apos;t know, it instantly pauses itself and notifies you or your human support team to take over.
                 </p>
               </div>
             </div>
 
-            <div className="group relative overflow-hidden flex flex-col sm:flex-row gap-4 sm:gap-5 p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-slate-50 to-white border border-slate-200/80 hover:shadow-xl hover:shadow-pink-500/10 hover:border-pink-300 hover:-translate-y-1 transition-all duration-300">
-              <div className="w-12 h-12 sm:w-14 sm:h-14 bg-pink-100 rounded-2xl flex items-center justify-center shrink-0">
-                <Zap className="w-5 h-5 sm:w-6 sm:h-6 text-pink-600" />
+            <div className="group relative overflow-hidden flex flex-col sm:flex-row gap-4 sm:gap-5 p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-slate-50 to-white dark:from-[#2c1854] dark:to-[#180d2e] border border-slate-200/80 dark:border-white/15 hover:shadow-xl hover:shadow-pink-500/10 hover:border-pink-300 hover:-translate-y-1 transition-all duration-300">
+              <div className="w-12 h-12 sm:w-14 sm:h-14 bg-pink-100 dark:bg-pink-500/20 rounded-2xl flex items-center justify-center shrink-0">
+                <Zap className="w-5 h-5 sm:w-6 sm:h-6 text-pink-600 dark:text-pink-300" />
               </div>
               <div className="min-w-0">
-                <h3 className="text-base sm:text-lg font-semibold text-slate-900 mb-1.5 group-hover:text-pink-600 transition-colors">Payment Integration</h3>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                <h3 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white mb-1.5 group-hover:text-pink-600 dark:group-hover:text-pink-300 transition-colors">Payment Integration</h3>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-200 leading-relaxed">
                   Stop losing customers by sending them to a complicated website. The AI generates and sends Razorpay or Stripe payment links directly inside the chat.
                 </p>
               </div>
@@ -212,11 +212,11 @@ export default function InstagramDMPage() {
       {/* CTA */}
       <FeatureShowcaseSection feature="instagram-dm" />
       <FeatureExpansionSections feature="instagram-dm" />
-      <section className="py-14 sm:py-20 bg-white text-center">
+      <section className="py-14 sm:py-20 bg-white dark:bg-background text-center">
          <div className="max-w-3xl mx-auto px-4 sm:px-6">
-           <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight mb-4 text-slate-900">Ready to put your Instagram on autopilot?</h2>
-           <p className="text-sm sm:text-base md:text-lg text-slate-500 mb-7 sm:mb-9">Set it up once in 5 minutes. Watch the sales roll in.</p>
-           <Button size="lg" className="w-full sm:w-auto h-12 sm:h-14 px-8 sm:px-10 text-sm sm:text-base rounded-full bg-slate-900 text-white font-semibold hover:bg-slate-800 shadow-xl" asChild>
+           <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight mb-4 text-slate-900 dark:text-white">Ready to put your Instagram on autopilot?</h2>
+           <p className="text-sm sm:text-base md:text-lg text-slate-500 dark:text-slate-300 mb-7 sm:mb-9">Set it up once in 5 minutes. Watch the sales roll in.</p>
+           <Button size="lg" className="w-full sm:w-auto h-12 sm:h-14 px-8 sm:px-10 text-sm sm:text-base rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-semibold hover:bg-slate-800 dark:hover:bg-slate-100 shadow-xl" asChild>
              <a href="/download">Get Started Free</a>
            </Button>
          </div>

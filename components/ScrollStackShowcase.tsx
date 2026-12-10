@@ -260,7 +260,7 @@ function CardVisualMockup({
         <div className="grid grid-cols-2 gap-3">
           <div className="rounded-xl border border-dashed border-slate-300 bg-white p-4 flex flex-col justify-between min-h-[132px]">
             <span className="text-[10px] font-mono uppercase text-slate-400">Raw Upload</span>
-            <div className="my-2 h-14 rounded-lg bg-slate-100 flex items-center justify-center text-xs font-mono text-slate-500">
+            <div className="my-2 min-h-[3.5rem] px-3 py-2 rounded-lg bg-slate-100 flex items-center justify-center text-center text-xs font-mono text-slate-500">
               IMG_2041.JPG
             </div>
             <span className="text-[11px] text-slate-500">Desk snapshot</span>
@@ -268,7 +268,7 @@ function CardVisualMockup({
 
           <div className="rounded-xl border border-purple-200 bg-gradient-to-br from-[#321367] to-[#4f219e] p-4 text-white flex flex-col justify-between min-h-[132px]">
             <span className="text-[10px] font-mono uppercase text-purple-200">AI Studio Render</span>
-            <div className="my-2 h-14 rounded-lg bg-white/10 border border-white/15 flex items-center justify-center text-xs font-semibold">
+            <div className="my-2 min-h-[3.5rem] px-3 py-2 rounded-lg bg-white/10 border border-white/15 flex items-center justify-center text-center text-xs font-semibold">
               Warm Marble + Sunlight
             </div>
             <span className="text-[11px] text-emerald-300">Label locked 99.2% ✓</span>
@@ -391,7 +391,7 @@ function StackedDeckCard({
 
   return (
     <div
-      className="sticky w-full"
+      className="lg:sticky w-full"
       style={{
         top: `${76 + idx * 18}px`,
         zIndex: 10 + idx,
@@ -402,7 +402,7 @@ function StackedDeckCard({
           scale,
           transformOrigin: 'top center',
         }}
-        className={`relative rounded-[26px] border ${themeCfg.border} ${themeCfg.cardBg} shadow-lg overflow-hidden will-change-transform`}
+        className={`relative rounded-2xl sm:rounded-[26px] border ${themeCfg.border} ${themeCfg.cardBg} shadow-lg overflow-hidden will-change-transform max-lg:!transform-none`}
       >
         <motion.div
           style={{ opacity: overlayOpacity }}
@@ -410,7 +410,7 @@ function StackedDeckCard({
         />
 
         <div
-          className={`flex items-center px-6 sm:px-8 py-3.5 border-b ${themeCfg.divider}`}
+          className={`flex items-center px-4 sm:px-8 py-3 sm:py-3.5 border-b ${themeCfg.divider}`}
         >
           <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
             <span className="w-3 h-3 rounded-full bg-[#FF5F57] ring-1 ring-black/10" />
@@ -419,7 +419,7 @@ function StackedDeckCard({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 p-6 sm:p-8 lg:p-10 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 lg:gap-8 p-4 sm:p-8 lg:p-10 items-stretch">
           <div className="lg:col-span-7 flex flex-col justify-between gap-5">
             <div className="space-y-3">
               <h3
@@ -510,7 +510,7 @@ export function ScrollStackShowcase() {
           </p>
         </div>
 
-        <div ref={containerRef} className="relative flex flex-col gap-12 sm:gap-16 pb-10">
+        <div ref={containerRef} className="relative flex flex-col gap-6 sm:gap-12 lg:gap-16 pb-6 sm:pb-10">
           {STACK_CARDS.map((card, idx) => (
             <StackedDeckCard
               key={card.id}

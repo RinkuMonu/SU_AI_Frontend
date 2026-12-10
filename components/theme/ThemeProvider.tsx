@@ -11,13 +11,13 @@ interface ThemeContextType {
 }
 
 const ThemeContext = createContext<ThemeContextType>({
-  theme: 'dark',
+  theme: 'light',
   toggleTheme: () => {},
   setTheme: () => {},
 });
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>('dark');
+  const [theme, setThemeState] = useState<Theme>('light');
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -28,11 +28,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         setThemeState(savedTheme);
         applyThemeClass(savedTheme);
       } else {
-        // Default to dark mode
-        applyThemeClass('dark');
+        // Default to light mode
+        applyThemeClass('light');
       }
     } catch {
-      applyThemeClass('dark');
+      applyThemeClass('light');
     }
     setMounted(true);
   }, []);

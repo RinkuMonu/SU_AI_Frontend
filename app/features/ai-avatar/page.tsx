@@ -108,27 +108,27 @@ export default function AIAvatarPage() {
   const selectedActor = WORKFLOW_ACTORS[selectedActorIndex] ?? WORKFLOW_ACTORS[1];
 
   return (
-    <main className="min-h-screen overflow-x-clip bg-slate-50 selection:bg-blue-200 selection:text-blue-900 font-sans">
+    <main className="min-h-screen overflow-x-clip bg-slate-50 dark:bg-background selection:bg-blue-200 selection:text-blue-900 font-sans">
       <Navbar />
 
       {/* Hero Section (Video Studio Vibe) */}
       <section className="pt-24 sm:pt-28 lg:pt-32 pb-10 sm:pb-12 lg:pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto flex flex-col-reverse lg:flex-row items-center gap-8 lg:gap-10">
         <div className="w-full lg:w-1/2 flex flex-col items-start text-left relative z-10 min-w-0">
-          <div className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-blue-100/50 border border-blue-200 mb-5 sm:mb-6 max-w-full">
-            <Video className="w-4 h-4 text-blue-600 shrink-0" />
-            <span className="text-xs sm:text-sm font-semibold text-blue-700 tracking-wide">
+          <div className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-blue-100/50 dark:bg-blue-500/20 border border-blue-200 dark:border-blue-400/30 mb-5 sm:mb-6 max-w-full">
+            <Video className="w-4 h-4 text-blue-600 dark:text-blue-300 shrink-0" />
+            <span className="text-xs sm:text-sm font-semibold text-blue-700 dark:text-blue-200 tracking-wide">
               AI Spokesperson Studio
             </span>
           </div>
 
-          <h1 className="text-[28px] min-[375px]:text-3xl sm:text-4xl lg:text-[42px] xl:text-[48px] font-bold text-slate-900 mb-4 sm:mb-6 tracking-tight leading-[1.12]">
+          <h1 className="text-[28px] min-[375px]:text-3xl sm:text-4xl lg:text-[42px] xl:text-[48px] font-bold text-slate-900 dark:text-white mb-4 sm:mb-6 tracking-tight leading-[1.12]">
             Your Brand&apos;s <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400">
               New Face.
             </span>
           </h1>
 
-          <p className="text-sm sm:text-base lg:text-[17px] text-slate-600 leading-relaxed max-w-lg font-medium mb-6 sm:mb-8">
+          <p className="text-sm sm:text-base lg:text-[17px] text-slate-600 dark:text-slate-200 leading-relaxed max-w-lg font-medium mb-6 sm:mb-8">
             Create professional presenter videos in minutes. Just type your script, choose an AI actor (or clone yourself!), and let our engine generate a studio-quality video with perfect lip-sync.
           </p>
 
@@ -153,14 +153,14 @@ export default function AIAvatarPage() {
         {/* Interactive Video Player */}
         <div className="w-full lg:w-1/2 relative min-w-0">
           <div className="absolute -inset-4 bg-gradient-to-br from-blue-500/20 to-indigo-500/20 blur-2xl rounded-[40px] z-0 pointer-events-none" />
-          <div className="relative z-10 bg-white rounded-[24px] sm:rounded-[32px] p-2 sm:p-3 shadow-2xl border border-slate-100">
+          <div className="relative z-10 bg-white dark:bg-surface rounded-[24px] sm:rounded-[32px] p-2 sm:p-3 shadow-2xl border border-slate-100 dark:border-white/15">
             <div
               onClick={togglePlay}
               className="relative aspect-video rounded-2xl sm:rounded-3xl overflow-hidden bg-slate-900 group cursor-pointer"
             >
               <video
                 ref={videoRef}
-                src="/reels/businessman_founder_speech.mp4"
+                src="/videos/dhandagrow-demo.mp4"
                 poster="/images/ai-avatar-hero-poster.jpg"
                 playsInline
                 preload="metadata"
@@ -268,7 +268,7 @@ export default function AIAvatarPage() {
                 type="button"
                 onClick={togglePlay}
                 aria-label={isPlaying ? 'Pause video' : 'Play video'}
-                className="w-9 h-9 sm:w-8 sm:h-8 rounded-full bg-slate-100 hover:bg-blue-100 text-slate-700 hover:text-blue-600 flex items-center justify-center shrink-0 transition-colors duration-200 cursor-pointer"
+                className="w-9 h-9 sm:w-8 sm:h-8 rounded-full bg-slate-100 dark:bg-white/10 hover:bg-blue-100 dark:hover:bg-blue-500/20 text-slate-700 dark:text-white hover:text-blue-600 dark:hover:text-blue-300 flex items-center justify-center shrink-0 transition-colors duration-200 cursor-pointer"
               >
                 {isPlaying ? (
                   <Pause className="w-3.5 h-3.5 fill-current" />

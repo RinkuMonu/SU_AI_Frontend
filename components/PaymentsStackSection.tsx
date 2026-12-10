@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
+import { useLanguage } from '@/context/LanguageContext';
 
 import {
   Zap,
@@ -519,7 +520,7 @@ const sectionsData: SectionCategory[] = [
     label: 'Threads',
     badge: 'Viral Conversational Growth',
     description: 'Tap into Meta’s fast-growing text community with AI-written viral hooks, hot takes, and effortless Instagram audience cross-pollination.',
-    themeColor: '#101010',
+    themeColor: '#94A3B8',
     themeGradient: 'linear-gradient(135deg, #2a2a2a 0%, #101010 60%, #000000 100%)',
     icon: ThreadsIcon,
     subItems: [
@@ -888,7 +889,7 @@ const sectionsData: SectionCategory[] = [
     label: 'X',
     badge: 'Viral Threads & Thought Leadership',
     description: 'Build an authoritative industry brand on X with AI-written viral threads, breaking news hooks, and 24/7 automated lead funnels.',
-    themeColor: '#0F1419',
+    themeColor: '#94A3B8',
     themeGradient: 'linear-gradient(135deg, #2c3540 0%, #0F1419 60%, #000000 100%)',
     icon: XTwitterIcon,
     subItems: [
@@ -1986,7 +1987,20 @@ function CategoryStackedRow({
 }
 
 export function PaymentsStackSection() {
+  const { language } = useLanguage();
   const [activeTab, setActiveTab] = useState<TabType>('facebook');
+
+  const hindiChannelLabels: Record<TabType, string> = {
+    facebook: 'फेसबुक',
+    instagram: 'इंस्टाग्राम',
+    linkedin: 'लिंक्डइन',
+    threads: 'थ्रेड्स',
+    snapchat: 'स्नैपचैट',
+    pinterest: 'पिंटरेस्ट',
+    twitter: 'एक्स (X)',
+    telegram: 'टेलीग्राम',
+    youtube: 'यूट्यूब',
+  };
   const [activeCardId, setActiveCardId] = useState<string>('facebook-ads');
   const isClickScrollingRef = useRef(false);
   const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -2199,7 +2213,9 @@ export function PaymentsStackSection() {
                       />
                     )}
                     <category.icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 relative z-10 shrink-0 pointer-events-none" />
-                    <span className="relative z-10 pointer-events-none">{category.label}</span>
+                    <span className="relative z-10 pointer-events-none">
+                      {language === 'hi' ? hindiChannelLabels[category.id] : category.label}
+                    </span>
                   </button>
                 </React.Fragment>
               );

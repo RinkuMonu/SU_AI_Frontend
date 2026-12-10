@@ -1,5 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap');
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --color-primary-50: #fae8ff;
@@ -56,26 +57,26 @@
 :root {
   color-scheme: dark;
   --font-roboto: 'Roboto', sans-serif;
-  --background: #071023;
+  --background: #221242;
   --foreground: #FFFFFF;
   
   --brand-purple: #BE32FF;
   --brand-pink: #F0449B;
   --brand-coral: #FC9A5D;
 
-  --surface: #0B1630;
-  --surface-secondary: #101D3A;
-  --surface-elevated: #142343;
+  --surface: #2c1854;
+  --surface-secondary: #371f66;
+  --surface-elevated: #43277a;
 
   --text-primary: #FFFFFF;
-  --text-secondary: #CBD5E1;
-  --text-muted: #94A3B8;
+  --text-secondary: #E2E8F0;
+  --text-muted: #CBD5E1;
 
-  --card: #0B1630;
+  --card: #21123d;
   --card-foreground: #FFFFFF;
-  --border: rgba(255, 255, 255, 0.08);
-  --muted: #101D3A;
-  --muted-foreground: #94A3B8;
+  --border: rgba(255, 255, 255, 0.12);
+  --muted: #2a184d;
+  --muted-foreground: #CBD5E1;
 }
 
 html.light {

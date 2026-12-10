@@ -300,7 +300,7 @@ export function Features() {
   }, [currentVideoUrl, phase]);
 
   return (
-    <section id="features" className="w-full max-w-full pt-5 sm:pt-8 lg:pt-8 pb-6 sm:pb-12 lg:pb-14 bg-gradient-to-b from-[#f9faff] via-white to-[#f8f9fe] border-y border-slate-100 relative overflow-hidden select-none scroll-mt-20">
+    <section id="features" className="w-full max-w-full pt-5 sm:pt-8 lg:pt-8 pb-6 sm:pb-12 lg:pb-14 bg-gradient-to-b from-[#f9faff] via-white to-[#f8f9fe] dark:from-background dark:via-background dark:to-background border-y border-slate-100 dark:border-white/10 relative overflow-hidden select-none scroll-mt-20">
       <div id="ai-reels" className="absolute -top-24 left-0" />
 
       {/* Soft Ambient Glow in White Theme */}
@@ -325,14 +325,14 @@ export function Features() {
           >
 
             {/* Top Badge */}
-            <div className="inline-flex flex-wrap items-center gap-2 max-w-full px-2.5 sm:px-3.5  py-1.5 rounded-full bg-white border border-slate-200/90 shadow-2xs mb-3 sm:mb-4">
+            <div className="inline-flex flex-wrap items-center gap-2 max-w-full px-2.5 sm:px-3.5  py-1.5 rounded-full bg-white dark:bg-white/10 border border-slate-200/90 dark:border-white/15 shadow-2xs mb-3 sm:mb-4">
               <Sparkles className="w-4 h-4 text-[#FF6B00]" />
               <span className="text-xs sm:text-[13px] font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#FF6B00] via-[#E11D48] to-[#7C3AED]">
                 AI Reel Generator & Multi-Channel Publisher
               </span>
             </div>
             {/* High-Contrast White Theme Headline */}
-            <h2 className=" text-[24px] min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-5xl font-black text-slate-900 leading-tight mb-3 tracking-tight break-words">
+            <h2 className=" text-[24px] min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white leading-tight mb-3 tracking-tight break-words">
               Create & Auto-Publish <br className="hidden sm:inline" />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FF6B00] via-[#E11D48] to-[#7C3AED]">
                 High-Converting AI Reels
@@ -340,30 +340,30 @@ export function Features() {
             </h2>
 
             {/* Subtitle */}
-            <p className="text-[13px] min-[375px]:text-sm  md:text-base text-slate-600 mb-5 sm:mb-7  leading-relaxed font-medium w-full max-w-xl">
+            <p className="text-[13px] min-[375px]:text-sm  md:text-base text-slate-600 dark:text-white mb-5 sm:mb-7  leading-relaxed font-medium w-full max-w-xl">
               From clothing brands and business founders to top influencers — watch our AI turn creative prompts into 9:16 vertical reels and auto-publish them across Instagram, Facebook, and LinkedIn.
             </p>
 
             {/* Studio Card (Purely animated autonomous display) */}
-            <div className="w-full min-w-0 max-w-xl bg-white border border-slate-200/90 rounded-xl min-[375px]:rounded-2xl sm:rounded-3xl p-2.5 min-[375px]:p-3  sm:p-5 lg:p-6 shadow-[0_12px_40px_rgba(124,58,237,0.06),0_2px_8px_rgba(0,0,0,0.02)] transition-all">
+            <div className="w-full min-w-0 max-w-xl bg-white dark:bg-surface border border-slate-200/90 dark:border-white/15 rounded-xl min-[375px]:rounded-2xl sm:rounded-3xl p-2.5 min-[375px]:p-3  sm:p-5 lg:p-6 shadow-[0_12px_40px_rgba(124,58,237,0.06),0_2px_8px_rgba(0,0,0,0.02)] transition-all">
 
               {/* Studio Card Header */}
               <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center  sm:justify-between mb-3">
 
-                <label className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                <label className="text-xs font-bold text-slate-700 dark:text-white uppercase tracking-wider flex items-center gap-1.5">
                   <Wand2 className="w-3.5 h-3.5 text-[#7C3AED]" />
                   Creative Video Prompt
                 </label>
 
                 {/* Active Category Chip */}
-                <span className="text-[10px] sm:text-[11px] font-bold px-2.5 py-1 rounded-full bg-purple-50 text-[#7C3AED] border border-purple-200/70 max-w-full break-words">
+                <span className="text-[10px] sm:text-[11px] font-bold px-2.5 py-1 rounded-full bg-purple-50 dark:bg-purple-500/20 text-[#7C3AED] dark:text-purple-200 border border-purple-200/70 dark:border-purple-400/30 max-w-full break-words">
                   {activePreset.category}
                 </span>
               </div>
 
               {/* Auto-Typing Textarea Mockup */}
               <div className="relative mb-4">
-                <div className="w-full min-h-[96px] p-3 sm:p-4 bg-slate-50/80 border border-slate-200 rounded-xl sm:rounded-2xl text-slate-900 text-sm font-medium leading-relaxed shadow-inner break-words [overflow-wrap:anywhere]">
+                <div className="w-full min-h-[96px] p-3 sm:p-4 bg-slate-50/80 dark:bg-white/5 border border-slate-200 dark:border-white/15 rounded-xl sm:rounded-2xl text-slate-900 dark:text-white text-sm font-medium leading-relaxed shadow-inner break-words [overflow-wrap:anywhere]">
                   <span>{displayedText}</span>
                   {phase === 'typing' && (
                     <span className="inline-block w-1.5 h-4 ml-1 bg-[#7C3AED] animate-pulse align-middle" />
@@ -380,7 +380,7 @@ export function Features() {
                       key={preset.id}
                       className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${isActive
                         ? 'bg-purple-600 text-white shadow-sm shadow-purple-500/20'
-                        : 'bg-slate-100 text-slate-600 border border-slate-200/60'
+                        : 'bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-white border border-slate-200/60 dark:border-white/15'
                         }`}
                     >
                       <span>{preset.label}</span>
