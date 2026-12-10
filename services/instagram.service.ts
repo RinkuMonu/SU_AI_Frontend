@@ -81,14 +81,17 @@ export class InstagramService {
         }
       }
 
-      // 2. Synchronize business profile fields
-      try {
-        await api.put("/api/v1/businesses/me", {
-          ig_account_id: accountId ?? "",
-          ig_access_token: accessToken ?? "",
-        });
-      } catch (err) {
-        console.warn("Notice: /api/v1/businesses/me Instagram sync failed:", err);
+      // 2. Synchronize business profile fields (only send non-empty values so existing tokens aren't wiped)
+      const bizPayload: Record<string, string> = {};
+      if (accountId) bizPayload.ig_account_id = accountId;
+      if (accessToken) bizPayload.ig_access_token = accessToken;
+
+      if (Object.keys(bizPayload).length > 0) {
+        try {
+          await api.put("/api/v1/businesses/me", bizPayload);
+        } catch (err) {
+          console.warn("Notice: /api/v1/businesses/me Instagram sync failed:", err);
+        }
       }
     }
   }
@@ -107,12 +110,9 @@ export class InstagramService {
 
     if (syncBackend) {
       try {
-        await api.put("/api/v1/businesses/me", {
-          ig_account_id: "",
-          ig_access_token: "",
-        });
+        await api.post("/api/instagram/disconnect");
       } catch (err) {
-        console.warn("Notice: /api/v1/businesses/me Instagram clear failed:", err);
+        console.warn("Notice: /api/instagram/disconnect failed:", err);
       }
     }
   }
