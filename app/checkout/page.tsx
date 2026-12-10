@@ -52,6 +52,7 @@ function CheckoutContent() {
   const [paymentMode, setPaymentMode] = useState<"ALL" | "AUTOPAY">(paramMode);
   const [sessionId, setSessionId] = useState<string>(paramSessionId);
   const [orderId, setOrderId] = useState<string>(paramOrderId);
+  const [checkoutEnv, setCheckoutEnv] = useState<"production" | "sandbox">("production");
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [phone, setPhone] = useState<string>("");
@@ -94,6 +95,7 @@ function CheckoutContent() {
     try {
       let activeSession = sessionId;
       let activeOrder = orderId;
+      let activeEnv: "production" | "sandbox" = checkoutEnv;
 
       // If we don't have a session ID yet, generate one via backend
       if (!activeSession) {
@@ -106,6 +108,8 @@ function CheckoutContent() {
 
         activeSession = (createRes.payment_session_id || createRes.subscription_session_id || "").trim();
         activeOrder = createRes.order_id || createRes.subscription_id || "";
+        activeEnv = createRes.environment || "production";
+        setCheckoutEnv(activeEnv);
 
         // Direct Cashfree hosted URL redirection (no intermediate page)
         if (createRes.payment_url && createRes.payment_url.includes("cashfree.com")) {
@@ -130,14 +134,15 @@ function CheckoutContent() {
 
       // If activeSession is a Cashfree subscription session, redirect directly to hosted checkout
       if (activeSession.startsWith("sub_session_")) {
-        window.location.href = `https://api.cashfree.com/checkout/subscriptions?pt=${encodeURIComponent(activeSession)}`;
+        const subHost = activeEnv === "sandbox" ? "https://sandbox.cashfree.com" : "https://api.cashfree.com";
+        window.location.href = `${subHost}/checkout/subscriptions?pt=${encodeURIComponent(activeSession)}`;
         return;
       }
 
       // Launch Cashfree SDK checkout
       const result = await launchCashfreeCheckout({
         paymentSessionId: activeSession,
-        environment: "production",
+        environment: activeEnv,
         redirectTarget: "_self",
       });
 
