@@ -353,7 +353,7 @@ export default function SubscriptionPage() {
 
           <Link
             href="/subscription/transactions"
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-text-muted hover:text-white bg-surface border border-border hover:border-brand-purple/40 transition-all cursor-pointer shadow-sm"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white bg-[#0B1630] border border-white/10 hover:border-brand-purple/40 transition-all cursor-pointer shadow-sm"
           >
             <FileText className="w-3.5 h-3.5 text-brand-purple" />
             <span>Transaction &amp; AutoPay</span>
@@ -361,7 +361,7 @@ export default function SubscriptionPage() {
 
           <Link
             href="/subscription/credits"
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-text-muted hover:text-white bg-surface border border-border hover:border-brand-purple/40 transition-all cursor-pointer shadow-sm"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:text-white bg-[#0B1630] border border-white/10 hover:border-brand-purple/40 transition-all cursor-pointer shadow-sm"
           >
             <Zap className="w-3.5 h-3.5 text-brand-purple fill-brand-purple" />
             <span>Credit</span>
@@ -371,7 +371,7 @@ export default function SubscriptionPage() {
             onClick={handleGenerateReport}
             disabled={generatingReport}
             variant="outline"
-            className="border-border hover:bg-surface-elevated text-white text-xs shrink-0 flex items-center gap-1.5 cursor-pointer"
+            className="border-white/15 bg-[#0B1630] hover:bg-[#142343] text-white text-xs shrink-0 flex items-center gap-1.5 cursor-pointer"
           >
             {generatingReport ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin text-purple-400" />
@@ -407,9 +407,9 @@ export default function SubscriptionPage() {
 
       {/* Overview Cards Section */}
       <div className="grid gap-3 sm:gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card className="bg-surface border-border shadow-md">
+        <Card className="bg-[#0B1630] border-white/10 shadow-md">
           <CardHeader className="pb-1.5 pt-3.5 px-4 sm:pt-5 sm:px-6">
-            <CardTitle className="text-[11px] sm:text-xs font-medium text-text-muted uppercase tracking-wider">Current Active Plan</CardTitle>
+            <CardTitle className="text-[11px] sm:text-xs font-medium text-slate-400 uppercase tracking-wider">Current Active Plan</CardTitle>
           </CardHeader>
           <CardContent className="px-4 pb-3.5 sm:px-6 sm:pb-5">
             <div className="text-lg sm:text-2xl font-bold text-white uppercase flex items-center gap-2">
@@ -418,16 +418,16 @@ export default function SubscriptionPage() {
                 {subscription.status}
               </span>
             </div>
-            <p className="text-xs text-text-muted mt-1.5 flex items-center gap-1">
+            <p className="text-xs text-slate-400 mt-1.5 flex items-center gap-1">
               Active Tier: <span className="font-semibold text-white">{subscription.plan_details?.name || currentPlanId}</span>
             </p>
           </CardContent>
         </Card>
 
-        <Card className="bg-surface border-border shadow-md relative overflow-hidden">
+        <Card className="bg-[#0B1630] border-white/10 shadow-md relative overflow-hidden">
           <div className="absolute right-0 top-0 w-16 h-16 bg-brand-purple/10 rounded-bl-full blur-xl pointer-events-none" />
           <CardHeader className="pb-2">
-            <CardTitle className="text-xs font-medium text-text-muted uppercase tracking-wider">
+            <CardTitle className="text-xs font-medium text-slate-400 uppercase tracking-wider">
               Credits Remaining
             </CardTitle>
           </CardHeader>
@@ -435,7 +435,7 @@ export default function SubscriptionPage() {
             <div className="text-3xl font-bold text-brand-purple flex items-center gap-2">
               <Zap className="h-6 w-6 fill-brand-purple" />
               {subscription.credits_remaining}
-              <span className="text-sm text-text-muted font-normal">
+              <span className="text-sm text-slate-400 font-normal">
                 / {subscription.credits_total ?? subscription.plan_details?.credits ?? 0}
               </span>
             </div>
@@ -449,41 +449,41 @@ export default function SubscriptionPage() {
           </CardContent>
         </Card>
 
-        <Card className="bg-surface border-border shadow-md">
+        <Card className="bg-[#0B1630] border-white/10 shadow-md">
           <CardHeader className="pb-2">
-            <CardTitle className="text-xs font-medium text-text-muted uppercase tracking-wider">Posts Generated</CardTitle>
+            <CardTitle className="text-xs font-medium text-slate-400 uppercase tracking-wider">Posts Generated</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-white">
               {subscription.usage?.posts_created ?? 0}
-              <span className="text-sm text-text-muted font-normal ml-1">
+              <span className="text-sm text-slate-400 font-normal ml-1">
                 /{" "}
                 {subscription.plan_details?.post_limit === -1
                   ? "∞"
                   : (subscription.plan_details?.post_limit ?? 0)}
               </span>
             </div>
-            <p className="text-xs text-text-muted mt-1.5">
+            <p className="text-xs text-slate-400 mt-1.5">
               Available this monthly cycle
             </p>
           </CardContent>
         </Card>
 
-        <Card className="bg-surface border-border shadow-md">
+        <Card className="bg-[#0B1630] border-white/10 shadow-md">
           <CardHeader className="pb-2">
-            <CardTitle className="text-xs font-medium text-text-muted uppercase tracking-wider">Reels Generated</CardTitle>
+            <CardTitle className="text-xs font-medium text-slate-400 uppercase tracking-wider">Reels Generated</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-white">
               {subscription.usage?.reels_created ?? 0}
-              <span className="text-sm text-text-muted font-normal ml-1">
+              <span className="text-sm text-slate-400 font-normal ml-1">
                 /{" "}
                 {subscription.plan_details?.reel_limit === -1
                   ? "∞"
                   : (subscription.plan_details?.reel_limit ?? 0)}
               </span>
             </div>
-            <p className="text-xs text-text-muted mt-1.5">
+            <p className="text-xs text-slate-400 mt-1.5">
               AI videos created
             </p>
           </CardContent>

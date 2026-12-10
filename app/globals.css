@@ -511,6 +511,37 @@ html.light select option {
   color: #0F172A;
 }
 
+/* Dashboard shell is always dark-themed; isolate it from landing-page light mode overrides */
+.dashboard-dark-scope,
+html.light .dashboard-dark-scope {
+  color-scheme: dark;
+  --background: #071023;
+  --foreground: #FFFFFF;
+  --brand-purple: #BE32FF;
+  --brand-pink: #F0449B;
+  --brand-coral: #FC9A5D;
+  --surface: #0B1630;
+  --surface-secondary: #101D3A;
+  --surface-elevated: #142343;
+  --text-primary: #FFFFFF;
+  --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8;
+  --card: #0B1630;
+  --card-foreground: #FFFFFF;
+  --border: rgba(255, 255, 255, 0.08);
+  --muted: #101D3A;
+  --muted-foreground: #94A3B8;
+}
+
+html.light .dashboard-dark-scope select {
+  color-scheme: dark;
+}
+
+html.light .dashboard-dark-scope select option {
+  background-color: #0B1630;
+  color: #FFFFFF;
+}
+
 
 .font-roboto, [data-font="roboto"] {
   font-family: var(--font-roboto), 'Roboto', sans-serif !important;

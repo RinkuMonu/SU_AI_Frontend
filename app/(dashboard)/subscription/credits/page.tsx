@@ -18,7 +18,6 @@ import {
   CheckCircle2,
   AlertCircle,
   Loader2,
-  Calendar,
   Crown,
   FileText,
 } from "lucide-react";
@@ -26,7 +25,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { subscriptionService } from "@/services/subscription.service";
 import { Subscription, CreditTransaction } from "@/types/subscription";
-import { SubscriptionHeaderNav } from "@/components/plans/SubscriptionHeaderNav";
 
 export default function CreditUsagePage() {
   const [subscription, setSubscription] = useState<Subscription | null>(null);
@@ -208,14 +206,59 @@ export default function CreditUsagePage() {
           </p>
         </div>
 
-        <SubscriptionHeaderNav
-          activeTab="credits"
-          onRefresh={fetchCreditData}
-          refreshing={loading}
-          exportLabel="Export JSON"
-          onExport={openExportDialog}
-          showGetCredits
-        />
+        {/* Navigation Tabs & Quick Actions */}
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href="/subscription"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-text-muted hover:text-white bg-surface border border-border hover:border-brand-purple/40 transition-all cursor-pointer shadow-sm"
+          >
+            <Crown className="w-3.5 h-3.5 text-brand-purple" />
+            <span>Plan</span>
+          </Link>
+
+          <Link
+            href="/subscription/transactions"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-text-muted hover:text-white bg-surface border border-border hover:border-brand-purple/40 transition-all cursor-pointer shadow-sm"
+          >
+            <FileText className="w-3.5 h-3.5 text-brand-purple" />
+            <span>Transaction &amp; AutoPay</span>
+          </Link>
+
+          <Link
+            href="/subscription/credits"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-white bg-brand-purple/20 border border-brand-purple/50 shadow-sm transition-all"
+          >
+            <Zap className="w-3.5 h-3.5 text-brand-purple fill-brand-purple" />
+            <span>Credit</span>
+          </Link>
+
+          <Link
+            href="/subscription#available-plans-section"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-amber-300 bg-amber-500/10 border border-amber-500/30 hover:bg-amber-500/20 transition-all cursor-pointer"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+            <span>Get Credits</span>
+          </Link>
+
+          <Button
+            variant="outline"
+            onClick={fetchCreditData}
+            disabled={loading}
+            className="border-white/10 bg-white/[0.04] hover:bg-white/[0.08] text-white text-xs cursor-pointer h-9 px-3 ml-1"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${loading ? "animate-spin" : ""}`} />
+            <span>Refresh</span>
+          </Button>
+
+          <Button
+            variant="outline"
+            onClick={openExportDialog}
+            className="border-purple-500/30 bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 text-xs cursor-pointer h-9 px-3"
+          >
+            <Download className="w-3.5 h-3.5 mr-1.5 text-purple-400" />
+            <span>Export JSON</span>
+          </Button>
+        </div>
       </div>
 
       {error && (
@@ -638,4 +681,3 @@ export default function CreditUsagePage() {
     </div>
   );
 }
-
