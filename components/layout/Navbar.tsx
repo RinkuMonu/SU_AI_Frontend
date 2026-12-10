@@ -20,12 +20,16 @@ import {
   Mail,
   ShieldCheck,
   Headphones,
-  Compass
+  Compass,
+  X,
+  Loader2,
+  ArrowUpRight
 } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { userService } from "@/services/user.service";
 import { businessService } from "@/services/business.service";
 import { notificationsService, UserNotificationItem } from "@/services/notifications.service";
+import { searchService, SearchResultItem, QuickPageItem } from "@/services/search.service";
 import { useSidebar } from "@/components/layout/SidebarContext";
 import { isMobileViewport, startDashboardTour } from "@/components/tour/DashboardTour";
 import { sanitizeUserNames } from "@/lib/user-name";
@@ -40,7 +44,15 @@ export function Navbar() {
   
   const notifDropdownRef = useRef<HTMLDivElement>(null);
   const profileDropdownRef = useRef<HTMLDivElement>(null);
+  const searchDropdownRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const fetchedProfileUserRef = useRef<string | null>(null);
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [searchGroups, setSearchGroups] = useState<Record<string, SearchResultItem[]>>({});
+  const [activeSearchIndex, setActiveSearchIndex] = useState(0);
 
   // Fetch fresh profile once per session user to sync real name, avatar & contact details
   useEffect(() => {
@@ -97,12 +109,21 @@ export function Navbar() {
       if (profileDropdownRef.current && !profileDropdownRef.current.contains(target)) {
         setShowProfileMenu(false);
       }
+      if (searchDropdownRef.current && !searchDropdownRef.current.contains(target)) {
+        setSearchOpen(false);
+      }
     }
     
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         setShowNotifications(false);
         setShowProfileMenu(false);
+        setSearchOpen(false);
+      }
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        searchInputRef.current?.focus();
+        setSearchOpen(true);
       }
     }
 
@@ -177,6 +198,63 @@ export function Navbar() {
 
   const isBusiness = user?.role === 'business' || user?.role === 'businessman' || user?.accountType === 'business';
 
+  const matchedPages: QuickPageItem[] = searchService.filterPages(
+    searchQuery,
+    isBusiness ? 'business' : (user?.role || 'business')
+  );
+
+  useEffect(() => {
+    const trimmed = searchQuery.trim();
+    if (!trimmed) {
+      setSearchGroups({});
+      setSearchLoading(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    setSearchLoading(true);
+
+    const timer = setTimeout(async () => {
+      try {
+        const res = await searchService.globalSearch(trimmed, 5, controller.signal);
+        if (!controller.signal.aborted) {
+          setSearchGroups(res?.groups || {});
+          setSearchLoading(false);
+        }
+      } catch (err: any) {
+        if (err?.name !== "CanceledError" && err?.code !== "ERR_CANCELED") {
+          setSearchGroups({});
+          setSearchLoading(false);
+        }
+      }
+    }, 280);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [searchQuery]);
+
+  const flattenedSearchResults: Array<{ id: string; title: string; subtitle?: string | null; route: string; group: string }> = [
+    ...matchedPages.map((p) => ({ id: p.id, title: p.title, subtitle: p.subtitle, route: p.route, group: "Pages & Tools" })),
+    ...Object.entries(searchGroups).flatMap(([groupKey, items]) =>
+      items.map((item) => ({
+        id: `${groupKey}-${item.id}`,
+        title: item.title,
+        subtitle: item.subtitle,
+        route: item.route,
+        group: groupKey.charAt(0).toUpperCase() + groupKey.slice(1),
+      }))
+    ),
+  ];
+
+  const handleSelectSearchResult = (route: string) => {
+    setSearchOpen(false);
+    setSearchQuery("");
+    setSearchGroups({});
+    router.push(route);
+  };
+
   // Resolve avatar URL from all possible backend property names
   const avatarUrl = 
     user?.image || 
@@ -244,13 +322,104 @@ export function Navbar() {
 
       <div className="flex flex-1 gap-x-4 self-stretch lg:gap-x-6">
         <div className="flex flex-1 items-center justify-start pr-2 sm:pr-4">
-          <div className="relative w-full max-w-2xl lg:max-w-3xl xl:max-w-4xl hidden sm:flex items-center">
+          <div ref={searchDropdownRef} className="relative w-full max-w-2xl lg:max-w-3xl xl:max-w-4xl hidden sm:flex items-center">
             <Search className="absolute left-3.5 w-4 h-4 text-slate-400 pointer-events-none" />
             <input
+              ref={searchInputRef}
               type="text"
-              placeholder="Search...."
-              className="w-full h-9.5 pl-9 pr-4 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-brand-purple transition-all"
+              value={searchQuery}
+              onFocus={() => setSearchOpen(true)}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setSearchOpen(true);
+                setActiveSearchIndex(0);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "ArrowDown") {
+                  e.preventDefault();
+                  setActiveSearchIndex((prev) =>
+                    flattenedSearchResults.length ? (prev + 1) % flattenedSearchResults.length : 0
+                  );
+                } else if (e.key === "ArrowUp") {
+                  e.preventDefault();
+                  setActiveSearchIndex((prev) =>
+                    flattenedSearchResults.length
+                      ? (prev - 1 + flattenedSearchResults.length) % flattenedSearchResults.length
+                      : 0
+                  );
+                } else if (e.key === "Enter" && flattenedSearchResults[activeSearchIndex]) {
+                  e.preventDefault();
+                  handleSelectSearchResult(flattenedSearchResults[activeSearchIndex].route);
+                }
+              }}
+              placeholder="Search pages, campaigns, influencers... (Ctrl+K)"
+              className="w-full h-9.5 pl-9 pr-9 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-brand-purple transition-all"
             />
+            {searchLoading ? (
+              <Loader2 className="absolute right-3 w-3.5 h-3.5 text-slate-400 animate-spin" />
+            ) : searchQuery ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery("");
+                  setSearchGroups({});
+                  searchInputRef.current?.focus();
+                }}
+                className="absolute right-3 text-slate-400 hover:text-white cursor-pointer"
+                title="Clear search"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            ) : null}
+
+            {searchOpen && searchQuery.trim().length > 0 && (
+              <div className="absolute left-0 right-0 top-full mt-2 max-h-96 overflow-y-auto rounded-2xl border border-white/10 bg-[#0b152c] shadow-2xl z-50 p-2">
+                {flattenedSearchResults.length === 0 && !searchLoading ? (
+                  <div className="px-3 py-6 text-center text-xs text-slate-400">
+                    No results found for &ldquo;{searchQuery.trim()}&rdquo;
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {Array.from(new Set(flattenedSearchResults.map((r) => r.group))).map((groupName) => (
+                      <div key={groupName}>
+                        <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                          {groupName}
+                        </div>
+                        <div className="space-y-0.5">
+                          {flattenedSearchResults
+                            .filter((r) => r.group === groupName)
+                            .map((item) => {
+                              const idx = flattenedSearchResults.findIndex((x) => x.id === item.id);
+                              const isActive = idx === activeSearchIndex;
+                              return (
+                                <button
+                                  key={item.id}
+                                  type="button"
+                                  onMouseEnter={() => setActiveSearchIndex(idx)}
+                                  onClick={() => handleSelectSearchResult(item.route)}
+                                  className={`w-full flex items-center justify-between gap-3 px-3 py-2 rounded-xl text-left transition-colors cursor-pointer ${
+                                    isActive
+                                      ? "bg-purple-500/20 text-white"
+                                      : "text-slate-200 hover:bg-white/[0.06]"
+                                  }`}
+                                >
+                                  <div className="min-w-0">
+                                    <div className="text-xs font-medium truncate">{item.title}</div>
+                                    {item.subtitle && (
+                                      <div className="text-[11px] text-slate-400 truncate">{item.subtitle}</div>
+                                    )}
+                                  </div>
+                                  <ArrowUpRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                </button>
+                              );
+                            })}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
         <div className="flex items-center gap-x-3 sm:gap-x-4 lg:gap-x-6">
