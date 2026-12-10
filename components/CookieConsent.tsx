@@ -102,7 +102,7 @@ export function CookieConsent() {
     <div
       role="dialog"
       aria-label="Cookie consent"
-      className="fixed bottom-4 left-4 right-4 sm:left-6 sm:right-auto sm:max-w-md z-[9999] rounded-2xl rounded-bl-sm bg-gradient-to-br from-[#0e172e]/95 via-[#0B1222]/95 to-[#160f29]/95 backdrop-blur-xl border border-purple-500/35 p-4 sm:p-5 text-white shadow-[0_25px_70px_rgba(109,40,217,0.35)] transition-all duration-300"
+      className="fixed bottom-3 left-4 right-4 sm:left-6 sm:right-6 z-[9999] rounded-2xl rounded-bl-sm bg-gradient-to-br from-[#0e172e]/95 via-[#0B1222]/95 to-[#160f29]/95 backdrop-blur-xl border border-purple-500/35 p-3 sm:p-3.5 text-white shadow-[0_25px_70px_rgba(109,40,217,0.35)] transition-all duration-300"
     >
       {/* Speech-bubble tail on bottom-left */}
       <div className="hidden sm:block absolute -left-2 bottom-4 w-4 h-4 rotate-45 bg-[#0B1222] border-l border-b border-purple-500/35 pointer-events-none" />
@@ -126,7 +126,7 @@ export function CookieConsent() {
         </button>
       </div>
 
-      <p className="mt-3 text-xs text-slate-300 leading-relaxed">
+      <p className="mt-2 text-xs text-slate-300 leading-relaxed">
         We use cookies to keep your session secure, remember preferences, and improve your experience. Read our{' '}
         <Link href="/privacy" className="text-purple-300 hover:text-purple-200 underline underline-offset-2">
           Privacy Policy
@@ -135,18 +135,18 @@ export function CookieConsent() {
       </p>
 
       {showCustomize && (
-        <div className="mt-3 space-y-1.5 rounded-xl bg-white/[0.04] border border-white/10 p-3 text-xs">
-          <div className="flex items-center justify-between rounded-lg px-2 -mx-2 py-1 hover:bg-white/[0.06] transition-colors duration-200">
+        <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+          <div className="flex items-center justify-between rounded-xl bg-white/[0.04] border border-white/10 p-3 hover:bg-white/[0.07] hover:border-purple-400/30 transition-all duration-200">
             <div>
               <div className="font-medium text-white">Essential Cookies</div>
-              <div className="text-[11px] text-slate-400">Required for login and core features</div>
+              <div className="text-[11px] text-slate-400">Required for login &amp; core features</div>
             </div>
-            <span className="text-[10px] font-medium text-emerald-300 bg-emerald-500/15 px-2 py-0.5 rounded-full">
+            <span className="text-[10px] font-medium text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-full shrink-0 ml-2">
               Always On
             </span>
           </div>
 
-          <label className="flex items-center justify-between cursor-pointer pt-1.5 border-t border-white/5 rounded-lg px-2 -mx-2 py-1 hover:bg-white/[0.06] transition-colors duration-200">
+          <label className="flex items-center justify-between cursor-pointer rounded-xl bg-white/[0.04] border border-white/10 p-3 hover:bg-white/[0.07] hover:border-purple-400/30 transition-all duration-200">
             <div>
               <div className="font-medium text-white">Analytics</div>
               <div className="text-[11px] text-slate-400">Helps us improve performance</div>
@@ -155,30 +155,30 @@ export function CookieConsent() {
               type="checkbox"
               checked={analytics}
               onChange={(e) => setAnalytics(e.target.checked)}
-              className="accent-purple-500 w-4 h-4 cursor-pointer"
+              className="accent-purple-500 w-4 h-4 cursor-pointer shrink-0 ml-2"
             />
           </label>
 
-          <label className="flex items-center justify-between cursor-pointer pt-1.5 border-t border-white/5 rounded-lg px-2 -mx-2 py-1 hover:bg-white/[0.06] transition-colors duration-200">
+          <label className="flex items-center justify-between cursor-pointer rounded-xl bg-white/[0.04] border border-white/10 p-3 hover:bg-white/[0.07] hover:border-purple-400/30 transition-all duration-200">
             <div>
               <div className="font-medium text-white">Marketing</div>
-              <div className="text-[11px] text-slate-400">Personalized offers and updates</div>
+              <div className="text-[11px] text-slate-400">Personalized offers &amp; updates</div>
             </div>
             <input
               type="checkbox"
               checked={marketing}
               onChange={(e) => setMarketing(e.target.checked)}
-              className="accent-purple-500 w-4 h-4 cursor-pointer"
+              className="accent-purple-500 w-4 h-4 cursor-pointer shrink-0 ml-2"
             />
           </label>
         </div>
       )}
 
-      <div className="mt-4 flex flex-wrap items-center gap-2">
+      <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
         <button
           type="button"
           onClick={handleAcceptAll}
-          className="flex-1 px-3.5 py-2 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs font-semibold shadow-lg shadow-purple-500/30 hover:shadow-purple-500/50 hover:-translate-y-0.5 hover:scale-[1.02] active:scale-95 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] cursor-pointer"
+          className="flex-1 md:flex-none px-6 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs font-semibold shadow-lg shadow-purple-500/30 hover:shadow-purple-500/50 hover:-translate-y-0.5 hover:scale-[1.02] active:scale-95 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] cursor-pointer"
         >
           Accept All
         </button>
@@ -186,7 +186,7 @@ export function CookieConsent() {
           <button
             type="button"
             onClick={handleSavePreferences}
-            className="flex-1 px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 hover:border-purple-400/40 text-white text-xs font-medium hover:-translate-y-0.5 hover:scale-[1.02] active:scale-95 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] cursor-pointer"
+            className="flex-1 md:flex-none px-6 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 hover:border-purple-400/40 text-white text-xs font-medium hover:-translate-y-0.5 hover:scale-[1.02] active:scale-95 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] cursor-pointer"
           >
             Save Preferences
           </button>
@@ -194,7 +194,7 @@ export function CookieConsent() {
           <button
             type="button"
             onClick={handleEssentialOnly}
-            className="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 hover:border-purple-400/40 text-slate-200 text-xs font-medium hover:-translate-y-0.5 hover:scale-[1.02] active:scale-95 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] cursor-pointer"
+            className="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 hover:border-purple-400/40 text-slate-200 text-xs font-medium hover:-translate-y-0.5 hover:scale-[1.02] active:scale-95 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] cursor-pointer"
           >
             Essential Only
           </button>

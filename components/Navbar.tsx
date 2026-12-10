@@ -9,9 +9,12 @@ import {
   ChevronDown,
   Building2,
   LogOut,
-  Bell
+  Sun,
+  Moon
 } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useAuth } from '@/components/auth/AuthProvider';
+import { useTheme } from '@/components/theme/ThemeProvider';
 import { Button } from './ui/button';
 import { cn } from '@/lib/utils';
 import { featuresMenu } from '@/data/features';
@@ -35,15 +38,25 @@ interface NavbarProps {
 }
 
 const emptySubscribe = () => () => {};
+const themeSubscribe = (cb: () => void) => {
+  if (typeof window === 'undefined') return () => {};
+  window.addEventListener('dg-site-theme-change', cb);
+  window.addEventListener('storage', cb);
+  return () => {
+    window.removeEventListener('dg-site-theme-change', cb);
+    window.removeEventListener('storage', cb);
+  };
+};
+const getSiteDarkSnapshot = () => {
+  try {
+    return typeof window !== 'undefined' && localStorage.getItem('dhandagrow_site_theme') === 'dark';
+  } catch {
+    return false;
+  }
+};
 
-function ThemePullCord() {
+function ThemeToggleButton() {
   const [isLight, setIsLight] = useState(false);
-  const [pullY, setPullY] = useState(0);
-  const [scrollBounce, setScrollBounce] = useState(0);
-  const [isDragging, setIsDragging] = useState(false);
-  const startYRef = React.useRef(0);
-  const draggedRef = React.useRef(false);
-  const toggledInDragRef = React.useRef(false);
 
   React.useEffect(() => {
     try {
@@ -53,20 +66,6 @@ function ThemePullCord() {
         document.documentElement.classList.add('light-theme');
       }
     } catch {}
-  }, []);
-
-  React.useEffect(() => {
-    let timeout: ReturnType<typeof setTimeout>;
-    const onScroll = () => {
-      setScrollBounce(14);
-      clearTimeout(timeout);
-      timeout = setTimeout(() => setScrollBounce(0), 180);
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      clearTimeout(timeout);
-    };
   }, []);
 
   const toggleTheme = () => {
@@ -83,96 +82,34 @@ function ThemePullCord() {
     });
   };
 
-  const handlePointerDown = (e: React.PointerEvent) => {
-    e.currentTarget.setPointerCapture(e.pointerId);
-    startYRef.current = e.clientY;
-    draggedRef.current = false;
-    toggledInDragRef.current = false;
-    setIsDragging(true);
-  };
-
-  const handlePointerMove = (e: React.PointerEvent) => {
-    if (!isDragging) return;
-    const delta = Math.max(0, Math.min(44, e.clientY - startYRef.current));
-    if (delta > 6) draggedRef.current = true;
-    if (delta >= 16 && !toggledInDragRef.current) {
-      toggledInDragRef.current = true;
-      toggleTheme();
-    }
-    setPullY(delta);
-  };
-
-  const handlePointerUp = () => {
-    if (!isDragging) return;
-    if (!draggedRef.current && !toggledInDragRef.current) {
-      toggleTheme();
-    }
-    setIsDragging(false);
-    setPullY(0);
-  };
-
   return (
-    <div
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerUp}
-      onPointerCancel={handlePointerUp}
-      title={isLight ? 'Pull to switch to Dark Theme' : 'Pull to switch to Light Theme'}
-      className={`hidden lg:flex flex-col items-center absolute top-full -right-6 z-50 cursor-grab active:cursor-grabbing select-none group origin-top ${
-        isDragging ? '' : 'animate-cord-sway'
+    <button
+      type="button"
+      role="switch"
+      aria-checked={isLight}
+      onClick={toggleTheme}
+      aria-label={isLight ? 'Switch to Dark Theme' : 'Switch to Light Theme'}
+      title={isLight ? 'Switch to Dark Theme' : 'Switch to Light Theme'}
+      className={`relative w-14 h-7 rounded-full p-1 flex items-center border transition-all duration-300 cursor-pointer shrink-0 ${
+        isLight
+          ? 'bg-gradient-to-r from-slate-800 to-slate-900 border-purple-400/50 shadow-md shadow-purple-500/20'
+          : 'bg-gradient-to-r from-amber-400/25 to-orange-400/25 border-amber-400/50 shadow-md shadow-amber-500/20'
       }`}
     >
-      {/* Hanging Chain */}
-      <div
-        className="w-3 origin-top"
-        style={{
-          height: `${170 + pullY + scrollBounce}px`,
-          transition: isDragging ? 'none' : 'height 0.45s cubic-bezier(0.34, 1.56, 0.64, 1)',
-          backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='18' viewBox='0 0 12 18'%3E%3Crect x='3.5' y='1' width='5' height='10' rx='2.5' fill='none' stroke='%23f59e0b' stroke-width='2'/%3E%3Cline x1='6' y1='9' x2='6' y2='17' stroke='%23fbbf24' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")`,
-          backgroundRepeat: 'repeat-y',
-          backgroundPosition: 'center top',
-        }}
-      />
-      {/* Classic Hanging Golden Bell */}
-      <div
-        className={`-mt-1 flex items-center justify-center transition-all duration-300 group-hover:scale-125 ${
+      <span
+        className={`w-5 h-5 rounded-full flex items-center justify-center shadow-md transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
           isLight
-            ? 'drop-shadow-[0_6px_14px_rgba(217,119,6,0.5)]'
-            : 'drop-shadow-[0_0_18px_rgba(251,191,36,0.6)]'
+            ? 'translate-x-7 bg-purple-600 text-white'
+            : 'translate-x-0 bg-amber-400 text-slate-950'
         }`}
       >
-        <svg viewBox="0 0 64 72" className="w-12 h-14" xmlns="http://www.w3.org/2000/svg">
-          {/* Top Ring */}
-          <circle cx="32" cy="10" r="6" fill="none" stroke="#F59E0B" strokeWidth="3.5" />
-          <circle cx="32" cy="12" r="2.5" fill="#FBBF24" />
-          {/* Bell Body */}
-          <path
-            d="M32 15C21 15 16 23 15 35c-.7 8-4.5 13-8 16h50c-3.5-3-7.3-8-8-16-1-12-6-20-17-20z"
-            fill="#F59E0B"
-            stroke="#B45309"
-            strokeWidth="1.5"
-          />
-          {/* Inner Highlight */}
-          <path
-            d="M22 22c-3 4-4 10-4.5 15-.4 4-2 8-4 10"
-            fill="none"
-            stroke="#FEF3C7"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            opacity="0.9"
-          />
-          {/* Flared Rim */}
-          <path
-            d="M7 52c0 3 11.2 5.5 25 5.5S57 55 57 52"
-            fill="#D97706"
-            stroke="#FEF3C7"
-            strokeWidth="1.5"
-          />
-          {/* Clapper */}
-          <ellipse cx="32" cy="61" rx="4" ry="5" fill="#B45309" stroke="#FEF3C7" strokeWidth="1.5" />
-        </svg>
-      </div>
-    </div>
+        {isLight ? (
+          <Moon className="w-3 h-3" />
+        ) : (
+          <Sun className="w-3 h-3" />
+        )}
+      </span>
+    </button>
   );
 }
 
@@ -182,9 +119,16 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
     () => true,
     () => false
   );
+  const siteDark = useSyncExternalStore(
+    themeSubscribe,
+    getSiteDarkSnapshot,
+    () => false
+  );
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isPastHero, setIsPastHero] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isFeaturesOpen, setIsFeaturesOpen] = useState(false);
+  const { setTheme } = useTheme();
   const pathname = usePathname();
   const [prevPathname, setPrevPathname] = useState(pathname);
   const featuresRef = useRef<HTMLDivElement>(null);
@@ -229,11 +173,29 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
   ));
 
   useEffect(() => {
+    document.documentElement.dataset.siteTheme = siteDark ? 'dark' : 'light';
+  }, [siteDark]);
+
+  const handleToggleSiteTheme = () => {
+    const nextDark = !siteDark;
+    const mode = nextDark ? 'dark' : 'light';
+    try {
+      document.documentElement.dataset.siteTheme = mode;
+      localStorage.setItem('dhandagrow_site_theme', mode);
+      window.dispatchEvent(new Event('dg-site-theme-change'));
+    } catch {}
+    setTheme(mode);
+  };
+
+  useEffect(() => {
     const handleScroll = () => {
       const scrollY = window.scrollY || document.documentElement.scrollTop || window.pageYOffset || 0;
       const hash = typeof window !== 'undefined' ? window.location.hash : '';
       const isLightHash = hash === '#pricing' || hash === '#blog' || hash === '#contact';
-      setIsScrolled(scrollY > 20 || isLightHash);
+      const nextScrolled = scrollY > 20 || isLightHash;
+      const nextPastHero = scrollY > 440 || isLightHash || (pathname !== '/' && isLightPage);
+      setIsScrolled((prev) => (prev !== nextScrolled ? nextScrolled : prev));
+      setIsPastHero((prev) => (prev !== nextPastHero ? nextPastHero : prev));
     };
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
@@ -242,7 +204,7 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('hashchange', handleScroll);
     };
-  }, []);
+  }, [pathname, isLightPage]);
 
   const handleAnchorClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     if (href.startsWith('/#') || href.startsWith('#')) {
@@ -267,18 +229,23 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
     : '/login/user';
 
   const isLightNav = isLightPage || isScrolled;
+  const isDarkScrolledNav = isLightNav && siteDark && pathname === '/';
 
-  const textColorClass = isLightNav
-    ? 'text-slate-700 hover:text-slate-950'
-    : 'text-white/80 hover:text-white';
+  const textColorClass = isDarkScrolledNav
+    ? 'text-slate-200 hover:text-white'
+    : isLightNav
+      ? 'text-slate-700 hover:text-slate-950'
+      : 'text-white/80 hover:text-white';
 
-  const pillClass = isLightNav
-    ? (isScrolled
-      ? 'bg-white/95 backdrop-blur-xl border border-slate-200/90 shadow-xl shadow-black/8'
-      : 'bg-white/85 backdrop-blur-md border border-slate-200/80 shadow-sm')
-    : isMobileMenuOpen
-      ? 'bg-[#240f4d]/95 backdrop-blur-xl border border-white/15 shadow-lg lg:bg-transparent lg:border-transparent lg:shadow-none lg:backdrop-blur-none'
-      : 'bg-transparent border border-transparent';
+  const pillClass = isDarkScrolledNav
+    ? 'bg-[#0f172a]/92 backdrop-blur-xl border border-white/15 shadow-xl shadow-black/40'
+    : isLightNav
+      ? (isScrolled
+        ? 'bg-white/95 backdrop-blur-xl border border-slate-200/90 shadow-xl shadow-black/8'
+        : 'bg-white/85 backdrop-blur-md border border-slate-200/80 shadow-sm')
+      : isMobileMenuOpen
+        ? 'bg-[#240f4d]/95 backdrop-blur-xl border border-white/15 shadow-lg lg:bg-transparent lg:border-transparent lg:shadow-none lg:backdrop-blur-none'
+        : 'bg-transparent border border-transparent';
 
   return (
     <header
@@ -301,7 +268,7 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
             alt="DhandaGrow"
             width={120}
             height={32}
-            className={cn(" w-auto h-5  object-contain transition-all duration-300", isLightNav ? "" : "brightness-0 invert")}
+            className={cn(" w-auto h-5  object-contain transition-all duration-300", (isLightNav && !isDarkScrolledNav) ? "" : "brightness-0 invert")}
             style={{ width: "auto", height: "auto" }}
             priority
           />
@@ -483,7 +450,71 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
 
         {/* Desktop CTA */}
         <div className="hidden lg:flex items-center gap-2 sm:gap-2.5">
-          <LanguageSelector align="right" variant={isLightNav ? 'light' : 'dark'} />
+          {/* Animated Theme Slider Toggle (slides out from left of Language button right after Hero) */}
+          <AnimatePresence initial={false}>
+            {isPastHero && (
+              <motion.div
+                key="navbar-theme-slider"
+                initial={{ opacity: 0, width: 0, x: 26 }}
+                animate={{ opacity: 1, width: 'auto', x: 0 }}
+                exit={{ opacity: 0, width: 0, x: 26 }}
+                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                className="overflow-hidden shrink-0"
+              >
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={siteDark}
+                  aria-label={siteDark ? 'Switch to light theme' : 'Switch to dark theme'}
+                  onClick={handleToggleSiteTheme}
+                  className={cn(
+                    'relative w-[56px] h-[30px] rounded-full p-0.5 flex items-center justify-between px-1.5 border-[1.5px] transition-colors duration-300 cursor-pointer shrink-0',
+                    siteDark
+                      ? 'bg-slate-800 border-purple-400/70 hover:border-purple-300 shadow-inner'
+                      : 'bg-slate-100 border-slate-400/85 hover:border-slate-600 shadow-xs'
+                  )}
+                  title={siteDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                >
+                  <Sun
+                    className={cn(
+                      'w-3.5 h-3.5 transition-all duration-300 relative z-10',
+                      siteDark ? 'text-slate-400 scale-75 opacity-60' : 'text-amber-600 scale-100 opacity-100'
+                    )}
+                  />
+                  <Moon
+                    className={cn(
+                      'w-3.5 h-3.5 transition-all duration-300 relative z-10',
+                      siteDark ? 'text-indigo-200 scale-100 opacity-100' : 'text-slate-600 scale-80 opacity-85'
+                    )}
+                  />
+
+                  {/* Sliding Circular Knob with Animated Sun / Moon */}
+                  <motion.span
+                    animate={{ x: siteDark ? 26 : 0 }}
+                    transition={{ type: 'spring', stiffness: 460, damping: 28 }}
+                    className={cn(
+                      'absolute left-0.5 top-0.5 w-[23px] h-[23px] rounded-full flex items-center justify-center shadow-sm z-20',
+                      siteDark
+                        ? 'bg-gradient-to-br from-indigo-500 to-purple-600 border border-white/30 text-white'
+                        : 'bg-white border-[1.5px] border-amber-400 text-amber-600'
+                    )}
+                  >
+                    <motion.span
+                      key={siteDark ? 'moon' : 'sun'}
+                      initial={{ rotate: -65, scale: 0.6, opacity: 0 }}
+                      animate={{ rotate: 0, scale: 1, opacity: 1 }}
+                      transition={{ duration: 0.28, ease: 'easeOut' }}
+                      className="flex items-center justify-center"
+                    >
+                      {siteDark ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
+                    </motion.span>
+                  </motion.span>
+                </button>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          <LanguageSelector align="right" variant={isDarkScrolledNav ? 'dark' : isLightNav ? 'light' : 'dark'} />
           {mounted && user ? (
             <>
               <Button
@@ -492,9 +523,11 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
                 asChild
                 className={cn(
                   'hidden lg:flex transition-all',
-                  isLightNav
-                    ? 'border-slate-300 text-slate-800 bg-slate-50/50 hover:bg-slate-100 hover:text-slate-950'
-                    : 'border-white/20 text-white bg-white/5 hover:bg-white/10'
+                  isDarkScrolledNav
+                    ? 'border-white/20 text-white bg-white/5 hover:bg-white/10'
+                    : isLightNav
+                      ? 'border-slate-300 text-slate-800 bg-slate-50/50 hover:bg-slate-100 hover:text-slate-950'
+                      : 'border-white/20 text-white bg-white/5 hover:bg-white/10'
                 )}
               >
                 <Link href={destinationHref}>Dashboard</Link>
@@ -504,9 +537,11 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
                 onClick={logout}
                 className={cn(
                   'hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all border cursor-pointer',
-                  isLightNav
-                    ? 'border-slate-200 text-slate-700 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200'
-                    : 'border-white/15 text-slate-300 hover:bg-rose-500/10 hover:text-rose-400 hover:border-rose-500/30'
+                  isDarkScrolledNav
+                    ? 'border-white/15 text-slate-200 hover:bg-rose-500/15 hover:text-rose-300 hover:border-rose-400/30'
+                    : isLightNav
+                      ? 'border-slate-200 text-slate-700 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200'
+                      : 'border-white/15 text-slate-300 hover:bg-rose-500/10 hover:text-rose-400 hover:border-rose-500/30'
                 )}
                 title="Log out from your account"
               >
@@ -521,23 +556,19 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
               asChild
               className={cn(
                 'hidden lg:flex transition-all',
-                isLightNav
-                  ? 'border-slate-300 text-slate-800 bg-slate-50/50 hover:bg-slate-100 hover:text-slate-950'
-                  : 'border-white/20 text-white bg-white/5 hover:bg-white/10'
+                isDarkScrolledNav
+                  ? 'border-white/20 text-white bg-white/5 hover:bg-white/10'
+                  : isLightNav
+                    ? 'border-slate-300 text-slate-800 bg-slate-50/50 hover:bg-slate-100 hover:text-slate-950'
+                    : 'border-white/20 text-white bg-white/5 hover:bg-white/10'
               )}
             >
               <Link href={webHref}>Use on Web</Link>
             </Button>
           )}
-          <div className="relative flex flex-col items-center">
-            <Button variant="default" size="sm" asChild>
-              <Link href="/download">Get the App</Link>
-            </Button>
-            {/* Subtle pulsing battery-style reflection glow under Get the App */}
-            <div className="hidden lg:block absolute -bottom-2 left-1/2 -translate-x-1/2 w-24 h-3.5 rounded-full bg-gradient-to-r from-emerald-400/50 via-cyan-400/60 to-purple-500/50 blur-md animate-pulse pointer-events-none" />
-            {/* Interactive Pull-Cord Theme Toggle */}
-            <ThemePullCord />
-          </div>
+          <Button variant="default" size="sm" asChild>
+            <Link href="/download">Get the App</Link>
+          </Button>
         </div>
 
         {/* Mobile Menu Toggle */}

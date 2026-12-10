@@ -55,6 +55,8 @@ export default function InfluencerContentPage() {
   // Agreement Modal
   const [showAgreementModal, setShowAgreementModal] = useState(false);
   const [agreementDoc, setAgreementDoc] = useState<AgreementDocument | null>(null);
+  const [agreementError, setAgreementError] = useState<string | null>(null);
+  const [isGeneratingAgreement, setIsGeneratingAgreement] = useState(false);
   const [signerLegalName, setSignerLegalName] = useState('');
   const [signerTitle, setSignerTitle] = useState('Content Creator / Influencer');
   const [declarationAccepted, setDeclarationAccepted] = useState(false);
@@ -106,7 +108,10 @@ export default function InfluencerContentPage() {
 
   // Agreement Review & Sign
   const openAgreement = async (deal: HiringRequest) => {
+    const reqId = deal.hiring_request_id || deal.id;
     setActiveDeal(deal);
+    setAgreementDoc(null);
+    setAgreementError(null);
     setShowAgreementModal(true);
     setAgreementLoading(true);
     setSignerLegalName(user?.name || user?.fullName || deal.influencer_name || '');
@@ -115,14 +120,44 @@ export default function InfluencerContentPage() {
     setUploadedSignature(null);
 
     try {
-      const res = await marketplaceService.getAgreement(deal.hiring_request_id);
+      let res = await marketplaceService.getAgreement(reqId);
+      if (res.notFound) {
+        const gen = await marketplaceService.makeAgreement(reqId);
+        if (gen.agreement) {
+          setAgreementDoc(gen.agreement);
+          await fetchDeals();
+          return;
+        }
+        res = await marketplaceService.getAgreement(reqId);
+      }
       if (res.success && res.data) {
         setAgreementDoc(res.data);
+      } else {
+        setAgreementError(res.detail || 'Agreement has not been generated for this collaboration yet.');
       }
-    } catch (e) {
+    } catch (e: any) {
       console.error("Failed to load agreement:", e);
+      setAgreementError(e?.response?.data?.detail || e?.message || 'Unable to load agreement right now.');
     } finally {
       setAgreementLoading(false);
+    }
+  };
+
+  const handleGenerateAgreement = async () => {
+    if (!activeDeal) return;
+    const reqId = activeDeal.hiring_request_id || activeDeal.id;
+    try {
+      setIsGeneratingAgreement(true);
+      setAgreementError(null);
+      const res = await marketplaceService.makeAgreement(reqId);
+      if (res.agreement) {
+        setAgreementDoc(res.agreement);
+        await fetchDeals();
+      }
+    } catch (e: any) {
+      setAgreementError(e?.response?.data?.detail || e?.message || 'Unable to generate agreement.');
+    } finally {
+      setIsGeneratingAgreement(false);
     }
   };
 
@@ -160,7 +195,8 @@ export default function InfluencerContentPage() {
     if (!declarationAccepted || !activeDeal) return;
     try {
       setIsSigningAgreement(true);
-      const res = await marketplaceService.signAgreement(activeDeal.hiring_request_id, {
+      const reqId = activeDeal.hiring_request_id || activeDeal.id;
+      const res = await marketplaceService.signAgreement(reqId, {
         signer_name: signerLegalName.trim(),
         declaration_accepted: true,
         signer_title: signerTitle || 'Content Creator / Influencer',
@@ -303,7 +339,8 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
   };
 
   const getStatusBadge = (status: string) => {
-    switch (status) {
+    switch ((status || '').toLowerCase()) {
+      case 'pending':
       case 'pending_influencer_response':
         return <Badge className="bg-amber-500/20 text-amber-300 border-amber-500/30">Action Needed: Review Proposal</Badge>;
       case 'awaiting_admin_approval':
@@ -370,9 +407,12 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
         </div>
       ) : (
         <div className="space-y-4">
-          {deals.map(deal => (
+          {deals.map(deal => {
+            const dealStatus = (deal.status || '').toLowerCase();
+            const reqId = deal.hiring_request_id || deal.id;
+            return (
             <div 
-              key={deal.id || deal.hiring_request_id}
+              key={reqId}
               className="bg-[#0f1017] border border-white/10 p-5 rounded-2xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4 hover:border-brand-purple/40 transition-all shadow"
             >
               <div className="space-y-2 flex-1">
@@ -388,15 +428,15 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                   </div>
                   <div>
                     <span className="text-white/40 block">Your Net Compensation:</span>
-                    <strong className="text-[#fc9a5d]">₹{deal.proposed_compensation.toLocaleString()}</strong>
+                    <strong className="text-[#fc9a5d]">₹{Number(deal.proposed_compensation ?? (deal as any).agreed_budget ?? 0).toLocaleString()}</strong>
                   </div>
                   <div>
                     <span className="text-white/40 block">Platform:</span>
-                    <strong className="text-white">{deal.social_platform}</strong>
+                    <strong className="text-white">{deal.social_platform || 'Instagram'}</strong>
                   </div>
                   <div>
                     <span className="text-white/40 block">Deadline:</span>
-                    <strong className="text-white">{deal.end_date}</strong>
+                    <strong className="text-white">{deal.end_date || 'Flexible'}</strong>
                   </div>
                 </div>
 
@@ -412,16 +452,16 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
               {/* Action Buttons for Influencer */}
               <div className="flex flex-wrap md:flex-col items-stretch gap-2 shrink-0 w-full md:w-auto">
                 {/* 1. Pending Response: Accept or Decline + Review Agreement Draft */}
-                {deal.status === 'pending_influencer_response' && (
+                {(dealStatus === 'pending' || dealStatus === 'pending_influencer_response' || dealStatus === 'negotiation') && (
                   <div className="flex flex-wrap gap-1.5">
                     <Button 
-                      onClick={() => handleDealResponse(deal.hiring_request_id, 'accept')}
+                      onClick={() => handleDealResponse(reqId, 'accept')}
                       className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs h-9 px-3"
                     >
                       <Check className="w-3.5 h-3.5 mr-1" /> Accept Deal
                     </Button>
                     <Button 
-                      onClick={() => handleDealResponse(deal.hiring_request_id, 'reject')}
+                      onClick={() => handleDealResponse(reqId, 'reject')}
                       variant="outline"
                       className="border-red-500/30 text-red-400 hover:bg-red-500/20 text-xs h-9 px-3"
                     >
@@ -438,18 +478,18 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                 )}
 
                 {/* 2. Agreement Signing / Review Stage */}
-                {['agreement_pending', 'accepted', 'hirer_signed', 'influencer_signed'].includes(deal.status) && (
+                {['agreement_pending', 'ready_for_signature', 'accepted', 'hirer_signed', 'influencer_signed', 'awaiting_admin_approval'].includes(dealStatus) && (
                   <Button 
                     onClick={() => openAgreement(deal)}
                     className="bg-brand-purple hover:bg-brand-purple/90 text-white font-semibold text-xs h-9 px-4 flex items-center justify-center gap-1.5 shadow-md shadow-brand-purple/20"
                   >
                     <FileText className="w-3.5 h-3.5" /> 
-                    <span>{deal.influencer_signed || deal.status === 'influencer_signed' ? 'View Agreement (Signed)' : 'Review & Sign Agreement'}</span>
+                    <span>{deal.influencer_signed || dealStatus === 'influencer_signed' ? 'View Agreement (Signed)' : 'Review & Sign Agreement'}</span>
                   </Button>
                 )}
 
                 {/* In other stages: View Agreement button */}
-                {['payment_pending', 'in_progress', 'work_submitted', 'under_review', 'revision_requested', 'completed', 'disputed'].includes(deal.status) && (
+                {['payment_pending', 'in_progress', 'work_submitted', 'under_review', 'submitted', 'revision_requested', 'completed', 'disputed'].includes(dealStatus) && (
                   <Button 
                     onClick={() => openAgreement(deal)}
                     variant="outline"
@@ -461,7 +501,7 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                 )}
 
                 {/* 3. In Progress / Revision Requested: Submit Work */}
-                {(deal.status === 'in_progress' || deal.status === 'revision_requested') && (
+                {(dealStatus === 'in_progress' || dealStatus === 'revision_requested') && (
                   <Button 
                     onClick={() => openSubmitModal(deal)}
                     className="bg-gradient-to-r from-[#fc9a5d] to-[#be32ff] hover:opacity-95 text-white font-semibold text-xs h-9 px-4 border-0"
@@ -471,7 +511,7 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                 )}
 
                 {/* 4. Active Room: Chat with Brand */}
-                {['in_progress', 'work_submitted', 'under_review', 'revision_requested', 'completed'].includes(deal.status) && (
+                {['accepted', 'in_progress', 'work_submitted', 'under_review', 'submitted', 'revision_requested', 'completed'].includes(dealStatus) && (
                   <Button 
                     onClick={() => openChat(deal)}
                     variant="outline"
@@ -482,7 +522,8 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                 )}
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
@@ -975,15 +1016,17 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
           ) : (
             <div className="flex flex-col items-center justify-center py-12 space-y-3 text-center">
               <AlertCircle className="w-10 h-10 text-amber-400" />
-              <div className="text-white font-semibold text-sm">Agreement Document Ready</div>
+              <div className="text-white font-semibold text-sm">{agreementError ? 'Agreement Not Generated Yet' : 'Agreement Document Ready'}</div>
               <p className="text-xs text-white/60 max-w-sm">
-                Click below to load the bilateral agreement draft for this collaboration.
+                {agreementError || 'Click below to generate and load the bilateral agreement draft for this collaboration.'}
               </p>
               <Button 
-                onClick={() => activeDeal && openAgreement(activeDeal)}
+                onClick={handleGenerateAgreement}
+                disabled={isGeneratingAgreement}
                 className="bg-brand-purple hover:bg-brand-purple/90 text-white text-xs h-9 px-4 flex items-center gap-1.5"
               >
-                <FileText className="w-3.5 h-3.5" /> Load Agreement
+                {isGeneratingAgreement ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FileText className="w-3.5 h-3.5" />}
+                <span>{isGeneratingAgreement ? 'Generating...' : 'Generate Agreement'}</span>
               </Button>
             </div>
           )}

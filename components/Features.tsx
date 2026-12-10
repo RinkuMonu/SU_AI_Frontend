@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import {
   Sparkles,
   Heart,
@@ -315,7 +316,13 @@ export function Features() {
               LEFT COLUMN: Pure White Theme Studio with Auto-Typing
               Pointer events disabled so user cannot edit or trigger redirects
              ============================================================ */}
-          <div className="lg:col-span-7 w-full min-w-0  flex flex-col items-start z-10 pointer-events-none select-none cursor-default pt-0 sm:pt-2">
+          <motion.div
+            initial={{ opacity: 0, x: -72 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: false, amount: 0.18 }}
+            transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-7 w-full min-w-0  flex flex-col items-start z-10 pointer-events-none select-none cursor-default pt-0 sm:pt-2"
+          >
 
             {/* Top Badge */}
             <div className="inline-flex flex-wrap items-center gap-2 max-w-full px-2.5 sm:px-3.5  py-1.5 rounded-full bg-white border border-slate-200/90 shadow-2xs mb-3 sm:mb-4">
@@ -458,13 +465,19 @@ export function Features() {
               </div>
             </div>
 
-          </div>
+          </motion.div>
 
           {/* ============================================================
               RIGHT COLUMN: Smartphone Mockup with Autonomous Preview,
               Circular Spinner, and Multi-Platform Publishing Animation
              ============================================================ */}
-          <div className="lg:col-span-5 w-full min-w-0 flex flex-col items-center justify-center">
+          <motion.div
+            initial={{ opacity: 0, x: 72 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: false, amount: 0.18 }}
+            transition={{ duration: 0.65, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-5 w-full min-w-0 flex flex-col items-center justify-center"
+          >
 
             {/* Realistic Smartphone Chassis */}
             <div className="relative w-full max-w-[240px] min-[375px]:max-w-[260px] sm:max-w-[300px] lg:max-w-[300px] xl:max-w-[320px] mx-auto bg-slate-900 rounded-[32px] sm:rounded-[48px] p-2 sm:p-2.5 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.35),0_0_0_1px_rgba(255,255,255,0.15)] ring-1 ring-slate-800">
@@ -826,7 +839,7 @@ export function Features() {
 
             </div>
 
-          </div>
+          </motion.div>
 
         </div>
 

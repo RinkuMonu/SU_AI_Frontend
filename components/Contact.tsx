@@ -1,13 +1,103 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { MapPin, Mail, Phone, Clock, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
+import { motion, useMotionValueEvent, useScroll, useTransform } from 'framer-motion';
+import { ArrowDown, MapPin, Mail, Phone, Clock, CheckCircle2, AlertCircle, Loader2, Sparkles } from 'lucide-react';
 import api from '@/lib/api';
 
 const SUCCESS_AUTO_HIDE_MS = 4000;
 
 export function Contact() {
   const sectionRef = useRef<HTMLElement | null>(null);
+  const bannerStageRef = useRef<HTMLDivElement | null>(null);
+  const bannerSlotRef = useRef<HTMLDivElement | null>(null);
+  const dockSlotRef = useRef<HTMLDivElement | null>(null);
+  const formCardRef = useRef<HTMLDivElement | null>(null);
+  const [isDocked, setIsDocked] = useState(false);
+
+  const [flight, setFlight] = useState<{
+    dx: number;
+    dy: number;
+    scale: number;
+    slotHeight: number;
+  }>({
+    dx: 0,
+    dy: 0,
+    scale: 1,
+    slotHeight: 460,
+  });
+
+  useEffect(() => {
+    const measureFlight = () => {
+      if (typeof window === 'undefined') return;
+      if (window.innerWidth < 1024) {
+        setFlight({ dx: 0, dy: -28, scale: 0.97, slotHeight: 420 });
+        return;
+      }
+      const bEl = bannerSlotRef.current;
+      const dEl = dockSlotRef.current;
+      if (!bEl || !dEl) return;
+
+      const bRect = bEl.getBoundingClientRect();
+      const dRect = dEl.getBoundingClientRect();
+      if (bRect.width <= 0 || dRect.width <= 0) return;
+
+      const scale = Math.min(1, Number((bRect.width / dRect.width).toFixed(3)));
+      setFlight({
+        dx: Math.round(bRect.left - dRect.left),
+        dy: Math.round(bRect.top - dRect.top),
+        scale,
+        slotHeight: Math.round(dRect.height * scale),
+      });
+    };
+
+    measureFlight();
+    if (typeof document !== 'undefined' && document.fonts?.ready) {
+      document.fonts.ready.then(measureFlight).catch(() => {});
+    }
+    const ro = new ResizeObserver(measureFlight);
+    if (bannerSlotRef.current) ro.observe(bannerSlotRef.current);
+    if (dockSlotRef.current) ro.observe(dockSlotRef.current);
+    window.addEventListener('resize', measureFlight);
+
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', measureFlight);
+    };
+  }, []);
+
+  const { scrollYProgress } = useScroll({
+    target: bannerStageRef,
+    offset: ['start 14%', 'end 36%'],
+  });
+
+  // Stylish +2.5deg clockwise tilt inside banner, smoothly straightening to 0deg upon landing
+  const flyX = useTransform(scrollYProgress, [0, 1], [flight.dx, 0]);
+  const flyY = useTransform(scrollYProgress, [0, 1], [flight.dy, 0]);
+  const flyScale = useTransform(scrollYProgress, [0, 1], [flight.scale, 1]);
+  const flyRotate = useTransform(scrollYProgress, [0, 0.72, 1], [2.5, 0.6, 0]);
+  const slotHintOpacity = useTransform(scrollYProgress, [0.42, 0.78], [0, 1]);
+
+  const syncDockState = (latest: number) => {
+    const isMobile = typeof window !== 'undefined' && window.innerWidth < 1024;
+    const threshold = isMobile ? 0.65 : 0.94;
+    const docked = latest >= threshold;
+    setIsDocked((prev) => {
+      if (prev && !docked && typeof document !== 'undefined') {
+        const activeEl = document.activeElement as HTMLElement | null;
+        if (activeEl && formCardRef.current?.contains(activeEl)) {
+          activeEl.blur();
+        }
+      }
+      return docked;
+    });
+  };
+
+  useMotionValueEvent(scrollYProgress, 'change', syncDockState);
+
+  useEffect(() => {
+    syncDockState(scrollYProgress.get());
+  }, [scrollYProgress]);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [subject, setSubject] = useState('');
@@ -80,6 +170,7 @@ export function Contact() {
   }, []);
 
   const handleFieldChange = (setter: React.Dispatch<React.SetStateAction<string>>, value: string) => {
+    if (!isDocked) return;
     setter(value);
     if (status !== 'idle') {
       setStatus('idle');
@@ -89,6 +180,7 @@ export function Contact() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isDocked) return;
     setStatus('idle');
     setFeedbackMessage('');
 
@@ -168,12 +260,89 @@ export function Contact() {
   };
 
   return (
-    <section ref={sectionRef} id="contact" className="pt-6 sm:pt-8 pb-14 sm:pb-18 relative bg-white overflow-hidden border-t border-slate-100 scroll-mt-24">
+    <section ref={sectionRef} id="contact" className="pt-8 sm:pt-12 pb-14 sm:pb-18 relative bg-white overflow-x-clip border-t border-slate-100 scroll-mt-24">
       {/* Soft brand gradient glows */}
       <div className="absolute top-1/2 right-0 w-[500px] h-[500px] bg-gradient-to-br from-orange-100/40 via-pink-100/40 to-transparent blur-[140px] rounded-full pointer-events-none translate-x-1/3 -translate-y-1/2" />
       <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-gradient-to-tr from-purple-100/40 via-indigo-100/40 to-transparent blur-[140px] rounded-full pointer-events-none -translate-x-1/3 translate-y-1/3" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+
+        {/* Full-Screen Top Card Banner Stage + Scroll-Driven Flying Form Card */}
+        <div ref={bannerStageRef} className="relative mb-12 sm:mb-16">
+          <div className="min-h-[78vh] sm:min-h-[84vh] p-6 sm:p-10 lg:p-14 flex items-center relative">
+            {/* Clipped Purple Backdrop (kept separate so flying card is never cut off at edges) */}
+            <div className="absolute inset-0 rounded-[32px] sm:rounded-[40px] bg-gradient-to-br from-[#321367] via-[#261052] to-[#120829] border border-purple-500/20 shadow-[0_28px_80px_-20px_rgba(50,19,103,0.45)] overflow-hidden pointer-events-none">
+              <div
+                className="absolute inset-0 opacity-15"
+                style={{
+                  backgroundImage:
+                    'linear-gradient(to right, rgba(255,255,255,0.18) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.18) 1px, transparent 1px)',
+                  backgroundSize: '48px 48px',
+                }}
+              />
+            </div>
+
+            <div className="relative z-10 w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+              {/* Left Banner Info */}
+              <div className="lg:col-span-6 space-y-5">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-white">
+                  <Sparkles className="w-3.5 h-3.5 text-[#fc9a5d]" />
+                  <span>Direct Brand &amp; Enterprise Desk</span>
+                </div>
+
+                <h2 className="text-3xl sm:text-4xl lg:text-[46px] font-black text-white tracking-tight leading-[1.08]">
+                  Let&apos;s Scale Your Brand{' '}
+                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff]">
+                    Together.
+                  </span>
+                </h2>
+
+                <p className="text-sm sm:text-base text-purple-100/80 max-w-lg leading-relaxed">
+                  Custom AI campaigns, dedicated creator partnerships, or enterprise plans &mdash; scroll down and watch the message card fly straight into our contact dock below.
+                </p>
+
+                <div className="flex flex-wrap gap-2.5 pt-1">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs text-white/90">
+                    <Mail className="w-3.5 h-3.5 text-[#fc9a5d]" />
+                    help@dhandagrow.com
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs text-white/90">
+                    <Phone className="w-3.5 h-3.5 text-[#fc9a5d]" />
+                    +91 77338 86507
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs text-white/90">
+                    <MapPin className="w-3.5 h-3.5 text-[#fc9a5d]" />
+                    Jaipur, India
+                  </span>
+                </div>
+
+                <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold text-[#fc9a5d] pt-2">
+                  <ArrowDown className="w-4 h-4 animate-bounce" />
+                  SCROLL TO FLY CARD DOWN &rarr; GET IN TOUCH
+                </div>
+              </div>
+
+              {/* Right Banner Target Slot: Exact matched height, outline stays invisible until card flies down */}
+              <div className="lg:col-span-6 hidden lg:flex justify-end">
+                <div
+                  ref={bannerSlotRef}
+                  style={{ height: `${flight.slotHeight}px` }}
+                  className="w-full max-w-[460px] relative pointer-events-none select-none"
+                >
+                  <motion.div
+                    style={{ opacity: slotHintOpacity }}
+                    className="absolute inset-0 rotate-[2.5deg] rounded-[28px] border border-dashed border-white/25 bg-white/[0.04] flex flex-col items-center justify-center text-center p-6"
+                  >
+                    <ArrowDown className="w-6 h-6 text-[#fc9a5d]/80 mb-2 animate-bounce" />
+                    <span className="text-xs font-mono uppercase tracking-wider text-purple-200/80">
+                      Contact Card Flying to Dock &darr;
+                    </span>
+                  </motion.div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
         
         {/* Header */}
         <div className="flex flex-col items-center text-center mb-7 sm:mb-9">
@@ -276,9 +445,33 @@ export function Contact() {
             </div>
           </div>
 
-          {/* Right Column - Dynamic Contact Form */}
-          <div className="lg:col-span-3 bg-white border border-slate-200/90 rounded-[28px] p-7 sm:p-8 relative overflow-hidden shadow-[0_4px_30px_rgba(0,0,0,0.04)]">
-            <form className="space-y-4 relative z-10 flex flex-col h-full" onSubmit={handleSubmit}>
+          {/* Right Column - Single Real Interactive Contact Form Card (flies smoothly from banner into this slot) */}
+          <div ref={dockSlotRef} className="lg:col-span-3 relative">
+            <div
+              className="hidden lg:flex absolute inset-0 rounded-[28px] border border-dashed border-slate-300 bg-slate-50/50 items-center justify-center pointer-events-none select-none"
+              aria-hidden="true"
+            >
+              <span className="text-xs font-mono text-slate-500">Card Landing Zone</span>
+            </div>
+            <motion.div
+              ref={formCardRef}
+              style={{
+                x: flyX,
+                y: flyY,
+                scale: flyScale,
+                rotate: flyRotate,
+                transformOrigin: 'top left',
+              }}
+              className={`relative z-30 w-full bg-white border border-slate-300/90 rounded-[28px] p-7 sm:p-8 shadow-[0_24px_60px_-15px_rgba(15,23,42,0.18)] will-change-transform ${
+                !isDocked ? 'cursor-default select-none' : ''
+              }`}
+            >
+            <form
+              className={`space-y-4 relative z-10 flex flex-col h-full ${
+                !isDocked ? 'pointer-events-none select-none' : ''
+              }`}
+              onSubmit={handleSubmit}
+            >
               
               {/* Feedback Alert Banner */}
               {status === 'success' && (
@@ -307,9 +500,11 @@ export function Contact() {
                   value={name}
                   onChange={(e) => handleFieldChange(setName, e.target.value)}
                   disabled={isSubmitting}
+                  readOnly={!isDocked}
+                  tabIndex={isDocked ? 0 : -1}
                   placeholder="Your Name" 
                   required
-                  className="w-full bg-slate-50 border border-slate-200 rounded-[14px] px-5 py-3.5 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#7c3aed] focus:bg-white focus:ring-2 focus:ring-[#7c3aed]/15 transition-all text-[14px] disabled:opacity-60"
+                  className={`w-full bg-slate-50 border border-slate-300 rounded-[14px] px-5 py-3.5 text-slate-950 font-medium placeholder:text-slate-600 focus:outline-none focus:border-[#7c3aed] focus:bg-white focus:ring-2 focus:ring-[#7c3aed]/20 transition-all text-[14px] disabled:opacity-60 ${!isDocked ? 'cursor-default' : ''}`}
                 />
               </div>
               <div>
@@ -318,9 +513,11 @@ export function Contact() {
                   value={email}
                   onChange={(e) => handleFieldChange(setEmail, e.target.value)}
                   disabled={isSubmitting}
+                  readOnly={!isDocked}
+                  tabIndex={isDocked ? 0 : -1}
                   placeholder="Your Email" 
                   required
-                  className="w-full bg-slate-50 border border-slate-200 rounded-[14px] px-5 py-3.5 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#7c3aed] focus:bg-white focus:ring-2 focus:ring-[#7c3aed]/15 transition-all text-[14px] disabled:opacity-60"
+                  className={`w-full bg-slate-50 border border-slate-300 rounded-[14px] px-5 py-3.5 text-slate-950 font-medium placeholder:text-slate-600 focus:outline-none focus:border-[#7c3aed] focus:bg-white focus:ring-2 focus:ring-[#7c3aed]/20 transition-all text-[14px] disabled:opacity-60 ${!isDocked ? 'cursor-default' : ''}`}
                 />
               </div>
               <div>
@@ -329,9 +526,11 @@ export function Contact() {
                   value={subject}
                   onChange={(e) => handleFieldChange(setSubject, e.target.value)}
                   disabled={isSubmitting}
+                  readOnly={!isDocked}
+                  tabIndex={isDocked ? 0 : -1}
                   placeholder="Subject" 
                   required
-                  className="w-full bg-slate-50 border border-slate-200 rounded-[14px] px-5 py-3.5 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#7c3aed] focus:bg-white focus:ring-2 focus:ring-[#7c3aed]/15 transition-all text-[14px] disabled:opacity-60"
+                  className={`w-full bg-slate-50 border border-slate-300 rounded-[14px] px-5 py-3.5 text-slate-950 font-medium placeholder:text-slate-600 focus:outline-none focus:border-[#7c3aed] focus:bg-white focus:ring-2 focus:ring-[#7c3aed]/20 transition-all text-[14px] disabled:opacity-60 ${!isDocked ? 'cursor-default' : ''}`}
                 />
               </div>
               <div className="flex-1">
@@ -339,17 +538,24 @@ export function Contact() {
                   value={message}
                   onChange={(e) => handleFieldChange(setMessage, e.target.value)}
                   disabled={isSubmitting}
+                  readOnly={!isDocked}
+                  tabIndex={isDocked ? 0 : -1}
                   placeholder="Your Message" 
                   required
                   rows={5}
-                  className="w-full h-full min-h-[140px] bg-slate-50 border border-slate-200 rounded-[14px] px-5 py-3.5 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#7c3aed] focus:bg-white focus:ring-2 focus:ring-[#7c3aed]/15 transition-all text-[14px] resize-none disabled:opacity-60"
+                  className={`w-full h-full min-h-[140px] bg-slate-50 border border-slate-300 rounded-[14px] px-5 py-3.5 text-slate-950 font-medium placeholder:text-slate-600 focus:outline-none focus:border-[#7c3aed] focus:bg-white focus:ring-2 focus:ring-[#7c3aed]/20 transition-all text-[14px] resize-none disabled:opacity-60 ${!isDocked ? 'cursor-default' : ''}`}
                 ></textarea>
               </div>
               
               <button 
                 type="submit" 
-                disabled={isSubmitting}
-                className="w-full mt-2 py-4 rounded-[14px] bg-gradient-to-r from-[#FF6B00] via-[#E11D48] to-[#7C3AED] text-white font-bold hover:opacity-95 hover:shadow-lg hover:shadow-pink-500/25 active:scale-[0.99] transition-all shadow-md text-[14px] cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                disabled={isSubmitting || !isDocked}
+                tabIndex={isDocked ? 0 : -1}
+                className={`w-full mt-2 py-4 rounded-[14px] bg-gradient-to-r from-[#FF6B00] via-[#E11D48] to-[#7C3AED] text-white font-bold transition-all shadow-md text-[14px] flex items-center justify-center gap-2 ${
+                  !isDocked
+                    ? 'cursor-default pointer-events-none'
+                    : 'hover:opacity-95 hover:shadow-lg hover:shadow-pink-500/25 active:scale-[0.99] cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed'
+                }`}
               >
                 {isSubmitting ? (
                   <>
@@ -361,6 +567,7 @@ export function Contact() {
                 )}
               </button>
             </form>
+            </motion.div>
           </div>
 
         </div>

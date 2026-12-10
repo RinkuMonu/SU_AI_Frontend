@@ -1,429 +1,892 @@
 "use client";
 
-import React, { useState } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { 
-  Handshake, 
-  Clock, 
-  CheckCircle2, 
-  AlertCircle, 
+import React, { useEffect, useState, useCallback, useMemo } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  Handshake,
+  Search,
+  Calendar,
+  IndianRupee,
+  MessageSquare,
   ArrowLeft,
-  MessageSquare, 
-  Upload, 
-  ExternalLink, 
-  FileText, 
-  Sparkles, 
-  ChevronRight,
+  Loader2,
+  AlertCircle,
+  CheckCircle2,
+  Clock,
+  Briefcase,
+  Eye,
+  MapPin,
+  RefreshCw,
+  FileText,
+  Download,
+  PenTool,
   ShieldCheck,
   Check,
-  CheckCheck,
-  Calendar
-} from 'lucide-react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+  X,
+} from "lucide-react";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import influencerService from "@/services/influencer.service";
+import marketplaceService, { AgreementDocument } from "@/services/marketplace.service";
+import { chatService } from "@/services/chat.service";
+import { useAuth } from "@/components/auth/AuthProvider";
 
-interface CollaborationItem {
+interface CollaborationRecord {
   id: string;
-  brand_name: string;
-  brand_logo: string;
+  hiring_request_id?: string;
+  collaboration_id?: string;
+  campaign_id?: string;
+  business_id?: string;
+  business_user_id?: string;
+  business_name: string;
+  business_category?: string;
+  business_location?: string;
+  business_logo?: string;
   campaign_title: string;
-  status: 'In Progress' | 'Pending Submission' | 'In Review' | 'Completed';
-  budget: number;
-  deadline: string;
-  progress_percent: number;
-  deliverables: {
-    title: string;
-    submitted: boolean;
-    link?: string;
-  }[];
-  conversation_id: string;
-  brief_url?: string;
+  agreed_price: number;
+  budget_display?: string;
+  deliverables: string[];
+  status: string;
+  canonical_status?: string;
+  agreement_number?: string;
+  agreement_status?: string;
+  hirer_signed?: boolean;
+  influencer_signed?: boolean;
+  start_date?: string | null;
+  end_date?: string | null;
+  deadline?: string | null;
+  created_at?: string;
+  direction?: "business" | "influencer";
 }
 
-const INITIAL_COLLABORATIONS: CollaborationItem[] = [
-  {
-    id: 'collab-1',
-    brand_name: 'Myntra',
-    brand_logo: 'https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=120&q=80',
-    campaign_title: 'Myntra Summer Fashion Reel Collab',
-    status: 'In Progress',
-    budget: 25000,
-    deadline: 'In 3 days',
-    progress_percent: 50,
-    deliverables: [
-      { title: '1 Instagram Reel (60s)', submitted: false },
-      { title: '2 Story Slides with Sticker Link', submitted: false }
-    ],
-    conversation_id: 'conv-myntra',
-    brief_url: '#'
-  },
-  {
-    id: 'collab-2',
-    brand_name: 'Nykaa',
-    brand_logo: 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=120&q=80',
-    campaign_title: 'Nykaa Festive Glow Product Review',
-    status: 'Pending Submission',
-    budget: 20000,
-    deadline: 'Tomorrow, 6:00 PM',
-    progress_percent: 75,
-    deliverables: [
-      { title: '1 Detailed Review Video', submitted: false },
-      { title: 'High-Res Product Photos', submitted: true, link: 'https://instagram.com/p/sample1' }
-    ],
-    conversation_id: 'conv-nykaa',
-    brief_url: '#'
-  },
-  {
-    id: 'collab-3',
-    brand_name: 'ZARA',
-    brand_logo: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=120&q=80',
-    campaign_title: 'ZARA Urban Lifestyle Autumn Shoot',
-    status: 'Completed',
-    budget: 35000,
-    deadline: 'Completed Oct 28',
-    progress_percent: 100,
-    deliverables: [
-      { title: '1 Outfit Styling Reel', submitted: true, link: 'https://instagram.com/reel/zara1' },
-      { title: '3 Feed Carousel Posts', submitted: true, link: 'https://instagram.com/p/zara2' }
-    ],
-    conversation_id: 'conv-zara',
-    brief_url: '#'
-  }
-];
+const STATUS_FILTERS = [
+  "All",
+  "Pending",
+  "Accepted",
+  "Negotiation",
+  "In Progress",
+  "Completed",
+  "Declined",
+  "Cancelled",
+] as const;
 
-type StatusFilter = 'all' | 'In Progress' | 'Pending Submission' | 'Completed';
+const normalizeDisplayStatus = (raw?: string | null): string => {
+  const s = String(raw || "pending").toUpperCase();
+  if (s === "REQUESTED" || s === "PENDING" || s === "APPLIED") return "Pending";
+  if (s === "ACCEPTED" || s === "APPROVED") return "Accepted";
+  if (s === "NEGOTIATION") return "Negotiation";
+  if (s === "IN_PROGRESS" || s === "ACTIVE" || s === "PENDING_REVIEW") return "In Progress";
+  if (s === "COMPLETED") return "Completed";
+  if (s === "REJECTED" || s === "DECLINED") return "Declined";
+  if (s === "CANCELLED") return "Cancelled";
+  return s.replace(/_/g, " ");
+};
+
+const getStatusBadgeStyle = (displayStatus: string) => {
+  switch (displayStatus) {
+    case "Accepted":
+    case "In Progress":
+      return "bg-emerald-500/15 text-emerald-300 border-emerald-500/30";
+    case "Completed":
+      return "bg-sky-500/15 text-sky-300 border-sky-500/30";
+    case "Declined":
+    case "Cancelled":
+      return "bg-red-500/15 text-red-300 border-red-500/30";
+    case "Negotiation":
+      return "bg-purple-500/15 text-purple-300 border-purple-500/30";
+    default:
+      return "bg-amber-500/15 text-amber-300 border-amber-500/30";
+  }
+};
 
 export default function InfluencerCollaborationsPage() {
   const router = useRouter();
-  const [collaborations, setCollaborations] = useState<CollaborationItem[]>(INITIAL_COLLABORATIONS);
-  const [activeTab, setActiveTab] = useState<StatusFilter>('all');
-  
-  // Submit Deliverable Modal State
-  const [submitCollab, setSubmitCollab] = useState<CollaborationItem | null>(null);
-  const [deliverableLink, setDeliverableLink] = useState('');
-  const [deliverableNotes, setDeliverableNotes] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitSuccess, setSubmitSuccess] = useState(false);
+  const { user } = useAuth();
+  const [collaborations, setCollaborations] = useState<CollaborationRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [statusFilter, setStatusFilter] = useState<string>("All");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCollab, setSelectedCollab] = useState<CollaborationRecord | null>(null);
+  const [openingChatId, setOpeningChatId] = useState<string | null>(null);
 
-  const filteredCollabs = collaborations.filter(collab => {
-    if (activeTab === 'all') return true;
-    return collab.status === activeTab;
-  });
+  // Agreement modal state
+  const [agreementCollab, setAgreementCollab] = useState<CollaborationRecord | null>(null);
+  const [agreementDoc, setAgreementDoc] = useState<AgreementDocument | null>(null);
+  const [agreementLoading, setAgreementLoading] = useState(false);
+  const [agreementError, setAgreementError] = useState<string | null>(null);
+  const [signerName, setSignerName] = useState("");
+  const [declarationAccepted, setDeclarationAccepted] = useState(false);
+  const [isSigningAgreement, setIsSigningAgreement] = useState(false);
+  const [isGeneratingAgreement, setIsGeneratingAgreement] = useState(false);
+  const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
 
-  const handleOpenSubmit = (collab: CollaborationItem) => {
-    setSubmitCollab(collab);
-    setDeliverableLink('');
-    setDeliverableNotes('');
-    setSubmitSuccess(false);
+  const loadCollaborations = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await influencerService.getMyCollaborations();
+      const rawList: Array<Record<string, unknown>> = Array.isArray(res?.data) ? res.data : [];
+      const normalized: CollaborationRecord[] = rawList.map((c) => {
+        const biz = (c.business as Record<string, unknown> | undefined) || {};
+        return {
+          id: String(c.id || c.hiring_request_id || c.collaboration_id || c._id || ""),
+          hiring_request_id: c.hiring_request_id ? String(c.hiring_request_id) : undefined,
+          collaboration_id: c.collaboration_id ? String(c.collaboration_id) : undefined,
+          campaign_id: c.campaign_id ? String(c.campaign_id) : undefined,
+          business_id: c.business_id ? String(c.business_id) : undefined,
+          business_user_id: c.business_user_id ? String(c.business_user_id) : undefined,
+          business_name: String(c.business_name || biz.name || biz.business_name || "Business Partner"),
+          business_category: (c.business_category || biz.category) as string | undefined,
+          business_location: (c.business_location || biz.location) as string | undefined,
+          business_logo: (c.business_logo || biz.logo || biz.logo_url) as string | undefined,
+          campaign_title: String(c.campaign_title || c.campaign_name || "Business Collaboration"),
+          agreed_price: Number(c.agreed_price ?? c.proposed_compensation ?? c.budget ?? 0),
+          budget_display: c.budget_display as string | undefined,
+          deliverables: Array.isArray(c.deliverables) ? (c.deliverables as string[]) : [],
+          status: String(c.canonical_status || c.status || "PENDING"),
+          canonical_status: c.canonical_status as string | undefined,
+          agreement_number: c.agreement_number ? String(c.agreement_number) : undefined,
+          agreement_status: c.agreement_status ? String(c.agreement_status) : undefined,
+          hirer_signed: Boolean(c.hirer_signed),
+          influencer_signed: Boolean(c.influencer_signed),
+          start_date: (c.start_date as string | null | undefined) || null,
+          end_date: (c.end_date as string | null | undefined) || null,
+          deadline: (c.deadline as string | null | undefined) || null,
+          created_at: c.created_at as string | undefined,
+          direction:
+            String(c.initiated_by || c.direction || c.origin || "").toLowerCase() === "influencer" ||
+            Boolean(c.application_id && !c.collaboration_id)
+              ? "influencer"
+              : "business",
+        };
+      });
+      setCollaborations(normalized);
+    } catch (err: unknown) {
+      const detail = (err as { response?: { data?: { detail?: string } } })?.response?.data
+        ?.detail;
+      setError(detail || "Unable to load your collaborations from the server.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      void loadCollaborations();
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [loadCollaborations]);
+
+  const filteredCollaborations = useMemo(() => {
+    return collaborations.filter((col) => {
+      const display = normalizeDisplayStatus(col.status);
+      if (statusFilter !== "All" && display !== statusFilter) return false;
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase();
+        const hay = `${col.business_name} ${col.campaign_title} ${col.business_category || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [collaborations, statusFilter, searchQuery]);
+
+  const handleOpenChat = async (col: CollaborationRecord) => {
+    setOpeningChatId(col.id);
+    try {
+      const existing = await chatService.getConversations();
+      const matched = existing.find(
+        (conv) =>
+          (col.collaboration_id && conv.collaboration_id === col.collaboration_id) ||
+          (col.campaign_id && conv.campaign_id === col.campaign_id) ||
+          conv.business_name.toLowerCase() === col.business_name.toLowerCase()
+      );
+      if (matched) {
+        router.push(`/influencer/chats?convId=${encodeURIComponent(matched.id)}`);
+        return;
+      }
+      if (col.business_user_id) {
+        const created = await chatService.createOrGetConversation({
+          target_user_id: col.business_user_id,
+          collaboration_id: col.collaboration_id || col.id,
+          campaign_id: col.campaign_id,
+        });
+        router.push(`/influencer/chats?convId=${encodeURIComponent(created.id)}`);
+        return;
+      }
+      router.push(`/influencer/chats?brand=${encodeURIComponent(col.business_name)}`);
+    } catch {
+      router.push("/influencer/chats");
+    } finally {
+      setOpeningChatId(null);
+    }
   };
 
-  const handleSubmitDeliverable = () => {
-    if (!submitCollab || !deliverableLink.trim()) return;
-    setIsSubmitting(true);
-
-    setTimeout(() => {
-      setCollaborations(prev => prev.map(c => {
-        if (c.id === submitCollab.id) {
-          return {
-            ...c,
-            status: 'In Review',
-            progress_percent: 90,
-            deliverables: c.deliverables.map(d => ({
-              ...d,
-              submitted: true,
-              link: d.link || deliverableLink
-            }))
-          };
+  const openAgreement = async (col: CollaborationRecord) => {
+    const reqId = col.hiring_request_id || col.id;
+    setAgreementCollab(col);
+    setAgreementDoc(null);
+    setAgreementError(null);
+    setAgreementLoading(true);
+    setDeclarationAccepted(false);
+    setSignerName(
+      (user as { fullName?: string; name?: string } | null)?.fullName ||
+        (user as { name?: string } | null)?.name ||
+        ""
+    );
+    try {
+      let res = await marketplaceService.getAgreement(reqId);
+      if (res.notFound) {
+        const gen = await marketplaceService.makeAgreement(reqId);
+        if (gen.agreement) {
+          setAgreementDoc(gen.agreement);
+          void loadCollaborations();
+          return;
         }
-        return c;
-      }));
-      setIsSubmitting(false);
-      setSubmitSuccess(true);
-      setTimeout(() => {
-        setSubmitCollab(null);
-      }, 1200);
-    }, 600);
+        res = await marketplaceService.getAgreement(reqId);
+      }
+      if (res.success && res.data) {
+        setAgreementDoc(res.data);
+      } else {
+        setAgreementError(res.detail || "Agreement could not be loaded for this collaboration.");
+      }
+    } catch (err: unknown) {
+      const detail = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail;
+      setAgreementError(detail || "Failed to load agreement.");
+    } finally {
+      setAgreementLoading(false);
+    }
+  };
+
+  const handleGenerateAgreement = async () => {
+    if (!agreementCollab) return;
+    const reqId = agreementCollab.hiring_request_id || agreementCollab.id;
+    try {
+      setIsGeneratingAgreement(true);
+      setAgreementError(null);
+      const res = await marketplaceService.makeAgreement(reqId);
+      if (res.agreement) {
+        setAgreementDoc(res.agreement);
+        await loadCollaborations();
+      } else {
+        const fresh = await marketplaceService.getAgreement(reqId);
+        if (fresh.success && fresh.data) {
+          setAgreementDoc(fresh.data);
+          await loadCollaborations();
+        } else {
+          setAgreementError(fresh.detail || "Unable to generate agreement yet.");
+        }
+      }
+    } catch (err: unknown) {
+      const detail = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail;
+      setAgreementError(detail || "Failed to generate agreement.");
+    } finally {
+      setIsGeneratingAgreement(false);
+    }
+  };
+
+  const handleSignAgreement = async () => {
+    if (!agreementCollab || !signerName.trim() || !declarationAccepted) return;
+    const reqId = agreementCollab.hiring_request_id || agreementCollab.id;
+    try {
+      setIsSigningAgreement(true);
+      const res = await marketplaceService.signAgreement(reqId, {
+        signer_name: signerName.trim(),
+        declaration_accepted: true,
+        signer_title: "Content Creator / Influencer",
+      });
+      if (res.success && res.agreement) {
+        setAgreementDoc(res.agreement);
+      }
+      await loadCollaborations();
+    } catch (err: unknown) {
+      const detail = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail;
+      setAgreementError(detail || "Failed to sign agreement.");
+    } finally {
+      setIsSigningAgreement(false);
+    }
+  };
+
+  const handleDownloadAgreementPdf = async () => {
+    if (!agreementCollab) return;
+    const reqId = agreementCollab.hiring_request_id || agreementCollab.id;
+    try {
+      setIsDownloadingPdf(true);
+      const blob = await marketplaceService.downloadAgreementPdf(reqId);
+      const url = window.URL.createObjectURL(new Blob([blob], { type: "application/pdf" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", `Agreement_${agreementDoc?.agreement_number || reqId}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      link.parentNode?.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch (err: unknown) {
+      const detail = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail;
+      setAgreementError(detail || "Failed to download PDF.");
+    } finally {
+      setIsDownloadingPdf(false);
+    }
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-12 w-full min-w-0 overflow-x-hidden animate-in fade-in duration-300">
-      
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between pb-4 border-b border-white/10 gap-4">
+    <div className="space-y-6 pb-10">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-white/10">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <Link
-              href="/influencer"
-              className="p-1 rounded-lg hover:bg-white/10 text-neutral-400 hover:text-white transition-colors"
-            >
-              <ArrowLeft className="w-4 h-4" />
-            </Link>
-            <h1 className="text-xl sm:text-2xl font-medium text-white tracking-tight flex items-center gap-2">
-              <Handshake className="w-6 h-6 text-[#be32ff]" />
-              My Collaborations
-            </h1>
-          </div>
-          <p className="text-xs sm:text-sm text-neutral-400">
-            Track active brand sponsorships, submit deliverables for review, and inspect escrow payouts.
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight flex items-center gap-2.5">
+            <Handshake className="w-7 h-7 text-[#ec4899]" />
+            My Collaborations
+          </h1>
+          <p className="text-xs sm:text-sm text-neutral-400 mt-1">
+            Shared real-time collaboration records synced with business partners.
           </p>
         </div>
-
-        {/* Quick Links */}
-        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 w-full md:w-auto shrink-0">
-          <Link
-            href="/influencer/brand-deals"
-            className="flex-1 sm:flex-initial text-center px-5 py-2.5 sm:px-6 sm:py-2.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-xs sm:text-sm font-medium text-white transition-colors whitespace-nowrap shrink-0 inline-flex items-center justify-center"
+        <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={loading}
+            onClick={() => void loadCollaborations()}
+            className="h-9 px-3.5 rounded-xl border-white/15 bg-white/5 text-xs text-white"
           >
-            Find New Deals
+            <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${loading ? "animate-spin text-[#be32ff]" : ""}`} />
+            {loading ? "Refreshing..." : "Refresh"}
+          </Button>
+          <Link href="/influencer/opportunities">
+            <Button
+              size="sm"
+              className="h-9 px-4 rounded-xl bg-gradient-to-r from-[#be32ff] to-[#ec4899] text-white text-xs border-0"
+            >
+              <Briefcase className="w-3.5 h-3.5 mr-1.5" /> Browse Opportunities
+            </Button>
           </Link>
-          <Link
-            href="/influencer/chats"
-            className="flex-1 sm:flex-initial text-center px-5 py-2.5 sm:px-6 sm:py-2.5 rounded-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-xs sm:text-sm font-medium text-white shadow-md shadow-purple-500/20 hover:opacity-90 transition-opacity whitespace-nowrap shrink-0 inline-flex items-center justify-center"
-          >
-            Open Chats
+          <Link href="/influencer">
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-9 px-4 rounded-xl border-white/15 bg-white/5 text-xs text-white"
+            >
+              <ArrowLeft className="w-3.5 h-3.5 mr-1.5" /> Dashboard
+            </Button>
           </Link>
         </div>
       </div>
 
-      {/* Tabs */}
-      <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 pb-1.5 text-xs sm:text-sm font-medium w-full min-w-0">
-        {(['all', 'In Progress', 'Pending Submission', 'Completed'] as StatusFilter[]).map((tab) => (
-          <button
-            key={tab}
-            type="button"
-            onClick={() => setActiveTab(tab)}
-            className={`px-5 py-2 sm:px-6 sm:py-2.5 rounded-full transition-all cursor-pointer whitespace-nowrap text-xs sm:text-sm font-medium shrink-0 ${
-              activeTab === tab
-                ? 'bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-white shadow-md shadow-pink-500/20'
-                : 'bg-[#0e0f19] text-neutral-400 hover:text-white border border-white/5 hover:border-white/15'
-            }`}
-          >
-            {tab === 'all' ? 'All Collaborations' : tab}
-          </button>
-        ))}
+      {/* Filters */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-1.5">
+          {STATUS_FILTERS.map((st) => (
+            <button
+              key={st}
+              type="button"
+              onClick={() => setStatusFilter(st)}
+              className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
+                statusFilter === st
+                  ? "bg-gradient-to-r from-[#be32ff] to-[#ec4899] text-white border-transparent"
+                  : "bg-white/5 text-neutral-300 border-white/10 hover:bg-white/10"
+              }`}
+            >
+              {st}
+            </button>
+          ))}
+        </div>
+        <div className="relative w-full lg:w-72">
+          <Search className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Input
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search by business or campaign..."
+            className="pl-9 bg-[#0e0f17] border-white/10 text-white text-xs h-9"
+          />
+        </div>
       </div>
 
-      {/* Collaborations List */}
-      <div className="space-y-4">
-        {filteredCollabs.length === 0 ? (
-          <div className="py-16 text-center space-y-3 rounded-2xl bg-[#0c0d15] border border-white/10">
-            <Handshake className="w-12 h-12 text-neutral-600 mx-auto" />
-            <h3 className="text-base font-medium text-white">No Collaborations in this state</h3>
-            <p className="text-xs text-neutral-400 font-normal">
-              Apply to open brand campaigns in the Brand Deals marketplace to start collaborating.
-            </p>
-          </div>
-        ) : (
-          filteredCollabs.map((collab) => {
-            const isCompleted = collab.status === 'Completed';
-            const isInProgress = collab.status === 'In Progress';
-            const isPending = collab.status === 'Pending Submission';
+      {error && (
+        <div className="p-3.5 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-200 flex items-center justify-between">
+          <span className="flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+            {error}
+          </span>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => loadCollaborations()}
+            className="border-red-500/30 bg-red-500/10 text-red-200 h-7 text-xs"
+          >
+            Retry
+          </Button>
+        </div>
+      )}
 
+      {loading ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {[1, 2, 3, 4].map((i) => (
+            <div
+              key={i}
+              className="h-48 rounded-2xl bg-[#0e0f17] border border-white/10 animate-pulse"
+            />
+          ))}
+        </div>
+      ) : filteredCollaborations.length === 0 ? (
+        <Card className="bg-[#0e0f17] border-white/10 rounded-2xl p-12 text-center space-y-3">
+          <Handshake className="w-11 h-11 text-neutral-500 mx-auto" />
+          <h3 className="text-base font-bold text-white">
+            {collaborations.length === 0
+              ? "No Collaborations Yet"
+              : "No Collaborations Match This Filter"}
+          </h3>
+          <p className="text-xs text-neutral-400 max-w-md mx-auto">
+            {collaborations.length === 0
+              ? "Accept incoming collaboration invitations or apply to open business opportunities to start collaborating."
+              : "Switch status tabs or clear your search query to view all collaborations."}
+          </p>
+          <div className="pt-2">
+            <Link href="/influencer/opportunities">
+              <Button className="bg-gradient-to-r from-[#be32ff] to-[#ec4899] text-white text-xs border-0">
+                Explore Opportunities
+              </Button>
+            </Link>
+          </div>
+        </Card>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {filteredCollaborations.map((col) => {
+            const displayStatus = normalizeDisplayStatus(col.status);
             return (
-              <div
-                key={collab.id}
-                className="rounded-2xl bg-[#0d0e17] border border-white/10 hover:border-purple-500/30 transition-all p-3.5 sm:p-5 space-y-4 shadow-lg"
+              <Card
+                key={col.id}
+                className="bg-[#0e0f17] border-white/10 hover:border-white/20 rounded-2xl p-5 flex flex-col justify-between gap-4"
               >
-                {/* Header row: Brand info + Status badge */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="flex items-start sm:items-center gap-3 min-w-0">
-                    <img
-                      src={collab.brand_logo}
-                      alt={collab.brand_name}
-                      loading="lazy"
-                      decoding="async"
-                      className="w-11 h-11 shrink-0 rounded-full object-cover border border-white/10"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 min-w-0">
-                        <h3 className="text-sm sm:text-base font-medium text-white leading-snug break-words">
-                          {collab.campaign_title}
+                <div className="space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-11 h-11 rounded-xl bg-white/5 border border-white/10 overflow-hidden flex items-center justify-center shrink-0">
+                        {col.business_logo ? (
+                          <img
+                            src={col.business_logo}
+                            alt={col.business_name}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <span className="text-sm font-bold text-white">
+                            {col.business_name.charAt(0).toUpperCase()}
+                          </span>
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <h3 className="text-sm font-bold text-white truncate">
+                          {col.campaign_title}
                         </h3>
-                        <span className="text-neutral-500">&bull;</span>
-                        <span className="text-xs font-medium text-neutral-300 shrink-0">{collab.brand_name}</span>
+                        <p className="text-xs text-[#fc9a5d] truncate">
+                          {col.business_name}
+                          {col.business_category ? ` • ${col.business_category}` : ""}
+                        </p>
                       </div>
-                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-neutral-400 mt-1">
-                        <span className="font-medium text-emerald-400 whitespace-nowrap">₹{collab.budget.toLocaleString('en-IN')} Escrow</span>
-                        <span className="text-neutral-600">&bull;</span>
-                        <span className="flex items-center gap-1 text-neutral-400 whitespace-nowrap">
-                          <Clock className="w-3 h-3 text-[#f0449b] shrink-0" />
-                          <span>{collab.deadline}</span>
-                        </span>
-                      </div>
+                    </div>
+                    <div className="flex flex-col items-end gap-1 shrink-0">
+                      <Badge
+                        className={`text-[10px] ${getStatusBadgeStyle(displayStatus)}`}
+                      >
+                        {displayStatus}
+                      </Badge>
+                      <span className="text-[10px] text-neutral-400">
+                        {col.direction === "influencer"
+                          ? "Sent by Influencer"
+                          : "Sent by Business"}
+                      </span>
                     </div>
                   </div>
 
-                  {/* Status Pill */}
-                  <div className="self-start sm:self-center">
-                    {isInProgress && (
-                      <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-                        <Clock className="w-3.5 h-3.5 text-emerald-400" />
-                        <span>In Progress</span>
+                  <div className="grid grid-cols-2 gap-3 bg-white/[0.02] border border-white/5 rounded-xl p-3 text-xs">
+                    <div>
+                      <span className="text-[10px] text-neutral-500 block">
+                        Agreed Budget
                       </span>
-                    )}
-                    {isPending && (
-                      <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-amber-500/20 text-amber-300 border border-amber-500/40">
-                        <AlertCircle className="w-3.5 h-3.5 text-amber-400" />
-                        <span>Pending Submission</span>
+                      <span className="font-bold text-white flex items-center gap-1 mt-0.5">
+                        <IndianRupee className="w-3.5 h-3.5 text-emerald-400" />
+                        {col.agreed_price > 0
+                          ? `₹${col.agreed_price.toLocaleString("en-IN")}`
+                          : col.budget_display || "Barter"}
                       </span>
-                    )}
-                    {isCompleted && (
-                      <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-purple-500/20 text-purple-300 border border-purple-500/40">
-                        <CheckCheck className="w-3.5 h-3.5 text-purple-400" />
-                        <span>Completed &amp; Paid</span>
+                    </div>
+                    <div>
+                      <span className="text-[10px] text-neutral-500 block">
+                        Timeline / Due
                       </span>
+                      <span className="text-neutral-200 flex items-center gap-1 mt-0.5">
+                        <Calendar className="w-3.5 h-3.5 text-neutral-400" />
+                        {col.deadline
+                          ? new Date(col.deadline).toLocaleDateString()
+                          : col.start_date || col.end_date
+                          ? `${col.start_date || "TBD"} – ${col.end_date || "TBD"}`
+                          : col.created_at
+                          ? new Date(col.created_at).toLocaleDateString()
+                          : "Scheduled"}
+                      </span>
+                    </div>
+                  </div>
+
+                  {col.deliverables.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {col.deliverables.map((d, idx) => (
+                        <span
+                          key={idx}
+                          className="text-[10px] px-2 py-0.5 rounded bg-white/5 border border-white/10 text-neutral-300"
+                        >
+                          {d}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-white/5">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setSelectedCollab(col)}
+                    className="border-white/10 bg-white/5 text-white text-xs h-8 px-3"
+                  >
+                    <Eye className="w-3.5 h-3.5 mr-1.5" /> Details
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => void openAgreement(col)}
+                    className="border-[#be32ff]/40 bg-[#be32ff]/10 hover:bg-[#be32ff]/20 text-purple-200 text-xs h-8 px-3"
+                  >
+                    <FileText className="w-3.5 h-3.5 mr-1.5 text-[#be32ff]" />
+                    {col.influencer_signed ? "View Agreement" : "Agreement & Sign"}
+                  </Button>
+                  <Button
+                    size="sm"
+                    disabled={openingChatId === col.id}
+                    onClick={() => handleOpenChat(col)}
+                    className="flex-1 bg-gradient-to-r from-[#be32ff] to-[#ec4899] text-white text-xs h-8 border-0"
+                  >
+                    {openingChatId === col.id ? (
+                      <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />
+                    ) : (
+                      <MessageSquare className="w-3.5 h-3.5 mr-1.5" />
                     )}
+                    Open Chat
+                  </Button>
+                </div>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Collaboration Detail Modal */}
+      <Dialog
+        open={Boolean(selectedCollab)}
+        onOpenChange={(open) => !open && setSelectedCollab(null)}
+      >
+        <DialogContent className="bg-[#0e0f17] border border-white/10 text-white max-w-lg">
+          {selectedCollab && (
+            <>
+              <DialogHeader>
+                <DialogTitle className="text-lg font-bold text-white">
+                  {selectedCollab.campaign_title}
+                </DialogTitle>
+                <DialogDescription className="text-xs text-[#fc9a5d]">
+                  {selectedCollab.business_name}
+                  {selectedCollab.business_location && (
+                    <span className="text-neutral-400">
+                      {" "}
+                      • {selectedCollab.business_location}
+                    </span>
+                  )}
+                </DialogDescription>
+              </DialogHeader>
+
+              <div className="space-y-4 text-xs text-neutral-300 py-1">
+                <div className="grid grid-cols-2 gap-3 bg-white/[0.03] border border-white/10 rounded-xl p-3">
+                  <div>
+                    <span className="text-neutral-500 block">Status</span>
+                    <span className="font-semibold text-white">
+                      {normalizeDisplayStatus(selectedCollab.status)}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-neutral-500 block">Agreed Budget</span>
+                    <span className="font-bold text-white">
+                      {selectedCollab.agreed_price > 0
+                        ? `₹${selectedCollab.agreed_price.toLocaleString("en-IN")}`
+                        : "Barter"}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-neutral-500 block">Location</span>
+                    <span className="text-neutral-200 flex items-center gap-1 mt-0.5">
+                      <MapPin className="w-3 h-3" />
+                      {selectedCollab.business_location || "India"}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="text-neutral-500 block">Created</span>
+                    <span className="text-neutral-200 flex items-center gap-1 mt-0.5">
+                      <Clock className="w-3 h-3" />
+                      {selectedCollab.created_at
+                        ? new Date(selectedCollab.created_at).toLocaleDateString()
+                        : "—"}
+                    </span>
                   </div>
                 </div>
 
-                {/* Progress bar */}
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-[11px]">
-                    <span className="text-neutral-400 font-medium">Deliverables Completion</span>
-                    <span className="font-medium text-white">{collab.progress_percent}%</span>
+                {selectedCollab.deliverables.length > 0 && (
+                  <div className="space-y-1.5">
+                    <span className="text-neutral-400 font-semibold">Deliverables</span>
+                    <ul className="list-disc pl-4 space-y-1 text-neutral-200">
+                      {selectedCollab.deliverables.map((d, idx) => (
+                        <li key={idx}>{d}</li>
+                      ))}
+                    </ul>
                   </div>
-                  <div className="w-full h-2 rounded-full bg-white/5 overflow-hidden border border-white/5">
-                    <div
-                      className="h-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] rounded-full transition-all duration-500"
-                      style={{ width: `${collab.progress_percent}%` }}
-                    />
+                )}
+              </div>
+
+              <DialogFooter>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setSelectedCollab(null)}
+                  className="border-white/10 bg-white/5 text-white text-xs"
+                >
+                  Close
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    const target = selectedCollab;
+                    setSelectedCollab(null);
+                    void openAgreement(target);
+                  }}
+                  className="border-[#be32ff]/40 bg-[#be32ff]/15 text-purple-200 text-xs"
+                >
+                  <FileText className="w-3.5 h-3.5 mr-1.5 text-[#be32ff]" /> View / Sign Agreement
+                </Button>
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    const target = selectedCollab;
+                    setSelectedCollab(null);
+                    void handleOpenChat(target);
+                  }}
+                  className="bg-gradient-to-r from-[#be32ff] to-[#ec4899] text-white text-xs border-0"
+                >
+                  <MessageSquare className="w-3.5 h-3.5 mr-1.5" /> Open Chat
+                </Button>
+              </DialogFooter>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Bilateral Influencer Marketing Agreement Modal */}
+      <Dialog
+        open={Boolean(agreementCollab)}
+        onOpenChange={(open) => {
+          if (!open) setAgreementCollab(null);
+        }}
+      >
+        <DialogContent className="bg-[#0e0f17] border border-white/10 text-white sm:max-w-2xl max-h-[88vh] flex flex-col p-0 overflow-hidden">
+          <DialogHeader className="p-5 border-b border-white/10 shrink-0">
+            <div className="flex items-center justify-between gap-2 pr-6">
+              <div>
+                <DialogTitle className="text-base font-bold text-white flex items-center gap-2">
+                  <FileText className="w-5 h-5 text-[#be32ff]" />
+                  Bilateral Influencer Marketing Agreement
+                </DialogTitle>
+                <DialogDescription className="text-xs text-neutral-400 mt-0.5">
+                  {agreementCollab?.campaign_title} • Partner: {agreementCollab?.business_name}
+                </DialogDescription>
+              </div>
+              {agreementDoc && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void handleDownloadAgreementPdf()}
+                  disabled={isDownloadingPdf}
+                  className="border-[#be32ff]/40 bg-[#be32ff]/15 text-purple-200 text-xs h-8"
+                >
+                  {isDownloadingPdf ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" />
+                  ) : (
+                    <Download className="w-3.5 h-3.5 mr-1.5" />
+                  )}
+                  Download PDF
+                </Button>
+              )}
+            </div>
+          </DialogHeader>
+
+          <div className="flex-1 overflow-y-auto p-5 space-y-4 custom-scrollbar text-xs">
+            {agreementLoading ? (
+              <div className="py-16 flex flex-col items-center justify-center gap-2 text-neutral-400">
+                <Loader2 className="w-7 h-7 animate-spin text-[#be32ff]" />
+                <span>Loading influencer agreement...</span>
+              </div>
+            ) : agreementDoc ? (
+              <>
+                <div className="p-3 rounded-xl bg-white/[0.03] border border-white/10 flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span className="text-[11px] text-neutral-400 block">Agreement Number</span>
+                    <span className="font-mono font-bold text-white">{agreementDoc.agreement_number}</span>
+                  </div>
+                  <Badge className="bg-[#be32ff]/20 text-purple-200 border-[#be32ff]/30 uppercase text-[10px]">
+                    {(agreementDoc.status || "ready_for_signature").replace(/_/g, " ")}
+                  </Badge>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="p-3 rounded-xl bg-white/[0.02] border border-white/10 space-y-1">
+                    <span className="text-[10px] uppercase text-neutral-400 font-bold">Party A: Brand / Hirer</span>
+                    <div className="font-semibold text-white">
+                      {agreementDoc.hirer_party?.legal_name || agreementCollab?.business_name}
+                    </div>
+                    <div className="text-neutral-400">{agreementDoc.hirer_party?.business_name}</div>
+                    <div className="pt-1">
+                      {agreementDoc.signatures?.hirer?.signed ? (
+                        <span className="text-emerald-400 flex items-center gap-1 font-medium">
+                          <CheckCircle2 className="w-3.5 h-3.5" /> Signed ({agreementDoc.signatures.hirer.signer_name})
+                        </span>
+                      ) : (
+                        <span className="text-amber-300 flex items-center gap-1">
+                          <Clock className="w-3.5 h-3.5" /> Pending Brand Signature
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="p-3 rounded-xl bg-white/[0.02] border border-white/10 space-y-1">
+                    <span className="text-[10px] uppercase text-neutral-400 font-bold">Party B: Creator / Influencer</span>
+                    <div className="font-semibold text-white">
+                      {agreementDoc.influencer_party?.legal_name || "Creator"}
+                    </div>
+                    <div className="text-[#fc9a5d]">{agreementDoc.influencer_party?.username}</div>
+                    <div className="pt-1">
+                      {agreementDoc.signatures?.influencer?.signed ? (
+                        <span className="text-emerald-400 flex items-center gap-1 font-medium">
+                          <CheckCircle2 className="w-3.5 h-3.5" /> Signed ({agreementDoc.signatures.influencer.signer_name})
+                        </span>
+                      ) : (
+                        <span className="text-amber-300 flex items-center gap-1">
+                          <PenTool className="w-3.5 h-3.5" /> Ready for Your Signature
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </div>
 
-                {/* Deliverables checklist */}
-                <div className="p-3.5 rounded-xl bg-white/[0.02] border border-white/5 space-y-2">
-                  <span className="text-[11px] font-medium text-neutral-400 uppercase tracking-wider block">
-                    Deliverables Checklist
-                  </span>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {collab.deliverables.map((deliv, idx) => (
-                      <div
-                        key={idx}
-                        className="flex items-center justify-between gap-2 p-2.5 sm:p-2 rounded-lg bg-black/20 border border-white/5 text-xs min-w-0"
-                      >
-                        <div className="flex items-center gap-2 min-w-0 flex-1">
-                          {deliv.submitted ? (
-                            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                          ) : (
-                            <Clock className="w-4 h-4 text-neutral-500 shrink-0" />
-                          )}
-                          <span className={`break-words ${deliv.submitted ? 'text-white' : 'text-neutral-300'}`}>
-                            {deliv.title}
-                          </span>
-                        </div>
-                        {deliv.link && (
-                          <a
-                            href={deliv.link}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="text-[#be32ff] hover:text-[#d87aff] font-medium text-[11px] flex items-center gap-0.5 shrink-0 whitespace-nowrap"
-                          >
-                            <span>View</span>
-                            <ExternalLink className="w-3 h-3" />
-                          </a>
-                        )}
-                      </div>
+                <div className="p-3 rounded-xl bg-white/[0.02] border border-white/10 space-y-2">
+                  <div className="flex justify-between items-center">
+                    <span className="text-neutral-400">Agreed Compensation</span>
+                    <span className="font-bold text-[#fc9a5d] text-sm">
+                      ₹{Number(agreementDoc.financial_terms?.agreed_compensation ?? agreementCollab?.agreed_price ?? 0).toLocaleString("en-IN")}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {(agreementDoc.campaign_details?.deliverables || agreementCollab?.deliverables || []).map((d, idx) => (
+                      <span key={idx} className="bg-white/5 border border-white/10 px-2 py-0.5 rounded text-neutral-200">
+                        <Check className="w-3 h-3 inline mr-1 text-emerald-400" />
+                        {d}
+                      </span>
                     ))}
                   </div>
                 </div>
 
-                {/* Actions row */}
-                <div className="flex flex-col-reverse sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-end gap-2.5 pt-3 border-t border-white/5">
-                  {/* Chat with Brand */}
-                  <Link
-                    href={`/influencer/chats?id=${collab.conversation_id}`}
-                    className="w-full sm:w-auto min-h-10 sm:h-9 px-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-white flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
-                  >
-                    <MessageSquare className="w-3.5 h-3.5 text-[#be32ff] shrink-0" />
-                    <span>Open Brand Chat</span>
-                  </Link>
-
-                  {/* Submit button (if not completed) */}
-                  {!isCompleted && (
-                    <button
-                      type="button"
-                      onClick={() => handleOpenSubmit(collab)}
-                      className="w-full sm:w-auto min-h-10 sm:h-9 px-4 rounded-xl bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] hover:opacity-95 text-white font-medium text-xs shadow-md shadow-purple-500/20 flex items-center justify-center gap-1.5 transition-all cursor-pointer sm:hover:scale-[1.02] whitespace-nowrap"
-                    >
-                      <Upload className="w-3.5 h-3.5 shrink-0" />
-                      <span>Submit Deliverables</span>
-                    </button>
-                  )}
+                <div className="p-3 rounded-xl bg-[#08090d] border border-white/10 max-h-48 overflow-y-auto space-y-2 custom-scrollbar">
+                  <span className="text-[11px] font-bold text-neutral-400 uppercase block">Enforceable Legal Clauses</span>
+                  {agreementDoc.legal_clauses?.map((c, idx) => (
+                    <div key={idx} className="space-y-0.5">
+                      <div className="font-semibold text-white flex items-center gap-1.5">
+                        <ShieldCheck className="w-3.5 h-3.5 text-[#be32ff] shrink-0" />
+                        <span>{c.clause_title}</span>
+                      </div>
+                      <p className="text-neutral-400 pl-5 leading-relaxed">{c.clause_text}</p>
+                    </div>
+                  ))}
                 </div>
-              </div>
-            );
-          })
-        )}
-      </div>
 
-      {/* Submit Deliverables Modal */}
-      {submitCollab && (
-        <Dialog open={!!submitCollab} onOpenChange={() => setSubmitCollab(null)}>
-          <DialogContent className="w-[calc(100vw-2rem)] sm:max-w-md bg-[#0e0f19] border border-white/10 text-white rounded-2xl p-4 sm:p-6">
-            <DialogHeader className="space-y-1.5 pb-1">
-              <DialogTitle className="text-base sm:text-lg font-medium flex items-center gap-2">
-                <Upload className="w-5 h-5 text-[#f0449b]" />
-                Submit Content for {submitCollab.brand_name}
-              </DialogTitle>
-              <DialogDescription className="text-xs text-neutral-400 font-normal">
-                {submitCollab.campaign_title}
-              </DialogDescription>
-            </DialogHeader>
-
-            {submitSuccess ? (
-              <div className="py-8 text-center space-y-3">
-                <div className="w-12 h-12 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 mx-auto flex items-center justify-center">
-                  <Check className="w-6 h-6 stroke-[3]" />
-                </div>
-                <h3 className="text-sm font-medium text-white">Deliverables Submitted!</h3>
-                <p className="text-xs text-neutral-400 font-normal">
-                  {submitCollab.brand_name}&apos;s marketing team has been notified for review.
-                </p>
-              </div>
+                {!agreementDoc.signatures?.influencer?.signed && agreementDoc.status !== "declined" && (
+                  <div className="p-4 rounded-xl bg-[#be32ff]/10 border border-[#be32ff]/30 space-y-3">
+                    <div className="font-bold text-white flex items-center gap-1.5">
+                      <PenTool className="w-4 h-4 text-[#be32ff]" /> Execute Electronic Signature
+                    </div>
+                    <Input
+                      value={signerName}
+                      onChange={(e) => setSignerName(e.target.value)}
+                      placeholder="Type your full legal name..."
+                      className="bg-white/5 border-white/15 text-white text-xs h-9"
+                    />
+                    <label className="flex items-start gap-2 text-[11px] text-neutral-300 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={declarationAccepted}
+                        onChange={(e) => setDeclarationAccepted(e.target.checked)}
+                        className="mt-0.5"
+                      />
+                      <span>
+                        I confirm that I have read and accept the deliverables, compensation, and legal terms of this agreement.
+                      </span>
+                    </label>
+                  </div>
+                )}
+              </>
             ) : (
-              <div className="space-y-4.5 pt-3">
-                <div>
-                  <label className="text-[11px] font-medium text-neutral-300 block mb-2.5">
-                    Live Content / Post / Drive Link
-                  </label>
-                  <input
-                    type="url"
-                    value={deliverableLink}
-                    onChange={(e) => setDeliverableLink(e.target.value)}
-                    placeholder="https://instagram.com/reel/... or Google Drive link"
-                    className="w-full h-11 px-4 rounded-xl bg-white/5 border border-white/10 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-[#be32ff] transition-colors"
-                  />
-                </div>
-
-                <div>
-                  <label className="text-[11px] font-medium text-neutral-300 block mb-2.5">
-                    Notes for the Brand (optional)
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={deliverableNotes}
-                    onChange={(e) => setDeliverableNotes(e.target.value)}
-                    placeholder="Provide details such as posting time, swipe-up tags, or initial view stats..."
-                    className="w-full p-3.5 rounded-xl bg-white/5 border border-white/10 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-[#be32ff] resize-none leading-relaxed transition-colors"
-                  />
-                </div>
-
-                <button
-                  type="button"
-                  onClick={handleSubmitDeliverable}
-                  disabled={isSubmitting || !deliverableLink.trim()}
-                  className="w-full h-10 rounded-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] hover:opacity-95 disabled:opacity-40 text-white font-medium text-xs shadow-lg shadow-purple-500/20 flex items-center justify-center gap-1.5 cursor-pointer"
+              <div className="py-10 text-center space-y-3 text-neutral-400">
+                <AlertCircle className="w-9 h-9 text-amber-400 mx-auto" />
+                <p>{agreementError || "No agreement generated yet for this collaboration."}</p>
+                <Button
+                  size="sm"
+                  disabled={isGeneratingAgreement}
+                  onClick={() => void handleGenerateAgreement()}
+                  className="bg-[#be32ff] hover:bg-[#be32ff]/90 text-white text-xs"
                 >
-                  <Check className="w-3.5 h-3.5" />
-                  <span>{isSubmitting ? 'Uploading Submission...' : 'Submit for Brand Review'}</span>
-                </button>
+                  {isGeneratingAgreement ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" /> : <FileText className="w-3.5 h-3.5 mr-1.5" />}
+                  Generate Agreement
+                </Button>
               </div>
             )}
-          </DialogContent>
-        </Dialog>
-      )}
+          </div>
 
+          <DialogFooter className="p-4 border-t border-white/10 bg-[#08090d] shrink-0">
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => setAgreementCollab(null)}
+              className="text-neutral-400 hover:text-white text-xs"
+            >
+              Close
+            </Button>
+            {agreementDoc && !agreementDoc.signatures?.influencer?.signed && agreementDoc.status !== "declined" && (
+              <Button
+                size="sm"
+                disabled={isSigningAgreement || !signerName.trim() || !declarationAccepted}
+                onClick={() => void handleSignAgreement()}
+                className="bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-bold text-xs"
+              >
+                {isSigningAgreement ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" /> : <ShieldCheck className="w-3.5 h-3.5 mr-1.5" />}
+                Accept &amp; Sign Agreement
+              </Button>
+            )}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
-

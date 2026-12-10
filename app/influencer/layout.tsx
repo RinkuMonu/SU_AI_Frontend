@@ -19,7 +19,8 @@ import {
   Headphones,
   Wallet,
   Star,
-  Target
+  Target,
+  FileText
 } from 'lucide-react';
 import { useAuth } from '@/components/auth/AuthProvider';
 import influencerService, { InfluencerProfile } from '@/services/influencer.service';
@@ -121,11 +122,12 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
     });
   }, [user, userId, pathname]);
 
-  // STRICT 8 NAVIGATION ITEMS SPECIFIED BY REQUIREMENT B
+  // STRICT NAVIGATION ITEMS
   const navigationItems: NavItem[] = [
     { name: 'Dashboard', href: '/influencer', icon: LayoutDashboard },
     { name: 'Opportunities', href: '/influencer/opportunities', icon: Briefcase },
     { name: 'My Collaborations', href: '/influencer/collaborations', icon: Handshake },
+    { name: 'Offers & Agreements', href: '/influencer/brand-offers', icon: FileText },
     { name: 'Chats', href: '/influencer/chats', icon: MessageSquare, badge: unreadChatCount },
     { name: 'Portfolio', href: '/influencer/portfolio', icon: FolderGit2 },
     { name: 'AI Content Studio', href: '/influencer/ai-studio', icon: Sparkles },

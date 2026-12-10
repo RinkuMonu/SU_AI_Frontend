@@ -1254,6 +1254,737 @@ const sectionsData: SectionCategory[] = [
   }
 ];
 
+interface VisualizationMetrics {
+  trajectoryLabel: string;
+  growthBadge: string;
+  series: number[];
+  bars: number[];
+  leftFooter: string;
+  rightFooter: string;
+  velocityTitle: string;
+  scoreBadge: string;
+}
+
+const VISUALIZATION_BY_CARD_ID: Record<string, VisualizationMetrics> = {
+  'facebook-ads': {
+    trajectoryLabel: 'Meta ROAS & Lead Trajectory',
+    growthBadge: '+4.2x Avg ROAS',
+    series: [36, 18, 16, 44, 34, 78, 96],
+    bars: [34, 24, 22, 52, 46, 86, 95],
+    leftFooter: 'Day 1 Pixel Warmup',
+    rightFooter: 'CBO Auto-Scaling',
+    velocityTitle: '7-Day Lead Velocity',
+    scoreBadge: 'CTR 4.1% · 95/100',
+  },
+  'facebook-page': {
+    trajectoryLabel: 'Page Reach & Community Growth',
+    growthBadge: '+185% Org. Reach',
+    series: [16, 66, 30, 76, 46, 88, 82],
+    bars: [28, 72, 42, 79, 54, 89, 83],
+    leftFooter: 'Week 1 Baseline',
+    rightFooter: 'Daily Auto-Engage',
+    velocityTitle: '7-Day Share & Comment Lift',
+    scoreBadge: 'Viral Score 92/100',
+  },
+  'instagram-reels': {
+    trajectoryLabel: 'Reels Views & Save Surge',
+    growthBadge: '+340% Non-Follower',
+    series: [12, 82, 26, 92, 46, 88, 99],
+    bars: [22, 84, 36, 93, 52, 87, 98],
+    leftFooter: '3-Sec Hook Test',
+    rightFooter: 'Explore Feed Spike',
+    velocityTitle: '7-Day Reel Completion',
+    scoreBadge: 'Retention 98/100',
+  },
+  'instagram-dm-funnel': {
+    trajectoryLabel: 'Comment-to-Checkout Pipeline',
+    growthBadge: '38.4% DM Conv.',
+    series: [20, 20, 48, 48, 76, 76, 95],
+    bars: [26, 31, 56, 54, 78, 81, 94],
+    leftFooter: 'Trigger Keyword Setup',
+    rightFooter: 'Instant Payment Link',
+    velocityTitle: '7-Day DM Leads Captured',
+    scoreBadge: 'SLA < 2s · 96/100',
+  },
+  'linkedin-b2b': {
+    trajectoryLabel: 'Decision-Maker Pipeline',
+    growthBadge: '+128 MQLs / Mo',
+    series: [56, 34, 20, 32, 58, 80, 92],
+    bars: [58, 38, 28, 44, 65, 81, 90],
+    leftFooter: 'ICP Profile Warmup',
+    rightFooter: 'Inbound Demo Calls',
+    velocityTitle: '7-Day Exec Impressions',
+    scoreBadge: 'B2B SSI 91/100',
+  },
+  'linkedin-carousels': {
+    trajectoryLabel: 'Carousel Saves & Authority Lift',
+    growthBadge: '+4.8x Doc Saves',
+    series: [24, 74, 36, 84, 50, 76, 94],
+    bars: [32, 76, 44, 86, 56, 78, 93],
+    leftFooter: 'Slide 1 Hook Audit',
+    rightFooter: 'Thought-Leader Boost',
+    velocityTitle: '7-Day Carousel Dwell Time',
+    scoreBadge: 'Engage Rate 93/100',
+  },
+  'threads-viral': {
+    trajectoryLabel: 'Conversational Repost Velocity',
+    growthBadge: '+295% Reposts',
+    series: [18, 76, 22, 88, 38, 95, 84],
+    bars: [28, 79, 34, 90, 48, 96, 86],
+    leftFooter: 'Opening Hot-Take',
+    rightFooter: 'For-You Trend Loop',
+    velocityTitle: '7-Day Reply Thread Depth',
+    scoreBadge: 'Virality 94/100',
+  },
+  'threads-community': {
+    trajectoryLabel: 'Daily Community Engagement',
+    growthBadge: '3.2x Daily Replies',
+    series: [28, 56, 40, 68, 54, 84, 90],
+    bars: [36, 60, 46, 72, 58, 85, 91],
+    leftFooter: 'Seed Discussion',
+    rightFooter: 'Brand Recall Lift',
+    velocityTitle: '7-Day Mention Velocity',
+    scoreBadge: 'Affinity 89/100',
+  },
+  'snapchat-spotlight': {
+    trajectoryLabel: 'Spotlight Youth Viral Curve',
+    growthBadge: '410K Avg Views',
+    series: [10, 14, 24, 18, 86, 68, 98],
+    bars: [18, 22, 32, 26, 88, 72, 97],
+    leftFooter: 'AR Lens Hook',
+    rightFooter: 'Gen-Z Discovery Peak',
+    velocityTitle: '7-Day Swipe & Replay Rate',
+    scoreBadge: 'Gen-Z Index 96/100',
+  },
+  'snapchat-ads': {
+    trajectoryLabel: 'Snap Story Swipe-Up ROAS',
+    growthBadge: '-42% CPA Drop',
+    series: [66, 28, 54, 24, 74, 88, 94],
+    bars: [68, 34, 58, 32, 76, 88, 93],
+    leftFooter: 'First-Frame Motion',
+    rightFooter: 'Direct Store Checkouts',
+    velocityTitle: '7-Day Swipe-Up Conv.',
+    scoreBadge: 'Ad Score 92/100',
+  },
+  'pinterest-pins': {
+    trajectoryLabel: 'Evergreen Visual Pin Saves',
+    growthBadge: '+5.1x Pin Saves',
+    series: [8, 12, 16, 28, 50, 76, 96],
+    bars: [18, 24, 30, 42, 62, 82, 95],
+    leftFooter: 'Board Indexing',
+    rightFooter: 'Long-Tail Shopping Clicks',
+    velocityTitle: '7-Day Outbound Pin Clicks',
+    scoreBadge: 'Visual Match 93/100',
+  },
+  'pinterest-seo': {
+    trajectoryLabel: 'High-Intent Search Keyword Lift',
+    growthBadge: 'Top 3 Visual Rank',
+    series: [28, 60, 30, 68, 42, 82, 92],
+    bars: [34, 64, 38, 71, 49, 83, 91],
+    leftFooter: 'Rich Pin Schema',
+    rightFooter: 'Evergreen Search Traffic',
+    velocityTitle: '7-Day Buyer Search Clicks',
+    scoreBadge: 'SEO Strength 95/100',
+  },
+  'twitter-threads': {
+    trajectoryLabel: 'Real-Time X Thread Reach',
+    growthBadge: '12.4% Eng. Rate',
+    series: [20, 88, 32, 94, 46, 86, 97],
+    bars: [30, 89, 41, 95, 53, 87, 97],
+    leftFooter: 'Breaking Trend Hook',
+    rightFooter: 'Viral Bookmark Wave',
+    velocityTitle: '7-Day Bookmarks & Quotes',
+    scoreBadge: 'Velocity 97/100',
+  },
+  'twitter-growth': {
+    trajectoryLabel: 'Daily Profile Visit Funnel',
+    growthBadge: '+215% Bio Clicks',
+    series: [24, 50, 50, 34, 72, 72, 91],
+    bars: [32, 55, 52, 41, 74, 77, 90],
+    leftFooter: 'Smart Reply Cadence',
+    rightFooter: 'Pinned Bio Link Clicks',
+    velocityTitle: '7-Day Follower Conversion',
+    scoreBadge: 'Authority 90/100',
+  },
+  'telegram-broadcast': {
+    trajectoryLabel: 'Flash-Sale Open Velocity',
+    growthBadge: '78% Open in 15m',
+    series: [40, 92, 36, 96, 52, 98, 92],
+    bars: [46, 93, 42, 97, 58, 99, 91],
+    leftFooter: 'Zero-Algorithm Push',
+    rightFooter: 'Instant Checkout Burst',
+    velocityTitle: '7-Day Broadcast CTR',
+    scoreBadge: 'Delivery 99/100',
+  },
+  'telegram-bot': {
+    trajectoryLabel: 'AI Concierge Auto-Orders',
+    growthBadge: '0.8s Bot Reply',
+    series: [36, 52, 52, 68, 68, 86, 95],
+    bars: [42, 58, 56, 72, 70, 88, 95],
+    leftFooter: '24/7 Spam Shield',
+    rightFooter: 'Catalog Bot Closed Deals',
+    velocityTitle: '7-Day Bot Inquiries',
+    scoreBadge: 'Uptime 99.4%',
+  },
+  'youtube-shorts': {
+    trajectoryLabel: 'Shorts Shelf Algorithm Curve',
+    growthBadge: '750K+ Impressions',
+    series: [14, 46, 20, 74, 54, 92, 99],
+    bars: [24, 52, 30, 77, 61, 93, 98],
+    leftFooter: 'Pattern-Interrupt Hook',
+    rightFooter: '112% Avg View Duration',
+    velocityTitle: '7-Day Subscriber Surge',
+    scoreBadge: 'Retention 98/100',
+  },
+  'youtube-seo': {
+    trajectoryLabel: 'Long-Form Search ROI',
+    growthBadge: '+264% Search Views',
+    series: [48, 26, 16, 44, 72, 85, 92],
+    bars: [52, 33, 24, 50, 74, 86, 92],
+    leftFooter: 'A/B Thumbnail CTR',
+    rightFooter: '24/7 Evergreen Leads',
+    velocityTitle: '7-Day Thumbnail Click Rate',
+    scoreBadge: 'CTR 8.9% · 94/100',
+  },
+};
+
+function buildTrajectoryGeometry(series: number[]) {
+  const width = 220;
+  const topPad = 7;
+  const bottomPad = 53;
+  const spanY = bottomPad - topPad;
+  const points = series.map((val, idx) => ({
+    x: Number(((idx / Math.max(1, series.length - 1)) * width).toFixed(1)),
+    y: Number((bottomPad - (Math.max(4, Math.min(100, val)) / 100) * spanY).toFixed(1)),
+  }));
+
+  if (points.length === 0) {
+    return { linePath: '', areaPath: '', points: [] as { x: number; y: number }[] };
+  }
+
+  let linePath = `M ${points[0].x} ${points[0].y}`;
+  // Smooth tension cubic spline preserving crisp peaks and valleys across all cards
+  for (let i = 0; i < points.length - 1; i += 1) {
+    const p0 = points[i === 0 ? i : i - 1];
+    const p1 = points[i];
+    const p2 = points[i + 1];
+    const p3 = points[i + 2 < points.length ? i + 2 : i + 1];
+    const tension = 0.24;
+    const cp1x = Number((p1.x + (p2.x - p0.x) * tension).toFixed(1));
+    const cp1y = Number((p1.y + (p2.y - p0.y) * tension).toFixed(1));
+    const cp2x = Number((p2.x - (p3.x - p1.x) * tension).toFixed(1));
+    const cp2y = Number((p2.y - (p3.y - p1.y) * tension).toFixed(1));
+    linePath += ` C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${p2.x} ${p2.y}`;
+  }
+
+  const last = points[points.length - 1];
+  const areaPath = `${linePath} L ${last.x} 58 L ${points[0].x} 58 Z`;
+
+  return { linePath, areaPath, points };
+}
+
+function SocialCardVisualization({
+  themeColor,
+  subId,
+  subIdx,
+  platformLabel,
+}: {
+  themeColor: string;
+  subId: string;
+  subIdx: number;
+  platformLabel: string;
+}) {
+  const fallback: VisualizationMetrics = {
+    trajectoryLabel: `${platformLabel} Growth Trajectory`,
+    growthBadge: subIdx === 0 ? '+248% Reach' : '+3.6x Conversions',
+    series: subIdx === 0 ? [18, 64, 28, 78, 46, 88, 95] : [26, 52, 34, 72, 60, 86, 97],
+    bars: subIdx === 0 ? [28, 66, 36, 80, 52, 88, 96] : [34, 56, 42, 74, 62, 87, 98],
+    leftFooter: 'Week 1 Baseline',
+    rightFooter: 'Live AI Optimization',
+    velocityTitle: '7-Day Velocity & Score',
+    scoreBadge: subIdx === 0 ? 'AI Score 94/100' : 'AI Score 97/100',
+  };
+
+  const metrics = VISUALIZATION_BY_CARD_ID[subId] ?? fallback;
+  const { linePath, areaPath, points } = buildTrajectoryGeometry(metrics.series);
+  const gradId = `chart-grad-${subId.replace(/[^a-z0-9-]/gi, '')}`;
+  const lastPoint = points[points.length - 1] ?? { x: 220, y: 8 };
+  const days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-12 gap-3 mb-3.5">
+      {/* Left: Unique Animated SVG Trajectory Graph */}
+      <div className="md:col-span-6 rounded-xl border border-slate-200/80 bg-white p-3 flex flex-col justify-between">
+        <div className="flex items-center justify-between gap-2 mb-1.5">
+          <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500">
+            {metrics.trajectoryLabel}
+          </span>
+          <span
+            className="text-[10.5px] font-mono font-bold px-2 py-0.5 rounded-full whitespace-nowrap"
+            style={{ backgroundColor: `${themeColor}14`, color: themeColor }}
+          >
+            {metrics.growthBadge}
+          </span>
+        </div>
+
+        <svg
+          viewBox="0 0 220 60"
+          className="w-full h-16 overflow-visible"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={themeColor} stopOpacity="0.28" />
+              <stop offset="100%" stopColor={themeColor} stopOpacity="0.01" />
+            </linearGradient>
+          </defs>
+
+          {/* Subtle baseline mid-guide */}
+          <line
+            x1="0"
+            y1="30"
+            x2="220"
+            y2="30"
+            stroke="currentColor"
+            className="text-slate-200/80"
+            strokeWidth="1"
+            strokeDasharray="3 4"
+            vectorEffect="non-scaling-stroke"
+          />
+
+          <motion.path
+            d={areaPath}
+            fill={`url(#${gradId})`}
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.75, delay: 0.2, ease: 'easeOut' }}
+          />
+          <motion.path
+            d={linePath}
+            fill="none"
+            stroke={themeColor}
+            strokeWidth="2.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            vectorEffect="non-scaling-stroke"
+            initial={{ pathLength: 0, opacity: 0.35 }}
+            whileInView={{ pathLength: 1, opacity: 1 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 1.05, ease: [0.22, 1, 0.36, 1] }}
+          />
+
+          {/* Key data point markers popping in cleanly along the curve */}
+          {points.slice(1, -1).map((pt, idx) => (
+            <motion.circle
+              key={idx}
+              cx={pt.x}
+              cy={pt.y}
+              r="2.4"
+              fill="#ffffff"
+              stroke={themeColor}
+              strokeWidth="1.6"
+              vectorEffect="non-scaling-stroke"
+              initial={{ scale: 0, opacity: 0 }}
+              whileInView={{ scale: 1, opacity: 1 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ delay: 0.25 + idx * 0.1, duration: 0.25 }}
+            />
+          ))}
+
+          <motion.circle
+            cx={lastPoint.x}
+            cy={lastPoint.y}
+            r="3.5"
+            fill={themeColor}
+            initial={{ scale: 0, opacity: 0 }}
+            whileInView={{ scale: 1, opacity: 1 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ delay: 0.85, duration: 0.3 }}
+          />
+          <motion.circle
+            cx={lastPoint.x}
+            cy={lastPoint.y}
+            r="7"
+            fill={themeColor}
+            initial={{ scale: 0.5, opacity: 0 }}
+            whileInView={{ scale: [0.85, 1.4, 0.85], opacity: [0.16, 0.36, 0.16] }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ delay: 0.9, duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+          />
+        </svg>
+
+        <div className="flex items-center justify-between text-[10px] font-mono text-slate-400 pt-1 border-t border-slate-100">
+          <span>{metrics.leftFooter}</span>
+          <span>{metrics.rightFooter}</span>
+        </div>
+      </div>
+
+      {/* Right: Animated 7-Day Activity Histogram + Live AI Score */}
+      <div className="md:col-span-6 rounded-xl border border-slate-200/80 bg-white p-3 flex flex-col justify-between">
+        <div className="flex items-center justify-between gap-2 mb-2">
+          <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500">
+            {metrics.velocityTitle}
+          </span>
+          <span className="text-[11px] font-mono font-bold text-slate-900 whitespace-nowrap">
+            {metrics.scoreBadge}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-7 gap-1.5 items-end h-14 px-1">
+          {metrics.bars.map((pct, i) => (
+            <div key={i} className="flex flex-col items-center gap-1 h-full justify-end">
+              <motion.div
+                className="w-full rounded-t-md"
+                style={{
+                  height: `${pct}%`,
+                  transformOrigin: 'bottom',
+                  backgroundColor: themeColor,
+                }}
+                initial={{ scaleY: 0.08, opacity: 0.2 }}
+                whileInView={{
+                  scaleY: 1,
+                  opacity: pct >= 76 ? 0.96 : 0.36 + (pct / 100) * 0.45,
+                }}
+                viewport={{ once: true, amount: 0.3 }}
+                transition={{
+                  duration: 0.52,
+                  delay: i * 0.055,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+              />
+            </div>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-7 gap-1.5 text-center text-[9.5px] font-mono text-slate-400 pt-1 border-t border-slate-100">
+          {days.map((d, idx) => (
+            <span key={idx}>{d}</span>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SocialPlatformCard({
+  category,
+  sub,
+  subIdx,
+  totalSubs,
+}: {
+  category: SectionCategory;
+  sub: SubItem;
+  subIdx: number;
+  totalSubs: number;
+}) {
+  return (
+    <div
+      className={`sticky w-full ${subIdx === 0 ? '' : 'mt-8 sm:mt-10'}`}
+      style={{
+        top: `${128 + subIdx * 16}px`,
+        zIndex: 10 + subIdx,
+      }}
+    >
+      <div
+        className="w-full bg-white rounded-[22px] sm:rounded-[24px] border border-slate-200/95 shadow-[0_14px_38px_-12px_rgba(15,23,42,0.12)] hover:shadow-[0_18px_46px_-12px_rgba(15,23,42,0.16)] transition-shadow duration-200 p-4 sm:p-5 relative overflow-hidden"
+      >
+      {/* Compact Card Heading */}
+      <div className="flex items-center justify-between gap-2 mb-3">
+        <h4 className="font-serif text-base sm:text-lg lg:text-xl font-bold text-slate-900 tracking-tight leading-snug break-words">
+          {sub.heading}
+        </h4>
+        <span
+          className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full shrink-0"
+          style={{
+            backgroundColor: `${category.themeColor}14`,
+            color: category.themeColor,
+          }}
+        >
+          0{subIdx + 1} / 0{totalSubs}
+        </span>
+      </div>
+
+      {/* Compact Interactive Diagram Canvas */}
+      <div className="w-full relative rounded-xl bg-slate-50/75 border border-slate-200/80 p-3 sm:p-4 mb-3.5 overflow-hidden">
+        <div
+          className="absolute inset-0 pointer-events-none opacity-30"
+          style={{
+            backgroundImage: `linear-gradient(to right, #e2e8f0 1px, transparent 1px), linear-gradient(to bottom, #e2e8f0 1px, transparent 1px)`,
+            backgroundSize: '28px 28px',
+          }}
+        />
+
+        <div className="w-full relative z-10 flex flex-col lg:flex-row items-center justify-between gap-3 lg:gap-4">
+          {/* 1. Left Input Card */}
+          <div className="w-full lg:w-[205px] xl:w-[235px] shrink-0 bg-white rounded-xl p-3 border border-slate-200/90 shadow-xs">
+            <div className="flex items-center justify-between gap-1.5 mb-1.5">
+              <span
+                className="text-[10px] sm:text-[11px] font-semibold leading-snug truncate"
+                style={{ color: category.themeColor }}
+              >
+                {sub.inputCard.label}
+              </span>
+              <span
+                className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full shrink-0"
+                style={{
+                  backgroundColor: `${category.themeColor}15`,
+                  color: category.themeColor,
+                }}
+              >
+                {sub.inputCard.badge}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2 min-w-0 bg-slate-50 border border-slate-100 rounded-lg px-2.5 py-2 mt-1.5">
+              <div
+                className="w-6 h-6 rounded-md flex items-center justify-center shrink-0 border"
+                style={{
+                  backgroundColor: `${category.themeColor}15`,
+                  borderColor: `${category.themeColor}30`,
+                  color: category.themeColor,
+                }}
+              >
+                <category.icon className="w-3.5 h-3.5 shrink-0" />
+              </div>
+              <span className="min-w-0 text-[11px] sm:text-xs font-bold text-slate-800 font-mono truncate">
+                {sub.inputCard.value}
+              </span>
+            </div>
+          </div>
+
+          {/* 2. Center Connector & Glowing Hub */}
+          <div className="relative flex items-center justify-center shrink-0 w-full lg:w-[76px] xl:w-[96px] px-1">
+            <div className="hidden lg:flex items-center flex-1 h-[2px] bg-gradient-to-r from-slate-200 via-slate-300 to-indigo-200 relative min-w-[8px]" />
+
+            <div
+              className="relative z-10 w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center shadow-md border-2 border-white shrink-0 mx-1"
+              style={{
+                background: category.themeGradient,
+                boxShadow: `0 6px 18px ${category.themeColor}35`,
+              }}
+            >
+              {category.id === 'snapchat' ? (
+                <SnapchatIcon className="w-5 h-5 shrink-0" outlined />
+              ) : (
+                <category.icon className="w-5 h-5 text-white shrink-0" />
+              )}
+            </div>
+
+            <div className="hidden lg:flex items-center flex-1 h-[2px] relative select-none min-w-[8px]">
+              <div
+                className="w-full h-full rounded-full"
+                style={{
+                  background: `linear-gradient(90deg, ${category.themeColor}, #f0449b)`,
+                }}
+              />
+              <div className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center">
+                <svg
+                  className="w-3 h-3 fill-current translate-x-0.5"
+                  style={{ color: category.themeColor }}
+                  viewBox="0 0 24 24"
+                >
+                  <path d="M5 3l14 9-14 9V3z" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          {/* 3. Right Output Card */}
+          <div className="w-full lg:flex-1 min-w-0 bg-white rounded-xl p-3 border border-slate-200/90 shadow-xs">
+            <div className="flex items-center justify-between mb-2 gap-2">
+              <div className="flex items-center gap-1.5 min-w-0 flex-1">
+                <div
+                  className="w-4 h-4 rounded flex items-center justify-center shrink-0"
+                  style={{
+                    backgroundColor: `${category.themeColor}15`,
+                    color: category.themeColor,
+                  }}
+                >
+                  <category.icon className="w-3 h-3 shrink-0" />
+                </div>
+                <span className="text-[11px] sm:text-xs font-bold text-slate-800 truncate">
+                  {sub.outputCard.title}
+                </span>
+              </div>
+              <span
+                className="text-[9.5px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap shrink-0"
+                style={{
+                  backgroundColor: `${category.themeColor}15`,
+                  color: category.themeColor,
+                }}
+              >
+                {sub.outputCard.progressText}
+              </span>
+            </div>
+
+            <div className="w-full h-1 bg-slate-100 rounded-full overflow-hidden mb-2.5">
+              <div
+                className="h-full rounded-full w-[86%]"
+                style={{
+                  background: `linear-gradient(90deg, ${category.themeColor}, #FE8036)`,
+                }}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              {sub.outputCard.items.map((item, idx) => (
+                <div
+                  key={idx}
+                  className="flex items-center justify-between text-[11px] sm:text-xs border-b border-slate-100 pb-1 last:border-none last:pb-0 gap-2 min-w-0"
+                >
+                  <div className="flex items-center gap-1.5 text-slate-600 font-medium min-w-0 truncate">
+                    <span className="shrink-0">{item.icon}</span>
+                    <span className="truncate">{item.label}</span>
+                  </div>
+                  <span className="font-semibold text-slate-900 text-right text-[11px] truncate shrink-0 max-w-[50%]">
+                    {item.value}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Rich Data Visualization Strip (Growth Curve + 7-Day Velocity Histogram) */}
+      <SocialCardVisualization
+        themeColor={category.themeColor}
+        subId={sub.id}
+        subIdx={subIdx}
+        platformLabel={category.label}
+      />
+
+      {/* Compact Bottom 3 Benefit Badges */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 pt-2.5 border-t border-slate-100">
+        {sub.benefits.map((benefit, idx) => (
+          <div key={idx} className="flex items-start gap-2 min-w-0 group">
+            <div
+              className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border"
+              style={{
+                backgroundColor: `${category.themeColor}12`,
+                borderColor: `${category.themeColor}25`,
+              }}
+            >
+              {benefit.icon}
+            </div>
+            <div className="min-w-0">
+              <h5 className="text-[11px] sm:text-xs font-bold text-slate-900 leading-snug break-words">
+                {benefit.title}
+              </h5>
+              <p className="text-[10.5px] sm:text-[11px] text-slate-500 leading-snug line-clamp-2">
+                {benefit.desc}
+              </p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+    </div>
+  );
+}
+
+function CategoryStackedRow({
+  category,
+  activeCardId,
+  onSelectCard,
+}: {
+  category: SectionCategory;
+  activeCardId: string;
+  onSelectCard: (cardId: string) => void;
+}) {
+  return (
+    <div
+      id={`section-${category.id}`}
+      className="scroll-mt-28 sm:scroll-mt-32"
+    >
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 lg:gap-8 items-start min-w-0">
+        {/* Left Sticky Column: Pinned during both cards of this platform, then scrolls up to next platform */}
+        <div className="w-full min-w-0 lg:col-span-3 lg:sticky lg:top-36 xl:top-40 space-y-3.5 sm:space-y-4 self-start bg-white lg:bg-transparent rounded-2xl p-4 lg:p-0 border border-slate-200/70 lg:border-none">
+          <div
+            className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider shadow-xs border"
+            style={{
+              backgroundColor: `${category.themeColor}15`,
+              borderColor: `${category.themeColor}30`,
+              color: category.themeColor,
+            }}
+          >
+            <category.icon className="w-3.5 h-3.5" />
+            <span>{category.label}</span>
+          </div>
+
+          <h3 className="text-lg sm:text-xl font-bold text-slate-900 leading-snug break-words">
+            {category.badge}
+          </h3>
+
+          <p className="text-xs sm:text-sm text-slate-500 leading-relaxed break-words">
+            {category.description}
+          </p>
+
+          <div className="space-y-1.5 border-l-2 border-slate-200/80 pl-3 pt-1">
+            {category.subItems.map((sub) => {
+              const isSubSelected = activeCardId === sub.id;
+              return (
+                <button
+                  key={sub.id}
+                  type="button"
+                  onClick={() => onSelectCard(sub.id)}
+                  className={`w-full min-w-0 text-left flex items-start gap-2.5 group transition-all cursor-pointer py-1.5 px-2.5 rounded-lg ${
+                    isSubSelected ? 'bg-white shadow-xs border border-slate-200/80' : 'hover:bg-white/60'
+                  }`}
+                >
+                  <div className="relative w-3 h-3 mt-1 shrink-0 flex items-center justify-center">
+                    {isSubSelected ? (
+                      <span
+                        className="w-2.5 h-2.5 rounded-full transition-transform scale-110"
+                        style={{
+                          backgroundColor: category.themeColor,
+                          boxShadow: `0 0 0 4px ${category.themeColor}26, 0 0 10px ${category.themeColor}90`,
+                        }}
+                      />
+                    ) : (
+                      <span className="w-2 h-2 rounded-full bg-slate-300 group-hover:bg-slate-400 transition-colors" />
+                    )}
+                  </div>
+                  <span
+                    className={`min-w-0 text-xs sm:text-sm leading-snug transition-colors break-words ${
+                      isSubSelected
+                        ? 'text-slate-900 font-bold'
+                        : 'text-slate-500 font-medium group-hover:text-slate-800'
+                    }`}
+                  >
+                    {sub.navTitle}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Right Column: White Cards Stacking Sticky One Over Another (ik ke uper ik) */}
+        <div className="w-full lg:col-span-9 relative pb-14 sm:pb-20 min-w-0">
+          {category.subItems.map((sub, subIdx) => (
+            <React.Fragment key={sub.id}>
+              <div
+                id={`card-${sub.id}`}
+                className="h-0 scroll-mt-32 sm:scroll-mt-36"
+                aria-hidden="true"
+              />
+              <SocialPlatformCard
+                category={category}
+                sub={sub}
+                subIdx={subIdx}
+                totalSubs={category.subItems.length}
+              />
+            </React.Fragment>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function PaymentsStackSection() {
   const [activeTab, setActiveTab] = useState<TabType>('facebook');
   const [activeCardId, setActiveCardId] = useState<string>('facebook-ads');
@@ -1309,38 +2040,17 @@ export function PaymentsStackSection() {
           // Trigger line: 38% from the top of the viewport
           const triggerLine = window.innerHeight * 0.38;
 
-          // Find the active section intersecting the trigger line
-          let matchedTab: TabType | null = null;
+          let matchedTab: TabType = tabs[0];
           for (const tab of tabs) {
             const el = document.getElementById(`section-${tab}`);
             if (el) {
               const rect = el.getBoundingClientRect();
-              if (rect.top <= triggerLine && rect.bottom > triggerLine) {
+              if (rect.top <= triggerLine + 60) {
                 matchedTab = tab;
-                break;
               }
             }
           }
-
-          if (matchedTab) {
-            setActiveTab(matchedTab);
-          } else {
-            // Fallback: pick the section closest to triggerLine whose top is <= triggerLine
-            let bestTab: TabType = tabs[0];
-            let bestDist = Infinity;
-            for (const tab of tabs) {
-              const el = document.getElementById(`section-${tab}`);
-              if (el) {
-                const rect = el.getBoundingClientRect();
-                const dist = Math.abs(rect.top - triggerLine);
-                if (rect.top <= triggerLine + 150 && dist < bestDist) {
-                  bestDist = dist;
-                  bestTab = tab;
-                }
-              }
-            }
-            setActiveTab(bestTab);
-          }
+          setActiveTab(matchedTab);
 
           // Determine which sub-card is currently active
           const cardIds = [
@@ -1364,16 +2074,15 @@ export function PaymentsStackSection() {
             'youtube-seo'
           ];
 
-          for (let i = cardIds.length - 1; i >= 0; i--) {
+          const cardTriggerY = Math.min(280, window.innerHeight * 0.34);
+          let matchedCard = cardIds[0];
+          for (let i = 0; i < cardIds.length; i++) {
             const el = document.getElementById(`card-${cardIds[i]}`);
-            if (el) {
-              const rect = el.getBoundingClientRect();
-              if (rect.top <= window.innerHeight * 0.45) {
-                setActiveCardId(cardIds[i]);
-                break;
-              }
+            if (el && el.getBoundingClientRect().top <= cardTriggerY) {
+              matchedCard = cardIds[i];
             }
           }
+          setActiveCardId(matchedCard);
 
           ticking = false;
         });
@@ -1499,305 +2208,15 @@ export function PaymentsStackSection() {
           </div>
         </div>
 
-        {/* Sequential Sections */}
-        <div className="space-y-8 sm:space-y-10 lg:space-y-12">
+        {/* Sequential Platform Sections with Sticky Left Indicator Bar + Compact Stacked White Cards */}
+        <div className="space-y-12 sm:space-y-16 lg:space-y-20">
           {sectionsData.map((category) => (
-            <div
+            <CategoryStackedRow
               key={category.id}
-              id={`section-${category.id}`}
-              className="scroll-mt-28 sm:scroll-mt-32"
-            >
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 lg:gap-8 items-start min-w-0">
-
-                {/* Left Column: Sticky alongside cards */}
-                <div className="w-full min-w-0 lg:col-span-3 lg:sticky lg:top-36 xl:top-40 space-y-4 sm:space-y-6 lg:space-y-7 self-start">
-                  <div
-                    className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-2.5 shadow-xs"
-                    style={{
-                      backgroundColor: `${category.themeColor}15`,
-                      borderColor: `${category.themeColor}30`,
-                      color: category.themeColor,
-                    }}
-                  >
-                    <category.icon className="w-3.5 h-3.5" />
-                    <span>{category.label}</span>
-                  </div>
-                  <h3 className="text-lg sm:text-xl md:text-2xl font-bold text-slate-900 mb-2 leading-tight break-words">
-                    {category.badge}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-slate-500 mb-3.5 leading-relaxed break-words ">
-                    {category.description}
-                  </p>
-
-                  <div className="space-y-2 border-l-2 border-slate-200/70 pl-3">
-                    {category.subItems.map((sub) => {
-                      const isSubSelected = activeCardId === sub.id;
-                      return (
-                        <button
-                          key={sub.id}
-                          onClick={() => scrollToCard(sub.id)}
-                          className="w-full min-w-0 text-left flex items-start gap-2.5 group transition-colors cursor-pointer py-1"
-                        >
-                          <div className="relative w-2.5 h-2.5 mt-1.5 shrink-0 flex items-center justify-center">
-                            {isSubSelected ? (
-                              <>
-                                <span
-                                  className="w-2.5 h-2.5 rounded-full scale-110 shadow-sm"
-                                  style={{ backgroundColor: category.themeColor }}
-                                />
-                                <span
-                                  className="absolute inset-0 rounded-full animate-ping opacity-60"
-                                  style={{ backgroundColor: category.themeColor }}
-                                />
-                              </>
-                            ) : (
-                              <span className="w-2 h-2 rounded-full bg-slate-300 group-hover:bg-slate-400 transition-colors" />
-                            )}
-                          </div>
-                          <span
-                            className={`min-w-0 text-xs sm:text-sm lg:text-base leading-snug transition-colors break-words
-                               ${isSubSelected
-                                ? 'text-slate-900 font-bold'
-                                : 'text-slate-500 font-medium group-hover:text-slate-800'
-                              }`}
-                          >
-                            {sub.navTitle}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Right Column: Content Cards */}
-                <div className="w-full lg:col-span-9 space-y-6 sm:space-y-7 min-w-0">
-                  {category.subItems.map((sub) => (
-                    <div
-                      key={sub.id}
-                      id={`card-${sub.id}`}
-                      className="w-full scroll-mt-28 sm:scroll-mt-32 bg-[#fffdfa] rounded-[24px] sm:rounded-[28px] border border-orange-200/50 shadow-[0_16px_40px_-15px_rgba(0,0,0,0.05)] p-3 sm:p-6 lg:p-7 relative overflow-hidden"
-                    >
-                      {/* Main Heading */}
-                      <h4 className="font-serif text-lg sm:text-xl md:text-2xl lg:text-[26px] font-bold text-slate-900 tracking-tight mb-4 leading-tight break-words">
-                        {sub.heading}
-                      </h4>
-
-                      {/* Interactive Diagram Canvas */}
-                      <div className="w-full relative rounded-2xl bg-gradient-to-br from-[#fffdfa] via-white to-slate-50/60 border border-slate-200/80 p-3 sm:p-5 lg:p-6 mb-4 sm:mb-5 overflow-hidden shadow-xs">
-                        {/* Subtle Grid Overlay */}
-                        <div
-                          className="absolute inset-0 pointer-events-none opacity-30"
-                          style={{
-                            backgroundImage: `linear-gradient(to right, #e2e8f0 1px, transparent 1px), linear-gradient(to bottom, #e2e8f0 1px, transparent 1px)`,
-                            backgroundSize: '32px 32px'
-                          }}
-                        />
-
-                        {/* Connecting Diagram: Left Input -> Center Glowing Hub -> Right Intelligence Card */}
-                        <div className="w-full relative z-10 flex flex-col lg:flex-row items-center justify-between gap-4 lg:gap-4 xl:gap-6">
-
-                          {/* 1. Left Input Card */}
-                          <div className="w-full lg:w-[220px] xl:w-[260px] 2xl:w-[310px] shrink-0 bg-white rounded-2xl p-3.5 sm:p-5 border border-slate-200/80 shadow-md">
-                            <div className="flex flex-nowrap sm:flex-wrap items-start sm:items-center justify-between gap-2 mb-2">
-                              <span
-                                className="text-[11px] sm:text-xs font-semibold leading-snug min-w-0 flex-1 sm:flex-initial break-words"
-                                style={{ color: category.themeColor }}
-                              >
-                                {sub.inputCard.label}
-                              </span>
-                              <span
-                                className="text-[9.5px] sm:text-[10px] font-bold uppercase tracking-wider px-2 sm:px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0 leading-tight"
-                                style={{
-                                  backgroundColor: `${category.themeColor}15`,
-                                  color: category.themeColor,
-                                }}
-                              >
-                                {sub.inputCard.badge}
-                              </span>
-                            </div>
-
-                            <div className="flex items-center gap-2.5 min-w-0 bg-[#faf8f5] border border-slate-100 rounded-xl px-2.5 sm:px-3 py-2.5 mt-2">
-                              <div
-                                className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border shadow-2xs"
-                                style={{
-                                  backgroundColor: `${category.themeColor}15`,
-                                  borderColor: `${category.themeColor}30`,
-                                  color: category.themeColor
-                                }}
-                              >
-                                <category.icon className="w-4 h-4 shrink-0" />
-                              </div>
-                              <span className="min-w-0 text-xs sm:text-sm font-bold text-slate-800 tracking-wide font-mono break-words [overflow-wrap:anywhere]">
-                                {sub.inputCard.value}
-                              </span>
-                            </div>
-                          </div>
-
-                          {/* 2. Center Connector Network Lines & Glowing Processing Hub */}
-                          <div className="relative flex items-center justify-center my-2 lg:my-0 shrink-0 w-full lg:w-[88px] xl:w-[120px] 2xl:w-[160px] px-1">
-                            {/* Left line connecting Input to Center Hub */}
-                            <div className="hidden lg:flex items-center flex-1 h-[2px] bg-gradient-to-r from-slate-200 via-slate-300 to-indigo-200 relative min-w-[10px]">
-                              <div
-                                className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full animate-ping"
-                                style={{ backgroundColor: category.themeColor }}
-                              />
-                            </div>
-
-                            {/* Center Glowing Hub with Official Social Media Brand Icon */}
-                            <div
-                              className="relative z-10 w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center shadow-lg border-2 border-white scale-100 hover:scale-105 transition-transform p-3 shrink-0 mx-1.5"
-                              style={{
-                                background: category.themeGradient,
-                                boxShadow: `0 8px 24px ${category.themeColor}50`
-                              }}
-                            >
-                              {category.id === 'snapchat' ? (
-                                <SnapchatIcon className="w-6 h-6 sm:w-7 sm:h-7 shrink-0 drop-shadow-[0_1px_2px_rgba(0,0,0,0.2)]" outlined />
-                              ) : (
-                                <category.icon className="w-6 h-6 sm:w-7 sm:h-7 text-white shrink-0" />
-                              )}
-                            </div>
-
-                            {/* Right Outgoing Line: STRAIGHT LINE ARROW FROM CENTER TO RIGHT SIDE! */}
-                            <div className="hidden lg:flex items-center flex-1 h-[2px] relative select-none min-w-[12px]">
-                              {/* Straight line */}
-                              <div
-                                className="w-full h-full rounded-full"
-                                style={{
-                                  background: `linear-gradient(90deg, ${category.themeColor}, #f0449b)`
-                                }}
-                              />
-
-                              {/* Animated glowing energy dot */}
-                              <div
-                                className="absolute top-1/2 left-1/2 -translate-y-1/2 -translate-x-1/2 w-2 h-2 rounded-full shadow-sm animate-ping"
-                                style={{ backgroundColor: category.themeColor }}
-                              />
-                              <div className="absolute top-1/2 left-1/2 -translate-y-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-white" />
-
-                              {/* Arrow Head pointing right directly into the output card */}
-                              <div className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center">
-                                <svg
-                                  className="w-3.5 h-3.5 fill-current translate-x-1"
-                                  style={{ color: category.themeColor }}
-                                  viewBox="0 0 24 24"
-                                >
-                                  <path d="M5 3l14 9-14 9V3z" />
-                                </svg>
-                              </div>
-                            </div>
-
-                            {/* Mobile / Tablet vertical line pointing downwards */}
-                            <div className="lg:hidden flex flex-col items-center my-1 select-none">
-                              <div
-                                className="w-[2px] h-6 rounded-full relative"
-                                style={{
-                                  background: `linear-gradient(180deg, ${category.themeColor}, #f0449b)`
-                                }}
-                              >
-                                <div className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1">
-                                  <svg
-                                    className="w-3 h-3 fill-current rotate-90"
-                                    style={{ color: category.themeColor }}
-                                    viewBox="0 0 24 24"
-                                  >
-                                    <path d="M5 3l14 9-14 9V3z" />
-                                  </svg>
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-
-                          {/* 3. Right Output / Intelligence Card */}
-                          <div className="w-full lg:flex-1 min-w-0 bg-white/95 backdrop-blur-sm rounded-2xl p-3 sm:p-5 border border-slate-200/80 shadow-lg">
-                            <div className="flex flex-nowrap sm:flex-wrap items-start sm:items-center justify-between mb-2.5 gap-2">
-                              <div className="flex items-start sm:items-center gap-1.5 sm:gap-2 min-w-0 flex-1 sm:flex-initial">
-                                <div
-                                  className="w-5 h-5 rounded-md flex items-center justify-center shrink-0 mt-0.5 sm:mt-0"
-                                  style={{
-                                    backgroundColor: `${category.themeColor}15`,
-                                    color: category.themeColor
-                                  }}
-                                >
-                                  <category.icon className="w-3.5 h-3.5 shrink-0" />
-                                </div>
-                                <span className="text-[11px] sm:text-[13px] font-bold text-slate-800 leading-snug break-words [overflow-wrap:anywhere] min-w-0">
-                                  {sub.outputCard.title}
-                                </span>
-                              </div>
-                              <span
-                                className="text-[9.5px] sm:text-[11px] font-bold px-2 sm:px-2.5 py-1 rounded-full whitespace-nowrap shrink-0 leading-none"
-                                style={{
-                                  backgroundColor: `${category.themeColor}15`,
-                                  color: category.themeColor
-                                }}
-                              >
-                                {sub.outputCard.progressText}
-                              </span>
-                            </div>
-
-                            {/* Progress Line */}
-                            <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mb-4">
-                              <div
-                                className="h-full rounded-full w-[85%] animate-pulse"
-                                style={{
-                                  background: `linear-gradient(90deg, ${category.themeColor}, #FE8036)`
-                                }}
-                              />
-                            </div>
-
-                            {/* Verified Signal Items */}
-                            <div className="space-y-2.5">
-                              {sub.outputCard.items.map((item, idx) => (
-                                <div key={idx}
-                                  className="flex flex-row items-start sm:items-center justify-between text-xs sm:text-[13px] border-b border-slate-100 pb-2 last:border-none last:pb-0 gap-2.5 min-w-0">
-                                  <div className="flex items-start sm:items-center gap-1.5 sm:gap-2 text-slate-600 font-medium min-w-0 flex-1">
-                                    <span className="shrink-0 mt-0.5 sm:mt-0">{item.icon}</span>
-                                    <span className="break-words">{item.label}</span>
-                                  </div>
-                                  <span className="font-semibold text-slate-900 text-right text-[11px] sm:text-xs break-words min-w-0 flex-1" title={item.value}>
-                                    {item.value}
-                                  </span>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-
-                        </div>
-                      </div>
-
-                      {/* Bottom 3 Feature Benefit Badges */}
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 pt-3.5 sm:pt-4 border-t border-slate-200/60">
-                        {sub.benefits.map((benefit, idx) => (
-
-                          <div key={idx} className="flex items-start gap-2.5 sm:gap-3 min-w-0 group">
-                            <div
-                              className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform border"
-                              style={{
-                                backgroundColor: `${category.themeColor}12`,
-                                borderColor: `${category.themeColor}25`,
-                              }}
-                            >
-                              {benefit.icon}
-                            </div>
-                            <div>
-                              <h5 className="text-xs sm:text-sm font-bold text-slate-900 mb-0.5 leading-snug break-words">
-                                {benefit.title}
-                              </h5>
-                              <p className="text-[11px] sm:text-xs text-slate-500 leading-relaxed font-medium break-words">
-                                {benefit.desc}
-                              </p>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-
-                    </div>
-                  ))}
-                </div>
-
-              </div>
-            </div>
+              category={category}
+              activeCardId={activeCardId}
+              onSelectCard={scrollToCard}
+            />
           ))}
         </div>
 

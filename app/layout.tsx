@@ -4,6 +4,7 @@ import Script from "next/script";
 import "./globals.css";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { LanguageProvider } from "@/context/LanguageContext";
+import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { SecurityShield } from "@/components/security/SecurityShield";
 import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
 import { BackToTop } from "@/components/ui/BackToTop";
@@ -35,6 +36,8 @@ export const metadata: Metadata = {
   },
 };
 const GOOGLE_MAPS_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || "AIzaSyCmTCmI8Hn8Du4M3rYzfSdhRVcx1oap59o";
+// Toggle to true whenever you want to re-enable screen-share / screenshot protection
+const ENABLE_SCREEN_SECURITY = true;
 
 export default function RootLayout({
   children,
@@ -60,7 +63,7 @@ export default function RootLayout({
                     return _origWarn.apply(console, arguments);
                   };
                 }
-                if (typeof MediaDevices !== "undefined" && MediaDevices.prototype) {
+                if (${ENABLE_SCREEN_SECURITY} && typeof MediaDevices !== "undefined" && MediaDevices.prototype) {
                   try {
                     Object.defineProperty(MediaDevices.prototype, "getDisplayMedia", {
                       value: function() {
@@ -71,7 +74,7 @@ export default function RootLayout({
                     });
                   } catch (_) {}
                 }
-                if (navigator.mediaDevices) {
+                if (${ENABLE_SCREEN_SECURITY} && navigator.mediaDevices) {
                   try {
                     Object.defineProperty(navigator.mediaDevices, "getDisplayMedia", {
                       value: function() {
@@ -82,7 +85,7 @@ export default function RootLayout({
                     });
                   } catch (_) {}
                 }
-                if (window.HTMLVideoElement && HTMLVideoElement.prototype) {
+                if (${ENABLE_SCREEN_SECURITY} && window.HTMLVideoElement && HTMLVideoElement.prototype) {
                   try {
                     HTMLVideoElement.prototype.requestPictureInPicture = function() {
                       return Promise.reject(new DOMException("Picture-in-picture disabled.", "NotAllowedError"));
@@ -175,13 +178,22 @@ export default function RootLayout({
             `,
           }}
         />
+        <Script
+          id="dhandagrow-theme-init"
+          strategy="beforeInteractive"
+          dangerouslySetInnerHTML={{
+            __html: `try{if(localStorage.getItem('dhandagrow_theme')==='light'){document.documentElement.classList.add('light-theme');}}catch(e){}`,
+          }}
+        />
         <SmoothScrollProvider>
-          <SecurityShield />
-          <LanguageProvider>
-            <AuthProvider>
-              {children}
-            </AuthProvider>
-          </LanguageProvider>
+          {ENABLE_SCREEN_SECURITY && <SecurityShield />}
+          <ThemeProvider>
+            <LanguageProvider>
+              <AuthProvider>
+                {children}
+              </AuthProvider>
+            </LanguageProvider>
+          </ThemeProvider>
           <BackToTop />
           <CookieConsent />
         </SmoothScrollProvider>
