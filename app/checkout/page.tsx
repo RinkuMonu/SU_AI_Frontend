@@ -44,7 +44,7 @@ function CheckoutContent() {
   const paramPlan = (searchParams.get("plan") || "PRO_STARTER").toUpperCase().trim();
   const paramCycle = (searchParams.get("cycle") || searchParams.get("billing_cycle") || "monthly").toLowerCase() as BillingCycle;
   const paramAmount = searchParams.get("amount") ? parseFloat(searchParams.get("amount") || "0") : 0;
-  const paramMode = (searchParams.get("mode") || "AUTOPAY").toUpperCase() as "ALL" | "AUTOPAY";
+  const paramMode = (searchParams.get("mode") || "ALL").toUpperCase() as "ALL" | "AUTOPAY";
 
   // State
   const [selectedPlanId, setSelectedPlanId] = useState<string>(paramPlan);
@@ -101,7 +101,7 @@ function CheckoutContent() {
           selectedPlanId,
           selectedCycle,
           phone || undefined,
-          "AUTOPAY"
+          paymentMode
         );
 
         activeSession = (createRes.payment_session_id || createRes.subscription_session_id || "").trim();
