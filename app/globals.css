@@ -871,6 +871,10 @@ html[data-site-theme="dark"] main {
   color: #f8fafc;
 }
 
+html[data-site-theme="dark"] .portal-onboarding main {
+  background-color: transparent !important;
+}
+
 /* Hero bottom curved divider blends cleanly into the dark sections below */
 html[data-site-theme="dark"] main > section:first-of-type svg path.fill-white {
   fill: #0b1120 !important;
@@ -1048,9 +1052,17 @@ html[data-site-theme="light"] .portal-shell :is(
   [class*="from-[#0"]:not(.bg-clip-text):not(.text-transparent):not(button):not(a):not([class*="from-[#0d0722]/"]),
   [class*="from-[#1"]:not(.bg-clip-text):not(.text-transparent):not(button):not(a):not([class*="from-[#10b981]"]),
   [class*="from-[#2"]:not(.bg-clip-text):not(.text-transparent):not(button):not(a),
+  [class*="from-[#3"]:not(.bg-clip-text):not(.text-transparent):not(button):not(a),
+  [class*="from-[#4"]:not(.bg-clip-text):not(.text-transparent):not(button):not(a),
+  [class*="from-[#5"]:not(.bg-clip-text):not(.text-transparent):not(button):not(a),
   [class*="from-slate-9"]:not(.bg-clip-text):not(.text-transparent):not(button):not(a),
   [class*="from-indigo-9"]:not(.bg-clip-text):not(.text-transparent):not(button):not(a),
   [class*="from-purple-9"]:not(.bg-clip-text):not(.text-transparent):not(button):not(a),
+  [class*="from-amber-9"]:not(.bg-clip-text):not(.text-transparent):not(button):not(a),
+  [class*="from-orange-9"]:not(.bg-clip-text):not(.text-transparent):not(button):not(a),
+  [class*="from-yellow-9"]:not(.bg-clip-text):not(.text-transparent):not(button):not(a),
+  [class*="from-emerald-9"]:not(.bg-clip-text):not(.text-transparent):not(button):not(a),
+  [class*="from-rose-9"]:not(.bg-clip-text):not(.text-transparent):not(button):not(a),
   [class*="bg-[linear-gradient"]:not(button):not(a),
   [style*="#071023"],
   [style*="rgb(7,"],
@@ -1065,6 +1077,18 @@ html[data-site-theme="light"] .portal-shell :is(
   [style*="rgb(16,"],
   [style*="rgb(17,"],
   [style*="rgb(18,"],
+  [style*="rgb(19,"],
+  [style*="rgb(20,"],
+  [style*="rgb(21,"],
+  [style*="rgb(22,"],
+  [style*="rgb(23,"],
+  [style*="rgb(24,"],
+  [style*="rgb(25,"],
+  [style*="rgb(26,"],
+  [style*="rgb(27,"],
+  [style*="rgb(28,"],
+  [style*="rgb(29,"],
+  [style*="rgb(30,"],
   [style*="rgba(15, 23, 42"],
   [style*="rgba(10, 16, 36"],
   [style*="rgba(11, 16, 34"],
@@ -1075,7 +1099,7 @@ html[data-site-theme="light"] .portal-shell :is(
   [style*="#101"]:not(button):not(a),
   [style*="#111"]:not(button):not(a),
   [style*="#181"]:not(button):not(a)
-):not(.portal-auth):not(aside):not(header):not(.fixed.inset-0):not(.inset-0):not(button[class*="bg-gradient-"]):not(a[class*="bg-gradient-"]):not(button[style*="linear-gradient"]):not(a[style*="linear-gradient"]) {
+):not(.portal-auth):not(aside):not(header):not(.fixed.inset-0):not(.inset-0):not(button[class*="from-[#BE32FF]"]):not(button[class*="from-[#be32ff]"]):not(button[class*="from-[#7d36fa]"]):not(button[class*="from-[#2"]):not(button[class*="from-[#3"]):not(button[class*="from-[#4"]):not(button[class*="from-[#5"]):not(button[class*="from-[#fc9a5d]"]):not(button[class*="from-[#FF"]):not(button[class*="from-[#ec"]):not(button[class*="from-purple-600"]):not(button[class*="from-indigo-600"]):not(button[class*="from-pink-"]):not(a[class*="bg-gradient-"]):not(button[style*="linear-gradient"]):not(a[style*="linear-gradient"]) {
   background-color: #ffffff !important;
   background-image: none !important;
   border-color: #e2e8f0 !important;
@@ -1170,19 +1194,23 @@ html[data-site-theme="light"] .portal-shell [class*="text-slate-200"],
 html[data-site-theme="light"] .portal-shell [class*="text-neutral-100"],
 html[data-site-theme="light"] .portal-shell [class*="text-neutral-200"],
 html[data-site-theme="light"] .portal-shell [class*="text-gray-100"],
-html[data-site-theme="light"] .portal-shell [class*="text-gray-200"] {
+html[data-site-theme="light"] .portal-shell [class*="text-gray-200"],
+html[data-site-theme="light"] .portal-shell [class*="text-zinc-100"],
+html[data-site-theme="light"] .portal-shell [class*="text-zinc-200"] {
   color: #0f172a !important;
 }
 
 html[data-site-theme="light"] .portal-shell [class*="text-slate-300"],
 html[data-site-theme="light"] .portal-shell [class*="text-neutral-300"],
-html[data-site-theme="light"] .portal-shell [class*="text-gray-300"] {
+html[data-site-theme="light"] .portal-shell [class*="text-gray-300"],
+html[data-site-theme="light"] .portal-shell [class*="text-zinc-300"] {
   color: #334155 !important;
 }
 
 html[data-site-theme="light"] .portal-shell [class*="text-slate-400"],
 html[data-site-theme="light"] .portal-shell [class*="text-neutral-400"],
 html[data-site-theme="light"] .portal-shell [class*="text-gray-400"],
+html[data-site-theme="light"] .portal-shell [class*="text-zinc-400"],
 html[data-site-theme="light"] .portal-shell [class*="text-text-muted"],
 html[data-site-theme="light"] .portal-shell .text-muted-foreground {
   color: #475569 !important;
@@ -1197,12 +1225,14 @@ html[data-site-theme="light"] .portal-shell .text-\[\#f472b6\] {
   color: #9d174d !important;
 }
 
-html[data-site-theme="light"] .portal-shell .text-purple-200,
-html[data-site-theme="light"] .portal-shell .text-purple-300,
-html[data-site-theme="light"] .portal-shell .text-purple-300\/80,
+html[data-site-theme="light"] .portal-shell [class*="text-purple-100"],
+html[data-site-theme="light"] .portal-shell [class*="text-purple-200"],
+html[data-site-theme="light"] .portal-shell [class*="text-purple-300"],
+html[data-site-theme="light"] .portal-shell [class*="text-indigo-100"],
+html[data-site-theme="light"] .portal-shell [class*="text-indigo-200"],
 html[data-site-theme="light"] .portal-shell .text-\[\#c084fc\],
 html[data-site-theme="light"] .portal-shell .text-\[\#b18cf8\] {
-  color: #7c3aed !important;
+  color: #6d28d9 !important;
 }
 
 html[data-site-theme="light"] .portal-shell .text-emerald-300,
@@ -1232,6 +1262,7 @@ html[data-site-theme="light"] .portal-shell :is(
   :is(button, a)[class*="from-[#BE32FF]"]:not(.bg-clip-text):not(.text-transparent),
   :is(button, a)[class*="from-[#be32ff]"]:not(.bg-clip-text):not(.text-transparent),
   :is(button, a)[class*="from-[#7d36fa]"]:not(.bg-clip-text):not(.text-transparent),
+  :is(button, a)[class*="from-[#1f1238]"]:not(.bg-clip-text):not(.text-transparent),
   :is(button, a)[class*="from-[#2"]:not(.bg-clip-text):not(.text-transparent),
   :is(button, a)[class*="from-[#3"]:not(.bg-clip-text):not(.text-transparent),
   :is(button, a)[class*="from-[#4"]:not(.bg-clip-text):not(.text-transparent),
@@ -1255,7 +1286,9 @@ html[data-site-theme="light"] .portal-shell :is(
   .bg-purple-600,
   .bg-indigo-600,
   .bg-rose-600,
-  .bg-red-600
+  .bg-red-600,
+  .portal-influencer div[class*="from-[#BE32FF]"],
+  .portal-influencer div[class*="from-[#7d36fa]"]
 ) {
   color: #ffffff !important;
 }
@@ -1265,6 +1298,7 @@ html[data-site-theme="light"] .portal-shell :is(
   :is(button, a)[class*="from-[#BE32FF]"]:not(.bg-clip-text):not(.text-transparent),
   :is(button, a)[class*="from-[#be32ff]"]:not(.bg-clip-text):not(.text-transparent),
   :is(button, a)[class*="from-[#7d36fa]"]:not(.bg-clip-text):not(.text-transparent),
+  :is(button, a)[class*="from-[#1f1238]"]:not(.bg-clip-text):not(.text-transparent),
   :is(button, a)[class*="from-[#2"]:not(.bg-clip-text):not(.text-transparent),
   :is(button, a)[class*="from-[#3"]:not(.bg-clip-text):not(.text-transparent),
   :is(button, a)[class*="from-[#4"]:not(.bg-clip-text):not(.text-transparent),
@@ -1288,13 +1322,16 @@ html[data-site-theme="light"] .portal-shell :is(
   .bg-purple-600,
   .bg-indigo-600,
   .bg-rose-600,
-  .bg-red-600
-) :is(.text-white, [class*="text-white/"], span:not(.bg-clip-text):not(.text-transparent):not([class*="bg-[#"]), div:not([class*="bg-[#"]), h3, h4, svg, p),
+  .bg-red-600,
+  .portal-influencer div[class*="from-[#BE32FF]"],
+  .portal-influencer div[class*="from-[#7d36fa]"]
+) :is(.text-white, [class*="text-white/"], [class*="text-purple-"], [class*="text-slate-"], span:not(.bg-clip-text):not(.text-transparent):not([class*="bg-[#"]), div:not([class*="bg-[#"]), h3, h4, svg, p),
 html[data-site-theme="light"] .portal-shell :is(
   :is(button, a)[style*="linear-gradient"],
   :is(button, a)[class*="from-[#BE32FF]"]:not(.bg-clip-text):not(.text-transparent),
   :is(button, a)[class*="from-[#be32ff]"]:not(.bg-clip-text):not(.text-transparent),
   :is(button, a)[class*="from-[#7d36fa]"]:not(.bg-clip-text):not(.text-transparent),
+  :is(button, a)[class*="from-[#1f1238]"]:not(.bg-clip-text):not(.text-transparent),
   :is(button, a)[class*="from-[#2"]:not(.bg-clip-text):not(.text-transparent),
   :is(button, a)[class*="from-[#3"]:not(.bg-clip-text):not(.text-transparent),
   :is(button, a)[class*="from-[#4"]:not(.bg-clip-text):not(.text-transparent),
@@ -1313,6 +1350,16 @@ html[data-site-theme="light"] .portal-shell :is(
   .bg-brand-gradient
 ):hover {
   color: #ffffff !important;
+}
+
+html[data-site-theme="light"] .portal-shell :is(button, a)[class*="bg-white/"],
+html[data-site-theme="light"] .portal-shell :is(button, a)[class*="bg-white/"] :is(span, svg) {
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+html[data-site-theme="light"] .portal-influencer :is([class*="bg-[#1"], [class*="bg-zinc-9"], [class*="bg-slate-9"], [class*="bg-neutral-9"], [class*="bg-gray-9"], .bg-white\/5, .bg-white\/10) :is(p, div, span:not(.bg-clip-text):not(.text-transparent)) {
+  color: #0f172a !important;
 }
 
 /* Keep icons inside white icon boxes visible even when nested inside dark/gradient cards */
@@ -1335,6 +1382,26 @@ html[data-site-theme="light"] .portal-shell textarea::placeholder {
   opacity: 1 !important;
 }
 
+/* Remove dark gradient/hex backgrounds on onboarding multi-line selection cards in Light Mode (keep for Dark Mode) */
+html[data-site-theme="light"] .portal-onboarding :is(button, [role="button"], div.cursor-pointer):has(h3, h4, p, span.text-xs, span.text-sm) {
+  background: #ffffff !important;
+  background-image: none !important;
+  border-color: #e2e8f0 !important;
+  color: #0f172a !important;
+}
+
+html[data-site-theme="light"] .portal-onboarding :is(button, [role="button"], div.cursor-pointer):has(h3, h4, p, span.text-xs, span.text-sm) :is(h3, h4, p, span:not(.bg-clip-text):not(.text-transparent)) {
+  color: #0f172a !important;
+}
+
+/* Clean light-mode Log Out pill on onboarding steps (except Step 1 dark studio hero) */
+html[data-site-theme="light"] .portal-onboarding:not(:has(img[src*="creator-onboarding-studio"])) button:has(svg.lucide-log-out) {
+  background-color: #ffffff !important;
+  background-image: none !important;
+  border-color: #fecdd3 !important;
+  color: #e11d48 !important;
+}
+
 /* Smoothly blend dark-haloed onboarding illustrations into Light Mode canvas */
 html[data-site-theme="light"] .portal-onboarding img[src*="website-reading-artwork"] {
   -webkit-mask-image: radial-gradient(circle at center, #000 44%, transparent 69%);
@@ -1346,6 +1413,15 @@ html[data-site-theme="light"] .portal-shell :is(a, div, section):has(> img.objec
 html[data-site-theme="light"] .portal-shell :is(a, div, section):has(> img.object-cover) :is(.text-white, [class*="text-white/"], h2, h3, h4, p, span:not(.bg-clip-text):not(.text-transparent)),
 html[data-site-theme="light"] .portal-shell :is(a, div, section):has(> .absolute > img.object-cover) :is(.text-white, [class*="text-white/"], h2, h3, h4, p, span:not(.bg-clip-text):not(.text-transparent)) {
   color: #ffffff !important;
+}
+
+/* Preserve white/light text over full-bleed dark studio background in Creator Onboarding Step 1 */
+html[data-site-theme="light"] .portal-onboarding:has(img[src*="creator-onboarding-studio"]) :is(h1, p, button, span:not(.bg-clip-text):not(.text-transparent), svg) {
+  color: #ffffff !important;
+}
+
+html[data-site-theme="light"] .portal-onboarding:has(img[src*="creator-onboarding-studio"]) :is(.bg-white, [class*="bg-white/9"], [class*="bg-[#"], [class*="bg-slate-9"], [class*="bg-slate-8"], [class*="bg-slate-50"]) :is(h1, h2, h3, h4, p, div, span:not(.bg-clip-text):not(.text-transparent), svg) {
+  color: #0f172a !important;
 }
 
 /* Radix / Portal dialogs rendered on document.body while inside Auth, Business, or Influencer portals */

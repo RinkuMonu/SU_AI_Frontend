@@ -2,7 +2,9 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { Cookie, Settings2, X } from 'lucide-react';
+import { useSiteTheme } from '@/components/theme/SiteThemeToggle';
 
 interface CookiePreferences {
   essential: boolean;
@@ -40,6 +42,10 @@ function hasCookieConsent(): boolean {
 }
 
 export function CookieConsent() {
+  const { siteDark } = useSiteTheme();
+  const isLight = !siteDark;
+  const pathname = usePathname();
+  const hasSidebar = pathname?.startsWith('/dashboard') || pathname?.startsWith('/influencer');
   const [visible, setVisible] = useState(false);
   const [showCustomize, setShowCustomize] = useState(false);
   const [analytics, setAnalytics] = useState(true);
@@ -60,9 +66,13 @@ export function CookieConsent() {
           setVisible(true);
         }}
         aria-label="Manage cookie preferences"
-        className="fixed bottom-4 right-20 z-[9998] flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0B1222]/90 hover:bg-[#141e38] border border-purple-500/30 text-xs text-slate-300 hover:text-white shadow-lg backdrop-blur-md transition-all cursor-pointer"
+        className={`fixed bottom-4 left-16 ${hasSidebar ? 'md:left-[144px]' : ''} z-[9998] flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs shadow-lg backdrop-blur-md transition-all cursor-pointer border ${
+          siteDark
+            ? 'bg-[#0B1222]/90 hover:bg-[#141e38] border-purple-500/30 text-slate-300 hover:text-white'
+            : 'bg-white/95 hover:bg-slate-50 border-slate-200 text-slate-700 hover:text-slate-900 shadow-slate-200/70'
+        }`}
       >
-        <Cookie className="w-3.5 h-3.5 text-purple-300" />
+        <Cookie className={`w-3.5 h-3.5 ${siteDark ? 'text-purple-300' : 'text-purple-600'}`} />
         <span>Cookies</span>
       </button>
     );
@@ -102,33 +112,56 @@ export function CookieConsent() {
     <div
       role="dialog"
       aria-label="Cookie consent"
-      className="fixed bottom-3 left-4 right-4 sm:left-6 sm:right-6 z-[9999] rounded-2xl rounded-bl-sm bg-gradient-to-br from-[#0e172e]/95 via-[#0B1222]/95 to-[#160f29]/95 backdrop-blur-xl border border-purple-500/35 p-3 sm:p-3.5 text-white shadow-[0_25px_70px_rgba(109,40,217,0.35)] transition-all duration-300"
+      className={`fixed bottom-3 left-4 right-4 sm:left-6 sm:right-6 z-[9999] rounded-2xl rounded-bl-sm backdrop-blur-xl border p-3 sm:p-3.5 transition-all duration-300 ${
+        isLight
+          ? 'bg-white/95 border-purple-200 text-slate-900 shadow-[0_20px_60px_rgba(109,40,217,0.14)]'
+          : 'bg-gradient-to-br from-[#0e172e]/95 via-[#0B1222]/95 to-[#160f29]/95 border-purple-500/35 text-white shadow-[0_25px_70px_rgba(109,40,217,0.35)]'
+      }`}
     >
       {/* Speech-bubble tail on bottom-left */}
-      <div className="hidden sm:block absolute -left-2 bottom-4 w-4 h-4 rotate-45 bg-[#0B1222] border-l border-b border-purple-500/35 pointer-events-none" />
+      <div
+        className={`hidden sm:block absolute -left-2 bottom-4 w-4 h-4 rotate-45 border-l border-b pointer-events-none ${
+          isLight ? 'bg-white border-purple-200' : 'bg-[#0B1222] border-purple-500/35'
+        }`}
+      />
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-purple-500/20 border border-purple-400/30 flex items-center justify-center shrink-0 hover:scale-110 hover:bg-purple-500/30 transition-all duration-300">
-            <Cookie className="w-4 h-4 text-purple-300" />
+          <div
+            className={`w-9 h-9 rounded-xl border flex items-center justify-center shrink-0 hover:scale-110 transition-all duration-300 ${
+              isLight
+                ? 'bg-purple-50 border-purple-200 hover:bg-purple-100'
+                : 'bg-purple-500/20 border-purple-400/30 hover:bg-purple-500/30'
+            }`}
+          >
+            <Cookie className={`w-4 h-4 ${isLight ? 'text-purple-600' : 'text-purple-300'}`} />
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-white">We use cookies</h3>
-            <p className="text-[11px] text-slate-400">Manage your privacy preferences</p>
+            <h3 className={`text-sm font-semibold ${isLight ? 'text-slate-900' : 'text-white'}`}>We use cookies</h3>
+            <p className={`text-[11px] ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>Manage your privacy preferences</p>
           </div>
         </div>
         <button
           type="button"
           onClick={handleEssentialOnly}
           aria-label="Close cookie banner"
-          className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 hover:rotate-90 transition-all duration-300 cursor-pointer"
+          className={`p-1.5 rounded-lg hover:rotate-90 transition-all duration-300 cursor-pointer ${
+            isLight
+              ? 'text-slate-500 hover:text-slate-900 hover:bg-slate-100'
+              : 'text-slate-400 hover:text-white hover:bg-white/10'
+          }`}
         >
           <X className="w-4 h-4" />
         </button>
       </div>
 
-      <p className="mt-2 text-xs text-slate-300 leading-relaxed">
+      <p className={`mt-2 text-xs leading-relaxed ${isLight ? 'text-slate-600' : 'text-slate-300'}`}>
         We use cookies to keep your session secure, remember preferences, and improve your experience. Read our{' '}
-        <Link href="/privacy" className="text-purple-300 hover:text-purple-200 underline underline-offset-2">
+        <Link
+          href="/privacy"
+          className={`underline underline-offset-2 ${
+            isLight ? 'text-purple-600 hover:text-purple-700' : 'text-purple-300 hover:text-purple-200'
+          }`}
+        >
           Privacy Policy
         </Link>
         .
@@ -136,20 +169,38 @@ export function CookieConsent() {
 
       {showCustomize && (
         <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
-          <div className="flex items-center justify-between rounded-xl bg-white/[0.04] border border-white/10 p-3 hover:bg-white/[0.07] hover:border-purple-400/30 transition-all duration-200">
+          <div
+            className={`flex items-center justify-between rounded-xl border p-3 transition-all duration-200 ${
+              isLight
+                ? 'bg-slate-50 border-slate-200 hover:bg-purple-50/50 hover:border-purple-300'
+                : 'bg-white/[0.04] border-white/10 hover:bg-white/[0.07] hover:border-purple-400/30'
+            }`}
+          >
             <div>
-              <div className="font-medium text-white">Essential Cookies</div>
-              <div className="text-[11px] text-slate-400">Required for login &amp; core features</div>
+              <div className={`font-medium ${isLight ? 'text-slate-900' : 'text-white'}`}>Essential Cookies</div>
+              <div className={`text-[11px] ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>Required for login &amp; core features</div>
             </div>
-            <span className="text-[10px] font-medium text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-full shrink-0 ml-2">
+            <span
+              className={`text-[10px] font-medium border px-2 py-0.5 rounded-full shrink-0 ml-2 ${
+                isLight
+                  ? 'text-emerald-700 bg-emerald-50 border-emerald-200'
+                  : 'text-emerald-300 bg-emerald-500/15 border-emerald-500/30'
+              }`}
+            >
               Always On
             </span>
           </div>
 
-          <label className="flex items-center justify-between cursor-pointer rounded-xl bg-white/[0.04] border border-white/10 p-3 hover:bg-white/[0.07] hover:border-purple-400/30 transition-all duration-200">
+          <label
+            className={`flex items-center justify-between cursor-pointer rounded-xl border p-3 transition-all duration-200 ${
+              isLight
+                ? 'bg-slate-50 border-slate-200 hover:bg-purple-50/50 hover:border-purple-300'
+                : 'bg-white/[0.04] border-white/10 hover:bg-white/[0.07] hover:border-purple-400/30'
+            }`}
+          >
             <div>
-              <div className="font-medium text-white">Analytics</div>
-              <div className="text-[11px] text-slate-400">Helps us improve performance</div>
+              <div className={`font-medium ${isLight ? 'text-slate-900' : 'text-white'}`}>Analytics</div>
+              <div className={`text-[11px] ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>Helps us improve performance</div>
             </div>
             <input
               type="checkbox"
@@ -159,10 +210,16 @@ export function CookieConsent() {
             />
           </label>
 
-          <label className="flex items-center justify-between cursor-pointer rounded-xl bg-white/[0.04] border border-white/10 p-3 hover:bg-white/[0.07] hover:border-purple-400/30 transition-all duration-200">
+          <label
+            className={`flex items-center justify-between cursor-pointer rounded-xl border p-3 transition-all duration-200 ${
+              isLight
+                ? 'bg-slate-50 border-slate-200 hover:bg-purple-50/50 hover:border-purple-300'
+                : 'bg-white/[0.04] border-white/10 hover:bg-white/[0.07] hover:border-purple-400/30'
+            }`}
+          >
             <div>
-              <div className="font-medium text-white">Marketing</div>
-              <div className="text-[11px] text-slate-400">Personalized offers &amp; updates</div>
+              <div className={`font-medium ${isLight ? 'text-slate-900' : 'text-white'}`}>Marketing</div>
+              <div className={`text-[11px] ${isLight ? 'text-slate-500' : 'text-slate-400'}`}>Personalized offers &amp; updates</div>
             </div>
             <input
               type="checkbox"
@@ -186,7 +243,11 @@ export function CookieConsent() {
           <button
             type="button"
             onClick={handleSavePreferences}
-            className="flex-1 md:flex-none px-6 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 hover:border-purple-400/40 text-white text-xs font-medium hover:-translate-y-0.5 hover:scale-[1.02] active:scale-95 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] cursor-pointer"
+            className={`flex-1 md:flex-none px-6 py-2.5 rounded-xl border text-xs font-medium hover:-translate-y-0.5 hover:scale-[1.02] active:scale-95 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] cursor-pointer ${
+              isLight
+                ? 'bg-slate-100 hover:bg-slate-200 border-slate-200 hover:border-purple-300 text-slate-700'
+                : 'bg-white/10 hover:bg-white/20 border-white/15 hover:border-purple-400/40 text-white'
+            }`}
           >
             Save Preferences
           </button>
@@ -194,7 +255,11 @@ export function CookieConsent() {
           <button
             type="button"
             onClick={handleEssentialOnly}
-            className="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 hover:border-purple-400/40 text-slate-200 text-xs font-medium hover:-translate-y-0.5 hover:scale-[1.02] active:scale-95 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] cursor-pointer"
+            className={`px-5 py-2.5 rounded-xl border text-xs font-medium hover:-translate-y-0.5 hover:scale-[1.02] active:scale-95 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] cursor-pointer ${
+              isLight
+                ? 'bg-slate-100 hover:bg-slate-200 border-slate-200 hover:border-purple-300 text-slate-700'
+                : 'bg-white/10 hover:bg-white/20 border-white/15 hover:border-purple-400/40 text-slate-200'
+            }`}
           >
             Essential Only
           </button>

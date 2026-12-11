@@ -39,6 +39,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { chatService, ChatConversation, ChatMessageItem, ChatAttachment } from '@/services/chat.service';
+import { useSiteTheme } from '@/components/theme/SiteThemeToggle';
 import influencerService, { InfluencerProfile } from '@/services/influencer.service';
 
 type FilterCategory = 'all' | 'brands' | 'collaborations' | 'unread';
@@ -249,6 +250,8 @@ function InfluencerChatsContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { user } = useAuth();
+  const { siteDark } = useSiteTheme();
+  const isLight = !siteDark;
   const userId = user?.id || (user as any)?._id;
 
   // Conversations state
@@ -386,7 +389,7 @@ function InfluencerChatsContent() {
 
     async function loadInitial() {
       try {
-        setLoading(true);
+        setLoading((prev) => (conversations.length === 0 ? prev : false));
         const [loadedConvs, profRes] = await Promise.all([
           chatService.getConversations(userId).catch(() => [] as ChatConversation[]),
           influencerService.getMyProfile().catch(() => null)
@@ -1148,20 +1151,24 @@ function InfluencerChatsContent() {
                             max-w-[85%] sm:max-w-md rounded-2xl p-3.5 space-y-1.5 shadow-md
                             ${isMe 
                               ? 'bg-gradient-to-r from-[#6b1cb0] via-[#8a2be2] to-[#be32ff] text-white rounded-br-xs' 
-                              : 'bg-[#181926] text-neutral-100 border border-white/10 rounded-bl-xs'
+                              : isLight
+                                ? 'bg-white text-slate-900 border border-slate-200 rounded-bl-xs'
+                                : 'bg-[#181926] text-neutral-100 border border-white/10 rounded-bl-xs'
                             }
                           `}
                         >
                           {/* Sender name for business */}
                           {!isMe && (
-                            <span className="text-[10px] font-medium text-neutral-400 block">
+                            <span className={`text-[10px] font-medium block ${isLight ? 'text-slate-500' : 'text-neutral-400'}`}>
                               {msg.sender_name}
                             </span>
                           )}
 
                           {/* Message Body */}
                           {msg.text && (
-                            <p className="text-xs leading-relaxed whitespace-pre-wrap select-text break-words [word-break:break-word]">
+                            <p className={`text-xs leading-relaxed whitespace-pre-wrap select-text break-words [word-break:break-word] ${
+                              !isMe && isLight ? 'text-slate-800' : ''
+                            }`}>
                               {msg.text}
                             </p>
                           )}
@@ -1172,20 +1179,38 @@ function InfluencerChatsContent() {
                               {msg.attachments.map((att) => (
                                 <div
                                   key={att.id}
-                                  className="flex items-center justify-between gap-3 p-2 rounded-xl bg-black/20 border border-white/10 text-xs"
+                                  className={`flex items-center justify-between gap-3 p-2 rounded-xl border text-xs ${
+                                    isMe
+                                      ? 'bg-black/20 border-white/10'
+                                      : isLight
+                                        ? 'bg-slate-50 border-slate-200'
+                                        : 'bg-black/20 border-white/10'
+                                  }`}
                                 >
                                   <div className="flex items-center gap-2 min-w-0">
                                     <FileText className="w-4 h-4 text-[#fc9a5d] shrink-0" />
                                     <div className="min-w-0">
-                                      <p className="text-[11px] font-medium text-white truncate">{att.name}</p>
-                                      {att.size && <span className="text-[9px] text-neutral-400">{att.size}</span>}
+                                      <p className={`text-[11px] font-medium truncate ${
+                                        isMe ? 'text-white' : isLight ? 'text-slate-900' : 'text-white'
+                                      }`}>{att.name}</p>
+                                      {att.size && (
+                                        <span className={`text-[9px] ${
+                                          isMe ? 'text-white/75' : isLight ? 'text-slate-500' : 'text-neutral-400'
+                                        }`}>{att.size}</span>
+                                      )}
                                     </div>
                                   </div>
                                   <a
                                     href={att.url}
                                     target="_blank"
                                     rel="noreferrer"
-                                    className="p-1 rounded-md hover:bg-white/10 text-neutral-300 hover:text-white"
+                                    className={`p-1 rounded-md ${
+                                      isMe
+                                        ? 'hover:bg-white/10 text-white/80 hover:text-white'
+                                        : isLight
+                                          ? 'hover:bg-slate-200 text-slate-600 hover:text-slate-900'
+                                          : 'hover:bg-white/10 text-neutral-300 hover:text-white'
+                                    }`}
                                     title="View attachment"
                                   >
                                     <Download className="w-3.5 h-3.5" />

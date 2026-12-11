@@ -18,6 +18,7 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { useSiteTheme } from "@/components/theme/SiteThemeToggle";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/components/auth/AuthProvider";
 import {
@@ -50,6 +51,8 @@ const formatSupportTime = (iso?: string) => {
 
 export default function InfluencerSupportPage() {
   const { user } = useAuth();
+  const { siteDark } = useSiteTheme();
+  const isLight = !siteDark;
   const currentUserId = String(user?.id || (user as { _id?: string } | null)?._id || "");
 
   const [activeMode, setActiveMode] = useState<"chat" | "contact">("chat");
@@ -297,7 +300,9 @@ export default function InfluencerSupportPage() {
             className={`text-xs h-9 border-0 transition-all active:scale-95 ${
               activeMode === "chat"
                 ? "bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-white shadow-md shadow-purple-500/20"
-                : "bg-white/5 text-neutral-300 hover:text-white hover:bg-white/10"
+                : isLight
+                  ? "bg-slate-100 text-slate-700 hover:text-slate-900 hover:bg-slate-200"
+                  : "bg-white/5 text-neutral-300 hover:text-white hover:bg-white/10"
             }`}
           >
             <MessageSquare className="w-3.5 h-3.5 mr-1.5" />
@@ -314,7 +319,9 @@ export default function InfluencerSupportPage() {
             className={`text-xs h-9 border-0 transition-all active:scale-95 ${
               activeMode === "contact"
                 ? "bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-white shadow-md shadow-purple-500/20"
-                : "bg-white/5 text-neutral-300 hover:text-white hover:bg-white/10"
+                : isLight
+                  ? "bg-slate-100 text-slate-700 hover:text-slate-900 hover:bg-slate-200"
+                  : "bg-white/5 text-neutral-300 hover:text-white hover:bg-white/10"
             }`}
           >
             <Plus className="w-3.5 h-3.5 mr-1.5" />
