@@ -66,7 +66,7 @@ export function CookieConsent() {
           setVisible(true);
         }}
         aria-label="Manage cookie preferences"
-        className={`fixed bottom-4 left-16 ${hasSidebar ? 'md:left-[144px]' : ''} z-[9998] flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs shadow-lg backdrop-blur-md transition-all cursor-pointer border ${
+        className={`fixed bottom-4 left-16 ${hasSidebar ? 'md:left-[156px]' : ''} z-[9998] flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs shadow-lg backdrop-blur-md transition-all cursor-pointer border ${
           siteDark
             ? 'bg-[#0B1222]/90 hover:bg-[#141e38] border-purple-500/30 text-slate-300 hover:text-white'
             : 'bg-white/95 hover:bg-slate-50 border-slate-200 text-slate-700 hover:text-slate-900 shadow-slate-200/70'
