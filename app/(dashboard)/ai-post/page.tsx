@@ -891,7 +891,7 @@ export default function AIPostPage() {
                 <span
                   className={`px-3.5 py-1 rounded-full text-xs font-normal transition-all duration-300 ${
                     isSelected
-                      ? "bg-[#3b1154] border border-purple-500/40 text-purple-200 animate-in fade-in slide-in-from-right-2"
+                      ? "bg-purple-600 border border-purple-400/60 text-white animate-in fade-in slide-in-from-right-2"
                       : "bg-[#222634] border border-white/10 text-slate-300 group-hover:border-white/20 group-hover:text-white group-hover:bg-[#2a2f42]"
                   }`}
                 >

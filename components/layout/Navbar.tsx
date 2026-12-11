@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from "@/components/auth/AuthProvider";
@@ -20,15 +20,56 @@ import {
   Mail,
   ShieldCheck,
   Headphones,
-  Compass
+  Compass,
+  X,
+  ArrowRight
 } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { userService } from "@/services/user.service";
-import { businessService } from "@/services/business.service";
 import { notificationsService, UserNotificationItem } from "@/services/notifications.service";
+import { listBrandKits } from "@/services/brand.service";
+import { BrandKit } from "@/types/brand";
 import { useSidebar } from "@/components/layout/SidebarContext";
+import { navigation } from "@/components/layout/Sidebar";
 import { isMobileViewport, startDashboardTour } from "@/components/tour/DashboardTour";
 import { sanitizeUserNames } from "@/lib/user-name";
+import { SiteThemeToggle } from "@/components/theme/SiteThemeToggle";
+
+interface SearchResultItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  href: string;
+  category: "Tool / Page" | "Brand Kit" | "Notification";
+  keywords?: string;
+}
+
+const SEARCH_KEYWORDS_BY_HREF: Record<string, string> = {
+  "/dashboard": "home overview summary stats analytics",
+  "/brand": "brand kit logo colors fonts tagline palette business identity",
+  "/content": "ai content generation caption copy blog post text writer",
+  "/create/reel": "video reel short instagram youtube music",
+  "/ai-post": "image poster banner graphic social post design",
+  "/ai-calendar": "schedule planner content calendar dates posts",
+  "/ai-photoshoot/avatar": "ai avatar portrait model photoshoot headshot",
+  "/ai-photoshoot/product": "product photography background studio ecommerce",
+  "/website-builder": "site landing page web builder html domain",
+  "/ppt-maker": "presentation slides deck powerpoint pdf",
+  "/festivals": "festival diwali holi eid wish greeting template",
+  "/influencers": "creators collaboration campaign marketplace",
+  "/uni-ai": "hinglish chat assistant bot agent uni ai",
+  "/social-platforms": "connect social media accounts",
+  "/social-platforms/instagram": "insta ig reels posts connect",
+  "/social-platforms/facebook": "fb page posts connect",
+  "/social-platforms/linkedin": "professional network posts connect",
+  "/analytics": "insights performance metrics reach engagement growth",
+  "/subscription": "plans pricing upgrade pro billing",
+  "/subscription/transactions": "payments autopay receipt invoice history cashfree",
+  "/subscription/credits": "ai tokens credit usage balance remaining",
+  "/support": "help ticket chat issue contact",
+  "/notifications": "alerts bell updates messages",
+  "/settings": "profile account password theme preferences",
+};
 
 export function Navbar() {
   const { user, logout, updateUser } = useAuth();
@@ -37,7 +78,17 @@ export function Navbar() {
   const [showNotifications, setShowNotifications] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [imageError, setImageError] = useState(false);
-  
+
+  // Global Search State
+  const [searchQuery, setSearchQuery] = useState("");
+  const [showSearchDropdown, setShowSearchDropdown] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [activeSearchIdx, setActiveSearchIdx] = useState(0);
+  const [cachedBrands, setCachedBrands] = useState<BrandKit[]>([]);
+  const brandsFetchedRef = useRef(false);
+
+  const searchContainerRef = useRef<HTMLDivElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const notifDropdownRef = useRef<HTMLDivElement>(null);
   const profileDropdownRef = useRef<HTMLDivElement>(null);
   const fetchedProfileUserRef = useRef<string | null>(null);
@@ -97,12 +148,24 @@ export function Navbar() {
       if (profileDropdownRef.current && !profileDropdownRef.current.contains(target)) {
         setShowProfileMenu(false);
       }
+      if (searchContainerRef.current && !searchContainerRef.current.contains(target)) {
+        setShowSearchDropdown(false);
+      }
     }
     
     function handleKeyDown(event: KeyboardEvent) {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setMobileSearchOpen(true);
+        setShowSearchDropdown(true);
+        setTimeout(() => searchInputRef.current?.focus(), 20);
+        return;
+      }
       if (event.key === "Escape") {
         setShowNotifications(false);
         setShowProfileMenu(false);
+        setShowSearchDropdown(false);
+        setMobileSearchOpen(false);
       }
     }
 
@@ -117,6 +180,102 @@ export function Navbar() {
   const [notifications, setNotifications] = useState<UserNotificationItem[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [notifLoading, setNotifLoading] = useState(false);
+
+  const ensureBrandsLoaded = () => {
+    if (brandsFetchedRef.current || !user) return;
+    brandsFetchedRef.current = true;
+    void listBrandKits()
+      .then((items) => {
+        if (Array.isArray(items)) setCachedBrands(items);
+      })
+      .catch(() => {});
+  };
+
+  const navSearchItems = useMemo<SearchResultItem[]>(() => {
+    const items: SearchResultItem[] = [];
+    for (const entry of navigation as Array<{
+      id?: string;
+      name: string;
+      href?: string;
+      children?: Array<{ id?: string; name: string; href: string }>;
+    }>) {
+      if (entry.href) {
+        items.push({
+          id: `nav-${entry.href}`,
+          title: entry.name,
+          subtitle: entry.href,
+          href: entry.href,
+          category: "Tool / Page",
+          keywords: SEARCH_KEYWORDS_BY_HREF[entry.href] || "",
+        });
+      }
+      if (Array.isArray(entry.children)) {
+        for (const child of entry.children) {
+          items.push({
+            id: `nav-${child.href}`,
+            title: child.name,
+            subtitle: `${entry.name} • ${child.href}`,
+            href: child.href,
+            category: "Tool / Page",
+            keywords: `${entry.name} ${SEARCH_KEYWORDS_BY_HREF[child.href] || ""}`,
+          });
+        }
+      }
+    }
+    return items;
+  }, []);
+
+  const searchResults = useMemo<SearchResultItem[]>(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) {
+      return navSearchItems.slice(0, 6);
+    }
+
+    const matches: SearchResultItem[] = [];
+    for (const item of navSearchItems) {
+      const hay = `${item.title} ${item.subtitle} ${item.keywords || ""}`.toLowerCase();
+      if (hay.includes(q)) {
+        matches.push(item);
+      }
+    }
+
+    for (const brand of cachedBrands) {
+      const bName = (brand.business_name || brand.brand_name || "").trim();
+      if (!bName) continue;
+      const hay = `${bName} ${brand.business_category || ""} ${brand.tagline || ""} ${brand.website || ""}`.toLowerCase();
+      if (hay.includes(q)) {
+        matches.push({
+          id: `brand-${brand.id || bName}`,
+          title: bName,
+          subtitle: brand.business_category || brand.tagline || "Saved Brand Kit",
+          href: "/brand",
+          category: "Brand Kit",
+        });
+      }
+    }
+
+    for (const notif of notifications) {
+      const hay = `${notif.title || ""} ${notif.message || ""}`.toLowerCase();
+      if (hay.includes(q)) {
+        matches.push({
+          id: `notif-${notif.id}`,
+          title: notif.title || "Notification",
+          subtitle: notif.message || "View notification",
+          href: `/notifications?open=${encodeURIComponent(notif.id)}`,
+          category: "Notification",
+        });
+      }
+    }
+
+    return matches.slice(0, 10);
+  }, [searchQuery, navSearchItems, cachedBrands, notifications]);
+
+  const handleSelectSearchItem = (item: SearchResultItem) => {
+    setShowSearchDropdown(false);
+    setMobileSearchOpen(false);
+    setSearchQuery("");
+    router.push(item.href);
+  };
 
   const loadNotifications = async () => {
     if (!user) return;
@@ -242,16 +401,154 @@ export function Navbar() {
       {/* Separator */}
       <div className="h-6 w-px bg-border md:hidden" aria-hidden="true" />
 
-      <div className="flex flex-1 gap-x-4 self-stretch lg:gap-x-6">
-        <div className="flex flex-1 items-center justify-start pr-2 sm:pr-4">
-          <div className="relative w-full max-w-2xl lg:max-w-3xl xl:max-w-4xl hidden sm:flex items-center">
+      <div className="flex flex-1 items-center gap-x-2.5 sm:gap-x-4 self-stretch lg:gap-x-6 min-w-0">
+        <div
+          ref={searchContainerRef}
+          className="relative flex flex-1 items-center justify-start gap-2.5 sm:gap-3 pr-1 sm:pr-4 min-w-0"
+        >
+          {/* Mobile Search Toggle */}
+          <button
+            type="button"
+            onClick={() => {
+              ensureBrandsLoaded();
+              setMobileSearchOpen((prev) => !prev);
+              setShowSearchDropdown(true);
+              setTimeout(() => searchInputRef.current?.focus(), 30);
+            }}
+            aria-label="Search dashboard"
+            className="sm:hidden w-9 h-9 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-slate-300 hover:text-white transition-colors shrink-0 cursor-pointer"
+          >
+            <Search className="w-4 h-4" />
+          </button>
+
+          {/* Search Input Box */}
+          <div
+            className={`relative w-full max-w-2xl lg:max-w-3xl xl:max-w-4xl items-center ${
+              mobileSearchOpen
+                ? "flex fixed left-3 right-3 top-16 z-50 sm:static sm:flex"
+                : "hidden sm:flex"
+            }`}
+          >
             <Search className="absolute left-3.5 w-4 h-4 text-slate-400 pointer-events-none" />
             <input
+              ref={searchInputRef}
               type="text"
-              placeholder="Search...."
-              className="w-full h-9.5 pl-9 pr-4 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-brand-purple transition-all"
+              value={searchQuery}
+              onFocus={() => {
+                ensureBrandsLoaded();
+                setShowSearchDropdown(true);
+              }}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setActiveSearchIdx(0);
+                setShowSearchDropdown(true);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "ArrowDown") {
+                  e.preventDefault();
+                  setShowSearchDropdown(true);
+                  setActiveSearchIdx((prev) =>
+                    searchResults.length > 0 ? (prev + 1) % searchResults.length : 0
+                  );
+                } else if (e.key === "ArrowUp") {
+                  e.preventDefault();
+                  setShowSearchDropdown(true);
+                  setActiveSearchIdx((prev) =>
+                    searchResults.length > 0
+                      ? (prev - 1 + searchResults.length) % searchResults.length
+                      : 0
+                  );
+                } else if (e.key === "Enter") {
+                  if (searchResults.length > 0) {
+                    e.preventDefault();
+                    const chosen = searchResults[activeSearchIdx] || searchResults[0];
+                    handleSelectSearchItem(chosen);
+                  }
+                } else if (e.key === "Escape") {
+                  setShowSearchDropdown(false);
+                  setMobileSearchOpen(false);
+                }
+              }}
+              placeholder="Search tools, brand kit, billing, reels...."
+              aria-label="Search dashboard tools and pages"
+              className="w-full h-9.5 pl-9 pr-16 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-brand-purple transition-all"
             />
+            {searchQuery ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery("");
+                  setActiveSearchIdx(0);
+                  searchInputRef.current?.focus();
+                }}
+                aria-label="Clear search"
+                className="absolute right-2.5 p-1 rounded-md text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            ) : (
+              <kbd className="hidden lg:inline-flex items-center px-1.5 py-0.5 rounded bg-white/[0.06] border border-white/10 text-[10px] font-mono text-slate-400 absolute right-2.5 pointer-events-none">
+                Ctrl K
+              </kbd>
+            )}
+
+            {/* Live Search Results Dropdown */}
+            {showSearchDropdown && (
+              <div className="absolute left-0 right-0 top-[calc(100%+8px)] rounded-2xl bg-[#0d1123] border border-white/15 shadow-2xl overflow-hidden z-50 animate-in fade-in slide-in-from-top-1 duration-150">
+                <div className="px-3.5 py-2 border-b border-white/10 flex items-center justify-between text-[11px] text-slate-400">
+                  <span>
+                    {searchQuery.trim()
+                      ? `${searchResults.length} result${searchResults.length === 1 ? "" : "s"}`
+                      : "Quick Jump — Tools & Pages"}
+                  </span>
+                  <span className="hidden sm:inline text-[10px]">
+                    ↑↓ navigate • Enter open
+                  </span>
+                </div>
+
+                {searchResults.length === 0 ? (
+                  <div className="px-4 py-6 text-center text-xs text-slate-400">
+                    No matching tools, brands, or notifications found for &ldquo;{searchQuery}&rdquo;.
+                  </div>
+                ) : (
+                  <div className="max-h-72 overflow-y-auto py-1.5 custom-scrollbar">
+                    {searchResults.map((item, idx) => {
+                      const isActive = idx === activeSearchIdx;
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onMouseEnter={() => setActiveSearchIdx(idx)}
+                          onClick={() => handleSelectSearchItem(item)}
+                          className={`w-full px-3.5 py-2.5 flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${
+                            isActive ? "bg-purple-500/15 text-white" : "hover:bg-white/5 text-slate-200"
+                          }`}
+                        >
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-2">
+                              <span className="text-xs font-semibold text-white truncate">
+                                {item.title}
+                              </span>
+                              <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-white/[0.06] border border-white/10 text-slate-300 shrink-0">
+                                {item.category}
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-slate-400 truncate mt-0.5">
+                              {item.subtitle}
+                            </p>
+                          </div>
+                          <ArrowRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
           </div>
+
+          {/* Theme Toggle Button right next to Search Bar */}
+          <SiteThemeToggle />
         </div>
         <div className="flex items-center gap-x-2.5 sm:gap-x-4 lg:gap-x-5">
           {!isMobileViewport() && (

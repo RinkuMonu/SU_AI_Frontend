@@ -37,8 +37,6 @@ import { needsRoleSelection, getDashboardRouteForRole, normalizeRole, mapBackend
 import { creatorOnboardingService } from "@/services/creator-onboarding.service";
 import { AuthCenterModal, AuthModalStatus, AuthProviderType } from "@/components/auth/AuthCenterModal";
 import { OtpInput, OtpAnimationStatus } from "@/components/ui/OtpInput";
-import { useTheme } from "@/components/theme/ThemeProvider";
-import { useSiteTheme } from "@/components/theme/SiteThemeToggle";
 import { useLanguage } from "@/context/LanguageContext";
 import { LanguageSelector } from "@/components/ui/LanguageSelector";
 import { resetSocialModalCooldown, resetPlanModalCooldown } from "@/lib/popup-coordinator";
@@ -247,8 +245,6 @@ async function navigateAfterAuth(user: any, router: any, explicitRoute?: string)
 export default function LoginPage() {
   const router = useRouter();
   const { login, user, isLoading: isAuthLoading } = useAuth();
-  const { theme, toggleTheme } = useTheme();
-  const { siteDark } = useSiteTheme();
 
   // Screen flow: "phone" -> "otp" -> "details"
   const [step, setStep] = useState<"phone" | "otp" | "get_started" | "details">("phone");
@@ -1039,7 +1035,7 @@ export default function LoginPage() {
   const formattedDisplayPhone = `${countryCode} ${phone || ""}`;
 
   return (
-    <div className="portal-shell portal-auth h-screen w-screen overflow-hidden bg-[#071226] text-[#f1f1f5] flex items-center justify-center relative select-none font-sans p-[5px]">
+    <div className="login-dark-lock h-screen w-screen overflow-hidden bg-[#071226] text-[#f1f1f5] flex items-center justify-center relative select-none font-sans p-[5px]">
       
       {/* ─────────────────────────────────────────────────────────────────────────────
           BACKGROUND PURPLE WAVE: Exact organic wave matching reference design
@@ -1156,7 +1152,7 @@ export default function LoginPage() {
                 />
                 <div className="flex flex-col justify-center">
                   <img
-                    src={siteDark ? "/images/dhandagrow-text-logo.png" : "/images/logo-horizontal-light.png"}
+                    src="/images/dhandagrow-text-logo.png"
                     alt="DhandaGrow AI"
                     className="h-6 w-auto object-contain select-none"
                   />
