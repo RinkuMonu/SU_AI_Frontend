@@ -1315,10 +1315,34 @@ html[data-site-theme="light"] .portal-shell :is(
   color: #ffffff !important;
 }
 
-/* Keep icons inside white icon boxes visible even when nested inside dark/gradient cards */
-html[data-site-theme="light"] .portal-shell .bg-white svg,
-html[data-site-theme="light"] .portal-shell :is(button, a) .bg-white svg {
-  color: #9333ea !important;
+/* Keep icons inside white or light-converted icon boxes visible even when nested inside dark/gradient cards */
+html[data-site-theme="light"] body .portal-shell .bg-white svg,
+html[data-site-theme="light"] body .portal-shell :is(button, a) .bg-white svg,
+html[data-site-theme="light"] body .portal-shell :is(button, a) :is(div, span):is(
+  .bg-white,
+  [class*="bg-white/"],
+  [class*="bg-[#0"]:not([class*="bg-[#0A66C2]"]):not([class*="bg-[#00d2ff]"]):not([class*="bg-[#06b6d4]"]):not([class*="bg-[#0d0722]/"]),
+  [class*="bg-[#1"]:not([class*="bg-[#10b981]"]):not([class*="bg-[#1877F2]"]),
+  [class*="bg-[#2"]:not([class*="bg-[#25D366]"]),
+  [class*="bg-slate-8"],
+  [class*="bg-slate-9"],
+  .bg-surface,
+  .bg-surface-secondary,
+  .bg-surface-elevated
+):not([class*="bg-gradient-"]):not([style*="linear-gradient"]) svg,
+html[data-site-theme="light"] body .portal-shell :is(button, a):is([style*="linear-gradient"], [class*="bg-gradient-"], [class*="from-"]) :is(div, span):is(
+  .bg-white,
+  [class*="bg-white/"],
+  [class*="bg-[#0"]:not([class*="bg-[#0A66C2]"]):not([class*="bg-[#00d2ff]"]):not([class*="bg-[#06b6d4]"]):not([class*="bg-[#0d0722]/"]),
+  [class*="bg-[#1"]:not([class*="bg-[#10b981]"]):not([class*="bg-[#1877F2]"]),
+  [class*="bg-[#2"]:not([class*="bg-[#25D366]"]),
+  [class*="bg-slate-8"],
+  [class*="bg-slate-9"],
+  .bg-surface,
+  .bg-surface-secondary,
+  .bg-surface-elevated
+):not([class*="bg-gradient-"]):not([style*="linear-gradient"]) svg {
+  color: #7c3aed !important;
 }
 
 html[data-site-theme="light"] .portal-shell input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),

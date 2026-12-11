@@ -17,6 +17,7 @@ import {
 import { creatorOnboardingService } from "@/services/creator-onboarding.service";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { Loader2, AlertCircle } from "lucide-react";
+import { SiteThemeToggle } from "@/components/theme/SiteThemeToggle";
 
 export const CreatorOnboardingContainer: React.FC = () => {
   const router = useRouter();
@@ -297,6 +298,9 @@ export const CreatorOnboardingContainer: React.FC = () => {
 
       {/* Main Container */}
       <div className="relative z-10 w-full max-w-7xl px-4 sm:px-10 lg:px-14 py-4 sm:py-5 mx-auto flex-1 flex flex-col overflow-x-hidden">
+        <div className="flex justify-end mb-2">
+          <SiteThemeToggle />
+        </div>
         {/* Top Header & Horizontal Progress Tracker */}
         <CreatorStepper
           currentStep={currentStep}

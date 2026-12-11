@@ -29,7 +29,7 @@ import { influencerSocialService } from '@/services/influencer-social.service';
 import { creatorOnboardingService } from '@/services/creator-onboarding.service';
 import api from '@/lib/api';
 import { OnboardingPaymentGate } from '@/components/influencer/OnboardingPaymentGate';
-import { useSiteTheme } from '@/components/theme/SiteThemeToggle';
+import { SiteThemeToggle, useSiteTheme } from '@/components/theme/SiteThemeToggle';
 
 interface NavItem {
   name: string;
@@ -169,6 +169,7 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
           </span>
         </Link>
         <div className="flex items-center gap-2 shrink-0">
+          <SiteThemeToggle />
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="p-2 rounded-xl bg-white/5 border border-white/10 text-neutral-300 hover:text-white"
@@ -355,7 +356,9 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
               </span>
             )}
           </div>
-          <div className="flex items-center gap-3" />
+          <div className="flex items-center gap-3">
+            <SiteThemeToggle />
+          </div>
         </header>
 
         <main className={`flex-1 w-full max-w-7xl mx-auto min-w-0 flex flex-col ${isChats ? 'p-0 sm:p-5 md:p-6 h-full' : isPortfolio ? 'p-3 sm:p-5 md:p-6 pb-1 sm:pb-2' : 'p-3 sm:p-5 md:p-6'}`}>
