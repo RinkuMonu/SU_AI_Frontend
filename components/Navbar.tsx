@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useAuth } from '@/components/auth/AuthProvider';
-import { useTheme } from '@/components/theme/ThemeProvider';
+import { SiteThemeToggle, useSiteTheme } from '@/components/theme/SiteThemeToggle';
 import { Button } from './ui/button';
 import { cn } from '@/lib/utils';
 import { featuresMenu } from '@/data/features';
@@ -38,22 +38,6 @@ interface NavbarProps {
 }
 
 const emptySubscribe = () => () => {};
-const themeSubscribe = (cb: () => void) => {
-  if (typeof window === 'undefined') return () => {};
-  window.addEventListener('dg-site-theme-change', cb);
-  window.addEventListener('storage', cb);
-  return () => {
-    window.removeEventListener('dg-site-theme-change', cb);
-    window.removeEventListener('storage', cb);
-  };
-};
-const getSiteDarkSnapshot = () => {
-  try {
-    return typeof window !== 'undefined' && localStorage.getItem('dhandagrow_site_theme') === 'dark';
-  } catch {
-    return false;
-  }
-};
 
 function ThemeToggleButton() {
   const [isLight, setIsLight] = useState(false);
@@ -119,16 +103,11 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
     () => true,
     () => false
   );
-  const siteDark = useSyncExternalStore(
-    themeSubscribe,
-    getSiteDarkSnapshot,
-    () => false
-  );
+  const { siteDark } = useSiteTheme();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isPastHero, setIsPastHero] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isFeaturesOpen, setIsFeaturesOpen] = useState(false);
-  const { setTheme } = useTheme();
   const pathname = usePathname();
   const [prevPathname, setPrevPathname] = useState(pathname);
   const featuresRef = useRef<HTMLDivElement>(null);
@@ -171,21 +150,6 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
     pathname.startsWith('/features') ||
     pathname === '/download'
   ));
-
-  useEffect(() => {
-    document.documentElement.dataset.siteTheme = siteDark ? 'dark' : 'light';
-  }, [siteDark]);
-
-  const handleToggleSiteTheme = () => {
-    const nextDark = !siteDark;
-    const mode = nextDark ? 'dark' : 'light';
-    try {
-      document.documentElement.dataset.siteTheme = mode;
-      localStorage.setItem('dhandagrow_site_theme', mode);
-      window.dispatchEvent(new Event('dg-site-theme-change'));
-    } catch {}
-    setTheme(mode);
-  };
 
   useEffect(() => {
     const handleScroll = () => {
@@ -461,55 +425,7 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
                 transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                 className="overflow-hidden shrink-0"
               >
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={siteDark}
-                  aria-label={siteDark ? 'Switch to light theme' : 'Switch to dark theme'}
-                  onClick={handleToggleSiteTheme}
-                  className={cn(
-                    'relative w-[56px] h-[30px] rounded-full p-0.5 flex items-center justify-between px-1.5 border-[1.5px] transition-colors duration-300 cursor-pointer shrink-0',
-                    siteDark
-                      ? 'bg-slate-800 border-purple-400/70 hover:border-purple-300 shadow-inner'
-                      : 'bg-slate-100 border-slate-400/85 hover:border-slate-600 shadow-xs'
-                  )}
-                  title={siteDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-                >
-                  <Sun
-                    className={cn(
-                      'w-3.5 h-3.5 transition-all duration-300 relative z-10',
-                      siteDark ? 'text-slate-400 scale-75 opacity-60' : 'text-amber-600 scale-100 opacity-100'
-                    )}
-                  />
-                  <Moon
-                    className={cn(
-                      'w-3.5 h-3.5 transition-all duration-300 relative z-10',
-                      siteDark ? 'text-indigo-200 scale-100 opacity-100' : 'text-slate-600 scale-80 opacity-85'
-                    )}
-                  />
-
-                  {/* Sliding Circular Knob with Animated Sun / Moon */}
-                  <motion.span
-                    animate={{ x: siteDark ? 26 : 0 }}
-                    transition={{ type: 'spring', stiffness: 460, damping: 28 }}
-                    className={cn(
-                      'absolute left-0.5 top-0.5 w-[23px] h-[23px] rounded-full flex items-center justify-center shadow-sm z-20',
-                      siteDark
-                        ? 'bg-gradient-to-br from-indigo-500 to-purple-600 border border-white/30 text-white'
-                        : 'bg-white border-[1.5px] border-amber-400 text-amber-600'
-                    )}
-                  >
-                    <motion.span
-                      key={siteDark ? 'moon' : 'sun'}
-                      initial={{ rotate: -65, scale: 0.6, opacity: 0 }}
-                      animate={{ rotate: 0, scale: 1, opacity: 1 }}
-                      transition={{ duration: 0.28, ease: 'easeOut' }}
-                      className="flex items-center justify-center"
-                    >
-                      {siteDark ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
-                    </motion.span>
-                  </motion.span>
-                </button>
+                <SiteThemeToggle />
               </motion.div>
             )}
           </AnimatePresence>

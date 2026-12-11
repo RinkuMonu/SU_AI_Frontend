@@ -4843,7 +4843,7 @@ export default function OnboardingPage() {
   };
 
   return (
-    <div className={`${
+    <div className={`portal-shell portal-onboarding ${
       currentStepObj.id === "get_started"
         ? "h-screen h-[100dvh] max-h-screen overflow-hidden p-0"
         : [

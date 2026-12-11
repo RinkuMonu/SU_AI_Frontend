@@ -60,7 +60,7 @@ export function CookieConsent() {
           setVisible(true);
         }}
         aria-label="Manage cookie preferences"
-        className="fixed bottom-4 left-4 z-[9998] flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0B1222]/90 hover:bg-[#141e38] border border-purple-500/30 text-xs text-slate-300 hover:text-white shadow-lg backdrop-blur-md transition-all cursor-pointer"
+        className="fixed bottom-4 right-20 z-[9998] flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#0B1222]/90 hover:bg-[#141e38] border border-purple-500/30 text-xs text-slate-300 hover:text-white shadow-lg backdrop-blur-md transition-all cursor-pointer"
       >
         <Cookie className="w-3.5 h-3.5 text-purple-300" />
         <span>Cookies</span>

@@ -30,6 +30,7 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { AuthCenterModal, AuthModalStatus } from "@/components/auth/AuthCenterModal";
 import { OtpInput, OtpAnimationStatus } from "@/components/ui/OtpInput";
 import { useTheme } from "@/components/theme/ThemeProvider";
+import { useSiteTheme } from "@/components/theme/SiteThemeToggle";
 import { useLanguage } from "@/context/LanguageContext";
 import { LanguageSelector } from "@/components/ui/LanguageSelector";
 
@@ -156,6 +157,7 @@ export default function SignupPage() {
   const router = useRouter();
   const { login } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  const { siteDark } = useSiteTheme();
 
   // Screen flow: "phone" -> "otp" -> "google_handshake"
   const [step, setStep] = useState<"phone" | "otp" | "google_handshake">("phone");
@@ -508,7 +510,7 @@ export default function SignupPage() {
   const formattedDisplayPhone = `${countryCode} ${phone || ""}`;
 
   return (
-    <div className="h-screen w-screen overflow-hidden bg-[#071226] text-[#f1f1f5] flex items-center justify-center relative select-none font-sans px-4 sm:px-6 pt-2 pb-2 sm:pt-3 sm:pb-3">
+    <div className="portal-shell portal-auth h-screen w-screen overflow-hidden bg-[#071226] text-[#f1f1f5] flex items-center justify-center relative select-none font-sans px-4 sm:px-6 pt-2 pb-2 sm:pt-3 sm:pb-3">
 
       {/* ─────────────────────────────────────────────────────────────────────────────
           BOTTOM WAVES: Flowing organic curves matching Image 1
@@ -618,7 +620,7 @@ export default function SignupPage() {
                 />
                 <div className="flex flex-col justify-center">
                   <img
-                    src="/images/dhandagrow-text-logo.png"
+                    src={siteDark ? "/images/dhandagrow-text-logo.png" : "/images/logo-horizontal-light.png"}
                     alt="DhandaGrow AI"
                     className="h-6 w-auto object-contain select-none"
                   />

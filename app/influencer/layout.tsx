@@ -29,6 +29,7 @@ import { influencerSocialService } from '@/services/influencer-social.service';
 import { creatorOnboardingService } from '@/services/creator-onboarding.service';
 import api from '@/lib/api';
 import { OnboardingPaymentGate } from '@/components/influencer/OnboardingPaymentGate';
+import { useSiteTheme } from '@/components/theme/SiteThemeToggle';
 
 interface NavItem {
   name: string;
@@ -62,6 +63,7 @@ interface LayoutUserExtras {
 export default function InfluencerLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { logout, user } = useAuth();
+  const { siteDark } = useSiteTheme();
   const userExtras = user as (typeof user & LayoutUserExtras) | null;
   const userId = userExtras?.id || userExtras?._id;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -150,37 +152,42 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
   const isChats = pathname?.startsWith('/influencer/chats');
   const isPortfolio = pathname === '/influencer/portfolio';
 
+  const logoSrc = siteDark ? '/images/dhandagrow-text-logo.png' : '/images/logo-horizontal-light.png';
+
   return (
-    <div className={`dashboard-dark-scope min-h-screen bg-[#08090d] text-white antialiased selection:bg-[#be32ff]/30 relative ${isChats ? 'h-[100dvh] overflow-hidden md:h-auto md:overflow-visible' : ''}`}>
+    <div className={`portal-shell portal-influencer min-h-screen bg-[#08090d] text-white antialiased selection:bg-[#be32ff]/30 relative ${isChats ? 'h-[100dvh] overflow-hidden md:h-auto md:overflow-visible' : ''}`}>
       {/* Mobile Top Header */}
       <header className="md:hidden flex items-center justify-between px-4 h-16 border-b border-white/10 bg-[#0d0e15]/95 backdrop-blur-md sticky top-0 z-40 shrink-0">
-        <Link href="/influencer" className="flex items-center gap-2">
+        <Link href="/influencer" className="flex items-center gap-2 min-w-0">
           <img
-            src="/images/dhandagrow-text-logo.png"
+            src={logoSrc}
             alt="DhandaGrow AI"
-            className="h-7 w-auto max-w-[150px] object-contain select-none"
+            className="h-7 w-auto max-w-[140px] object-contain select-none"
           />
-          <span className="text-[10px] font-bold text-[#f0449b] px-1.5 py-0.5 rounded-md bg-[#f0449b]/10 border border-[#f0449b]/20">
+          <span className="text-[10px] font-bold text-[#f0449b] px-1.5 py-0.5 rounded-md bg-[#f0449b]/10 border border-[#f0449b]/20 shrink-0">
             Creator Hub
           </span>
         </Link>
-        <button
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="p-2 rounded-xl bg-white/5 border border-white/10 text-neutral-300 hover:text-white"
-        >
-          {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-        </button>
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="p-2 rounded-xl bg-white/5 border border-white/10 text-neutral-300 hover:text-white"
+            aria-label="Toggle menu"
+          >
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
       </header>
 
       {/* Desktop Fixed Sidebar */}
       <aside className="w-64 border-r border-white/10 bg-[#0b0c13] flex-col hidden md:flex fixed top-0 left-0 h-full z-30 shadow-2xl">
         {/* Brand Header */}
-        <div className="h-20 flex items-center justify-between px-5 border-b border-white/10 bg-gradient-to-b from-white/[0.02] to-transparent">
+        <div className="h-16 flex items-center justify-between px-5 border-b border-white/10 bg-gradient-to-b from-white/[0.02] to-transparent">
           <Link href="/influencer" className="flex flex-col justify-center min-w-0 group">
             <img
-              src="/images/dhandagrow-text-logo.png"
+              src={logoSrc}
               alt="DhandaGrow AI"
-              className="h-8 w-auto max-w-[195px] object-contain select-none group-hover:opacity-90 transition-opacity"
+              className="h-7 w-auto max-w-[185px] object-contain select-none group-hover:opacity-90 transition-opacity"
             />
             <span className="text-[10px] font-semibold text-neutral-400 tracking-wider pl-0.5 mt-0.5">
               Creator Hub
@@ -276,7 +283,7 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
             <div className="flex items-center justify-between pb-4 border-b border-white/10">
               <Link href="/influencer" className="flex flex-col justify-center">
                 <img
-                  src="/images/dhandagrow-text-logo.png"
+                  src={logoSrc}
                   alt="DhandaGrow AI"
                   className="h-7 w-auto max-w-[160px] object-contain select-none"
                 />
@@ -335,6 +342,22 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
 
       {/* Main Content Area */}
       <div className={`w-full md:pl-64 flex flex-col bg-[#08090d] min-w-0 ${isChats ? 'h-[calc(100dvh-4rem)] md:h-auto md:min-h-screen overflow-hidden md:overflow-x-clip' : 'min-h-screen overflow-x-clip'}`}>
+        {/* Desktop Top Navbar Bar with Home-style Theme Toggle */}
+        <header className="hidden md:flex h-16 shrink-0 items-center justify-between px-6 border-b border-white/10 bg-[#0b0c13]/90 backdrop-blur-xl sticky top-0 z-20">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="text-xs font-semibold uppercase tracking-wider text-neutral-400">
+              Creator Hub
+            </span>
+            {isVerified && (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">
+                <ShieldCheck className="w-3 h-3" />
+                Verified Creator
+              </span>
+            )}
+          </div>
+          <div className="flex items-center gap-3" />
+        </header>
+
         <main className={`flex-1 w-full max-w-7xl mx-auto min-w-0 flex flex-col ${isChats ? 'p-0 sm:p-5 md:p-6 h-full' : isPortfolio ? 'p-3 sm:p-5 md:p-6 pb-1 sm:pb-2' : 'p-3 sm:p-5 md:p-6'}`}>
           {needsOnboardingPayment ? (
             <OnboardingPaymentGate onSuccess={() => setNeedsOnboardingPayment(false)} />

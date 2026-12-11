@@ -255,7 +255,7 @@ export const CreatorOnboardingContainer: React.FC = () => {
 
   if (isAuthLoading || isInitializing) {
     return (
-      <div className="min-h-screen bg-[#071023] flex items-center justify-center text-white">
+      <div className="portal-shell portal-onboarding min-h-screen bg-[#071023] flex items-center justify-center text-white">
         <div className="flex flex-col items-center gap-3">
           <Loader2 className="w-8 h-8 animate-spin text-[#BE32FF]" />
           <p className="text-xs text-slate-400 font-medium">
@@ -269,7 +269,7 @@ export const CreatorOnboardingContainer: React.FC = () => {
   return (
     <div
       ref={containerRef}
-      className="min-h-screen relative overflow-x-clip bg-[#071023] text-white flex flex-col justify-between selection:bg-[#BE32FF] selection:text-white"
+      className="portal-shell portal-onboarding min-h-screen relative overflow-x-clip bg-[#071023] text-white flex flex-col justify-between selection:bg-[#BE32FF] selection:text-white"
     >
       {currentStep === 1 ? (
         <>

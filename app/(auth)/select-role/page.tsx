@@ -274,7 +274,7 @@ export default function SelectRolePage() {
   const hasToken = typeof window !== "undefined" ? localStorage.getItem("access_token") : null;
   if (isLoading && !hasToken && !user) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#090A15] text-white">
+      <div className="portal-shell portal-auth min-h-screen flex items-center justify-center bg-[#090A15] text-white">
         <div className="flex flex-col items-center gap-3">
           <Loader2 className="w-8 h-8 animate-spin text-brand-purple" />
           <p className="text-sm text-text-muted">Loading your session...</p>
@@ -284,7 +284,7 @@ export default function SelectRolePage() {
   }
 
   return (
-    <div className="h-[100dvh] overflow-x-hidden overflow-y-auto relative bg-[#090A15] text-white flex flex-col justify-between selection:bg-brand-purple selection:text-white">
+    <div className="portal-shell portal-auth h-[100dvh] overflow-x-hidden overflow-y-auto relative bg-[#090A15] text-white flex flex-col justify-between selection:bg-brand-purple selection:text-white">
       {/* Background radial gradient glow effects matching the reference design */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-gradient-to-b from-[#6B21A8]/25 via-[#BE32FF]/10 to-transparent blur-[120px] pointer-events-none -z-10" />
       <div className="absolute bottom-0 right-1/4 w-[450px] h-[300px] bg-gradient-to-tl from-[#F0449B]/15 via-[#FC9A5D]/10 to-transparent blur-[100px] pointer-events-none -z-10" />

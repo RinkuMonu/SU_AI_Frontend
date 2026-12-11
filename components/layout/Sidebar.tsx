@@ -35,6 +35,7 @@ import { Logo } from "@/components/ui/Logo";
 import { CreditIndicator } from "@/components/layout/CreditIndicator";
 import { useSidebar } from "@/components/layout/SidebarContext";
 import { notificationsService } from "@/services/notifications.service";
+import { useSiteTheme } from "@/components/theme/SiteThemeToggle";
 
 const InstagramIcon = ({ className }: { className?: string }) => (
   <svg viewBox="0 0 24 24" fill="url(#ig-grad)" className={className}>
@@ -137,6 +138,7 @@ export function Sidebar() {
   const pathname = usePathname();
   const { user, logout } = useAuth();
   const { sidebarOpen, setSidebarOpen } = useSidebar();
+  const { siteDark } = useSiteTheme();
 
   const [openDropdowns, setOpenDropdowns] = useState<Record<string, boolean>>({
     "Image and Reel Generation": ["/create/reel", "/ai-post", "/ai-calendar"].some(p => pathname.startsWith(p)),
@@ -420,7 +422,7 @@ export function Sidebar() {
       <div className="hidden md:flex h-full w-64 flex-col bg-[#071023] border-r border-white/5 shrink-0">
         <div className="flex h-16 items-center px-6 border-b border-white/5 min-w-0">
           <Link href="/dashboard" className="flex items-center gap-2 overflow-hidden min-w-0 flex-1 transition-transform duration-200 hover:scale-[1.02]">
-            <Logo size="sm" />
+            <Logo size="sm" theme={siteDark ? "dark" : "light"} />
           </Link>
         </div>
 
@@ -446,7 +448,7 @@ export function Sidebar() {
                 onClick={() => setSidebarOpen(false)}
                 className="flex items-center gap-2 overflow-hidden min-w-0 flex-1"
               >
-                <Logo size="sm" />
+                <Logo size="sm" theme={siteDark ? "dark" : "light"} />
               </Link>
               <button
                 type="button"

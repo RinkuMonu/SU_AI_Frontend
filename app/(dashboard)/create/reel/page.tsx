@@ -6,9 +6,8 @@ import { ReelGenerationProgress } from "@/components/reel/ReelGenerationProgress
 import { ReelResult } from "@/components/reel/ReelResult";
 import { reelService } from "@/services/reel.service";
 import { GenerateReelRequest, ReelJobStatus } from "@/types/reel";
-import { Sparkles, Sun, Moon, Video } from "lucide-react";
+import { Sparkles, Video } from "lucide-react";
 import { InsufficientCreditsAlert } from "@/components/ui/InsufficientCreditsAlert";
-import { useTheme } from "@/components/theme/ThemeProvider";
 
 type PageState = "form" | "generating" | "result";
 
@@ -19,8 +18,6 @@ export default function CreateReelPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [hasInsufficientCredits, setHasInsufficientCredits] = useState(false);
-
-  const { theme, toggleTheme } = useTheme();
 
   const handleGenerate = async (request: GenerateReelRequest) => {
     setIsLoading(true);
@@ -101,32 +98,6 @@ export default function CreateReelPage() {
               <span>Turn your product into a captivating reel with AI</span>
             </p>
           </div>
-        </div>
-
-        {/* Theme Switcher Toggle (Light / Dark) */}
-        <div className="flex items-center gap-2 self-start sm:self-auto">
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="group relative overflow-hidden inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-white/15 bg-white dark:bg-[#0f1428]/90 backdrop-blur-md text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-purple-500/15 hover:border-purple-400/45 text-xs font-medium shadow-sm hover:shadow-[0_6px_18px_rgba(168,85,247,0.2)] hover:-translate-y-0.5 active:scale-95 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] cursor-pointer"
-            title="Toggle Light or Dark Theme"
-          >
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/15 to-transparent"
-            />
-            {theme === "light" ? (
-              <>
-                <Sun className="relative z-10 w-4 h-4 text-amber-500 transition-transform duration-300 group-hover:rotate-45" />
-                <span className="relative z-10">Light Mode</span>
-              </>
-            ) : (
-              <>
-                <Moon className="relative z-10 w-4 h-4 text-purple-400 transition-transform duration-300 group-hover:-rotate-12" />
-                <span className="relative z-10">Dark Mode</span>
-              </>
-            )}
-          </button>
         </div>
       </div>
 

@@ -253,7 +253,7 @@ export function Navbar() {
             />
           </div>
         </div>
-        <div className="flex items-center gap-x-3 sm:gap-x-4 lg:gap-x-6">
+        <div className="flex items-center gap-x-2.5 sm:gap-x-4 lg:gap-x-5">
           {!isMobileViewport() && (
             <button
               type="button"

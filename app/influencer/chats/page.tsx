@@ -612,7 +612,7 @@ function InfluencerChatsContent() {
   };
 
   return (
-    <div className="flex flex-col flex-1 min-h-0 h-full md:flex-none md:h-[calc(100dvh-3rem)] max-w-7xl mx-auto rounded-none md:rounded-3xl border-0 md:border border-white/10 bg-[#08090d] overflow-hidden shadow-2xl overscroll-none w-full min-w-0">
+    <div className="flex flex-col flex-1 min-h-0 h-full md:flex-none md:h-[calc(100dvh-7rem)] max-w-7xl mx-auto rounded-none md:rounded-3xl border-0 md:border border-white/10 bg-[#08090d] overflow-hidden shadow-2xl overscroll-none w-full min-w-0">
       
       {/* Split-Screen Container */}
       <div className="flex flex-1 min-h-0 overflow-hidden relative w-full">

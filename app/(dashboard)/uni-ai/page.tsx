@@ -591,7 +591,7 @@ export default function UniAIPage() {
   return (
     <div
       style={{ backgroundColor: "#081226", fontFamily: "'Roboto', sans-serif" }}
-      className="-my-6 -mx-4 sm:-mx-6 md:-mx-8 w-[calc(100%+2rem)] sm:w-[calc(100%+3rem)] md:w-[calc(100%+4rem)] max-w-none h-[calc(100vh-64px)] flex relative overflow-hidden"
+      className="w-full max-w-none h-[calc(100vh-11rem)] min-h-[560px] rounded-2xl border border-white/10 flex relative overflow-hidden"
     >
       {/* ── Sidebar: Image 1 UI with Image 3 #081226 Color Code ── */}
       <div

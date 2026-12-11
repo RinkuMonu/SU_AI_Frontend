@@ -136,7 +136,31 @@ export default function RootLayout({
                   };
                 }
 
-                // Suppress browser autofill & password manager extension hydration mismatch (fdprocessedid)
+              } catch(_) {}
+            `,
+          }}
+        />
+        <Script
+          id="fdprocessedid-hydration-guard"
+          strategy="beforeInteractive"
+          dangerouslySetInnerHTML={{
+            __html: `
+              try {
+                function stripFdProcessedId(root) {
+                  try {
+                    if (!root) return;
+                    if (root.nodeType === 1 && root.hasAttribute && root.hasAttribute("fdprocessedid")) {
+                      root.removeAttribute("fdprocessedid");
+                    }
+                    if (root.querySelectorAll) {
+                      var nodes = root.querySelectorAll("[fdprocessedid]");
+                      for (var i = 0; i < nodes.length; i++) {
+                        nodes[i].removeAttribute("fdprocessedid");
+                      }
+                    }
+                  } catch (_) {}
+                }
+
                 if (typeof Element !== "undefined" && Element.prototype) {
                   var origSetAttribute = Element.prototype.setAttribute;
                   Element.prototype.setAttribute = function(name, value) {
@@ -160,22 +184,32 @@ export default function RootLayout({
                   };
                 }
 
-                if (typeof MutationObserver !== "undefined") {
-                  try {
-                    var fdObserver = new MutationObserver(function(mutations) {
-                      for (var i = 0; i < mutations.length; i++) {
-                        var m = mutations[i];
-                        if (m.type === "attributes" && m.attributeName === "fdprocessedid" && m.target && m.target.removeAttribute) {
-                          m.target.removeAttribute("fdprocessedid");
-                        }
-                      }
-                    });
-                    if (document.documentElement) {
-                      fdObserver.observe(document.documentElement, { attributes: true, subtree: true, attributeFilter: ["fdprocessedid"] });
-                    }
-                  } catch (_) {}
+                if (typeof document !== "undefined") {
+                  stripFdProcessedId(document);
+                  document.addEventListener("readystatechange", function() {
+                    stripFdProcessedId(document);
+                  });
+                  document.addEventListener("DOMContentLoaded", function() {
+                    stripFdProcessedId(document);
+                  }, true);
                 }
-              } catch(_) {}
+
+                if (typeof MutationObserver !== "undefined" && typeof document !== "undefined" && document.documentElement) {
+                  var fdObserver = new MutationObserver(function(mutations) {
+                    for (var i = 0; i < mutations.length; i++) {
+                      var m = mutations[i];
+                      if (m.type === "attributes" && m.attributeName === "fdprocessedid" && m.target && m.target.removeAttribute) {
+                        m.target.removeAttribute("fdprocessedid");
+                      }
+                    }
+                  });
+                  fdObserver.observe(document.documentElement, {
+                    attributes: true,
+                    subtree: true,
+                    attributeFilter: ["fdprocessedid"]
+                  });
+                }
+              } catch (_) {}
             `,
           }}
         />
@@ -183,7 +217,7 @@ export default function RootLayout({
           id="dhandagrow-theme-init"
           strategy="beforeInteractive"
           dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem('dhandagrow_theme');if(t==='dark'){document.documentElement.classList.add('dark');document.documentElement.classList.remove('light');}else{document.documentElement.classList.remove('dark');document.documentElement.classList.add('light');}}catch(e){}`,
+            __html: `try{var t=localStorage.getItem('dhandagrow_theme');if(t==='dark'){document.documentElement.classList.add('dark');document.documentElement.classList.remove('light');}else{document.documentElement.classList.remove('dark');document.documentElement.classList.add('light');}var st=localStorage.getItem('dhandagrow_site_theme');document.documentElement.dataset.siteTheme=st==='dark'?'dark':'light';}catch(e){}`,
           }}
         />
         <SmoothScrollProvider>
