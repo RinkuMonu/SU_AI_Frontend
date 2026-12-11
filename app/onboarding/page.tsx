@@ -4861,7 +4861,7 @@ export default function OnboardingPage() {
         : ["website_photos", "maps_photos", "photos"].includes(currentStepObj.id)
         ? "min-h-screen py-4 sm:py-6 px-3 sm:px-6 overflow-y-auto overflow-x-hidden"
         : "min-h-screen py-2 sm:py-3 lg:py-2.5 px-3 sm:px-6 overflow-y-auto overflow-x-hidden"
-    } bg-[#081226] text-[#ededf2] flex flex-col justify-between relative selection:bg-[#be32ff]/30 ${
+    } dashboard-dark-scope bg-[#081226] text-[#ededf2] flex flex-col justify-between relative selection:bg-[#be32ff]/30 ${
       ["website_photos", "maps_photos", "photos"].includes(currentStepObj.id) ? "overflow-y-auto" : "overflow-y-auto md:overflow-hidden"
     }`}>
       {/* Top right Logout / Exit to Login button */}

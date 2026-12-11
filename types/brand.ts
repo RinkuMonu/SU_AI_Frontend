@@ -19,7 +19,11 @@ export interface BrandKit {
     accent_color?: string;
 
     font?: string;
+    heading_font?: string;
+    body_font?: string;
     tone?: string;
+    brand_voice?: string;
+    gradient?: string | null;
 
     brand_description?: string;
     business_description?: string;
@@ -35,15 +39,19 @@ export interface BrandKit {
 
     // Rich Business Information
     business_name?: string;
+    brand_name?: string;
     business_type?: string;
     registration_number?: string;
     business_model?: string;
     selling_model?: string;
     business_category?: string;
     age_group?: string;
+    age_groups?: string[];
     gender?: string;
     customer_type?: string;
     location_focus?: string;
+    generating_for?: string[];
+    online_presence?: string;
 
     // Website Onboarding Extracted & Brand Kit Fields
     palette?: string[];
@@ -64,6 +72,14 @@ export interface BrandKit {
     marketplace_listings?: string[];
     b2b_platforms?: string[];
     b2b_listings?: string[];
+
+    brand_kit_status?: string;
+    brand_kit_completed?: boolean;
+    brand_kit_completed_at?: string;
+    completion_percentage?: number;
+    completed_sections?: string[];
+    pending_sections?: string[];
+    is_draft?: boolean;
 
     created_at?: string;
     updated_at?: string;
@@ -116,6 +132,8 @@ export interface BrandCreate {
     marketplace_listings?: string[];
     b2b_platforms?: string[];
     b2b_listings?: string[];
+    brand_id?: string;
+    create_new?: boolean;
 }
 
 export type BrandUpdate = Partial<BrandCreate>;

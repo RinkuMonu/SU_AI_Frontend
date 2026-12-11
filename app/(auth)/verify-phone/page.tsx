@@ -179,7 +179,7 @@ function VerifyPhoneContent() {
       const destination = getDashboardRouteForRole(user.role);
       router.replace(destination);
       return (
-        <div className="min-h-screen flex items-center justify-center p-4 bg-background">
+        <div className="dashboard-dark-scope min-h-screen flex items-center justify-center p-4 bg-background text-white">
           <div className="flex items-center gap-3 text-text-muted">
             <Loader2 className="w-5 h-5 animate-spin text-brand-purple" />
             <span>Redirecting to your dashboard...</span>
@@ -188,7 +188,7 @@ function VerifyPhoneContent() {
       );
     }
     return (
-      <div className="min-h-screen flex items-center justify-center p-4 bg-background">
+      <div className="dashboard-dark-scope min-h-screen flex items-center justify-center p-4 bg-background text-white">
         <Card className="w-full max-w-md bg-card shadow-lg border-border">
           <CardContent className="pt-8 pb-8 text-center space-y-4">
             <div className="w-12 h-12 rounded-full bg-red-500/10 border border-red-500/20 text-red-400 flex items-center justify-center mx-auto">
@@ -213,7 +213,7 @@ function VerifyPhoneContent() {
   const maskedPhone = maskPhoneNumber(phone);
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-background selection:bg-brand-purple/30 relative overflow-hidden">
+    <div className="dashboard-dark-scope min-h-screen flex items-center justify-center p-4 bg-background text-white selection:bg-brand-purple/30 relative overflow-hidden">
       <div className="w-full max-w-md space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500 relative z-10">
         <div className="flex flex-col items-center justify-center space-y-3 text-center">
           <Logo withText={false} className="scale-125 mb-2" />
@@ -371,7 +371,7 @@ export default function VerifyPhonePage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center p-4 bg-background">
+        <div className="dashboard-dark-scope min-h-screen flex items-center justify-center p-4 bg-background text-white">
           <Loader2 className="h-8 w-8 animate-spin text-brand-purple" />
         </div>
       }

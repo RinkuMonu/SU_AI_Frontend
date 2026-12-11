@@ -206,6 +206,15 @@ export default function CreditUsagePage() {
                         Audit your AI token consumption, remaining credit reserves, and deduction ledger per AI feature.
                     </p>
                 </div>
+
+                <SubscriptionHeaderNav
+                    activeTab="credits"
+                    onRefresh={fetchCreditData}
+                    refreshing={loading}
+                    exportLabel="Export JSON"
+                    onExport={openExportDialog}
+                    showGetCredits
+                />
             </div>
 
             {error && (
@@ -626,4 +635,3 @@ export default function CreditUsagePage() {
         </div>
     );
 }
-

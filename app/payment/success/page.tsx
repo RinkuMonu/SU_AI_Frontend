@@ -400,8 +400,8 @@ function PaymentSuccessContent() {
 
 export default function PaymentSuccessPage() {
   return (
-    <div className="max-w-4xl mx-auto py-12 px-4 animate-in fade-in duration-500 min-h-[70vh] flex items-center justify-center">
-      <div className="bg-surface border border-border rounded-3xl p-8 sm:p-10 shadow-2xl w-full max-w-xl">
+    <div className="dashboard-dark-scope min-h-screen bg-[#071023] text-white py-12 px-4 animate-in fade-in duration-500 flex items-center justify-center">
+      <div className="w-full max-w-xl bg-surface border border-border rounded-3xl p-8 sm:p-10 shadow-2xl">
         <Suspense
           fallback={
             <div className="flex justify-center py-16">

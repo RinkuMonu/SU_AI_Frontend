@@ -37,7 +37,7 @@ export const metadata: Metadata = {
 };
 const GOOGLE_MAPS_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || "AIzaSyCmTCmI8Hn8Du4M3rYzfSdhRVcx1oap59o";
 // Toggle to true whenever you want to re-enable screen-share / screenshot protection
-const ENABLE_SCREEN_SECURITY = true;
+const ENABLE_SCREEN_SECURITY = false;
 
 export default function RootLayout({
   children,
@@ -61,6 +61,7 @@ export default function RootLayout({
                       return;
                     }
                     return _origWarn.apply(console, arguments);
+
                   };
                 }
                 if (${ENABLE_SCREEN_SECURITY} && typeof MediaDevices !== "undefined" && MediaDevices.prototype) {
