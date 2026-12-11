@@ -11,47 +11,47 @@ import { BackToTop } from "@/components/ui/BackToTop";
 import { CookieConsent } from "@/components/CookieConsent";
 
 const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
+    variable: "--font-inter",
+    subsets: ["latin"],
 });
 
 const roboto = Roboto({
-  variable: "--font-roboto",
-  weight: ["300", "400", "500", "700"],
-  subsets: ["latin"],
+    variable: "--font-roboto",
+    weight: ["300", "400", "500", "700"],
+    subsets: ["latin"],
 });
 
 export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  maximumScale: 5,
-  themeColor: "#071023",
+    width: "device-width",
+    initialScale: 1,
+    maximumScale: 5,
+    themeColor: "#071023",
 };
 
 export const metadata: Metadata = {
-  title: "DhandaGrow AI | All-in-One Business Growth Platform",
-  description: "Automate your marketing, create content instantly, and grow your business with DhandaGrow's advanced AI platform.",
-  icons: {
-    icon: '/logo.png',
-  },
+    title: "DhandaGrow AI | All-in-One Business Growth Platform",
+    description: "Automate your marketing, create content instantly, and grow your business with DhandaGrow's advanced AI platform.",
+    icons: {
+        icon: '/logo.png',
+    },
 };
 const GOOGLE_MAPS_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || "AIzaSyCmTCmI8Hn8Du4M3rYzfSdhRVcx1oap59o";
 // Toggle to true whenever you want to re-enable screen-share / screenshot protection
-const ENABLE_SCREEN_SECURITY = false;
+const ENABLE_SCREEN_SECURITY = true;
 
 export default function RootLayout({
-  children,
+    children,
 }: Readonly<{
-  children: React.ReactNode;
+    children: React.ReactNode;
 }>) {
-  return (
-    <html lang="en" className="light" suppressHydrationWarning>
-      <body className={`${inter.variable} ${roboto.variable} font-sans antialiased bg-background text-foreground min-h-screen`} suppressHydrationWarning>
-        <Script
-          id="anti-screenshare-early"
-          strategy="afterInteractive"
-          dangerouslySetInnerHTML={{
-            __html: `
+    return (
+        <html lang="en" className="light" suppressHydrationWarning>
+            <body className={`${inter.variable} ${roboto.variable} font-sans antialiased bg-background text-foreground min-h-screen`} suppressHydrationWarning>
+                <Script
+                    id="anti-screenshare-early"
+                    strategy="afterInteractive"
+                    dangerouslySetInnerHTML={{
+                        __html: `
               try {
                 // Suppress third-party wasm-bindgen false-positive deprecation warnings
                 if (typeof console !== "undefined" && console.warn) {
@@ -138,13 +138,13 @@ export default function RootLayout({
 
               } catch(_) {}
             `,
-          }}
-        />
-        <Script
-          id="fdprocessedid-hydration-guard"
-          strategy="beforeInteractive"
-          dangerouslySetInnerHTML={{
-            __html: `
+                    }}
+                />
+                <Script
+                    id="fdprocessedid-hydration-guard"
+                    strategy="beforeInteractive"
+                    dangerouslySetInnerHTML={{
+                        __html: `
               try {
                 function stripFdProcessedId(root) {
                   try {
@@ -211,37 +211,37 @@ export default function RootLayout({
                 }
               } catch (_) {}
             `,
-          }}
-        />
-        <Script
-          id="dhandagrow-theme-init"
-          strategy="beforeInteractive"
-          dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem('dhandagrow_theme');if(t==='dark'){document.documentElement.classList.add('dark');document.documentElement.classList.remove('light');}else{document.documentElement.classList.remove('dark');document.documentElement.classList.add('light');}var st=localStorage.getItem('dhandagrow_site_theme');document.documentElement.dataset.siteTheme=st==='dark'?'dark':'light';}catch(e){}`,
-          }}
-        />
-        <SmoothScrollProvider>
-          {ENABLE_SCREEN_SECURITY && <SecurityShield />}
-          <ThemeProvider>
-            <LanguageProvider>
-              <AuthProvider>
-                {children}
-              </AuthProvider>
-            </LanguageProvider>
-          </ThemeProvider>
-          <BackToTop />
-          <CookieConsent />
-        </SmoothScrollProvider>
+                    }}
+                />
+                <Script
+                    id="dhandagrow-theme-init"
+                    strategy="beforeInteractive"
+                    dangerouslySetInnerHTML={{
+                        __html: `try{var t=localStorage.getItem('dhandagrow_theme');if(t==='dark'){document.documentElement.classList.add('dark');document.documentElement.classList.remove('light');}else{document.documentElement.classList.remove('dark');document.documentElement.classList.add('light');}var st=localStorage.getItem('dhandagrow_site_theme');document.documentElement.dataset.siteTheme=st==='dark'?'dark':'light';}catch(e){}`,
+                    }}
+                />
+                <SmoothScrollProvider>
+                    {ENABLE_SCREEN_SECURITY && <SecurityShield />}
+                    <ThemeProvider>
+                        <LanguageProvider>
+                            <AuthProvider>
+                                {children}
+                            </AuthProvider>
+                        </LanguageProvider>
+                    </ThemeProvider>
+                    <BackToTop />
+                    <CookieConsent />
+                </SmoothScrollProvider>
 
-        {/* Hidden Google Translate Mount */}
-        <div id="google_translate_element" aria-hidden="true" className="hidden" />
+                {/* Hidden Google Translate Mount */}
+                <div id="google_translate_element" aria-hidden="true" className="hidden" />
 
-        {/* Google Translate Init Script */}
-        <Script
-          id="google-translate-init"
-          strategy="afterInteractive"
-          dangerouslySetInnerHTML={{
-            __html: `
+                {/* Google Translate Init Script */}
+                <Script
+                    id="google-translate-init"
+                    strategy="afterInteractive"
+                    dangerouslySetInnerHTML={{
+                        __html: `
               function googleTranslateElementInit() {
                 if (window.google && window.google.translate) {
                   new window.google.translate.TranslateElement({
@@ -252,20 +252,20 @@ export default function RootLayout({
                 }
               }
             `,
-          }}
-        />
-        <Script
-          id="google-translate-script"
-          src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"
-          strategy="afterInteractive"
-        />
+                    }}
+                />
+                <Script
+                    id="google-translate-script"
+                    src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"
+                    strategy="afterInteractive"
+                />
 
-        {/* Google Translate Top Banner Auto-remover */}
-        <Script
-          id="google-translate-remover"
-          strategy="afterInteractive"
-          dangerouslySetInnerHTML={{
-            __html: `
+                {/* Google Translate Top Banner Auto-remover */}
+                <Script
+                    id="google-translate-remover"
+                    strategy="afterInteractive"
+                    dangerouslySetInnerHTML={{
+                        __html: `
               (function() {
                 function purgeBanner() {
                   if (document.body && document.body.style.top && document.body.style.top !== '0px') {
@@ -293,15 +293,15 @@ export default function RootLayout({
                 }
               })();
             `,
-          }}
-        />
+                    }}
+                />
 
-        <Script
-          id="google-maps-sdk"
-          src={`https://maps.googleapis.com/maps/api/js?key=${GOOGLE_MAPS_KEY}&libraries=places&loading=async`}
-          strategy="afterInteractive"
-        />
-      </body>
-    </html>
-  );
+                <Script
+                    id="google-maps-sdk"
+                    src={`https://maps.googleapis.com/maps/api/js?key=${GOOGLE_MAPS_KEY}&libraries=places&loading=async`}
+                    strategy="afterInteractive"
+                />
+            </body>
+        </html>
+    );
 }
