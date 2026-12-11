@@ -151,7 +151,7 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
   const isPortfolio = pathname === '/influencer/portfolio';
 
   return (
-    <div className={`min-h-screen bg-[#08090d] text-white antialiased selection:bg-[#be32ff]/30 relative ${isChats ? 'h-[100dvh] overflow-hidden md:h-auto md:overflow-visible' : ''}`}>
+    <div className={`dashboard-dark-scope min-h-screen bg-[#08090d] text-white antialiased selection:bg-[#be32ff]/30 relative ${isChats ? 'h-[100dvh] overflow-hidden md:h-auto md:overflow-visible' : ''}`}>
       {/* Mobile Top Header */}
       <header className="md:hidden flex items-center justify-between px-4 h-16 border-b border-white/10 bg-[#0d0e15]/95 backdrop-blur-md sticky top-0 z-40 shrink-0">
         <Link href="/influencer" className="flex items-center gap-2">

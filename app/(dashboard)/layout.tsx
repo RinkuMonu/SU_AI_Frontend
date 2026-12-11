@@ -52,7 +52,7 @@ export default function DashboardLayout({
 
   return (
     <SidebarProvider>
-      <div className="h-screen flex overflow-hidden bg-[#071023]">
+      <div className="dashboard-dark-scope h-screen flex overflow-hidden bg-[#071023] text-white">
         <Sidebar />
         <div className="flex flex-col flex-1 w-0 min-w-0 overflow-hidden">
           <Navbar />

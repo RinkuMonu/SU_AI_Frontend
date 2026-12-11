@@ -231,9 +231,11 @@ export default function TransactionReportPage() {
 
   // Statistics calculation
   const stats = useMemo(() => {
-    const successList = transactions.filter((t) => t.status === "success");
-    const cancelledList = transactions.filter((t) => t.status === "cancelled");
-    const failedList = transactions.filter((t) => t.status === "failed");
+    const successList = transactions.filter((t) => (t.status || "").toLowerCase() === "success");
+    const cancelledList = transactions.filter((t) =>
+      ["cancelled", "expired"].includes((t.status || "").toLowerCase())
+    );
+    const failedList = transactions.filter((t) => (t.status || "").toLowerCase() === "failed");
     const totalSpent = successList.reduce((acc, curr) => acc + (curr.amount || 0), 0);
     const totalCredits = successList.reduce((acc, curr) => acc + (curr.purchased_credits || 0), 0);
 
@@ -334,15 +336,15 @@ export default function TransactionReportPage() {
 
       // Summary KPI banner
       const totalFilteredSpent = filteredTransactions
-        .filter((t) => t.status === "success")
+        .filter((t) => (t.status || "").toLowerCase() === "success")
         .reduce((acc, curr) => acc + (curr.amount || 0), 0);
 
       const summaryText = `Total Records: ${filteredTransactions.length}  |  Successful: ${
-        filteredTransactions.filter((t) => t.status === "success").length
+        filteredTransactions.filter((t) => (t.status || "").toLowerCase() === "success").length
       } (₹${totalFilteredSpent.toFixed(2)})  |  Pending: ${
-        filteredTransactions.filter((t) => t.status === "pending" || t.status === "initiated").length
+        filteredTransactions.filter((t) => ["pending", "initiated"].includes((t.status || "").toLowerCase())).length
       }  |  Failed/Cancelled: ${
-        filteredTransactions.filter((t) => t.status === "failed" || t.status === "cancelled").length
+        filteredTransactions.filter((t) => ["failed", "cancelled", "expired"].includes((t.status || "").toLowerCase())).length
       }`;
 
       doc.setFillColor(32, 23, 53);
@@ -462,6 +464,7 @@ export default function TransactionReportPage() {
   // RECEIPT: Download Single Transaction Receipt as PDF
   // ─────────────────────────────────────────────────────────────────────────────
   const handleDownloadReceipt = async (tx: PaymentTransaction) => {
+    if ((tx.status || "").toLowerCase() !== "success") return;
     try {
       setIsDownloadingReceipt(tx.order_id || tx.id);
       await generateReceiptPdf({
@@ -474,6 +477,11 @@ export default function TransactionReportPage() {
       setIsDownloadingReceipt(null);
     }
   };
+
+  const modalStatus = (selectedTxForDetails?.status || "").toLowerCase();
+  const isModalSuccess = modalStatus === "success";
+  const isModalPending = modalStatus === "pending" || modalStatus === "initiated";
+  const isModalCancelled = modalStatus === "cancelled" || modalStatus === "expired";
 
   return (
     <div className="max-w-7xl mx-auto space-y-6 py-6 animate-in fade-in duration-300 px-3 sm:px-6">
@@ -791,10 +799,10 @@ export default function TransactionReportPage() {
               <tbody className="divide-y divide-white/5">
                 {paginatedTransactions.map((tx, idx) => {
                   const serialNo = (currentPage - 1) * pageSize + idx + 1;
-                  const isSuccess = tx.status === "success";
-                  const isPending = tx.status === "pending" || tx.status === "initiated";
-                  const isCancelled = tx.status === "cancelled" || tx.status === "expired";
-                  const isFailed = tx.status === "failed";
+                  const normalizedStatus = (tx.status || "").toLowerCase();
+                  const isSuccess = normalizedStatus === "success";
+                  const isPending = normalizedStatus === "pending" || normalizedStatus === "initiated";
+                  const isCancelled = normalizedStatus === "cancelled" || normalizedStatus === "expired";
                   const isVerifying = verifyingOrderId === tx.order_id;
                   const isDownloadingThis = isDownloadingReceipt === (tx.order_id || tx.id);
                   const displayId = tx.order_id || tx.id || "N/A";
@@ -917,22 +925,24 @@ export default function TransactionReportPage() {
                             <span className="text-[11px]">Details</span>
                           </Button>
 
-                          {/* Download Receipt Button */}
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            disabled={isDownloadingThis}
-                            onClick={() => handleDownloadReceipt(tx)}
-                            title="Download Official Receipt (PDF)"
-                            className="h-8 px-2 text-neutral-300 hover:text-white hover:bg-white/[0.08] cursor-pointer"
-                          >
-                            {isDownloadingThis ? (
-                              <Loader2 className="w-3.5 h-3.5 animate-spin mr-1" />
-                            ) : (
-                              <Download className="w-3.5 h-3.5 mr-1 text-emerald-400" />
-                            )}
-                            <span className="text-[11px]">Receipt</span>
-                          </Button>
+                          {/* Download Receipt Button (only for successful payments) */}
+                          {isSuccess && (
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              disabled={isDownloadingThis}
+                              onClick={() => handleDownloadReceipt(tx)}
+                              title="Download Official Receipt (PDF)"
+                              className="h-8 px-2 text-neutral-300 hover:text-white hover:bg-white/[0.08] cursor-pointer"
+                            >
+                              {isDownloadingThis ? (
+                                <Loader2 className="w-3.5 h-3.5 animate-spin mr-1" />
+                              ) : (
+                                <Download className="w-3.5 h-3.5 mr-1 text-emerald-400" />
+                              )}
+                              <span className="text-[11px]">Receipt</span>
+                            </Button>
+                          )}
 
                           {/* Verify button if pending */}
                           {isPending && (
@@ -1056,20 +1066,20 @@ export default function TransactionReportPage() {
                 <div>
                   <span
                     className={`px-3 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider inline-flex items-center gap-1.5 ${
-                      selectedTxForDetails.status === "success"
+                      isModalSuccess
                         ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
-                        : selectedTxForDetails.status === "pending" || selectedTxForDetails.status === "initiated"
+                        : isModalPending
                         ? "bg-amber-500/20 text-amber-300 border border-amber-500/30"
-                        : selectedTxForDetails.status === "cancelled" || selectedTxForDetails.status === "expired"
+                        : isModalCancelled
                         ? "bg-slate-500/20 text-slate-300 border border-slate-500/30"
                         : "bg-red-500/20 text-red-300 border border-red-500/30"
                     }`}
                   >
-                    {selectedTxForDetails.status === "success" ? (
+                    {isModalSuccess ? (
                       <CheckCircle2 className="w-3.5 h-3.5" />
-                    ) : selectedTxForDetails.status === "pending" || selectedTxForDetails.status === "initiated" ? (
+                    ) : isModalPending ? (
                       <Clock className="w-3.5 h-3.5" />
-                    ) : selectedTxForDetails.status === "cancelled" || selectedTxForDetails.status === "expired" ? (
+                    ) : isModalCancelled ? (
                       <XCircle className="w-3.5 h-3.5" />
                     ) : (
                       <AlertCircle className="w-3.5 h-3.5" />
@@ -1080,7 +1090,7 @@ export default function TransactionReportPage() {
               </div>
 
               {/* Failure Reason Alert (if failed/cancelled) */}
-              {(selectedTxForDetails.status === "failed" || selectedTxForDetails.status === "cancelled") && (
+              {(modalStatus === "failed" || isModalCancelled) && (
                 <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-xl text-red-300">
                   <div className="flex items-center gap-1.5 font-bold text-red-400">
                     <AlertCircle className="w-4 h-4 shrink-0" />
@@ -1144,7 +1154,15 @@ export default function TransactionReportPage() {
                   </div>
                   <div>
                     <span className="text-text-muted text-[10px] block">Gateway Settlement</span>
-                    <span className="text-white font-medium">Auto-activated</span>
+                    <span className="text-white font-medium">
+                      {isModalSuccess
+                        ? "Activated"
+                        : modalStatus === "failed"
+                        ? "Failed"
+                        : isModalCancelled
+                        ? "Cancelled"
+                        : "Awaiting Payment"}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -1226,14 +1244,39 @@ export default function TransactionReportPage() {
                 Close
               </Button>
 
-              <Button
-                size="sm"
-                onClick={() => handleDownloadReceipt(selectedTxForDetails)}
-                className="bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] hover:brightness-110 text-white text-xs font-bold shadow-md cursor-pointer flex items-center gap-1.5"
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span>Download Official Receipt</span>
-              </Button>
+              {isModalSuccess ? (
+                <Button
+                  size="sm"
+                  disabled={isDownloadingReceipt === (selectedTxForDetails.order_id || selectedTxForDetails.id)}
+                  onClick={() => handleDownloadReceipt(selectedTxForDetails)}
+                  className="bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] hover:brightness-110 text-white text-xs font-bold shadow-md cursor-pointer flex items-center gap-1.5"
+                >
+                  {isDownloadingReceipt === (selectedTxForDetails.order_id || selectedTxForDetails.id) ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Download className="w-3.5 h-3.5" />
+                  )}
+                  <span>Download Official Receipt</span>
+                </Button>
+              ) : isModalPending ? (
+                <Button
+                  size="sm"
+                  disabled={verifyingOrderId === selectedTxForDetails.order_id}
+                  onClick={async () => {
+                    const oid = selectedTxForDetails.order_id;
+                    setSelectedTxForDetails(null);
+                    if (oid) await handleVerifyPending(oid);
+                  }}
+                  className="bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-bold shadow-md cursor-pointer flex items-center gap-1.5"
+                >
+                  {verifyingOrderId === selectedTxForDetails.order_id ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <RefreshCw className="w-3.5 h-3.5" />
+                  )}
+                  <span>Verify Payment Status</span>
+                </Button>
+              ) : null}
             </div>
           </div>
         </div>

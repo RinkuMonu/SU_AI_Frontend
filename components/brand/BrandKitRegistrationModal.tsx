@@ -70,10 +70,12 @@ export interface BrandKitRegistrationModalProps {
   onBack?: () => void;
   isOpen: boolean;
   onClose: () => void;
-  onComplete?: () => void;
+  onComplete?: (brandKit?: BrandKit) => void;
   isModal?: boolean; // true if overlay popup, false if embedded page
   initialStep?: StepId;
   onStepChange?: (step: StepId) => void;
+  selectedBrandKit?: BrandKit | null;
+  forceNew?: boolean;
 }
 
 
@@ -211,6 +213,8 @@ export function BrandKitRegistrationModal({
   onBack,
   initialStep = "basics",
   onStepChange,
+  selectedBrandKit,
+  forceNew = false,
 }: BrandKitRegistrationModalProps) {
   const { user } = useAuth();
   const router = useRouter();
@@ -336,7 +340,12 @@ export function BrandKitRegistrationModal({
         location_focus: selectedLocationFocus,
         business_model: businessModel,
       },
-      existingBusiness ? { ...existingBusiness, name: businessName || existingBusiness.name } : { name: businessName }
+      existingBusiness
+        ? {
+            ...existingBusiness,
+            name: businessName.trim() || (!isDummyName(existingBusiness.name) ? existingBusiness.name : ""),
+          }
+        : { name: businessName.trim() }
     );
   }, [
     businessName,
@@ -363,9 +372,46 @@ export function BrandKitRegistrationModal({
     async function loadData() {
       try {
         setInitialLoading(true);
+        if (forceNew) {
+          if (!isMounted) return;
+          lastAnalyzedUrlRef.current = "";
+          manuallyEditedFieldsRef.current.clear();
+          cachedWebsiteDataRef.current = null;
+          setWebsiteAnalysisError(null);
+          setWebsiteAnalysisNotice(null);
+          setHasPreservedManualFields(false);
+          setLogoNotice(null);
+          setShowDeleteConfirm(false);
+          setExistingBrand(null);
+          setBusinessName("");
+          setBusinessCategory("");
+          setSubCategory("");
+          setBusinessDescription("");
+          setWebsite("");
+          setTagline("");
+          setLogoUrl("");
+          setLogoLoadFailed(false);
+          setGeneratedVariations([]);
+          setSelectedFont("Inter");
+          setColors({ primary: "#BE32FF", secondary: "#F0449B", accent: "#FC9A5D" });
+          setSelectedTone(BRAND_TONES[0]);
+          setBusinessType(BUSINESS_TYPES[0]);
+          setRegistrationNumber("");
+          setBusinessModel(BUSINESS_MODELS[0]);
+          setSellingModel(SELLING_MODELS[0]);
+          setSelectedAgeGroup("25 - 35");
+          setSelectedGender(GENDER_OPTIONS[0]);
+          setSelectedCustomerType(CUSTOMER_TYPES[0]);
+          setSelectedLocationFocus(LOCATION_FOCUS_OPTIONS[3]);
+          setCurrentStep("basics");
+          setFormError(null);
+          setFormSuccess(null);
+          return;
+        }
+
         const [biz, brand] = await Promise.allSettled([
           businessService.getMyBusiness(),
-          getBrandKit(),
+          selectedBrandKit ? Promise.resolve(selectedBrandKit) : getBrandKit(),
         ]);
 
         if (!isMounted) return;
@@ -385,6 +431,9 @@ export function BrandKitRegistrationModal({
           if (bk.logo_url) {
             setLogoUrl(bk.logo_url);
             setLogoLoadFailed(false);
+          } else if (selectedBrandKit) {
+            setLogoUrl("");
+            setLogoLoadFailed(false);
           }
           if (bk.primary_color) {
             setColors((prev) => ({
@@ -393,21 +442,43 @@ export function BrandKitRegistrationModal({
               secondary: bk.secondary_color || prev.secondary,
               accent: bk.accent_color || prev.accent,
             }));
+          } else if (selectedBrandKit) {
+            setColors({ primary: "#BE32FF", secondary: "#F0449B", accent: "#FC9A5D" });
           }
           if (bk.font) setSelectedFont(bk.font);
+          else if (selectedBrandKit) setSelectedFont("Inter");
+
           if (bk.tone) setSelectedTone(bk.tone);
+          else if (selectedBrandKit) setSelectedTone(BRAND_TONES[0]);
+
+          if (bk.tagline) setTagline(bk.tagline);
+          else if (selectedBrandKit) setTagline("");
+
           if (bk.website && !isDummyWeb(bk.website)) setWebsite(bk.website);
-          if (bk.business_name && !isDummyName(bk.business_name) && !businessName) setBusinessName(bk.business_name);
+          else if (selectedBrandKit) setWebsite("");
+
+          if (bk.business_name && !isDummyName(bk.business_name)) setBusinessName(bk.business_name);
+          else if (selectedBrandKit) setBusinessName("");
+
           if (bk.business_type) setBusinessType(bk.business_type);
           if (bk.registration_number) setRegistrationNumber(bk.registration_number);
+          else if (selectedBrandKit) setRegistrationNumber("");
+
           if (bk.business_model) setBusinessModel(bk.business_model);
           if (bk.selling_model) setSellingModel(bk.selling_model);
           if (bk.business_category) setBusinessCategory(bk.business_category);
+          else if (selectedBrandKit) setBusinessCategory("");
+
           if (bk.sub_category) setSubCategory(bk.sub_category);
+          else if (selectedBrandKit) setSubCategory("");
+
           const loadedDesc = bk.business_description || bk.brand_description;
-          if (loadedDesc && !isDummyDesc(loadedDesc) && !businessDescription) {
+          if (loadedDesc && !isDummyDesc(loadedDesc) && (selectedBrandKit || !businessDescription)) {
             setBusinessDescription(loadedDesc);
+          } else if (selectedBrandKit) {
+            setBusinessDescription("");
           }
+
           if (bk.age_group) setSelectedAgeGroup(bk.age_group);
           if (bk.gender) setSelectedGender(bk.gender);
           if (bk.customer_type) setSelectedCustomerType(bk.customer_type);
@@ -502,7 +573,7 @@ export function BrandKitRegistrationModal({
     return () => {
       isMounted = false;
     };
-  }, [isOpen]);
+  }, [isOpen, selectedBrandKit?.id, forceNew]);
 
   /**
    * Automatically fetches available business details from website URL and auto-fills fields.
@@ -820,11 +891,13 @@ export function BrandKitRegistrationModal({
         website: website.trim() || undefined,
         social_style: `Theme: ${colors.primary}-${colors.secondary} | Model: ${businessModel}`,
         business_name: businessName.trim() || undefined,
+        tagline: tagline.trim() || undefined,
         business_type: businessType,
         registration_number: registrationNumber.trim() || undefined,
         business_model: businessModel,
         selling_model: sellingModel,
         business_category: businessCategory,
+        sub_category: subCategory || undefined,
         age_group: selectedAgeGroup,
         gender: selectedGender,
         customer_type: selectedCustomerType,
@@ -833,10 +906,11 @@ export function BrandKitRegistrationModal({
           email: user?.email || "",
           phone: user?.phone || user?.phone_number || "",
         },
+        ...(forceNew ? { create_new: true } : existingBrand?.id ? { brand_id: existingBrand.id } : {}),
       };
 
       let savedBrandKit: BrandKit;
-      if (existingBrand) {
+      if (existingBrand && !forceNew) {
         savedBrandKit = await updateBrandKit(brandPayload);
       } else {
         savedBrandKit = await createBrandKit(brandPayload);
@@ -892,11 +966,13 @@ export function BrandKitRegistrationModal({
         website: website.trim() || undefined,
         social_style: `Theme: ${colors.primary}-${colors.secondary} | Model: ${businessModel}`,
         business_name: effectiveName,
+        tagline: tagline.trim() || undefined,
         business_type: businessType,
         registration_number: registrationNumber.trim() || undefined,
         business_model: businessModel,
         selling_model: sellingModel,
         business_category: businessCategory,
+        sub_category: subCategory || undefined,
         age_group: selectedAgeGroup,
         gender: selectedGender,
         customer_type: selectedCustomerType,
@@ -905,15 +981,16 @@ export function BrandKitRegistrationModal({
           email: user?.email || "",
           phone: user?.phone || user?.phone_number || "",
         },
+        ...(forceNew ? { create_new: true } : existingBrand?.id ? { brand_id: existingBrand.id } : {}),
       };
 
-      if (existingBrand) {
+      if (existingBrand && !forceNew) {
         await updateBrandKit(brandPayload);
       } else {
         await createBrandKit(brandPayload);
       }
 
-      if (effectiveName && effectiveName !== "My Business") {
+      if (effectiveName && effectiveName !== "My Business" && !forceNew) {
         const businessPayload = {
           name: effectiveName,
           category: businessCategory,
@@ -967,10 +1044,11 @@ export function BrandKitRegistrationModal({
         contact_phone: user?.phone || user?.phone_number || "",
       };
 
-      if (existingBusiness) {
+      if (existingBusiness && !forceNew) {
         await businessService.updateBusiness(businessPayload);
-      } else {
-        await businessService.createBusiness(businessPayload);
+      } else if (!existingBusiness) {
+        const createdBiz = await businessService.createBusiness(businessPayload);
+        if (createdBiz) setExistingBusiness(createdBiz);
       }
 
       // 2. Prepare full Brand Kit payload (partial submission allowed)
@@ -989,11 +1067,13 @@ export function BrandKitRegistrationModal({
         website: website.trim() || undefined,
         social_style: `Theme: ${colors.primary}-${colors.secondary} | Model: ${businessModel}`,
         business_name: effectiveName,
+        tagline: tagline.trim() || undefined,
         business_type: businessType,
         registration_number: registrationNumber.trim() || undefined,
         business_model: businessModel,
         selling_model: sellingModel,
         business_category: businessCategory,
+        sub_category: subCategory || undefined,
         age_group: selectedAgeGroup,
         gender: selectedGender,
         customer_type: selectedCustomerType,
@@ -1002,10 +1082,11 @@ export function BrandKitRegistrationModal({
           email: user?.email || "",
           phone: user?.phone || user?.phone_number || "",
         },
+        ...(forceNew ? { create_new: true } : existingBrand?.id ? { brand_id: existingBrand.id } : {}),
       };
 
       let savedBrandKit: BrandKit;
-      if (existingBrand) {
+      if (existingBrand && !forceNew) {
         savedBrandKit = await updateBrandKit(brandPayload);
       } else {
         savedBrandKit = await createBrandKit(brandPayload);
@@ -1022,7 +1103,7 @@ export function BrandKitRegistrationModal({
 
       setTimeout(() => {
         if (onComplete) {
-          onComplete();
+          onComplete(savedBrandKit);
         } else {
           onClose();
         }
