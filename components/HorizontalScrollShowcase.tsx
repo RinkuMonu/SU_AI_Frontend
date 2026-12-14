@@ -243,9 +243,9 @@ export function HorizontalScrollShowcase() {
     <section
       ref={sectionRef}
       id="workflow-slider"
-      className="relative h-[245vh] sm:h-[275vh] bg-white text-slate-900 border-t border-slate-200/80"
+      className="relative h-auto md:h-[275vh] bg-white text-slate-900 border-t border-slate-200/80 py-14 md:py-0"
     >
-      <div className="sticky top-0 h-screen flex flex-col justify-between overflow-hidden pt-16 pb-5 sm:pt-20 sm:pb-6">
+      <div className="md:sticky md:top-0 md:h-screen flex flex-col justify-between gap-8 md:gap-0 overflow-hidden md:pt-20 md:pb-6">
         {/* Top Header */}
         <div className="max-w-7xl mx-auto w-full px-5 sm:px-8 flex flex-col md:flex-row md:items-end justify-between gap-3 shrink-0">
           <div className="space-y-1.5 max-w-2xl">
@@ -265,11 +265,14 @@ export function HorizontalScrollShowcase() {
         </div>
 
         {/* Horizontal Moving Track */}
-        <div ref={viewportRef} className="relative w-full overflow-hidden py-2 sm:py-3">
+        <div
+          ref={viewportRef}
+          className="relative w-full overflow-x-auto md:overflow-hidden snap-x snap-mandatory md:snap-none py-2 sm:py-3 scrollbar-none"
+        >
           <motion.div
             ref={trackRef}
             style={{ x }}
-            className="flex items-stretch gap-5 sm:gap-7 px-5 sm:px-10 w-max will-change-transform"
+            className="flex items-stretch gap-4 sm:gap-7 px-5 sm:px-10 w-max will-change-transform max-md:!transform-none"
           >
             {SLIDER_CARDS.map((item) => {
               const Icon = item.icon;
@@ -277,7 +280,7 @@ export function HorizontalScrollShowcase() {
                 <Link
                   key={item.step}
                   href={item.href}
-                  className={`w-[320px] sm:w-[390px] lg:w-[430px] shrink-0 rounded-[24px] border border-slate-200/90 ${item.hoverBorder} bg-white p-5 sm:p-6 flex flex-col justify-between gap-4 shadow-md hover:shadow-xl hover:-translate-y-1 transition-[transform,border-color,box-shadow] duration-200 group cursor-pointer`}
+                  className={`w-[285px] sm:w-[390px] lg:w-[430px] shrink-0 snap-start rounded-[24px] border border-slate-200/90 ${item.hoverBorder} bg-white p-5 sm:p-6 flex flex-col justify-between gap-4 shadow-md hover:shadow-xl hover:-translate-y-1 transition-[transform,border-color,box-shadow] duration-200 group cursor-pointer`}
                 >
                   <div className="space-y-3.5">
                     <div className="flex items-center justify-between gap-3 pb-2.5 border-b border-slate-100">
@@ -292,24 +295,24 @@ export function HorizontalScrollShowcase() {
                     </div>
 
                     <div className="space-y-1.5">
-                      <h3 className="text-lg sm:text-xl font-bold tracking-tight leading-snug text-slate-900 group-hover:text-[#321367] transition-colors">
+                      <h3 className="text-base sm:text-xl font-bold tracking-tight leading-snug text-slate-900 group-hover:text-[#321367] transition-colors">
                         {item.title}
                       </h3>
-                      <p className="text-sm leading-relaxed text-slate-600">{item.description}</p>
+                      <p className="text-xs sm:text-sm leading-relaxed text-slate-600">{item.description}</p>
                     </div>
                   </div>
 
-                  <div className="pt-3.5 border-t border-slate-100 flex items-end justify-between gap-3">
-                    <div>
-                      <div className="text-xl sm:text-2xl font-bold font-mono text-slate-900">
+                  <div className="pt-3.5 border-t border-slate-100 flex items-center justify-between gap-2.5 sm:gap-3">
+                    <div className="min-w-0">
+                      <div className="text-lg sm:text-2xl font-bold tracking-tight tabular-nums text-slate-900">
                         {item.metricValue}
                       </div>
-                      <div className="text-xs text-slate-500">{item.metricLabel}</div>
+                      <div className="text-[11px] sm:text-xs text-slate-500 leading-tight mt-0.5">{item.metricLabel}</div>
                     </div>
 
-                    <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-100 group-hover:bg-[#321367] text-slate-800 group-hover:text-white text-xs font-semibold transition-colors">
+                    <span className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 rounded-full bg-[#321367] text-white sm:bg-slate-100 sm:text-slate-800 sm:group-hover:bg-[#321367] sm:group-hover:text-white text-[11px] sm:text-xs font-semibold whitespace-nowrap shrink-0 transition-colors">
                       Explore Feature
-                      <ArrowUpRight className="w-3.5 h-3.5" />
+                      <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
                     </span>
                   </div>
                 </Link>
@@ -340,10 +343,10 @@ export function HorizontalScrollShowcase() {
 
         {/* Bottom Live Scroll Progress Rail */}
         <div className="max-w-7xl mx-auto w-full px-5 sm:px-8 shrink-0">
-          <div className="flex items-center justify-between text-[11px] font-mono text-slate-500 mb-2">
-            <span>CREATIVE TOOLS</span>
-            <span>SCROLL PROGRESS &bull; RIGHT &rarr; LEFT</span>
-            <span>SOCIAL CHANNELS &darr;</span>
+          <div className="flex items-center justify-between gap-2 text-[10px] sm:text-[11px] font-mono text-slate-500 mb-2">
+            <span className="truncate">CREATIVE TOOLS</span>
+            <span className="hidden sm:inline">SCROLL PROGRESS &bull; RIGHT &rarr; LEFT</span>
+            <span className="truncate text-right">SOCIAL CHANNELS &darr;</span>
           </div>
           <div className="h-1.5 w-full rounded-full bg-slate-200 overflow-hidden">
             <motion.div

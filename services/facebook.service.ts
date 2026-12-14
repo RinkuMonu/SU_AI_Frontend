@@ -198,7 +198,6 @@ export class FacebookService {
 
     const { userAccessToken, pageAccessToken, pageId, pageName } = creds;
     const now = Date.now();
-    const expiresAt = now + FB_TOKEN_EXPIRY_MS;
 
     if (userAccessToken) {
       localStorage.setItem("fb_user_access_token", userAccessToken);
@@ -213,9 +212,8 @@ export class FacebookService {
       localStorage.setItem("fb_page_name", pageName);
     }
 
-    // Set 24-hour expiration markers
     localStorage.setItem("fb_token_saved_at", String(now));
-    localStorage.setItem("fb_token_expires_at", String(expiresAt));
+    localStorage.removeItem("fb_token_expires_at");
 
     const activePageToken = pageAccessToken || userAccessToken;
 
@@ -252,36 +250,18 @@ export class FacebookService {
   }
 
   /**
-   * Checks whether saved Facebook credentials have exceeded the 24-hour lifespan.
-   * If expired, automatically purges them from localStorage and notifies the backend.
+   * Long-lived Page Access Tokens from Meta Graph API do not expire every 24 hours.
+   * Auto-disconnect is disabled so the connection persists permanently until the user disconnects.
    */
   static checkAndExpireCredentials(): boolean {
-    if (typeof window === "undefined") return false;
-
-    const expiresAtStr = localStorage.getItem("fb_token_expires_at");
-    const savedAtStr = localStorage.getItem("fb_token_saved_at");
-
-    if (!expiresAtStr && !savedAtStr) {
-      return false;
+    if (typeof window !== "undefined") {
+      localStorage.removeItem("fb_token_expires_at");
     }
-
-    const expiresAt = expiresAtStr
-      ? Number(expiresAtStr)
-      : Number(savedAtStr) + FB_TOKEN_EXPIRY_MS;
-
-    if (Date.now() >= expiresAt) {
-      console.warn("Facebook tokens exceeded 24-hour limit. Auto-deleting for security.");
-      this.clearStoredCredentials();
-      api.post("/api/facebook/disconnect").catch(() => {});
-      return true;
-    }
-
     return false;
   }
 
   /**
    * Retrieves saved Facebook credentials from localStorage.
-   * Automatically clears and returns expired state if 24 hours have elapsed.
    */
   static getStoredCredentials(): FacebookCredentials {
     if (typeof window === "undefined") {
@@ -294,25 +274,7 @@ export class FacebookService {
       };
     }
 
-    // Auto-purge if 24 hours have passed
-    const isExpired = this.checkAndExpireCredentials();
-    if (isExpired) {
-      return {
-        userAccessToken: "",
-        pageAccessToken: "",
-        pageId: "",
-        pageName: "",
-        isExpired: true,
-      };
-    }
-
     const savedAt = Number(localStorage.getItem("fb_token_saved_at") || "0");
-    const expiresAt = Number(
-      localStorage.getItem("fb_token_expires_at") ||
-        (savedAt ? String(savedAt + FB_TOKEN_EXPIRY_MS) : "0")
-    );
-    const now = Date.now();
-    const remainingMs = expiresAt > now ? expiresAt - now : 0;
 
     return {
       userAccessToken: localStorage.getItem("fb_user_access_token") || "",
@@ -320,25 +282,17 @@ export class FacebookService {
       pageId: localStorage.getItem("fb_page_id") || "",
       pageName: localStorage.getItem("fb_page_name") || "",
       savedAt: savedAt || undefined,
-      expiresAt: expiresAt || undefined,
+      expiresAt: undefined,
       isExpired: false,
-      remainingMs,
+      remainingMs: undefined,
     };
   }
 
   /**
-   * Returns human-readable remaining time until 24-hour auto-deletion (e.g., '23h 45m 10s').
+   * Returns null since long-lived Facebook Page connections do not have a 24-hour countdown.
    */
   static getRemainingTimeFormatted(): string | null {
-    const creds = this.getStoredCredentials();
-    if (!creds.remainingMs || creds.remainingMs <= 0) return null;
-
-    const totalSeconds = Math.floor(creds.remainingMs / 1000);
-    const hours = Math.floor(totalSeconds / 3600);
-    const minutes = Math.floor((totalSeconds % 3600) / 60);
-    const seconds = totalSeconds % 60;
-
-    return `${hours}h ${minutes}m ${seconds}s`;
+    return null;
   }
 
   /**

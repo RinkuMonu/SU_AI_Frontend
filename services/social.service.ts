@@ -100,13 +100,19 @@ export const socialService = {
    * Requests official OAuth initiation authorization URL from backend.
    */
   async getConnectUrl(platform: 'instagram' | 'facebook' | 'linkedin'): Promise<string> {
-    let endpoint = `/api/v1/social/connect/${platform}`;
+    const frontendUrl =
+      typeof window !== 'undefined'
+        ? `${window.location.origin}/social-platforms/${platform}`
+        : undefined;
+    const qs = frontendUrl ? `?frontend_url=${encodeURIComponent(frontendUrl)}` : '';
+
+    let endpoint = `/api/v1/social/connect/${platform}${qs}`;
     if (platform === 'instagram') {
-      endpoint = '/api/instagram/connect';
+      endpoint = `/api/instagram/connect${qs}`;
     } else if (platform === 'facebook') {
-      endpoint = '/api/v1/facebook/connect';
+      endpoint = `/api/v1/facebook/connect${qs}`;
     } else if (platform === 'linkedin') {
-      endpoint = '/api/v1/linkedin/connect';
+      endpoint = `/api/v1/linkedin/connect${qs}`;
     }
 
     try {
@@ -117,7 +123,7 @@ export const socialService = {
       }
     } catch (e) {
       // Fallback to social connect endpoint
-      const fallbackRes = await api.get(`/api/v1/social/connect/${platform}`);
+      const fallbackRes = await api.get(`/api/v1/social/connect/${platform}${qs}`);
       const authUrl = fallbackRes.data?.authorization_url || fallbackRes.data?.url || fallbackRes.data?.auth_url;
       if (authUrl) {
         return authUrl;

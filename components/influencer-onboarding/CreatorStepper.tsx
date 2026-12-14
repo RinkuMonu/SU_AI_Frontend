@@ -3,6 +3,7 @@
 import React from "react";
 import { ArrowLeft, Check, LogOut } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { SiteThemeToggle } from "@/components/theme/SiteThemeToggle";
 import { Logo } from "@/components/ui/Logo";
 
 interface CreatorStepperProps {
@@ -67,6 +68,7 @@ export const CreatorStepper: React.FC<CreatorStepperProps> = ({
             </span>
             <span className="relative z-10 hidden sm:inline">Log Out</span>
           </button>
+          <SiteThemeToggle />
         </div>
       </div>
 

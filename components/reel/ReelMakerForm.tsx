@@ -989,20 +989,20 @@ export function ReelMakerForm({ onGenerate, isLoading }: ReelMakerFormProps) {
               </div>
             </div>
 
-            {/* Two Side-By-Side Cards (Exactly matching the screenshot) */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* Two Side-By-Side Cards */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               
               {/* OPTION A: Upload Product Images */}
               <div
                 onClick={() => setVisualMode("image")}
-                className={`rounded-xl border p-4.5 flex flex-col justify-between transition-all cursor-pointer ${
+                className={`min-w-0 rounded-xl border p-4 sm:p-4.5 flex flex-col justify-between transition-all cursor-pointer ${
                   visualMode === "image"
                     ? "border-[#8b5cf6] ring-1 ring-[#8b5cf6]/20 bg-purple-50/20 dark:bg-purple-950/10"
                     : "border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-[#071023]/50 hover:border-slate-300 dark:hover:border-white/20"
                 }`}
               >
                 <div>
-                  <div className="flex items-center justify-between mb-3">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5 mb-3">
                     <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                       <ImageIcon className="w-4 h-4 text-[#8b5cf6]" />
                       Upload Product Images
@@ -1135,19 +1135,19 @@ export function ReelMakerForm({ onGenerate, isLoading }: ReelMakerFormProps) {
               {/* OPTION B: Describe with a Prompt */}
               <div
                 onClick={() => setVisualMode("text")}
-                className={`rounded-xl border p-4.5 flex flex-col justify-between transition-all cursor-pointer ${
+                className={`min-w-0 rounded-xl border p-4 sm:p-4.5 flex flex-col justify-between transition-all cursor-pointer ${
                   visualMode === "text"
                     ? "border-[#8b5cf6] ring-1 ring-[#8b5cf6]/20 bg-purple-50/20 dark:bg-purple-950/10"
                     : "border-slate-200 dark:border-white/10 bg-slate-50/50 dark:bg-[#071023]/50 hover:border-slate-300 dark:hover:border-white/20"
                 }`}
               >
                 <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                      <Wand2 className="w-4 h-4 text-[#8b5cf6]" />
-                      Or describe your product with a prompt
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5 min-w-0">
+                      <Wand2 className="w-4 h-4 text-[#8b5cf6] shrink-0" />
+                      <span>Or describe your product with a prompt</span>
                     </span>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 shrink-0">
                       <span className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
                         {textPrompt.length}/500
                       </span>
@@ -1179,7 +1179,7 @@ export function ReelMakerForm({ onGenerate, isLoading }: ReelMakerFormProps) {
                   )}
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-slate-200/80 dark:border-white/10 flex items-center justify-between gap-2">
+                <div className="mt-4 pt-3 border-t border-slate-200/80 dark:border-white/10 flex flex-wrap items-center justify-between gap-2">
                   <span className="text-[11px] text-slate-500 dark:text-slate-400">
                     No image? Generate visual first
                   </span>
@@ -1187,7 +1187,7 @@ export function ReelMakerForm({ onGenerate, isLoading }: ReelMakerFormProps) {
                     type="button"
                     disabled={isGeneratingVisual || !textPrompt.trim()}
                     onClick={handleGenerateProductVisual}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#8b5cf6] hover:bg-[#7c3aed] text-white text-xs font-bold shadow-sm shadow-purple-500/20 disabled:opacity-50 transition-all cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#8b5cf6] hover:bg-[#7c3aed] text-white text-xs font-bold shadow-sm shadow-purple-500/20 disabled:opacity-50 transition-all cursor-pointer whitespace-nowrap shrink-0"
                   >
                     {isGeneratingVisual ? (
                       <>
@@ -1374,7 +1374,7 @@ export function ReelMakerForm({ onGenerate, isLoading }: ReelMakerFormProps) {
             </div>
 
             {/* Row 1 of Settings: Language, Duration, Platform, Voiceover */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 mb-4 items-end">
+            <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4 gap-3 mb-4 items-end">
               {/* Language */}
               <div className="min-w-0">
                 <label className="block text-[10px] sm:text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5 whitespace-nowrap truncate">
@@ -1445,13 +1445,13 @@ export function ReelMakerForm({ onGenerate, isLoading }: ReelMakerFormProps) {
                   <button
                     type="button"
                     onClick={() => setVoiceoverMode("ai")}
-                    className={`rounded-lg text-[11px] font-medium transition-all flex items-center justify-center gap-1 cursor-pointer ${
+                    className={`rounded-lg px-1.5 text-[11px] font-medium transition-all flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer ${
                       voiceoverMode === "ai"
                         ? "bg-[#8b5cf6] text-white shadow-sm"
                         : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                     }`}
                   >
-                    <Mic className="w-3 h-3" />
+                    <Mic className="w-3 h-3 shrink-0" />
                     <span>AI Voice</span>
                   </button>
 
@@ -1461,13 +1461,13 @@ export function ReelMakerForm({ onGenerate, isLoading }: ReelMakerFormProps) {
                       setVoiceoverMode("upload");
                       audioInputRef.current?.click();
                     }}
-                    className={`rounded-lg text-[11px] font-medium transition-all flex items-center justify-center gap-1 cursor-pointer ${
+                    className={`rounded-lg px-1.5 text-[11px] font-medium transition-all flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer ${
                       voiceoverMode === "upload"
                         ? "bg-[#8b5cf6] text-white shadow-sm"
                         : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                     }`}
                   >
-                    <FileAudio className="w-3 h-3" />
+                    <FileAudio className="w-3 h-3 shrink-0" />
                     <span>Upload</span>
                   </button>
                 </div>
@@ -1502,7 +1502,7 @@ export function ReelMakerForm({ onGenerate, isLoading }: ReelMakerFormProps) {
             )}
 
             {/* Row 2 of Settings: Voice Tone, Background Music, Auto Captions, Aspect Ratio */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 items-end">
+            <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4 gap-3 items-end">
               {/* Voice Tone */}
               <div className="min-w-0">
                 <label className="block text-[10px] sm:text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5 whitespace-nowrap truncate">

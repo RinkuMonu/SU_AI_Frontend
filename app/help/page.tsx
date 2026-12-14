@@ -419,7 +419,7 @@ export default function HelpCenterPage() {
                 <input
                   type="text"
                   placeholder="Ask anything about DhandaGrow..."
-                  className="flex-1 h-12 sm:h-14 bg-white/5 border border-white/10 rounded-xl px-4 sm:px-5 text-sm sm:text-base text-white placeholder:text-slate-500 focus:outline-none focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/50 transition-all"
+                  className="w-full sm:flex-1 h-12 sm:h-14 min-h-[48px] bg-white/5 border border-white/10 rounded-xl px-4 sm:px-5 text-sm sm:text-base text-white placeholder:text-slate-500 focus:outline-none focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/50 transition-all"
                 />
                 <Button className="w-full sm:w-auto h-12 sm:h-14 px-6 sm:px-8 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold transition-all shadow-[0_0_20px_rgba(147,51,234,0.3)]">
                   Ask UNI AI <ArrowRight className="w-4 h-4 ml-2" />

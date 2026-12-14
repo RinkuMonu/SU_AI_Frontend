@@ -181,7 +181,7 @@ export function Footer() {
                   { title: 'Help Center', desc: 'Find answers to your questions', href: '/help' },
                   { title: 'FAQs', desc: 'Frequently asked questions', href: '/help#faqs' },
                   { title: 'How It Works', desc: 'Step-by-step workflow to get started', href: '/#how-it-works' },
-                  { title: 'Mobile App Download', desc: 'Get DhandaGrow on Android & iOS', href: 'https://play.google.com/store/apps/details?id=com.dhandagrow' },
+                  { title: 'Mobile App Download', desc: 'Get DhandaGrow on Android & iOS', href: '/download' },
                   { title: 'Payment & Subscription Help', desc: 'Manage your billing and plans', href: '/pricing' },
                   { title: 'Contact Support', desc: "We're here 24/7 to help", href: '/contact' },
                 ].map((item, i) => (

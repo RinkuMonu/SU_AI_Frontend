@@ -498,7 +498,7 @@ export default function PPTMakerPage() {
             />
           </div>
 
-          <div className="grid grid-cols-5 gap-2 relative z-10 text-center">
+          <div className="grid grid-cols-5 gap-1 sm:gap-2 relative z-10 text-center">
             {[
               { num: 1, title: "Basic Information" },
               { num: 2, title: "Content Settings" },
@@ -511,11 +511,11 @@ export default function PPTMakerPage() {
               return (
                 <div
                   key={step.num}
-                  className="flex flex-col items-center gap-2 cursor-pointer group"
+                  className="flex flex-col items-center gap-1.5 sm:gap-2 cursor-pointer group min-w-0"
                   onClick={() => setCurrentStep(step.num)}
                 >
                   <div
-                    className={`w-8 h-8 rounded-full font-bold text-xs flex items-center justify-center transition-all ${
+                    className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full font-bold text-xs flex items-center justify-center transition-all shrink-0 ${
                       isActive
                         ? "bg-[#be32ff] text-white shadow-lg shadow-[#be32ff]/50 ring-4 ring-[#be32ff]/30 scale-105"
                         : isPast
@@ -523,10 +523,10 @@ export default function PPTMakerPage() {
                         : "bg-[#0a1024] border border-white/20 text-slate-400 group-hover:border-purple-400/50 group-hover:text-slate-200"
                     }`}
                   >
-                    {isPast ? <Check className="w-4 h-4 text-purple-300" /> : step.num}
+                    {isPast ? <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-purple-300" /> : step.num}
                   </div>
                   <span
-                    className={`text-[11px] sm:text-xs transition-colors ${
+                    className={`text-[10px] sm:text-xs leading-tight transition-colors ${
                       isActive
                         ? "text-purple-300 font-bold"
                         : isPast
@@ -543,9 +543,9 @@ export default function PPTMakerPage() {
         </div>
 
         {/* Form Body: 2 Columns (Left Dynamic 3D Illustration Graphic + Right Form Fields) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start pt-2">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start pt-2">
           {/* Left Column (4 cols): Dynamic 3D Illustration Graphic for each step */}
-          <div className="lg:col-span-4 flex items-center justify-center pt-2">
+          <div className="lg:col-span-4 flex items-center justify-center pt-2 min-w-0">
             <div className="relative w-full max-w-[300px] aspect-[4/5] rounded-3xl bg-gradient-to-b from-[#101b3d] to-[#070e22] border border-white/10 p-5 flex flex-col justify-between shadow-2xl overflow-hidden">
               <div className="absolute top-0 right-0 w-36 h-36 bg-cyan-500/10 rounded-full blur-2xl pointer-events-none" />
 
@@ -676,7 +676,7 @@ export default function PPTMakerPage() {
             {currentStep === 1 && (
               <div className="space-y-5 animate-in fade-in duration-200">
                 {/* Row 1: Topic, Presentation Type, Target Audience */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
                   {/* Presentation Topic */}
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs font-semibold text-slate-300">
@@ -744,9 +744,9 @@ export default function PPTMakerPage() {
                 </div>
 
                 {/* Row 2: Description (Left) + Number of Slides & Language (Right) */}
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+                <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
                   {/* Description */}
-                  <div className="md:col-span-6 space-y-1.5">
+                  <div className="xl:col-span-6 space-y-1.5 min-w-0">
                     <div className="flex items-center justify-between text-xs font-semibold text-slate-300">
                       <label className="flex items-center gap-1.5">
                         <FileText className="w-3.5 h-3.5 text-amber-400" />
@@ -765,20 +765,20 @@ export default function PPTMakerPage() {
                   </div>
 
                   {/* Number of Slides & Language */}
-                  <div className="md:col-span-6 space-y-4">
+                  <div className="xl:col-span-6 space-y-4 min-w-0">
                     {/* Number of Slides */}
                     <div className="space-y-1.5">
                       <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
                         <Layers className="w-3.5 h-3.5 text-purple-400" />
                         <span>Number of Slides</span>
                       </label>
-                      <div className="flex flex-wrap items-center gap-2">
+                      <div className="flex items-center gap-1.5 sm:gap-2">
                         {[5, 10, 15, 20].map((num) => (
                           <button
                             key={num}
                             type="button"
                             onClick={() => setNumberOfSlides(num)}
-                            className={`w-11 h-10 rounded-xl text-xs font-bold transition-all ${
+                            className={`flex-1 min-w-[38px] h-10 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                               numberOfSlides === num
                                 ? "bg-purple-600 text-white shadow-md shadow-purple-600/40 ring-2 ring-purple-400"
                                 : "bg-[#070d1e] border border-white/15 text-slate-300 hover:border-white/30"
@@ -790,7 +790,7 @@ export default function PPTMakerPage() {
                         <button
                           type="button"
                           onClick={() => setNumberOfSlides(12)}
-                          className={`px-3 h-10 rounded-xl text-xs font-semibold transition-all ${
+                          className={`px-2.5 sm:px-3 h-10 rounded-xl text-xs font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                             typeof numberOfSlides === "string" || numberOfSlides === 12
                               ? "bg-purple-600/30 border border-purple-400 text-purple-200"
                               : "bg-[#070d1e] border border-white/15 text-slate-400 hover:text-white"

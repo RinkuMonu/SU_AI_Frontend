@@ -268,10 +268,10 @@ export function Contact() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 
         {/* Full-Screen Top Card Banner Stage + Scroll-Driven Flying Form Card */}
-        <div ref={bannerStageRef} className="relative mb-12 sm:mb-16">
-          <div className="min-h-[78vh] sm:min-h-[84vh] p-6 sm:p-10 lg:p-14 flex items-center relative">
+        <div ref={bannerStageRef} className="relative mb-10 sm:mb-16">
+          <div className="min-h-0 lg:min-h-[84vh] px-5 py-9 sm:p-10 lg:p-14 flex items-center relative">
             {/* Clipped Purple Backdrop (kept separate so flying card is never cut off at edges) */}
-            <div className="absolute inset-0 rounded-[32px] sm:rounded-[40px] bg-gradient-to-br from-[#321367] via-[#261052] to-[#120829] border border-purple-500/20 shadow-[0_28px_80px_-20px_rgba(50,19,103,0.45)] overflow-hidden pointer-events-none">
+            <div className="absolute inset-0 rounded-[24px] sm:rounded-[32px] lg:rounded-[40px] bg-gradient-to-br from-[#321367] via-[#261052] to-[#120829] border border-purple-500/20 shadow-[0_28px_80px_-20px_rgba(50,19,103,0.45)] overflow-hidden pointer-events-none">
               <div
                 className="absolute inset-0 opacity-15"
                 style={{
@@ -282,43 +282,44 @@ export function Contact() {
               />
             </div>
 
-            <div className="relative z-10 w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            <div className="relative z-10 w-full grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 items-center">
               {/* Left Banner Info */}
-              <div className="lg:col-span-6 space-y-5">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-white">
-                  <Sparkles className="w-3.5 h-3.5 text-[#fc9a5d]" />
+              <div className="lg:col-span-6 space-y-4 sm:space-y-5">
+                <div className="inline-flex items-center gap-2 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-white/10 border border-white/15 text-[11px] sm:text-xs font-semibold text-white">
+                  <Sparkles className="w-3.5 h-3.5 text-[#fc9a5d] shrink-0" />
                   <span>Direct Brand &amp; Enterprise Desk</span>
                 </div>
 
-                <h2 className="text-3xl sm:text-4xl lg:text-[46px] font-black text-white tracking-tight leading-[1.08]">
+                <h2 className="text-[26px] min-[375px]:text-3xl sm:text-4xl lg:text-[46px] font-black text-white tracking-tight leading-[1.1]">
                   Let&apos;s Scale Your Brand{' '}
                   <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff]">
                     Together.
                   </span>
                 </h2>
 
-                <p className="text-sm sm:text-base text-purple-100/80 max-w-lg leading-relaxed">
+                <p className="text-xs min-[375px]:text-sm sm:text-base text-purple-100/80 max-w-lg leading-relaxed">
                   Custom AI campaigns, dedicated creator partnerships, or enterprise plans &mdash; scroll down and watch the message card fly straight into our contact dock below.
                 </p>
 
-                <div className="flex flex-wrap gap-2.5 pt-1">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs text-white/90">
-                    <Mail className="w-3.5 h-3.5 text-[#fc9a5d]" />
+                <div className="flex flex-wrap gap-2 sm:gap-2.5 pt-1">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-[11px] sm:text-xs text-white/90">
+                    <Mail className="w-3.5 h-3.5 text-[#fc9a5d] shrink-0" />
                     help@dhandagrow.com
                   </span>
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs text-white/90">
-                    <Phone className="w-3.5 h-3.5 text-[#fc9a5d]" />
+                  <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-[11px] sm:text-xs text-white/90">
+                    <Phone className="w-3.5 h-3.5 text-[#fc9a5d] shrink-0" />
                     +91 77338 86507
                   </span>
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs text-white/90">
-                    <MapPin className="w-3.5 h-3.5 text-[#fc9a5d]" />
+                  <span className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-[11px] sm:text-xs text-white/90">
+                    <MapPin className="w-3.5 h-3.5 text-[#fc9a5d] shrink-0" />
                     Jaipur, India
                   </span>
                 </div>
 
-                <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold text-[#fc9a5d] pt-2">
-                  <ArrowDown className="w-4 h-4 animate-bounce" />
-                  SCROLL TO FLY CARD DOWN &rarr; GET IN TOUCH
+                <div className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-mono font-semibold text-[#fc9a5d] pt-1 sm:pt-2 leading-snug">
+                  <ArrowDown className="w-4 h-4 animate-bounce shrink-0" />
+                  <span className="lg:hidden">SCROLL DOWN &rarr; GET IN TOUCH</span>
+                  <span className="hidden lg:inline">SCROLL TO FLY CARD DOWN &rarr; GET IN TOUCH</span>
                 </div>
               </div>
 

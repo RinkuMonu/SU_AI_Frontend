@@ -334,11 +334,11 @@ export default function PostmakerPage() {
   };
 
   return (
-    <main className="min-h-screen overflow-x-clip bg-[#faf8f5] selection:bg-purple-600 selection:text-white text-slate-900">
+    <main className="min-h-screen overflow-x-clip bg-[#faf8f5] dark:bg-background selection:bg-purple-600 selection:text-white text-slate-900 dark:text-white">
       <Navbar />
       
       {/* 1. Hero Section */}
-      <section className="pt-24 sm:pt-28 lg:pt-28 pb-10 lg:pb-14 overflow-hidden relative bg-gradient-to-b from-[#faf6f0] via-[#ffffff] to-[#faf8f5]">
+      <section className="pt-24 sm:pt-28 lg:pt-28 pb-10 lg:pb-14 overflow-hidden relative bg-gradient-to-b from-[#faf6f0] via-[#ffffff] to-[#faf8f5] dark:from-background dark:via-background dark:to-background">
         {/* Ambient Decorative Backdrops */}
         <div className="absolute top-10 left-1/4 w-[500px] h-[500px] bg-purple-200/40 rounded-full blur-[120px] pointer-events-none -translate-y-1/2" />
         <div className="absolute top-1/3 right-10 w-[450px] h-[450px] bg-orange-200/40 rounded-full blur-[100px] pointer-events-none" />
@@ -348,7 +348,7 @@ export default function PostmakerPage() {
             
             {/* Left Column: Value Prop */}
             <div className="lg:col-span-6 flex flex-col items-start min-w-0">
-              <div className="inline-flex flex-wrap items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full bg-white shadow-sm border border-orange-200/90 mb-6 max-w-full">
+              <div className="inline-flex flex-wrap items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full bg-white dark:bg-white/10 shadow-sm border border-orange-200/90 dark:border-white/15 mb-6 max-w-full">
                 <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
                 <Sparkles className="w-4 h-4 text-orange-500 shrink-0" />
                 <span className="text-xs sm:text-sm font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-700 via-pink-600 to-orange-600">
@@ -359,14 +359,14 @@ export default function PostmakerPage() {
                 </span>
               </div>
               
-              <h1 className="text-[28px] min-[375px]:text-3xl sm:text-4xl lg:text-[42px] xl:text-[48px] font-bold text-slate-900 mb-5 sm:mb-6 tracking-tight leading-[1.12]">
+              <h1 className="text-[28px] min-[375px]:text-3xl sm:text-4xl lg:text-[42px] xl:text-[48px] font-bold text-slate-900 dark:text-white mb-5 sm:mb-6 tracking-tight leading-[1.12]">
                 AI Postmaker for <br />
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500">
                   Bharat Businesses
                 </span>
               </h1>
               
-              <p className="text-sm sm:text-base lg:text-[17px] text-slate-600 leading-relaxed font-normal mb-7 sm:mb-8 max-w-xl">
+              <p className="text-sm sm:text-base lg:text-[17px] text-slate-600 dark:text-slate-200 leading-relaxed font-normal mb-7 sm:mb-8 max-w-xl">
                 Generate studio-grade festive posters, flash sale flyers, and engaging social posts in seconds. Zero design skills required — automatic brand logo sync, regional Hinglish copywriting, and 1-click Social &amp; Instagram publishing.
               </p>
 
@@ -380,7 +380,7 @@ export default function PostmakerPage() {
                   'AI Vision Reference Matching',
                   '8K Ultra-Realistic Commercial Graphics'
                 ].map((item, idx) => (
-                  <div key={idx} className="flex items-center gap-2 text-[13px] sm:text-sm font-semibold text-slate-700">
+                  <div key={idx} className="flex items-center gap-2 text-[13px] sm:text-sm font-semibold text-slate-700 dark:text-slate-200">
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
                     <span>{item}</span>
                   </div>
@@ -449,7 +449,7 @@ export default function PostmakerPage() {
                 <img 
                   src="/images/ai-postmaker-hero.jpg" 
                   alt="DhandaGrow AI Postmaker app interface creating festive Indian social media posts" 
-                  className="w-full h-auto object-cover group-hover:scale-[1.01] transition-transform duration-500 select-none"
+                  className="w-full h-auto object-cover group-hover:scale-[1.01] transition-transform duration-500 select-none dark:brightness-[0.82] dark:contrast-110"
                 />
 
                 <div className="sm:absolute sm:bottom-4 sm:left-4 sm:right-4 bg-slate-900 sm:bg-slate-900/90 backdrop-blur-md sm:border border-t border-white/20 px-3.5 py-3 sm:px-4 rounded-b-[26px] sm:rounded-2xl shadow-xl flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 sm:gap-3 text-white">
@@ -644,9 +644,9 @@ export default function PostmakerPage() {
             </div>
 
             {/* Prompt Bar Simulator */}
-            <div className="mb-8 bg-[#faf8f5] border border-orange-200/80 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div className="mb-8 bg-[#faf8f5] dark:bg-surface border border-orange-200/80 dark:border-white/15 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
               <div className="flex items-start gap-3 w-full">
-                <div className="w-9 h-9 rounded-xl bg-orange-100 flex items-center justify-center shrink-0 mt-0.5">
+                <div className="w-9 h-9 rounded-xl bg-orange-100 dark:bg-orange-500/20 flex items-center justify-center shrink-0 mt-0.5">
                   <Sparkles className="w-5 h-5 text-orange-600" />
                 </div>
                 <div className="w-full">
@@ -656,7 +656,7 @@ export default function PostmakerPage() {
                     </p>
                     <span className="text-[10px] text-slate-400">• GPT-4.1 Multimodal Engine</span>
                   </div>
-                  <p className="text-sm sm:text-base font-semibold text-slate-800 leading-snug break-words">
+                  <p className="text-sm sm:text-base font-semibold text-slate-800 dark:text-white leading-snug break-words">
                     &ldquo;{customPrompt || activePreset.prompt}&rdquo;
                   </p>
                 </div>
@@ -870,28 +870,28 @@ export default function PostmakerPage() {
             {backendPipelineSteps.map((step, idx) => (
               <div 
                 key={idx}
-                className="bg-[#faf8f5] border border-orange-200/80 hover:border-orange-400 rounded-3xl p-7 transition-all duration-300 hover:shadow-xl hover:-translate-y-1 flex flex-col justify-between group"
+                className="bg-[#faf8f5] dark:bg-surface border border-orange-200/80 dark:border-white/15 hover:border-orange-400 rounded-3xl p-7 transition-all duration-300 hover:shadow-xl hover:-translate-y-1 flex flex-col justify-between group"
               >
                 <div>
                   <div className="flex items-center justify-between mb-5">
                     <span className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-orange-500">
                       {step.step}
                     </span>
-                    <span className="text-[11px] font-bold text-orange-700 bg-orange-100/90 px-3 py-1 rounded-full">
+                    <span className="text-[11px] font-bold text-orange-700 dark:text-orange-200 bg-orange-100/90 dark:bg-orange-500/20 px-3 py-1 rounded-full">
                       {step.badge}
                     </span>
                   </div>
 
-                  <h3 className="text-base sm:text-lg font-bold text-slate-900 mb-2.5 tracking-tight group-hover:text-orange-600 transition-colors">
+                  <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white mb-2.5 tracking-tight group-hover:text-orange-600 transition-colors">
                     {step.title}
                   </h3>
 
-                  <p className="text-[13px] sm:text-sm text-slate-600 leading-relaxed font-normal">
+                  <p className="text-[13px] sm:text-sm text-slate-600 dark:text-slate-200 leading-relaxed font-normal">
                     {step.desc}
                   </p>
                 </div>
 
-                <div className="mt-6 pt-4 border-t border-orange-200/50 flex items-center gap-2 text-xs font-bold text-purple-700">
+                <div className="mt-6 pt-4 border-t border-orange-200/50 dark:border-white/10 flex items-center gap-2 text-xs font-bold text-purple-700 dark:text-purple-300">
                   <CheckCheck className="w-4 h-4 text-emerald-600" />
                   <span>Fully Automated Pipeline</span>
                 </div>
@@ -912,7 +912,7 @@ export default function PostmakerPage() {
       </section>
 
       {/* 5. Master Templates Showcase */}
-      <section id="templates-showcase" className="py-10 sm:py-14 bg-[#faf8f5] relative border-y border-orange-100">
+      <section id="templates-showcase" className="py-10 sm:py-14 bg-[#faf8f5] dark:bg-background relative border-y border-orange-100 dark:border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <div className="text-center mb-6 sm:mb-8">
@@ -928,11 +928,11 @@ export default function PostmakerPage() {
           </div>
 
           {/* Master Showcase Image */}
-          <div className="mb-8 rounded-[28px] sm:rounded-[36px] overflow-hidden border border-orange-200/80 shadow-2xl shadow-orange-950/10 group bg-white">
+          <div className="mb-8 rounded-[28px] sm:rounded-[36px] overflow-hidden border border-orange-200/80 dark:border-white/15 shadow-2xl shadow-orange-950/10 group bg-white dark:bg-surface">
             <img 
               src="/images/ai-post-templates-showcase.jpg" 
               alt="AI Postmaker templates showcase for Indian businesses including festival kurtis, smartphone deals, bridal glow packages, and real estate" 
-              className="w-full h-auto object-cover group-hover:scale-[1.01] transition-transform duration-500 select-none"
+              className="w-full h-auto object-cover group-hover:scale-[1.01] transition-transform duration-500 select-none dark:brightness-[0.82] dark:contrast-110"
             />
           </div>
 
@@ -1035,31 +1035,31 @@ export default function PostmakerPage() {
                   <td className="p-4 sm:p-5 font-bold text-slate-900">Creation Turnaround</td>
                   <td className="p-4 sm:p-5 text-slate-500">24 – 48 Hours</td>
                   <td className="p-4 sm:p-5 text-slate-500">1 – 2 Hours manual editing</td>
-                  <td className="p-4 sm:p-5 font-black text-emerald-600 bg-orange-50/40">⚡ Under 3 Seconds</td>
+                  <td className="p-4 sm:p-5 font-black text-emerald-600 dark:text-emerald-400 bg-orange-50/40 dark:bg-purple-500/15">⚡ Under 3 Seconds</td>
                 </tr>
                 <tr>
                   <td className="p-4 sm:p-5 font-bold text-slate-900">Monthly Expense</td>
                   <td className="p-4 sm:p-5 text-slate-500">₹15,000 – ₹30,000 / mo</td>
                   <td className="p-4 sm:p-5 text-slate-500">₹4,000 subscription + time</td>
-                  <td className="p-4 sm:p-5 font-black text-emerald-600 bg-orange-50/40">Included in DhandaGrow</td>
+                  <td className="p-4 sm:p-5 font-black text-emerald-600 dark:text-emerald-400 bg-orange-50/40 dark:bg-purple-500/15">Included in DhandaGrow</td>
                 </tr>
                 <tr>
                   <td className="p-4 sm:p-5 font-bold text-slate-900">Hinglish &amp; Regional Copy</td>
                   <td className="p-4 sm:p-5 text-slate-500">Hit or miss</td>
                   <td className="p-4 sm:p-5 text-slate-500">Zero (Manual typing)</td>
-                  <td className="p-4 sm:p-5 font-black text-emerald-600 bg-orange-50/40">Native Bharat Nuance</td>
+                  <td className="p-4 sm:p-5 font-black text-emerald-600 dark:text-emerald-400 bg-orange-50/40 dark:bg-purple-500/15">Native Bharat Nuance</td>
                 </tr>
                 <tr>
                   <td className="p-4 sm:p-5 font-bold text-slate-900">Brand Logo &amp; Color Stamping</td>
                   <td className="p-4 sm:p-5 text-slate-500">Manual review needed</td>
                   <td className="p-4 sm:p-5 text-slate-500">Manual placement</td>
-                  <td className="p-4 sm:p-5 font-black text-emerald-600 bg-orange-50/40">100% Automated Sync</td>
+                  <td className="p-4 sm:p-5 font-black text-emerald-600 dark:text-emerald-400 bg-orange-50/40 dark:bg-purple-500/15">100% Automated Sync</td>
                 </tr>
                 <tr>
                   <td className="p-4 sm:p-5 font-bold text-slate-900">1-Click Social Export</td>
                   <td className="p-4 sm:p-5 text-slate-500">Email / Drive download</td>
                   <td className="p-4 sm:p-5 text-slate-500">Manual download &amp; re-upload</td>
-                  <td className="p-4 sm:p-5 font-black text-emerald-600 bg-orange-50/40">Instant 1-Click Share</td>
+                  <td className="p-4 sm:p-5 font-black text-emerald-600 dark:text-emerald-400 bg-orange-50/40 dark:bg-purple-500/15">Instant 1-Click Share</td>
                 </tr>
               </tbody>
             </table>

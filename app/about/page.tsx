@@ -11,7 +11,7 @@ import {
 
 export default function AboutPage() {
   return (
-    <main className="min-h-screen bg-[#0a0b0e] text-slate-100 selection:bg-brand-purple/30 selection:text-white relative overflow-hidden font-sans">
+    <main className="min-h-screen bg-[#221242] text-slate-100 selection:bg-brand-purple/30 selection:text-white relative overflow-hidden font-sans">
       <Navbar />
 
       {/* Ambient Radial Lights */}
@@ -22,7 +22,7 @@ export default function AboutPage() {
       </div>
 
       {/* 1. TOP HERO SECTION: EMPOWERING CONTENT ON LEFT, TEAM IMAGE ON RIGHT */}
-      <section id="our-team" className="relative w-full pt-28 pb-12 lg:pt-36 lg:pb-16 border-b border-white/10 overflow-hidden bg-black/30">
+      <section id="our-team" className="relative w-full pt-28 pb-12 lg:pt-36 lg:pb-16 border-b border-white/10 overflow-hidden bg-[#2c1854]/50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
@@ -240,7 +240,7 @@ export default function AboutPage() {
         />
 
         {/* 4. OUR VISION (SIDE-BY-SIDE: CONTENT ON ONE SIDE, PHOTO ON OTHER) */}
-        <section id="vision" className="scroll-mt-28 bg-gradient-to-r from-purple-950/40 via-indigo-950/30 to-surface border border-purple-500/20 rounded-3xl p-6 sm:p-10 lg:p-14 relative overflow-hidden shadow-2xl backdrop-blur-xl">
+        <section id="vision" className="scroll-mt-28 bg-gradient-to-r from-purple-950/40 via-indigo-950/30 to-[#0b0714]/90 border border-purple-500/20 rounded-3xl p-6 sm:p-10 lg:p-14 relative overflow-hidden shadow-2xl backdrop-blur-xl">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
 
             {/* SIDE 1: CONTENT COLUMN */}

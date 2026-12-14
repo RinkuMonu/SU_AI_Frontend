@@ -553,7 +553,7 @@ export default function WebsiteBuilderPage() {
                   </nav>
 
                   {/* Generated Website Hero Section */}
-                  <div className="relative bg-gradient-to-br from-slate-50 via-white to-amber-50/40 p-5 sm:p-7 border-b border-slate-100">
+                  <div className="relative bg-gradient-to-br from-slate-50 via-white to-amber-50/40 dark:from-[#2c1854] dark:via-[#221242] dark:to-[#180d2e] p-5 sm:p-7 border-b border-slate-100 dark:border-white/10">
                     <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 sm:gap-6 items-center">
                       <div className="sm:col-span-7 flex flex-col justify-center space-y-3">
                         <div className="flex items-center gap-2">
@@ -565,10 +565,10 @@ export default function WebsiteBuilderPage() {
                             {activePreset.city} • Verified Store
                           </span>
                         </div>
-                        <h2 className="text-xl sm:text-2xl md:text-[26px] font-black text-slate-900 leading-tight tracking-tight">
+                        <h2 className="text-xl sm:text-2xl md:text-[26px] font-black text-slate-900 dark:text-white leading-tight tracking-tight">
                           {activePreset.heroHeadline}
                         </h2>
-                        <p className="text-xs sm:text-[13px] text-slate-600 leading-relaxed font-medium">
+                        <p className="text-xs sm:text-[13px] text-slate-600 dark:text-slate-200 leading-relaxed font-medium">
                           {activePreset.heroSubtitle}
                         </p>
                         <div className="pt-2 flex flex-wrap items-center gap-2.5 pointer-events-none select-none">

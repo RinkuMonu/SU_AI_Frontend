@@ -222,11 +222,11 @@ export default function ReelMakerPage() {
   };
 
   return (
-    <main className="min-h-screen overflow-x-clip bg-white selection:bg-pink-600 selection:text-white">
+    <main className="min-h-screen overflow-x-clip bg-white dark:bg-background dark:text-white selection:bg-pink-600 selection:text-white">
       <Navbar />
       
       {/* 1. Hero Section */}
-      <section className="pt-24 sm:pt-28 lg:pt-28 pb-10 lg:pb-14 overflow-hidden relative bg-gradient-to-b from-[#fdf8fa] via-white to-white">
+      <section className="pt-24 sm:pt-28 lg:pt-28 pb-10 lg:pb-14 overflow-hidden relative bg-gradient-to-b from-[#fdf8fa] via-white to-white dark:from-background dark:via-background dark:to-background">
         {/* Subtle Decorative Gradient Glows */}
         <div className="absolute top-0 left-1/4 w-96 h-96 bg-pink-200/30 rounded-full blur-3xl pointer-events-none -translate-y-1/2" />
         <div className="absolute top-1/3 right-10 w-96 h-96 bg-violet-200/30 rounded-full blur-3xl pointer-events-none" />
@@ -236,21 +236,21 @@ export default function ReelMakerPage() {
             
             {/* Left Content */}
             <div className="lg:col-span-6 flex flex-col items-start min-w-0">
-              <div className="inline-flex flex-wrap items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-white shadow-sm border border-pink-200/80 mb-5 sm:mb-6 max-w-full">
+              <div className="inline-flex flex-wrap items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-white dark:bg-white/10 shadow-sm border border-pink-200/80 dark:border-white/15 mb-5 sm:mb-6 max-w-full">
                 <Video className="w-4 h-4 text-pink-500 shrink-0" />
                 <span className="text-xs sm:text-sm font-bold text-transparent bg-clip-text bg-gradient-to-r from-pink-600 via-rose-500 to-violet-600">
                   AI Viral Video Engine
                 </span>
               </div>
               
-              <h1 className="text-[28px] min-[375px]:text-3xl sm:text-4xl lg:text-[42px] xl:text-[48px] font-bold text-slate-900 mb-5 sm:mb-6 tracking-tight leading-[1.12]">
+              <h1 className="text-[28px] min-[375px]:text-3xl sm:text-4xl lg:text-[42px] xl:text-[48px] font-bold text-slate-900 dark:text-white mb-5 sm:mb-6 tracking-tight leading-[1.12]">
                 AI Reel Maker for <br />
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-pink-600 via-purple-600 to-violet-600">
                   High-Growth Brands
                 </span>
               </h1>
               
-              <p className="text-sm sm:text-base lg:text-[17px] text-slate-600 leading-relaxed font-normal mb-7 sm:mb-8 max-w-xl">
+              <p className="text-sm sm:text-base lg:text-[17px] text-slate-600 dark:text-slate-200 leading-relaxed font-normal mb-7 sm:mb-8 max-w-xl">
                 Turn simple product photos or prompts into viral Instagram Reels &amp; YouTube Shorts in 60 seconds. Auto-synced Hinglish voiceovers, Alex Hormozi-style kinetic captions, and high-converting hooks.
               </p>
 
@@ -262,7 +262,7 @@ export default function ReelMakerPage() {
                   'Word-by-Word Kinetic Subtitles',
                   '1-Click Instagram & Facebook Export'
                 ].map((item, idx) => (
-                  <div key={idx} className="flex items-center gap-2 text-[13px] sm:text-sm font-semibold text-slate-700">
+                  <div key={idx} className="flex items-center gap-2 text-[13px] sm:text-sm font-semibold text-slate-700 dark:text-slate-200">
                     <CheckCircle2 className="w-4 h-4 text-pink-500 shrink-0" />
                     <span>{item}</span>
                   </div>
@@ -396,22 +396,22 @@ export default function ReelMakerPage() {
           <div className="bg-white rounded-[28px] sm:rounded-[36px] border border-pink-200/80 shadow-xl shadow-pink-950/5 p-4 sm:p-8 lg:p-10 max-w-5xl mx-auto overflow-hidden">
             
             {/* Top Config Row */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 p-3.5 sm:p-4 rounded-2xl bg-[#fdf8fa] border border-pink-100 mb-6 sm:mb-8">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 p-3.5 sm:p-4 rounded-2xl bg-[#fdf8fa] dark:bg-white/5 border border-pink-100 dark:border-white/15 mb-6 sm:mb-8">
               <div className="min-w-0">
                 <span className="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Product</span>
-                <span className="text-xs sm:text-sm font-bold text-slate-800 break-words">{activePreset.productName}</span>
+                <span className="text-xs sm:text-sm font-bold text-slate-800 dark:text-white break-words">{activePreset.productName}</span>
               </div>
               <div className="min-w-0">
                 <span className="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Objective</span>
-                <span className="text-xs sm:text-sm font-bold text-pink-600 break-words">{activePreset.objective}</span>
+                <span className="text-xs sm:text-sm font-bold text-pink-600 dark:text-pink-400 break-words">{activePreset.objective}</span>
               </div>
               <div className="min-w-0">
                 <span className="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider block">Duration</span>
-                <span className="text-xs sm:text-sm font-bold text-slate-800 break-words">{activePreset.duration} (Vertical 9:16)</span>
+                <span className="text-xs sm:text-sm font-bold text-slate-800 dark:text-white break-words">{activePreset.duration} (Vertical 9:16)</span>
               </div>
               <div className="min-w-0">
                 <span className="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wider block">AI Voice</span>
-                <span className="text-xs sm:text-sm font-bold text-purple-700 break-words">{activePreset.voiceArtist}</span>
+                <span className="text-xs sm:text-sm font-bold text-purple-700 dark:text-purple-300 break-words">{activePreset.voiceArtist}</span>
               </div>
             </div>
 
@@ -889,7 +889,7 @@ export default function ReelMakerPage() {
               <Link href="/login/user" className="w-full sm:w-auto max-w-full">
                 <Button 
                   size="lg" 
-                  className="h-auto min-h-13 sm:min-h-14 py-3 px-5 sm:px-10 text-sm sm:text-base w-full sm:w-auto max-w-full whitespace-normal text-center font-bold rounded-full text-purple-900 bg-white hover:bg-slate-50 border-0 shadow-xl cursor-pointer"
+                  className="h-auto min-h-13 sm:min-h-14 py-3 px-5 sm:px-10 text-sm sm:text-base w-full sm:w-auto max-w-full whitespace-normal text-center font-bold rounded-full !text-purple-900 !bg-white hover:!bg-slate-50 border-0 shadow-xl cursor-pointer"
                 >
                   <span>Generate Your First Reel Free</span>
                 </Button>

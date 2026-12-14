@@ -827,7 +827,7 @@ export default function SupportPage() {
                           ? "Query is resolved. Type to reply and reopen..."
                           : "Type or speak your message to support..."
                       }
-                      className="h-11 rounded-xl bg-surface border-border text-white text-xs sm:text-sm w-full pr-10 focus:border-brand-purple"
+                      className="h-11 rounded-xl bg-surface border-border text-white text-xs sm:text-sm w-full pr-24 focus:border-brand-purple"
                     />
                     <div className="absolute right-2 top-1/2 -translate-y-1/2">
                       <VoiceInputButton

@@ -33,7 +33,7 @@ export default function DashboardLayout({
   // While checking auth, do not render dashboard content
   if (isLoading) {
     return (
-      <div className="h-screen w-full flex flex-col items-center justify-center bg-[#090b14] text-white">
+      <div className="portal-shell portal-business h-screen w-full flex flex-col items-center justify-center bg-[#090b14] text-white">
         <Loader2 className="w-8 h-8 animate-spin text-[#f0449b] mb-3" />
         <p className="text-sm text-slate-400">Verifying session...</p>
       </div>
@@ -43,7 +43,7 @@ export default function DashboardLayout({
   // If not authenticated, block dashboard access completely and redirect
   if (!user) {
     return (
-      <div className="h-screen w-full flex flex-col items-center justify-center bg-[#090b14] text-white">
+      <div className="portal-shell portal-business h-screen w-full flex flex-col items-center justify-center bg-[#090b14] text-white">
         <Loader2 className="w-8 h-8 animate-spin text-[#f0449b] mb-3" />
         <p className="text-sm text-slate-400">Redirecting to login...</p>
       </div>
@@ -52,7 +52,7 @@ export default function DashboardLayout({
 
   return (
     <SidebarProvider>
-      <div className="dashboard-dark-scope h-screen flex overflow-hidden bg-[#071023] text-white">
+      <div className="portal-shell portal-business h-screen flex overflow-hidden bg-[#071023]">
         <Sidebar />
         <div className="flex flex-col flex-1 w-0 min-w-0 overflow-hidden">
           <Navbar />

@@ -123,7 +123,14 @@ export function SocialConnectivityModal({
     const liError = params.get("linkedin_error");
 
     if (igConnected || fbConnected || liConnected) {
-      const platformName = igConnected ? "Instagram" : fbConnected ? "Facebook" : "LinkedIn";
+      const platformName =
+        fbConnected && igConnected
+          ? "Facebook & linked Instagram"
+          : igConnected
+          ? "Instagram"
+          : fbConnected
+          ? "Facebook"
+          : "LinkedIn";
       setSuccessNotice(`${platformName} successfully authorized and connected!`);
       setInfoNotice(null);
       loadStatus();
