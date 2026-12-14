@@ -557,6 +557,27 @@ export default function AICalendarPage() {
     }
   };
 
+  // Clear purple highlight / remove all scheduled items for selected day
+  const handleClearSelectedDay = async () => {
+    if (selectedDay === null) return;
+    const dayItems = itemsByDay[selectedDay] || [];
+    if (dayItems.length > 0) {
+      if (!confirm(`Remove ${dayItems.length} scheduled item(s) on Day ${selectedDay}?`)) {
+        return;
+      }
+      try {
+        await Promise.all(dayItems.map((item) => contentService.deleteContent(item._id)));
+        const idsToRemove = new Set(dayItems.map((item) => item._id));
+        setContents((prev) => prev.filter((c) => !idsToRemove.has(c._id)));
+        setSelectedDay(null);
+      } catch (e) {
+        console.error(e);
+      }
+    } else {
+      setSelectedDay(null);
+    }
+  };
+
   // Delete scheduled content
   const handleDeleteContent = async (id: string) => {
     if (!confirm("Are you sure you want to remove this scheduled item?")) return;
@@ -687,27 +708,30 @@ export default function AICalendarPage() {
       {/* ──────────────────────────────────────────────────
           TOP HEADER MATCHING IMAGE 3 GRADIENT & BROAD DESKTOP WIDTH
          ────────────────────────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-white/10 max-w-4xl sm:max-w-5xl mx-auto">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-white/10 w-full">
         <div className="flex items-center gap-3.5 animate-in fade-in slide-in-from-left-4 duration-500">
-          <Link
-            href="/dashboard"
-            className="w-10 h-10 rounded-full bg-[#181d30] border border-white/10 flex items-center justify-center text-white hover:bg-white/10 hover:border-white/20 hover:scale-110 transition-all duration-300 cursor-pointer shrink-0 shadow-sm group"
-            title="Back to Dashboard"
-          >
-            <ChevronLeft className="w-5 h-5 transition-transform duration-300 group-hover:-translate-x-0.5" />
-          </Link>
-          <h1 className="text-2xl sm:text-3xl font-medium tracking-tight whitespace-nowrap">
-            <span className="text-white">Calender & </span>
-            <span
-              className="font-medium bg-clip-text text-transparent animate-in fade-in slide-in-from-right-2 duration-700"
-              style={{
-                backgroundImage: 'linear-gradient(90deg, #fc9a5d 0%, #f0449b 33%, #be32ff 66%, #7d36fa 100%)',
-                animationDelay: "200ms"
-              }}
-            >
-              Plan Content
-            </span>
-          </h1>
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#8b5cf6] via-[#c026d3] to-[#ec4899] p-[1px] shadow-[0_6px_22px_rgba(168,85,247,0.35)] shrink-0">
+            <div className="w-full h-full rounded-[15px] bg-[#0b1022] flex items-center justify-center">
+              <CalendarIcon className="w-5 h-5 text-[#a855f7]" />
+            </div>
+          </div>
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight whitespace-nowrap">
+              <span className="text-white">Calendar &amp; </span>
+              <span
+                className="font-semibold bg-clip-text text-transparent animate-in fade-in slide-in-from-right-2 duration-700"
+                style={{
+                  backgroundImage: 'linear-gradient(90deg, #fc9a5d 0%, #f0449b 33%, #be32ff 66%, #7d36fa 100%)',
+                  animationDelay: "200ms"
+                }}
+              >
+                Plan Content
+              </span>
+            </h1>
+            <p className="mt-1 text-slate-400 text-xs sm:text-sm">
+              Schedule and manage your AI-generated posts and reels
+            </p>
+          </div>
         </div>
       </div>
 
@@ -803,6 +827,17 @@ export default function AICalendarPage() {
               >
                 Today
               </button>
+              {selectedDay !== null && (
+                <button
+                  type="button"
+                  onClick={handleClearSelectedDay}
+                  title="Remove purple highlight / clear scheduled items for selected day"
+                  className="inline-flex items-center gap-1 px-2.5 h-8 rounded-xl bg-red-500/10 border border-red-500/25 text-red-300 hover:text-white hover:bg-red-500/25 text-xs font-medium transition-all duration-200 cursor-pointer ml-1"
+                >
+                  <X className="w-3.5 h-3.5" />
+                  Clear Day
+                </button>
+              )}
             </div>
           </div>
 

@@ -1,25 +1,82 @@
 "use client";
 
-import { useState, useCallback } from "react";
-import { ReelMakerForm } from "@/components/reel/ReelMakerForm";
+import { useState, useCallback, useEffect } from "react";
+import { SimpleReelPrompt, AspectRatioOption } from "@/components/reel/SimpleReelPrompt";
+import { MyReelsTab } from "@/components/reel/MyReelsTab";
 import { ReelGenerationProgress } from "@/components/reel/ReelGenerationProgress";
-import { ReelResult } from "@/components/reel/ReelResult";
+import { SimpleReelPlayer, SimpleCaptionCard } from "@/components/reel/SimpleReelResult";
 import { reelService } from "@/services/reel.service";
 import { GenerateReelRequest, ReelJobStatus } from "@/types/reel";
-import { Sparkles, Video } from "lucide-react";
+import { Sparkles, Video, Film } from "lucide-react";
 import { InsufficientCreditsAlert } from "@/components/ui/InsufficientCreditsAlert";
 
 type PageState = "form" | "generating" | "result";
+type ActiveTab = "create" | "my-reels";
+
+const STUDIO_STORAGE_KEY = "create_reel_studio_state_v1";
 
 export default function CreateReelPage() {
+  const [activeTab, setActiveTab] = useState<ActiveTab>("create");
+  const [prompt, setPrompt] = useState("");
+  const [aspectRatio, setAspectRatio] = useState<AspectRatioOption>("9:16");
   const [pageState, setPageState] = useState<PageState>("form");
   const [activeJobId, setActiveJobId] = useState<string | null>(null);
   const [completedResult, setCompletedResult] = useState<ReelJobStatus | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [hasInsufficientCredits, setHasInsufficientCredits] = useState(false);
+  const [myReelsRefresh, setMyReelsRefresh] = useState(0);
+  const [lastRequest, setLastRequest] = useState<GenerateReelRequest | null>(null);
+  const [hydrated, setHydrated] = useState(false);
+
+  // Restore state on mount so navigating away and returning keeps the prompt/reel
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(STUDIO_STORAGE_KEY);
+      if (raw) {
+        const saved = JSON.parse(raw);
+        if (typeof saved.prompt === "string") setPrompt(saved.prompt);
+        if (saved.aspectRatio === "9:16" || saved.aspectRatio === "1:1" || saved.aspectRatio === "16:9") {
+          setAspectRatio(saved.aspectRatio);
+        }
+        if (saved.lastRequest) setLastRequest(saved.lastRequest);
+        if (saved.pageState === "generating" && saved.activeJobId) {
+          setActiveJobId(saved.activeJobId);
+          setPageState("generating");
+        } else if (saved.pageState === "result" && saved.completedResult) {
+          setCompletedResult(saved.completedResult);
+          setPageState("result");
+        }
+      }
+    } catch {
+      // Ignore storage parse errors
+    } finally {
+      setHydrated(true);
+    }
+  }, []);
+
+  // Persist studio state whenever it changes after initial hydration
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      sessionStorage.setItem(
+        STUDIO_STORAGE_KEY,
+        JSON.stringify({
+          prompt,
+          aspectRatio,
+          pageState,
+          activeJobId,
+          completedResult,
+          lastRequest,
+        })
+      );
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [hydrated, prompt, aspectRatio, pageState, activeJobId, completedResult, lastRequest]);
 
   const handleGenerate = async (request: GenerateReelRequest) => {
+    setLastRequest(request);
     setIsLoading(true);
     setError(null);
     setHasInsufficientCredits(false);
@@ -35,7 +92,11 @@ export default function CreateReelPage() {
       if (err?.response?.status === 402 || err?.message?.toLowerCase().includes("credit")) {
         setHasInsufficientCredits(true);
       } else {
-        setError(err?.response?.data?.detail || err.message || "An error occurred while connecting to the API.");
+        setError(
+          err?.response?.data?.detail ||
+            err.message ||
+            "An error occurred while connecting to the API."
+        );
       }
     } finally {
       setIsLoading(false);
@@ -46,6 +107,7 @@ export default function CreateReelPage() {
     setActiveJobId(null);
     setCompletedResult(status);
     setPageState("result");
+    setMyReelsRefresh((n) => n + 1);
     window.dispatchEvent(new Event("credit-update"));
   }, []);
 
@@ -63,6 +125,36 @@ export default function CreateReelPage() {
     setPageState("form");
   };
 
+  const handleNewReel = () => {
+    setPrompt("");
+    setLastRequest(null);
+    handleReset();
+    try {
+      sessionStorage.removeItem(STUDIO_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
+  const handleRegenerate = () => {
+    if (!lastRequest || isLoading) return;
+    const cleanPrompt = prompt.trim();
+    const updatedRequest: GenerateReelRequest = cleanPrompt
+      ? {
+          ...lastRequest,
+          prompt: cleanPrompt,
+          custom_prompt: cleanPrompt,
+          product_name: cleanPrompt.slice(0, 60),
+          product_description: cleanPrompt,
+          aspect_ratio: aspectRatio,
+        }
+      : {
+          ...lastRequest,
+          aspect_ratio: aspectRatio,
+        };
+    handleGenerate(updatedRequest);
+  };
+
   return (
     <div className="relative mx-auto max-w-7xl px-3 sm:px-6 py-6 min-h-screen transition-colors">
       {/* Subtle Ambient Header Glow */}
@@ -71,10 +163,8 @@ export default function CreateReelPage() {
         <div className="absolute top-1/3 right-1/6 w-80 h-80 rounded-full bg-fuchsia-600/10 blur-[140px]" />
       </div>
 
-      {/* ──────────────────────────────────────────────
-          Top Header: Animated Studio Title & Theme Switcher
-         ────────────────────────────────────────────── */}
-      <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-white/10 pb-5 animate-in fade-in slide-in-from-top-2 duration-300">
+      {/* Top Header + Tab Switcher */}
+      <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-white/10 pb-5">
         <div className="flex items-start sm:items-center gap-3.5">
           <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#8b5cf6] via-[#c026d3] to-[#ec4899] p-[1px] shadow-[0_6px_22px_rgba(168,85,247,0.35)] shrink-0">
             <div className="w-full h-full rounded-[15px] bg-white dark:bg-[#0b1022] flex items-center justify-center">
@@ -89,72 +179,148 @@ export default function CreateReelPage() {
                   Reel
                 </span>
               </h1>
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-purple-500/15 border border-purple-400/30 text-[10px] font-semibold text-purple-300 tracking-wide">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-purple-500/15 border border-purple-400/30 text-[10px] font-semibold text-purple-600 dark:text-purple-300 tracking-wide">
                 <Sparkles className="w-3 h-3 text-fuchsia-400 animate-pulse" />
                 AI Studio
               </span>
             </div>
-            <p className="mt-1 text-slate-500 dark:text-slate-400 font-normal text-xs sm:text-sm flex items-center gap-1.5">
-              <span>Turn your product into a captivating reel with AI</span>
+            <p className="mt-1 text-slate-500 dark:text-slate-400 font-normal text-xs sm:text-sm">
+              Enter a prompt, click Generate, and get a ready-to-use 9:16 reel
             </p>
           </div>
         </div>
-      </div>
 
-      {hasInsufficientCredits && <InsufficientCreditsAlert />}
-
-      {/* Error Banner */}
-      {error && (
-        <div className="mb-6 rounded-2xl bg-red-500/10 p-4 text-sm text-red-500 dark:text-red-400 border border-red-500/20 flex items-start gap-3 shadow-md">
-          <svg className="w-5 h-5 flex-shrink-0 mt-0.5 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <div className="flex-1">
-            <strong className="block font-bold mb-0.5">Generation Failed</strong>
-            {error}
-          </div>
+        {/* Create Reel / My Reels Tabs */}
+        <div className="inline-flex items-center rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-100/80 dark:bg-[#0d1123] p-1 self-start sm:self-auto">
           <button
             type="button"
-            onClick={() => setError(null)}
-            className="flex-shrink-0 text-red-400 hover:text-red-600 transition-colors cursor-pointer"
+            onClick={() => setActiveTab("create")}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+              activeTab === "create"
+                ? "bg-gradient-to-r from-[#8b5cf6] to-[#d946ef] text-white shadow-md"
+                : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+            }`}
           >
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
+            <Sparkles className="w-4 h-4" />
+            Create Reel
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("my-reels")}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+              activeTab === "my-reels"
+                ? "bg-gradient-to-r from-[#8b5cf6] to-[#d946ef] text-white shadow-md"
+                : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+            }`}
+          >
+            <Film className="w-4 h-4" />
+            My Reels
           </button>
         </div>
-      )}
+      </div>
 
-      {/* FORM STATE */}
-      {pageState === "form" && (
-        <ReelMakerForm onGenerate={handleGenerate} isLoading={isLoading} />
-      )}
+      {/* TAB 1: CREATE REEL */}
+      {activeTab === "create" && (
+        <>
+          {hasInsufficientCredits && <InsufficientCreditsAlert />}
 
-      {/* GENERATING STATE */}
-      {pageState === "generating" && activeJobId && (
-        <div className="max-w-2xl mx-auto py-8">
-          <ReelGenerationProgress
-            jobId={activeJobId}
-            onComplete={handleJobComplete}
-            onError={handleJobError}
-          />
-          <div className="mt-6 text-center">
-            <button
-              type="button"
-              onClick={handleReset}
-              className="text-xs font-bold text-slate-500 dark:text-slate-400 hover:text-red-500 transition-colors underline underline-offset-4 cursor-pointer"
-            >
-              Cancel &amp; Start Over
-            </button>
+          {error && (
+            <div className="mb-6 rounded-2xl bg-red-500/10 p-4 text-sm text-red-500 dark:text-red-400 border border-red-500/20 flex items-start gap-3 shadow-md">
+              <div className="flex-1">
+                <strong className="block font-bold mb-0.5">Generation Failed</strong>
+                {error}
+              </div>
+              <button
+                type="button"
+                onClick={() => setError(null)}
+                className="flex-shrink-0 text-red-400 hover:text-red-600 transition-colors cursor-pointer text-xs font-semibold"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {/* Left: Prompt Box + Caption & Hashtags (when ready) */}
+            <div className="lg:col-span-7 space-y-5">
+              <SimpleReelPrompt
+                prompt={prompt}
+                onPromptChange={setPrompt}
+                aspectRatio={aspectRatio}
+                onAspectRatioChange={setAspectRatio}
+                onGenerate={handleGenerate}
+                isLoading={isLoading || pageState === "generating"}
+              />
+              {pageState === "result" && completedResult && (
+                <SimpleCaptionCard result={completedResult} />
+              )}
+            </div>
+
+            {/* Right: Dynamic Empty / Live Progress / Ready Video Player */}
+            <div className="lg:col-span-5">
+              {pageState === "generating" && activeJobId ? (
+                <div className="space-y-4">
+                  <ReelGenerationProgress
+                    jobId={activeJobId}
+                    aspectRatio={aspectRatio}
+                    onComplete={handleJobComplete}
+                    onError={handleJobError}
+                  />
+                  <div className="text-center">
+                    <button
+                      type="button"
+                      onClick={handleReset}
+                      className="text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-red-500 transition-colors underline underline-offset-4 cursor-pointer"
+                    >
+                      Cancel &amp; Start Over
+                    </button>
+                  </div>
+                </div>
+              ) : pageState === "result" && completedResult ? (
+                <SimpleReelPlayer
+                  result={completedResult}
+                  aspectRatio={aspectRatio}
+                  onRegenerate={lastRequest ? handleRegenerate : undefined}
+                  onNewReel={handleNewReel}
+                  isRegenerating={isLoading}
+                />
+              ) : (
+                <div className="rounded-3xl border border-slate-200 dark:border-white/10 bg-white/60 dark:bg-[#0d1123]/80 p-5 flex flex-col items-center justify-center">
+                  <div
+                    className={`w-full ${
+                      aspectRatio === "1:1"
+                        ? "max-w-[340px] aspect-square"
+                        : aspectRatio === "16:9"
+                          ? "max-w-full aspect-video"
+                          : "max-w-[270px] aspect-[9/16]"
+                    } rounded-2xl border border-dashed border-slate-300 dark:border-white/15 bg-slate-50/70 dark:bg-[#070b18]/90 flex flex-col items-center justify-center p-6 text-center transition-all`}
+                  >
+                    <div className="w-12 h-12 rounded-2xl bg-purple-500/15 border border-purple-500/20 flex items-center justify-center mb-3">
+                      <Video className="w-6 h-6 text-purple-500 dark:text-purple-400" />
+                    </div>
+                    <p className="text-sm font-semibold text-slate-800 dark:text-white">
+                      Ready-to-Use {aspectRatio} Reel
+                    </p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
+                      Write your prompt on the left and click Generate Reel. Your video will appear here.
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
-        </div>
+        </>
       )}
 
-      {/* RESULT STATE */}
-      {pageState === "result" && completedResult && (
-        <div className="py-2">
-          <ReelResult result={completedResult} onReset={handleReset} />
-        </div>
+      {/* TAB 2: MY REELS */}
+      {activeTab === "my-reels" && (
+        <MyReelsTab
+          refreshTrigger={myReelsRefresh}
+          onCreateNew={() => {
+            setActiveTab("create");
+            setPageState("form");
+          }}
+        />
       )}
     </div>
   );
