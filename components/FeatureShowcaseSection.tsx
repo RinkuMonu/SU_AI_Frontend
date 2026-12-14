@@ -1,3 +1,7 @@
+'use client';
+
+import { motion } from 'framer-motion';
+
 type FeatureShowcaseKey =
   | 'ai-ads'
   | 'ai-avatar'
@@ -302,9 +306,15 @@ export function FeatureShowcaseSection({
           </div>
           <div className="relative grid grid-cols-1 min-[440px]:grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4 lg:gap-6">
             {content.items.map((item, index) => (
-              <article
+              <motion.article
                 key={item.category}
-                className="mx-auto w-full max-w-[270px] sm:max-w-[250px] rounded-[24px] border border-white/25 hover:border-indigo-400/50 bg-slate-950 p-1.5 shadow-[0_18px_45px_rgba(0,0,0,0.4)] hover:shadow-[0_25px_55px_rgba(0,0,0,0.6)] transition-all duration-300 hover:-translate-y-2 cursor-pointer group sm:rounded-[30px] sm:p-2"
+                initial={{ opacity: 0, y: 24, scale: 0.96 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: false, amount: 0.15 }}
+                transition={{ duration: 0.45, delay: index * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                whileHover={{ y: -8, scale: 1.03, rotateX: 3, rotateY: -3 }}
+                style={{ transformPerspective: 1000 }}
+                className="relative mx-auto w-full max-w-[270px] sm:max-w-[250px] rounded-[24px] border border-white/25 hover:border-indigo-400/70 bg-slate-950 p-1.5 shadow-[0_18px_45px_rgba(0,0,0,0.4)] hover:shadow-[0_25px_55px_rgba(99,102,241,0.35)] transition-all duration-300 cursor-pointer group sm:rounded-[30px] sm:p-2"
               >
                 <div className="relative flex min-h-[240px] flex-col overflow-hidden rounded-[19px] bg-white sm:min-h-[330px] sm:rounded-[23px]">
                   <div className="relative flex items-center justify-center px-3 pt-3 sm:px-4 sm:pt-4">
@@ -345,21 +355,37 @@ export function FeatureShowcaseSection({
                     </div>
                   </div>
                 </div>
-              </article>
+              </motion.article>
             ))}
           </div>
         </div>
 
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {content.items.map((item, index) => (
-            <article
+            <motion.article
               key={item.category}
-              className={`rounded-2xl border p-5 transition-all duration-300 hover:shadow-xl hover:-translate-y-1.5 cursor-pointer group sm:p-6 ${
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: false, amount: 0.15 }}
+              transition={{ duration: 0.4, delay: index * 0.08, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ y: -6, scale: 1.02, rotateX: 2, rotateY: -2 }}
+              style={{ transformPerspective: 1000 }}
+              className={`relative overflow-hidden rounded-2xl border p-5 transition-all duration-300 hover:shadow-[0_18px_40px_-10px_rgba(99,102,241,0.3)] cursor-pointer group sm:p-6 ${
                 dark
-                  ? 'border-white/10 bg-[#0d1322] hover:border-indigo-400/50 hover:bg-[#121a30]'
+                  ? 'border-white/10 bg-[#0d1322] hover:border-indigo-400/60 hover:bg-[#121a30]'
                   : 'border-slate-200 hover:border-indigo-300 bg-[#faf9f6] hover:bg-white'
               }`}
             >
+              {/* Border Glow on Hover */}
+              <div className="pointer-events-none absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 ring-2 ring-inset ring-indigo-400/40" />
+              {/* Gradient Flow Top Line */}
+              <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-indigo-500 via-purple-500 to-cyan-400 opacity-60 group-hover:opacity-100 overflow-hidden">
+                <motion.div
+                  animate={{ x: ['-100%', '200%'] }}
+                  transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut', delay: index * 0.35, repeatDelay: 0.8 }}
+                  className="w-1/2 h-full bg-gradient-to-r from-transparent via-white/80 to-transparent"
+                />
+              </div>
               <span
                 className="mb-3 inline-flex rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider"
                 style={{ color: content.accent, backgroundColor: `${content.accent}18` }}
@@ -373,7 +399,7 @@ export function FeatureShowcaseSection({
                 {item.description}
               </p>
               <span className="mt-4 block text-[10px] font-medium uppercase tracking-wider text-slate-400">Concept 0{index + 1}</span>
-            </article>
+            </motion.article>
           ))}
         </div>
       </div>

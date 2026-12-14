@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { motion } from 'framer-motion';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { Button } from '@/components/ui/button';
@@ -237,7 +238,12 @@ export default function MarketingAgentPage() {
       <Navbar />
 
       {/* 1. Hero Section - Shifted Up with Balanced Padding */}
-      <section className="relative pt-24 sm:pt-28 lg:pt-28 pb-12 lg:pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto overflow-hidden">
+      <motion.section
+        initial={{ opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        className="relative pt-24 sm:pt-28 lg:pt-28 pb-12 lg:pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto overflow-hidden"
+      >
         {/* Glow ambient background lights */}
         <div className="absolute top-10 left-1/2 -translate-x-1/2 w-[750px] h-[550px] bg-gradient-to-tr from-indigo-600/25 via-purple-600/20 to-blue-500/20 blur-[150px] rounded-full pointer-events-none -z-10" />
         <div className="absolute top-1/3 right-10 w-[450px] h-[450px] bg-cyan-500/15 blur-[130px] rounded-full pointer-events-none -z-10" />
@@ -315,23 +321,31 @@ export default function MarketingAgentPage() {
           </div>
 
           {/* Metrics Pill Grid */}
-          <div className="grid grid-cols-2 md:grid-cols-4 max-w-4xl mx-auto rounded-2xl bg-slate-900/60 border border-slate-800/80 p-2 sm:p-3 backdrop-blur-xl">
-            <div className="flex flex-col items-center justify-center p-3 border-r border-b md:border-b-0 border-slate-800/80">
-              <span className="text-xl sm:text-2xl md:text-3xl font-semibold text-indigo-400 tracking-tight">24/7</span>
-              <span className="text-xs text-slate-400 font-medium mt-1">Autonomous Execution</span>
-            </div>
-            <div className="flex flex-col items-center justify-center p-3 border-b md:border-b-0 md:border-r border-slate-800/80">
-              <span className="text-xl sm:text-2xl md:text-3xl font-semibold text-emerald-400 tracking-tight">4.8x+</span>
-              <span className="text-xs text-slate-400 font-medium mt-1">Average Meta ROAS</span>
-            </div>
-            <div className="flex flex-col items-center justify-center p-3 border-r border-slate-800/80">
-              <span className="text-xl sm:text-2xl md:text-3xl font-semibold text-purple-400 tracking-tight">100+</span>
-              <span className="text-xs text-slate-400 font-medium mt-1">Indian Festivals Tracked</span>
-            </div>
-            <div className="flex flex-col items-center justify-center p-3">
-              <span className="text-xl sm:text-2xl md:text-3xl font-semibold text-cyan-400 tracking-tight">0</span>
-              <span className="text-xs text-slate-400 font-medium mt-1">Agency Fees Needed</span>
-            </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 max-w-4xl mx-auto rounded-2xl bg-slate-900/60 border border-slate-800/80 p-3 backdrop-blur-xl">
+            {[
+              { value: '24/7', label: 'Autonomous Execution', color: 'text-indigo-400' },
+              { value: '4.8x+', label: 'Average Meta ROAS', color: 'text-emerald-400' },
+              { value: '100+', label: 'Indian Festivals Tracked', color: 'text-purple-400' },
+              { value: '0', label: 'Agency Fees Needed', color: 'text-cyan-400' },
+            ].map((stat, idx) => (
+              <motion.div
+                key={stat.label}
+                initial={{ opacity: 0, y: 18, scale: 0.94 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: false, amount: 0.2 }}
+                transition={{ duration: 0.45, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                whileHover={{ y: -5, scale: 1.04, rotateX: 4, rotateY: -4 }}
+                style={{ transformPerspective: 900 }}
+                className="flex flex-col items-center justify-center p-3 rounded-xl border border-slate-800/70 hover:border-indigo-400/60 bg-white/[0.02] hover:bg-white/[0.05] hover:shadow-[0_14px_35px_-8px_rgba(99,102,241,0.3)] transition-all cursor-default"
+              >
+                <span className={`text-xl sm:text-2xl md:text-3xl font-semibold ${stat.color} tracking-tight`}>
+                  {stat.value}
+                </span>
+                <span className="text-xs text-slate-400 font-medium mt-1">
+                  {stat.label}
+                </span>
+              </motion.div>
+            ))}
           </div>
         </div>
 
@@ -468,10 +482,17 @@ export default function MarketingAgentPage() {
             </div>
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* 2. Interactive Industry Playbooks (Simulator) */}
-      <section id="interactive-simulator" className="py-20 lg:py-24 bg-[#050811] border-y border-slate-800/80 relative">
+      <motion.section
+        id="interactive-simulator"
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: false, amount: 0.12 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        className="py-20 lg:py-24 bg-[#050811] border-y border-slate-800/80 relative"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <div className="text-center max-w-3xl mx-auto mb-12">
@@ -661,10 +682,16 @@ export default function MarketingAgentPage() {
           </div>
 
         </div>
-      </section>
+      </motion.section>
 
       {/* 3. Deep Capabilities Grid */}
-      <section className="py-20 lg:py-28 bg-[#070B14] relative">
+      <motion.section
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: false, amount: 0.12 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        className="py-20 lg:py-28 bg-[#070B14] relative"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <div className="text-center max-w-3xl mx-auto mb-14">
@@ -763,10 +790,16 @@ export default function MarketingAgentPage() {
           </div>
 
         </div>
-      </section>
+      </motion.section>
 
       {/* 4. Real-time Closed-Loop Analytics Showcase */}
-      <section className="py-20 lg:py-24 bg-[#050811] border-t border-slate-800/80 relative overflow-hidden">
+      <motion.section
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: false, amount: 0.12 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        className="py-20 lg:py-24 bg-[#050811] border-t border-slate-800/80 relative overflow-hidden"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-12 gap-12 items-center">
             
@@ -818,7 +851,13 @@ export default function MarketingAgentPage() {
             </div>
 
             <div className="lg:col-span-6">
-              <div className="relative rounded-3xl overflow-hidden border border-slate-700/80 shadow-2xl bg-slate-950 p-2 sm:p-3">
+              <div className="relative rounded-3xl overflow-hidden border border-slate-700/80 hover:border-emerald-400/60 shadow-2xl hover:shadow-[0_24px_70px_rgba(16,185,129,0.28)] hover:-translate-y-1.5 transition-all duration-300 bg-slate-950 p-2 sm:p-3 group">
+                {/* Gradient Flow Shimmer */}
+                <motion.div
+                  animate={{ x: ['-100%', '200%'] }}
+                  transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut', repeatDelay: 1.2 }}
+                  className="pointer-events-none absolute inset-y-0 w-24 bg-gradient-to-r from-transparent via-emerald-400/20 to-transparent skew-x-[-18deg] z-10"
+                />
                 <Image 
                   src="/images/business-analytics-dashboard.jpg" 
                   alt="DhandaGrow Marketing Analytics Dashboard" 
@@ -846,10 +885,16 @@ export default function MarketingAgentPage() {
 
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* 5. Frequently Asked Questions */}
-      <section className="py-20 lg:py-24 bg-[#070B14] relative">
+      <motion.section
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: false, amount: 0.12 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        className="py-20 lg:py-24 bg-[#070B14] relative"
+      >
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <span className="text-xs font-semibold uppercase tracking-wider text-indigo-400">
@@ -891,14 +936,20 @@ export default function MarketingAgentPage() {
             })}
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* 6. Standard Connected Feature Showcases */}
       <FeatureShowcaseSection feature="marketing-agent" dark />
       <FeatureExpansionSections feature="marketing-agent" hideFaqs />
 
       {/* 7. Final High-Impact CTA */}
-      <section className="py-20 lg:py-24 bg-gradient-to-b from-[#070B14] to-[#04070D] text-center text-white relative overflow-hidden border-t border-slate-800/80">
+      <motion.section
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: false, amount: 0.12 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        className="py-20 lg:py-24 bg-gradient-to-b from-[#070B14] to-[#04070D] text-center text-white relative overflow-hidden border-t border-slate-800/80"
+      >
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-indigo-600/15 blur-[140px] rounded-full pointer-events-none -z-10" />
 
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -942,7 +993,7 @@ export default function MarketingAgentPage() {
             </span>
           </div>
         </div>
-      </section>
+      </motion.section>
 
       <Footer />
     </main>

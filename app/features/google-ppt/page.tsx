@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { cn } from '@/lib/utils';
@@ -525,59 +526,188 @@ export default function GooglePPTPage() {
       <Navbar />
 
       {/* Hero Section */}
-      <section className="pt-24 sm:pt-28 lg:pt-32 pb-10 sm:pb-14 lg:pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto overflow-hidden text-center relative">
-        <div className="absolute top-0 right-0 w-[550px] h-[550px] bg-amber-400/10 blur-[100px] rounded-full pointer-events-none -z-10" />
-        <div className="absolute top-1/2 left-0 w-[500px] h-[500px] bg-orange-400/10 blur-[100px] rounded-full pointer-events-none -z-10" />
+      <motion.section className="pt-24 sm:pt-28 lg:pt-32 pb-10 sm:pb-14 lg:pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto overflow-hidden relative">
+        <motion.div
+          animate={{ scale: [1, 1.08, 1], opacity: [0.4, 0.7, 0.4] }}
+          transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
+          className="absolute top-0 right-0 w-[550px] h-[550px] bg-amber-400/15 blur-[110px] rounded-full pointer-events-none -z-10"
+        />
+        <motion.div
+          animate={{ scale: [1, 1.1, 1], opacity: [0.35, 0.65, 0.35] }}
+          transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut', delay: 1.5 }}
+          className="absolute top-1/2 left-0 w-[500px] h-[500px] bg-orange-400/15 blur-[110px] rounded-full pointer-events-none -z-10"
+        />
+
+        <div className="relative z-10 grid lg:grid-cols-12 gap-10 lg:gap-8 items-center mb-10 sm:mb-12">
+          {/* Left Column: Text & CTAs */}
+          <motion.div
+            initial={{ opacity: 0, x: -40 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-6 flex flex-col items-center lg:items-start text-center lg:text-left"
+          >
+            {/* Badge */}
+            <div className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-white dark:bg-white/10 border border-amber-200 dark:border-amber-400/30 mb-5 sm:mb-6 shadow-xs max-w-full">
+              <Presentation className="w-4 h-4 text-amber-600 dark:text-amber-300 shrink-0" />
+              <span className="text-[11px] sm:text-xs font-bold text-amber-800 dark:text-amber-200 uppercase tracking-widest">Google PPT &amp; AI Slides</span>
+            </div>
+
+            <h1 className="text-[28px] min-[375px]:text-3xl sm:text-4xl lg:text-[44px] xl:text-[50px] font-extrabold mb-4 sm:mb-5 tracking-tight leading-[1.12] text-slate-900 dark:text-white">
+              Create Stunning <br className="hidden sm:inline" />
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-500 via-orange-500 to-purple-600">Google PPT &amp; Slides</span> <br className="hidden sm:inline" />
+              with <span className="relative inline-block">AI.<span className="absolute left-0 -bottom-1 w-full h-1.5 rounded-full bg-gradient-to-r from-purple-500 to-orange-500" /></span>
+            </h1>
+
+            <p className="text-sm sm:text-base lg:text-[17px] text-slate-600 dark:text-slate-200 leading-relaxed mb-6 sm:mb-8 font-medium max-w-xl">
+              Generate complete business presentations, investor pitch decks, and sales slides in seconds. Fully editable and exportable directly to Google Slides and Microsoft PowerPoint.
+            </p>
+
+            {/* CTA Buttons */}
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3 sm:gap-4 mb-6 sm:mb-8 w-full sm:w-auto max-w-md sm:max-w-none">
+              <button
+                type="button"
+                onClick={handlePreviewClick}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 h-auto min-h-12 sm:min-h-13 py-3 px-5 sm:px-7 text-sm sm:text-base rounded-full bg-gradient-to-r from-[#FF6B00] via-[#E11D48] to-[#9333EA] text-white font-bold shadow-[0_12px_30px_-6px_rgba(255,107,0,0.45)] hover:shadow-[0_16px_36px_-6px_rgba(255,107,0,0.55)] select-none cursor-pointer hover:opacity-95 active:scale-95 transition-all whitespace-normal text-center"
+              >
+                <Sparkles className="w-4 h-4 text-amber-200 fill-amber-200 shrink-0" />
+                <span>Generate Google PPT Free</span>
+                <ArrowRight className="w-4 h-4 shrink-0" />
+              </button>
+              <Link
+                href="/download"
+                className="inline-flex items-center justify-center gap-2 w-full sm:w-auto h-auto min-h-12 sm:min-h-13 py-3 px-6 sm:px-7 text-sm sm:text-base rounded-full bg-white border border-slate-200 hover:bg-amber-50/90 hover:border-amber-300 text-slate-800 hover:text-amber-800 font-semibold shadow-xs hover:shadow-md hover:-translate-y-0.5 active:scale-95 transition-all whitespace-normal text-center cursor-pointer"
+              >
+                <span className="text-[11px]">▶</span>
+                <span>Get the App</span>
+              </Link>
+            </div>
+
+            {/* Checkmarks Line */}
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 text-xs sm:text-sm text-slate-700 font-semibold">
+              {['No credit card required', '100% Editable in Google Slides', 'Supports Hindi, Hinglish & English'].map((item) => (
+                <div key={item} className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 border border-slate-200/80 shadow-xs">
+                  <span className="w-4 h-4 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[10px] font-bold">✓</span>
+                  <span>{item}</span>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+
+          {/* Right Column: Floating Laptop & 3D Badges */}
+          <motion.div
+            initial={{ opacity: 0, x: 40 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.65, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-6 relative flex items-center justify-center pt-4 lg:pt-0"
+          >
+            {/* Orbital Ring */}
+            <motion.div
+              animate={{ rotate: 360 }}
+              transition={{ duration: 30, repeat: Infinity, ease: 'linear' }}
+              className="hidden sm:block absolute w-[92%] h-[92%] rounded-full border border-dashed border-amber-400/30 pointer-events-none"
+            />
+
+            {/* Floating Google Slides Icon */}
+            <motion.div
+              animate={{ y: [0, -10, 0], rotate: [-6, 4, -6] }}
+              transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
+              className="hidden sm:flex absolute -top-4 left-4 sm:left-8 z-20 w-12 h-14 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 shadow-[0_12px_25px_rgba(245,158,11,0.35)] items-center justify-center border border-white/40"
+            >
+              <Presentation className="w-6 h-6 text-white" />
+            </motion.div>
+
+            {/* Floating AI Powered Pill */}
+            <motion.div
+              animate={{ y: [0, 8, 0] }}
+              transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut', delay: 0.5 }}
+              className="hidden sm:flex absolute -top-2 right-4 sm:right-8 z-20 items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/95 backdrop-blur-md border border-purple-200/80 shadow-[0_10px_25px_rgba(147,51,234,0.18)]"
+            >
+              <Zap className="w-3.5 h-3.5 text-purple-600 fill-purple-600" />
+              <span className="text-xs font-extrabold text-slate-800">AI Powered</span>
+            </motion.div>
+
+            {/* Floating PowerPoint P Badge */}
+            <motion.div
+              animate={{ y: [0, -8, 0], rotate: [4, -4, 4] }}
+              transition={{ duration: 4.8, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
+              className="hidden sm:flex absolute top-1/2 -right-2 sm:-right-4 z-20 w-11 h-11 rounded-2xl bg-gradient-to-br from-orange-500 to-rose-600 shadow-[0_12px_25px_rgba(225,29,72,0.35)] items-center justify-center border border-white/40 text-white font-black text-lg"
+            >
+              P
+            </motion.div>
+
+            {/* Floating Checklist Card */}
+            <motion.div
+              animate={{ y: [0, 7, 0] }}
+              transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 0.8 }}
+              className="hidden sm:flex flex-col gap-1.5 absolute -bottom-3 left-2 sm:left-4 z-20 px-3.5 py-2.5 rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-[0_14px_30px_rgba(15,23,42,0.12)]"
+            >
+              {['Modern Templates', 'Smart Design', 'Instant Download'].map((item) => (
+                <div key={item} className="flex items-center gap-2 text-[11px] font-bold text-slate-700">
+                  <span className="w-4 h-4 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center text-[9px]">✓</span>
+                  <span>{item}</span>
+                </div>
+              ))}
+            </motion.div>
+
+            {/* Laptop Screen Mockup */}
+            <motion.div
+              animate={{ y: [0, -6, 0] }}
+              transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+              className="relative w-full max-w-[480px] rounded-2xl sm:rounded-3xl bg-slate-900 p-2 sm:p-2.5 shadow-[0_25px_60px_-15px_rgba(15,23,42,0.35)] border border-slate-700/80"
+            >
+              <div className="rounded-xl sm:rounded-2xl overflow-hidden bg-white">
+                {/* Browser / Slides Top Bar */}
+                <div className="px-3 py-2 bg-slate-100 border-b border-slate-200 flex items-center justify-between">
+                  <div className="flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-rose-400" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
+                  </div>
+                  <span className="text-[10px] font-bold text-slate-500">Business_Presentation.gslides</span>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-800">Share</span>
+                </div>
+                {/* Slide Canvas with Left Thumbnail Sidebar */}
+                <div className="p-3 sm:p-4 bg-gradient-to-br from-slate-50 via-white to-purple-50/60 flex items-stretch gap-3 min-h-[215px] sm:min-h-[245px]">
+                  {/* Left Slide Thumbnails */}
+                  <div className="hidden sm:flex flex-col gap-2 w-16 shrink-0 border-r border-slate-200/80 pr-2.5">
+                    {[1, 2, 3, 4].map((num) => (
+                      <div
+                        key={num}
+                        className={`h-10 rounded-lg border p-1 flex flex-col justify-between ${num === 1 ? 'border-purple-500 bg-purple-50/70 shadow-xs' : 'border-slate-200 bg-white'}`}
+                      >
+                        <div className="w-6 h-1 rounded-full bg-slate-300" />
+                        <div className="w-10 h-1.5 rounded-full bg-orange-300/70" />
+                      </div>
+                    ))}
+                  </div>
+                  <div className="flex-1 flex items-center justify-between gap-3">
+                    <div className="text-left flex-1">
+                      <span className="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-orange-100 text-orange-700 mb-2">
+                        AI Pitch Deck
+                      </span>
+                      <h3 className="text-lg sm:text-xl font-black text-slate-900 leading-tight mb-1.5">
+                        Business <br />Presentation
+                      </h3>
+                      <p className="text-[11px] font-semibold text-slate-500 mb-3">
+                        Innovate • Grow • Succeed
+                      </p>
+                      <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-gradient-to-r from-purple-600 to-orange-500 text-white text-[10px] font-bold shadow-sm">
+                        Get Started <ArrowRight className="w-3 h-3" />
+                      </span>
+                    </div>
+                    <div className="w-28 sm:w-32 h-32 sm:h-36 rounded-2xl bg-gradient-to-tr from-amber-500/20 via-orange-500/20 to-purple-500/25 border border-purple-200/70 flex flex-col items-center justify-center p-3 text-center">
+                      <BarChart3 className="w-10 h-10 text-purple-600 mb-1.5" />
+                      <span className="text-[10px] font-extrabold text-slate-800">10X Growth</span>
+                      <span className="text-[9px] text-slate-500">Auto-Charts</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        </div>
 
         <div className="relative z-10 flex flex-col items-center w-full">
-          {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-white dark:bg-white/10 border border-amber-200 dark:border-amber-400/30 mb-5 sm:mb-6 shadow-xs max-w-full">
-            <Presentation className="w-4 h-4 text-amber-600 dark:text-amber-300 shrink-0" />
-            <span className="text-[11px] sm:text-xs font-bold text-amber-800 dark:text-amber-200 uppercase tracking-widest">Google PPT & AI Slides</span>
-          </div>
-
-          <h1 className="text-[28px] min-[375px]:text-3xl sm:text-4xl lg:text-[42px] xl:text-[48px] font-extrabold mb-4 sm:mb-5 tracking-tight leading-[1.15] text-slate-900 dark:text-white max-w-4xl px-1">
-            Create Stunning <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500">Google PPT & Slides</span> with AI.
-          </h1>
-
-          <p className="text-sm sm:text-base lg:text-[17px] text-slate-600 dark:text-slate-200 leading-relaxed mb-6 sm:mb-8 font-medium max-w-2xl mx-auto px-1">
-            Generate complete business presentations, investor pitch decks, and sales slides in seconds. Fully editable and exportable directly to Google Slides and Microsoft PowerPoint.
-          </p>
-
-          {/* CTA Buttons */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 mb-6 sm:mb-8 w-full sm:w-auto max-w-md sm:max-w-none mx-auto">
-            <button
-              type="button"
-              onClick={handlePreviewClick}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 h-auto min-h-12 sm:min-h-13 py-3 px-5 sm:px-8 text-sm sm:text-base rounded-full bg-gradient-to-r from-[#FF6B00] via-[#E11D48] to-[#9333EA] text-white font-bold shadow-[0_12px_30px_-6px_rgba(255,107,0,0.45)] hover:shadow-[0_16px_36px_-6px_rgba(255,107,0,0.55)] select-none cursor-pointer hover:opacity-95 active:scale-95 transition-all whitespace-normal text-center"
-            >
-              <Sparkles className="w-4 h-4 text-amber-200 fill-amber-200 shrink-0" />
-              <span>Generate Google PPT Free</span>
-              <ArrowRight className="w-4 h-4 shrink-0" />
-            </button>
-            <Link
-              href="/download"
-              className="inline-flex items-center justify-center w-full sm:w-auto h-auto min-h-12 sm:min-h-13 py-3 px-6 sm:px-8 text-sm sm:text-base rounded-full bg-white border border-slate-200 hover:bg-amber-50/90 hover:border-amber-300 text-slate-800 hover:text-amber-800 font-semibold shadow-xs hover:shadow-md hover:-translate-y-0.5 active:scale-95 transition-all whitespace-normal text-center cursor-pointer"
-            >
-              Get the App
-            </Link>
-          </div>
-
-          {/* Checkmarks Line */}
-          <div className="flex flex-wrap items-center justify-center gap-x-4 sm:gap-x-6 gap-y-2 mb-6 sm:mb-8 text-xs sm:text-sm text-slate-600 font-medium px-2">
-            <div className="flex items-center gap-1.5">
-              <span className="text-emerald-500 font-bold text-sm">✓</span>
-              <span>No credit card required</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <span className="text-emerald-500 font-bold text-sm">✓</span>
-              <span>100% Editable in Google Slides</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <span className="text-emerald-500 font-bold text-sm">✓</span>
-              <span>Supports Hindi, Hinglish & English</span>
-            </div>
-          </div>
 
           {/* Interactive Topic Generator Input Box */}
           <div className="w-full max-w-4xl mx-auto rounded-2xl sm:rounded-3xl border border-orange-200/80 dark:border-white/15 bg-white dark:bg-surface shadow-[0_15px_40px_-15px_rgba(255,107,0,0.08)] p-3 sm:p-5 mb-6 sm:mb-8 text-left">
@@ -703,38 +833,52 @@ export default function GooglePPTPage() {
             </div>
 
             {/* Slide Body */}
-            <div className="p-4 sm:p-8 lg:p-10 bg-white dark:bg-surface min-h-[260px] sm:min-h-[330px] flex flex-col justify-between relative">
-              <div>
-                {/* Tag pill */}
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF7EB] dark:bg-amber-500/20 border border-amber-200/70 dark:border-amber-400/30 text-amber-900 dark:text-amber-200 text-[11px] sm:text-xs font-semibold mb-3 sm:mb-4">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                  <span>{activeSlide.tag}</span>
-                </div>
+            <div className="p-4 sm:p-8 lg:p-10 bg-white dark:bg-surface min-h-[260px] sm:min-h-[330px] flex flex-col justify-between relative overflow-hidden">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={`${activeDeck.id}-${currentSlideIndex}`}
+                  initial={{ opacity: 0, x: 18 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -18 }}
+                  transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  {/* Tag pill */}
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF7EB] dark:bg-amber-500/20 border border-amber-200/70 dark:border-amber-400/30 text-amber-900 dark:text-amber-200 text-[11px] sm:text-xs font-semibold mb-3 sm:mb-4">
+                    <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0 animate-pulse" />
+                    <span>{activeSlide.tag}</span>
+                  </div>
 
-                {/* Title */}
-                <h2 className="text-lg min-[375px]:text-xl sm:text-2xl md:text-3xl font-black text-slate-900 dark:text-white tracking-tight leading-tight mb-2">
-                  {activeSlide.title}
-                </h2>
+                  {/* Title */}
+                  <h2 className="text-lg min-[375px]:text-xl sm:text-2xl md:text-3xl font-black text-slate-900 dark:text-white tracking-tight leading-tight mb-2">
+                    {activeSlide.title}
+                  </h2>
 
-                {/* Subtitle */}
-                <p className="text-[13px] sm:text-sm md:text-base text-slate-500 dark:text-slate-300 font-medium mb-4 sm:mb-6 leading-relaxed">
-                  {activeSlide.subtitle}
-                </p>
+                  {/* Subtitle */}
+                  <p className="text-[13px] sm:text-sm md:text-base text-slate-500 dark:text-slate-300 font-medium mb-4 sm:mb-6 leading-relaxed">
+                    {activeSlide.subtitle}
+                  </p>
 
-                {/* Bullet Points */}
-                <div className="space-y-2.5 sm:space-y-3.5 max-w-2xl">
-                  {activeSlide.bulletPoints.map((point, idx) => (
-                    <div key={idx} className="flex items-start gap-2.5 sm:gap-3">
-                      <div className="w-5 h-5 rounded-full bg-[#FFEADA] text-[#FF6B00] flex items-center justify-center shrink-0 mt-0.5">
-                        <Check className="w-3 h-3 stroke-[2.8]" />
-                      </div>
-                      <span className="text-[13px] sm:text-sm text-slate-700 dark:text-slate-200 font-medium leading-snug">
-                        {point}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
+                  {/* Bullet Points */}
+                  <div className="space-y-2.5 sm:space-y-3.5 max-w-2xl">
+                    {activeSlide.bulletPoints.map((point, idx) => (
+                      <motion.div
+                        key={idx}
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.25, delay: 0.08 + idx * 0.06 }}
+                        className="flex items-start gap-2.5 sm:gap-3"
+                      >
+                        <div className="w-5 h-5 rounded-full bg-[#FFEADA] text-[#FF6B00] flex items-center justify-center shrink-0 mt-0.5">
+                          <Check className="w-3 h-3 stroke-[2.8]" />
+                        </div>
+                        <span className="text-[13px] sm:text-sm text-slate-700 dark:text-slate-200 font-medium leading-snug">
+                          {point}
+                        </span>
+                      </motion.div>
+                    ))}
+                  </div>
+                </motion.div>
+              </AnimatePresence>
 
               {/* Bottom Stat Bar & Action Buttons */}
               <div className="pt-5 sm:pt-8 mt-5 sm:mt-6 border-t border-slate-100 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -795,10 +939,16 @@ export default function GooglePPTPage() {
             </div>
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* Simple 3-Step Workflow Section */}
-      <section className="py-12 sm:py-16 lg:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-center relative">
+      <motion.section
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: false, amount: 0.12 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        className="py-12 sm:py-16 lg:py-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-center relative"
+      >
         <div className="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#FFF0E6] border border-[#FFE0CC] text-[#FF6B00] text-xs font-bold uppercase tracking-wider mb-4 sm:mb-5 shadow-2xs">
           SIMPLE 3-STEP WORKFLOW
         </div>
@@ -819,7 +969,13 @@ export default function GooglePPTPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 lg:gap-8 max-w-6xl mx-auto text-left">
           {/* Step 1 */}
           <div className="group relative overflow-hidden bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-sm hover:-translate-y-1.5 hover:shadow-xl hover:border-amber-300 hover:shadow-amber-500/10 transition-all duration-300 ease-out">
-            <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-amber-400 via-orange-500 to-yellow-500 opacity-55 group-hover:opacity-100 transition-opacity duration-300" />
+            <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-amber-400 via-orange-500 to-yellow-500 opacity-75 group-hover:opacity-100 transition-opacity duration-300 overflow-hidden">
+              <motion.div
+                animate={{ x: ['-100%', '200%'] }}
+                transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut', repeatDelay: 0.6 }}
+                className="w-1/2 h-full bg-gradient-to-r from-transparent via-white/90 to-transparent"
+              />
+            </div>
             <div className="absolute -top-12 -right-12 w-32 h-32 rounded-full blur-3xl bg-amber-400/20 opacity-30 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none" />
             <div className="relative z-10">
               <div className="w-10 h-10 rounded-xl border border-amber-300 bg-amber-50/70 flex items-center justify-center text-amber-700 font-bold text-sm mb-5 sm:mb-6 group-hover:scale-110 group-hover:-rotate-3 transition-all duration-300 ease-out">
@@ -836,7 +992,13 @@ export default function GooglePPTPage() {
 
           {/* Step 2 */}
           <div className="group relative overflow-hidden bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-sm hover:-translate-y-1.5 hover:shadow-xl hover:border-pink-300 hover:shadow-pink-500/10 transition-all duration-300 ease-out">
-            <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-pink-400 via-rose-500 to-fuchsia-500 opacity-55 group-hover:opacity-100 transition-opacity duration-300" />
+            <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-pink-400 via-rose-500 to-fuchsia-500 opacity-75 group-hover:opacity-100 transition-opacity duration-300 overflow-hidden">
+              <motion.div
+                animate={{ x: ['-100%', '200%'] }}
+                transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut', delay: 0.4, repeatDelay: 0.6 }}
+                className="w-1/2 h-full bg-gradient-to-r from-transparent via-white/90 to-transparent"
+              />
+            </div>
             <div className="absolute -top-12 -right-12 w-32 h-32 rounded-full blur-3xl bg-pink-400/20 opacity-30 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none" />
             <div className="relative z-10">
               <div className="w-10 h-10 rounded-xl border border-pink-300 bg-pink-50/70 flex items-center justify-center text-pink-600 font-bold text-sm mb-5 sm:mb-6 group-hover:scale-110 group-hover:-rotate-3 transition-all duration-300 ease-out">
@@ -853,7 +1015,13 @@ export default function GooglePPTPage() {
 
           {/* Step 3 */}
           <div className="group relative overflow-hidden bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-sm hover:-translate-y-1.5 hover:shadow-xl hover:border-orange-300 hover:shadow-orange-500/10 transition-all duration-300 ease-out">
-            <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-orange-400 via-amber-500 to-rose-500 opacity-55 group-hover:opacity-100 transition-opacity duration-300" />
+            <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-orange-400 via-amber-500 to-rose-500 opacity-75 group-hover:opacity-100 transition-opacity duration-300 overflow-hidden">
+              <motion.div
+                animate={{ x: ['-100%', '200%'] }}
+                transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut', delay: 0.8, repeatDelay: 0.6 }}
+                className="w-1/2 h-full bg-gradient-to-r from-transparent via-white/90 to-transparent"
+              />
+            </div>
             <div className="absolute -top-12 -right-12 w-32 h-32 rounded-full blur-3xl bg-orange-400/20 opacity-30 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none" />
             <div className="relative z-10">
               <div className="w-10 h-10 rounded-xl border border-amber-300 bg-amber-50/70 flex items-center justify-center text-amber-600 font-bold text-sm mb-5 sm:mb-6 group-hover:scale-110 group-hover:-rotate-3 transition-all duration-300 ease-out">
@@ -868,10 +1036,16 @@ export default function GooglePPTPage() {
             </div>
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* Why Create Presentations Section */}
-      <section className="py-12 sm:py-16 lg:py-20 bg-white border-y border-slate-100">
+      <motion.section
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: false, amount: 0.12 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        className="py-12 sm:py-16 lg:py-20 bg-white border-y border-slate-100"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10 sm:mb-14">
             <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[40px] font-black tracking-tight text-slate-900 mb-3 sm:mb-4 leading-tight">
@@ -887,7 +1061,13 @@ export default function GooglePPTPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6 max-w-6xl mx-auto mb-5 sm:mb-6">
             {/* Card 1: Google Slides Native */}
             <div className="group relative overflow-hidden bg-white rounded-3xl border border-amber-200/70 p-5 sm:p-7 shadow-sm hover:-translate-y-1.5 hover:shadow-xl hover:border-amber-400 hover:shadow-amber-500/10 transition-all duration-300 ease-out text-left flex flex-col justify-between">
-              <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-amber-400 via-orange-500 to-yellow-500 opacity-55 group-hover:opacity-100 transition-opacity duration-300" />
+              <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-amber-400 via-orange-500 to-yellow-500 opacity-75 group-hover:opacity-100 transition-opacity duration-300 overflow-hidden">
+              <motion.div
+                animate={{ x: ['-100%', '200%'] }}
+                transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut', repeatDelay: 0.6 }}
+                className="w-1/2 h-full bg-gradient-to-r from-transparent via-white/90 to-transparent"
+              />
+            </div>
               <div className="absolute -top-12 -right-12 w-32 h-32 rounded-full blur-3xl bg-amber-400/20 opacity-30 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none" />
               <div className="relative z-10">
                 <div className="w-10 h-10 rounded-2xl bg-amber-50 border border-amber-200/80 flex items-center justify-center text-amber-500 mb-5 sm:mb-6 group-hover:scale-110 group-hover:-rotate-3 transition-all duration-300 ease-out">
@@ -904,7 +1084,13 @@ export default function GooglePPTPage() {
 
             {/* Card 2: Automated Brand Kit */}
             <div className="group relative overflow-hidden bg-white rounded-3xl border border-orange-200/70 p-5 sm:p-7 shadow-sm hover:-translate-y-1.5 hover:shadow-xl hover:border-orange-400 hover:shadow-orange-500/10 transition-all duration-300 ease-out text-left flex flex-col justify-between">
-              <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-orange-400 via-amber-500 to-rose-500 opacity-55 group-hover:opacity-100 transition-opacity duration-300" />
+              <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-orange-400 via-amber-500 to-rose-500 opacity-75 group-hover:opacity-100 transition-opacity duration-300 overflow-hidden">
+              <motion.div
+                animate={{ x: ['-100%', '200%'] }}
+                transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut', delay: 0.8, repeatDelay: 0.6 }}
+                className="w-1/2 h-full bg-gradient-to-r from-transparent via-white/90 to-transparent"
+              />
+            </div>
               <div className="absolute -top-12 -right-12 w-32 h-32 rounded-full blur-3xl bg-orange-400/20 opacity-30 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none" />
               <div className="relative z-10">
                 <div className="w-10 h-10 rounded-2xl bg-orange-50 border border-orange-200/80 flex items-center justify-center text-orange-500 mb-5 sm:mb-6 group-hover:scale-110 group-hover:-rotate-3 transition-all duration-300 ease-out">
@@ -1005,10 +1191,16 @@ export default function GooglePPTPage() {
             </div>
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* Ready-to-Use Decks Section */}
-      <section className="pt-10 sm:pt-14 pb-8 sm:pb-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <motion.section
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: false, amount: 0.12 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        className="pt-10 sm:pt-14 pb-8 sm:pb-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+      >
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 mb-8 sm:mb-10">
           <div>
             <div className="text-xs font-extrabold uppercase tracking-widest text-[#FF4D6D] mb-2 sm:mb-2.5">
@@ -1049,11 +1241,19 @@ export default function GooglePPTPage() {
 
         {/* 6 Decks Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-7">
-          {filteredTemplates.map((deck) => (
-            <div
+          {filteredTemplates.map((deck, idx) => (
+            <motion.div
               key={deck.id}
-              className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 p-4 sm:p-5 shadow-[0_10px_30px_rgba(0,0,0,0.03)] hover:shadow-xl hover:border-orange-200/80 transition-all flex flex-col justify-between text-left group"
+              initial={{ opacity: 0, y: 24, scale: 0.97 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: false, amount: 0.15 }}
+              transition={{ duration: 0.45, delay: (idx % 3) * 0.08, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ y: -8, scale: 1.02, rotateX: 2, rotateY: -2 }}
+              style={{ transformPerspective: 1000 }}
+              className="relative overflow-hidden bg-white rounded-2xl sm:rounded-3xl border border-slate-200/80 p-4 sm:p-5 shadow-[0_10px_30px_rgba(0,0,0,0.03)] hover:shadow-[0_20px_45px_-10px_rgba(255,107,0,0.25)] hover:border-orange-300 transition-all flex flex-col justify-between text-left group"
             >
+              {/* Border Glow on Hover */}
+              <div className="pointer-events-none absolute inset-0 rounded-2xl sm:rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 ring-2 ring-inset ring-orange-400/50" />
               <div>
                 {/* Visual Slide Banner */}
                 <div
@@ -1062,6 +1262,12 @@ export default function GooglePPTPage() {
                     deck.gradientClass
                   )}
                 >
+                  {/* Gradient Flow Shimmer */}
+                  <motion.div
+                    animate={{ x: ['-120%', '220%'] }}
+                    transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut', repeatDelay: 1.5, delay: (idx % 3) * 0.4 }}
+                    className="pointer-events-none absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/20 to-transparent skew-x-[-20deg]"
+                  />
                   {/* Subtle decorative glow */}
                   <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full blur-2xl pointer-events-none" />
 
@@ -1113,13 +1319,19 @@ export default function GooglePPTPage() {
                 <span>Use This Template</span>
                 <span className="text-sm font-semibold transition-transform group-hover:translate-x-1">→</span>
               </Link>
-            </div>
+            </motion.div>
           ))}
         </div>
-      </section>
+      </motion.section>
 
       {/* Comparison Section */}
-      <section className="pt-8 sm:pt-12 pb-8 sm:pb-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative">
+      <motion.section
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: false, amount: 0.12 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        className="pt-8 sm:pt-12 pb-8 sm:pb-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative"
+      >
         {/* Pill Badge */}
         <div className="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-[#FFF0E6] border border-[#FFE0CC] text-[#FF6B00] text-xs font-bold uppercase tracking-wider mb-4 shadow-2xs">
           SAVE 95% PRESENTATION TIME
@@ -1219,10 +1431,16 @@ export default function GooglePPTPage() {
             </table>
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* Frequently Asked Questions Section */}
-      <section className="pt-8 sm:pt-12 pb-8 sm:pb-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative">
+      <motion.section
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: false, amount: 0.12 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        className="pt-8 sm:pt-12 pb-8 sm:pb-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative"
+      >
         <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[40px] font-black text-slate-900 tracking-tight leading-tight mb-2.5 sm:mb-3">
           Frequently Asked Questions
         </h2>
@@ -1270,10 +1488,16 @@ export default function GooglePPTPage() {
             );
           })}
         </div>
-      </section>
+      </motion.section>
 
       {/* Bottom Final CTA Section */}
-      <section className="py-12 sm:py-16 lg:py-20 bg-[#FFF4E8] text-center border-t border-orange-100/80 relative overflow-hidden">
+      <motion.section
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: false, amount: 0.12 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        className="py-12 sm:py-16 lg:py-20 bg-[#FFF4E8] text-center border-t border-orange-100/80 relative overflow-hidden"
+      >
         {/* Soft Background Blur Orbs */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-orange-300/15 blur-[90px] rounded-full pointer-events-none -z-10" />
 
@@ -1311,7 +1535,7 @@ export default function GooglePPTPage() {
             </Link>
           </div>
         </div>
-      </section>
+      </motion.section>
 
       <Footer />
     </main>

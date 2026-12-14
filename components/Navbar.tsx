@@ -18,7 +18,6 @@ import { SiteThemeToggle, useSiteTheme } from '@/components/theme/SiteThemeToggl
 import { Button } from './ui/button';
 import { cn } from '@/lib/utils';
 import { featuresMenu } from '@/data/features';
-import { LanguageSelector } from '@/components/ui/LanguageSelector';
 import { smoothScrollTo } from '@/lib/scroll';
 
 const DARK_FEATURE_PAGES = [
@@ -142,6 +141,7 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
     (route) => pathname === route || pathname.startsWith(`${route}/`)
   );
   const isLightPage = propIsLightPage ?? (!isDarkFeaturePage && (
+    pathname === '/features/social-calendar' ||
     pathname.startsWith('/legal') ||
     pathname === '/careers' ||
     pathname === '/contact' ||
@@ -430,7 +430,6 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
             )}
           </AnimatePresence>
 
-          <LanguageSelector align="right" variant={isDarkScrolledNav ? 'dark' : isLightNav ? 'light' : 'dark'} />
           {mounted && user ? (
             <>
               <Button
@@ -594,10 +593,6 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
             Contact
           </Link>
 
-          <div className="flex items-center justify-between gap-3 py-3 border-t border-white/10">
-            <span className="text-sm sm:text-[15px] font-medium text-white/90">Language</span>
-            <LanguageSelector align="right" variant="dark" />
-          </div>
           <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3 pt-3 border-t border-white/10">
             {mounted && user ? (
               <>

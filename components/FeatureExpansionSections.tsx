@@ -598,8 +598,9 @@ export function FeatureExpansionSections({
             {content.steps.map((step, index) => (
               <li
                 key={step.title}
-                className="group relative rounded-3xl p-6 sm:p-8 backdrop-blur-xl bg-white/10 hover:bg-white/20 border border-white/20 hover:border-white/50 shadow-lg hover:shadow-[0_20px_45px_rgba(0,0,0,0.3)] hover:-translate-y-2.5 transition-all duration-300 ease-out cursor-pointer overflow-hidden"
+                className="group relative rounded-3xl p-6 sm:p-8 backdrop-blur-xl bg-white/10 dark:bg-slate-900/75 hover:bg-white/20 dark:hover:bg-slate-900/95 border border-white/20 dark:border-white/15 hover:border-white/50 dark:hover:border-purple-400/60 shadow-lg hover:shadow-[0_20px_45px_rgba(0,0,0,0.3)] dark:hover:shadow-[0_20px_50px_rgba(168,85,247,0.25)] hover:-translate-y-2.5 transition-all duration-300 ease-out cursor-pointer overflow-hidden"
               >
+                <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-purple-400 via-pink-500 to-orange-400 opacity-60 group-hover:opacity-100 transition-opacity duration-300" />
                 <div className="absolute -top-12 -right-12 w-28 h-28 bg-white/10 rounded-full blur-2xl pointer-events-none group-hover:scale-150 transition-transform duration-500" />
                 <div className="flex items-center justify-between mb-5">
                   <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium uppercase tracking-widest bg-white/20 border border-white/30 text-white shadow-xs group-hover:bg-white ${content.workflowPillHoverClass ?? 'group-hover:text-purple-900'} group-hover:scale-105 transition-all duration-300`}>

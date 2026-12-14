@@ -2,6 +2,7 @@
 
 import React, { useState, useId } from 'react';
 import Link from 'next/link';
+import { motion } from 'framer-motion';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { Button } from '@/components/ui/button';
@@ -338,7 +339,12 @@ export default function PostmakerPage() {
       <Navbar />
       
       {/* 1. Hero Section */}
-      <section className="pt-24 sm:pt-28 lg:pt-28 pb-10 lg:pb-14 overflow-hidden relative bg-gradient-to-b from-[#faf6f0] via-[#ffffff] to-[#faf8f5] dark:from-background dark:via-background dark:to-background">
+      <motion.section
+        initial={{ opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        className="pt-24 sm:pt-28 lg:pt-28 pb-10 lg:pb-14 overflow-hidden relative bg-gradient-to-b from-[#faf6f0] via-[#ffffff] to-[#faf8f5] dark:from-background dark:via-background dark:to-background"
+      >
         {/* Ambient Decorative Backdrops */}
         <div className="absolute top-10 left-1/4 w-[500px] h-[500px] bg-purple-200/40 rounded-full blur-[120px] pointer-events-none -translate-y-1/2" />
         <div className="absolute top-1/3 right-10 w-[450px] h-[450px] bg-orange-200/40 rounded-full blur-[100px] pointer-events-none" />
@@ -473,34 +479,55 @@ export default function PostmakerPage() {
 
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* 2. Key Metrics Bar */}
-      <section className="py-8 border-y border-orange-100 bg-white relative z-20">
+      <motion.section
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: false, amount: 0.12 }}
+        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+        className="py-8 border-y border-orange-100 bg-white relative z-20"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6 divide-x-0 md:divide-x divide-orange-100 text-center">
-            <div className="flex flex-col items-center justify-center p-2 min-w-0">
-              <h3 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-orange-500 mb-1.5 tracking-tight">10x</h3>
-              <p className="text-[11px] sm:text-xs font-bold text-slate-600 uppercase tracking-wider">Faster Content Creation</p>
-            </div>
-            <div className="flex flex-col items-center justify-center p-2 min-w-0">
-              <h3 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-orange-500 mb-1.5 tracking-tight">500,000+</h3>
-              <p className="text-[11px] sm:text-xs font-bold text-slate-600 uppercase tracking-wider">Bharat Creatives Generated</p>
-            </div>
-            <div className="flex flex-col items-center justify-center p-2 min-w-0">
-              <h3 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-orange-500 mb-1.5 tracking-tight">100+</h3>
-              <p className="text-[11px] sm:text-xs font-bold text-slate-600 uppercase tracking-wider">Ready-to-Use Business Themes</p>
-            </div>
-            <div className="flex flex-col items-center justify-center p-2 min-w-0">
-              <h3 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-orange-500 mb-1.5 tracking-tight">98.6%</h3>
-              <p className="text-[11px] sm:text-xs font-bold text-slate-600 uppercase tracking-wider">Social Engagement Lift</p>
-            </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6 text-center">
+            {[
+              { value: '10x', label: 'Faster Content Creation' },
+              { value: '500,000+', label: 'Bharat Creatives Generated' },
+              { value: '100+', label: 'Ready-to-Use Business Themes' },
+              { value: '98.6%', label: 'Social Engagement Lift' },
+            ].map((stat, idx) => (
+              <motion.div
+                key={stat.label}
+                initial={{ opacity: 0, y: 18, scale: 0.94 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: false, amount: 0.2 }}
+                transition={{ duration: 0.45, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                whileHover={{ y: -5, scale: 1.04, rotateX: 4, rotateY: -4 }}
+                style={{ transformPerspective: 900 }}
+                className="flex flex-col items-center justify-center p-3 sm:p-4 rounded-2xl border border-orange-200/40 dark:border-white/10 hover:border-purple-400/60 bg-white/60 dark:bg-white/[0.02] hover:bg-white dark:hover:bg-white/[0.05] hover:shadow-[0_14px_35px_-8px_rgba(168,85,247,0.28)] transition-all cursor-default min-w-0"
+              >
+                <h3 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-orange-500 mb-1.5 tracking-tight">
+                  {stat.value}
+                </h3>
+                <p className="text-[11px] sm:text-xs font-bold text-slate-600 uppercase tracking-wider">
+                  {stat.label}
+                </p>
+              </motion.div>
+            ))}
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* 3. Interactive AI Post Simulator Widget */}
-      <section id="interactive-studio" className="py-10 sm:py-14 bg-[#faf8f5] relative border-b border-orange-100">
+      <motion.section
+        id="interactive-studio"
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: false, amount: 0.12 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        className="py-10 sm:py-14 bg-[#faf8f5] relative border-b border-orange-100"
+      >
         <div 
           className="absolute inset-0 pointer-events-none opacity-40"
           style={{
@@ -847,10 +874,16 @@ export default function PostmakerPage() {
           </div>
 
         </div>
-      </section>
+      </motion.section>
 
       {/* 4. Complete Backend Flow Section */}
-      <section className="py-10 sm:py-14 bg-white relative">
+      <motion.section
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: false, amount: 0.12 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        className="py-10 sm:py-14 bg-white relative"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <div className="text-center mb-8 sm:mb-10">
@@ -909,10 +942,17 @@ export default function PostmakerPage() {
           </div>
 
         </div>
-      </section>
+      </motion.section>
 
       {/* 5. Master Templates Showcase */}
-      <section id="templates-showcase" className="py-10 sm:py-14 bg-[#faf8f5] dark:bg-background relative border-y border-orange-100 dark:border-white/10">
+      <motion.section
+        id="templates-showcase"
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: false, amount: 0.12 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        className="py-10 sm:py-14 bg-[#faf8f5] dark:bg-background relative border-y border-orange-100 dark:border-white/10"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <div className="text-center mb-6 sm:mb-8">
@@ -928,13 +968,27 @@ export default function PostmakerPage() {
           </div>
 
           {/* Master Showcase Image */}
-          <div className="mb-8 rounded-[28px] sm:rounded-[36px] overflow-hidden border border-orange-200/80 dark:border-white/15 shadow-2xl shadow-orange-950/10 group bg-white dark:bg-surface">
+          <motion.div
+            initial={{ opacity: 0, y: 24, scale: 0.97 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: false, amount: 0.2 }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            whileHover={{ y: -6, scale: 1.015, rotateX: 2, rotateY: -2 }}
+            style={{ transformPerspective: 1100 }}
+            className="relative max-w-4xl mx-auto mb-8 rounded-[24px] sm:rounded-[32px] overflow-hidden border border-orange-200/80 dark:border-white/15 hover:border-orange-400/70 shadow-2xl shadow-orange-950/10 hover:shadow-[0_28px_80px_rgba(249,115,22,0.28)] group bg-white dark:bg-surface transition-all duration-300"
+          >
+            {/* Gradient Flow Shimmer */}
+            <motion.div
+              animate={{ x: ['-100%', '200%'] }}
+              transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut', repeatDelay: 1.2 }}
+              className="pointer-events-none absolute inset-y-0 w-24 bg-gradient-to-r from-transparent via-orange-400/25 to-transparent skew-x-[-18deg] z-10"
+            />
             <img 
               src="/images/ai-post-templates-showcase.jpg" 
               alt="AI Postmaker templates showcase for Indian businesses including festival kurtis, smartphone deals, bridal glow packages, and real estate" 
-              className="w-full h-auto object-cover group-hover:scale-[1.01] transition-transform duration-500 select-none dark:brightness-[0.82] dark:contrast-110"
+              className="w-full max-h-[400px] sm:max-h-[460px] object-cover group-hover:scale-[1.02] transition-transform duration-500 select-none dark:brightness-[0.82] dark:contrast-110"
             />
-          </div>
+          </motion.div>
 
           {/* 4 Highlight Categories Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -1002,10 +1056,16 @@ export default function PostmakerPage() {
           </div>
 
         </div>
-      </section>
+      </motion.section>
 
       {/* 6. Comparison Matrix: Traditional vs Generic Tools vs DhandaGrow AI */}
-      <section className="py-10 sm:py-14 bg-white relative">
+      <motion.section
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: false, amount: 0.12 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        className="py-10 sm:py-14 bg-white relative"
+      >
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <div className="text-center mb-6 sm:mb-8">
@@ -1066,10 +1126,16 @@ export default function PostmakerPage() {
           </div>
 
         </div>
-      </section>
+      </motion.section>
 
       {/* 7. Pro Features Grid (Dark Studio Theme) */}
-      <section className="py-10 sm:py-14 bg-[#090b14] relative overflow-hidden">
+      <motion.section
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: false, amount: 0.12 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        className="py-10 sm:py-14 bg-[#090b14] relative overflow-hidden"
+      >
         <div className="absolute inset-0 bg-gradient-to-b from-[#090b14] via-[#0d101d] to-[#090b14]" />
         
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -1186,10 +1252,16 @@ export default function PostmakerPage() {
             ))}
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* 8. FAQ Section */}
-      <section className="py-10 sm:py-14 bg-[#faf8f5] border-b border-orange-100">
+      <motion.section
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: false, amount: 0.12 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        className="py-10 sm:py-14 bg-[#faf8f5] border-b border-orange-100"
+      >
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <div className="text-center mb-6 sm:mb-8">
@@ -1230,13 +1302,19 @@ export default function PostmakerPage() {
           </div>
 
         </div>
-      </section>
+      </motion.section>
       
       {/* 9. Feature Showcase Section Integration */}
       <FeatureShowcaseSection feature="ai-post-maker" />
 
       {/* 10. Call To Action (CTA) */}
-      <section className="py-10 sm:py-14 bg-white relative">
+      <motion.section
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: false, amount: 0.12 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        className="py-10 sm:py-14 bg-white relative"
+      >
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="bg-gradient-to-br from-purple-700 via-pink-600 to-orange-500 rounded-[28px] sm:rounded-[44px] p-6 sm:p-12 md:p-16 text-center relative overflow-hidden shadow-2xl">
             <div className="absolute top-0 right-0 w-80 h-80 bg-white/10 blur-[100px] rounded-full pointer-events-none -translate-y-1/2 translate-x-1/2" />
@@ -1252,7 +1330,7 @@ export default function PostmakerPage() {
               <Link href="/login/user" className="w-full sm:w-auto max-w-full">
                 <Button 
                   size="lg" 
-                  className="h-auto min-h-14 py-3 px-5 sm:px-10 text-sm sm:text-base w-full sm:w-auto max-w-full whitespace-normal text-center font-bold rounded-full text-purple-900 bg-white hover:bg-slate-50 border-0 shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 animate-shimmer-btn cursor-pointer"
+                  className="h-auto min-h-14 py-3 px-5 sm:px-10 text-sm sm:text-base w-full sm:w-auto max-w-full whitespace-normal text-center font-bold rounded-full text-purple-900 dark:text-white bg-white dark:bg-slate-900 dark:border dark:border-white/20 hover:bg-slate-50 dark:hover:bg-slate-800 border-0 shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 animate-shimmer-btn cursor-pointer"
                 >
                   <Sparkles className="w-5 h-5 text-orange-500 mr-2 shrink-0" />
                   <span>Try AI Postmaker for Free</span>
@@ -1261,7 +1339,7 @@ export default function PostmakerPage() {
             </div>
           </div>
         </div>
-      </section>
+      </motion.section>
 
       <Footer />
     </main>

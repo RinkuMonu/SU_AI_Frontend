@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { smoothScrollTo } from '@/lib/scroll';
+import { LanguageSelector } from '@/components/ui/LanguageSelector';
 import {
   ShieldCheck,
   ChevronDown,
@@ -205,7 +206,6 @@ export function Footer() {
                   { title: 'Refund Policy', desc: 'Refund and cancellation terms', href: '/legal/refund-policy' },
                   { title: 'Credit Policy', desc: 'AI credit allocation and deduction rules', href: '/legal/credit-policy' },
                   { title: 'Security', desc: 'Your security is our priority', href: '/legal/terms-of-service#section-15' },
-                  { title: 'Acceptable Use Policy', desc: 'Guidelines for using our platform', href: '/legal/terms-of-service#section-5' },
                 ].map((item, i) => (
                   <li key={i}>
                     <Link href={item.href} scroll={!item.href.includes('#')} onClick={(e) => handleAnchorClick(e, item.href)} className="group block">
@@ -295,6 +295,9 @@ export function Footer() {
             <span className="block sm:inline text-slate-300">
               DhandaGrow is powered by <strong className="text-white font-medium">Seven Unique Private Limited</strong>.
             </span>
+          </div>
+          <div className="flex items-center">
+            <LanguageSelector align="right" variant="dark" />
           </div>
         </div>
       </div>
