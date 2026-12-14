@@ -109,22 +109,22 @@ export default function SocialCalendarPage() {
   };
 
   return (
-    <main className="min-h-screen overflow-x-clip bg-white text-slate-900 font-sans selection:bg-orange-500/20">
+    <main className="min-h-screen overflow-x-clip bg-white dark:bg-background text-slate-900 dark:text-white font-sans selection:bg-orange-500/20">
       <Navbar />
 
       {/* Notion-style Clean Hero */}
       <section className="pt-24 sm:pt-28 lg:pt-28 pb-10 lg:pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-center">
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-orange-50 border border-orange-100 mb-5 sm:mb-6 mx-auto">
-          <CalendarIcon className="w-4 h-4 text-orange-600 shrink-0" />
-          <span className="text-xs font-bold text-orange-700 uppercase tracking-wider">Social Media Calendar</span>
+        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-orange-50 dark:bg-orange-500/20 border border-orange-100 dark:border-orange-400/30 mb-5 sm:mb-6 mx-auto">
+          <CalendarIcon className="w-4 h-4 text-orange-600 dark:text-orange-300 shrink-0" />
+          <span className="text-xs font-bold text-orange-700 dark:text-orange-200 uppercase tracking-wider">Social Media Calendar</span>
         </div>
 
-        <h1 className="text-2xl min-[375px]:text-[28px] sm:text-4xl lg:text-[46px] font-semibold mb-4 sm:mb-5 tracking-tight text-slate-900 leading-[1.15]">
+        <h1 className="text-2xl min-[375px]:text-[28px] sm:text-4xl lg:text-[46px] font-semibold mb-4 sm:mb-5 tracking-tight text-slate-900 dark:text-white leading-[1.15]">
           Plan a month of content. <br className="hidden sm:inline" />
-          <span className="text-slate-900">In exactly 5 minutes.</span>
+          <span className="text-slate-900 dark:text-white">In exactly 5 minutes.</span>
         </h1>
 
-        <p className="text-sm sm:text-base md:text-[17px] text-slate-500 leading-relaxed mb-7 sm:mb-9 font-normal max-w-2xl mx-auto">
+        <p className="text-sm sm:text-base md:text-[17px] text-slate-500 dark:text-slate-200 leading-relaxed mb-7 sm:mb-9 font-normal max-w-2xl mx-auto">
           A visual, drag-and-drop calendar powered by AI. It suggests when to post, writes the captions, and auto-publishes to Instagram, Facebook, and LinkedIn.
         </p>
 
@@ -141,12 +141,12 @@ export default function SocialCalendarPage() {
 
       {/* Massive Calendar UI Mockup */}
       <section className="pb-16 sm:pb-24 px-4 sm:px-6 lg:px-8 max-w-[1400px] mx-auto">
-        <div className="w-full bg-white rounded-2xl sm:rounded-3xl border border-slate-200 shadow-2xl shadow-slate-200/50 overflow-hidden flex flex-col">
+        <div className="w-full bg-white dark:bg-surface rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-white/15 shadow-2xl shadow-slate-200/50 dark:shadow-none overflow-hidden flex flex-col">
           {/* Calendar Header */}
-          <div className="border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-6 py-3.5 sm:py-4 bg-slate-50">
+          <div className="border-b border-slate-100 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-6 py-3.5 sm:py-4 bg-slate-50 dark:bg-white/5">
             <div className="flex flex-wrap items-center justify-between sm:justify-start gap-3 sm:gap-4">
-              <h3 className="text-base sm:text-lg font-bold text-slate-900">October 2026</h3>
-              <div className="flex items-center gap-1 bg-white border border-slate-200 rounded-lg p-1 shadow-sm">
+              <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">October 2026</h3>
+              <div className="flex items-center gap-1 bg-white dark:bg-white/10 border border-slate-200 dark:border-white/15 rounded-lg p-1 shadow-sm">
                 <button
                   type="button"
                   onClick={() => {

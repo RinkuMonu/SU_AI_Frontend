@@ -88,6 +88,7 @@ import {
 } from "@/lib/brand-kit";
 import { googleMapsService, GooglePlaceResult } from "@/services/googleMaps.service";
 import { BUSINESS_CATEGORIES, BusinessCategoryItem } from "@/lib/business-categories";
+import { SiteThemeToggle } from "@/components/theme/SiteThemeToggle";
 import {
   MARKETPLACE_SELLER_PLATFORMS,
   DIRECTORY_LISTING_PLATFORMS,
@@ -4843,7 +4844,7 @@ export default function OnboardingPage() {
   };
 
   return (
-    <div className={`${
+    <div className={`portal-shell portal-onboarding ${
       currentStepObj.id === "get_started"
         ? "h-screen h-[100dvh] max-h-screen overflow-hidden p-0"
         : [
@@ -4861,11 +4862,12 @@ export default function OnboardingPage() {
         : ["website_photos", "maps_photos", "photos"].includes(currentStepObj.id)
         ? "min-h-screen py-4 sm:py-6 px-3 sm:px-6 overflow-y-auto overflow-x-hidden"
         : "min-h-screen py-2 sm:py-3 lg:py-2.5 px-3 sm:px-6 overflow-y-auto overflow-x-hidden"
-    } bg-[#081226] text-[#ededf2] flex flex-col justify-between relative selection:bg-[#be32ff]/30 ${
+    } dashboard-dark-scope bg-[#081226] text-[#ededf2] flex flex-col justify-between relative selection:bg-[#be32ff]/30 ${
       ["website_photos", "maps_photos", "photos"].includes(currentStepObj.id) ? "overflow-y-auto" : "overflow-y-auto md:overflow-hidden"
     }`}>
-      {/* Top right Logout / Exit to Login button */}
+      {/* Top right Theme Toggle + Logout / Exit to Login button */}
       <div className="absolute top-3 right-3 sm:top-4 sm:right-6 z-50 flex items-center gap-2">
+        <SiteThemeToggle />
         <button
           type="button"
           onClick={logout}

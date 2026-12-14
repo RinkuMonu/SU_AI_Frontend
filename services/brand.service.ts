@@ -16,12 +16,39 @@ interface ApiResponse<T> {
 
 export const getBrandKit = async (): Promise<BrandKit | null> => {
   try {
+    try {
+      const meRes = await api.get<any>("/api/v1/brands/me");
+      if (meRes.data?.brand !== undefined) {
+        return (meRes.data.brand || null) as BrandKit | null;
+      }
+      if ("data" in (meRes.data || {})) {
+        return (meRes.data.data || null) as BrandKit | null;
+      }
+      if (meRes.data) {
+        return meRes.data as BrandKit;
+      }
+    } catch (_) {}
+
     const response = await api.get<any>("/api/v1/brands");
     if (response.data?.brand) return response.data.brand as BrandKit;
     return (response.data?.data || response.data) as BrandKit;
   } catch {
     return null;
   }
+};
+
+export const listBrandKits = async (): Promise<BrandKit[]> => {
+  try {
+    const res = await api.get<{ data?: BrandKit[]; brands?: BrandKit[] }>("/api/v1/brands/list");
+    const items = res.data?.data ?? res.data?.brands ?? res.data;
+    if (Array.isArray(items)) {
+      return items;
+    }
+  } catch {
+    // Fallback to single getBrandKit if /list endpoint is unavailable
+  }
+  const single = await getBrandKit();
+  return single ? [single] : [];
 };
 
 export const createBrandKit = async (data: BrandCreate | any): Promise<BrandKit> => {

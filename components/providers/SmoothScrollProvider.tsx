@@ -17,13 +17,12 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
     document.body.style.scrollBehavior = 'auto';
 
     const lenis = new Lenis({
-      duration: 1.3,
-      easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      lerp: 0.085,
       orientation: 'vertical',
       gestureOrientation: 'vertical',
       smoothWheel: true,
-      wheelMultiplier: 1.15,
-      touchMultiplier: 1.5,
+      wheelMultiplier: 0.95,
+      touchMultiplier: 1.25,
       allowNestedScroll: true,
     });
 

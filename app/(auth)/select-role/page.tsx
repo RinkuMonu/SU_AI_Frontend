@@ -17,6 +17,7 @@ import {
   getDashboardRouteForRole,
 } from "@/lib/role-routing";
 import { creatorOnboardingService } from "@/services/creator-onboarding.service";
+import { SiteThemeToggle } from "@/components/theme/SiteThemeToggle";
 
 type SelectedRole = "businessman" | "influencer" | null;
 
@@ -274,7 +275,7 @@ export default function SelectRolePage() {
   const hasToken = typeof window !== "undefined" ? localStorage.getItem("access_token") : null;
   if (isLoading && !hasToken && !user) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#090A15] text-white">
+      <div className="portal-shell portal-auth min-h-screen flex items-center justify-center bg-[#090A15] text-white">
         <div className="flex flex-col items-center gap-3">
           <Loader2 className="w-8 h-8 animate-spin text-brand-purple" />
           <p className="text-sm text-text-muted">Loading your session...</p>
@@ -284,7 +285,7 @@ export default function SelectRolePage() {
   }
 
   return (
-    <div className="h-[100dvh] overflow-x-hidden overflow-y-auto relative bg-[#090A15] text-white flex flex-col justify-between selection:bg-brand-purple selection:text-white">
+    <div className="portal-shell portal-auth h-[100dvh] overflow-x-hidden overflow-y-auto relative bg-[#090A15] text-white flex flex-col justify-between selection:bg-brand-purple selection:text-white">
       {/* Background radial gradient glow effects matching the reference design */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[350px] bg-gradient-to-b from-[#6B21A8]/25 via-[#BE32FF]/10 to-transparent blur-[120px] pointer-events-none -z-10" />
       <div className="absolute bottom-0 right-1/4 w-[450px] h-[300px] bg-gradient-to-tl from-[#F0449B]/15 via-[#FC9A5D]/10 to-transparent blur-[100px] pointer-events-none -z-10" />
@@ -303,25 +304,28 @@ export default function SelectRolePage() {
             <ArrowLeft className="w-5 h-5" />
           </button>
 
-          {user && !user.id?.startsWith("user_") && (
-            <div className="flex items-center gap-3">
-              <span className="text-xs text-text-muted hidden sm:inline">
-                Signed in as{" "}
-                <span className="text-white font-medium">
-                  {user.name || user.phone || "User"}
+          <div className="flex items-center gap-3">
+            <SiteThemeToggle />
+            {user && !user.id?.startsWith("user_") && (
+              <>
+                <span className="text-xs text-text-muted hidden sm:inline">
+                  Signed in as{" "}
+                  <span className="text-white font-medium">
+                    {user.name || user.phone || "User"}
+                  </span>
                 </span>
-              </span>
-              <button
-                type="button"
-                onClick={logout}
-                className="text-xs text-text-muted hover:text-red-400 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 hover:bg-red-500/10 border border-white/10 transition-colors cursor-pointer"
-                title="Switch Account"
-              >
-                <LogOut className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Sign Out</span>
-              </button>
-            </div>
-          )}
+                <button
+                  type="button"
+                  onClick={logout}
+                  className="text-xs text-text-muted hover:text-red-400 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 hover:bg-red-500/10 border border-white/10 transition-colors cursor-pointer"
+                  title="Switch Account"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Sign Out</span>
+                </button>
+              </>
+            )}
+          </div>
         </header>
 
         {/* Title and Subtitle */}

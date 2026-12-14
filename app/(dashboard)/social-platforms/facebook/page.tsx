@@ -25,6 +25,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import api from "@/lib/api";
 import { FacebookService } from "@/services/facebook.service";
+import { InstagramService } from "@/services/instagram.service";
 import { authService } from "@/services/auth.service";
 import { OnboardingService } from "@/services/onboarding.service";
 import { ActivityService } from "@/services/activity.service";
@@ -126,28 +127,10 @@ export default function FacebookIntegrationPage() {
   const [discoveredPages, setDiscoveredPages] = useState<FacebookPageItem[]>([]);
   const [remainingTime, setRemainingTime] = useState<string | null>(null);
 
-  // Active 24-hour expiration watcher that updates countdown and auto-deletes when expired
+  // Clear any legacy 24-hour expiration marker on mount so connection persists
   useEffect(() => {
-    const checkExpiration = () => {
-      const isExpired = FacebookService.checkAndExpireCredentials();
-      if (isExpired) {
-        setIsConnected(false);
-        setFbToken("");
-        setFbUserToken("");
-        setFbPageId("");
-        setFbPageName("");
-        setRemainingTime(null);
-        setErrorMessage("Facebook access tokens and page access codes have expired and were automatically deleted after 24 hours for security. Please reconnect your Facebook account.");
-        return;
-      }
-
-      const formatted = FacebookService.getRemainingTimeFormatted();
-      setRemainingTime(formatted);
-    };
-
-    checkExpiration();
-    const timer = setInterval(checkExpiration, 1000);
-    return () => clearInterval(timer);
+    FacebookService.checkAndExpireCredentials();
+    setRemainingTime(null);
   }, []);
 
   useEffect(() => {
@@ -207,7 +190,22 @@ export default function FacebookIntegrationPage() {
       const userTokenFromUrl = params.get('user_access_token') || params.get('access_token') || params.get('token');
       const isConnectedSuccess = params.get('facebook_connected') === 'true';
       const pageIdFromUrl = params.get('fb_page_id') || params.get('page_id');
+      const igConnectedFromUrl = params.get('instagram_connected') === 'true';
+      const igAccountIdFromUrl = params.get('ig_account_id') || params.get('ig_user_id');
+      const igUsernameFromUrl = params.get('ig_username');
+      const igTokenFromUrl = params.get('ig_access_token');
       const errorFromUrl = params.get('error') || params.get('error_description');
+
+      if (igConnectedFromUrl && igAccountIdFromUrl) {
+        InstagramService.saveInstagramCredentials({
+          accountId: igAccountIdFromUrl,
+          accessToken: igTokenFromUrl || pageTokenFromUrl || userTokenFromUrl || "",
+          syncBackend: false,
+        });
+        setSuccessMessage(
+          `Facebook & linked Instagram${igUsernameFromUrl ? ` (@${igUsernameFromUrl})` : ""} connected successfully!`
+        );
+      }
       
       // Instantly wipe authorization code and access tokens from browser address bar for security
       if (codeFromUrl || pageTokenFromUrl || userTokenFromUrl || errorFromUrl || isConnectedSuccess) {

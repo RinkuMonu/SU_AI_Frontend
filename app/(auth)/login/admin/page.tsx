@@ -60,7 +60,7 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-background">
+    <div className="dashboard-dark-scope min-h-screen flex items-center justify-center p-4 bg-background text-white">
       <div className="w-full max-w-md space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
         <div className="flex flex-col items-center justify-center space-y-4 text-center">
           <Logo withText={false} className="scale-125 mb-4" />

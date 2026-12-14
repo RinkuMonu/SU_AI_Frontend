@@ -1,6 +1,7 @@
 import { Navbar } from '@/components/Navbar';
 import { Hero } from '@/components/Hero';
-import { FeatureHighlights } from '@/components/FeatureHighlights';
+import { ScrollStackShowcase } from '@/components/ScrollStackShowcase';
+import { HorizontalScrollShowcase } from '@/components/HorizontalScrollShowcase';
 import { TrustLogos } from '@/components/TrustLogos';
 import { PaymentsStackSection } from '@/components/PaymentsStackSection';
 import { Features } from '@/components/Features';
@@ -20,11 +21,12 @@ import { ScrollToHash } from '@/components/ScrollToHash';
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-background selection:bg-primary/30 selection:text-white overflow-x-hidden">
+    <main className="min-h-screen bg-background selection:bg-primary/30 selection:text-white overflow-x-clip">
       <ScrollToHash />
       <Navbar />
       <Hero />
-      <FeatureHighlights />
+      <ScrollStackShowcase />
+      <HorizontalScrollShowcase />
       <PaymentsStackSection />
       <TrustLogos />
       <Features />

@@ -2276,6 +2276,26 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                         </Link>
                         <Button
                           size="sm"
+                          variant="outline"
+                          onClick={() =>
+                            openAgreementModal({
+                              id: camp.id,
+                              hiring_request_id: camp.id,
+                              campaign_name: parsedTitle,
+                              influencer_id: camp.influencer_id,
+                              influencer_name: matchedInf?.fullName || camp.influencer_name || 'Creator',
+                              influencer_username: matchedInf?.username || '',
+                              proposed_compensation: Number(camp.budget || 0),
+                              deliverables: (camp as { deliverables?: string[] }).deliverables || [],
+                              status: String(camp.status || 'pending'),
+                            } as HiringRequest)
+                          }
+                          className="flex-1 bg-[#be32ff]/15 border-[#be32ff]/35 hover:bg-[#be32ff]/25 text-purple-200 text-sm h-9 rounded-xl"
+                        >
+                          <FileText className="w-4 h-4 mr-1.5 text-[#be32ff]" /> Agreement
+                        </Button>
+                        <Button
+                          size="sm"
                           disabled={openingChatId === camp.influencer_id}
                           onClick={() => handleOpenDirectChat(camp.influencer_id, undefined, camp.id)}
                           className="flex-1 bg-gradient-to-r from-purple-500/20 to-pink-500/20 hover:from-purple-500/30 hover:to-pink-500/30 border border-purple-500/30 hover:border-purple-500/50 text-white text-sm h-9 hover:scale-105 transition-all duration-300 rounded-xl shadow-md hover:shadow-[0_0_20px_rgba(190,50,255,0.3)] group/btn"
@@ -2325,6 +2345,26 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                       )}
                     </div>
                     <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() =>
+                          openAgreementModal({
+                            id: app.id,
+                            hiring_request_id: app.id,
+                            campaign_name: app.campaign_name || 'Collaboration Application',
+                            influencer_id: app.influencer_id || '',
+                            influencer_name: app.influencer_name || 'Creator',
+                            influencer_username: '',
+                            proposed_compensation: Number(app.proposed_price ?? 0),
+                            deliverables: Array.isArray(app.deliverables) ? app.deliverables : [],
+                            status: String(app.status || 'pending'),
+                          } as HiringRequest)
+                        }
+                        className="border-[#be32ff]/40 bg-[#be32ff]/15 hover:bg-[#be32ff]/25 text-purple-200 text-xs h-8"
+                      >
+                        <FileText className="w-3.5 h-3.5 mr-1 text-[#be32ff]" /> Agreement
+                      </Button>
                       <Button
                         size="sm"
                         disabled={updatingAppId === app.id}
@@ -2397,6 +2437,26 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0 relative z-10">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() =>
+                          openAgreementModal({
+                            id: col.id,
+                            hiring_request_id: col.hiring_request_id || col.id,
+                            campaign_name: col.campaign_name || col.campaign_title || 'Active Collaboration',
+                            influencer_id: col.influencer_id || '',
+                            influencer_name: col.influencer_name || 'Creator',
+                            influencer_username: col.influencer_username || '',
+                            proposed_compensation: Number(col.agreed_price ?? col.budget ?? 0),
+                            deliverables: Array.isArray(col.deliverables) ? col.deliverables : [],
+                            status: String(col.status || 'active'),
+                          } as HiringRequest)
+                        }
+                        className="bg-[#be32ff]/15 border-[#be32ff]/35 hover:bg-[#be32ff]/25 text-purple-200 text-xs h-9 px-3 rounded-xl"
+                      >
+                        <FileText className="w-3.5 h-3.5 mr-1.5 text-[#be32ff]" /> Agreement
+                      </Button>
                       {col.influencer_id && (
                         <Button
                           size="sm"
@@ -2498,7 +2558,7 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                     </Button>
 
                     {/* Actions based on manual Admin Review, E-Sign & Final Payment lifecycle */}
-                    {req.status === 'awaiting_admin_approval' || (req as any).agreement_status === 'awaiting_admin_approval' ? (
+                    {(req.status || '').toLowerCase() === 'awaiting_admin_approval' || (req as any).agreement_status === 'awaiting_admin_approval' ? (
                       <>
                         <Button
                           onClick={(e) => {
@@ -2522,7 +2582,7 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                           <span>Open Chat</span>
                         </Button>
                       </>
-                    ) : (req.status === 'ready_for_signature' || req.status === 'agreement_approved' || (!req.hirer_signed && req.status === 'accepted')) ? (
+                    ) : (['ready_for_signature', 'agreement_approved', 'accepted', 'agreement_pending'].includes((req.status || '').toLowerCase()) || (!req.hirer_signed && ['ready_for_signature', 'pending_signatures', 'influencer_signed'].includes(((req as any).agreement_status || '').toLowerCase()))) ? (
                       <>
                         <Button
                           onClick={(e) => {
@@ -2546,7 +2606,7 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                           <span>Open Chat</span>
                         </Button>
                       </>
-                    ) : req.status === 'hirer_signed' ? (
+                    ) : ((req.status || '').toLowerCase() === 'hirer_signed' || (req as any).agreement_status === 'hirer_signed') ? (
                       <>
                         <Button
                           onClick={(e) => {
@@ -2570,7 +2630,7 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                           <span>Open Chat</span>
                         </Button>
                       </>
-                    ) : (req.status === 'payment_pending' || (req as any).agreement_status === 'fully_signed') ? (
+                    ) : ((req.status || '').toLowerCase() === 'payment_pending' || ((req as any).agreement_status === 'fully_signed' && req.payment_status !== 'paid')) ? (
                       <>
                         <Button
                           onClick={(e) => {
@@ -2626,7 +2686,7 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                           className="bg-white/5 border-white/10 hover:bg-white/15 text-white/90 text-xs h-9 px-3 flex items-center justify-center gap-1.5"
                         >
                           <FileText className="w-3.5 h-3.5 text-brand-purple" />
-                          <span>View Signed Agreement</span>
+                          <span>{req.hirer_signed && req.influencer_signed ? 'View Signed Agreement' : 'View / Sign Agreement'}</span>
                         </Button>
                       </>
                     )}
@@ -3684,17 +3744,6 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                 </div>
 
                 <div className="flex items-center gap-2">
-                  {(activeChatRequest.status === 'ready_for_signature' || activeChatRequest.status === 'agreement_approved') && (
-                    <Button
-                      type="button"
-                      size="sm"
-                      onClick={() => openAgreementModal(activeChatRequest)}
-                      className="bg-gradient-to-r from-indigo-500 to-purple-600 hover:opacity-95 text-white font-bold text-[11px] h-7 px-3 rounded-lg shadow-sm"
-                    >
-                      <FileText className="w-3 h-3 mr-1" /> View Agreement & Sign
-                    </Button>
-                  )}
-
                   {(activeChatRequest.status === 'payment_pending' || (activeChatRequest as any).agreement_status === 'fully_signed') && (
                     <Button
                       type="button"
@@ -3707,34 +3756,37 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                   )}
 
                   {activeChatRequest.status === 'awaiting_admin_approval' && (
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          const reqId = activeChatRequest.hiring_request_id || activeChatRequest.id;
-                          const res = await marketplaceService.getHiringRequestDetail(reqId);
-                          if (res.success && res.data) {
-                            setActiveChatRequest(res.data);
-                            if (res.data.status === 'ready_for_signature' || res.data.status === 'agreement_approved') {
-                              openAgreementModal(res.data);
-                            } else {
-                              alert(`Current Status: ${res.data.status.replace(/_/g, ' ')}. Still awaiting admin approval.`);
-                            }
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const reqId = activeChatRequest.hiring_request_id || activeChatRequest.id;
+                        const res = await marketplaceService.getHiringRequestDetail(reqId);
+                        if (res.success && res.data) {
+                          setActiveChatRequest(res.data);
+                          if (res.data.status === 'ready_for_signature' || res.data.status === 'agreement_approved') {
+                            openAgreementModal(res.data);
+                          } else {
+                            alert(`Current Status: ${res.data.status.replace(/_/g, ' ')}. Still awaiting admin approval.`);
                           }
-                        }}
-                        className="text-[11px] text-amber-300 hover:text-amber-200 bg-amber-500/15 hover:bg-amber-500/25 px-2.5 py-1 rounded-lg border border-amber-500/30 flex items-center gap-1.5 font-semibold transition-colors"
-                      >
-                        <RefreshCw className="w-3 h-3" /> Check Admin Approval
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => openAgreementModal(activeChatRequest)}
-                        className="text-[11px] text-white/50 hover:text-white hover:underline flex items-center gap-1"
-                      >
-                        <Eye className="w-3 h-3" /> View Draft
-                      </button>
-                    </div>
+                        }
+                      }}
+                      className="text-[11px] text-amber-300 hover:text-amber-200 bg-amber-500/15 hover:bg-amber-500/25 px-2.5 py-1 rounded-lg border border-amber-500/30 flex items-center gap-1.5 font-semibold transition-colors"
+                    >
+                      <RefreshCw className="w-3 h-3" /> Check Admin Approval
+                    </button>
                   )}
+
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => openAgreementModal(activeChatRequest)}
+                    className="bg-gradient-to-r from-indigo-500 to-purple-600 hover:opacity-95 text-white font-bold text-[11px] h-7 px-3 rounded-lg shadow-sm"
+                  >
+                    <FileText className="w-3 h-3 mr-1" />
+                    {activeChatRequest.hirer_signed && activeChatRequest.influencer_signed
+                      ? 'View Signed Agreement'
+                      : 'View Agreement & Sign'}
+                  </Button>
                 </div>
               </div>
             )}

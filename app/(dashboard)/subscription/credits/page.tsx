@@ -26,6 +26,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { subscriptionService } from "@/services/subscription.service";
 import { Subscription, CreditTransaction } from "@/types/subscription";
+import { SubscriptionHeaderNav } from "@/components/plans/SubscriptionHeaderNav";
 
 export default function CreditUsagePage() {
     const [subscription, setSubscription] = useState<Subscription | null>(null);
@@ -206,6 +207,15 @@ export default function CreditUsagePage() {
                         Audit your AI token consumption, remaining credit reserves, and deduction ledger per AI feature.
                     </p>
                 </div>
+
+                <SubscriptionHeaderNav
+                    activeTab="credits"
+                    onRefresh={fetchCreditData}
+                    refreshing={loading}
+                    exportLabel="Export JSON"
+                    onExport={openExportDialog}
+                    showGetCredits
+                />
             </div>
 
             {error && (
@@ -626,4 +636,3 @@ export default function CreditUsagePage() {
         </div>
     );
 }
-

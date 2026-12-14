@@ -102,7 +102,7 @@ export default function InstagramCallbackHandlerPage() {
   }, [login, router]);
 
   return (
-    <div className="min-h-screen bg-[#0d0e12] text-white flex flex-col items-center justify-center p-6 selection:bg-[#be32ff]/30">
+    <div className="dashboard-dark-scope min-h-screen bg-[#0d0e12] text-white flex flex-col items-center justify-center p-6 selection:bg-[#be32ff]/30">
       <div className="w-full max-w-md p-8 rounded-2xl bg-[#13141b] border border-border/80 shadow-2xl flex flex-col items-center text-center space-y-5">
         <img
           src="/images/dhandagrow.png"

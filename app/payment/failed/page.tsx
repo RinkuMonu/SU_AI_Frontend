@@ -8,7 +8,7 @@ export default function PaymentFailedPage() {
   const router = useRouter();
 
   return (
-    <div className="max-w-4xl mx-auto py-12 px-4 animate-in fade-in duration-500 h-full flex items-center justify-center min-h-[80vh]">
+    <div className="dashboard-dark-scope min-h-screen bg-[#071023] text-white py-12 px-4 animate-in fade-in duration-500 flex items-center justify-center">
       <div className="bg-surface border border-border rounded-xl p-12 shadow-2xl w-full max-w-lg text-center flex flex-col items-center space-y-6">
         <AlertCircle className="w-16 h-16 text-red-500" />
         

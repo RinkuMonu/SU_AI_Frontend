@@ -72,6 +72,7 @@ export default function BrandOffersPage() {
   const [signCampaign, setSignCampaign] = useState<HiringRequest | null>(null);
   const [agreementDetail, setAgreementDetail] = useState<AgreementDocument | null>(null);
   const [agreementLoading, setAgreementLoading] = useState(false);
+  const [agreementError, setAgreementError] = useState<string | null>(null);
   const [signerName, setSignerName] = useState('');
   const [isSigning, setIsSigning] = useState(false);
   const [makingAgreementId, setMakingAgreementId] = useState<string | null>(null);
@@ -150,14 +151,14 @@ export default function BrandOffersPage() {
     const agrStatus = (offer.agreement_status || '').toLowerCase();
     const adminStatus = offer.admin_approval?.status;
 
-    if (['pending', 'pending_influencer', 'pending_influencer_response'].includes(status)) {
+    if (['pending', 'negotiation', 'pending_influencer', 'pending_influencer_response'].includes(status)) {
       return { label: 'Respond to Offer', action: 'respond', color: 'text-amber-400' };
     }
     if (adminStatus === 'pending_admin_review' || agrStatus === 'awaiting_admin_approval' || status === 'awaiting_admin_approval') {
       return { label: 'Awaiting Admin Approval', action: 'view_agreement', color: 'text-yellow-400' };
     }
-    if (['agreement_pending', 'ready_for_signature', 'pending_signatures'].includes(status) || ['ready_for_signature', 'pending_signatures', 'agreement_pending'].includes(agrStatus)) {
-      return { label: 'Sign Legal Agreement', action: 'sign', color: 'text-purple-400' };
+    if (['accepted', 'agreement_pending', 'ready_for_signature', 'pending_signatures', 'hirer_signed', 'partially_signed'].includes(status) || ['ready_for_signature', 'pending_signatures', 'agreement_pending', 'hirer_signed', 'partially_signed'].includes(agrStatus)) {
+      return { label: offer.influencer_signed ? 'View Signed Agreement' : 'Sign Legal Agreement', action: 'sign', color: 'text-purple-400' };
     }
     if (['awaiting_payment', 'payment_pending', 'signed'].includes(status)) {
       return { label: 'Awaiting Brand Payment', action: 'download_pdf', color: 'text-blue-400' };
@@ -210,20 +211,25 @@ export default function BrandOffersPage() {
     }
   };
 
-  // 2. Make Agreement (Sends request to Admin Panel)
+  // 2. Make Agreement
   const handleMakeAgreement = async (offer: HiringRequest) => {
     const reqId = offer.hiring_request_id || offer.id;
     if (!reqId) return;
     try {
       setMakingAgreementId(reqId);
       const res = await marketplaceService.makeAgreement(reqId);
-      if (res.success) {
-        toast("Agreement request sent to Admin Panel! The admin will review, attach official platform seal & signature, and notify you.");
+      if (res.success || res.agreement) {
+        toast("Agreement ready! Opening agreement & signature view.");
+        if (res.agreement) {
+          setSignCampaign(offer);
+          setAgreementDetail(res.agreement);
+          setSignerName(user?.name || user?.fullName || offer.influencer_name || '');
+        }
         await fetchOffers();
       }
     } catch (err: any) {
       console.error("Make agreement error:", err);
-      toast(err.response?.data?.detail || err.message || "Failed to request agreement.");
+      toast(err.response?.data?.detail || err.message || "Failed to generate agreement.");
     } finally {
       setMakingAgreementId(null);
     }
@@ -232,16 +238,30 @@ export default function BrandOffersPage() {
   // 3. Open E-Sign / Agreement Modal
   const handleOpenAgreement = async (offer: HiringRequest) => {
     setSignCampaign(offer);
+    setAgreementDetail(null);
+    setAgreementError(null);
     const reqId = offer.hiring_request_id || offer.id;
     setAgreementLoading(true);
-    setSignerName(user?.name || user?.fullName || '');
+    setSignerName(user?.name || user?.fullName || offer.influencer_name || '');
     try {
-      const res = await marketplaceService.getAgreement(reqId);
+      let res = await marketplaceService.getAgreement(reqId);
+      if (res.notFound) {
+        const made = await marketplaceService.makeAgreement(reqId);
+        if (made.agreement) {
+          setAgreementDetail(made.agreement);
+          await fetchOffers();
+          return;
+        }
+        res = await marketplaceService.getAgreement(reqId);
+      }
       if (res.success && res.data) {
         setAgreementDetail(res.data);
+      } else {
+        setAgreementError(res.detail || "Agreement has not been generated yet.");
       }
     } catch (err: any) {
       console.error("Failed to load agreement:", err);
+      setAgreementError(err?.response?.data?.detail || err?.message || "Failed to load agreement.");
     } finally {
       setAgreementLoading(false);
     }
@@ -496,10 +516,12 @@ export default function BrandOffersPage() {
         <div className="space-y-4">
           {filteredOffers.map(offer => {
             const reqId = offer.hiring_request_id || offer.id;
+            const normStatus = (offer.status || '').toLowerCase();
+            const normAgrStatus = (offer.agreement_status || '').toLowerCase();
             const nextAction = getNextAction(offer);
-            const isPendingOffer = ['pending', 'negotiation', 'pending_influencer', 'pending_influencer_response'].includes(offer.status);
-            const hasAgreement = !!(offer.agreement_status || offer.admin_approval || ['agreement_pending', 'ready_for_signature', 'signed', 'active', 'payment_pending', 'completed'].includes(offer.status));
-            const isAwaitingAdmin = offer.status === 'awaiting_admin_approval' || offer.agreement_status === 'awaiting_admin_approval' || offer.admin_approval?.status === 'pending_admin_review';
+            const isPendingOffer = ['pending', 'negotiation', 'pending_influencer', 'pending_influencer_response'].includes(normStatus);
+            const hasAgreement = !!(offer.agreement_status || offer.agreement_number || offer.admin_approval || ['accepted', 'agreement_pending', 'ready_for_signature', 'signed', 'active', 'in_progress', 'payment_pending', 'completed'].includes(normStatus));
+            const isAwaitingAdmin = normStatus === 'awaiting_admin_approval' || normAgrStatus === 'awaiting_admin_approval' || offer.admin_approval?.status === 'pending_admin_review';
 
             return (
               <Card 
@@ -1210,13 +1232,24 @@ export default function BrandOffersPage() {
                   </div>
 
                   {/* Legal Clauses Extract */}
-                  <div className="space-y-2 p-3 rounded-xl bg-[#08090d] border border-white/5">
-                    <span className="text-neutral-300 font-semibold block">Key Binding Clauses:</span>
-                    <ul className="space-y-1.5 text-neutral-400 text-[11px] list-disc pl-4 leading-relaxed">
-                      <li>Deliverables must conform to agreed brief and quality standards.</li>
-                      <li>Escrow release occurs upon verified deliverable approval.</li>
-                      <li>Protected under Information Technology Act, 2000 Section 10A electronic contracts.</li>
-                    </ul>
+                  <div className="space-y-2 p-3 rounded-xl bg-[#08090d] border border-white/5 max-h-48 overflow-y-auto custom-scrollbar">
+                    <span className="text-neutral-300 font-semibold block">Binding Legal Clauses ({agreementDetail.legal_clauses?.length || 3}):</span>
+                    {agreementDetail.legal_clauses && agreementDetail.legal_clauses.length > 0 ? (
+                      <div className="space-y-2">
+                        {agreementDetail.legal_clauses.map((c, idx) => (
+                          <div key={idx} className="text-[11px] leading-relaxed">
+                            <div className="font-semibold text-white">{c.clause_title}</div>
+                            <p className="text-neutral-400">{c.clause_text}</p>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <ul className="space-y-1.5 text-neutral-400 text-[11px] list-disc pl-4 leading-relaxed">
+                        <li>Deliverables must conform to agreed brief and quality standards.</li>
+                        <li>Escrow release occurs upon verified deliverable approval.</li>
+                        <li>Protected under Information Technology Act, 2000 Section 10A electronic contracts.</li>
+                      </ul>
+                    )}
                   </div>
 
                   {/* Signing input if not signed yet */}
@@ -1241,8 +1274,17 @@ export default function BrandOffersPage() {
                   )}
                 </>
               ) : (
-                <div className="p-4 text-center text-neutral-400">
-                  <p>Agreement document not generated yet. Click &quot;Make an Agreement&quot; to initiate it.</p>
+                <div className="p-6 text-center text-neutral-400 space-y-3">
+                  <AlertCircle className="w-8 h-8 text-amber-400 mx-auto" />
+                  <p>{agreementError || 'Agreement document not generated yet. Click below to generate it now.'}</p>
+                  <Button
+                    size="sm"
+                    disabled={makingAgreementId === (signCampaign.hiring_request_id || signCampaign.id)}
+                    onClick={() => handleMakeAgreement(signCampaign)}
+                    className="bg-[#be32ff] hover:bg-[#be32ff]/90 text-white text-xs"
+                  >
+                    <FileText className="w-3.5 h-3.5 mr-1.5" /> Generate Agreement
+                  </Button>
                 </div>
               )}
             </div>

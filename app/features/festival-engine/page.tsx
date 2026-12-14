@@ -413,7 +413,7 @@ export default function FestivalEnginePage() {
   };
 
   return (
-    <main className="min-h-screen overflow-x-clip bg-[#FFFDF7] text-slate-900 font-sans selection:bg-amber-500/30">
+    <main className="min-h-screen overflow-x-clip bg-[#FFFDF7] dark:bg-background text-slate-900 dark:text-white font-sans selection:bg-amber-500/30">
       <Navbar />
 
       {/* Hero Section */}
@@ -423,17 +423,17 @@ export default function FestivalEnginePage() {
         <div className="absolute top-1/4 right-1/4 w-[500px] h-[500px] bg-amber-500/15 blur-[120px] rounded-full pointer-events-none translate-x-1/2 -translate-y-1/2" />
         
         <div className="relative z-10">
-          <div className="inline-flex flex-wrap items-center justify-center gap-2 max-w-full px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-gradient-to-r from-amber-100 via-orange-100 to-rose-100 border border-amber-200 mb-6 mx-auto shadow-sm">
-            <Flame className="w-4 h-4 text-orange-600 animate-pulse shrink-0" />
-            <span className="text-xs font-bold text-orange-800 uppercase tracking-wider">Indian Festival Engine</span>
+          <div className="inline-flex flex-wrap items-center justify-center gap-2 max-w-full px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-gradient-to-r from-amber-100 via-orange-100 to-rose-100 dark:from-amber-500/20 dark:via-orange-500/20 dark:to-rose-500/20 border border-amber-200 dark:border-amber-400/30 mb-6 mx-auto shadow-sm">
+            <Flame className="w-4 h-4 text-orange-600 dark:text-orange-300 animate-pulse shrink-0" />
+            <span className="text-xs font-bold text-orange-800 dark:text-orange-200 uppercase tracking-wider">Indian Festival Engine</span>
             <span className="bg-orange-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">100+ Festivals</span>
           </div>
           
-          <h1 className="text-2xl min-[375px]:text-[28px] sm:text-4xl lg:text-[46px] font-semibold mb-5 tracking-tight text-slate-900 leading-[1.15]">
+          <h1 className="text-2xl min-[375px]:text-[28px] sm:text-4xl lg:text-[46px] font-semibold mb-5 tracking-tight text-slate-900 dark:text-white leading-[1.15]">
             Never miss a <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 via-rose-500 to-purple-600">Festival</span> again.
           </h1>
           
-          <p className="text-sm sm:text-base md:text-[17px] text-slate-600 leading-relaxed mb-7 sm:mb-9 font-normal max-w-3xl mx-auto">
+          <p className="text-sm sm:text-base md:text-[17px] text-slate-600 dark:text-slate-200 leading-relaxed mb-7 sm:mb-9 font-normal max-w-3xl mx-auto">
             AI automatically tracks all 100+ Indian festivals, generates complete 10-day multi-channel marketing campaigns (Social Posts, Reels, Social Blasts &amp; Meta Ads), and prepares your store before the festive shopping rush begins.
           </p>
           
@@ -445,14 +445,14 @@ export default function FestivalEnginePage() {
             </Button>
             <a
               href="#interactive-simulator"
-              className="inline-flex items-center justify-center whitespace-nowrap w-full sm:w-auto h-auto min-h-13 sm:h-14 px-6 sm:px-8 py-3.5 text-sm sm:text-base rounded-full bg-transparent hover:bg-transparent border border-slate-300 hover:border-slate-400 text-slate-700 hover:text-slate-900 hover:shadow-lg hover:shadow-slate-900/15 font-medium transition-all"
+              className="inline-flex items-center justify-center whitespace-nowrap w-full sm:w-auto h-auto min-h-13 sm:h-14 px-6 sm:px-8 py-3.5 text-sm sm:text-base rounded-full bg-transparent hover:bg-transparent border border-slate-300 dark:border-white/25 hover:border-slate-400 text-slate-700 dark:text-white hover:text-slate-900 dark:hover:text-white hover:shadow-lg hover:shadow-slate-900/15 font-medium transition-all"
             >
               <span>Test Festival Demo</span>
               <Sparkles className="w-4 h-4 ml-2 text-amber-500 shrink-0" />
             </a>
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2.5 text-xs text-slate-500 font-medium">
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2.5 text-xs text-slate-500 dark:text-slate-300 font-medium">
             <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /> Pre-loaded 100+ Indian festivals</span>
             <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /> 10-Day Automated Campaign Blueprint</span>
             <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /> Social + Instagram + Ads Ready</span>
@@ -1180,7 +1180,7 @@ export default function FestivalEnginePage() {
       <section className="py-20 bg-white border-y border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-            <div className="group relative overflow-hidden p-6 sm:p-8 rounded-3xl bg-amber-50/50 border border-amber-200/70 shadow-sm hover:-translate-y-1.5 hover:shadow-xl hover:border-amber-400 hover:shadow-amber-500/10 transition-all duration-300 ease-out">
+            <div className="group relative overflow-hidden p-6 sm:p-8 rounded-3xl bg-amber-50/50 dark:bg-surface border border-amber-200/70 dark:border-white/15 shadow-sm hover:-translate-y-1.5 hover:shadow-xl hover:border-amber-400 hover:shadow-amber-500/10 transition-all duration-300 ease-out">
               <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-amber-400 via-orange-500 to-yellow-500 opacity-55 group-hover:opacity-100 transition-opacity duration-300" />
               <div className="absolute -top-12 -right-12 w-36 h-36 rounded-full blur-3xl bg-amber-400/20 opacity-30 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none" />
               <div className="relative z-10">
@@ -1199,7 +1199,7 @@ export default function FestivalEnginePage() {
               </div>
             </div>
 
-            <div className="group relative overflow-hidden p-6 sm:p-8 rounded-3xl bg-rose-50/50 border border-rose-200/70 shadow-sm hover:-translate-y-1.5 hover:shadow-xl hover:border-rose-400 hover:shadow-rose-500/10 transition-all duration-300 ease-out">
+            <div className="group relative overflow-hidden p-6 sm:p-8 rounded-3xl bg-rose-50/50 dark:bg-surface border border-rose-200/70 dark:border-white/15 shadow-sm hover:-translate-y-1.5 hover:shadow-xl hover:border-rose-400 hover:shadow-rose-500/10 transition-all duration-300 ease-out">
               <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-rose-400 via-pink-500 to-fuchsia-500 opacity-55 group-hover:opacity-100 transition-opacity duration-300" />
               <div className="absolute -top-12 -right-12 w-36 h-36 rounded-full blur-3xl bg-rose-400/20 opacity-30 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none" />
               <div className="relative z-10">
@@ -1218,7 +1218,7 @@ export default function FestivalEnginePage() {
               </div>
             </div>
 
-            <div className="group relative overflow-hidden p-6 sm:p-8 rounded-3xl bg-purple-50/50 border border-purple-200/70 shadow-sm hover:-translate-y-1.5 hover:shadow-xl hover:border-purple-400 hover:shadow-purple-500/10 transition-all duration-300 ease-out md:col-span-2 lg:col-span-1">
+            <div className="group relative overflow-hidden p-6 sm:p-8 rounded-3xl bg-purple-50/50 dark:bg-surface border border-purple-200/70 dark:border-white/15 shadow-sm hover:-translate-y-1.5 hover:shadow-xl hover:border-purple-400 hover:shadow-purple-500/10 transition-all duration-300 ease-out md:col-span-2 lg:col-span-1">
               <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-purple-400 via-violet-500 to-indigo-500 opacity-55 group-hover:opacity-100 transition-opacity duration-300" />
               <div className="absolute -top-12 -right-12 w-36 h-36 rounded-full blur-3xl bg-purple-400/20 opacity-30 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none" />
               <div className="relative z-10">

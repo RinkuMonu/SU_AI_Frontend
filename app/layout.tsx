@@ -4,10 +4,12 @@ import Script from "next/script";
 import "./globals.css";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { LanguageProvider } from "@/context/LanguageContext";
+import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { SecurityShield } from "@/components/security/SecurityShield";
 import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
 import { BackToTop } from "@/components/ui/BackToTop";
 import { CookieConsent } from "@/components/CookieConsent";
+import { MaintenanceScreen } from "@/components/layout/MaintenanceScreen";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -35,6 +37,13 @@ export const metadata: Metadata = {
   },
 };
 const GOOGLE_MAPS_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || "AIzaSyCmTCmI8Hn8Du4M3rYzfSdhRVcx1oap59o";
+// Toggle to true whenever you want to re-enable screen-share / screenshot protection
+const ENABLE_SCREEN_SECURITY = false;
+// Maintenance screen toggle: remove `//` on `true ||` below to activate dark 503 Maintenance screen
+const ENABLE_MAINTENANCE_SCREEN =
+  // true ||
+  false;
+
 
 export default function RootLayout({
   children,
@@ -42,7 +51,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
+    <html lang="en" className="light" suppressHydrationWarning>
       <body className={`${inter.variable} ${roboto.variable} font-sans antialiased bg-background text-foreground min-h-screen`} suppressHydrationWarning>
         <Script
           id="anti-screenshare-early"
@@ -58,9 +67,10 @@ export default function RootLayout({
                       return;
                     }
                     return _origWarn.apply(console, arguments);
+
                   };
                 }
-                if (typeof MediaDevices !== "undefined" && MediaDevices.prototype) {
+                if (${ENABLE_SCREEN_SECURITY} && typeof MediaDevices !== "undefined" && MediaDevices.prototype) {
                   try {
                     Object.defineProperty(MediaDevices.prototype, "getDisplayMedia", {
                       value: function() {
@@ -71,7 +81,7 @@ export default function RootLayout({
                     });
                   } catch (_) {}
                 }
-                if (navigator.mediaDevices) {
+                if (${ENABLE_SCREEN_SECURITY} && navigator.mediaDevices) {
                   try {
                     Object.defineProperty(navigator.mediaDevices, "getDisplayMedia", {
                       value: function() {
@@ -82,7 +92,7 @@ export default function RootLayout({
                     });
                   } catch (_) {}
                 }
-                if (window.HTMLVideoElement && HTMLVideoElement.prototype) {
+                if (${ENABLE_SCREEN_SECURITY} && window.HTMLVideoElement && HTMLVideoElement.prototype) {
                   try {
                     HTMLVideoElement.prototype.requestPictureInPicture = function() {
                       return Promise.reject(new DOMException("Picture-in-picture disabled.", "NotAllowedError"));
@@ -132,7 +142,31 @@ export default function RootLayout({
                   };
                 }
 
-                // Suppress browser autofill & password manager extension hydration mismatch (fdprocessedid)
+              } catch(_) {}
+            `,
+          }}
+        />
+        <Script
+          id="fdprocessedid-hydration-guard"
+          strategy="beforeInteractive"
+          dangerouslySetInnerHTML={{
+            __html: `
+              try {
+                function stripFdProcessedId(root) {
+                  try {
+                    if (!root) return;
+                    if (root.nodeType === 1 && root.hasAttribute && root.hasAttribute("fdprocessedid")) {
+                      root.removeAttribute("fdprocessedid");
+                    }
+                    if (root.querySelectorAll) {
+                      var nodes = root.querySelectorAll("[fdprocessedid]");
+                      for (var i = 0; i < nodes.length; i++) {
+                        nodes[i].removeAttribute("fdprocessedid");
+                      }
+                    }
+                  } catch (_) {}
+                }
+
                 if (typeof Element !== "undefined" && Element.prototype) {
                   var origSetAttribute = Element.prototype.setAttribute;
                   Element.prototype.setAttribute = function(name, value) {
@@ -156,34 +190,53 @@ export default function RootLayout({
                   };
                 }
 
-                if (typeof MutationObserver !== "undefined") {
-                  try {
-                    var fdObserver = new MutationObserver(function(mutations) {
-                      for (var i = 0; i < mutations.length; i++) {
-                        var m = mutations[i];
-                        if (m.type === "attributes" && m.attributeName === "fdprocessedid" && m.target && m.target.removeAttribute) {
-                          m.target.removeAttribute("fdprocessedid");
-                        }
-                      }
-                    });
-                    if (document.documentElement) {
-                      fdObserver.observe(document.documentElement, { attributes: true, subtree: true, attributeFilter: ["fdprocessedid"] });
-                    }
-                  } catch (_) {}
+                if (typeof document !== "undefined") {
+                  stripFdProcessedId(document);
+                  document.addEventListener("readystatechange", function() {
+                    stripFdProcessedId(document);
+                  });
+                  document.addEventListener("DOMContentLoaded", function() {
+                    stripFdProcessedId(document);
+                  }, true);
                 }
-              } catch(_) {}
+
+                if (typeof MutationObserver !== "undefined" && typeof document !== "undefined" && document.documentElement) {
+                  var fdObserver = new MutationObserver(function(mutations) {
+                    for (var i = 0; i < mutations.length; i++) {
+                      var m = mutations[i];
+                      if (m.type === "attributes" && m.attributeName === "fdprocessedid" && m.target && m.target.removeAttribute) {
+                        m.target.removeAttribute("fdprocessedid");
+                      }
+                    }
+                  });
+                  fdObserver.observe(document.documentElement, {
+                    attributes: true,
+                    subtree: true,
+                    attributeFilter: ["fdprocessedid"]
+                  });
+                }
+              } catch (_) {}
             `,
           }}
         />
+        <Script
+          id="dhandagrow-theme-init"
+          strategy="beforeInteractive"
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem('dhandagrow_theme');if(t==='dark'){document.documentElement.classList.add('dark');document.documentElement.classList.remove('light');}else{document.documentElement.classList.remove('dark');document.documentElement.classList.add('light');}var st=localStorage.getItem('dhandagrow_site_theme');document.documentElement.dataset.siteTheme=st==='dark'?'dark':'light';}catch(e){}`,
+          }}
+        />
         <SmoothScrollProvider>
-          <SecurityShield />
-          <LanguageProvider>
-            <AuthProvider>
-              {children}
-            </AuthProvider>
-          </LanguageProvider>
-          <BackToTop />
-          <CookieConsent />
+          {ENABLE_SCREEN_SECURITY && <SecurityShield />}
+          <ThemeProvider>
+            <LanguageProvider>
+              <AuthProvider>
+                {ENABLE_MAINTENANCE_SCREEN ? <MaintenanceScreen /> : children}
+              </AuthProvider>
+            </LanguageProvider>
+          </ThemeProvider>
+          {!ENABLE_MAINTENANCE_SCREEN && <BackToTop />}
+          {!ENABLE_MAINTENANCE_SCREEN && <CookieConsent />}
         </SmoothScrollProvider>
 
         {/* Hidden Google Translate Mount */}

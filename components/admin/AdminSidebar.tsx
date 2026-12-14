@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { Logo } from "@/components/ui/Logo";
+import { SiteThemeToggle, useSiteTheme } from "@/components/theme/SiteThemeToggle";
 
 const navigation = [
   { name: "Overview", href: "/admin", icon: LayoutDashboard },
@@ -36,14 +37,16 @@ const navigation = [
 export function AdminSidebar() {
   const pathname = usePathname();
   const { logout } = useAuth();
+  const { siteDark } = useSiteTheme();
 
   return (
     <div className="flex flex-col w-64 bg-surface border-r border-border text-text-secondary">
-      <div className="h-16 flex items-center px-6 border-b border-border min-w-0">
+      <div className="h-16 flex items-center justify-between gap-2 px-4 border-b border-border min-w-0">
         <Link href="/admin" className="flex items-center gap-2 overflow-hidden min-w-0 flex-1">
-          <Logo size="sm" />
+          <Logo size="sm" theme={siteDark ? "dark" : "light"} />
           <span className="text-[10px] text-brand-coral uppercase tracking-widest mt-1 flex-shrink-0">Admin</span>
         </Link>
+        <SiteThemeToggle />
       </div>
 
       <div className="flex-1 overflow-y-auto py-4 custom-scrollbar">
