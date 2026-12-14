@@ -652,6 +652,16 @@ const escapeHtml = (unsafe?: string): string => {
     .replace(/'/g, "&#039;");
 };
 
+const hasValidSiteContent = (site: any): boolean => {
+  if (!site || typeof site !== "object") return false;
+  if (typeof site.html === "string" && site.html.trim().length > 0) return true;
+  return (
+    Array.isArray(site.pages) &&
+    site.pages.length > 0 &&
+    site.pages.some((p: any) => Array.isArray(p?.sections) && p.sections.length > 0)
+  );
+};
+
 const generateHtmlFromJSON = (rawData: any): string => {
   if (!rawData) return "";
 
@@ -1872,15 +1882,19 @@ export default function WebsiteBuilderPage() {
       if (storedSite) {
         try {
           const parsedSite = JSON.parse(storedSite);
-          setGeneratedSiteData(parsedSite);
-          setVersionHistory([
-            {
-              version: 1,
-              label: "Restored Draft",
-              timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-              data: parsedSite
-            }
-          ]);
+          if (hasValidSiteContent(parsedSite)) {
+            setGeneratedSiteData(parsedSite);
+            setVersionHistory([
+              {
+                version: 1,
+                label: "Restored Draft",
+                timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+                data: parsedSite
+              }
+            ]);
+          } else {
+            localStorage.removeItem("website_builder_site_data");
+          }
         } catch {}
       }
 
@@ -1901,27 +1915,27 @@ export default function WebsiteBuilderPage() {
       if (data.language) setLanguage(data.language);
 
       let siteToUse = data.generatedSiteData;
-      if ((!siteToUse || !siteToUse.pages || siteToUse.pages.length === 0) && data.siteId) {
+      if (!hasValidSiteContent(siteToUse) && data.siteId) {
         try {
           const fetchedSite = await websiteBuilderService.getSite(data.siteId);
-          if (fetchedSite && fetchedSite.pages && fetchedSite.pages.length > 0) {
+          if (hasValidSiteContent(fetchedSite)) {
             siteToUse = fetchedSite;
           }
         } catch {}
       }
 
-      if (siteToUse && siteToUse.pages && siteToUse.pages.length > 0) {
-        setGeneratedSiteData(siteToUse);
+      if (hasValidSiteContent(siteToUse)) {
+        setGeneratedSiteData(siteToUse!);
         localStorage.setItem("website_builder_site_data", JSON.stringify(siteToUse));
         setVersionHistory([
           {
             version: 1,
             label: "Restored Draft",
             timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-            data: siteToUse
+            data: siteToUse!
           }
         ]);
-        if (siteToUse.business_name) {
+        if (siteToUse?.business_name) {
           setBusinessContext((prev) => ({
             ...prev,
             businessName: siteToUse?.business_name,
@@ -1931,13 +1945,9 @@ export default function WebsiteBuilderPage() {
             onboardingStep: "step7_generated"
           }));
         }
-      } else if (storedSite) {
-        try {
-          const parsed = JSON.parse(storedSite);
-          if (parsed && parsed.pages && parsed.pages.length > 0) {
-            setGeneratedSiteData(parsed);
-          }
-        } catch {}
+      } else {
+        setGeneratedSiteData(null);
+        localStorage.removeItem("website_builder_site_data");
       }
 
       if (data.messages && data.messages.length > 0) {
@@ -2578,9 +2588,10 @@ Shall I generate your custom website draft now?`;
             templateName: tName,
             business_name: bName,
             business_category: category,
+            products_services: offerings,
             industry_details: details
           });
-          if (res?.generatedSiteData) {
+          if (res?.generatedSiteData && hasValidSiteContent(res.generatedSiteData)) {
             const merged: GeneratedSiteData = {
               ...generatedSite,
               ...res.generatedSiteData,
@@ -3019,21 +3030,31 @@ Shall I generate your custom website draft now?`;
             setSiteId(res.siteId);
           }
 
-          if (res.generatedSiteData) {
-            setGeneratedSiteData(res.generatedSiteData);
-            recordVersion(res.generatedSiteData, "Generated Website");
+          let resolvedSiteData = res.generatedSiteData;
+          if (!hasValidSiteContent(resolvedSiteData) && res.siteId) {
+            try {
+              const fetchedSite = await websiteBuilderService.getSite(res.siteId);
+              if (hasValidSiteContent(fetchedSite)) {
+                resolvedSiteData = fetchedSite;
+              }
+            } catch {}
+          }
+
+          if (hasValidSiteContent(resolvedSiteData)) {
+            setGeneratedSiteData(resolvedSiteData!);
+            recordVersion(resolvedSiteData!, "Generated Website");
             setActiveMobileView("preview");
             window.dispatchEvent(new Event("credit-update"));
             setCreditDeductionToast("⚡ 10 Credits deducted for AI Website Generation");
             setTimeout(() => setCreditDeductionToast(null), 5000);
 
-            if (res.generatedSiteData.business_name) {
+            if (resolvedSiteData?.business_name) {
               setBusinessContext((prev) => ({
                 ...prev,
-                businessName: res.generatedSiteData?.business_name,
-                businessCategory: res.generatedSiteData?.business_category,
-                selectedTemplateId: res.generatedSiteData?.template_id,
-                selectedTemplateName: res.generatedSiteData?.template_name,
+                businessName: resolvedSiteData?.business_name,
+                businessCategory: resolvedSiteData?.business_category,
+                selectedTemplateId: resolvedSiteData?.template_id,
+                selectedTemplateName: resolvedSiteData?.template_name,
                 onboardingStep: "step7_generated"
               }));
             }
@@ -3045,7 +3066,11 @@ Shall I generate your custom website draft now?`;
               sessionId,
               businessContext,
               res.messages,
-              res.generatedSiteData || generatedSiteData
+              hasValidSiteContent(resolvedSiteData)
+                ? resolvedSiteData!
+                : hasValidSiteContent(generatedSiteData)
+                ? generatedSiteData
+                : null
             );
           } else if (res.message) {
             const aiMsg: ChatMessage = {
@@ -3076,7 +3101,11 @@ Shall I generate your custom website draft now?`;
       }
     } catch (err: any) {
       console.warn("Website builder sendMessage backend error, using local advance fallback:", err);
-      await advanceOnboarding(textToSend, dataPayload);
+      if (dataPayload?.action === "build_directly" || dataPayload?.action === "generate" || dataPayload?.action === "confirm_and_generate") {
+        await triggerWebsiteGeneration();
+      } else {
+        await advanceOnboarding(textToSend, dataPayload);
+      }
     } finally {
       setIsGenerating(false);
       setLoading(false);
@@ -3476,7 +3505,7 @@ Shall I generate your custom website draft now?`;
         </div>
 
         {/* Suggestion Chips When Site Exists */}
-        {generatedSiteData && (
+        {hasValidSiteContent(generatedSiteData) && (
           <div className="px-3 sm:px-4 py-2 border-t border-white/5 bg-[#0e1422] flex gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar shrink-0">
             <button
               onClick={() => {
@@ -3927,7 +3956,7 @@ Shall I generate your custom website draft now?`;
 
         {/* Live Website Canvas Area */}
         <div className="flex-1 overflow-auto p-2 sm:p-4 md:p-6 flex items-center justify-center custom-scrollbar bg-[#050505]">
-          {generatedSiteData ? (
+          {hasValidSiteContent(generatedSiteData) ? (
             <div
               className={`transition-all duration-300 h-full bg-white shadow-2xl overflow-hidden border border-gray-800 flex flex-col ${
                 previewDevice === "mobile"
