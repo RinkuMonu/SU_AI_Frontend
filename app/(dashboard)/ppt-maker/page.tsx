@@ -1,1580 +1,248 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
-import Link from "next/link";
+import { useState, useEffect } from "react";
+import { SimplePPTPrompt, PPTOptionalSettings } from "@/components/ppt/SimplePPTPrompt";
+import { SimplePPTResult } from "@/components/ppt/SimplePPTResult";
+import { MyPPTsTab } from "@/components/ppt/MyPPTsTab";
 import {
-  Presentation,
-  Sparkles,
-  Wand2,
-  Play,
-  Layers,
-  Star,
-  Download,
-  Crown,
-  Gift,
-  ArrowRight,
-  ChevronDown,
-  Check,
-  CheckCircle2,
-  Lightbulb,
-  ImageIcon,
-  BarChart2,
-  Mic,
-  Briefcase,
-  Users,
-  Globe2,
-  FileText,
-  Rocket,
-  X,
-  ExternalLink,
-  Laptop,
-  FolderOpen,
-  Zap,
-  TrendingUp,
-  GraduationCap,
-  DollarSign,
-  Palette,
-  Type,
-  Layout,
-  MessageSquare,
-  ShieldCheck,
-  FileSpreadsheet,
-  Maximize2,
-  ChevronLeft,
-  ChevronRight,
-  Sliders,
-  Sparkle,
-  Share2,
-  Eye,
-  CheckCircle,
-  Clock,
-  Coins,
-  Target,
-  Compass,
-} from "lucide-react";
-import api, { getBaseUrl } from "@/lib/api";
+  pptGenerationStore,
+  PPTGenSnapshot,
+  PPTGeneratePayload,
+} from "@/components/ppt/pptGenerationStore";
+import { Sparkles, Presentation, FolderOpen } from "lucide-react";
 
-interface PPTSlidePreview {
-  slide_number: number;
-  layout: string;
-  title: string;
-  subtitle: string;
-  image_url: string;
-  speaker_notes?: string;
-}
+type ActiveTab = "create" | "my-ppts";
 
-interface PPTGenerationResult {
-  presentation_id: string;
-  filename: string;
-  created_at: string;
-  llm_provider: string;
-  llm_model: string;
-  llm_notice?: string | null;
-  previews: PPTSlidePreview[];
-  download_url: string;
-  preview_url: string;
-  context?: {
-    deck_title?: string;
-    subtitle?: string;
-  };
-}
+const INPUTS_STORAGE_KEY = "create_ppt_inputs_v1";
+
+const DEFAULT_SETTINGS: PPTOptionalSettings = {
+  theme: "Auto",
+  slides: "Auto",
+  designStyle: "Auto",
+  ratio: "Auto",
+  mediaUrls: [],
+};
 
 export default function PPTMakerPage() {
-  // Form State - Step 1: Basic Information
-  const [topic, setTopic] = useState("AI in Digital Marketing");
-  const [presentationType, setPresentationType] = useState("Select Type");
-  const [targetAudience, setTargetAudience] = useState("Professionals");
-  const [description, setDescription] = useState("");
-  const [category, setCategory] = useState("Business");
-  const [numberOfSlides, setNumberOfSlides] = useState<number | string>(10);
-  const [language, setLanguage] = useState("English");
+  const [activeTab, setActiveTab] = useState<ActiveTab>("create");
+  const [prompt, setPrompt] = useState("");
+  const [settings, setSettings] = useState<PPTOptionalSettings>(DEFAULT_SETTINGS);
+  const [hydrated, setHydrated] = useState(false);
 
-  // Step 2: Content Settings
-  const [tone, setTone] = useState("Professional");
-  const [contentDensity, setContentDensity] = useState("Balanced");
-  const [keyFocusPoints, setKeyFocusPoints] = useState("Market size, Problem statement, Solution, Business traction");
-  const [includeCta, setIncludeCta] = useState(true);
-  const [ctaText, setCtaText] = useState("Book a demo at dhandagrow.com");
+  const [genState, setGenState] = useState<PPTGenSnapshot>(() =>
+    pptGenerationStore.getSnapshot()
+  );
+  const [myPPTsRefresh, setMyPPTsRefresh] = useState(0);
 
-  // Step 3: Design & Style
-  const [designTheme, setDesignTheme] = useState("Deep Midnight");
-  const [fontStyle, setFontStyle] = useState("Modern Sans");
-  const [aspectRatio, setAspectRatio] = useState("16:9 Widescreen");
-  const [layoutStyle, setLayoutStyle] = useState("Modern Gradient");
-
-  // Step 4: Media & Features
-  const [includeAIImages, setIncludeAIImages] = useState(true);
-  const [includeCharts, setIncludeCharts] = useState(true);
-  const [includeSpeakerNotes, setIncludeSpeakerNotes] = useState(true);
-  const [includeIcons, setIncludeIcons] = useState(true);
-  const [includeTables, setIncludeTables] = useState(true);
-  const [imageStyle, setImageStyle] = useState("Photorealistic 3D");
-  const [includeBrandLogo, setIncludeBrandLogo] = useState(true);
-  const [brandName, setBrandName] = useState("DhandaGrow AI");
-
-  // Step 5: Review & Export
-  const [exportFormat, setExportFormat] = useState("Google Slides");
-
-  // Stepper state (1: Basic Information, 2: Content Settings, 3: Design & Style, 4: Media & Features, 5: Review & Generate)
-  const [currentStep, setCurrentStep] = useState(1);
-
-  // Modals & UI states
-  const [isTemplateModalOpen, setIsTemplateModalOpen] = useState(false);
-  const [isDemoModalOpen, setIsDemoModalOpen] = useState(false);
-  const [isGeneratedModalOpen, setIsGeneratedModalOpen] = useState(false);
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [generatedResult, setGeneratedResult] = useState<PPTGenerationResult | null>(null);
-  const [activePreviewIndex, setActivePreviewIndex] = useState(0);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
-
-  // Smooth scroll to top of wizard card when step changes
-  const isFirstRender = useRef(true);
+  // Restore inputs and subscribe to persistent background generation store
   useEffect(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false;
-      return;
-    }
-    if (typeof window !== "undefined") {
-      const el = document.getElementById("presentation-builder-card");
-      if (el) {
-        el.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-    }
-  }, [currentStep]);
-
-  const showToast = (msg: string) => {
-    setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3000);
-  };
-
-  const handleNextStep = () => {
-    if (currentStep === 1) {
-      if (!topic.trim()) {
-        showToast("Please enter a presentation topic!");
-        return;
-      }
-      setCurrentStep(2);
-    } else if (currentStep === 2) {
-      setCurrentStep(3);
-    } else if (currentStep === 3) {
-      setCurrentStep(4);
-    } else if (currentStep === 4) {
-      setCurrentStep(5);
-    } else if (currentStep === 5) {
-      handleGenerate();
-    }
-  };
-
-  const handlePrevStep = () => {
-    if (currentStep > 1) {
-      setCurrentStep((prev) => prev - 1);
-    }
-  };
-
-  const handleGenerate = async () => {
-    setIsGenerating(true);
     try {
-      const slideCount = Math.min(20, Math.max(3, Number(numberOfSlides) || 10));
-      const payload = {
-        topic: topic.trim(),
-        presentation_type:
-          presentationType && presentationType !== "Select Type"
-            ? presentationType
-            : "Pitch Deck",
-        target_audience: targetAudience.trim() || "Professionals",
-        description: description.trim(),
-        category,
-        number_of_slides: slideCount,
-        language,
-        tone,
-        content_density: contentDensity,
-        key_focus_points: keyFocusPoints.trim(),
-        include_cta: includeCta,
-        cta_text: ctaText.trim() || "Book a demo at dhandagrow.com",
-        design_theme: designTheme,
-        font_style: fontStyle,
-        aspect_ratio: aspectRatio,
-        layout_style: layoutStyle,
-        include_charts: includeCharts,
-        include_tables: includeTables,
-        include_speaker_notes: includeSpeakerNotes,
-        include_brand_logo: includeBrandLogo,
-        brand_name: brandName.trim() || "DhandaGrow AI",
-      };
-
-      const res = await api.post<PPTGenerationResult>("/api/v1/ppt/generate", payload);
-      setGeneratedResult(res.data);
-      setActivePreviewIndex(0);
-      setIsGeneratedModalOpen(true);
-      showToast("✨ AI Presentation generated successfully!");
-    } catch (err: any) {
-      const detail = err?.response?.data?.detail;
-      const msg =
-        typeof detail === "string"
-          ? detail
-          : detail?.message || err?.message || "Failed to generate presentation.";
-      showToast(`❌ ${msg}`);
+      const raw = sessionStorage.getItem(INPUTS_STORAGE_KEY);
+      if (raw) {
+        const saved = JSON.parse(raw);
+        if (typeof saved.prompt === "string") setPrompt(saved.prompt);
+        if (saved.settings && typeof saved.settings === "object") {
+          setSettings({ ...DEFAULT_SETTINGS, ...saved.settings });
+        }
+      }
+    } catch {
+      // Ignore storage parse errors
     } finally {
-      setIsGenerating(false);
+      setHydrated(true);
     }
-  };
 
-  const handleDownload = async (format: "pptx" | "pdf") => {
-    if (!generatedResult?.presentation_id) return;
+    setGenState(pptGenerationStore.getSnapshot());
+    const unsubscribe = pptGenerationStore.subscribe((next) => {
+      setGenState((prev) => {
+        if (prev.status !== "result" && next.status === "result") {
+          setMyPPTsRefresh((n) => n + 1);
+        }
+        return next;
+      });
+    });
+
+    return unsubscribe;
+  }, []);
+
+  // Persist user inputs after hydration
+  useEffect(() => {
+    if (!hydrated) return;
     try {
-      const baseUrl = getBaseUrl();
-      const url = `${baseUrl}/api/v1/ppt/${encodeURIComponent(
-        generatedResult.presentation_id
-      )}/download?format=${format}`;
-      const res = await fetch(url);
-      if (!res.ok) {
-        throw new Error(`Download failed (${res.status})`);
-      }
-      const blob = await res.blob();
-      const blobUrl = window.URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = blobUrl;
-      const baseName = (generatedResult.filename || "presentation.pptx").replace(/\.pptx$/i, "");
-      a.download = `${baseName}.${format}`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      window.URL.revokeObjectURL(blobUrl);
-      showToast(`✅ ${format.toUpperCase()} downloaded!`);
-    } catch (err: any) {
-      showToast(`❌ ${err?.message || `Failed to download ${format.toUpperCase()}`}`);
+      sessionStorage.setItem(
+        INPUTS_STORAGE_KEY,
+        JSON.stringify({ prompt, settings })
+      );
+    } catch {
+      // Ignore storage quota errors
     }
+  }, [hydrated, prompt, settings]);
+
+  const isGenerating = genState.status === "generating";
+
+  const handleGenerate = async (payload: PPTGeneratePayload) => {
+    await pptGenerationStore.startGeneration(payload);
   };
 
-  const templates = [
-    {
-      title: "Business Pitch Deck",
-      cat: "Business",
-      slides: 12,
-      icon: Briefcase,
-      presentationType: "Pitch Deck",
-      targetAudience: "Investors",
-      description:
-        "Investor-ready startup pitch covering market opportunity, problem statement, AI solution, traction metrics, and 12-month growth roadmap.",
-      language: "English",
-      tone: "Persuasive",
-      contentDensity: "Balanced",
-      keyFocusPoints: "Problem, Solution, Market Size, Traction, Business Model, Funding Ask",
-      includeCta: true,
-      ctaText: "Schedule an investor follow-up at dhandagrow.com",
-      designTheme: "Deep Midnight",
-      fontStyle: "Modern Sans",
-      aspectRatio: "16:9 Widescreen",
-      layoutStyle: "Modern Gradient",
-      includeAIImages: true,
-      includeCharts: true,
-      includeSpeakerNotes: true,
-      includeIcons: true,
-      includeTables: true,
-    },
-    {
-      title: "Marketing Strategy 2026",
-      cat: "Marketing",
-      slides: 15,
-      icon: TrendingUp,
-      presentationType: "Marketing Strategy",
-      targetAudience: "Marketing Teams",
-      description:
-        "Full-funnel 2026 growth blueprint spanning omnichannel acquisition, AI content automation, influencer ROI, and quarterly campaign KPIs.",
-      language: "English",
-      tone: "Inspiring",
-      contentDensity: "Balanced",
-      keyFocusPoints: "Audience Personas, Channel Mix, Content Calendar, CAC & ROAS, Q1-Q4 Targets",
-      includeCta: true,
-      ctaText: "Launch your 2026 campaign with DhandaGrow",
-      designTheme: "Sunset Glow",
-      fontStyle: "Bold Impact",
-      aspectRatio: "16:9 Widescreen",
-      layoutStyle: "Modern Gradient",
-      includeAIImages: true,
-      includeCharts: true,
-      includeSpeakerNotes: true,
-      includeIcons: true,
-      includeTables: true,
-    },
-    {
-      title: "Educational Workshop",
-      cat: "Education",
-      slides: 10,
-      icon: GraduationCap,
-      presentationType: "Training & Workshop",
-      targetAudience: "Students & Learners",
-      description:
-        "Interactive hands-on training deck with clear learning objectives, step-by-step concepts, practical examples, and key takeaways.",
-      language: "English",
-      tone: "Conversational",
-      contentDensity: "Concise",
-      keyFocusPoints: "Learning Goals, Core Concepts, Live Walkthrough, Best Practices, Q&A",
-      includeCta: true,
-      ctaText: "Download workshop exercises & resources",
-      designTheme: "Emerald Growth",
-      fontStyle: "Modern Sans",
-      aspectRatio: "16:9 Widescreen",
-      layoutStyle: "Clean Minimal",
-      includeAIImages: true,
-      includeCharts: false,
-      includeSpeakerNotes: true,
-      includeIcons: true,
-      includeTables: true,
-    },
-    {
-      title: "Financial Q4 Report",
-      cat: "Finance",
-      slides: 12,
-      icon: DollarSign,
-      presentationType: "Quarterly Report",
-      targetAudience: "Executive Leadership",
-      description:
-        "Executive Q4 financial performance review highlighting revenue growth, margin expansion, unit economics, and FY forecast.",
-      language: "English",
-      tone: "Professional",
-      contentDensity: "In-Depth",
-      keyFocusPoints: "Revenue vs Target, EBITDA & Margins, Cost Breakdown, Cash Flow, FY Outlook",
-      includeCta: true,
-      ctaText: "Review detailed Q4 board appendix",
-      designTheme: "Royal Amethyst",
-      fontStyle: "Executive Serif",
-      aspectRatio: "16:9 Widescreen",
-      layoutStyle: "Corporate Clean",
-      includeAIImages: false,
-      includeCharts: true,
-      includeSpeakerNotes: true,
-      includeIcons: true,
-      includeTables: true,
-    },
-  ];
-
-  const applyTemplate = (tmpl: (typeof templates)[number]) => {
-    setTopic(tmpl.title);
-    setCategory(tmpl.cat);
-    setNumberOfSlides(tmpl.slides);
-    setPresentationType(tmpl.presentationType);
-    setTargetAudience(tmpl.targetAudience);
-    setDescription(tmpl.description);
-    setLanguage(tmpl.language);
-    setTone(tmpl.tone);
-    setContentDensity(tmpl.contentDensity);
-    setKeyFocusPoints(tmpl.keyFocusPoints);
-    setIncludeCta(tmpl.includeCta);
-    setCtaText(tmpl.ctaText);
-    setDesignTheme(tmpl.designTheme);
-    setFontStyle(tmpl.fontStyle);
-    setAspectRatio(tmpl.aspectRatio);
-    setLayoutStyle(tmpl.layoutStyle);
-    setIncludeAIImages(tmpl.includeAIImages);
-    setIncludeCharts(tmpl.includeCharts);
-    setIncludeSpeakerNotes(tmpl.includeSpeakerNotes);
-    setIncludeIcons(tmpl.includeIcons);
-    setIncludeTables(tmpl.includeTables);
-    setCurrentStep(1);
-    setIsTemplateModalOpen(false);
-    showToast(`✨ Loaded "${tmpl.title}" with all preset options!`);
+  const handleNewPPT = () => {
+    setPrompt("");
+    setSettings(DEFAULT_SETTINGS);
+    pptGenerationStore.reset();
+    try {
+      sessionStorage.removeItem(INPUTS_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
   };
 
   return (
-    <div className="min-h-screen bg-[#081226] text-white font-sans -mx-4 sm:-mx-6 md:-mx-8 -my-6 p-2 sm:p-3 md:p-4 space-y-3">
-      {/* Toast Notification */}
-      {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 animate-in fade-in slide-in-from-bottom-4 duration-200">
-          <div className="bg-[#0e1b3d] border border-purple-500/50 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-sm font-semibold">
-            <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-            <span>{toastMessage}</span>
-          </div>
-        </div>
-      )}
-
-      {/* ========================================================================= */}
-      {/* 1. TOP HERO CARD (Image 2 Style - Exact Match)                            */}
-      {/* ========================================================================= */}
-      <div className="group relative rounded-3xl overflow-hidden bg-gradient-to-br from-[#0B1222] via-[#1a1b4b] to-[#2d1b69] border border-purple-500/30 shadow-[0_30px_80px_rgba(109,40,217,0.5)] animate-fade-in-up">
-        <img
-          src="/images/ppt-maker-hero.jpg"
-          alt="AI PPT Maker - Create Stunning Presentations with the Power of AI"
-          className="w-full h-auto object-cover block transition-transform duration-700 group-hover:scale-[1.02]"
-        />
-        <button
-          onClick={handleNextStep}
-          aria-label="Create New Presentation"
-          className="absolute left-[4%] bottom-[13%] w-[33%] h-[15%] rounded-full cursor-pointer bg-transparent hover:bg-white/5 transition-colors"
-        />
+    <div className="relative mx-auto max-w-7xl px-3 sm:px-6 py-6 min-h-screen transition-colors">
+      {/* Subtle Ambient Glow */}
+      <div className="pointer-events-none fixed inset-0 overflow-hidden -z-10">
+        <div className="absolute -top-24 left-1/4 w-96 h-96 rounded-full bg-purple-600/10 blur-[140px]" />
+        <div className="absolute top-1/3 right-1/6 w-80 h-80 rounded-full bg-fuchsia-600/10 blur-[140px]" />
       </div>
 
-      {/* Custom Animations */}
-
-      <style jsx>{`
-        @keyframes float {
-          0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(-12px); }
-        }
-        .animate-float {
-          animation: float 3.5s ease-in-out infinite;
-        }
-        @keyframes spin-slow {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
-        }
-        .animate-spin-slow {
-          animation: spin-slow 20s linear infinite;
-        }
-        @keyframes fade-in-up {
-          from {
-            opacity: 0;
-            transform: translateY(30px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-        .animate-fade-in-up {
-          animation: fade-in-up 0.8s ease-out;
-        }
-        @keyframes scale-pop {
-          0% {
-            opacity: 0;
-            transform: scale(0.72);
-          }
-          100% {
-            opacity: 1;
-            transform: scale(1);
-          }
-        }
-        .animate-scale-pop {
-          animation: scale-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
-        }
-      `}</style>
-
-      {/* ========================================================================= */}
-      {/* 2. MAIN FORM CARD: CREATE YOUR AI PRESENTATION                            */}
-      {/* ========================================================================= */}
-      <div id="presentation-builder-card" className="scroll-mt-6 rounded-3xl bg-[#0c142c]/95 border border-white/10 p-6 sm:p-8 md:p-9 shadow-2xl space-y-7 relative">
-        {/* Card Top Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-white/10">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-purple-500/20 border border-purple-500/30 text-purple-400 flex items-center justify-center shrink-0">
-              <Wand2 className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight">
-                  Create Your AI Presentation
-                </h2>
-                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30">
-                  Step {currentStep} of 5
-                </span>
-              </div>
-              <p className="text-xs text-slate-400">
-                {currentStep === 1 && "Fill in the basic presentation details to get started."}
-                {currentStep === 2 && "Customize content tone, density, and key agenda topics."}
-                {currentStep === 3 && "Select color palette, typography, and slide layout format."}
-                {currentStep === 4 && "Configure AI images, interactive charts, and speaker notes."}
-                {currentStep === 5 && "Review your configuration and generate your presentation deck."}
-              </p>
+      {/* Top Header + Tab Switcher */}
+      <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-white/10 pb-5">
+        <div className="flex items-start sm:items-center gap-3.5">
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#8b5cf6] via-[#c026d3] to-[#ec4899] p-[1px] shadow-[0_6px_22px_rgba(168,85,247,0.35)] shrink-0">
+            <div className="w-full h-full rounded-[15px] bg-white dark:bg-[#0b1022] flex items-center justify-center">
+              <Presentation className="w-5 h-5 text-[#a855f7]" />
             </div>
           </div>
+          <div>
+            <div className="flex items-center gap-2.5">
+              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">
+                PPT{" "}
+                <span className="bg-gradient-to-r from-[#8b5cf6] via-[#d946ef] to-[#f0449b] bg-clip-text text-transparent">
+                  Maker
+                </span>
+              </h1>
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-purple-500/15 border border-purple-400/30 text-[10px] font-semibold text-purple-600 dark:text-purple-300 tracking-wide">
+                <Sparkles className="w-3 h-3 text-fuchsia-400 animate-pulse" />
+                AI Studio
+              </span>
+            </div>
+            <p className="mt-1 text-slate-500 dark:text-slate-400 font-normal text-xs sm:text-sm">
+              Enter a prompt, click Generate, and get a ready-to-use presentation
+            </p>
+          </div>
+        </div>
 
-          {/* Use Template Button */}
+        {/* Create PPT / My PPTs Tabs */}
+        <div className="inline-flex items-center rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-100/80 dark:bg-[#0d1123] p-1 self-start sm:self-auto">
           <button
-            onClick={() => setIsTemplateModalOpen(true)}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-xs font-semibold text-slate-200 transition-all self-start sm:self-auto shadow-sm"
+            type="button"
+            onClick={() => setActiveTab("create")}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+              activeTab === "create"
+                ? "bg-gradient-to-r from-[#8b5cf6] to-[#d946ef] text-white shadow-md"
+                : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+            }`}
           >
-            <FolderOpen className="w-4 h-4 text-purple-400" />
-            <span>Use Template</span>
+            <Sparkles className="w-4 h-4" />
+            Create PPT
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("my-ppts")}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+              activeTab === "my-ppts"
+                ? "bg-gradient-to-r from-[#8b5cf6] to-[#d946ef] text-white shadow-md"
+                : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+            }`}
+          >
+            <FolderOpen className="w-4 h-4" />
+            My PPTs
           </button>
         </div>
-
-        {/* Stepper Progress Bar (1: Basic Information, 2: Content Settings, 3: Design & Style, 4: Media & Features, 5: Review & Generate) */}
-        <div className="relative py-2 max-w-4xl mx-auto">
-          {/* Horizontal Connecting Line */}
-          <div className="absolute top-5 left-6 right-6 h-0.5 bg-white/10 -z-0">
-            <div
-              className="h-full bg-gradient-to-r from-[#fc9a5d] via-[#be32ff] to-[#7d36fa] transition-all duration-300"
-              style={{ width: `${((currentStep - 1) / 4) * 100}%` }}
-            />
-          </div>
-
-          <div className="grid grid-cols-5 gap-1 sm:gap-2 relative z-10 text-center">
-            {[
-              { num: 1, title: "Basic Information" },
-              { num: 2, title: "Content Settings" },
-              { num: 3, title: "Design & Style" },
-              { num: 4, title: "Media & Features" },
-              { num: 5, title: "Review & Generate" },
-            ].map((step) => {
-              const isActive = currentStep === step.num;
-              const isPast = currentStep > step.num;
-              return (
-                <div
-                  key={step.num}
-                  className="flex flex-col items-center gap-1.5 sm:gap-2 cursor-pointer group min-w-0"
-                  onClick={() => setCurrentStep(step.num)}
-                >
-                  <div
-                    className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full font-bold text-xs flex items-center justify-center transition-all shrink-0 ${
-                      isActive
-                        ? "bg-[#be32ff] text-white shadow-lg shadow-[#be32ff]/50 ring-4 ring-[#be32ff]/30 scale-105"
-                        : isPast
-                        ? "bg-purple-900/70 border border-purple-400/60 text-purple-200"
-                        : "bg-[#0a1024] border border-white/20 text-slate-400 group-hover:border-purple-400/50 group-hover:text-slate-200"
-                    }`}
-                  >
-                    {isPast ? <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-purple-300" /> : step.num}
-                  </div>
-                  <span
-                    className={`text-[10px] sm:text-xs leading-tight transition-colors ${
-                      isActive
-                        ? "text-purple-300 font-bold"
-                        : isPast
-                        ? "text-purple-200 font-medium"
-                        : "text-slate-400 font-medium group-hover:text-slate-200"
-                    }`}
-                  >
-                    {step.title}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Form Body: 2 Columns (Left Dynamic 3D Illustration Graphic + Right Form Fields) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start pt-2">
-          {/* Left Column (4 cols): Dynamic 3D Illustration Graphic for each step */}
-          <div className="lg:col-span-4 flex items-center justify-center pt-2 min-w-0">
-            <div className="relative w-full max-w-[300px] aspect-[4/5] rounded-3xl bg-gradient-to-b from-[#101b3d] to-[#070e22] border border-white/10 p-5 flex flex-col justify-between shadow-2xl overflow-hidden">
-              <div className="absolute top-0 right-0 w-36 h-36 bg-cyan-500/10 rounded-full blur-2xl pointer-events-none" />
-
-              {/* Step 1 Graphic: Full-bleed Presentation Preview */}
-              {currentStep === 1 && (
-                <>
-                  <img
-                    src="/images/ppt-maker-preview.jpg"
-                    alt="Multi-Format Presentation"
-                    className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#070e22] via-[#070e22]/40 to-transparent pointer-events-none" />
-                  <div className="relative z-10 mt-auto text-center space-y-1">
-                    <div className="text-xs font-bold text-white tracking-wide">Multi-Format Presentation</div>
-                    <div className="text-[10px] text-slate-300">Exportable to PowerPoint &amp; Google Slides</div>
-                  </div>
-                </>
-              )}
-
-              {/* Step 2 Graphic: AI Outline & Content Engine */}
-              {currentStep === 2 && (
-                <>
-                  <div className="rounded-2xl bg-[#142145] border border-purple-500/30 p-3.5 text-white shadow-xl space-y-2.5 transform -rotate-1 hover:rotate-0 transition-transform duration-300">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-1.5 text-[11px] font-bold text-purple-300">
-                        <Wand2 className="w-3.5 h-3.5 text-purple-400 animate-pulse" />
-                        <span>AI Content Outline</span>
-                      </div>
-                      <span className="text-[9px] bg-purple-500/20 text-purple-300 border border-purple-500/40 px-2 py-0.5 rounded-full font-semibold">
-                        Auto-Structured
-                      </span>
-                    </div>
-                    <div className="space-y-1.5 text-[10px] text-slate-300">
-                      <div className="p-1.5 rounded-lg bg-black/25 flex items-center gap-2 transition-all duration-300 hover:bg-black/40 hover:translate-x-1">
-                        <span className="w-4 h-4 rounded-full bg-purple-500/30 text-purple-300 flex items-center justify-center text-[9px] font-bold">1</span>
-                        <span className="truncate">Executive Problem &amp; Opportunity</span>
-                      </div>
-                      <div className="p-1.5 rounded-lg bg-black/25 flex items-center gap-2 transition-all duration-300 hover:bg-black/40 hover:translate-x-1">
-                        <span className="w-4 h-4 rounded-full bg-purple-500/30 text-purple-300 flex items-center justify-center text-[9px] font-bold">2</span>
-                        <span className="truncate">Target Market &amp; Value Proposition</span>
-                      </div>
-                      <div className="p-1.5 rounded-lg bg-black/25 flex items-center gap-2 transition-all duration-300 hover:bg-black/40 hover:translate-x-1">
-                        <span className="w-4 h-4 rounded-full bg-purple-500/30 text-purple-300 flex items-center justify-center text-[9px] font-bold">3</span>
-                        <span className="truncate">Financial Forecast &amp; Traction</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col items-center justify-center py-2 relative">
-                    <div className="absolute w-20 h-20 rounded-2xl bg-purple-500/25 blur-xl animate-pulse pointer-events-none" />
-                    <div className="relative w-16 h-16 rounded-2xl bg-gradient-to-br from-[#a855f7] to-[#6366f1] p-1 shadow-xl shadow-purple-600/40 flex items-center justify-center transform rotate-3 hover:rotate-0 hover:scale-105 transition-all duration-300">
-                      <FileText className="w-8 h-8 text-white" />
-                    </div>
-                  </div>
-
-                  <div className="text-center space-y-1">
-                    <div className="text-xs font-bold text-white tracking-wide">Structured Storytelling</div>
-                    <div className="text-[10px] text-slate-400">Tone: {tone} • Density: {contentDensity}</div>
-                  </div>
-                </>
-              )}
-
-              {/* Step 3 Graphic: Theme & Palette Showcase */}
-              {currentStep === 3 && (
-                <>
-                  <div className="rounded-2xl bg-[#091124] border border-cyan-500/30 p-3.5 text-white shadow-xl space-y-2.5 transform -rotate-1 hover:rotate-0 transition-transform duration-300">
-                    <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-bold text-cyan-300 flex items-center gap-1.5">
-                        <Palette className="w-3.5 h-3.5 text-cyan-400 animate-pulse" />
-                        <span>Theme Preview</span>
-                      </span>
-                      <span className="text-[9px] bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 px-2 py-0.5 rounded-full font-bold">
-                        {aspectRatio}
-                      </span>
-                    </div>
-                    {/* Live palette bar */}
-                    <div className="h-11 rounded-xl overflow-hidden flex shadow-inner border border-white/10">
-                      <div className="flex-1 bg-[#081226] transition-all duration-300 hover:flex-[1.5]" />
-                      <div className="flex-1 bg-[#251545] transition-all duration-300 hover:flex-[1.5]" />
-                      <div className="flex-1 bg-[#be32ff] transition-all duration-300 hover:flex-[1.5]" />
-                      <div className="flex-1 bg-[#fc9a5d] transition-all duration-300 hover:flex-[1.5]" />
-                    </div>
-                    <div className="flex items-center justify-between text-[10px] text-slate-400">
-                      <span>Font: {fontStyle}</span>
-                      <span className="text-purple-300 font-medium">{designTheme}</span>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col items-center justify-center py-2 relative">
-                    <div className="absolute w-20 h-20 rounded-2xl bg-cyan-500/25 blur-xl animate-pulse pointer-events-none" />
-                    <div className="relative w-16 h-16 rounded-2xl bg-gradient-to-br from-[#06b6d4] to-[#3b82f6] p-1 shadow-xl shadow-cyan-600/40 flex items-center justify-center transform rotate-3 hover:rotate-0 hover:scale-105 transition-all duration-300">
-                      <Layout className="w-8 h-8 text-white" />
-                    </div>
-                  </div>
-
-                  <div className="text-center space-y-1">
-                    <div className="text-xs font-bold text-white tracking-wide">Design System &amp; Layout</div>
-                    <div className="text-[10px] text-slate-400">Adaptive contrast &amp; modern typography</div>
-                  </div>
-                </>
-              )}
-
-              {/* Step 4 Graphic: Full-bleed Media Engine Preview */}
-              {currentStep === 4 && (
-                <img
-                  src="/images/ppt-maker-step4.jpg"
-                  alt="Media Engine - Visual Asset Generator"
-                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 hover:scale-105"
-                />
-              )}
-
-              {/* Step 5 Graphic: Full-bleed Deck Ready Preview */}
-              {currentStep === 5 && (
-                <img
-                  src="/images/ppt-maker-step5.jpg"
-                  alt="Deck Ready - Ready for Generation"
-                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 hover:scale-105"
-                />
-              )}
-            </div>
-          </div>
-
-          {/* Right Column (8 cols): Step Specific Form Fields */}
-          <div className="lg:col-span-8 space-y-5">
-            {/* ================================================================= */}
-            {/* STEP 1: BASIC INFORMATION                                         */}
-            {/* ================================================================= */}
-            {currentStep === 1 && (
-              <div className="space-y-5 animate-in fade-in duration-200">
-                {/* Row 1: Topic, Presentation Type, Target Audience */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-                  {/* Presentation Topic */}
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between text-xs font-semibold text-slate-300">
-                      <label className="flex items-center gap-1.5">
-                        <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
-                        <span>Presentation Topic</span>
-                        <span className="text-purple-400">*</span>
-                      </label>
-                      <span className="text-[10px] text-slate-500">{topic.length}/100</span>
-                    </div>
-                    <input
-                      type="text"
-                      value={topic}
-                      onChange={(e) => setTopic(e.target.value)}
-                      placeholder="e.g. AI in Digital Marketing"
-                      maxLength={100}
-                      className="w-full h-11 px-3.5 rounded-xl bg-[#070d1e] border border-white/15 text-white text-xs sm:text-sm focus:outline-none focus:border-purple-400 placeholder-slate-500 transition-colors"
-                    />
-                  </div>
-
-                  {/* Presentation Type */}
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-                      <Rocket className="w-3.5 h-3.5 text-purple-400" />
-                      <span>Presentation Type</span>
-                    </label>
-                    <div className="relative">
-                      <select
-                        value={presentationType}
-                        onChange={(e) => setPresentationType(e.target.value)}
-                        className="w-full h-11 px-3.5 pr-8 rounded-xl bg-[#070d1e] border border-white/15 text-white text-xs sm:text-sm focus:outline-none focus:border-purple-400 appearance-none transition-colors"
-                      >
-                        <option value="Select Type">Select Type</option>
-                        <option value="Pitch Deck">Pitch Deck</option>
-                        <option value="Business Sales">Business Sales</option>
-                        <option value="Marketing Strategy">Marketing Strategy</option>
-                        <option value="Training & Workshop">Training & Workshop</option>
-                        <option value="Quarterly Report">Quarterly Report</option>
-                      </select>
-                      <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    </div>
-                  </div>
-
-                  {/* Target Audience */}
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-                      <Users className="w-3.5 h-3.5 text-cyan-400" />
-                      <span>Target Audience</span>
-                    </label>
-                    <div className="relative">
-                      <select
-                        value={targetAudience}
-                        onChange={(e) => setTargetAudience(e.target.value)}
-                        className="w-full h-11 px-3.5 pr-8 rounded-xl bg-[#070d1e] border border-white/15 text-white text-xs sm:text-sm focus:outline-none focus:border-purple-400 appearance-none transition-colors"
-                      >
-                        <option value="Professionals">Professionals</option>
-                        <option value="Investors">Investors & VC</option>
-                        <option value="Clients">Potential Clients</option>
-                        <option value="Students">Students & Learners</option>
-                        <option value="Internal Team">Internal Team</option>
-                      </select>
-                      <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Row 2: Description (Left) + Number of Slides & Language (Right) */}
-                <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
-                  {/* Description */}
-                  <div className="xl:col-span-6 space-y-1.5 min-w-0">
-                    <div className="flex items-center justify-between text-xs font-semibold text-slate-300">
-                      <label className="flex items-center gap-1.5">
-                        <FileText className="w-3.5 h-3.5 text-amber-400" />
-                        <span>Description (Optional)</span>
-                      </label>
-                      <span className="text-[10px] text-slate-500">{description.length}/500</span>
-                    </div>
-                    <textarea
-                      rows={4}
-                      value={description}
-                      onChange={(e) => setDescription(e.target.value)}
-                      placeholder="Tell us more about your presentation objectives, company background, or specific topics..."
-                      maxLength={500}
-                      className="w-full p-3 rounded-xl bg-[#070d1e] border border-white/15 text-white text-xs sm:text-sm focus:outline-none focus:border-purple-400 placeholder-slate-500 transition-colors resize-none"
-                    />
-                  </div>
-
-                  {/* Number of Slides & Language */}
-                  <div className="xl:col-span-6 space-y-4 min-w-0">
-                    {/* Number of Slides */}
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-                        <Layers className="w-3.5 h-3.5 text-purple-400" />
-                        <span>Number of Slides</span>
-                      </label>
-                      <div className="flex items-center gap-1.5 sm:gap-2">
-                        {[5, 10, 15, 20].map((num) => (
-                          <button
-                            key={num}
-                            type="button"
-                            onClick={() => setNumberOfSlides(num)}
-                            className={`flex-1 min-w-[38px] h-10 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                              numberOfSlides === num
-                                ? "bg-purple-600 text-white shadow-md shadow-purple-600/40 ring-2 ring-purple-400"
-                                : "bg-[#070d1e] border border-white/15 text-slate-300 hover:border-white/30"
-                            }`}
-                          >
-                            {num}
-                          </button>
-                        ))}
-                        <button
-                          type="button"
-                          onClick={() => setNumberOfSlides(12)}
-                          className={`px-2.5 sm:px-3 h-10 rounded-xl text-xs font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
-                            typeof numberOfSlides === "string" || numberOfSlides === 12
-                              ? "bg-purple-600/30 border border-purple-400 text-purple-200"
-                              : "bg-[#070d1e] border border-white/15 text-slate-400 hover:text-white"
-                          }`}
-                        >
-                          Custom (12)
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Language */}
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-                        <Globe2 className="w-3.5 h-3.5 text-amber-400" />
-                        <span>Language</span>
-                      </label>
-                      <div className="relative">
-                        <select
-                          value={language}
-                          onChange={(e) => setLanguage(e.target.value)}
-                          className="w-full h-11 px-3.5 pr-8 rounded-xl bg-[#070d1e] border border-white/15 text-white text-xs sm:text-sm focus:outline-none focus:border-purple-400 appearance-none transition-colors"
-                        >
-                          <option value="English">🇮🇳 English</option>
-                          <option value="Hinglish">🇮🇳 Hinglish</option>
-                          <option value="Hindi">🇮🇳 Hindi (हिंदी)</option>
-                          <option value="Marathi">🇮🇳 Marathi (मराठी)</option>
-                          <option value="Gujarati">🇮🇳 Gujarati (ગુજરાતી)</option>
-                        </select>
-                        <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Row 3: Category */}
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-                    <Briefcase className="w-3.5 h-3.5 text-purple-400" />
-                    <span>Industry &amp; Category</span>
-                  </label>
-                  <div className="relative">
-                    <select
-                      value={category}
-                      onChange={(e) => setCategory(e.target.value)}
-                      className="w-full h-11 px-3.5 pr-8 rounded-xl bg-[#070d1e] border border-white/15 text-white text-xs sm:text-sm focus:outline-none focus:border-purple-400 appearance-none transition-colors"
-                    >
-                      <option value="Business">💼 Business &amp; Startup</option>
-                      <option value="Marketing">📈 Digital Marketing &amp; Sales</option>
-                      <option value="Education">🎓 Education &amp; Training</option>
-                      <option value="Finance">💰 Finance &amp; Investment</option>
-                      <option value="Technology">⚡ Technology &amp; AI</option>
-                    </select>
-                    <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* ================================================================= */}
-            {/* STEP 2: CONTENT SETTINGS                                          */}
-            {/* ================================================================= */}
-            {currentStep === 2 && (
-              <div className="space-y-5 animate-in fade-in duration-200">
-                {/* Tone of Voice */}
-                <div className="space-y-2">
-                  <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-                    <MessageSquare className="w-3.5 h-3.5 text-purple-400" />
-                    <span>Tone &amp; Voice of Presentation</span>
-                  </label>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">
-                    {[
-                      { id: "Professional", icon: "💼", label: "Professional", desc: "Corporate & Formal" },
-                      { id: "Inspiring", icon: "🚀", label: "Inspiring", desc: "Bold & Visionary" },
-                      { id: "Persuasive", icon: "🎯", label: "Persuasive", desc: "Sales & Pitching" },
-                      { id: "Conversational", icon: "💬", label: "Conversational", desc: "Engaging & Story" },
-                      { id: "Technical", icon: "🔬", label: "Technical", desc: "Detailed & Exact" },
-                    ].map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => setTone(item.id)}
-                        className={`p-3 rounded-2xl text-left border transition-all ${
-                          tone === item.id
-                            ? "bg-purple-600/25 border-purple-400 shadow-lg shadow-purple-600/30 text-white ring-2 ring-purple-500/50"
-                            : "bg-[#070d1e] border-white/10 hover:border-white/25 text-slate-300"
-                        }`}
-                      >
-                        <div className="text-lg mb-1">{item.icon}</div>
-                        <div className="text-xs font-bold">{item.label}</div>
-                        <div className="text-[10px] text-slate-400">{item.desc}</div>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Content Density */}
-                <div className="space-y-2">
-                  <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-                    <Sliders className="w-3.5 h-3.5 text-cyan-400" />
-                    <span>Content Density &amp; Slide Depth</span>
-                  </label>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    {[
-                      { id: "Concise", title: "Concise & Punchy", desc: "Key bullet points, minimal text, high visual emphasis" },
-                      { id: "Balanced", title: "Balanced (Recommended)", desc: "Optimal mix of headlines, 3-4 bullet takeaways & summary" },
-                      { id: "In-Depth", title: "In-Depth & Detailed", desc: "Comprehensive explanations, perfect for training & deep analysis" },
-                    ].map((item) => (
-                      <div
-                        key={item.id}
-                        onClick={() => setContentDensity(item.id)}
-                        className={`p-3.5 rounded-2xl border cursor-pointer transition-all ${
-                          contentDensity === item.id
-                            ? "bg-purple-950/40 border-purple-400 text-white shadow-md ring-1 ring-purple-400/50"
-                            : "bg-[#070d1e] border-white/10 hover:border-white/20 text-slate-300"
-                        }`}
-                      >
-                        <div className="flex items-center justify-between mb-1">
-                          <span className="text-xs font-bold text-white">{item.title}</span>
-                          {contentDensity === item.id && <Check className="w-3.5 h-3.5 text-purple-400" />}
-                        </div>
-                        <p className="text-[10.5px] text-slate-400 leading-snug">{item.desc}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Key Points / Focus Agenda */}
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-                    <Target className="w-3.5 h-3.5 text-amber-400" />
-                    <span>Key Agenda / Points to Cover (Optional)</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={keyFocusPoints}
-                    onChange={(e) => setKeyFocusPoints(e.target.value)}
-                    placeholder="e.g. Market size, Problem, Solution, Traction, Team, Financial Ask"
-                    className="w-full h-11 px-3.5 rounded-xl bg-[#070d1e] border border-white/15 text-white text-xs sm:text-sm focus:outline-none focus:border-purple-400 placeholder-slate-500 transition-colors"
-                  />
-                </div>
-
-                {/* Call To Action Slide Toggle */}
-                <div className="p-3.5 rounded-2xl bg-[#070d1e] border border-white/10 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center shrink-0">
-                        <Rocket className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <div className="text-xs font-bold text-white">Include Call-to-Action (CTA) Slide</div>
-                        <div className="text-[10px] text-slate-400">Add a dedicated closing slide with contact / next steps</div>
-                      </div>
-                    </div>
-                    <div
-                      onClick={() => setIncludeCta(!includeCta)}
-                      className={`w-10 h-5.5 rounded-full transition-colors p-0.5 flex items-center cursor-pointer ${
-                        includeCta ? "bg-purple-600 justify-end" : "bg-slate-700 justify-start"
-                      }`}
-                    >
-                      <div className="w-4.5 h-4.5 rounded-full bg-white shadow-md" />
-                    </div>
-                  </div>
-
-                  {includeCta && (
-                    <input
-                      type="text"
-                      value={ctaText}
-                      onChange={(e) => setCtaText(e.target.value)}
-                      placeholder="e.g. Schedule a demo: dhandagrow.com | contact@company.com"
-                      className="w-full h-10 px-3.5 rounded-xl bg-black/40 border border-white/15 text-white text-xs focus:outline-none focus:border-purple-400 placeholder-slate-500 transition-colors"
-                    />
-                  )}
-                </div>
-              </div>
-            )}
-
-            {/* ================================================================= */}
-            {/* STEP 3: DESIGN & STYLE                                            */}
-            {/* ================================================================= */}
-            {currentStep === 3 && (
-              <div className="space-y-5 animate-in fade-in duration-200">
-                {/* Visual Theme Selection */}
-                <div className="space-y-2">
-                  <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-                    <Palette className="w-3.5 h-3.5 text-purple-400" />
-                    <span>Visual Theme &amp; Color Scheme</span>
-                  </label>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-                    {[
-                      { id: "Deep Midnight", name: "Deep Midnight", preview: "from-[#081226] via-[#151b3d] to-[#be32ff]", badge: "Cyber Navy & Purple", tag: "Most Popular" },
-                      { id: "Sunset Glow", name: "Sunset Glow", preview: "from-[#1a0c1e] via-[#ea580c] to-[#f0449b]", badge: "Warm Coral & Pink", tag: "Vibrant" },
-                      { id: "Emerald Growth", name: "Emerald Growth", preview: "from-[#051c14] via-[#065f46] to-[#10b981]", badge: "Deep Teal & Mint", tag: "Finance & ESG" },
-                      { id: "Royal Amethyst", name: "Royal Amethyst", preview: "from-[#130728] via-[#6b21a8] to-[#c026d3]", badge: "Regal Magenta & Violet", tag: "Luxury" },
-                      { id: "Minimalist Slate", name: "Minimalist Slate", preview: "from-[#0b0f19] via-[#1e293b] to-[#64748b]", badge: "Clean Monochrome", tag: "Minimal" },
-                    ].map((theme) => (
-                      <div
-                        key={theme.id}
-                        onClick={() => setDesignTheme(theme.id)}
-                        className={`p-3.5 rounded-2xl border cursor-pointer transition-all ${
-                          designTheme === theme.id
-                            ? "bg-purple-950/40 border-purple-400 ring-2 ring-purple-500/50 shadow-lg shadow-purple-600/20"
-                            : "bg-[#070d1e] border-white/10 hover:border-white/20"
-                        }`}
-                      >
-                        <div className="flex items-center justify-between mb-2">
-                          <span className="text-xs font-bold text-white">{theme.name}</span>
-                          <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-white/10 text-slate-300 font-medium">{theme.tag}</span>
-                        </div>
-                        <div className={`h-8 rounded-xl bg-gradient-to-r ${theme.preview} shadow-sm border border-white/10 mb-2`} />
-                        <span className="text-[10px] text-slate-400">{theme.badge}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Typography & Aspect Ratio */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {/* Typography */}
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-                      <Type className="w-3.5 h-3.5 text-cyan-400" />
-                      <span>Typography Pairing</span>
-                    </label>
-                    <div className="space-y-2">
-                      {[
-                        { id: "Modern Sans", title: "Modern Sans (Inter & Plus Jakarta)", desc: "Clean, high-tech, optimal readability" },
-                        { id: "Executive Serif", title: "Executive Serif (Playfair & Merriweather)", desc: "Formal, luxury, financial & legal" },
-                        { id: "Bold Impact", title: "Bold Impact (Syne & Outfit)", desc: "Marketing, creative & dynamic startup" },
-                      ].map((item) => (
-                        <div
-                          key={item.id}
-                          onClick={() => setFontStyle(item.id)}
-                          className={`p-2.5 rounded-xl border cursor-pointer text-xs transition-all ${
-                            fontStyle === item.id
-                              ? "bg-cyan-950/30 border-cyan-400 text-white font-semibold"
-                              : "bg-[#070d1e] border-white/10 text-slate-300 hover:border-white/20"
-                          }`}
-                        >
-                          <div className="flex items-center justify-between">
-                            <span>{item.title}</span>
-                            {fontStyle === item.id && <Check className="w-3 h-3 text-cyan-400" />}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Aspect Ratio */}
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-                      <Maximize2 className="w-3.5 h-3.5 text-amber-400" />
-                      <span>Slide Aspect Ratio</span>
-                    </label>
-                    <div className="space-y-2">
-                      {[
-                        { id: "16:9 Widescreen", title: "🖥️ 16:9 Widescreen (Standard)", desc: "Best for monitors, Zoom & Google Slides" },
-                        { id: "4:3 Standard", title: "📽️ 4:3 Standard (Classic)", desc: "Legacy projectors & tablets" },
-                        { id: "9:16 Vertical", title: "📱 9:16 Vertical (Mobile)", desc: "Instagram Stories, Reels & Mobile Pitch" },
-                      ].map((item) => (
-                        <div
-                          key={item.id}
-                          onClick={() => setAspectRatio(item.id)}
-                          className={`p-2.5 rounded-xl border cursor-pointer text-xs transition-all ${
-                            aspectRatio === item.id
-                              ? "bg-amber-950/30 border-amber-400 text-white font-semibold"
-                              : "bg-[#070d1e] border-white/10 text-slate-300 hover:border-white/20"
-                          }`}
-                        >
-                          <div className="flex items-center justify-between">
-                            <span>{item.title}</span>
-                            {aspectRatio === item.id && <Check className="w-3 h-3 text-amber-400" />}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* ================================================================= */}
-            {/* STEP 4: MEDIA & FEATURES                                          */}
-            {/* ================================================================= */}
-            {currentStep === 4 && (
-              <div className="space-y-5 animate-in fade-in duration-200">
-                {/* 5 Feature Toggles */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-                  {/* Toggle 1: Include AI Images */}
-                  <div
-                    onClick={() => setIncludeAIImages(!includeAIImages)}
-                    className="group p-3.5 rounded-2xl bg-[#070d1e] border border-white/15 hover:border-purple-400/50 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-purple-500/10 transition-all duration-300 cursor-pointer flex items-center justify-between shadow-sm select-none"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform duration-300">
-                        <ImageIcon className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <div className="text-xs font-bold text-white">Include AI Images</div>
-                        <div className="text-[10px] text-slate-400">Get stunning visuals</div>
-                      </div>
-                    </div>
-                    <div className={`w-10 h-5.5 rounded-full transition-colors p-0.5 flex items-center ${includeAIImages ? "bg-purple-600 justify-end" : "bg-slate-700 justify-start"}`}>
-                      <div className="w-4.5 h-4.5 rounded-full bg-white shadow-md" />
-                    </div>
-                  </div>
-
-                  {/* Toggle 2: Include Charts */}
-                  <div
-                    onClick={() => setIncludeCharts(!includeCharts)}
-                    className="group p-3.5 rounded-2xl bg-[#070d1e] border border-white/15 hover:border-blue-400/50 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-blue-500/10 transition-all duration-300 cursor-pointer flex items-center justify-between shadow-sm select-none"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-xl bg-blue-500/15 text-blue-400 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform duration-300">
-                        <BarChart2 className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <div className="text-xs font-bold text-white">Include Charts</div>
-                        <div className="text-[10px] text-slate-400">Add data insights</div>
-                      </div>
-                    </div>
-                    <div className={`w-10 h-5.5 rounded-full transition-colors p-0.5 flex items-center ${includeCharts ? "bg-purple-600 justify-end" : "bg-slate-700 justify-start"}`}>
-                      <div className="w-4.5 h-4.5 rounded-full bg-white shadow-md" />
-                    </div>
-                  </div>
-
-                  {/* Toggle 3: Speaker Notes */}
-                  <div
-                    onClick={() => setIncludeSpeakerNotes(!includeSpeakerNotes)}
-                    className="group p-3.5 rounded-2xl bg-[#070d1e] border border-white/15 hover:border-cyan-400/50 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-cyan-500/10 transition-all duration-300 cursor-pointer flex items-center justify-between shadow-sm select-none"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform duration-300">
-                        <Mic className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <div className="text-xs font-bold text-white">Speaker Notes</div>
-                        <div className="text-[10px] text-slate-400">Get talking points</div>
-                      </div>
-                    </div>
-                    <div className={`w-10 h-5.5 rounded-full transition-colors p-0.5 flex items-center ${includeSpeakerNotes ? "bg-purple-600 justify-end" : "bg-slate-700 justify-start"}`}>
-                      <div className="w-4.5 h-4.5 rounded-full bg-white shadow-md" />
-                    </div>
-                  </div>
-
-                  {/* Toggle 4: Vector Icons */}
-                  <div
-                    onClick={() => setIncludeIcons(!includeIcons)}
-                    className="group p-3.5 rounded-2xl bg-[#070d1e] border border-white/15 hover:border-amber-400/50 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-amber-500/10 transition-all duration-300 cursor-pointer flex items-center justify-between shadow-sm select-none"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform duration-300">
-                        <Sparkle className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <div className="text-xs font-bold text-white">Icons &amp; Badges</div>
-                        <div className="text-[10px] text-slate-400">Illustrative markers</div>
-                      </div>
-                    </div>
-                    <div className={`w-10 h-5.5 rounded-full transition-colors p-0.5 flex items-center ${includeIcons ? "bg-purple-600 justify-end" : "bg-slate-700 justify-start"}`}>
-                      <div className="w-4.5 h-4.5 rounded-full bg-white shadow-md" />
-                    </div>
-                  </div>
-
-                  {/* Toggle 5: Tables & Matrix */}
-                  <div
-                    onClick={() => setIncludeTables(!includeTables)}
-                    className="group p-3.5 rounded-2xl bg-[#070d1e] border border-white/15 hover:border-emerald-400/50 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-emerald-500/10 transition-all duration-300 cursor-pointer flex items-center justify-between shadow-sm select-none"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform duration-300">
-                        <FileSpreadsheet className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <div className="text-xs font-bold text-white">Comparison Tables</div>
-                        <div className="text-[10px] text-slate-400">Structured matrices</div>
-                      </div>
-                    </div>
-                    <div className={`w-10 h-5.5 rounded-full transition-colors p-0.5 flex items-center ${includeTables ? "bg-purple-600 justify-end" : "bg-slate-700 justify-start"}`}>
-                      <div className="w-4.5 h-4.5 rounded-full bg-white shadow-md" />
-                    </div>
-                  </div>
-                </div>
-
-                {/* AI Image Style & Branding */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
-                  {/* AI Image Style */}
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-                      <ImageIcon className="w-3.5 h-3.5 text-purple-400" />
-                      <span>Visual Image Art Style</span>
-                    </label>
-                    <div className="relative">
-                      <select
-                        value={imageStyle}
-                        onChange={(e) => setImageStyle(e.target.value)}
-                        className="w-full h-11 px-3.5 pr-8 rounded-xl bg-[#070d1e] border border-white/15 text-white text-xs sm:text-sm focus:outline-none focus:border-purple-400 appearance-none transition-colors"
-                      >
-                        <option value="Photorealistic 3D">🎨 Photorealistic 3D Render</option>
-                        <option value="Flat Vector Illustration">📐 Modern Flat Vector Illustration</option>
-                        <option value="Abstract Tech">⚡ Abstract Tech &amp; Neon Glow</option>
-                        <option value="Corporate Photography">🏢 Corporate Studio Photography</option>
-                      </select>
-                      <ChevronDown className="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    </div>
-                  </div>
-
-                  {/* Brand Kit Logo */}
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                      <span>Brand Name &amp; Logo Watermark</span>
-                    </label>
-                    <input
-                      type="text"
-                      value={brandName}
-                      onChange={(e) => setBrandName(e.target.value)}
-                      placeholder="e.g. DhandaGrow AI / MyCompany"
-                      className="w-full h-11 px-3.5 rounded-xl bg-[#070d1e] border border-white/15 text-white text-xs sm:text-sm focus:outline-none focus:border-purple-400 placeholder-slate-500 transition-colors"
-                    />
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* ================================================================= */}
-            {/* STEP 5: REVIEW & GENERATE                                         */}
-            {/* ================================================================= */}
-            {currentStep === 5 && (
-              <div className="space-y-5 animate-in fade-in duration-200">
-                {/* Summary Configuration Review Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="p-3.5 rounded-2xl bg-[#070d1e] border border-white/10 hover:border-purple-400/40 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-purple-500/10 transition-all duration-300 space-y-1">
-                    <span className="text-[10px] uppercase font-bold text-purple-400 tracking-wider">Presentation Scope</span>
-                    <div className="text-sm font-bold text-white truncate">{topic || "Untitled Presentation"}</div>
-                    <div className="text-xs text-slate-400">{presentationType} • {category}</div>
-                  </div>
-
-                  <div className="p-3.5 rounded-2xl bg-[#070d1e] border border-white/10 hover:border-cyan-400/40 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-cyan-500/10 transition-all duration-300 space-y-1">
-                    <span className="text-[10px] uppercase font-bold text-cyan-400 tracking-wider">Length &amp; Audience</span>
-                    <div className="text-sm font-bold text-white">{numberOfSlides} Slides ({language})</div>
-                    <div className="text-xs text-slate-400">Tone: {tone} • Audience: {targetAudience}</div>
-                  </div>
-
-                  <div className="p-3.5 rounded-2xl bg-[#070d1e] border border-white/10 hover:border-amber-400/40 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-amber-500/10 transition-all duration-300 space-y-1">
-                    <span className="text-[10px] uppercase font-bold text-amber-400 tracking-wider">Design System</span>
-                    <div className="text-sm font-bold text-white">{designTheme} Theme</div>
-                    <div className="text-xs text-slate-400">{fontStyle} • {aspectRatio}</div>
-                  </div>
-
-                  <div className="p-3.5 rounded-2xl bg-[#070d1e] border border-white/10 hover:border-emerald-400/40 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-emerald-500/10 transition-all duration-300 space-y-1">
-                    <span className="text-[10px] uppercase font-bold text-emerald-400 tracking-wider">Enabled Assets</span>
-                    <div className="flex flex-wrap gap-1.5 pt-0.5">
-                      {includeAIImages && <span className="text-[10px] px-2 py-0.5 rounded-md bg-purple-500/20 text-purple-300 font-semibold">AI Images</span>}
-                      {includeCharts && <span className="text-[10px] px-2 py-0.5 rounded-md bg-blue-500/20 text-blue-300 font-semibold">Charts</span>}
-                      {includeSpeakerNotes && <span className="text-[10px] px-2 py-0.5 rounded-md bg-cyan-500/20 text-cyan-300 font-semibold">Notes</span>}
-                      {includeCta && <span className="text-[10px] px-2 py-0.5 rounded-md bg-pink-500/20 text-pink-300 font-semibold">CTA Slide</span>}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Export Format Selection */}
-                <div className="space-y-2">
-                  <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-                    <Download className="w-3.5 h-3.5 text-purple-400" />
-                    <span>Select Export Format</span>
-                  </label>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    {[
-                      { id: "Google Slides", title: "Google Slides", desc: "Sync to Drive, edit in cloud", icon: "🌐" },
-                      { id: "PowerPoint PPTX", title: "PowerPoint (.pptx)", desc: "Download editable deck", icon: "💻" },
-                      { id: "PDF Deck", title: "PDF Presentation", desc: "Ready to present & share", icon: "📄" },
-                    ].map((item) => (
-                      <div
-                        key={item.id}
-                        onClick={() => setExportFormat(item.id)}
-                        className={`group p-3 rounded-2xl border cursor-pointer transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-purple-500/20 ${
-                          exportFormat === item.id
-                            ? "bg-purple-950/40 border-purple-400 text-white shadow-md ring-2 ring-purple-500/50"
-                            : "bg-[#070d1e] border-white/10 hover:border-purple-400/40 text-slate-300"
-                        }`}
-                      >
-                        <div className="text-xl mb-1 inline-block group-hover:scale-110 transition-transform duration-300">{item.icon}</div>
-                        <div className="text-xs font-bold text-white">{item.title}</div>
-                        <div className="text-[10px] text-slate-400">{item.desc}</div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Credits & Timing Banner */}
-                <div className="p-3.5 rounded-2xl bg-gradient-to-r from-purple-950/40 to-blue-950/40 border border-purple-500/30 hover:border-purple-400/50 transition-all duration-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                  <div className="flex items-center gap-2.5">
-                    <Zap className="w-4 h-4 text-amber-400 shrink-0 fill-amber-400 animate-pulse" />
-                    <span className="text-slate-300">
-                      Generation cost: <strong className="text-white">10 Credits</strong> • Available balance: <strong className="text-purple-300">47 Credits</strong>
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2 text-[11px] text-emerald-400 font-semibold">
-                    <Clock className="w-3.5 h-3.5" />
-                    <span>Estimated time: ~12s</span>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Card Footer: Pro Tip (Left) + Previous & Next Buttons (Right) */}
-        <div className="pt-6 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-2 text-xs font-medium text-slate-300">
-            <Lightbulb className="w-4 h-4 text-amber-400 shrink-0" />
-            <span>
-              <strong className="text-amber-300">Pro Tip:</strong>{" "}
-              {currentStep === 1 && "Be specific about your topic for better AI presentation results!"}
-              {currentStep === 2 && "Choosing 'Persuasive' tone increases pitch deck engagement by 40%!"}
-              {currentStep === 3 && "Deep Midnight is the highest-rated theme for modern investor pitch decks."}
-              {currentStep === 4 && "Presentations with AI images retain viewer attention 3.2x longer than text."}
-              {currentStep === 5 && "You can freely edit slide contents and design afterwards in Slide Studio!"}
-            </span>
-          </div>
-
-          <div className="flex items-center gap-3 self-end sm:self-auto shrink-0">
-            {currentStep > 1 && (
-              <button
-                type="button"
-                onClick={handlePrevStep}
-                className="h-11 sm:h-12 inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 rounded-xl bg-[#0d1633] hover:bg-[#121f47] border border-white/15 text-slate-300 hover:text-white text-xs sm:text-sm font-semibold transition-all shadow-md shrink-0 whitespace-nowrap cursor-pointer hover:-translate-y-0.5 active:translate-y-0"
-              >
-                <ChevronLeft className="w-4 h-4 shrink-0" />
-                <span>Previous</span>
-              </button>
-            )}
-
-            <button
-              onClick={handleNextStep}
-              disabled={isGenerating}
-              style={{
-                background: "linear-gradient(90deg, #fc9a5d 0%, #f0449b 35%, #be32ff 70%, #7d36fa 100%)",
-              }}
-              className="h-11 sm:h-12 inline-flex items-center justify-center gap-2 px-5 sm:px-6 rounded-xl hover:opacity-95 text-white font-bold text-xs sm:text-sm transition-all shadow-lg shadow-[#f0449b]/25 group disabled:opacity-50 shrink-0 whitespace-nowrap cursor-pointer hover:-translate-y-0.5 active:translate-y-0"
-            >
-              {isGenerating ? (
-                <>
-                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  <span>Generating Presentation...</span>
-                </>
-              ) : currentStep === 1 ? (
-                <>
-                  <span>Next Step: Content Settings</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </>
-              ) : currentStep === 2 ? (
-                <>
-                  <span>Next Step: Design &amp; Style</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </>
-              ) : currentStep === 3 ? (
-                <>
-                  <span>Next Step: Media &amp; Features</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </>
-              ) : currentStep === 4 ? (
-                <>
-                  <span>Next Step: Review &amp; Generate</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </>
-              ) : (
-                <>
-                  <Sparkles className="w-4 h-4 text-white" />
-                  <span>Generate Presentation Now</span>
-                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </>
-              )}
-            </button>
-          </div>
-        </div>
       </div>
 
-      {/* ========================================================================= */}
-      {/* MODAL 1: TEMPLATES PICKER MODAL                                           */}
-      {/* ========================================================================= */}
-      {isTemplateModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className="w-full max-w-3xl rounded-3xl bg-[#0c142c] border border-white/20 p-6 sm:p-8 space-y-6 shadow-2xl relative">
-            <button
-              onClick={() => setIsTemplateModalOpen(false)}
-              className="absolute right-5 top-5 p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white"
-            >
-              <X className="w-4 h-4" />
-            </button>
-
-            <div className="space-y-1">
-              <h3 className="text-xl font-bold text-white flex items-center gap-2">
-                <FolderOpen className="w-5 h-5 text-purple-400" />
-                <span>Select a Presentation Template</span>
-              </h3>
-              <p className="text-xs text-slate-400">
-                Click any template to auto-populate the topic and settings.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-h-[420px] overflow-y-auto pr-1">
-              {templates.map((tmpl, idx) => {
-                const IconC = tmpl.icon;
-                return (
-                  <div
-                    key={idx}
-                    onClick={() => applyTemplate(tmpl)}
-                    className="p-4 rounded-2xl bg-[#070d1e] border border-white/10 hover:border-purple-400/60 hover:bg-[#111a3b] transition-all cursor-pointer flex items-center justify-between group"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
-                        <IconC className="w-5 h-5" />
-                      </div>
-                      <div>
-                        <h4 className="text-sm font-bold text-white group-hover:text-purple-300 transition-colors">
-                          {tmpl.title}
-                        </h4>
-                        <p className="text-[11px] text-slate-400">{tmpl.cat} • {tmpl.slides} Slides</p>
-                      </div>
-                    </div>
-                    <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-purple-300 group-hover:translate-x-1 transition-transform" />
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ========================================================================= */}
-      {/* MODAL 2: WATCH DEMO PREVIEW MODAL                                         */}
-      {/* ========================================================================= */}
-      {isDemoModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className="w-full max-w-2xl rounded-3xl bg-[#0c142c] border border-white/20 p-6 sm:p-8 space-y-4 shadow-2xl relative text-center">
-            <button
-              onClick={() => setIsDemoModalOpen(false)}
-              className="absolute right-5 top-5 p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white"
-            >
-              <X className="w-4 h-4" />
-            </button>
-
-            <div className="w-16 h-16 rounded-2xl bg-purple-500/20 border border-purple-400/30 text-purple-400 mx-auto flex items-center justify-center">
-              <Play className="w-8 h-8 fill-purple-400" />
-            </div>
-
-            <h3 className="text-xl font-bold text-white">
-              AI Presentation Studio Demo
-            </h3>
-            <p className="text-xs text-slate-300 max-w-md mx-auto">
-              See how DhandaGrow AI transforms raw prompts into structured pitch decks with speaker notes and instant Google Slides export.
-            </p>
-
-            <div className="p-4 rounded-2xl bg-[#070d1e] border border-white/10 text-left text-xs space-y-2 max-w-md mx-auto">
-              <div className="flex items-center gap-2 text-emerald-400 font-semibold">
-                <CheckCircle2 className="w-4 h-4" />
-                <span>Instant 1-Click Multi-Slide Generation</span>
+      {/* TAB 1: CREATE PPT */}
+      {activeTab === "create" && (
+        <>
+          {genState.error && (
+            <div className="mb-6 rounded-2xl bg-red-500/10 p-4 text-sm text-red-500 dark:text-red-400 border border-red-500/20 flex items-start gap-3 shadow-md">
+              <div className="flex-1">
+                <strong className="block font-bold mb-0.5">Generation Failed</strong>
+                {genState.error}
               </div>
-              <div className="flex items-center gap-2 text-cyan-400 font-semibold">
-                <CheckCircle2 className="w-4 h-4" />
-                <span>Automatic 16:9 Widescreen Layouts</span>
-              </div>
-              <div className="flex items-center gap-2 text-purple-400 font-semibold">
-                <CheckCircle2 className="w-4 h-4" />
-                <span>Direct Google Slides & PowerPoint Sync</span>
-              </div>
-            </div>
-
-            <button
-              onClick={() => {
-                setIsDemoModalOpen(false);
-                handleNextStep();
-              }}
-              className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 text-white text-xs font-bold"
-            >
-              Try Generation Now
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* ========================================================================= */}
-      {/* MODAL 3: GENERATED PRESENTATION SUCCESS MODAL                             */}
-      {/* ========================================================================= */}
-      {isGeneratedModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className="w-full max-w-3xl rounded-3xl bg-[#0c142c] border border-purple-500/30 p-6 sm:p-8 space-y-6 shadow-[0_30px_80px_rgba(109,40,217,0.45)] relative animate-scale-pop">
-            <button
-              onClick={() => setIsGeneratedModalOpen(false)}
-              className="absolute right-5 top-5 p-2 rounded-xl bg-white/10 hover:bg-white/20 hover:rotate-90 text-white transition-all duration-300"
-            >
-              <X className="w-4 h-4" />
-            </button>
-
-            <div className="flex items-center gap-3.5">
-              <div className="relative">
-                <div className="absolute inset-0 rounded-2xl bg-emerald-400/30 blur-lg animate-pulse pointer-events-none" />
-                <div className="relative w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center text-slate-950 font-bold shadow-lg shadow-emerald-500/30 hover:scale-105 transition-transform duration-300">
-                  <Check className="w-6 h-6 stroke-[3]" />
-                </div>
-              </div>
-              <div>
-                <h3 className="text-xl font-bold text-white">Presentation Ready!</h3>
-                <p className="text-xs text-slate-400">
-                  Topic: <strong className="text-white">{generatedResult?.context?.deck_title || topic}</strong> •{" "}
-                  {generatedResult?.previews?.length || numberOfSlides} Slides Generated
-                </p>
-              </div>
-            </div>
-
-            {/* Generated Slide Preview Card */}
-            <div className="rounded-2xl bg-gradient-to-br from-[#0e1938] to-[#070e24] border border-purple-500/30 hover:border-purple-400/50 transition-all duration-300 p-6 space-y-4 shadow-inner">
-              <div className="flex items-center justify-between text-xs font-mono text-purple-300">
-                <span className="px-2.5 py-0.5 rounded-full bg-purple-500/15 border border-purple-500/30">SLIDE 1 OF {numberOfSlides}</span>
-                <span>HD 1080P • 16:9</span>
-              </div>
-              <h2 className="text-2xl font-black text-white">{topic}</h2>
-              <p className="text-sm text-slate-300">
-                Strategic overview and execution roadmap tailored for {targetAudience}.
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2">
-                <div className="p-3 rounded-xl bg-white/[0.05] border border-white/10 hover:-translate-y-1 hover:bg-white/[0.08] hover:border-purple-400/40 hover:shadow-lg hover:shadow-purple-500/10 transition-all duration-300 text-xs">
-                  <div className="font-bold text-white">Market Analysis</div>
-                  <div className="text-[11px] text-slate-400 mt-1">High conversion strategy</div>
-                </div>
-                <div className="p-3 rounded-xl bg-white/[0.05] border border-white/10 hover:-translate-y-1 hover:bg-white/[0.08] hover:border-cyan-400/40 hover:shadow-lg hover:shadow-cyan-500/10 transition-all duration-300 text-xs">
-                  <div className="font-bold text-white">Execution Plan</div>
-                  <div className="text-[11px] text-slate-400 mt-1">Timeline &amp; key deliverables</div>
-                </div>
-                <div className="p-3 rounded-xl bg-white/[0.05] border border-white/10 hover:-translate-y-1 hover:bg-white/[0.08] hover:border-emerald-400/40 hover:shadow-lg hover:shadow-emerald-500/10 transition-all duration-300 text-xs">
-                  <div className="font-bold text-white">Projected ROI</div>
-                  <div className="text-[11px] text-slate-400 mt-1">Measurable business growth</div>
-                </div>
-              </div>
-            </div>
-
-            {/* Export & Actions */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    window.open("https://docs.google.com/presentation/create", "_blank", "noopener,noreferrer");
-                    showToast("Opening Google Slides!");
-                  }}
-                  className="cursor-pointer px-4 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 hover:border-amber-400/50 text-amber-300 text-xs font-bold flex items-center gap-2 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-amber-500/15 active:scale-95 transition-all duration-300"
-                >
-                  <Download className="w-4 h-4 text-amber-400" />
-                  <span>Download .pptx</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const safeName = (topic || "presentation").replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase() || "presentation";
-                    const content = `Presentation: ${topic || "Untitled"}\nSlides: ${numberOfSlides}\nAudience: ${targetAudience}\nTone: ${tone}\nTheme: ${designTheme}\n`;
-                    const blob = new Blob([content], { type: "application/vnd.openxmlformats-officedocument.presentationml.presentation" });
-                    const url = URL.createObjectURL(blob);
-                    const link = document.createElement("a");
-                    link.href = url;
-                    link.download = `${safeName}.pptx`;
-                    document.body.appendChild(link);
-                    link.click();
-                    document.body.removeChild(link);
-                    URL.revokeObjectURL(url);
-                    showToast("PowerPoint (.pptx) downloaded!");
-                  }}
-                  className="cursor-pointer px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 hover:border-purple-400/50 text-white text-xs font-semibold flex items-center gap-2 hover:scale-105 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-purple-500/20 active:scale-95 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
-                >
-                  <FileText className="w-4 h-4" />
-                  <span>Download .pdf</span>
-                </button>
-              </div>
-
               <button
                 type="button"
-                onClick={() => setIsGeneratedModalOpen(false)}
-                className="cursor-pointer px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white text-xs font-bold shadow-lg shadow-purple-500/30 hover:shadow-purple-500/50 hover:-translate-y-0.5 active:scale-95 transition-all duration-300"
+                onClick={() => pptGenerationStore.clearError()}
+                className="flex-shrink-0 text-red-400 hover:text-red-600 transition-colors cursor-pointer text-xs font-semibold"
               >
-                Done
+                Dismiss
               </button>
             </div>
+          )}
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {/* Left: Prompt + Optional Controls */}
+            <div className="lg:col-span-6">
+              <SimplePPTPrompt
+                prompt={prompt}
+                onPromptChange={setPrompt}
+                settings={settings}
+                onSettingsChange={setSettings}
+                onGenerate={handleGenerate}
+                isLoading={isGenerating}
+              />
+            </div>
+
+            {/* Right: Empty / Progress Bar / Ready PPT Preview */}
+            <div className="lg:col-span-6">
+              {isGenerating ? (
+                <div className="rounded-3xl border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-[#0d1123]/90 p-5 shadow-xl">
+                  <div className="w-full aspect-video rounded-2xl border border-purple-500/25 bg-gradient-to-b from-[#13102b] via-[#0b0f22] to-[#070b18] p-6 flex flex-col items-center justify-center text-center relative overflow-hidden">
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-purple-600/10 via-transparent to-pink-600/10 animate-pulse" />
+                    <div className="relative z-10 w-14 h-14 rounded-2xl bg-gradient-to-br from-[#8b5cf6] to-[#ec4899] p-[1px] shadow-[0_8px_24px_rgba(168,85,247,0.35)] mb-4">
+                      <div className="w-full h-full rounded-[15px] bg-[#0b0f22] flex items-center justify-center">
+                        <Sparkles className="w-6 h-6 text-fuchsia-400 animate-pulse" />
+                      </div>
+                    </div>
+                    <p className="relative z-10 text-base font-semibold text-white">
+                      Creating your presentation...
+                    </p>
+                    <p className="relative z-10 text-xs text-slate-400 mt-1.5">
+                      {genState.progress}% complete · Extracting structure &amp; building slides
+                    </p>
+                    <div className="relative z-10 w-full max-w-sm mt-6 h-2 rounded-full bg-white/10 overflow-hidden">
+                      <div
+                        style={{ width: `${genState.progress}%` }}
+                        className="h-full rounded-full bg-gradient-to-r from-[#8b5cf6] via-[#d946ef] to-[#ec4899] transition-all duration-700 ease-out"
+                      />
+                    </div>
+                  </div>
+                </div>
+              ) : genState.status === "result" && genState.result ? (
+                <SimplePPTResult result={genState.result} onNewPPT={handleNewPPT} />
+              ) : (
+                <div className="rounded-3xl border border-slate-200 dark:border-white/10 bg-white/60 dark:bg-[#0d1123]/80 p-5">
+                  <div className="w-full aspect-video rounded-2xl border border-dashed border-slate-300 dark:border-white/15 bg-slate-50/70 dark:bg-[#070b18]/90 flex flex-col items-center justify-center p-6 text-center">
+                    <div className="w-12 h-12 rounded-2xl bg-purple-500/15 border border-purple-500/20 flex items-center justify-center mb-3">
+                      <Presentation className="w-6 h-6 text-purple-500 dark:text-purple-400" />
+                    </div>
+                    <p className="text-sm font-semibold text-slate-800 dark:text-white">
+                      Ready-to-Use Presentation
+                    </p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1.5 max-w-xs leading-relaxed">
+                      Write your prompt on the left and click Generate PPT. Your slides &amp; PPTX download will appear here.
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
-        </div>
+        </>
+      )}
+
+      {/* TAB 2: MY PPTS */}
+      {activeTab === "my-ppts" && (
+        <MyPPTsTab
+          refreshTrigger={myPPTsRefresh}
+          onCreateNew={() => setActiveTab("create")}
+        />
       )}
     </div>
   );

@@ -196,7 +196,7 @@ export default function InstagramIntegrationPage() {
         setIsLoggingIn(true);
         const cleanFrontendUrl = window.location.origin + window.location.pathname;
         
-        api.post('/api/instagram/exchange-token', {
+        api.post('/api/v1/instagram/exchange-token', {
           code: codeFromUrl,
           redirect_uri: cleanFrontendUrl
         }).then((res) => {
@@ -240,7 +240,7 @@ export default function InstagramIntegrationPage() {
       try {
         // First check authoritative Instagram connection status
         try {
-          const statusRes = await api.get('/api/instagram/status');
+          const statusRes = await api.get('/api/v1/instagram/status');
           if (statusRes.data && statusRes.data.connected) {
             const accId = statusRes.data.ig_account_id || statusRes.data.instagram_user_id || "";
             const tok = statusRes.data.ig_access_token || "";
@@ -356,7 +356,7 @@ export default function InstagramIntegrationPage() {
         : "";
       
       const queryStr = cleanFrontendUrl ? `?frontend_url=${encodeURIComponent(cleanFrontendUrl)}` : "";
-      const res = await api.get(`/api/instagram/connect${queryStr}`);
+      const res = await api.get(`/api/v1/instagram/connect${queryStr}`);
       const authUrl = res.data.authorization_url;
       
       if (authUrl) {
@@ -383,7 +383,7 @@ export default function InstagramIntegrationPage() {
         : "";
       
       const scopes = "public_profile,email,pages_show_list,pages_read_engagement,pages_manage_posts,instagram_basic,instagram_content_publish";
-      const res = await api.get(`/api/facebook/connect?scopes=${encodeURIComponent(scopes)}&frontend_url=${encodeURIComponent(cleanFrontendUrl)}`);
+      const res = await api.get(`/api/v1/facebook/connect?scopes=${encodeURIComponent(scopes)}&frontend_url=${encodeURIComponent(cleanFrontendUrl)}`);
       const authUrl = res.data.authorization_url || res.data.url;
 
       if (authUrl) {

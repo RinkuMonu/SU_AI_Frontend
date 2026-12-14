@@ -88,7 +88,7 @@ export default function SmartBusinessMatchingPage() {
     setSending(true);
     setSendError(null);
     try {
-      await api.post("/api/v1/marketplace/collaborations/to-business", {
+      await api.post("/api/v1/marketplace/hiring/to-business", {
         business_id: selectedBiz.business_id || selectedBiz.id,
         campaign_title: campaignTitle.trim(),
         campaign_description: pitchNote.trim(),
