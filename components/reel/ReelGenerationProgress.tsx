@@ -51,7 +51,7 @@ export function ReelGenerationProgress({ jobId, onComplete, onError }: ReelGener
     { key: "queued", label: "Queued" },
     { key: "planning", label: "AI Storyboard" },
     { key: "generating_voice", label: "Neural Voiceover" },
-    { key: "generating_video", label: "Google Veo 3.1 Video" },
+    { key: "generating_video", label: "Runway AI Video" },
     { key: "composing", label: "Syncing Captions & Export" },
   ];
 

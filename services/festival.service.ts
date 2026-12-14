@@ -5,6 +5,8 @@ export interface FestivalAssetContent {
   body?: string;
   image_prompt?: string;
   image_url?: string;
+  video_url?: string;
+  video_provider?: string;
   hook?: string;
   script?: string;
   voiceover?: string;
@@ -41,6 +43,7 @@ export interface FestivalCampaign {
   festival_date: string;
   days_left: number;
   status: "draft" | "approved" | "active";
+  media_status?: "generating" | "completed";
   offer_strategy: string;
   assets: FestivalAsset[];
   created_at: string;
@@ -60,6 +63,11 @@ const festivalService = {
   }> {
     const res = await api.get("/api/v1/festivals/upcoming");
     return res.data?.data || { upcoming_festivals: [], campaigns: [] };
+  },
+
+  async getCampaign(campaignId: string): Promise<FestivalCampaign | null> {
+    const res = await api.get(`/api/v1/festivals/campaign/${campaignId}`);
+    return res.data?.data || null;
   },
 
 
@@ -94,18 +102,31 @@ const festivalService = {
   },
 
 
-  async saveDraft(campaignId: string): Promise<{ message: string }> {
-    const res = await api.post(`/api/v1/festivals/${campaignId}/save-draft`, {});
+  async saveDraft(campaignId: string, payload: any = {}): Promise<{ message: string; data?: FestivalCampaign }> {
+    const res = await api.post(`/api/v1/festivals/${campaignId}/save-draft`, payload);
     return res.data;
   },
 
-  async scheduleContent(campaignId: string): Promise<{ message: string }> {
-    const res = await api.post(`/api/v1/festivals/${campaignId}/schedule`, {});
+  async generateAssetImage(campaignId: string, prompt?: string, assetType: string = "post"): Promise<{ success: boolean; image_url?: string; data?: FestivalCampaign }> {
+    const res = await api.post(`/api/v1/festivals/${campaignId}/generate-image`, {
+      prompt,
+      asset_type: assetType,
+    });
     return res.data;
   },
 
-  async publishContent(campaignId: string): Promise<{ message: string }> {
-    const res = await api.post(`/api/v1/festivals/${campaignId}/publish`, {});
+  async generateAssetVideo(campaignId: string): Promise<{ success: boolean; video_url?: string; data?: FestivalCampaign }> {
+    const res = await api.post(`/api/v1/festivals/${campaignId}/generate-video`, {});
+    return res.data;
+  },
+
+  async scheduleContent(campaignId: string, payload: any = {}): Promise<{ message: string }> {
+    const res = await api.post(`/api/v1/festivals/${campaignId}/schedule`, payload);
+    return res.data;
+  },
+
+  async publishContent(campaignId: string, payload: any = {}): Promise<{ message: string }> {
+    const res = await api.post(`/api/v1/festivals/${campaignId}/publish`, payload);
     return res.data;
   },
 

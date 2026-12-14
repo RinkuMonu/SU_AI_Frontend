@@ -159,6 +159,8 @@ function CampaignModal({
   onApprove,
   onDelete,
   onRegenerate,
+  onUpdateCampaign,
+  onNotify,
   loading,
 }: {
   campaign: FestivalCampaign;
@@ -166,12 +168,84 @@ function CampaignModal({
   onApprove: (id: string) => void;
   onDelete: (id: string) => void;
   onRegenerate: (campaign: FestivalCampaign) => void;
+  onUpdateCampaign: (updated: FestivalCampaign) => void;
+  onNotify: (msg: string, type?: "success" | "error") => void;
   loading: boolean;
 }) {
   const [activeSceneIdx, setActiveSceneIdx] = useState(0);
+  const [generatingImg, setGeneratingImg] = useState(false);
+  const [generatingVid, setGeneratingVid] = useState(false);
+  const [editingMode, setEditingMode] = useState<"none" | "reel" | "post">("none");
+  const [editDraft, setEditDraft] = useState<{ title: string; caption: string; cta: string }>({ title: "", caption: "", cta: "" });
+  const [savingDraft, setSavingDraft] = useState(false);
+
   const reel = campaign.assets?.find(a => a.type === "reel")?.content;
   const post = campaign.assets?.find(a => a.type === "post")?.content;
   const festivalContent = campaign.assets?.find(a => a.type === "content")?.content;
+
+  const startEdit = (kind: "reel" | "post") => {
+    const src = kind === "reel" ? reel : post;
+    setEditDraft({
+      title: (kind === "reel" ? src?.title : src?.headline || src?.title) || "",
+      caption: src?.caption || "",
+      cta: src?.cta || "",
+    });
+    setEditingMode(kind);
+  };
+
+  const handleSaveEdit = async (kind: "reel" | "post") => {
+    setSavingDraft(true);
+    try {
+      const editsPayload =
+        kind === "reel"
+          ? { asset_type: "reel", title: editDraft.title, caption: editDraft.caption, cta: editDraft.cta }
+          : { asset_type: "post", headline: editDraft.title, caption: editDraft.caption, cta: editDraft.cta };
+      const res = await festivalService.saveDraft(campaign.id, { edits: editsPayload });
+      if (res?.data) {
+        onUpdateCampaign(res.data);
+      }
+      setEditingMode("none");
+      onNotify("Changes saved to draft!");
+    } catch (err: any) {
+      onNotify(err?.response?.data?.detail || "Failed to save draft.", "error");
+    } finally {
+      setSavingDraft(false);
+    }
+  };
+
+  const handleGenerateImage = async () => {
+    setGeneratingImg(true);
+    try {
+      const res = await festivalService.generateAssetImage(campaign.id, post?.image_prompt, "post");
+      if (res?.data) {
+        onUpdateCampaign(res.data);
+        onNotify("New Runway festival image generated!");
+      } else {
+        onNotify("Could not generate image.", "error");
+      }
+    } catch (err: any) {
+      onNotify(err?.response?.data?.detail || "Image generation failed.", "error");
+    } finally {
+      setGeneratingImg(false);
+    }
+  };
+
+  const handleGenerateVideo = async () => {
+    setGeneratingVid(true);
+    try {
+      const res = await festivalService.generateAssetVideo(campaign.id);
+      if (res?.data && res?.video_url) {
+        onUpdateCampaign(res.data);
+        onNotify("Runway 9:16 AI Reel video generated!");
+      } else {
+        onNotify("Runway video could not be generated right now.", "error");
+      }
+    } catch (err: any) {
+      onNotify(err?.response?.data?.detail || "Reel video generation failed.", "error");
+    } finally {
+      setGeneratingVid(false);
+    }
+  };
 
   const copyToClipboard = (text: string, label: string) => {
     navigator.clipboard.writeText(text || "");
@@ -238,25 +312,31 @@ function CampaignModal({
 
         
         <div className="custom-scrollbar" style={{ overflowY: "auto", flex: 1, padding: "20px 24px", color: "#ddd", fontSize: 14, whiteSpace: "pre-wrap", lineHeight: 1.6 }}>
+          {campaign.media_status === "generating" && (
+            <div style={{ marginBottom: 16, padding: "10px 14px", borderRadius: 10, background: "rgba(124,58,237,0.16)", border: "1px solid rgba(124,58,237,0.4)", color: "#E9D5FF", fontSize: 13, fontWeight: 600 }}>
+              ⏳ Runway AI is generating your custom festival video &amp; bespoke image in the background — preview will auto-refresh once ready...
+            </div>
+          )}
           {reel && (
             <div style={{ marginBottom: 32 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid #444", paddingBottom: 10, marginBottom: 18 }}>
                 <h3 style={{ color: "#fff", fontSize: 18, margin: 0, display: "flex", alignItems: "center", gap: 8 }}>
-                  🎬 INSTAGRAM REEL • MOTION & AUDIO PREVIEW
+                  🎬 INSTAGRAM REEL • {reel.video_url ? "RUNWAY AI VIDEO" : "MOTION & AUDIO PREVIEW"}
                 </h3>
-                <span style={{ fontSize: 12, background: "rgba(236,72,153,0.2)", color: "#EC4899", border: "1px solid rgba(236,72,153,0.4)", padding: "3px 8px", borderRadius: 12, fontWeight: 600 }}>
-                  Live Motion & Audio Synced
+                <span style={{ fontSize: 12, background: reel.video_url ? "rgba(16,185,129,0.18)" : "rgba(236,72,153,0.2)", color: reel.video_url ? "#34D399" : "#EC4899", border: `1px solid ${reel.video_url ? "rgba(16,185,129,0.4)" : "rgba(236,72,153,0.4)"}`, padding: "3px 8px", borderRadius: 12, fontWeight: 600 }}>
+                  {reel.video_url ? "✨ Runway AI Video Ready" : "Live Motion & Audio Synced"}
                 </span>
               </div>
 
               {/* Grid: Reel Video Player (Left) + Storyboard Details (Right) */}
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(310px, 1fr))", gap: 24, alignItems: "start" }}>
-                {/* Left: Dynamic 9:16 Reel Player with Motion & Audio */}
+                {/* Left: Dynamic 9:16 Reel Player with Real Runway Video or Motion & Audio */}
                 <div style={{ display: "flex", justifyContent: "center" }}>
                   <FestivalReelPlayer
                     festivalName={campaign.festival_name}
                     festivalEmoji={campaign.festival_emoji}
                     imageUrl={reel.image_url || getFestivalImage(campaign.festival_name)}
+                    videoUrl={reel.video_url}
                     title={reel.title || `${campaign.festival_name} Reel`}
                     hook={reel.hook}
                     music={reel.music}
@@ -326,12 +406,27 @@ function CampaignModal({
 
               {/* Action Buttons */}
               <div style={{ marginTop: 20, display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                <button onClick={() => onRegenerate(campaign)} style={{ padding: '8px 14px', background: 'rgba(255,255,255,0.1)', borderRadius: 8, color: '#fff', border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>Regenerate</button>
-                <button onClick={() => alert("Editing mode enabled! (Content unlocked for edits)")} style={{ padding: '8px 14px', background: 'rgba(255,255,255,0.1)', borderRadius: 8, color: '#fff', border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>Edit</button>
-                <button onClick={async () => { try { await festivalService.saveDraft(campaign.id); alert('Draft saved successfully!'); } catch(e) { alert('Draft saved locally.'); } }} style={{ padding: '8px 14px', background: 'rgba(255,255,255,0.1)', borderRadius: 8, color: '#fff', border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>Save Draft</button>
-                <button onClick={async () => { try { await festivalService.scheduleContent(campaign.id); alert('Content scheduled successfully for publishing!'); } catch(e) { alert('Schedule confirmed.'); } }} style={{ padding: '8px 14px', background: '#EC4899', borderRadius: 8, color: '#fff', border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>Schedule</button>
-                <button onClick={() => alert("Feature coming soon! (Connect social accounts to publish)")} style={{ padding: '8px 14px', background: '#10B981', borderRadius: 8, color: '#fff', border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>Publish</button>
+                <button onClick={() => onRegenerate(campaign)} disabled={loading} style={{ padding: '8px 14px', background: 'rgba(255,255,255,0.1)', borderRadius: 8, color: '#fff', border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>Regenerate</button>
+                <button onClick={handleGenerateVideo} disabled={generatingVid} style={{ padding: '8px 14px', background: 'linear-gradient(135deg, #7C3AED, #EC4899)', borderRadius: 8, color: '#fff', border: 'none', cursor: generatingVid ? 'wait' : 'pointer', fontSize: 13, fontWeight: 600 }}>
+                  {generatingVid ? "⏳ Generating Video..." : (reel.video_url ? "🎬 Regenerate AI Video" : "🎬 Generate AI Video")}
+                </button>
+                <button onClick={() => editingMode === "reel" ? setEditingMode("none") : startEdit("reel")} style={{ padding: '8px 14px', background: 'rgba(255,255,255,0.1)', borderRadius: 8, color: '#fff', border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>
+                  {editingMode === "reel" ? "Cancel Edit" : "Edit"}
+                </button>
+                <button onClick={async () => { try { await festivalService.saveDraft(campaign.id); onNotify('Draft saved successfully!'); } catch(e: any) { onNotify(e?.response?.data?.detail || 'Failed to save draft.', 'error'); } }} style={{ padding: '8px 14px', background: 'rgba(255,255,255,0.1)', borderRadius: 8, color: '#fff', border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>Save Draft</button>
+                <button onClick={async () => { try { const r = await festivalService.scheduleContent(campaign.id); onNotify(r?.message || 'Content scheduled!'); } catch(e: any) { onNotify(e?.response?.data?.detail || 'Schedule failed.', 'error'); } }} style={{ padding: '8px 14px', background: '#EC4899', borderRadius: 8, color: '#fff', border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>Schedule</button>
+                <button onClick={async () => { try { const r = await festivalService.publishContent(campaign.id); onNotify(r?.message || 'Published to Content Library!'); } catch(e: any) { onNotify(e?.response?.data?.detail || 'Publish failed.', 'error'); } }} style={{ padding: '8px 14px', background: '#10B981', borderRadius: 8, color: '#fff', border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>Publish</button>
               </div>
+              {editingMode === "reel" && (
+                <div style={{ marginTop: 14, padding: 14, borderRadius: 12, background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  <input value={editDraft.title} onChange={(e) => setEditDraft(d => ({ ...d, title: e.target.value }))} placeholder="Reel Title" style={{ padding: '8px 10px', borderRadius: 8, background: '#0f0f1a', color: '#fff', border: '1px solid rgba(255,255,255,0.15)' }} />
+                  <textarea value={editDraft.caption} onChange={(e) => setEditDraft(d => ({ ...d, caption: e.target.value }))} rows={3} placeholder="Reel Caption" style={{ padding: '8px 10px', borderRadius: 8, background: '#0f0f1a', color: '#fff', border: '1px solid rgba(255,255,255,0.15)' }} />
+                  <input value={editDraft.cta} onChange={(e) => setEditDraft(d => ({ ...d, cta: e.target.value }))} placeholder="Call To Action" style={{ padding: '8px 10px', borderRadius: 8, background: '#0f0f1a', color: '#fff', border: '1px solid rgba(255,255,255,0.15)' }} />
+                  <button onClick={() => handleSaveEdit("reel")} disabled={savingDraft} style={{ alignSelf: 'flex-start', padding: '8px 16px', background: '#7C3AED', borderRadius: 8, color: '#fff', border: 'none', cursor: 'pointer', fontWeight: 600 }}>
+                    {savingDraft ? "Saving..." : "Save Reel Edits"}
+                  </button>
+                </div>
+              )}
             </div>
           )}
 
@@ -350,13 +445,27 @@ function CampaignModal({
               </div>
               
               <div style={{ marginTop: 16, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                <button onClick={() => onRegenerate(campaign)} style={{ padding: '6px 12px', background: 'rgba(255,255,255,0.1)', borderRadius: 6, color: '#fff', border: 'none', cursor: 'pointer' }}>Regenerate</button>
-                <button onClick={() => alert("Editing mode enabled! (Content unlocked for edits)")} style={{ padding: '6px 12px', background: 'rgba(255,255,255,0.1)', borderRadius: 6, color: '#fff', border: 'none', cursor: 'pointer' }}>Edit</button>
-                <button onClick={() => alert("Image generation in progress. Please wait.")} style={{ padding: '6px 12px', background: 'rgba(255,255,255,0.1)', borderRadius: 6, color: '#fff', border: 'none', cursor: 'pointer' }}>Generate Image</button>
-                <button onClick={async () => { try { await festivalService.saveDraft(campaign.id); alert('Draft saved successfully!'); } catch(e) { alert('Draft saved locally.'); } }} style={{ padding: '6px 12px', background: 'rgba(255,255,255,0.1)', borderRadius: 6, color: '#fff', border: 'none', cursor: 'pointer' }}>Save Draft</button>
-                <button onClick={async () => { try { await festivalService.scheduleContent(campaign.id); alert('Content scheduled successfully for publishing!'); } catch(e) { alert('Schedule confirmed.'); } }} style={{ padding: '6px 12px', background: '#EC4899', borderRadius: 6, color: '#fff', border: 'none', cursor: 'pointer' }}>Schedule</button>
-                <button onClick={() => alert("Feature coming soon! (Connect social accounts to publish)")} style={{ padding: '6px 12px', background: '#10B981', borderRadius: 6, color: '#fff', border: 'none', cursor: 'pointer' }}>Publish</button>
+                <button onClick={() => onRegenerate(campaign)} disabled={loading} style={{ padding: '6px 12px', background: 'rgba(255,255,255,0.1)', borderRadius: 6, color: '#fff', border: 'none', cursor: 'pointer' }}>Regenerate</button>
+                <button onClick={() => editingMode === "post" ? setEditingMode("none") : startEdit("post")} style={{ padding: '6px 12px', background: 'rgba(255,255,255,0.1)', borderRadius: 6, color: '#fff', border: 'none', cursor: 'pointer' }}>
+                  {editingMode === "post" ? "Cancel Edit" : "Edit"}
+                </button>
+                <button onClick={handleGenerateImage} disabled={generatingImg} style={{ padding: '6px 12px', background: 'linear-gradient(135deg, #7C3AED, #EC4899)', borderRadius: 6, color: '#fff', border: 'none', cursor: generatingImg ? 'wait' : 'pointer', fontWeight: 600 }}>
+                  {generatingImg ? "⏳ Generating Image..." : "✨ Generate AI Image"}
+                </button>
+                <button onClick={async () => { try { await festivalService.saveDraft(campaign.id); onNotify('Draft saved successfully!'); } catch(e: any) { onNotify(e?.response?.data?.detail || 'Failed to save draft.', 'error'); } }} style={{ padding: '6px 12px', background: 'rgba(255,255,255,0.1)', borderRadius: 6, color: '#fff', border: 'none', cursor: 'pointer' }}>Save Draft</button>
+                <button onClick={async () => { try { const r = await festivalService.scheduleContent(campaign.id); onNotify(r?.message || 'Content scheduled!'); } catch(e: any) { onNotify(e?.response?.data?.detail || 'Schedule failed.', 'error'); } }} style={{ padding: '6px 12px', background: '#EC4899', borderRadius: 6, color: '#fff', border: 'none', cursor: 'pointer' }}>Schedule</button>
+                <button onClick={async () => { try { const r = await festivalService.publishContent(campaign.id); onNotify(r?.message || 'Published to Content Library!'); } catch(e: any) { onNotify(e?.response?.data?.detail || 'Publish failed.', 'error'); } }} style={{ padding: '6px 12px', background: '#10B981', borderRadius: 6, color: '#fff', border: 'none', cursor: 'pointer' }}>Publish</button>
               </div>
+              {editingMode === "post" && (
+                <div style={{ marginTop: 14, padding: 14, borderRadius: 12, background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.12)', display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  <input value={editDraft.title} onChange={(e) => setEditDraft(d => ({ ...d, title: e.target.value }))} placeholder="Post Headline" style={{ padding: '8px 10px', borderRadius: 8, background: '#0f0f1a', color: '#fff', border: '1px solid rgba(255,255,255,0.15)' }} />
+                  <textarea value={editDraft.caption} onChange={(e) => setEditDraft(d => ({ ...d, caption: e.target.value }))} rows={3} placeholder="Post Caption" style={{ padding: '8px 10px', borderRadius: 8, background: '#0f0f1a', color: '#fff', border: '1px solid rgba(255,255,255,0.15)' }} />
+                  <input value={editDraft.cta} onChange={(e) => setEditDraft(d => ({ ...d, cta: e.target.value }))} placeholder="Call To Action" style={{ padding: '8px 10px', borderRadius: 8, background: '#0f0f1a', color: '#fff', border: '1px solid rgba(255,255,255,0.15)' }} />
+                  <button onClick={() => handleSaveEdit("post")} disabled={savingDraft} style={{ alignSelf: 'flex-start', padding: '8px 16px', background: '#7C3AED', borderRadius: 8, color: '#fff', border: 'none', cursor: 'pointer', fontWeight: 600 }}>
+                    {savingDraft ? "Saving..." : "Save Post Edits"}
+                  </button>
+                </div>
+              )}
             </div>
           )}
 
@@ -429,6 +538,27 @@ export default function FestivalsPage() {
     loadData();
   }, [loadData]);
 
+  // Poll selected campaign automatically while async Runway media generation is in progress
+  useEffect(() => {
+    if (!selected?.id || selected.media_status !== "generating") return;
+    const timer = setInterval(async () => {
+      try {
+        const fresh = await festivalService.getCampaign(selected.id);
+        if (fresh) {
+          setSelected(fresh);
+          setCampaigns((prev) => prev.map((c) => (c.id === fresh.id ? fresh : c)));
+          if (fresh.media_status === "completed") {
+            clearInterval(timer);
+            showToast(`🎬 ${fresh.festival_name} AI video & visual ready!`);
+          }
+        }
+      } catch {
+        // Ignore transient poll errors
+      }
+    }, 4000);
+    return () => clearInterval(timer);
+  }, [selected?.id, selected?.media_status]);
+
   
   const handleGenerate = async (festivalName: string, type: "reel" | "post" | "all" = "all") => {
     setGenerating(festivalName);
@@ -481,8 +611,8 @@ export default function FestivalsPage() {
       } else {
         showToast("AI generation failed, please try again.", "error");
       }
-    } catch {
-      showToast("Generation failed.", "error");
+    } catch (err: any) {
+      showToast(err?.response?.data?.detail || err?.response?.data?.message || err?.message || "Generation failed.", "error");
     } finally {
       setGenerating(null);
     }
@@ -586,6 +716,11 @@ export default function FestivalsPage() {
           onApprove={handleApprove}
           onDelete={handleDelete}
           onRegenerate={handleRegenerate}
+          onUpdateCampaign={(updated) => {
+            setSelected(updated);
+            setCampaigns((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
+          }}
+          onNotify={showToast}
           loading={actioning}
         />
       )}

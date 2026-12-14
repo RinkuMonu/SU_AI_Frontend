@@ -4,6 +4,7 @@ export interface GenerateReelRequest {
   product_category?: string;
   subcategory?: string;
   product_type?: string;
+  creation_mode?: 'product_image' | 'text_prompt' | 'product' | 'creative';
   generation_mode?: 'product' | 'creative' | 'prompt' | 'veo';
   prompt?: string;
   custom_prompt?: string;
