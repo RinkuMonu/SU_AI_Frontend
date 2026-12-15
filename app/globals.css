@@ -747,6 +747,55 @@ html.light-theme nav a[href="/"] svg {
   border-bottom-color: #0C1021 !important;
 }
 
+/* Light Theme support for Driver.js Popover */
+html:not(.dark) .dhandagrow-driver-popover.driver-popover,
+html.light-theme .dhandagrow-driver-popover.driver-popover {
+  background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%) !important;
+  color: #0f172a !important;
+  border: 1px solid rgba(139, 92, 246, 0.3) !important;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.15), 0 0 30px rgba(139, 92, 246, 0.12) !important;
+}
+html:not(.dark) .dhandagrow-driver-popover .driver-popover-title,
+html.light-theme .dhandagrow-driver-popover .driver-popover-title {
+  color: #0f172a !important;
+}
+html:not(.dark) .dhandagrow-driver-popover .driver-popover-description,
+html.light-theme .dhandagrow-driver-popover .driver-popover-description {
+  color: #475569 !important;
+}
+html:not(.dark) .dhandagrow-driver-popover .driver-popover-close-btn,
+html.light-theme .dhandagrow-driver-popover .driver-popover-close-btn {
+  color: #64748b !important;
+}
+html:not(.dark) .dhandagrow-driver-popover .driver-popover-progress-text,
+html.light-theme .dhandagrow-driver-popover .driver-popover-progress-text {
+  background: #f3e8ff !important;
+  color: #6b21a8 !important;
+  border: 1px solid #d8b4fe !important;
+}
+html:not(.dark) .dhandagrow-driver-popover .driver-popover-prev-btn,
+html.light-theme .dhandagrow-driver-popover .driver-popover-prev-btn {
+  background: #f1f5f9 !important;
+  color: #334155 !important;
+  border-color: #e2e8f0 !important;
+}
+html:not(.dark) .dhandagrow-driver-popover .driver-popover-arrow-side-left,
+html.light-theme .dhandagrow-driver-popover .driver-popover-arrow-side-left {
+  border-left-color: #ffffff !important;
+}
+html:not(.dark) .dhandagrow-driver-popover .driver-popover-arrow-side-right,
+html.light-theme .dhandagrow-driver-popover .driver-popover-arrow-side-right {
+  border-right-color: #ffffff !important;
+}
+html:not(.dark) .dhandagrow-driver-popover .driver-popover-arrow-side-top,
+html.light-theme .dhandagrow-driver-popover .driver-popover-arrow-side-top {
+  border-top-color: #ffffff !important;
+}
+html:not(.dark) .dhandagrow-driver-popover .driver-popover-arrow-side-bottom,
+html.light-theme .dhandagrow-driver-popover .driver-popover-arrow-side-bottom {
+  border-bottom-color: #ffffff !important;
+}
+
 
 /* Mobile Responsive overrides for Driver.js Popover */
 @media (max-width: 640px) {
@@ -1472,4 +1521,165 @@ html[data-site-theme="light"] body:has(.portal-shell) [role="dialog"]:not(.fixed
   background-color: #f8fafc !important;
   color: #0f172a !important;
   border-color: #cbd5e1 !important;
+}
+
+/* Onboarding website URL input text & autofill visibility */
+html:not(.light-theme) #website-url-input,
+html:not(.light-theme) #website-url-input:-webkit-autofill,
+html:not(.light-theme) #website-url-input:-webkit-autofill:hover,
+html:not(.light-theme) #website-url-input:-webkit-autofill:focus {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  caret-color: #ffffff !important;
+}
+
+.light-theme #website-url-input,
+.light-theme #website-url-input:-webkit-autofill,
+.light-theme #website-url-input:-webkit-autofill:hover,
+.light-theme #website-url-input:-webkit-autofill:focus {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+  caret-color: #0f172a !important;
+}
+
+html:not(.light-theme) #website-url-input::placeholder {
+  color: #64748b !important;
+  -webkit-text-fill-color: #64748b !important;
+  opacity: 1 !important;
+}
+
+.light-theme #website-url-input::placeholder {
+  color: #64748b !important;
+  -webkit-text-fill-color: #64748b !important;
+  opacity: 1 !important;
+}
+
+/* Preserve brand logo colors in light theme */
+html.light-theme .marketplace-logo-tile .bg-white {
+  background-color: #ffffff !important;
+}
+html.light-theme .marketplace-logo-tile .text-slate-900,
+html.light-theme .marketplace-logo-tile .text-black,
+html.light-theme .marketplace-logo-tile .text-slate-800 {
+  color: #0f172a !important;
+}
+
+/* Social Connectivity Modal badges in dark & light theme */
+html:not(.light-theme) span.social-badge-pink {
+  color: #fbcfe8 !important;
+}
+html:not(.light-theme) span.social-badge-blue {
+  color: #bfdbfe !important;
+}
+html:not(.light-theme) span.social-badge-cyan {
+  color: #a5f3fc !important;
+}
+html.light-theme span.social-badge-pink {
+  color: #831843 !important;
+  background-color: #fce7f3 !important;
+  border-color: #f472b6 !important;
+}
+html.light-theme span.social-badge-blue {
+  color: #1e3a8a !important;
+  background-color: #dbeafe !important;
+  border-color: #60a5fa !important;
+}
+html.light-theme span.social-badge-cyan {
+  color: #164e63 !important;
+  background-color: #cffafe !important;
+  border-color: #22d3ee !important;
+}
+
+/* Projected AI Growth card in dark & light theme */
+html:not(.light-theme) .projected-ai-growth-card {
+  background: linear-gradient(to bottom right, #0b1120, #0c1836, #0b1120) !important;
+}
+html.light-theme .projected-ai-growth-card {
+  background: #ffffff !important;
+  background-image: none !important;
+  border-color: #e9d5ff !important;
+  box-shadow: 0 4px 20px rgba(139, 92, 246, 0.08) !important;
+}
+
+/* Step 2 Regenerate Looks button in light theme */
+html.light-theme button.regenerate-looks-btn {
+  background: #7c3aed !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border-color: #6d28d9 !important;
+}
+html.light-theme button.regenerate-looks-btn * {
+  color: #ffffff !important;
+}
+
+/* BrandKitToggleCard ON badge in light theme */
+html.light-theme span.brandkit-on-badge {
+  color: #6b21a8 !important;
+  background-color: #f3e8ff !important;
+  border-color: #d8b4fe !important;
+}
+html.light-theme span.brandkit-on-badge > span:last-child {
+  color: #6b21a8 !important;
+}
+html.light-theme span.brandkit-on-badge > span:first-child {
+  background-color: #7c3aed !important;
+}
+
+/* Profile completion inputs autofill text visibility */
+html:not(.light-theme) #profile-email:-webkit-autofill,
+html:not(.light-theme) #first-name:-webkit-autofill,
+html:not(.light-theme) #last-name:-webkit-autofill {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  caret-color: #ffffff !important;
+}
+html.light-theme #profile-email:-webkit-autofill,
+html.light-theme #first-name:-webkit-autofill,
+html.light-theme #last-name:-webkit-autofill {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+  caret-color: #0f172a !important;
+}
+
+/* Social Connectivity Modal Continue button in light theme */
+html.light-theme button.social-continue-btn,
+html.light-theme button.social-continue-btn * {
+  color: #1e293b !important;
+  border-color: rgba(168, 85, 247, 0.45) !important;
+}
+
+/* Influencer Dashboard text visibility in light theme */
+html.light-theme .influencer-dashboard-root div,
+html.light-theme .influencer-dashboard-root h1,
+html.light-theme .influencer-dashboard-root h2,
+html.light-theme .influencer-dashboard-root h3,
+html.light-theme .influencer-dashboard-root p,
+html.light-theme .influencer-dashboard-root span,
+html.light-theme .influencer-dashboard-root button,
+html.light-theme .influencer-dashboard-root .text-white,
+html.light-theme .influencer-dashboard-root .text-slate-50,
+html.light-theme .influencer-dashboard-root .text-slate-100,
+html.light-theme .influencer-dashboard-root .text-slate-200,
+html.light-theme .influencer-dashboard-root .text-neutral-50,
+html.light-theme .influencer-dashboard-root .text-neutral-100,
+html.light-theme .influencer-dashboard-root .text-neutral-200,
+html.light-theme .influencer-dashboard-root .text-zinc-50,
+html.light-theme .influencer-dashboard-root .text-zinc-100,
+html.light-theme .influencer-dashboard-root .text-zinc-200,
+html.light-theme .influencer-dashboard-root .text-gray-50,
+html.light-theme .influencer-dashboard-root .text-gray-100,
+html.light-theme .influencer-dashboard-root .text-gray-200 {
+  color: #0f172a !important;
+}
+html.light-theme .influencer-dashboard-root .text-slate-300,
+html.light-theme .influencer-dashboard-root .text-slate-400,
+html.light-theme .influencer-dashboard-root .text-neutral-300,
+html.light-theme .influencer-dashboard-root .text-neutral-400,
+html.light-theme .influencer-dashboard-root .text-zinc-300,
+html.light-theme .influencer-dashboard-root .text-zinc-400,
+html.light-theme .influencer-dashboard-root .text-gray-300,
+html.light-theme .influencer-dashboard-root .text-gray-400,
+html.light-theme .influencer-dashboard-root .text-purple-200,
+html.light-theme .influencer-dashboard-root .text-pink-200 {
+  color: #475569 !important;
 }

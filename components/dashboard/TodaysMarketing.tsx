@@ -68,61 +68,52 @@ export function TodaysMarketing() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {/* Card 1: Today's Post & Reel */}
         <Link href="/content?type=post" className="block group">
-          <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-[#0c1020] aspect-[16/9] sm:aspect-[16/10] hover:border-purple-500/50 hover:shadow-[0_14px_35px_rgba(190,50,255,0.25)] transition-all duration-300 hover:-translate-y-1">
-            <Image
-              src="/images/dashboard/marketing-post-reel-v3.webp"
-              alt="Today's Post & Reel"
-              fill
-              className="object-cover group-hover:scale-105 transition-transform duration-500"
+          <div
+            className="relative rounded-2xl overflow-hidden border border-emerald-400/40 h-40 sm:h-44 shadow-[0_10px_30px_rgba(16,185,129,0.2)] hover:border-emerald-300/80 hover:shadow-[0_18px_45px_rgba(16,185,129,0.4)] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-2 hover:scale-[1.02] active:scale-[0.99] bg-no-repeat"
+            style={{
+              backgroundImage: "url('/images/dashboard/todays-marketing-v2.jpg')",
+              backgroundSize: '335% 138%',
+              backgroundPosition: '3.2% 48%',
+            }}
+          >
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 z-20 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/20 to-transparent"
             />
-            <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 pt-12 sm:pt-16 bg-gradient-to-t from-black/95 via-black/65 to-transparent z-10 flex flex-col justify-end">
-              <h3 className="text-lg sm:text-xl font-normal text-white group-hover:text-purple-300 transition-colors leading-snug">
-                Today&apos;s Post &amp; Reel
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-300 mt-0.5 leading-normal">
-                Festive &amp; product creatives in 1 click
-              </p>
-            </div>
           </div>
         </Link>
 
         {/* Card 2: Customer Enquiries */}
         <Link href="/messages" className="block group">
-          <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-[#0c1020] aspect-[16/9] sm:aspect-[16/10] hover:border-purple-500/50 hover:shadow-[0_14px_35px_rgba(190,50,255,0.25)] transition-all duration-300 hover:-translate-y-1">
-            <Image
-              src="/images/dashboard/marketing-enquiries-v3.webp"
-              alt="Customer Enquiries"
-              fill
-              className="object-cover group-hover:scale-105 transition-transform duration-500"
+          <div
+            className="relative rounded-2xl overflow-hidden border border-amber-400/40 h-40 sm:h-44 shadow-[0_10px_30px_rgba(245,158,11,0.2)] hover:border-amber-300/80 hover:shadow-[0_18px_45px_rgba(245,158,11,0.4)] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-2 hover:scale-[1.02] active:scale-[0.99] bg-no-repeat"
+            style={{
+              backgroundImage: "url('/images/dashboard/todays-marketing-v2.jpg')",
+              backgroundSize: '335% 138%',
+              backgroundPosition: '50% 48%',
+            }}
+          >
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 z-20 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/20 to-transparent"
             />
-            <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 pt-12 sm:pt-16 bg-gradient-to-t from-black/95 via-black/65 to-transparent z-10 flex flex-col justify-end">
-              <h3 className="text-lg sm:text-xl font-normal text-white group-hover:text-purple-300 transition-colors leading-snug">
-                Customer Enquiries
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-300 mt-0.5 leading-normal">
-                {data.enquiries > 0 ? `${data.enquiries} Enquiries need attention` : "2 Enquiries need attention"}
-              </p>
-            </div>
           </div>
         </Link>
 
         {/* Card 3: Campaign Running */}
         <Link href="/campaigns" className="block group">
-          <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-[#0c1020] aspect-[16/9] sm:aspect-[16/10] hover:border-purple-500/50 hover:shadow-[0_14px_35px_rgba(190,50,255,0.25)] transition-all duration-300 hover:-translate-y-1">
-            <Image
-              src="/images/dashboard/marketing-campaign-v3.webp"
-              alt="Campaign Running"
-              fill
-              className="object-cover group-hover:scale-105 transition-transform duration-500"
+          <div
+            className="relative rounded-2xl overflow-hidden border border-indigo-400/40 h-40 sm:h-44 shadow-[0_10px_30px_rgba(59,130,246,0.2)] hover:border-indigo-300/80 hover:shadow-[0_18px_45px_rgba(59,130,246,0.4)] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-2 hover:scale-[1.02] active:scale-[0.99] bg-no-repeat"
+            style={{
+              backgroundImage: "url('/images/dashboard/todays-marketing-v2.jpg')",
+              backgroundSize: '335% 138%',
+              backgroundPosition: '96.8% 48%',
+            }}
+          >
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 z-20 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/20 to-transparent"
             />
-            <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 pt-12 sm:pt-16 bg-gradient-to-t from-black/95 via-black/65 to-transparent z-10 flex flex-col justify-end">
-              <h3 className="text-lg sm:text-xl font-normal text-white group-hover:text-purple-300 transition-colors leading-snug">
-                Campaign Running
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-300 mt-0.5 leading-normal">
-                {data.campaigns > 0 ? `${data.campaigns} Active Campaigns Running` : "No active campaigns"}
-              </p>
-            </div>
           </div>
         </Link>
       </div>

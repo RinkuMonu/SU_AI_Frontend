@@ -613,16 +613,11 @@ export default function SignupPage() {
             <div className="space-y-4 animate-in fade-in duration-300">
               {/* Logo & Subtitle inside Card */}
               <div className="flex items-center gap-3">
-                <img
-                  src="/images/logo-icon.png"
-                  alt="DhandaGrow"
-                  className="w-10 h-10 object-contain shrink-0"
-                />
-                <div className="flex flex-col justify-center">
+                <div className="flex flex-col items-start justify-center">
                   <img
                     src={siteDark ? "/images/dhandagrow-text-logo.png" : "/images/logo-horizontal-light.png"}
                     alt="DhandaGrow AI"
-                    className="h-6 w-auto object-contain select-none"
+                    className="h-9 sm:h-10 w-auto object-contain object-left select-none"
                   />
                   <span className="text-xs text-slate-300 font-normal tracking-wide mt-1">
                     India&apos;s AI Business Growth App

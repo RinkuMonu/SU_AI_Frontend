@@ -407,7 +407,7 @@ export function SocialConnectivityModal({
               className={`w-full h-11 sm:h-12 px-6 rounded-full font-normal text-sm sm:text-base flex items-center justify-center gap-2 transition-all duration-300 ${
                 connectionState.hasAtLeastOne
                   ? "bg-gradient-to-r from-[#7d36fa] via-[#be32ff] via-[#f0449b] to-[#fc9a5d] hover:opacity-95 text-white shadow-[0_8px_28px_rgba(190,50,255,0.35)] hover:shadow-[0_10px_34px_rgba(240,68,155,0.45)] active:scale-[0.98] cursor-pointer ring-1 ring-white/20"
-                  : "bg-gradient-to-r from-[#7d36fa]/35 via-[#be32ff]/35 via-[#f0449b]/35 to-[#fc9a5d]/35 text-white/60 hover:text-white/80 cursor-pointer border border-white/10"
+                  : "bg-gradient-to-r from-[#7d36fa] via-[#be32ff] via-[#f0449b] to-[#fc9a5d] text-white [&_*]:!text-white hover:opacity-95 cursor-pointer shadow-[0_8px_28px_rgba(190,50,255,0.28)]"
               }`}
             >
               <span>Continue to Plans</span>
@@ -488,9 +488,7 @@ export function SocialConnectivityModal({
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-normal text-white text-base">Instagram</span>
-                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-normal bg-pink-500/15 text-pink-200 border border-pink-500/30">
-                          Reels &amp; Posts
-                        </span>
+
                       </div>
                       <p className="text-xs text-slate-300/80 mt-1 leading-relaxed font-normal">
                         Auto-publish Reels, single images, and carousel posts directly to your Instagram Business account.
@@ -562,9 +560,7 @@ export function SocialConnectivityModal({
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-normal text-white text-base">Facebook</span>
-                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-normal bg-blue-500/15 text-blue-200 border border-blue-500/30">
-                          Pages &amp; Meta Graph
-                        </span>
+
                       </div>
                       <p className="text-xs text-slate-300/80 mt-1 leading-relaxed font-normal">
                         Distribute marketing campaigns, posts, and announcements directly to your connected Facebook Page.
@@ -603,7 +599,7 @@ export function SocialConnectivityModal({
                         type="button"
                         onClick={() => handleConnect("facebook")}
                         disabled={activeConnectingPlatform !== null}
-                        className="w-full sm:w-auto px-5 py-2.5 rounded-full text-xs font-normal text-white bg-gradient-to-r from-[#1877F2] to-[#0A58CA] hover:opacity-95 hover:shadow-[0_6px_20px_rgba(24,119,242,0.4)] active:scale-95 disabled:opacity-50 transition-all shadow-md shadow-blue-600/25 flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="w-full sm:w-auto px-5 py-2.5 rounded-full text-xs font-normal text-white [&_*]:!text-white bg-gradient-to-r from-[#1877F2] to-[#0A58CA] hover:opacity-95 hover:shadow-[0_6px_20px_rgba(24,119,242,0.4)] active:scale-95 disabled:opacity-50 transition-all shadow-md shadow-blue-600/25 flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         {activeConnectingPlatform === "facebook" ? (
                           <>
@@ -636,9 +632,7 @@ export function SocialConnectivityModal({
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-normal text-white text-base">LinkedIn</span>
-                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-normal bg-cyan-500/15 text-cyan-200 border border-cyan-500/30">
-                          Company Page &amp; B2B
-                        </span>
+
                       </div>
                       <p className="text-xs text-slate-300/80 mt-1 leading-relaxed font-normal">
                         Publish professional content, thought leadership, and product launches to your LinkedIn Company Page.
@@ -677,7 +671,7 @@ export function SocialConnectivityModal({
                         type="button"
                         onClick={() => handleConnect("linkedin")}
                         disabled={activeConnectingPlatform !== null}
-                        className="w-full sm:w-auto px-5 py-2.5 rounded-full text-xs font-normal text-white bg-gradient-to-r from-[#0A66C2] to-[#004182] hover:opacity-95 hover:shadow-[0_6px_20px_rgba(10,102,194,0.4)] active:scale-95 disabled:opacity-50 transition-all shadow-md shadow-cyan-600/25 flex items-center justify-center gap-1.5 cursor-pointer"
+                        className="w-full sm:w-auto px-5 py-2.5 rounded-full text-xs font-normal text-white [&_*]:!text-white bg-gradient-to-r from-[#0A66C2] to-[#004182] hover:opacity-95 hover:shadow-[0_6px_20px_rgba(10,102,194,0.4)] active:scale-95 disabled:opacity-50 transition-all shadow-md shadow-cyan-600/25 flex items-center justify-center gap-1.5 cursor-pointer"
                       >
                         {activeConnectingPlatform === "linkedin" ? (
                           <>

@@ -351,8 +351,18 @@ export function Navbar() {
 
   const isBusiness = user?.role === 'business' || user?.role === 'businessman' || user?.accountType === 'business';
 
+  const [uploadedAvatar, setUploadedAvatar] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("dhandagrow_profile_avatar");
+      if (saved) setUploadedAvatar(saved);
+    } catch {}
+  }, []);
+
   // Resolve avatar URL from all possible backend property names
   const avatarUrl = 
+    uploadedAvatar ||
     user?.image || 
     user?.profileImageUrl || 
     user?.avatar || 
