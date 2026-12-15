@@ -114,13 +114,13 @@ export function SimplePostPrompt({
           >
             Describe your post
           </label>
-          <span className="text-[11px] text-slate-400">{prompt.length}/500</span>
+          <span className="text-[11px] text-slate-400">{prompt.length}/2000</span>
         </div>
 
         <textarea
           id="post-prompt-input"
           rows={6}
-          maxLength={500}
+          maxLength={2000}
           value={prompt}
           onChange={(e) => onPromptChange(e.target.value)}
           placeholder="Describe the post you want to create... e.g. Minimalist festive sale poster for our luxury skincare serum with golden warm lighting"

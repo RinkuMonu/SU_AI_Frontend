@@ -75,14 +75,14 @@ export function SimpleReelPrompt({
             Describe your reel
           </label>
           <span className="text-[11px] text-slate-400">
-            {prompt.length}/500
+            {prompt.length}/2000
           </span>
         </div>
 
         <textarea
           id="reel-prompt-input"
           rows={6}
-          maxLength={500}
+          maxLength={2000}
           value={prompt}
           onChange={(e) => onPromptChange(e.target.value)}
           placeholder="Describe the reel you want to create... e.g. Cinematic showcase of our new summer sneaker collection with energetic transitions and upbeat music"
