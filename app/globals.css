@@ -1522,3 +1522,61 @@ html[data-site-theme="light"] body:has(.portal-shell) [role="dialog"]:not(.fixed
   color: #0f172a !important;
   border-color: #cbd5e1 !important;
 }
+
+/* Onboarding website URL input text & autofill visibility */
+html:not(.light-theme) #website-url-input,
+html:not(.light-theme) #website-url-input:-webkit-autofill,
+html:not(.light-theme) #website-url-input:-webkit-autofill:hover,
+html:not(.light-theme) #website-url-input:-webkit-autofill:focus {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  caret-color: #ffffff !important;
+}
+
+.light-theme #website-url-input,
+.light-theme #website-url-input:-webkit-autofill,
+.light-theme #website-url-input:-webkit-autofill:hover,
+.light-theme #website-url-input:-webkit-autofill:focus {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+  caret-color: #0f172a !important;
+}
+
+html:not(.light-theme) #website-url-input::placeholder {
+  color: #64748b !important;
+  -webkit-text-fill-color: #64748b !important;
+  opacity: 1 !important;
+}
+
+.light-theme #website-url-input::placeholder {
+  color: #64748b !important;
+  -webkit-text-fill-color: #64748b !important;
+  opacity: 1 !important;
+}
+
+/* Preserve brand logo colors in light theme */
+html.light-theme .marketplace-logo-tile .bg-white {
+  background-color: #ffffff !important;
+}
+html.light-theme .marketplace-logo-tile .text-slate-900,
+html.light-theme .marketplace-logo-tile .text-black,
+html.light-theme .marketplace-logo-tile .text-slate-800 {
+  color: #0f172a !important;
+}
+
+/* Social Connectivity Modal badges in light theme */
+html.light-theme span.social-badge-pink {
+  color: #831843 !important;
+  background-color: #fce7f3 !important;
+  border-color: #f472b6 !important;
+}
+html.light-theme span.social-badge-blue {
+  color: #1e3a8a !important;
+  background-color: #dbeafe !important;
+  border-color: #60a5fa !important;
+}
+html.light-theme span.social-badge-cyan {
+  color: #164e63 !important;
+  background-color: #cffafe !important;
+  border-color: #22d3ee !important;
+}

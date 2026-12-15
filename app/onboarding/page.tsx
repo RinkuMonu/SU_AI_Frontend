@@ -5996,7 +5996,8 @@ export default function OnboardingPage() {
                         }
                       }}
                       placeholder="yourwebsite.com"
-                      className="w-full bg-transparent [.light-theme_&]:!bg-transparent border-none text-white [.light-theme_&]:!text-slate-900 text-xs sm:text-sm placeholder:text-slate-500 [.light-theme_&]:placeholder:text-slate-400 focus:outline-none tracking-normal font-normal"
+                      autoComplete="url"
+                      className="w-full bg-transparent [.light-theme_&]:!bg-transparent border-none text-xs sm:text-sm focus:outline-none tracking-normal font-normal [transition:background-color_5000s_ease-in-out_0s]"
                       autoFocus
                     />
                     {websiteUrl && (
@@ -6079,7 +6080,7 @@ export default function OnboardingPage() {
                     disabled={!isValidWebsiteUrl(websiteUrl) || isSavingWebsite}
                     className={`w-full h-[48px] sm:h-[50px] rounded-full font-normal text-sm sm:text-base flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer shadow-lg shadow-[#be32ff]/25 ${isValidWebsiteUrl(websiteUrl) && !isSavingWebsite
                         ? "bg-gradient-to-r from-[#7d36fa] via-[#be32ff] via-[#f0449b] to-[#fc9a5d] text-white hover:brightness-110 active:scale-[0.98]"
-                        : "bg-white/10 text-white/40 cursor-not-allowed opacity-60 pointer-events-none"
+                        : "bg-white/15 text-white/80 border border-white/15 opacity-90 [.light-theme_&]:bg-slate-200 [.light-theme_&]:text-slate-700 [.light-theme_&]:border-slate-300 [.light-theme_&]:opacity-100 cursor-not-allowed pointer-events-none"
                       }`}
                   >
                     {isSavingWebsite ? (
@@ -6090,7 +6091,7 @@ export default function OnboardingPage() {
                     ) : (
                       <>
                         <span>Continue</span>
-                        <ArrowRight className="w-4 h-4 text-white" />
+                        <ArrowRight className="w-4 h-4" />
                       </>
                     )}
                   </button>
@@ -8072,7 +8073,7 @@ export default function OnboardingPage() {
                     )}
 
                     {/* Logo Tile - Enlarged */}
-                    <div className="mb-2.5 shrink-0 flex items-center justify-center">
+                    <div className="mb-2.5 shrink-0 flex items-center justify-center marketplace-logo-tile">
                       <PlatformIcon
                         id={item.id}
                         name={item.name}
@@ -8316,7 +8317,8 @@ export default function OnboardingPage() {
                         }
                       }}
                       placeholder="yourwebsite.com"
-                      className="w-full bg-transparent [.light-theme_&]:!bg-transparent border-none text-white [.light-theme_&]:!text-slate-900 text-xs sm:text-sm placeholder:text-slate-500 [.light-theme_&]:placeholder:text-slate-400 focus:outline-none tracking-normal font-normal"
+                      autoComplete="url"
+                      className="w-full bg-transparent [.light-theme_&]:!bg-transparent border-none text-xs sm:text-sm focus:outline-none tracking-normal font-normal [transition:background-color_5000s_ease-in-out_0s]"
                       autoFocus
                     />
                     {websiteUrl && (
@@ -8399,7 +8401,7 @@ export default function OnboardingPage() {
                     disabled={!isValidWebsiteUrl(websiteUrl) || isSavingMarketplace}
                     className={`w-full max-w-md sm:max-w-lg h-[46px] sm:h-[48px] rounded-full font-normal text-sm sm:text-base flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer shadow-lg shadow-[#be32ff]/25 ${isValidWebsiteUrl(websiteUrl) && !isSavingMarketplace
                         ? "bg-gradient-to-r from-[#7d36fa] via-[#be32ff] via-[#f0449b] to-[#fc9a5d] text-white hover:brightness-110 active:scale-[0.98]"
-                        : "bg-white/10 text-white/40 cursor-not-allowed opacity-60 pointer-events-none"
+                        : "bg-white/15 text-white/80 border border-white/15 opacity-90 [.light-theme_&]:bg-slate-200 [.light-theme_&]:text-slate-700 [.light-theme_&]:border-slate-300 [.light-theme_&]:opacity-100 cursor-not-allowed pointer-events-none"
                       }`}
                   >
                     {isSavingMarketplace ? (
@@ -8410,7 +8412,7 @@ export default function OnboardingPage() {
                     ) : (
                       <>
                         <span>Continue</span>
-                        <ArrowRight className="w-4 h-4 text-white" />
+                        <ArrowRight className="w-4 h-4" />
                       </>
                     )}
                   </button>
@@ -8488,7 +8490,7 @@ export default function OnboardingPage() {
                     )}
 
                     {/* Logo Tile - Enlarged */}
-                    <div className="mb-2.5 shrink-0 flex items-center justify-center">
+                    <div className="mb-2.5 shrink-0 flex items-center justify-center marketplace-logo-tile">
                       <PlatformIcon
                         id={item.id}
                         name={item.name}
@@ -8732,7 +8734,8 @@ export default function OnboardingPage() {
                         }
                       }}
                       placeholder="yourwebsite.com"
-                      className="w-full bg-transparent [.light-theme_&]:!bg-transparent border-none text-white [.light-theme_&]:!text-slate-900 text-xs sm:text-sm placeholder:text-slate-500 [.light-theme_&]:placeholder:text-slate-400 focus:outline-none tracking-normal font-normal"
+                      autoComplete="url"
+                      className="w-full bg-transparent [.light-theme_&]:!bg-transparent border-none text-xs sm:text-sm focus:outline-none tracking-normal font-normal [transition:background-color_5000s_ease-in-out_0s]"
                       autoFocus
                     />
                     {websiteUrl && (
@@ -8815,7 +8818,7 @@ export default function OnboardingPage() {
                     disabled={!isValidWebsiteUrl(websiteUrl) || isSavingB2b}
                     className={`w-full max-w-md sm:max-w-lg h-[46px] sm:h-[48px] rounded-full font-normal text-sm sm:text-base flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer shadow-lg shadow-[#be32ff]/25 ${isValidWebsiteUrl(websiteUrl) && !isSavingB2b
                         ? "bg-gradient-to-r from-[#7d36fa] via-[#be32ff] via-[#f0449b] to-[#fc9a5d] text-white hover:brightness-110 active:scale-[0.98]"
-                        : "bg-white/10 text-white/40 cursor-not-allowed opacity-60 pointer-events-none"
+                        : "bg-white/15 text-white/80 border border-white/15 opacity-90 [.light-theme_&]:bg-slate-200 [.light-theme_&]:text-slate-700 [.light-theme_&]:border-slate-300 [.light-theme_&]:opacity-100 cursor-not-allowed pointer-events-none"
                       }`}
                   >
                     {isSavingB2b ? (
@@ -8826,7 +8829,7 @@ export default function OnboardingPage() {
                     ) : (
                       <>
                         <span>Continue</span>
-                        <ArrowRight className="w-4 h-4 text-white" />
+                        <ArrowRight className="w-4 h-4" />
                       </>
                     )}
                   </button>
