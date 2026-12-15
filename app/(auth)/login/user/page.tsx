@@ -317,6 +317,7 @@ export default function LoginPage() {
   const [pendingAuthUser, setPendingAuthUser] = useState<any>(null);
   const [firstName, setFirstName] = useState("");
   const [profileEmail, setProfileEmail] = useState("");
+  const [profileAvatarPreview, setProfileAvatarPreview] = useState<string>("");
   const [lastName, setLastName] = useState("");
   const [detailsError, setDetailsError] = useState("");
   const [isSavingDetails, setIsSavingDetails] = useState(false);
@@ -563,29 +564,20 @@ export default function LoginPage() {
 
         const needsNameAndLast = !cleanedNames.firstName || !cleanedNames.lastName;
 
-        if (needsNameAndLast) {
-          setFirstName(cleanedNames.firstName);
-          setLastName(cleanedNames.lastName);
-          if (typeof window !== "undefined") {
-            sessionStorage.setItem("auth_completing_profile", "1");
-            if (token && typeof document !== "undefined") {
-              document.cookie = `access_token=${token}; path=/; max-age=604800; SameSite=Lax`;
-            }
-          }
-          setPendingAuthUser(sanitizedFinalUser);
-          setPendingDashboardRoute((response as any).dashboard_route);
-          setStep("details");
-          return;
-        }
-
-        login(token, sanitizedFinalUser);
-        resetSocialModalCooldown();
-        resetPlanModalCooldown();
+        // Always open the Sign In / Details screen after OTP verification
+        setFirstName(cleanedNames.firstName);
+        setLastName(cleanedNames.lastName);
+        setProfileEmail(sanitizedFinalUser.email || "");
         if (typeof window !== "undefined") {
-          sessionStorage.removeItem("onboarding_step");
-          sessionStorage.removeItem("show_onboarding_plan");
+          sessionStorage.setItem("auth_completing_profile", "1");
+          if (token && typeof document !== "undefined") {
+            document.cookie = `access_token=${token}; path=/; max-age=604800; SameSite=Lax`;
+          }
         }
-        await navigateAfterAuth(sanitizedFinalUser, router, (response as any).dashboard_route);
+        setPendingAuthUser(sanitizedFinalUser);
+        setPendingDashboardRoute((response as any).dashboard_route);
+        setStep("details");
+        return;
       } else {
         throw new Error(response.message || "OTP verification did not return session.");
       }
@@ -1412,21 +1404,74 @@ export default function LoginPage() {
             <form onSubmit={handleSaveNewUserDetails} className="space-y-4.5 sm:space-y-5 animate-in fade-in slide-in-from-right-4 duration-300">
               <div className="text-center space-y-1.5 pt-1">
                 <div className="w-12 h-12 mx-auto rounded-full bg-gradient-to-tr from-[#7d36fa] to-[#fc9a5d] p-0.5 shadow-lg shadow-purple-500/20">
-                  <div className="w-full h-full rounded-full bg-[#0d1017] flex items-center justify-center">
-                    <UserIcon className="w-6 h-6 text-[#BE32FF]" />
+                  <div className="w-full h-full rounded-full bg-[#0d1017] [.light-theme_&]:bg-white flex items-center justify-center overflow-hidden">
+                    {profileAvatarPreview ? (
+                      <img
+                        src={profileAvatarPreview}
+                        alt="Profile"
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <UserIcon className="w-6 h-6 text-[#BE32FF]" />
+                    )}
                   </div>
                 </div>
-                <h2 className="text-xl sm:text-2xl font-bold text-white tracking-tight pt-1">
+                <h2 className="text-xl sm:text-2xl font-bold text-white [.light-theme_&]:text-slate-900 tracking-tight pt-1">
                   Complete Your <span className="bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] bg-clip-text text-transparent">Profile</span>
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-300">
+                <p className="text-xs sm:text-sm text-slate-300 [.light-theme_&]:text-slate-600">
                   Welcome to DhandaGrow! Please enter your name to finish setting up your account.
                 </p>
               </div>
 
               <div className="space-y-3.5 pt-1">
                 <div>
-                  <label htmlFor="first-name" className="block text-xs font-semibold text-slate-300 mb-1.5 text-left">
+                  <label htmlFor="profile-avatar-upload" className="block text-xs font-semibold text-slate-300 [.light-theme_&]:text-slate-700 mb-1.5 text-left">
+                    Profile Photo
+                  </label>
+                  <label
+                    htmlFor="profile-avatar-upload"
+                    className="w-full h-11 px-3.5 rounded-xl bg-[#10131c] [.light-theme_&]:bg-slate-50 border border-slate-600/70 [.light-theme_&]:border-slate-300 hover:border-[#8241fd] transition-all flex items-center justify-between cursor-pointer"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-7 h-7 rounded-full bg-purple-500/20 flex items-center justify-center overflow-hidden shrink-0">
+                        {profileAvatarPreview ? (
+                          <img src={profileAvatarPreview} alt="Profile" className="w-full h-full object-cover" />
+                        ) : (
+                          <UserIcon className="w-4 h-4 text-[#BE32FF]" />
+                        )}
+                      </div>
+                      <span className="text-xs sm:text-sm text-slate-300 [.light-theme_&]:text-slate-700 truncate">
+                        {profileAvatarPreview ? "Profile photo selected" : "Upload / edit profile photo"}
+                      </span>
+                    </div>
+                    <span className="text-xs font-medium text-[#BE32FF] shrink-0">
+                      {profileAvatarPreview ? "Change" : "Upload"}
+                    </span>
+                    <input
+                      id="profile-avatar-upload"
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onload = () => {
+                          const result = typeof reader.result === "string" ? reader.result : "";
+                          setProfileAvatarPreview(result);
+                          try {
+                            if (result) localStorage.setItem("dhandagrow_profile_avatar", result);
+                          } catch {}
+                        };
+                        reader.readAsDataURL(file);
+                      }}
+                    />
+                  </label>
+                </div>
+
+                <div>
+                  <label htmlFor="first-name" className="block text-xs font-semibold text-slate-300 [.light-theme_&]:text-slate-700 mb-1.5 text-left">
                     First Name <span className="text-rose-400">*</span>
                   </label>
                   <input
@@ -1440,12 +1485,12 @@ export default function LoginPage() {
                     }}
                     placeholder="e.g. Rahul"
                     autoFocus
-                    className="w-full h-11 px-3.5 rounded-xl bg-[#10131c] text-white border border-slate-600/70 focus:border-[#8241fd] focus:ring-1 focus:ring-[#8241fd]/40 text-sm placeholder:text-slate-500 transition-all outline-none"
+                    className="w-full h-11 px-3.5 rounded-xl bg-[#10131c] [.light-theme_&]:bg-slate-50 text-white [.light-theme_&]:text-slate-900 border border-slate-600/70 [.light-theme_&]:border-slate-300 focus:border-[#8241fd] focus:ring-1 focus:ring-[#8241fd]/40 text-sm placeholder:text-slate-500 transition-all outline-none"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="last-name" className="block text-xs font-semibold text-slate-300 mb-1.5 text-left">
+                  <label htmlFor="last-name" className="block text-xs font-semibold text-slate-300 [.light-theme_&]:text-slate-700 mb-1.5 text-left">
                     Last Name <span className="text-rose-400">*</span>
                   </label>
                   <input
@@ -1476,7 +1521,7 @@ export default function LoginPage() {
                       if (detailsError) setDetailsError("");
                     }}
                     placeholder="e.g. rahul@example.com"
-                    className="w-full h-11 px-3.5 rounded-xl bg-[#10131c] text-white border border-slate-600/70 focus:border-[#8241fd] focus:ring-1 focus:ring-[#8241fd]/40 text-sm placeholder:text-slate-500 transition-all outline-none"
+                    className="w-full h-11 px-3.5 rounded-xl bg-[#10131c] [.light-theme_&]:bg-slate-50 text-white [.light-theme_&]:text-slate-900 border border-slate-600/70 [.light-theme_&]:border-slate-300 focus:border-[#8241fd] focus:ring-1 focus:ring-[#8241fd]/40 text-sm placeholder:text-slate-500 transition-all outline-none [transition:background-color_5000s_ease-in-out_0s]"
                   />
                 </div>
 

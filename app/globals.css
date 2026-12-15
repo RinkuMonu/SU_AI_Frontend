@@ -1564,7 +1564,16 @@ html.light-theme .marketplace-logo-tile .text-slate-800 {
   color: #0f172a !important;
 }
 
-/* Social Connectivity Modal badges in light theme */
+/* Social Connectivity Modal badges in dark & light theme */
+html:not(.light-theme) span.social-badge-pink {
+  color: #fbcfe8 !important;
+}
+html:not(.light-theme) span.social-badge-blue {
+  color: #bfdbfe !important;
+}
+html:not(.light-theme) span.social-badge-cyan {
+  color: #a5f3fc !important;
+}
 html.light-theme span.social-badge-pink {
   color: #831843 !important;
   background-color: #fce7f3 !important;
@@ -1614,4 +1623,27 @@ html.light-theme span.brandkit-on-badge > span:last-child {
 }
 html.light-theme span.brandkit-on-badge > span:first-child {
   background-color: #7c3aed !important;
+}
+
+/* Profile completion inputs autofill text visibility */
+html:not(.light-theme) #profile-email:-webkit-autofill,
+html:not(.light-theme) #first-name:-webkit-autofill,
+html:not(.light-theme) #last-name:-webkit-autofill {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  caret-color: #ffffff !important;
+}
+html.light-theme #profile-email:-webkit-autofill,
+html.light-theme #first-name:-webkit-autofill,
+html.light-theme #last-name:-webkit-autofill {
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+  caret-color: #0f172a !important;
+}
+
+/* Social Connectivity Modal Continue button in light theme */
+html.light-theme button.social-continue-btn,
+html.light-theme button.social-continue-btn * {
+  color: #1e293b !important;
+  border-color: rgba(168, 85, 247, 0.45) !important;
 }
