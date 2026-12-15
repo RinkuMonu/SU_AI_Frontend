@@ -108,7 +108,7 @@ export const socialService = {
 
     let endpoint = `/api/v1/social/connect/${platform}${qs}`;
     if (platform === 'instagram') {
-      endpoint = `/api/instagram/connect${qs}`;
+      endpoint = `/api/v1/instagram/connect${qs}`;
     } else if (platform === 'facebook') {
       endpoint = `/api/v1/facebook/connect${qs}`;
     } else if (platform === 'linkedin') {

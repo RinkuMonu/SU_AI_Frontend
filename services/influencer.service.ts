@@ -557,7 +557,7 @@ const influencerService = {
   // --- INFLUENCER / OPPORTUNITY APIS ---
   getMyProfile: async (): Promise<{ success: boolean; data: InfluencerProfile | null }> => {
     try {
-      const res = await api.get('/api/v1/influencers/me');
+      const res = await api.get('/api/v1/influencer');
       return res.data;
     } catch {
       return { success: false, data: null };
@@ -565,7 +565,7 @@ const influencerService = {
   },
 
   updateMyProfile: async (data: Partial<InfluencerProfile>): Promise<{ success: boolean; data: InfluencerProfile; message: string }> => {
-    const res = await api.put('/api/v1/influencers/me', data);
+    const res = await api.put('/api/v1/influencer', data);
     return res.data;
   },
 
@@ -967,24 +967,24 @@ const influencerService = {
     if (filters.status) params.append('status', filters.status);
 
     const qs = params.toString();
-    const url = qs ? `/api/v1/influencers/opportunities?${qs}` : '/api/v1/influencers/opportunities';
+    const url = qs ? `/api/v1/influencer/opportunities?${qs}` : '/api/v1/influencer/opportunities';
     const res = await api.get(url);
     return res.data;
   },
 
   getOpportunityById: async (opportunityId: string): Promise<{ success: boolean; data?: OpportunityItem }> => {
-    const res = await api.get(`/api/v1/influencers/opportunities/${encodeURIComponent(opportunityId)}`);
+    const res = await api.get(`/api/v1/influencer/opportunities/${encodeURIComponent(opportunityId)}`);
     return res.data;
   },
 
   applyForOpportunity: async (opportunityId: string, payload: ApplyPayload): Promise<{ success: boolean; message: string; application_id?: string }> => {
-    const res = await api.post(`/api/v1/influencers/opportunities/${encodeURIComponent(opportunityId)}/apply`, payload);
+    const res = await api.post(`/api/v1/influencer/opportunities/${encodeURIComponent(opportunityId)}/apply`, payload);
     return res.data;
   },
 
   getPayoutAccount: async (): Promise<{ success: boolean; data?: any }> => {
     try {
-      const res = await api.get('/api/v1/influencers/me/payout-account');
+      const res = await api.get('/api/v1/influencer/me/payout-account');
       return res.data;
     } catch {
       return { success: false };
@@ -992,7 +992,7 @@ const influencerService = {
   },
 
   savePayoutAccount: async (payload: { account_holder_name: string; bank_name: string; account_number: string; ifsc_code: string; upi_id?: string }): Promise<{ success: boolean; message: string; data?: any }> => {
-    const res = await api.post('/api/v1/influencers/me/payout-account', payload);
+    const res = await api.post('/api/v1/influencer/me/payout-account', payload);
     return res.data;
   },
 

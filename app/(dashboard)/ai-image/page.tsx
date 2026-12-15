@@ -72,7 +72,7 @@ export default function AIImagePage() {
     setPublishSuccessMessage(null);
 
     try {
-      const endpoint = `/api/v1/${publishPlatform}/publish-image`;
+      const endpoint = `/api/v1/${publishPlatform}/post`;
       await api.post(endpoint, {
         image_url: generatedImage,
         caption: prompt,

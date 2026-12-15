@@ -9052,7 +9052,7 @@ export default function OnboardingPage() {
                   </div>
                   <div className="w-[50px] sm:w-[58px] h-[74px] sm:h-[84px] rounded-xl overflow-hidden rotate-6 shadow-md border border-white/10 bg-slate-800 shrink-0 transform-gpu transition-transform">
                     <img
-                      src="/images/dashboard/quick-action-reel.jpg"
+                      src="/images/dashboard/quick-action-reel-v3.webp"
                       alt="Reel product"
                       className="w-full h-full object-cover"
                     />
