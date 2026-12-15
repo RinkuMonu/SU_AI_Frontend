@@ -473,7 +473,7 @@ export default function AIAvatarPage() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: false, amount: 0.12 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-        className="py-12 sm:py-16 bg-slate-900 text-white overflow-hidden"
+        className="py-12 sm:py-16 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white overflow-hidden"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center mb-8 sm:mb-10">
           <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[40px] font-bold tracking-tight mb-3 sm:mb-4 leading-tight">
@@ -484,7 +484,7 @@ export default function AIAvatarPage() {
 
         <div className="max-w-5xl mx-auto px-4 sm:px-6">
           {/* Step 1 */}
-          <div className="flex flex-col md:flex-row items-center gap-5 sm:gap-8 md:gap-10 bg-slate-800/50 p-5 sm:p-8 rounded-3xl sm:rounded-[32px] border border-slate-700/50 mb-5 sm:mb-8 backdrop-blur-sm">
+          <div className="flex flex-col md:flex-row items-center gap-5 sm:gap-8 md:gap-10 bg-white dark:bg-slate-800/50 p-5 sm:p-8 rounded-3xl sm:rounded-[32px] border border-slate-700/50 mb-5 sm:mb-8 backdrop-blur-sm">
             <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center font-bold text-xl sm:text-2xl shrink-0">
               1
             </div>
@@ -524,7 +524,7 @@ export default function AIAvatarPage() {
           </div>
 
           {/* Step 2 */}
-          <div className="flex flex-col md:flex-row items-center gap-5 sm:gap-8 md:gap-10 bg-slate-800/50 p-5 sm:p-8 rounded-3xl sm:rounded-[32px] border border-slate-700/50 mb-5 sm:mb-8 backdrop-blur-sm">
+          <div className="flex flex-col md:flex-row items-center gap-5 sm:gap-8 md:gap-10 bg-white dark:bg-slate-800/50 p-5 sm:p-8 rounded-3xl sm:rounded-[32px] border border-slate-700/50 mb-5 sm:mb-8 backdrop-blur-sm">
             <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center font-bold text-xl sm:text-2xl shrink-0">
               2
             </div>
@@ -540,7 +540,7 @@ export default function AIAvatarPage() {
           </div>
 
           {/* Step 3 */}
-          <div className="flex flex-col md:flex-row items-center gap-5 sm:gap-8 md:gap-10 bg-slate-800/50 p-5 sm:p-8 rounded-3xl sm:rounded-[32px] border border-slate-700/50 backdrop-blur-sm">
+          <div className="flex flex-col md:flex-row items-center gap-5 sm:gap-8 md:gap-10 bg-white dark:bg-slate-800/50 p-5 sm:p-8 rounded-3xl sm:rounded-[32px] border border-slate-700/50 backdrop-blur-sm">
             <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-sky-500/20 text-sky-400 flex items-center justify-center font-bold text-xl sm:text-2xl shrink-0">
               3
             </div>

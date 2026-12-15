@@ -1,3 +1,6 @@
+'use client';
+
+import { motion } from 'framer-motion';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { Button } from '@/components/ui/button';
@@ -16,21 +19,41 @@ export default function IndianAIPage() {
         <div className="absolute top-1/2 left-0 w-[280px] h-[280px] sm:w-[500px] sm:h-[500px] bg-emerald-400/10 blur-[100px] rounded-full pointer-events-none -z-10" />
 
         <div className="relative z-10 flex flex-col items-center">
-          <div className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-white border border-orange-200 mb-5 sm:mb-6 shadow-sm">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0 }}
+            className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-white border border-orange-200 mb-5 sm:mb-6 shadow-sm"
+          >
             <Languages className="w-4 h-4 text-orange-600 shrink-0" />
             <span className="text-[11px] sm:text-xs font-bold text-orange-800 uppercase tracking-widest">Hindi & Hinglish AI</span>
-          </div>
+          </motion.div>
           
-          <h1 className="text-3xl sm:text-5xl md:text-6xl lg:text-[72px] font-extrabold mb-4 sm:mb-6 tracking-tight leading-[1.08] text-slate-900">
+          <motion.h1
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="text-3xl sm:text-5xl md:text-6xl lg:text-[72px] font-extrabold mb-4 sm:mb-6 tracking-tight leading-[1.08] text-slate-900"
+          >
             Speak to <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 via-rose-500 to-pink-500">Bharat.</span>
-          </h1>
+          </motion.h1>
           
-          <p className="text-base sm:text-lg md:text-xl text-slate-600 leading-relaxed mb-8 sm:mb-12 font-medium max-w-2xl mx-auto">
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+            className="text-base sm:text-lg md:text-xl text-slate-600 leading-relaxed mb-8 sm:mb-12 font-medium max-w-2xl mx-auto"
+          >
             Stop using robotic Google Translate for your marketing. Our AI natively understands Indian cultural nuances, slang, and Hinglish to connect with your true audience.
-          </p>
+          </motion.p>
 
           {/* Translation/Localization UI Mockup */}
-          <div className="w-full max-w-4xl mx-auto flex flex-col md:flex-row gap-4 sm:gap-6 items-stretch">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.3 }}
+            className="w-full max-w-4xl mx-auto flex flex-col md:flex-row gap-4 sm:gap-6 items-stretch"
+          >
              
              {/* English Input */}
              <div className="flex-1 bg-white rounded-2xl sm:rounded-3xl border border-slate-200 shadow-xl p-5 sm:p-6 text-left relative overflow-hidden">
@@ -61,21 +84,33 @@ export default function IndianAIPage() {
                 <div className="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-orange-400 to-rose-400" />
              </div>
 
-          </div>
+          </motion.div>
         </div>
       </section>
 
       {/* Why it matters */}
       <section className="py-14 sm:py-20 lg:py-24 bg-white border-y border-slate-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-           <div className="text-center mb-10 sm:mb-16">
+           <motion.div
+             initial={{ opacity: 0, y: 24 }}
+             whileInView={{ opacity: 1, y: 0 }}
+             viewport={{ once: true, amount: 0.15 }}
+             transition={{ duration: 0.5 }}
+             className="text-center mb-10 sm:mb-16"
+           >
              <h2 className="text-2xl sm:text-3xl md:text-5xl font-bold tracking-tight mb-3 sm:mb-4 text-slate-900">Not just translated. Localized.</h2>
              <p className="text-slate-500 text-base sm:text-lg max-w-2xl mx-auto">India doesn&apos;t speak pure textbook Hindi. We speak a mix of English, regional words, and slang. The AI gets that.</p>
-           </div>
+           </motion.div>
            
            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-8">
               
-              <div className="p-6 sm:p-8 rounded-2xl sm:rounded-3xl bg-slate-50 border border-slate-100">
+              <motion.div
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.5, delay: 0 }}
+                className="p-6 sm:p-8 rounded-2xl sm:rounded-3xl bg-slate-50 border border-slate-100"
+              >
                  <div className="w-12 h-12 bg-orange-100 text-orange-600 rounded-xl flex items-center justify-center mb-5 sm:mb-6">
                    <Languages className="w-6 h-6" />
                  </div>
@@ -83,9 +118,15 @@ export default function IndianAIPage() {
                  <p className="text-slate-600 text-sm leading-relaxed">
                    Generates content exactly how Indians communicate across social media. It perfectly blends English words with Hindi grammar for maximum relatability.
                  </p>
-              </div>
+              </motion.div>
 
-              <div className="p-6 sm:p-8 rounded-2xl sm:rounded-3xl bg-slate-50 border border-slate-100">
+              <motion.div
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.5, delay: 0.1 }}
+                className="p-6 sm:p-8 rounded-2xl sm:rounded-3xl bg-slate-50 border border-slate-100"
+              >
                  <div className="w-12 h-12 bg-rose-100 text-rose-600 rounded-xl flex items-center justify-center mb-5 sm:mb-6">
                    <MessageSquare className="w-6 h-6" />
                  </div>
@@ -93,9 +134,15 @@ export default function IndianAIPage() {
                  <p className="text-slate-600 text-sm leading-relaxed">
                    If a customer messages &quot;Bhai iska price kya hai?&quot; on Instagram, the AI instantly detects the language and replies back in the same casual Hinglish tone.
                  </p>
-              </div>
+              </motion.div>
 
-              <div className="p-6 sm:p-8 rounded-2xl sm:rounded-3xl bg-slate-50 border border-slate-100">
+              <motion.div
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.5, delay: 0.2 }}
+                className="p-6 sm:p-8 rounded-2xl sm:rounded-3xl bg-slate-50 border border-slate-100"
+              >
                  <div className="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-xl flex items-center justify-center mb-5 sm:mb-6">
                    <Globe2 className="w-6 h-6" />
                  </div>
@@ -103,21 +150,35 @@ export default function IndianAIPage() {
                  <p className="text-slate-600 text-sm leading-relaxed">
                    Beyond Hindi and Hinglish, the engine supports native generation in Marathi, Bengali, Tamil, Telugu, Gujarati, and more.
                  </p>
-              </div>
+              </motion.div>
 
-           </div>
+           </motion.div>
         </div>
       </section>
 
       {/* Side by Side Comparison */}
       <section className="py-14 sm:py-20 lg:py-24 bg-slate-900 text-white">
          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 className="text-2xl sm:text-3xl md:text-5xl font-bold tracking-tight mb-10 sm:mb-16 text-center">Google Translate vs DhandaGrow AI</h2>
+            <motion.h2
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.5 }}
+              className="text-2xl sm:text-3xl md:text-5xl font-bold tracking-tight mb-10 sm:mb-16 text-center"
+            >
+              Google Translate vs DhandaGrow AI
+            </motion.h2>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
                
                {/* Basic Translation */}
-               <div className="bg-slate-800 p-6 sm:p-8 rounded-2xl sm:rounded-3xl border border-slate-700">
+               <motion.div
+                 initial={{ opacity: 0, y: 24 }}
+                 whileInView={{ opacity: 1, y: 0 }}
+                 viewport={{ once: true, amount: 0.15 }}
+                 transition={{ duration: 0.5, delay: 0 }}
+                 className="bg-slate-800 p-6 sm:p-8 rounded-2xl sm:rounded-3xl border border-slate-700"
+               >
                   <h3 className="font-bold text-red-400 mb-2">Standard Translation AI</h3>
                   <p className="text-slate-400 text-xs mb-5 sm:mb-6">Input: &quot;Check out our crazy weekend sale.&quot;</p>
                   
@@ -125,10 +186,16 @@ export default function IndianAIPage() {
                     <p className="text-slate-300 font-medium text-sm sm:text-base">&quot;Hamari pagal saptahant bikri ki jaanch karen.&quot;</p>
                   </div>
                   <p className="text-red-400 text-xs font-bold mt-4">✗ Sounds robotic and awkward</p>
-               </div>
+               </motion.div>
 
                {/* AI Localization */}
-               <div className="bg-gradient-to-br from-orange-500/10 to-rose-500/10 p-6 sm:p-8 rounded-2xl sm:rounded-3xl border border-orange-500/30">
+               <motion.div
+                 initial={{ opacity: 0, y: 24 }}
+                 whileInView={{ opacity: 1, y: 0 }}
+                 viewport={{ once: true, amount: 0.15 }}
+                 transition={{ duration: 0.5, delay: 0.1 }}
+                 className="bg-gradient-to-br from-orange-500/10 to-rose-500/10 p-6 sm:p-8 rounded-2xl sm:rounded-3xl border border-orange-500/30"
+               >
                   <h3 className="font-bold text-orange-400 mb-2">DhandaGrow Hinglish AI</h3>
                   <p className="text-slate-400 text-xs mb-5 sm:mb-6">Input: &quot;Check out our crazy weekend sale.&quot;</p>
                   
@@ -136,7 +203,7 @@ export default function IndianAIPage() {
                     <p className="text-white font-bold text-base sm:text-lg">&quot;Weekend ki crazy sale live hai! Check out karo abhi.&quot;</p>
                   </div>
                   <p className="text-emerald-400 text-xs font-bold mt-4">✓ Sounds natural, native, and high-converting</p>
-               </div>
+               </motion.div>
                
             </div>
          </div>
@@ -146,14 +213,20 @@ export default function IndianAIPage() {
       <FeatureShowcaseSection feature="indian-ai" />
       <FeatureExpansionSections feature="indian-ai" />
       <section className="py-14 sm:py-20 lg:py-24 bg-[#FFFAF0] text-center">
-         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+         <motion.div
+           initial={{ opacity: 0, y: 24 }}
+           whileInView={{ opacity: 1, y: 0 }}
+           viewport={{ once: true, amount: 0.15 }}
+           transition={{ duration: 0.5 }}
+           className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8"
+         >
            <Volume2 className="w-12 h-12 sm:w-16 sm:h-16 text-orange-500 mx-auto mb-5 sm:mb-6" />
            <h2 className="text-2xl sm:text-4xl md:text-5xl font-bold tracking-tight text-slate-900 mb-4 sm:mb-6">Speak your customer&apos;s language.</h2>
            <p className="text-base sm:text-xl text-slate-600 mb-8 sm:mb-10">Start generating marketing copy in perfect Hindi and Hinglish today.</p>
            <Button size="lg" className="h-13 sm:h-16 px-8 sm:px-12 text-base sm:text-lg rounded-full bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white font-bold shadow-xl border-0 w-full sm:w-auto" asChild>
              <a href="/download">Try Hinglish AI</a>
            </Button>
-         </div>
+         </motion.div>
       </section>
 
       <Footer />

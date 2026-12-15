@@ -236,18 +236,18 @@ export default function InstagramDMPage() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: false, amount: 0.12 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-        className="py-14 sm:py-20 bg-slate-900 text-white"
+        className="py-14 sm:py-20 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white"
       >
         <div className="max-w-5xl mx-auto px-4 sm:px-6">
           <h2 className="text-2xl sm:text-3xl md:text-[36px] font-semibold text-center mb-10 sm:mb-12 tracking-tight">The Cost of Manual Replies</h2>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
-             <div className="bg-slate-800 p-6 sm:p-8 rounded-2xl sm:rounded-3xl border border-slate-700 opacity-85">
+             <div className="bg-white dark:bg-slate-800 p-6 sm:p-8 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-700 shadow-sm dark:shadow-none opacity-95 dark:opacity-85">
                 <div className="flex items-center gap-2 mb-5">
                   <div className="w-2.5 h-2.5 bg-red-500 rounded-full shrink-0" />
-                  <h3 className="font-semibold text-lg sm:text-xl">Manual Support Team</h3>
+                  <h3 className="font-semibold text-lg sm:text-xl text-slate-900 dark:text-white">Manual Support Team</h3>
                 </div>
-                <ul className="space-y-3 sm:space-y-4 text-xs sm:text-sm text-slate-300">
+                <ul className="space-y-3 sm:space-y-4 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
                   <li className="flex items-start gap-2.5"><span className="text-red-500 shrink-0">✗</span> Takes 2-4 hours to reply</li>
                   <li className="flex items-start gap-2.5"><span className="text-red-500 shrink-0">✗</span> Unavailable at 2 AM</li>
                   <li className="flex items-start gap-2.5"><span className="text-red-500 shrink-0">✗</span> Expensive monthly salaries</li>
@@ -255,17 +255,17 @@ export default function InstagramDMPage() {
                 </ul>
              </div>
              
-             <div className="bg-gradient-to-br from-pink-500/10 to-purple-500/10 p-6 sm:p-8 rounded-2xl sm:rounded-3xl border border-pink-500/30 relative">
-                <div className="absolute top-0 right-0 p-4"><Sparkles className="w-5 h-5 sm:w-6 sm:h-6 text-pink-400" /></div>
+             <div className="bg-gradient-to-br from-pink-50 to-purple-50 dark:from-pink-500/10 dark:to-purple-500/10 p-6 sm:p-8 rounded-2xl sm:rounded-3xl border border-pink-200 dark:border-pink-500/30 shadow-sm dark:shadow-none relative">
+                <div className="absolute top-0 right-0 p-4"><Sparkles className="w-5 h-5 sm:w-6 sm:h-6 text-pink-600 dark:text-pink-400" /></div>
                 <div className="flex items-center gap-2 mb-5">
                   <div className="w-2.5 h-2.5 bg-emerald-500 rounded-full shrink-0" />
-                  <h3 className="font-semibold text-lg sm:text-xl text-white">DhandaGrow AI</h3>
+                  <h3 className="font-semibold text-lg sm:text-xl text-slate-900 dark:text-white">DhandaGrow AI</h3>
                 </div>
-                <ul className="space-y-3 sm:space-y-4 text-xs sm:text-sm text-white font-medium">
-                  <li className="flex items-start gap-2.5"><span className="text-emerald-400 shrink-0">✓</span> Instant replies within 1 second</li>
-                  <li className="flex items-start gap-2.5"><span className="text-emerald-400 shrink-0">✓</span> Always awake, works 24/7/365</li>
-                  <li className="flex items-start gap-2.5"><span className="text-emerald-400 shrink-0">✓</span> Fraction of the cost</li>
-                  <li className="flex items-start gap-2.5"><span className="text-emerald-400 shrink-0">✓</span> Automatically follows up to close sales</li>
+                <ul className="space-y-3 sm:space-y-4 text-xs sm:text-sm text-slate-800 dark:text-white font-medium">
+                  <li className="flex items-start gap-2.5"><span className="text-emerald-600 dark:text-emerald-400 shrink-0">✓</span> Instant replies within 1 second</li>
+                  <li className="flex items-start gap-2.5"><span className="text-emerald-600 dark:text-emerald-400 shrink-0">✓</span> Always awake, works 24/7/365</li>
+                  <li className="flex items-start gap-2.5"><span className="text-emerald-600 dark:text-emerald-400 shrink-0">✓</span> Fraction of the cost</li>
+                  <li className="flex items-start gap-2.5"><span className="text-emerald-600 dark:text-emerald-400 shrink-0">✓</span> Automatically follows up to close sales</li>
                 </ul>
              </div>
           </div>

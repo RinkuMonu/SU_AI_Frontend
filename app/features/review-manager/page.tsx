@@ -1,3 +1,6 @@
+'use client';
+
+import { motion } from 'framer-motion';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { Button } from '@/components/ui/button';
@@ -11,7 +14,12 @@ export default function ReviewManagerPage() {
       <Navbar />
       
       {/* Hero Section */}
-      <section className="pt-24 sm:pt-28 lg:pt-28 pb-12 lg:pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto flex flex-col lg:flex-row items-center gap-10 lg:gap-16 relative overflow-x-clip">
+      <motion.section
+        initial={{ opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        className="pt-24 sm:pt-28 lg:pt-28 pb-12 lg:pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto flex flex-col lg:flex-row items-center gap-10 lg:gap-16 relative overflow-x-clip"
+      >
         <div className="absolute top-0 right-0 w-[320px] sm:w-[500px] h-[320px] sm:h-[500px] bg-amber-400/10 blur-[100px] rounded-full pointer-events-none -z-10" />
         
         <div className="w-full lg:w-1/2 relative z-10 min-w-0">
@@ -58,7 +66,7 @@ export default function ReviewManagerPage() {
         <div className="w-full lg:w-1/2 flex flex-col gap-5 sm:gap-6 relative min-w-0">
            
            {/* Positive Review */}
-           <div className="bg-white dark:bg-surface rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-xl border border-slate-100 dark:border-white/15 lg:translate-x-4">
+           <div className="bg-white dark:bg-surface rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-xl border border-slate-100 dark:border-white/15">
              <div className="flex justify-between items-start gap-2 mb-3.5 sm:mb-4">
                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                   <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-emerald-100 dark:bg-emerald-500/20 flex items-center justify-center text-emerald-700 dark:text-emerald-300 font-bold text-xs sm:text-sm shrink-0">JD</div>
@@ -89,7 +97,7 @@ export default function ReviewManagerPage() {
            </div>
 
            {/* Negative Review Flag */}
-           <div className="bg-white dark:bg-surface rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-xl border border-red-100 dark:border-red-500/25 lg:-translate-x-4">
+           <div className="bg-white dark:bg-surface rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-xl border border-red-100 dark:border-red-500/25">
              <div className="flex justify-between items-start gap-2 mb-3.5 sm:mb-4">
                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                   <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-red-100 dark:bg-red-500/20 flex items-center justify-center text-red-700 dark:text-red-300 font-bold text-xs sm:text-sm shrink-0">SM</div>
@@ -117,10 +125,16 @@ export default function ReviewManagerPage() {
            </div>
            
         </div>
-      </section>
+      </motion.section>
 
       {/* Feature Grid */}
-      <section className="py-20 sm:py-24 bg-white border-y border-slate-100 relative overflow-hidden">
+      <motion.section
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: false, amount: 0.12 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        className="py-20 sm:py-24 bg-white border-y border-slate-100 relative overflow-hidden"
+      >
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[250px] bg-gradient-to-r from-amber-100/30 via-rose-100/20 to-emerald-100/30 blur-[110px] rounded-full pointer-events-none" />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -241,16 +255,22 @@ export default function ReviewManagerPage() {
              })}
            </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* CTA */}
       <FeatureShowcaseSection feature="review-manager" />
       <FeatureExpansionSections feature="review-manager" />
-      <section className="py-12 sm:py-16 bg-slate-900 text-center">
+      <motion.section
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: false, amount: 0.12 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        className="py-12 sm:py-16 bg-slate-50 dark:bg-slate-900 text-center"
+      >
          <div className="max-w-4xl mx-auto px-4 sm:px-6">
            <HeartHandshake className="w-11 h-11 sm:w-14 sm:h-14 text-amber-500 mx-auto mb-4" />
-           <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-white mb-3">Build a 5-Star Brand.</h2>
-           <p className="text-sm sm:text-lg text-slate-400 mb-6 sm:mb-7 max-w-xl mx-auto">Protect your online reputation without spending hours writing replies.</p>
+           <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-slate-900 dark:text-white mb-3">Build a 5-Star Brand.</h2>
+           <p className="text-sm sm:text-lg text-slate-600 dark:text-slate-400 mb-6 sm:mb-7 max-w-xl mx-auto">Protect your online reputation without spending hours writing replies.</p>
            <Button
              size="lg"
              className="w-full sm:w-auto h-12 sm:h-14 px-8 sm:px-10 text-sm sm:text-base rounded-full text-white font-semibold shadow-[0_0_35px_rgba(240,68,155,0.4)] hover:opacity-95 transition-all hover:scale-[1.02] border-0"
@@ -262,7 +282,7 @@ export default function ReviewManagerPage() {
              <a href="/download">Start Managing Reviews</a>
            </Button>
          </div>
-      </section>
+      </motion.section>
 
       <Footer />
     </main>
