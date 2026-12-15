@@ -321,7 +321,7 @@ export default function DashboardPage() {
           <Link href="/ai-post" style={{ animationDelay: "300ms" }} className="block group dash-fade-up">
             <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-[#0c1020] aspect-[16/8] sm:aspect-[16/10] hover:border-purple-500/50 hover:shadow-[0_14px_35px_rgba(190,50,255,0.25)] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-1.5 active:scale-[0.99]">
               <Image
-                src="/images/dashboard/quick-action-post.jpg"
+                src="/images/dashboard/quick-action-post-v3.webp"
                 alt="Post Created"
                 fill
                 className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
@@ -330,7 +330,7 @@ export default function DashboardPage() {
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 z-20 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/15 to-transparent"
               />
-              <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 pt-12 sm:pt-16 bg-gradient-to-t from-black/90 via-black/40 to-transparent z-10 flex flex-col justify-end transition-transform duration-300 group-hover:-translate-y-0.5">
+              <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 pt-12 sm:pt-16 bg-gradient-to-t from-black/95 via-black/65 to-transparent z-10 flex flex-col justify-end transition-transform duration-300 group-hover:-translate-y-0.5">
                 <h3 className="text-lg sm:text-xl font-normal text-white group-hover:text-purple-300 transition-colors leading-snug">
                   Post Created
                 </h3>
@@ -350,7 +350,7 @@ export default function DashboardPage() {
           >
             <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-[#0c1020] aspect-[16/8] sm:aspect-[16/10] hover:border-purple-500/50 hover:shadow-[0_14px_35px_rgba(190,50,255,0.25)] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-1">
               <Image
-                src="/images/dashboard/quick-action-reel.jpg"
+                src="/images/dashboard/quick-action-reel-v3.webp"
                 alt="Reel Created"
                 fill
                 className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out opacity-80"
@@ -362,7 +362,7 @@ export default function DashboardPage() {
               <span className="absolute top-3 right-3 z-20 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider uppercase bg-amber-500/20 text-amber-300 border border-amber-400/40 animate-pulse">
                 Coming Soon
               </span>
-              <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 pt-12 sm:pt-16 bg-gradient-to-t from-black/90 via-black/40 to-transparent z-10 flex flex-col justify-end transition-transform duration-300 group-hover:-translate-y-0.5">
+              <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 pt-12 sm:pt-16 bg-gradient-to-t from-black/95 via-black/65 to-transparent z-10 flex flex-col justify-end transition-transform duration-300 group-hover:-translate-y-0.5">
                 <h3 className="text-lg sm:text-xl font-normal text-white group-hover:text-purple-300 transition-colors leading-snug">
                   Reel Created
                 </h3>
@@ -373,20 +373,20 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          {/* Card 3: AI Avatar (Full-box image with text overlay at bottom - Scaled larger) */}
+          {/* Card 3: AI Avatar (Full-box image with text overlay at bottom) */}
           <Link href="/fashion-ai/photoshoot" style={{ animationDelay: "420ms" }} className="block group dash-fade-up">
             <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-[#0c1020] aspect-[16/8] sm:aspect-[16/10] hover:border-purple-500/50 hover:shadow-[0_14px_35px_rgba(190,50,255,0.25)] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-1.5 active:scale-[0.99]">
               <Image
-                src="/images/dashboard/quick-action-avatar.jpg"
+                src="/images/dashboard/quick-action-avatar-v3.webp"
                 alt="AI Avatar"
                 fill
-                className="object-cover object-[center_top] scale-110 group-hover:scale-115 transition-transform duration-700 ease-out"
+                className="object-cover object-[center_top] group-hover:scale-105 transition-transform duration-700 ease-out"
               />
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 z-20 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/15 to-transparent"
               />
-              <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 pt-12 sm:pt-16 bg-gradient-to-t from-black/90 via-black/40 to-transparent z-10 flex flex-col justify-end transition-transform duration-300 group-hover:-translate-y-0.5">
+              <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 pt-12 sm:pt-16 bg-gradient-to-t from-black/95 via-black/65 to-transparent z-10 flex flex-col justify-end transition-transform duration-300 group-hover:-translate-y-0.5">
                 <h3 className="text-lg sm:text-xl font-normal text-white group-hover:text-purple-300 transition-colors leading-snug">
                   AI Avatar
                 </h3>

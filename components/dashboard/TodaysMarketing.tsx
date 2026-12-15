@@ -70,12 +70,12 @@ export function TodaysMarketing() {
         <Link href="/content?type=post" className="block group">
           <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-[#0c1020] aspect-[16/9] sm:aspect-[16/10] hover:border-purple-500/50 hover:shadow-[0_14px_35px_rgba(190,50,255,0.25)] transition-all duration-300 hover:-translate-y-1">
             <Image
-              src="/images/dashboard/marketing-post-reel.jpg"
+              src="/images/dashboard/marketing-post-reel-v3.webp"
               alt="Today's Post & Reel"
               fill
               className="object-cover group-hover:scale-105 transition-transform duration-500"
             />
-            <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 pt-12 sm:pt-16 bg-gradient-to-t from-black/95 via-black/50 to-transparent z-10 flex flex-col justify-end">
+            <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 pt-12 sm:pt-16 bg-gradient-to-t from-black/95 via-black/65 to-transparent z-10 flex flex-col justify-end">
               <h3 className="text-lg sm:text-xl font-normal text-white group-hover:text-purple-300 transition-colors leading-snug">
                 Today&apos;s Post &amp; Reel
               </h3>
@@ -90,12 +90,12 @@ export function TodaysMarketing() {
         <Link href="/messages" className="block group">
           <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-[#0c1020] aspect-[16/9] sm:aspect-[16/10] hover:border-purple-500/50 hover:shadow-[0_14px_35px_rgba(190,50,255,0.25)] transition-all duration-300 hover:-translate-y-1">
             <Image
-              src="/images/dashboard/marketing-enquiries.jpg"
+              src="/images/dashboard/marketing-enquiries-v3.webp"
               alt="Customer Enquiries"
               fill
               className="object-cover group-hover:scale-105 transition-transform duration-500"
             />
-            <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 pt-12 sm:pt-16 bg-gradient-to-t from-black/95 via-black/50 to-transparent z-10 flex flex-col justify-end">
+            <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 pt-12 sm:pt-16 bg-gradient-to-t from-black/95 via-black/65 to-transparent z-10 flex flex-col justify-end">
               <h3 className="text-lg sm:text-xl font-normal text-white group-hover:text-purple-300 transition-colors leading-snug">
                 Customer Enquiries
               </h3>
@@ -106,16 +106,16 @@ export function TodaysMarketing() {
           </div>
         </Link>
 
-        {/* Card 3: Campaign Running (Bigger image scale) */}
+        {/* Card 3: Campaign Running */}
         <Link href="/campaigns" className="block group">
           <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-[#0c1020] aspect-[16/9] sm:aspect-[16/10] hover:border-purple-500/50 hover:shadow-[0_14px_35px_rgba(190,50,255,0.25)] transition-all duration-300 hover:-translate-y-1">
             <Image
-              src="/images/dashboard/marketing-campaign.jpg"
+              src="/images/dashboard/marketing-campaign-v3.webp"
               alt="Campaign Running"
               fill
-              className="object-cover scale-110 group-hover:scale-115 transition-transform duration-500"
+              className="object-cover group-hover:scale-105 transition-transform duration-500"
             />
-            <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 pt-12 sm:pt-16 bg-gradient-to-t from-black/95 via-black/50 to-transparent z-10 flex flex-col justify-end">
+            <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 pt-12 sm:pt-16 bg-gradient-to-t from-black/95 via-black/65 to-transparent z-10 flex flex-col justify-end">
               <h3 className="text-lg sm:text-xl font-normal text-white group-hover:text-purple-300 transition-colors leading-snug">
                 Campaign Running
               </h3>
