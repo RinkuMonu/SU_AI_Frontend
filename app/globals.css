@@ -1580,3 +1580,11 @@ html.light-theme span.social-badge-cyan {
   background-color: #cffafe !important;
   border-color: #22d3ee !important;
 }
+
+/* Projected AI Growth card in light theme */
+html.light-theme .projected-ai-growth-card {
+  background: #ffffff !important;
+  background-image: none !important;
+  border-color: #e9d5ff !important;
+  box-shadow: 0 4px 20px rgba(139, 92, 246, 0.08) !important;
+}

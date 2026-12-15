@@ -440,19 +440,19 @@ export default function AnalyticsPage() {
           {/* ========================================================================= */}
           <div className="grid gap-4 md:grid-cols-12">
             {/* Score Projection Visual Meter */}
-            <Card className="md:col-span-4 bg-gradient-to-br from-surface via-[#0c1836] to-surface border-brand-purple/30 p-5 flex flex-col justify-between">
+            <Card className="projected-ai-growth-card md:col-span-4 bg-gradient-to-br from-surface via-[#0c1836] to-surface border-brand-purple/30 p-5 flex flex-col justify-between">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-white flex items-center gap-1.5">
                   <Gauge className="w-4 h-4 text-brand-purple" />
                   Projected AI Growth
                 </span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#8B5CF6]/15 text-[#C084FC] border border-[#8B5CF6]/30">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#8B5CF6]/15 text-[#C084FC] border border-[#8B5CF6]/30 [.light-theme_&]:bg-purple-100 [.light-theme_&]:text-purple-700 [.light-theme_&]:border-purple-200">
                   {aiVisual?.forecast.growthFactor || "+24% Surge"}
                 </span>
               </div>
 
               <div className="flex items-center justify-center my-3 relative">
-                <div className="w-28 h-28 rounded-full border-4 border-white/10 flex items-center justify-center relative">
+                <div className="w-28 h-28 rounded-full border-4 border-white/10 [.light-theme_&]:border-slate-200 flex items-center justify-center relative">
                   <div
                     className="absolute inset-0 rounded-full border-4 border-transparent border-t-[#BE32FF] border-r-[#8B5CF6] border-b-[#7C3AED]/50 transition-all duration-1000"
                     style={{
