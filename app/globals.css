@@ -1647,3 +1647,39 @@ html.light-theme button.social-continue-btn * {
   color: #1e293b !important;
   border-color: rgba(168, 85, 247, 0.45) !important;
 }
+
+/* Influencer Dashboard text visibility in light theme */
+html.light-theme .influencer-dashboard-root div,
+html.light-theme .influencer-dashboard-root h1,
+html.light-theme .influencer-dashboard-root h2,
+html.light-theme .influencer-dashboard-root h3,
+html.light-theme .influencer-dashboard-root p,
+html.light-theme .influencer-dashboard-root span,
+html.light-theme .influencer-dashboard-root button,
+html.light-theme .influencer-dashboard-root .text-white,
+html.light-theme .influencer-dashboard-root .text-slate-50,
+html.light-theme .influencer-dashboard-root .text-slate-100,
+html.light-theme .influencer-dashboard-root .text-slate-200,
+html.light-theme .influencer-dashboard-root .text-neutral-50,
+html.light-theme .influencer-dashboard-root .text-neutral-100,
+html.light-theme .influencer-dashboard-root .text-neutral-200,
+html.light-theme .influencer-dashboard-root .text-zinc-50,
+html.light-theme .influencer-dashboard-root .text-zinc-100,
+html.light-theme .influencer-dashboard-root .text-zinc-200,
+html.light-theme .influencer-dashboard-root .text-gray-50,
+html.light-theme .influencer-dashboard-root .text-gray-100,
+html.light-theme .influencer-dashboard-root .text-gray-200 {
+  color: #0f172a !important;
+}
+html.light-theme .influencer-dashboard-root .text-slate-300,
+html.light-theme .influencer-dashboard-root .text-slate-400,
+html.light-theme .influencer-dashboard-root .text-neutral-300,
+html.light-theme .influencer-dashboard-root .text-neutral-400,
+html.light-theme .influencer-dashboard-root .text-zinc-300,
+html.light-theme .influencer-dashboard-root .text-zinc-400,
+html.light-theme .influencer-dashboard-root .text-gray-300,
+html.light-theme .influencer-dashboard-root .text-gray-400,
+html.light-theme .influencer-dashboard-root .text-purple-200,
+html.light-theme .influencer-dashboard-root .text-pink-200 {
+  color: #475569 !important;
+}
