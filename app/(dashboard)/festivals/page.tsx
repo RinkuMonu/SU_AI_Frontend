@@ -607,12 +607,30 @@ export default function FestivalsPage() {
         };
         setCampaigns((prev) => [mappedCampaign, ...prev]);
         setSelected(mappedCampaign);
+        window.dispatchEvent(new Event("credit-update"));
         showToast(`🎉 ${festivalName} content generated with AI!`);
       } else {
         showToast("AI generation failed, please try again.", "error");
       }
     } catch (err: any) {
-      showToast(err?.response?.data?.detail || err?.response?.data?.message || err?.message || "Generation failed.", "error");
+      const status = err?.response?.status;
+      const detail = err?.response?.data?.detail;
+      const detailText =
+        typeof detail === "string"
+          ? detail
+          : detail?.message || err?.message || "";
+      if (
+        status === 402 ||
+        detailText.toLowerCase().includes("insufficient_credits") ||
+        detailText.toLowerCase().includes("credit")
+      ) {
+        showToast(
+          "Insufficient credits! Please upgrade your plan or top up credits.",
+          "error"
+        );
+      } else {
+        showToast(detailText || "Generation failed.", "error");
+      }
     } finally {
       setGenerating(null);
     }
@@ -662,13 +680,31 @@ export default function FestivalsPage() {
       if (newCampaign) {
         setCampaigns((prev) => [newCampaign, ...prev]);
         setSelected(newCampaign);
+        window.dispatchEvent(new Event("credit-update"));
         showToast(`🎉 ${campaign.festival_name} regenerated!`);
       } else {
         setSelected(null);
         showToast("Regeneration failed.", "error");
       }
-    } catch {
-      showToast("Regeneration failed.", "error");
+    } catch (err: any) {
+      const status = err?.response?.status;
+      const detail = err?.response?.data?.detail;
+      const detailText =
+        typeof detail === "string"
+          ? detail
+          : detail?.message || err?.message || "";
+      if (
+        status === 402 ||
+        detailText.toLowerCase().includes("insufficient_credits") ||
+        detailText.toLowerCase().includes("credit")
+      ) {
+        showToast(
+          "Insufficient credits! Please upgrade your plan or top up credits.",
+          "error"
+        );
+      } else {
+        showToast(detailText || "Regeneration failed.", "error");
+      }
     } finally {
       setActioning(false);
       setGenerating(null);
