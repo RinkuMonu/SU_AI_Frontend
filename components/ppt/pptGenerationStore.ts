@@ -177,6 +177,9 @@ export const pptGenerationStore = {
         startedAt: null,
       };
       notify();
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new Event("notifications-updated"));
+      }
     } catch (err: any) {
       stopProgressTimer();
       const detail = err?.response?.data?.detail;
