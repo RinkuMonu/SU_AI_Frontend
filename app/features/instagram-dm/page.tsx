@@ -1,3 +1,6 @@
+'use client';
+
+import { motion } from 'framer-motion';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { Button } from '@/components/ui/button';
@@ -11,7 +14,12 @@ export default function InstagramDMPage() {
       <Navbar />
       
       {/* Hero Section */}
-      <section className="pt-24 sm:pt-28 lg:pt-28 pb-12 lg:pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto overflow-hidden">
+      <motion.section
+        initial={{ opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        className="pt-24 sm:pt-28 lg:pt-28 pb-12 lg:pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto overflow-hidden"
+      >
         <div className="flex flex-col lg:flex-row items-center gap-10 lg:gap-16 relative">
           
           <div className="w-full lg:w-1/2 relative z-10 min-w-0">
@@ -29,31 +37,74 @@ export default function InstagramDMPage() {
               Don&apos;t lose sales because you replied too late. Our AI instantly answers DMs, recommends products, sends payment links, and books appointments 24/7 directly inside Instagram.
             </p>
             
-            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
-              <Button size="lg" className="w-full sm:w-auto h-12 sm:h-14 px-7 sm:px-9 text-sm sm:text-base rounded-full bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white font-semibold shadow-xl shadow-pink-500/20 border-0" asChild>
-                <a href="/download">Automate Your DMs</a>
+            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mb-6">
+              <Button size="lg" className="w-full sm:w-auto h-12 sm:h-13 px-7 sm:px-8 text-sm sm:text-base rounded-full bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white font-semibold shadow-xl shadow-pink-500/20 border-0" asChild>
+                <a href="/download">Automate Your DMs →</a>
+              </Button>
+              <Button size="lg" variant="outline" className="w-full sm:w-auto h-12 sm:h-13 px-6 sm:px-7 text-sm sm:text-base rounded-full border-slate-200 dark:border-white/15 bg-white dark:bg-white/5 hover:bg-slate-50 dark:hover:bg-white/10 text-slate-800 dark:text-white font-semibold" asChild>
+                <a href="/download">▶ Watch Demo (1:45 min)</a>
               </Button>
             </div>
 
-            <div className="grid grid-cols-3 gap-3 sm:gap-6 mt-8 sm:mt-12 pt-7 sm:pt-10 border-t border-slate-200 dark:border-white/15">
-               <div>
-                 <h4 className="text-xl sm:text-3xl font-semibold text-slate-900 dark:text-white mb-0.5 sm:mb-1">0s</h4>
-                 <p className="text-[11px] sm:text-sm font-medium text-slate-500 dark:text-slate-300 leading-snug">Response Time</p>
-               </div>
-               <div>
-                 <h4 className="text-xl sm:text-3xl font-semibold text-slate-900 dark:text-white mb-0.5 sm:mb-1">3x</h4>
-                 <p className="text-[11px] sm:text-sm font-medium text-slate-500 dark:text-slate-300 leading-snug">More Conversions</p>
-               </div>
-               <div>
-                 <h4 className="text-xl sm:text-3xl font-semibold text-slate-900 dark:text-white mb-0.5 sm:mb-1">24/7</h4>
-                 <p className="text-[11px] sm:text-sm font-medium text-slate-500 dark:text-slate-300 leading-snug">Availability</p>
-               </div>
+            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-300 font-medium mb-6">
+              <span>Trusted by <strong className="text-slate-800 dark:text-white">5,000+</strong> growing social commerce brands</span>
+              <span className="px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-500/15 border border-amber-200 dark:border-amber-400/30 text-amber-700 dark:text-amber-300 font-bold">
+                ⭐ 4.9/5 (1,200+ reviews)
+              </span>
+            </div>
+
+            <div className="grid grid-cols-3 gap-3 sm:gap-4 pt-4">
+              {[
+                { val: '0s', label: 'Response Time' },
+                { val: '3.8x', label: 'Higher Conversions' },
+                { val: '24/7', label: 'Instant Availability' },
+              ].map((s, idx) => (
+                <motion.div
+                  key={s.label}
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4, delay: 0.15 + idx * 0.08 }}
+                  whileHover={{ y: -4, scale: 1.03 }}
+                  className="p-3 sm:p-4 rounded-2xl bg-white dark:bg-white/[0.04] border border-slate-200/80 dark:border-white/10 shadow-xs hover:border-pink-400/50 transition-all"
+                >
+                  <h4 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white mb-0.5">{s.val}</h4>
+                  <p className="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-300 leading-snug">{s.label}</p>
+                </motion.div>
+              ))}
             </div>
           </div>
           
           {/* Phone Mockup UI */}
           <div className="w-full lg:w-1/2 relative flex justify-center">
              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] sm:w-[500px] h-[300px] sm:h-[500px] bg-gradient-to-tr from-pink-500/20 to-purple-500/20 blur-[80px] rounded-full pointer-events-none -z-10" />
+
+             {/* Floating 3D Badges around Phone */}
+             <motion.div
+               animate={{ y: [0, -8, 0] }}
+               transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
+               className="hidden sm:flex absolute top-14 -right-2 xl:-right-4 z-20 items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/15 shadow-lg text-xs font-bold text-slate-800 dark:text-white"
+             >
+               <span>👗</span>
+               <span>Floral Summer Dress • ₹1,499</span>
+             </motion.div>
+
+             <motion.div
+               animate={{ y: [0, 8, 0] }}
+               transition={{ duration: 4.8, repeat: Infinity, ease: 'easeInOut', delay: 0.6 }}
+               className="hidden sm:flex absolute bottom-28 -left-2 xl:-left-4 z-20 items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/15 shadow-lg text-xs font-bold text-slate-800 dark:text-white"
+             >
+               <span>🛍️</span>
+               <span>+1 Sale via DM</span>
+             </motion.div>
+
+             <motion.div
+               animate={{ y: [0, -7, 0] }}
+               transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 1.1 }}
+               className="hidden sm:flex absolute bottom-12 -right-2 xl:-right-4 z-20 items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/15 shadow-lg text-xs font-bold text-slate-800 dark:text-white"
+             >
+               <span>💳</span>
+               <span>Payment Link Sent</span>
+             </motion.div>
              
              {/* Phone Container */}
              <div className="w-full max-w-[260px] sm:max-w-[290px] h-[440px] sm:h-[480px] bg-white rounded-[30px] sm:rounded-[34px] shadow-2xl border-[6px] sm:border-[7px] border-slate-900 overflow-hidden relative flex flex-col">
@@ -109,10 +160,16 @@ export default function InstagramDMPage() {
              </div>
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* Deep Dive Features */}
-      <section className="py-14 sm:py-20 bg-white dark:bg-background border-t border-slate-100 dark:border-white/10">
+      <motion.section
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: false, amount: 0.12 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        className="py-14 sm:py-20 bg-white dark:bg-background border-t border-slate-100 dark:border-white/10"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-10 sm:mb-14">
             <h2 className="text-2xl sm:text-3xl md:text-[36px] font-semibold tracking-tight mb-3 text-slate-900 dark:text-white leading-tight">More than just an auto-responder.</h2>
@@ -171,10 +228,16 @@ export default function InstagramDMPage() {
             </div>
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* Manual vs AI Comparison */}
-      <section className="py-14 sm:py-20 bg-slate-900 text-white">
+      <motion.section
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: false, amount: 0.12 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        className="py-14 sm:py-20 bg-slate-900 text-white"
+      >
         <div className="max-w-5xl mx-auto px-4 sm:px-6">
           <h2 className="text-2xl sm:text-3xl md:text-[36px] font-semibold text-center mb-10 sm:mb-12 tracking-tight">The Cost of Manual Replies</h2>
           
@@ -207,12 +270,18 @@ export default function InstagramDMPage() {
              </div>
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* CTA */}
       <FeatureShowcaseSection feature="instagram-dm" />
       <FeatureExpansionSections feature="instagram-dm" />
-      <section className="py-14 sm:py-20 bg-white dark:bg-background text-center">
+      <motion.section
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: false, amount: 0.12 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        className="py-14 sm:py-20 bg-white dark:bg-background text-center"
+      >
          <div className="max-w-3xl mx-auto px-4 sm:px-6">
            <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight mb-4 text-slate-900 dark:text-white">Ready to put your Instagram on autopilot?</h2>
            <p className="text-sm sm:text-base md:text-lg text-slate-500 dark:text-slate-300 mb-7 sm:mb-9">Set it up once in 5 minutes. Watch the sales roll in.</p>
@@ -220,7 +289,7 @@ export default function InstagramDMPage() {
              <a href="/download">Get Started Free</a>
            </Button>
          </div>
-      </section>
+      </motion.section>
 
       <Footer />
     </main>

@@ -145,7 +145,16 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
   const displayName = mounted ? (cleanFullName || userExtras?.firstName || 'Creator') : 'Creator';
   const cleanUsername = profile?.username || userExtras?.username;
   const displaySubtitle = mounted ? (cleanUsername ? `@${cleanUsername.replace(/^@/, '')}` : (user?.email || user?.phone || user?.phone_number || 'Creator Partner')) : 'Creator Partner';
-  const rawAvatar = profile?.profile_image || userExtras?.profileImageUrl || userExtras?.image;
+  const rawAvatar =
+    profile?.profile_image ||
+    (profile as { avatar?: string; profile_image_url?: string } | null)?.avatar ||
+    (profile as { profile_image_url?: string } | null)?.profile_image_url ||
+    userExtras?.profileImageUrl ||
+    userExtras?.image ||
+    (userExtras as { avatar?: string; picture?: string; photoURL?: string; profile_image_url?: string } | null)?.avatar ||
+    (userExtras as { picture?: string } | null)?.picture ||
+    (userExtras as { photoURL?: string } | null)?.photoURL ||
+    (userExtras as { profile_image_url?: string } | null)?.profile_image_url;
   const resolvedSidebarAvatar = resolveAvatarUrl(rawAvatar);
   const avatarError = Boolean(resolvedSidebarAvatar && failedAvatarUrl === resolvedSidebarAvatar);
   const userInitial = displayName.charAt(0).toUpperCase();
@@ -269,7 +278,7 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
           </div>
           <button
             onClick={() => logout()}
-            className="w-full flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-400/80 hover:text-rose-300 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition-all cursor-pointer"
+            className="w-[calc(100%-98px)] flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-400/80 hover:text-rose-300 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition-all cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>Sign Out</span>

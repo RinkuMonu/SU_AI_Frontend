@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { motion } from 'framer-motion';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { Button } from '@/components/ui/button';
@@ -417,7 +418,12 @@ export default function FestivalEnginePage() {
       <Navbar />
 
       {/* Hero Section */}
-      <section className="relative pt-24 sm:pt-28 lg:pt-28 pb-12 lg:pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto overflow-hidden text-center">
+      <motion.section
+        initial={{ opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        className="relative pt-24 sm:pt-28 lg:pt-28 pb-12 lg:pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto overflow-hidden text-center"
+      >
         {/* Festive Background Glows */}
         <div className="absolute top-1/4 left-1/4 w-[550px] h-[550px] bg-rose-500/10 blur-[120px] rounded-full pointer-events-none -translate-x-1/2 -translate-y-1/2" />
         <div className="absolute top-1/4 right-1/4 w-[500px] h-[500px] bg-amber-500/15 blur-[120px] rounded-full pointer-events-none translate-x-1/2 -translate-y-1/2" />
@@ -468,7 +474,7 @@ export default function FestivalEnginePage() {
             
             {/* Card 1: Navratri */}
             <div 
-              className="w-full max-w-[360px] sm:max-w-none mx-auto bg-white p-2 rounded-2xl shadow-xl shadow-slate-900/10 border border-slate-200/90 md:rotate-[-2deg] md:hover:rotate-0 hover:scale-[1.02] md:hover:scale-105 transition-all duration-300 group cursor-pointer text-left"
+              className="w-full max-w-[360px] sm:max-w-none mx-auto bg-white dark:bg-slate-900/90 p-2 rounded-2xl shadow-xl shadow-slate-900/10 border border-slate-200/90 dark:border-white/15 dark:hover:border-pink-400/60 dark:hover:shadow-[0_20px_50px_rgba(236,72,153,0.28)] md:rotate-[-2deg] md:hover:rotate-0 hover:scale-[1.02] md:hover:scale-105 transition-all duration-300 group cursor-pointer text-left"
               onClick={() => handleSelectHeroFestival('navratri')}
             >
               <div className="aspect-[4/3] md:aspect-[16/10] bg-slate-100 rounded-xl overflow-hidden relative">
@@ -526,7 +532,7 @@ export default function FestivalEnginePage() {
 
             {/* Card 3: Dhanteras */}
             <div 
-              className="w-full max-w-[360px] sm:max-w-none mx-auto bg-white p-2 rounded-2xl shadow-xl shadow-slate-900/10 border border-slate-200/90 md:-translate-y-2 md:rotate-[-2deg] md:hover:rotate-0 hover:scale-[1.02] md:hover:scale-105 transition-all duration-300 group cursor-pointer text-left"
+              className="w-full max-w-[360px] sm:max-w-none mx-auto bg-white dark:bg-slate-900/90 p-2 rounded-2xl shadow-xl shadow-slate-900/10 border border-slate-200/90 dark:border-white/15 dark:hover:border-pink-400/60 dark:hover:shadow-[0_20px_50px_rgba(236,72,153,0.28)] md:-translate-y-2 md:rotate-[-2deg] md:hover:rotate-0 hover:scale-[1.02] md:hover:scale-105 transition-all duration-300 group cursor-pointer text-left"
               onClick={() => handleSelectHeroFestival('dhanteras')}
             >
               <div className="aspect-[4/3] md:aspect-[16/10] bg-slate-100 rounded-xl overflow-hidden relative">
@@ -555,7 +561,7 @@ export default function FestivalEnginePage() {
 
             {/* Card 4: Holi */}
             <div 
-              className="w-full max-w-[360px] sm:max-w-none mx-auto bg-white p-2 rounded-2xl shadow-xl shadow-slate-900/10 border border-slate-200/90 md:translate-y-3 md:rotate-[3deg] md:hover:rotate-0 hover:scale-[1.02] md:hover:scale-105 transition-all duration-300 group cursor-pointer text-left"
+              className="w-full max-w-[360px] sm:max-w-none mx-auto bg-white dark:bg-slate-900/90 p-2 rounded-2xl shadow-xl shadow-slate-900/10 border border-slate-200/90 dark:border-white/15 dark:hover:border-pink-400/60 dark:hover:shadow-[0_20px_50px_rgba(236,72,153,0.28)] md:translate-y-3 md:rotate-[3deg] md:hover:rotate-0 hover:scale-[1.02] md:hover:scale-105 transition-all duration-300 group cursor-pointer text-left"
               onClick={() => handleSelectHeroFestival('holi')}
             >
               <div className="aspect-[4/3] md:aspect-[16/10] bg-slate-100 rounded-xl overflow-hidden relative">
@@ -584,10 +590,17 @@ export default function FestivalEnginePage() {
 
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* Interactive Festival Campaign Simulator Section */}
-      <section id="interactive-simulator" className="py-24 bg-white border-y border-slate-200/80">
+      <motion.section
+        id="interactive-simulator"
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: false, amount: 0.12 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        className="py-24 bg-white border-y border-slate-200/80"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <div className="text-center max-w-3xl mx-auto mb-14">
@@ -605,20 +618,26 @@ export default function FestivalEnginePage() {
 
           {/* Festival Selection Tabs */}
           <div className="flex flex-wrap items-center justify-center gap-3 mb-12">
-            {festivalPresets.map((fest) => {
+            {festivalPresets.map((fest, idx) => {
               const isSelected = fest.id === selectedFestivalId;
               return (
-                <button
+                <motion.button
                   key={fest.id}
+                  initial={{ opacity: 0, y: 14, scale: 0.95 }}
+                  whileInView={{ opacity: 1, y: 0, scale: isSelected ? 1.05 : 1 }}
+                  viewport={{ once: false, amount: 0.2 }}
+                  transition={{ duration: 0.35, delay: idx * 0.06 }}
+                  whileHover={{ y: -4, scale: 1.05 }}
+                  whileTap={{ scale: 0.96 }}
                   onClick={() => {
                     setSelectedFestivalId(fest.id);
                     setActiveReelScene(0);
                     setIsPlayingReel(false);
                   }}
-                  className={`flex items-center gap-2.5 px-5 py-3 rounded-2xl font-bold text-sm transition-all duration-200 border ${
+                  className={`flex items-center gap-2.5 px-5 py-3 rounded-2xl font-bold text-sm transition-colors duration-200 border cursor-pointer ${
                     isSelected 
-                      ? 'bg-slate-900 text-white border-slate-900 shadow-lg scale-105' 
-                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                      ? 'bg-slate-900 text-white border-slate-900 shadow-[0_12px_30px_-6px_rgba(15,23,42,0.35)]' 
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-white hover:border-orange-300 hover:shadow-md'
                   }`}
                 >
                   <span className="text-xl">{fest.emoji}</span>
@@ -628,7 +647,7 @@ export default function FestivalEnginePage() {
                       {fest.date}
                     </span>
                   </div>
-                </button>
+                </motion.button>
               );
             })}
           </div>
@@ -1126,10 +1145,16 @@ export default function FestivalEnginePage() {
           </div>
 
         </div>
-      </section>
+      </motion.section>
 
       {/* 12-Month Indian Festive Calendar Matrix */}
-      <section className="py-20 bg-[#FFFDF7]">
+      <motion.section
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: false, amount: 0.12 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        className="py-20 bg-[#FFFDF7]"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto mb-14">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-semibold uppercase tracking-wider mb-4">
@@ -1145,9 +1170,15 @@ export default function FestivalEnginePage() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-            {annualCalendar.map((item) => (
-              <div key={item.month} className="group relative overflow-hidden p-5 rounded-2xl bg-white border border-slate-200 shadow-sm hover:-translate-y-1 hover:shadow-xl hover:border-orange-300 hover:shadow-orange-500/10 transition-all duration-300 ease-out">
-                <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-orange-400 via-rose-500 to-amber-400 opacity-50 group-hover:opacity-100 transition-opacity duration-300" />
+            {annualCalendar.map((item, idx) => (
+              <div key={item.month} className="group relative overflow-hidden p-5 rounded-2xl bg-white border border-slate-200 shadow-sm hover:-translate-y-2 hover:scale-[1.02] hover:shadow-[0_18px_40px_-10px_rgba(249,115,22,0.25)] hover:border-orange-400/70 transition-all duration-300 ease-out">
+                <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-orange-400 via-rose-500 to-amber-400 opacity-75 group-hover:opacity-100 transition-opacity duration-300 overflow-hidden">
+                  <motion.div
+                    animate={{ x: ['-100%', '200%'] }}
+                    transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut', delay: (idx % 4) * 0.35, repeatDelay: 0.7 }}
+                    className="w-1/2 h-full bg-gradient-to-r from-transparent via-white/90 to-transparent"
+                  />
+                </div>
                 <div className="absolute -top-10 -right-10 w-24 h-24 rounded-full blur-2xl bg-orange-400/15 opacity-25 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none" />
                 <div className="relative z-10">
                   <div className="flex items-center justify-between pb-3 border-b border-slate-100 mb-3">
@@ -1174,10 +1205,16 @@ export default function FestivalEnginePage() {
             ))}
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* Core Benefits Features Section */}
-      <section className="py-20 bg-white border-y border-slate-200">
+      <motion.section
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: false, amount: 0.12 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        className="py-20 bg-white border-y border-slate-200"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
             <div className="group relative overflow-hidden p-6 sm:p-8 rounded-3xl bg-amber-50/50 dark:bg-surface border border-amber-200/70 dark:border-white/15 shadow-sm hover:-translate-y-1.5 hover:shadow-xl hover:border-amber-400 hover:shadow-amber-500/10 transition-all duration-300 ease-out">
@@ -1238,14 +1275,20 @@ export default function FestivalEnginePage() {
             </div>
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* Showcase & Expansion Sections */}
       <FeatureShowcaseSection feature="festival-engine" />
       <FeatureExpansionSections feature="festival-engine" />
 
       {/* Bottom CTA */}
-      <section className="py-20 bg-gradient-to-b from-[#FFFDF7] to-amber-50/50">
+      <motion.section
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: false, amount: 0.12 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        className="py-20 bg-gradient-to-b from-[#FFFDF7] to-amber-50/50"
+      >
         <div className="max-w-4xl mx-auto px-4 text-center">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-orange-100 text-orange-800 text-xs font-semibold mb-6">
             <Flame className="w-4 h-4 text-orange-600" />
@@ -1265,7 +1308,7 @@ export default function FestivalEnginePage() {
             </Button>
           </div>
         </div>
-      </section>
+      </motion.section>
 
       <Footer />
     </main>

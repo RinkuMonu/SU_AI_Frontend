@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { motion } from 'framer-motion';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { Button } from '@/components/ui/button';
@@ -112,36 +113,53 @@ export default function SocialCalendarPage() {
     <main className="min-h-screen overflow-x-clip bg-white dark:bg-background text-slate-900 dark:text-white font-sans selection:bg-orange-500/20">
       <Navbar />
 
-      {/* Notion-style Clean Hero */}
-      <section className="pt-24 sm:pt-28 lg:pt-28 pb-10 lg:pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-center">
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-orange-50 dark:bg-orange-500/20 border border-orange-100 dark:border-orange-400/30 mb-5 sm:mb-6 mx-auto">
-          <CalendarIcon className="w-4 h-4 text-orange-600 dark:text-orange-300 shrink-0" />
-          <span className="text-xs font-bold text-orange-700 dark:text-orange-200 uppercase tracking-wider">Social Media Calendar</span>
+      {/* Hero Section */}
+      <motion.section
+        initial={{ opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        className="pt-24 sm:pt-28 lg:pt-28 pb-10 lg:pb-14 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-center relative"
+      >
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-50 dark:bg-orange-500/15 border border-orange-200 dark:border-orange-500/30 mb-5 sm:mb-6 mx-auto shadow-xs">
+          <CalendarIcon className="w-4 h-4 text-orange-600 dark:text-orange-400 shrink-0" />
+          <span className="text-xs font-bold text-orange-700 dark:text-orange-300 uppercase tracking-wider">Social Media Calendar</span>
         </div>
 
-        <h1 className="text-2xl min-[375px]:text-[28px] sm:text-4xl lg:text-[46px] font-semibold mb-4 sm:mb-5 tracking-tight text-slate-900 dark:text-white leading-[1.15]">
+        <h1 className="text-3xl min-[375px]:text-[32px] sm:text-4xl lg:text-[52px] font-black mb-4 sm:mb-5 tracking-tight text-slate-900 dark:text-white leading-[1.12]">
           Plan a month of content. <br className="hidden sm:inline" />
-          <span className="text-slate-900 dark:text-white">In exactly 5 minutes.</span>
+          <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 via-rose-500 to-amber-500">In exactly 5 minutes.</span>
         </h1>
 
-        <p className="text-sm sm:text-base md:text-[17px] text-slate-500 dark:text-slate-200 leading-relaxed mb-7 sm:mb-9 font-normal max-w-2xl mx-auto">
+        <p className="text-sm sm:text-base md:text-[17px] text-slate-600 dark:text-slate-300 leading-relaxed mb-7 sm:mb-8 font-normal max-w-2xl mx-auto">
           A visual, drag-and-drop calendar powered by AI. It suggests when to post, writes the captions, and auto-publishes to Instagram, Facebook, and LinkedIn.
         </p>
 
-        <div className="flex justify-center gap-4">
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 mb-6">
           <Button
             size="lg"
-            className="h-12 sm:h-14 px-7 sm:px-8 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-bold shadow-lg shadow-orange-500/20 border-0"
+            className="w-full sm:w-auto h-12 sm:h-13 px-7 sm:px-8 rounded-xl bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white font-bold shadow-lg shadow-orange-500/25 border-0"
             asChild
           >
-            <Link href="/download">Start Planning</Link>
+            <Link href="/download">Start Planning (Free) →</Link>
           </Button>
         </div>
-      </section>
+
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs text-slate-600 dark:text-slate-300 font-medium">
+          <span>Loved by 15,000+ creators &amp; brands</span>
+          <span className="text-amber-400 tracking-tighter">★★★★★</span>
+          <span className="font-bold text-slate-800 dark:text-white">(4.9/5)</span>
+        </div>
+      </motion.section>
 
       {/* Massive Calendar UI Mockup */}
-      <section className="pb-16 sm:pb-24 px-4 sm:px-6 lg:px-8 max-w-[1400px] mx-auto">
-        <div className="w-full bg-white dark:bg-surface rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-white/15 shadow-2xl shadow-slate-200/50 dark:shadow-none overflow-hidden flex flex-col">
+      <motion.section
+        id="calendar-preview"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.55, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+        className="pb-16 sm:pb-24 px-4 sm:px-6 lg:px-8 max-w-[1400px] mx-auto"
+      >
+        <div className="w-full bg-white dark:bg-surface rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-white/15 hover:border-orange-400/50 shadow-2xl shadow-slate-200/50 dark:shadow-[0_24px_70px_rgba(249,115,22,0.12)] overflow-hidden flex flex-col transition-all duration-300">
           {/* Calendar Header */}
           <div className="border-b border-slate-100 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-6 py-3.5 sm:py-4 bg-slate-50 dark:bg-white/5">
             <div className="flex flex-wrap items-center justify-between sm:justify-start gap-3 sm:gap-4">
@@ -254,7 +272,7 @@ export default function SocialCalendarPage() {
 
                         {post ? (
                           <div
-                            className={`rounded-lg p-2 flex flex-col gap-1 border ${
+                            className={`rounded-lg p-2 flex flex-col gap-1 border transition-all duration-200 hover:scale-[1.03] hover:shadow-md ${
                               post.status === 'optimal'
                                 ? 'bg-orange-50 border-orange-200 shadow-xs'
                                 : post.status === 'published'
@@ -280,7 +298,7 @@ export default function SocialCalendarPage() {
                               )}
                               <span className="truncate">{post.time}</span>
                             </div>
-                            <span className="text-xs font-semibold text-slate-800 line-clamp-2 leading-snug">
+                            <span className="text-xs font-semibold !text-slate-900 line-clamp-2 leading-snug">
                               {post.title}
                             </span>
                           </div>
@@ -337,10 +355,37 @@ export default function SocialCalendarPage() {
             </div>
           )}
         </div>
-      </section>
+
+        {/* Calendar Legend Footer */}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3 rounded-2xl bg-white dark:bg-surface border border-slate-200/80 dark:border-white/10 shadow-xs text-xs font-semibold text-slate-600 dark:text-slate-300">
+          <div className="flex flex-wrap items-center gap-4 sm:gap-6">
+            <span className="flex items-center gap-2">
+              <span className="w-2.5 h-2.5 rounded-full bg-blue-500" />
+              Scheduled
+            </span>
+            <span className="flex items-center gap-2">
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+              Published
+            </span>
+            <span className="flex items-center gap-2">
+              <span className="w-2.5 h-2.5 rounded-full bg-orange-500" />
+              Optimal Time
+            </span>
+          </div>
+          <span className="text-[11px] font-bold text-orange-600 dark:text-orange-400">
+            ✨ AI Auto-Pilot Active
+          </span>
+        </div>
+      </motion.section>
 
       {/* Grid Features */}
-      <section className="py-16 sm:py-24 bg-slate-50 border-y border-slate-200">
+      <motion.section
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: false, amount: 0.12 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        className="py-16 sm:py-24 bg-slate-50 border-y border-slate-200"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
             <div className="group relative overflow-hidden bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 shadow-sm hover:-translate-y-1.5 hover:shadow-xl hover:border-orange-300 hover:shadow-orange-500/10 transition-all duration-300 ease-out">
@@ -401,25 +446,31 @@ export default function SocialCalendarPage() {
             </div>
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* Aesthetic CTA */}
       <FeatureShowcaseSection feature="social-calendar" />
       <FeatureExpansionSections feature="social-calendar" />
-      <section className="py-16 sm:py-24 bg-white relative">
+      <motion.section
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: false, amount: 0.12 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        className="py-16 sm:py-24 bg-white relative"
+      >
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold text-slate-900 mb-6 tracking-tight">
             Take control of your content.
           </h2>
           <Button
             size="lg"
-            className="h-12 sm:h-14 px-8 sm:px-10 text-sm sm:text-base font-semibold rounded-xl bg-slate-900 text-white hover:bg-slate-800"
+            className="h-12 sm:h-14 px-8 sm:px-10 text-sm sm:text-base font-semibold rounded-xl bg-gradient-to-r from-orange-500 to-rose-500 hover:from-orange-600 hover:to-rose-600 text-white shadow-lg shadow-orange-500/25 border-0"
             asChild
           >
             <Link href="/download">Open Calendar</Link>
           </Button>
         </div>
-      </section>
+      </motion.section>
 
       <Footer />
     </main>

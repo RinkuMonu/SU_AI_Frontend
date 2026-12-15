@@ -21,7 +21,7 @@ export const PLATFORM_CONFIGS: Record<SocialPlatformKey, PlatformConfig> = {
     name: "Instagram",
     description: "Connect your Instagram Business account to auto-publish Posts and Reels.",
     officialSignupUrl: "https://www.instagram.com/accounts/emailsignup/",
-    connectEndpoint: "/api/instagram/connect",
+    connectEndpoint: "/api/v1/instagram/connect",
     disconnectEndpoint: "/api/v1/social/disconnect/instagram",
   },
   facebook: {
@@ -29,7 +29,7 @@ export const PLATFORM_CONFIGS: Record<SocialPlatformKey, PlatformConfig> = {
     name: "Facebook",
     description: "Connect your Facebook Page to automate publishing and track engagement.",
     officialSignupUrl: "https://www.facebook.com/r.php",
-    connectEndpoint: "/api/facebook/connect",
+    connectEndpoint: "/api/v1/facebook/connect",
     disconnectEndpoint: "/api/v1/social/disconnect/facebook",
   },
   linkedin: {

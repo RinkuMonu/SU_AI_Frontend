@@ -408,7 +408,7 @@ export function Sidebar() {
       <button
         type="button"
         onClick={onLogoutClick || logout}
-        className="group relative overflow-hidden flex w-full items-center px-3 py-2 text-sm font-medium rounded-2xl text-slate-400 hover:bg-red-500/10 hover:text-red-500 transition-all duration-200 ease-out cursor-pointer active:scale-[0.98]"
+        className="group relative overflow-hidden flex w-[calc(100%-98px)] items-center px-2.5 py-2 text-sm font-medium rounded-2xl text-slate-400 hover:bg-red-500/10 hover:text-red-500 transition-all duration-200 ease-out cursor-pointer active:scale-[0.98]"
       >
         <LogOut className="mr-3 h-5 w-5 text-text-muted group-hover:text-red-500 transition-transform duration-200 group-hover:-translate-x-0.5 group-hover:scale-110" />
         <span>Logout</span>

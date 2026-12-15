@@ -58,7 +58,7 @@ export default function GeneratedPostCard({
       setPublishErrorMessage(null);
       try {
         // Try API-based publishing first (real LinkedIn post)
-        const endpoint = '/api/v1/linkedin/publish-image';
+        const endpoint = '/api/v1/linkedin/post';
         const res = await api.post(endpoint, {
           image_url: currentImage || post.image_url || post.media_url,
           caption: `${post.caption || ''}\n\n${(post.hashtags || []).join(' ')}`.trim(),
@@ -97,7 +97,7 @@ export default function GeneratedPostCard({
     setPublishErrorMessage(null);
     
     try {
-      const endpoint = `/api/v1/${publishPlatform}/publish-image`;
+      const endpoint = `/api/v1/${publishPlatform}/post`;
       await api.post(endpoint, {
         image_url: currentImage || post.image_url || post.media_url,
         caption: `${post.caption || ''}\n\n${(post.hashtags || []).join(' ')}`.trim(),

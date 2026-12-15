@@ -316,6 +316,7 @@ export default function LoginPage() {
 
   const [pendingAuthUser, setPendingAuthUser] = useState<any>(null);
   const [firstName, setFirstName] = useState("");
+  const [profileEmail, setProfileEmail] = useState("");
   const [lastName, setLastName] = useState("");
   const [detailsError, setDetailsError] = useState("");
   const [isSavingDetails, setIsSavingDetails] = useState(false);
@@ -1466,6 +1467,24 @@ export default function LoginPage() {
                   />
                 </div>
 
+                <div>
+                  <label htmlFor="profile-email" className="block text-xs font-semibold text-slate-300 mb-1.5 text-left">
+                    Email <span className="text-rose-400">*</span>
+                  </label>
+                  <input
+                    id="profile-email"
+                    type="email"
+                    required
+                    value={profileEmail}
+                    onChange={(e) => {
+                      setProfileEmail(e.target.value);
+                      if (detailsError) setDetailsError("");
+                    }}
+                    placeholder="e.g. rahul@example.com"
+                    className="w-full h-11 px-3.5 rounded-xl bg-[#10131c] text-white border border-slate-600/70 focus:border-[#8241fd] focus:ring-1 focus:ring-[#8241fd]/40 text-sm placeholder:text-slate-500 transition-all outline-none"
+                  />
+                </div>
+
                 {detailsError && (
                   <div className="p-2 text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-xl text-center animate-in fade-in">
                     {detailsError}
@@ -1484,7 +1503,7 @@ export default function LoginPage() {
                     <span>Saving Profile...</span>
                   </>
                 ) : (
-                  <span>Continue &rarr;</span>
+                  <span>Sign In &rarr;</span>
                 )}
               </button>
             </form>

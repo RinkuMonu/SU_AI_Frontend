@@ -18,6 +18,8 @@ import {
   CheckCircle2,
   Building,
   UserCheck,
+  Sun,
+  Moon,
   Mail,
   Phone,
 } from "lucide-react";
@@ -187,9 +189,29 @@ function CheckoutContent() {
             <span>Back to Plans</span>
           </Link>
 
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold">
-            <Lock className="w-3.5 h-3.5" />
-            <span>256-Bit SSL Bank Grade Security</span>
+          <div className="flex items-center gap-2.5">
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold">
+              <Lock className="w-3.5 h-3.5" />
+              <span>256-Bit SSL Bank Grade Security</span>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              onClick={() => {
+                const isLight = document.documentElement.classList.toggle("light-theme");
+                try {
+                  localStorage.setItem("dhandagrow_theme", isLight ? "light" : "dark");
+                } catch {}
+              }}
+              aria-label="Toggle Dark / Light Theme"
+              title="Toggle Dark / Light Theme"
+              className="relative w-14 h-7 rounded-full p-1 flex items-center bg-white/10 [.light-theme_&]:bg-slate-800 border border-white/20 [.light-theme_&]:border-purple-400/50 transition-all duration-300 cursor-pointer shrink-0"
+            >
+              <span className="w-5 h-5 rounded-full flex items-center justify-center shadow-md transition-transform duration-300 translate-x-0 [.light-theme_&]:translate-x-7 bg-amber-400 [.light-theme_&]:bg-purple-600 text-slate-950 [.light-theme_&]:text-white">
+                <Sun className="w-3 h-3 block [.light-theme_&]:hidden" />
+                <Moon className="w-3 h-3 hidden [.light-theme_&]:block" />
+              </span>
+            </button>
           </div>
         </div>
 

@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { motion } from 'framer-motion';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { Button } from '@/components/ui/button';
@@ -168,7 +169,12 @@ export default function AIAdsPage() {
       <Navbar />
 
       {/* 1. High-Performance Hero Section */}
-      <section className="pt-24 sm:pt-28 lg:pt-28 pb-10 lg:pb-14 overflow-hidden relative bg-gradient-to-b from-[#060911] via-[#090e1c] to-[#070b14]">
+      <motion.section
+        initial={{ opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        className="pt-24 sm:pt-28 lg:pt-28 pb-10 lg:pb-14 overflow-hidden relative bg-gradient-to-b from-[#060911] via-[#090e1c] to-[#070b14]"
+      >
         {/* Ambient atmospheric glows */}
         <div className="absolute top-1/4 left-1/4 w-[600px] h-[600px] bg-emerald-500/10 blur-[140px] rounded-full pointer-events-none -translate-y-1/2" />
         <div className="absolute top-1/3 right-10 w-[500px] h-[500px] bg-blue-500/10 blur-[130px] rounded-full pointer-events-none" />
@@ -257,8 +263,19 @@ export default function AIAdsPage() {
             </div>
 
             {/* Right Column: Hero Ad Studio Mockup */}
-            <div className="lg:col-span-6 relative min-w-0">
-              <div className="relative rounded-[24px] sm:rounded-[36px] overflow-hidden border border-emerald-500/30 bg-[#0d1322] shadow-[0_20px_70px_rgba(16,185,129,0.18)] p-3.5 sm:p-5 group">
+            <motion.div
+              initial={{ opacity: 0, x: 32 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.65, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+              className="lg:col-span-6 relative min-w-0"
+            >
+              <motion.div
+                animate={{ y: [0, -6, 0] }}
+                transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
+                whileHover={{ scale: 1.015, rotateX: 2, rotateY: -2 }}
+                style={{ transformPerspective: 1100 }}
+                className="relative rounded-[24px] sm:rounded-[36px] overflow-hidden border border-emerald-500/35 hover:border-emerald-400/70 bg-[#0d1322] shadow-[0_20px_70px_rgba(16,185,129,0.2)] hover:shadow-[0_28px_90px_rgba(16,185,129,0.35)] p-3.5 sm:p-5 group transition-all duration-300"
+              >
                 
                 {/* Header Bar */}
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-white/10">
@@ -278,6 +295,12 @@ export default function AIAdsPage() {
                 {/* Ad Preview Card Visual */}
                 <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-slate-950">
                   <div className="relative aspect-[4/5] min-[440px]:aspect-[4/3] sm:aspect-[16/10] overflow-hidden">
+                    {/* Gradient Flow Shimmer */}
+                    <motion.div
+                      animate={{ x: ['-100%', '200%'] }}
+                      transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut', repeatDelay: 1 }}
+                      className="pointer-events-none absolute inset-y-0 w-24 bg-gradient-to-r from-transparent via-emerald-400/25 to-transparent skew-x-[-18deg] z-10"
+                    />
                     <img 
                       src="/images/product-banarasi-saree.jpg" 
                       alt="DhandaGrow AI Advertisement Maker generating high-converting Banarasi Saree ad creative" 
@@ -332,39 +355,60 @@ export default function AIAdsPage() {
                   </div>
                 </div>
 
-              </div>
-            </div>
+              </motion.div>
+            </motion.div>
 
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* 2. Key Performance Metrics Bar */}
-      <section className="py-8 border-y border-emerald-500/20 bg-[#060a14] relative z-20">
+      <motion.section
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: false, amount: 0.12 }}
+        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+        className="py-8 border-y border-emerald-500/20 bg-[#060a14] relative z-20"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 divide-x-0 md:divide-x divide-white/10 text-center">
-            <div className="flex flex-col items-center justify-center p-2">
-              <h3 className="text-2xl sm:text-3xl font-semibold text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400 mb-1 tracking-tight">4.8x</h3>
-              <p className="text-[11px] sm:text-xs font-medium text-slate-400 uppercase tracking-wider">Average Meta Ads ROAS</p>
-            </div>
-            <div className="flex flex-col items-center justify-center p-2">
-              <h3 className="text-2xl sm:text-3xl font-semibold text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400 mb-1 tracking-tight">₹8.50</h3>
-              <p className="text-[11px] sm:text-xs font-medium text-slate-400 uppercase tracking-wider">Avg. Direct Lead Cost</p>
-            </div>
-            <div className="flex flex-col items-center justify-center p-2">
-              <h3 className="text-2xl sm:text-3xl font-semibold text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400 mb-1 tracking-tight">50,000+</h3>
-              <p className="text-[11px] sm:text-xs font-medium text-slate-400 uppercase tracking-wider">Bharat Ads Generated</p>
-            </div>
-            <div className="flex flex-col items-center justify-center p-2">
-              <h3 className="text-2xl sm:text-3xl font-semibold text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400 mb-1 tracking-tight">~3s</h3>
-              <p className="text-[11px] sm:text-xs font-medium text-slate-400 uppercase tracking-wider">Multi-Format Render Time</p>
-            </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6 text-center">
+            {[
+              { value: '4.8x', label: 'Average Meta Ads ROAS' },
+              { value: '₹8.50', label: 'Avg. Direct Lead Cost' },
+              { value: '50,000+', label: 'Bharat Ads Generated' },
+              { value: '~3s', label: 'Multi-Format Render Time' },
+            ].map((stat, idx) => (
+              <motion.div
+                key={stat.label}
+                initial={{ opacity: 0, y: 18, scale: 0.94 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: false, amount: 0.2 }}
+                transition={{ duration: 0.45, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                whileHover={{ y: -5, scale: 1.04, rotateX: 4, rotateY: -4 }}
+                style={{ transformPerspective: 900 }}
+                className="flex flex-col items-center justify-center p-3 sm:p-4 rounded-2xl border border-emerald-500/20 hover:border-emerald-400/60 bg-white/[0.02] hover:bg-white/[0.05] hover:shadow-[0_14px_35px_-8px_rgba(16,185,129,0.3)] transition-all cursor-default min-w-0"
+              >
+                <h3 className="text-2xl sm:text-3xl font-semibold text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400 mb-1 tracking-tight">
+                  {stat.value}
+                </h3>
+                <p className="text-[11px] sm:text-xs font-medium text-slate-400 uppercase tracking-wider">
+                  {stat.label}
+                </p>
+              </motion.div>
+            ))}
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* 3. Interactive Live Ad Creative & Hook Simulator */}
-      <section id="ad-simulator" className="py-10 sm:py-14 bg-[#0a0f1d] relative border-b border-emerald-500/20">
+      <motion.section
+        id="ad-simulator"
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: false, amount: 0.12 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        className="py-10 sm:py-14 bg-[#0a0f1d] relative border-b border-emerald-500/20"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           
           <div className="text-center mb-6 sm:mb-8">
@@ -629,10 +673,16 @@ export default function AIAdsPage() {
           </div>
 
         </div>
-      </section>
+      </motion.section>
 
       {/* 4. Multi-Format Ad Showcase Collage */}
-      <section className="py-10 sm:py-14 bg-[#070b14] relative">
+      <motion.section
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: false, amount: 0.12 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        className="py-10 sm:py-14 bg-[#070b14] relative"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <div className="text-center mb-6 sm:mb-8">
@@ -722,10 +772,16 @@ export default function AIAdsPage() {
           </div>
 
         </div>
-      </section>
+      </motion.section>
 
       {/* 5. Comparison Matrix: Traditional Agency vs Generic Tools vs DhandaGrow AI */}
-      <section className="py-10 sm:py-14 bg-[#0a0f1d] relative border-y border-emerald-500/20">
+      <motion.section
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: false, amount: 0.12 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        className="py-10 sm:py-14 bg-[#0a0f1d] relative border-y border-emerald-500/20"
+      >
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <div className="text-center mb-6 sm:mb-8">
@@ -788,10 +844,16 @@ export default function AIAdsPage() {
           </div>
 
         </div>
-      </section>
+      </motion.section>
 
       {/* 6. Pro Ad Engine Features Grid */}
-      <section className="py-10 sm:py-14 bg-[#070b14] relative">
+      <motion.section
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: false, amount: 0.12 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        className="py-10 sm:py-14 bg-[#070b14] relative"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <div className="text-center mb-6 sm:mb-8">
@@ -908,10 +970,16 @@ export default function AIAdsPage() {
           </div>
 
         </div>
-      </section>
+      </motion.section>
 
       {/* 7. FAQs Section */}
-      <section className="py-10 sm:py-14 bg-[#0a0f1d] border-t border-emerald-500/20">
+      <motion.section
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: false, amount: 0.12 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        className="py-10 sm:py-14 bg-[#0a0f1d] border-t border-emerald-500/20"
+      >
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <div className="text-center mb-6 sm:mb-8">
@@ -952,13 +1020,19 @@ export default function AIAdsPage() {
           </div>
 
         </div>
-      </section>
+      </motion.section>
 
       {/* 8. Feature Showcase Section Integration */}
       <FeatureShowcaseSection feature="ai-ads" dark />
 
       {/* 9. High-Converting Call To Action (CTA) */}
-      <section className="py-10 sm:py-14 bg-[#070b14] relative">
+      <motion.section
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: false, amount: 0.12 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        className="py-10 sm:py-14 bg-[#070b14] relative"
+      >
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="bg-gradient-to-br from-emerald-600 via-teal-700 to-slate-900 rounded-[28px] sm:rounded-[44px] p-6 sm:p-14 text-center relative overflow-hidden shadow-2xl border border-emerald-500/30">
             <div className="absolute top-0 right-0 w-80 h-80 bg-white/10 blur-[100px] rounded-full pointer-events-none -translate-y-1/2 translate-x-1/2" />
@@ -983,7 +1057,7 @@ export default function AIAdsPage() {
             </div>
           </div>
         </div>
-      </section>
+      </motion.section>
 
       <Footer />
     </main>

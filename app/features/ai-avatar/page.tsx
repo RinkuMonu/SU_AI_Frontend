@@ -3,6 +3,7 @@
 import React, { useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { motion } from 'framer-motion';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { Button } from '@/components/ui/button';
@@ -112,7 +113,12 @@ export default function AIAvatarPage() {
       <Navbar />
 
       {/* Hero Section (Video Studio Vibe) */}
-      <section className="pt-24 sm:pt-28 lg:pt-32 pb-10 sm:pb-12 lg:pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto flex flex-col-reverse lg:flex-row items-center gap-8 lg:gap-10">
+      <motion.section
+        initial={{ opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        className="pt-24 sm:pt-28 lg:pt-32 pb-10 sm:pb-12 lg:pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto flex flex-col-reverse lg:flex-row items-center gap-8 lg:gap-10"
+      >
         <div className="w-full lg:w-1/2 flex flex-col items-start text-left relative z-10 min-w-0">
           <div className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-blue-100/50 dark:bg-blue-500/20 border border-blue-200 dark:border-blue-400/30 mb-5 sm:mb-6 max-w-full">
             <Video className="w-4 h-4 text-blue-600 dark:text-blue-300 shrink-0" />
@@ -326,10 +332,16 @@ export default function AIAvatarPage() {
             </div>
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* Floating UI Elements Grid */}
-      <section className="py-12 sm:py-16 bg-white border-t border-slate-100">
+      <motion.section
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: false, amount: 0.12 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        className="py-12 sm:py-16 bg-white border-t border-slate-100"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-8 sm:mb-10">
             <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[40px] font-bold text-slate-900 tracking-tight mb-3 sm:mb-4 leading-tight">
@@ -342,8 +354,23 @@ export default function AIAvatarPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-8">
             {/* Feature Box 1 */}
-            <div className="group relative overflow-hidden bg-slate-50 hover:bg-white rounded-3xl sm:rounded-[32px] p-6 sm:p-8 border border-slate-200/80 hover:border-blue-300 flex flex-col h-full shadow-sm hover:shadow-2xl hover:shadow-blue-500/15 hover:-translate-y-1.5 transition-all duration-300 ease-out cursor-pointer">
-              <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-blue-400 via-sky-500 to-indigo-500 opacity-55 group-hover:opacity-100 transition-opacity duration-300" />
+            <motion.div
+              initial={{ opacity: 0, y: 24, scale: 0.97 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: false, amount: 0.15 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ y: -8, scale: 1.02, rotateX: 3, rotateY: -3 }}
+              style={{ transformPerspective: 1000 }}
+              className="group relative overflow-hidden bg-slate-50 hover:bg-white rounded-3xl sm:rounded-[32px] p-6 sm:p-8 border border-slate-200/80 hover:border-blue-300 flex flex-col h-full shadow-sm hover:shadow-[0_20px_45px_-10px_rgba(59,130,246,0.25)] transition-all duration-300 ease-out cursor-pointer"
+            >
+              <div className="pointer-events-none absolute inset-0 rounded-3xl sm:rounded-[32px] opacity-0 group-hover:opacity-100 transition-opacity duration-500 ring-2 ring-inset ring-blue-400/50" />
+              <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-blue-400 via-sky-500 to-indigo-500 opacity-75 group-hover:opacity-100 transition-opacity duration-300 overflow-hidden">
+                <motion.div
+                  animate={{ x: ['-100%', '200%'] }}
+                  transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut', repeatDelay: 0.6 }}
+                  className="w-1/2 h-full bg-gradient-to-r from-transparent via-white/90 to-transparent"
+                />
+              </div>
               <div className="absolute -top-12 -right-12 w-36 h-36 rounded-full blur-3xl bg-blue-400/20 opacity-30 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none" />
               <div className="relative z-10 flex flex-col flex-1">
                 <div className="flex items-start justify-between gap-3 mb-5 sm:mb-6">
@@ -361,11 +388,26 @@ export default function AIAvatarPage() {
                   Choose from a vast library of professional AI actors of different ages, ethnicities, and professional attire. Perfect for training videos, sales pitches, or social media.
                 </p>
               </div>
-            </div>
+            </motion.div>
 
             {/* Feature Box 2 */}
-            <div className="group relative overflow-hidden bg-slate-50 hover:bg-white rounded-3xl sm:rounded-[32px] p-6 sm:p-8 border border-slate-200/80 hover:border-indigo-300 flex flex-col h-full shadow-sm hover:shadow-2xl hover:shadow-indigo-500/15 hover:-translate-y-1.5 transition-all duration-300 ease-out cursor-pointer">
-              <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-indigo-400 via-violet-500 to-purple-500 opacity-55 group-hover:opacity-100 transition-opacity duration-300" />
+            <motion.div
+              initial={{ opacity: 0, y: 24, scale: 0.97 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: false, amount: 0.15 }}
+              transition={{ duration: 0.45, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ y: -8, scale: 1.02, rotateX: 3, rotateY: -3 }}
+              style={{ transformPerspective: 1000 }}
+              className="group relative overflow-hidden bg-slate-50 hover:bg-white rounded-3xl sm:rounded-[32px] p-6 sm:p-8 border border-slate-200/80 hover:border-indigo-300 flex flex-col h-full shadow-sm hover:shadow-[0_20px_45px_-10px_rgba(99,102,241,0.25)] transition-all duration-300 ease-out cursor-pointer"
+            >
+              <div className="pointer-events-none absolute inset-0 rounded-3xl sm:rounded-[32px] opacity-0 group-hover:opacity-100 transition-opacity duration-500 ring-2 ring-inset ring-indigo-400/50" />
+              <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-indigo-400 via-violet-500 to-purple-500 opacity-75 group-hover:opacity-100 transition-opacity duration-300 overflow-hidden">
+                <motion.div
+                  animate={{ x: ['-100%', '200%'] }}
+                  transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut', delay: 0.4, repeatDelay: 0.6 }}
+                  className="w-1/2 h-full bg-gradient-to-r from-transparent via-white/90 to-transparent"
+                />
+              </div>
               <div className="absolute -top-12 -right-12 w-36 h-36 rounded-full blur-3xl bg-indigo-400/20 opacity-30 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none" />
               <div className="relative z-10 flex flex-col flex-1">
                 <div className="flex items-start justify-between gap-3 mb-5 sm:mb-6">
@@ -383,11 +425,26 @@ export default function AIAvatarPage() {
                   Upload a 2-minute video of yourself speaking, and our AI will create your exact digital twin. Type a script anytime, and your clone will say it with your voice and gestures.
                 </p>
               </div>
-            </div>
+            </motion.div>
 
             {/* Feature Box 3 */}
-            <div className="group relative overflow-hidden bg-slate-50 hover:bg-white rounded-3xl sm:rounded-[32px] p-6 sm:p-8 border border-slate-200/80 hover:border-cyan-300 flex flex-col h-full shadow-sm hover:shadow-2xl hover:shadow-cyan-500/15 hover:-translate-y-1.5 transition-all duration-300 ease-out cursor-pointer md:col-span-2 lg:col-span-1">
-              <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-cyan-400 via-sky-500 to-blue-500 opacity-55 group-hover:opacity-100 transition-opacity duration-300" />
+            <motion.div
+              initial={{ opacity: 0, y: 24, scale: 0.97 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: false, amount: 0.15 }}
+              transition={{ duration: 0.45, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ y: -8, scale: 1.02, rotateX: 3, rotateY: -3 }}
+              style={{ transformPerspective: 1000 }}
+              className="group relative overflow-hidden bg-slate-50 hover:bg-white rounded-3xl sm:rounded-[32px] p-6 sm:p-8 border border-slate-200/80 hover:border-cyan-300 flex flex-col h-full shadow-sm hover:shadow-[0_20px_45px_-10px_rgba(6,182,212,0.25)] transition-all duration-300 ease-out cursor-pointer md:col-span-2 lg:col-span-1"
+            >
+              <div className="pointer-events-none absolute inset-0 rounded-3xl sm:rounded-[32px] opacity-0 group-hover:opacity-100 transition-opacity duration-500 ring-2 ring-inset ring-cyan-400/50" />
+              <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-cyan-400 via-sky-500 to-blue-500 opacity-75 group-hover:opacity-100 transition-opacity duration-300 overflow-hidden">
+                <motion.div
+                  animate={{ x: ['-100%', '200%'] }}
+                  transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut', delay: 0.8, repeatDelay: 0.6 }}
+                  className="w-1/2 h-full bg-gradient-to-r from-transparent via-white/90 to-transparent"
+                />
+              </div>
               <div className="absolute -top-12 -right-12 w-36 h-36 rounded-full blur-3xl bg-cyan-400/20 opacity-30 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none" />
               <div className="relative z-10 flex flex-col flex-1">
                 <div className="flex items-start justify-between gap-3 mb-5 sm:mb-6">
@@ -405,13 +462,19 @@ export default function AIAvatarPage() {
                   Type in English and have your avatar speak perfect Hindi, Marathi, Tamil, or Telugu. Expand your business reach without hiring translators or dubbing artists.
                 </p>
               </div>
-            </div>
+            </motion.div>
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* Interactive Workflow Simulation */}
-      <section className="py-12 sm:py-16 bg-slate-900 text-white overflow-hidden">
+      <motion.section
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: false, amount: 0.12 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        className="py-12 sm:py-16 bg-slate-900 text-white overflow-hidden"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center mb-8 sm:mb-10">
           <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[40px] font-bold tracking-tight mb-3 sm:mb-4 leading-tight">
             From script to screen in 3 steps.
@@ -486,7 +549,7 @@ export default function AIAvatarPage() {
               <p className="text-[13px] sm:text-sm text-slate-400">The AI handles lip-sync, gestures, and rendering instantly.</p>
             </div>
             <Button
-              className="w-full md:w-auto h-auto min-h-12 sm:min-h-13 py-3 px-6 sm:px-8 rounded-xl bg-white text-black hover:bg-blue-50 hover:shadow-lg hover:shadow-white/20 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 font-bold text-sm sm:text-base whitespace-normal text-center shrink-0 cursor-pointer group"
+              className="w-full md:w-auto h-auto min-h-12 sm:min-h-13 py-3 px-6 sm:px-8 rounded-xl bg-white text-black dark:bg-slate-800 dark:text-white dark:border dark:border-white/20 hover:bg-blue-50 dark:hover:bg-slate-700 hover:shadow-lg hover:shadow-white/20 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 font-bold text-sm sm:text-base whitespace-normal text-center shrink-0 cursor-pointer group"
               asChild
             >
               <Link href="/download">
@@ -496,12 +559,18 @@ export default function AIAvatarPage() {
             </Button>
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* CTA Section */}
       <FeatureShowcaseSection feature="ai-avatar" />
       <FeatureExpansionSections feature="ai-avatar" />
-      <section className="py-12 sm:py-16 bg-white relative">
+      <motion.section
+        initial={{ opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: false, amount: 0.12 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        className="py-12 sm:py-16 bg-white relative"
+      >
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[40px] font-bold text-slate-900 mb-3 sm:mb-4 tracking-tight leading-tight">
             Stop filming. Start creating.
@@ -517,7 +586,7 @@ export default function AIAvatarPage() {
             <Link href="/download">Get Started for Free</Link>
           </Button>
         </div>
-      </section>
+      </motion.section>
 
       <Footer />
     </main>

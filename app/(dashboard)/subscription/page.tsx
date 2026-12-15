@@ -1,5 +1,7 @@
 "use client";
 
+import { useSiteTheme } from "@/components/theme/SiteThemeToggle";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -38,6 +40,8 @@ import {
 import { launchCashfreeCheckout } from "@/lib/cashfree";
 
 export default function SubscriptionPage() {
+  const { siteDark } = useSiteTheme();
+  const isLight = !siteDark;
   const router = useRouter();
   const [subscription, setSubscription] = useState<Subscription | null>(null);
   const [plans, setPlans] = useState<Record<string, PlanConfig>>({});
@@ -690,7 +694,11 @@ export default function SubscriptionPage() {
                   {isCurrent ? (
                     <Button
                       disabled
-                      className="w-full py-2 bg-white/10 text-gray-300 border border-white/10 cursor-default flex items-center justify-center gap-1.5 text-xs font-bold rounded-full"
+                      className={`w-full py-2 border cursor-default flex items-center justify-center gap-1.5 text-xs font-bold rounded-full ${
+                        isLight
+                          ? "bg-slate-100 text-slate-700 border-slate-200"
+                          : "bg-white/10 text-gray-300 border-white/10"
+                      }`}
                     >
                       <Check className="w-3.5 h-3.5 text-emerald-400" />
                       Active Plan
@@ -702,7 +710,9 @@ export default function SubscriptionPage() {
                       className={`w-full py-2 rounded-full text-xs font-bold transition-all shadow-md active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer ${
                         plan.isPopular
                           ? "bg-gradient-to-r from-[#C026D3] to-[#9333EA] hover:opacity-90 text-white"
-                          : "bg-white/10 hover:bg-white/20 text-white"
+                          : isLight
+                            ? "bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200"
+                            : "bg-white/10 hover:bg-white/20 text-white"
                       }`}
                     >
                       {isProcessing ? (

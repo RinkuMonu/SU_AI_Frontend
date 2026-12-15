@@ -5,7 +5,6 @@ import "./globals.css";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
-import { SecurityShield } from "@/components/security/SecurityShield";
 import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
 import { BackToTop } from "@/components/ui/BackToTop";
 import { CookieConsent } from "@/components/CookieConsent";
@@ -227,7 +226,6 @@ export default function RootLayout({
           }}
         />
         <SmoothScrollProvider>
-          {ENABLE_SCREEN_SECURITY && <SecurityShield />}
           <ThemeProvider>
             <LanguageProvider>
               <AuthProvider>
