@@ -376,13 +376,6 @@ export const Step3StyleAndModel: React.FC<Step3StyleAndModelProps> = ({
                   )}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent pointer-events-none" />
 
-                  {/* Badge */}
-                  <div className="absolute top-2 left-2">
-                    <span className="px-2 py-0.5 rounded-full bg-black/70 backdrop-blur-md text-purple-200 text-[10px] font-normal border border-white/10">
-                      {style.badge}
-                    </span>
-                  </div>
-
                   {/* Checkbox Icon */}
                   <div 
                     style={isSelected ? {

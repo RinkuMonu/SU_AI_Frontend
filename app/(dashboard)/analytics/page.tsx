@@ -440,7 +440,7 @@ export default function AnalyticsPage() {
           {/* ========================================================================= */}
           <div className="grid gap-4 md:grid-cols-12">
             {/* Score Projection Visual Meter */}
-            <Card className="projected-ai-growth-card md:col-span-4 bg-gradient-to-br from-surface via-[#0c1836] to-surface border-brand-purple/30 p-5 flex flex-col justify-between">
+            <Card className="projected-ai-growth-card md:col-span-4 border-brand-purple/30 p-5 flex flex-col justify-between">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-white flex items-center gap-1.5">
                   <Gauge className="w-4 h-4 text-brand-purple" />

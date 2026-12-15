@@ -1581,10 +1581,37 @@ html.light-theme span.social-badge-cyan {
   border-color: #22d3ee !important;
 }
 
-/* Projected AI Growth card in light theme */
+/* Projected AI Growth card in dark & light theme */
+html:not(.light-theme) .projected-ai-growth-card {
+  background: linear-gradient(to bottom right, #0b1120, #0c1836, #0b1120) !important;
+}
 html.light-theme .projected-ai-growth-card {
   background: #ffffff !important;
   background-image: none !important;
   border-color: #e9d5ff !important;
   box-shadow: 0 4px 20px rgba(139, 92, 246, 0.08) !important;
+}
+
+/* Step 2 Regenerate Looks button in light theme */
+html.light-theme button.regenerate-looks-btn {
+  background: #7c3aed !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border-color: #6d28d9 !important;
+}
+html.light-theme button.regenerate-looks-btn * {
+  color: #ffffff !important;
+}
+
+/* BrandKitToggleCard ON badge in light theme */
+html.light-theme span.brandkit-on-badge {
+  color: #6b21a8 !important;
+  background-color: #f3e8ff !important;
+  border-color: #d8b4fe !important;
+}
+html.light-theme span.brandkit-on-badge > span:last-child {
+  color: #6b21a8 !important;
+}
+html.light-theme span.brandkit-on-badge > span:first-child {
+  background-color: #7c3aed !important;
 }

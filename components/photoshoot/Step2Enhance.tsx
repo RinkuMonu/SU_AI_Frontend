@@ -119,7 +119,8 @@ export const Step2Enhance: React.FC<Step2EnhanceProps> = ({
             type="button"
             onClick={onRegenerateAll}
             disabled={isEnhancing}
-            className="group px-6 sm:px-7 py-2.5 rounded-full bg-purple-600 hover:bg-purple-700 dark:bg-[#2f1262]/60 dark:hover:bg-[#2f1262]/85 border border-purple-500/40 hover:border-purple-400 text-white text-xs font-medium flex items-center gap-2 whitespace-nowrap shrink-0 hover:-translate-y-0.5 hover:scale-[1.03] hover:shadow-lg hover:shadow-purple-500/30 active:scale-95 transition-all duration-300 cursor-pointer self-start sm:self-auto disabled:opacity-50 shadow-md"
+            style={{ background: "linear-gradient(135deg, #7c3aed 0%, #9333ea 100%)", color: "#ffffff" }}
+            className="regenerate-looks-btn group px-6 sm:px-7 py-2.5 rounded-full border border-purple-500/40 hover:border-purple-400 text-white [&_*]:!text-white text-xs font-medium flex items-center gap-2 whitespace-nowrap shrink-0 hover:-translate-y-0.5 hover:scale-[1.03] hover:shadow-lg hover:shadow-purple-500/30 active:scale-95 transition-all duration-300 cursor-pointer self-start sm:self-auto disabled:opacity-50 shadow-md"
           >
             {isEnhancing ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin text-purple-300" />
