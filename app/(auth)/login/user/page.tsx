@@ -1146,16 +1146,11 @@ export default function LoginPage() {
             <div className="space-y-4 animate-in fade-in duration-300">
               {/* Logo & Subtitle inside Card */}
               <div className="flex items-center gap-3">
-                <img
-                  src="/images/logo-icon.png"
-                  alt="DhandaGrow"
-                  className="h-12 sm:h-13 w-auto object-contain shrink-0 drop-shadow-[0_0_12px_rgba(240,68,155,0.4)]"
-                />
-                <div className="flex flex-col justify-center">
+                <div className="flex flex-col items-start justify-center">
                   <img
                     src="/images/dhandagrow-text-logo.png"
                     alt="DhandaGrow AI"
-                    className="h-6 w-auto object-contain select-none"
+                    className="h-9 sm:h-10 w-auto object-contain object-left select-none"
                   />
                   <span className="text-xs text-slate-300 font-normal tracking-wide mt-1">
                     India&apos;s AI Business Growth App

@@ -1222,17 +1222,31 @@ export function BrandKitRegistrationModal({
         {steps.map((st, idx) => {
           const isActive = currentStep === st.id;
           const isDone = idx < currentStepIndex;
+          const isStepValid = [
+            Boolean(businessName.trim() && businessCategory.trim()),
+            Boolean(logoUrl.trim()),
+            Boolean(selectedFont && colors.primary && selectedTone),
+            Boolean(businessType && businessModel),
+            true,
+          ];
+          const canAdvance = isStepValid[currentStepIndex];
+          const canNavigate = idx <= currentStepIndex || (canAdvance && idx === currentStepIndex + 1);
           return (
             <button
               key={st.id}
               type="button"
-              onClick={() => setCurrentStep(st.id)}
-              className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-1.5 sm:py-2 px-1.5 sm:px-3 rounded-lg sm:rounded-xl text-[10px] sm:text-xs font-normal transition-all cursor-pointer ${
-                isActive
-                  ? "border border-[#5b21b6]/40 text-white shadow-sm"
+              disabled={!canNavigate}
+              onClick={() => {
+                if (canNavigate) setCurrentStep(st.id);
+              }}
+              className={`flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 py-1.5 sm:py-2 px-1.5 sm:px-3 rounded-lg sm:rounded-xl text-[10px] sm:text-xs font-normal transition-all ${
+                !canNavigate
+                  ? "text-slate-500 opacity-50 cursor-not-allowed"
+                  : isActive
+                  ? "border border-[#5b21b6]/40 text-white shadow-sm cursor-pointer"
                   : isDone
-                  ? "text-emerald-300 hover:bg-white/5"
-                  : "text-slate-400 hover:text-white hover:bg-white/5"
+                  ? "text-emerald-300 hover:bg-white/5 cursor-pointer"
+                  : "text-slate-400 hover:text-white hover:bg-white/5 cursor-pointer"
               }`}
               style={
                 isActive
@@ -2246,7 +2260,7 @@ export function BrandKitRegistrationModal({
                           }`}
                         >
                           <span className={`w-full h-full rounded-[10px] flex items-center justify-center ${
-                            isSelected ? "bg-[#11162C] text-white" : ""
+                            isSelected ? "bg-purple-50 text-[#6b21a8] font-semibold [.dark_&]:bg-[#11162C] [.dark_&]:text-white" : ""
                           }`}>
                             {age}
                           </span>

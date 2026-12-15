@@ -105,7 +105,7 @@ const ROLE_OPTIONS: RoleOption[] = [
     id: "businessman",
     title: "Business / Businessman",
     badge: "Merchant",
-    badgeStyle: "bg-[#701a75]/40 text-[#f472b6] border border-[#f472b6]/30",
+    badgeStyle: "bg-pink-100 text-pink-700 border border-pink-300 [.dark_&]:bg-[#701a75]/40 [.dark_&]:text-[#f472b6] [.dark_&]:border-[#f472b6]/30",
     description:
       "For shop owners, companies and D2C brands looking to automate marketing, publish multi-platform ads, manage customer reviews, and boost sales.",
     features: [
@@ -114,13 +114,13 @@ const ROLE_OPTIONS: RoleOption[] = [
       "AI ad generator & multi-channel posts",
     ],
     icon: StoreIcon,
-    iconBoxStyle: "bg-white/5 border border-white/10 text-white/90",
+    iconBoxStyle: "bg-pink-100 border border-pink-300 text-pink-700 [.dark_&]:bg-white/5 [.dark_&]:border-white/10 [.dark_&]:text-white/90",
   },
   {
     id: "influencer",
     title: "Influencer / Creator",
     badge: "Influencer",
-    badgeStyle: "bg-[#4c1d95]/40 text-[#c084fc] border border-[#c084fc]/30",
+    badgeStyle: "bg-purple-100 text-purple-700 border border-purple-300 [.dark_&]:bg-[#4c1d95]/40 [.dark_&]:text-[#c084fc] [.dark_&]:border-[#c084fc]/30",
     description:
       "For content creators, public figures and social influencers looking to grow follower reach, collaborate with top brands and monetize sponsorships.",
     features: [
@@ -129,7 +129,7 @@ const ROLE_OPTIONS: RoleOption[] = [
       "Multi-platform audience analytics & growth",
     ],
     icon: CreatorIcon,
-    iconBoxStyle: "bg-purple-950/60 border border-purple-500/20 text-purple-300",
+    iconBoxStyle: "bg-purple-100 border border-purple-300 text-purple-700 [.dark_&]:bg-purple-950/60 [.dark_&]:border-purple-500/20 [.dark_&]:text-purple-300",
   },
 ];
 

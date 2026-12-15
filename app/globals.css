@@ -747,6 +747,55 @@ html.light-theme nav a[href="/"] svg {
   border-bottom-color: #0C1021 !important;
 }
 
+/* Light Theme support for Driver.js Popover */
+html:not(.dark) .dhandagrow-driver-popover.driver-popover,
+html.light-theme .dhandagrow-driver-popover.driver-popover {
+  background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%) !important;
+  color: #0f172a !important;
+  border: 1px solid rgba(139, 92, 246, 0.3) !important;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.15), 0 0 30px rgba(139, 92, 246, 0.12) !important;
+}
+html:not(.dark) .dhandagrow-driver-popover .driver-popover-title,
+html.light-theme .dhandagrow-driver-popover .driver-popover-title {
+  color: #0f172a !important;
+}
+html:not(.dark) .dhandagrow-driver-popover .driver-popover-description,
+html.light-theme .dhandagrow-driver-popover .driver-popover-description {
+  color: #475569 !important;
+}
+html:not(.dark) .dhandagrow-driver-popover .driver-popover-close-btn,
+html.light-theme .dhandagrow-driver-popover .driver-popover-close-btn {
+  color: #64748b !important;
+}
+html:not(.dark) .dhandagrow-driver-popover .driver-popover-progress-text,
+html.light-theme .dhandagrow-driver-popover .driver-popover-progress-text {
+  background: #f3e8ff !important;
+  color: #6b21a8 !important;
+  border: 1px solid #d8b4fe !important;
+}
+html:not(.dark) .dhandagrow-driver-popover .driver-popover-prev-btn,
+html.light-theme .dhandagrow-driver-popover .driver-popover-prev-btn {
+  background: #f1f5f9 !important;
+  color: #334155 !important;
+  border-color: #e2e8f0 !important;
+}
+html:not(.dark) .dhandagrow-driver-popover .driver-popover-arrow-side-left,
+html.light-theme .dhandagrow-driver-popover .driver-popover-arrow-side-left {
+  border-left-color: #ffffff !important;
+}
+html:not(.dark) .dhandagrow-driver-popover .driver-popover-arrow-side-right,
+html.light-theme .dhandagrow-driver-popover .driver-popover-arrow-side-right {
+  border-right-color: #ffffff !important;
+}
+html:not(.dark) .dhandagrow-driver-popover .driver-popover-arrow-side-top,
+html.light-theme .dhandagrow-driver-popover .driver-popover-arrow-side-top {
+  border-top-color: #ffffff !important;
+}
+html:not(.dark) .dhandagrow-driver-popover .driver-popover-arrow-side-bottom,
+html.light-theme .dhandagrow-driver-popover .driver-popover-arrow-side-bottom {
+  border-bottom-color: #ffffff !important;
+}
+
 
 /* Mobile Responsive overrides for Driver.js Popover */
 @media (max-width: 640px) {
