@@ -304,6 +304,14 @@ export default function InfluencerDashboard() {
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
 
   const bannerFileInputRef = useRef<HTMLInputElement>(null);
+  const [uploadedAvatarUrl, setUploadedAvatarUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("dhandagrow_profile_avatar");
+      if (saved) setUploadedAvatarUrl(saved);
+    } catch {}
+  }, []);
   const notificationRef = useRef<HTMLDivElement>(null);
 
   // Backend Data States
@@ -1477,9 +1485,9 @@ export default function InfluencerDashboard() {
               title="Edit Profile"
             >
               <div className="w-full h-full rounded-full bg-[#0b0c13] overflow-hidden flex items-center justify-center">
-                {resolvedAvatarUrl && !avatarLoadError ? (
+                {(uploadedAvatarUrl || (resolvedAvatarUrl && !avatarLoadError)) ? (
                   <img
-                    src={resolvedAvatarUrl}
+                    src={uploadedAvatarUrl || resolvedAvatarUrl || ""}
                     alt={displayName || 'Creator avatar'}
                     className="w-full h-full object-cover"
                     onError={() => setAvatarLoadError(true)}
@@ -1510,13 +1518,17 @@ export default function InfluencerDashboard() {
             </>
           ) : (
             <>
-              {/* Profile Avatar with Ring & Verification Indicator */}
+              {/* Profile Avatar with Ring & Verification Indicator (Click to Upload Photo) */}
               <div className="relative shrink-0">
-                <div className="w-18 h-18 sm:w-22 sm:h-22 rounded-full p-1 bg-gradient-to-tr from-[#fc9a5d] via-[#f0449b] to-[#be32ff] shadow-[0_0_25px_rgba(190,50,255,0.5)]">
+                <label
+                  htmlFor="influencer-avatar-upload"
+                  title="Upload / Change Profile Photo"
+                  className="block w-18 h-18 sm:w-22 sm:h-22 rounded-full p-1 bg-gradient-to-tr from-[#fc9a5d] via-[#f0449b] to-[#be32ff] shadow-[0_0_25px_rgba(190,50,255,0.5)] cursor-pointer hover:scale-105 transition-transform"
+                >
                   <div className="w-full h-full rounded-full bg-[#0b0c13] overflow-hidden flex items-center justify-center">
-                    {resolvedAvatarUrl && !avatarLoadError ? (
+                    {(uploadedAvatarUrl || (resolvedAvatarUrl && !avatarLoadError)) ? (
                       <img
-                        src={resolvedAvatarUrl}
+                        src={uploadedAvatarUrl || resolvedAvatarUrl || ""}
                         alt={displayName || 'Creator'}
                         className="w-full h-full object-cover"
                         onError={() => setAvatarLoadError(true)}
@@ -1527,7 +1539,28 @@ export default function InfluencerDashboard() {
                       </span>
                     )}
                   </div>
-                </div>
+                  <input
+                    id="influencer-avatar-upload"
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      const reader = new FileReader();
+                      reader.onload = () => {
+                        const result = typeof reader.result === "string" ? reader.result : "";
+                        if (!result) return;
+                        setUploadedAvatarUrl(result);
+                        setAvatarLoadError(false);
+                        try {
+                          localStorage.setItem("dhandagrow_profile_avatar", result);
+                        } catch {}
+                      };
+                      reader.readAsDataURL(file);
+                    }}
+                  />
+                </label>
 
                 {isVerified && (
                   <div
@@ -1679,13 +1712,18 @@ export default function InfluencerDashboard() {
                         </span>
                       )}
                     </span>
-                    <span className="font-semibold text-white">{completionPercent}%</span>
+                    <span className="font-semibold text-white tabular-nums transition-all duration-500 animate-pulse">{completionPercent}%</span>
                   </div>
-                  <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                  <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden relative">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] transition-all duration-500"
+                      className="relative h-full rounded-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] transition-all duration-1000 ease-out shadow-[0_0_12px_rgba(240,68,155,0.55)] overflow-hidden"
                       style={{ width: `${completionPercent}%` }}
-                    />
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="profile-progress-shimmer absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/55 to-transparent"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>

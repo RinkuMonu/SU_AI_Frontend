@@ -1683,3 +1683,37 @@ html.light-theme .influencer-dashboard-root .text-purple-200,
 html.light-theme .influencer-dashboard-root .text-pink-200 {
   color: #475569 !important;
 }
+
+/* Model gender badge in Step 3 */
+html:not(.light-theme) span.model-gender-badge {
+  color: #ffffff !important;
+}
+html.light-theme span.model-gender-badge {
+  background-color: rgba(255, 255, 255, 0.95) !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+/* Moving shimmer animation for Profile Completion bar */
+@keyframes profileProgressMove {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+.profile-progress-shimmer {
+  animation: profileProgressMove 1.8s ease-in-out infinite;
+}
+
+/* Smart Business Matching % Match badge */
+html:not(.light-theme) span.matching-pct-badge {
+  color: #e7b5ff !important;
+}
+html.light-theme span.matching-pct-badge,
+html.light-theme span.matching-pct-badge * {
+  color: #6b21a8 !important;
+  background: #f3e8ff !important;
+  border-color: #d8b4fe !important;
+}

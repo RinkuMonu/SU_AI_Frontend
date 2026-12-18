@@ -301,8 +301,8 @@ export default function InfluencerSupportPage() {
               activeMode === "chat"
                 ? "bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-white shadow-md shadow-purple-500/20"
                 : isLight
-                  ? "bg-slate-100 text-slate-700 hover:text-slate-900 hover:bg-slate-200"
-                  : "bg-white/5 text-neutral-300 hover:text-white hover:bg-white/10"
+                  ? "bg-slate-100 !text-slate-800 hover:!text-slate-900 hover:bg-slate-200 border border-slate-300"
+                  : "bg-white/5 text-neutral-300 hover:text-white hover:bg-white/10 [.light-theme_&]:!bg-slate-100 [.light-theme_&]:!text-slate-800 [.light-theme_&]:hover:!bg-slate-200 [.light-theme_&]:!border [.light-theme_&]:!border-slate-300"
             }`}
           >
             <MessageSquare className="w-3.5 h-3.5 mr-1.5" />
@@ -320,11 +320,11 @@ export default function InfluencerSupportPage() {
               activeMode === "contact"
                 ? "bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-white shadow-md shadow-purple-500/20"
                 : isLight
-                  ? "bg-slate-100 text-slate-700 hover:text-slate-900 hover:bg-slate-200"
-                  : "bg-white/5 text-neutral-300 hover:text-white hover:bg-white/10"
+                  ? "bg-slate-100 !text-slate-800 hover:!text-slate-900 hover:bg-slate-200 border border-slate-300"
+                  : "bg-white/5 text-neutral-300 hover:text-white hover:bg-white/10 [.light-theme_&]:!bg-slate-100 [.light-theme_&]:!text-slate-800 [.light-theme_&]:hover:!bg-slate-200 [.light-theme_&]:!border [.light-theme_&]:!border-slate-300"
             }`}
           >
-            <Plus className="w-3.5 h-3.5 mr-1.5" />
+            <Plus className={`w-3.5 h-3.5 mr-1.5 ${activeMode === "contact" ? "text-white" : "[.light-theme_&]:!text-slate-800"}`} />
             Contact Support
           </Button>
         </div>
@@ -526,7 +526,7 @@ export default function InfluencerSupportPage() {
                   }}
                   className="bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-white text-xs h-9 px-5 border-0 shadow-md shadow-purple-500/20 hover:opacity-95 transition-all active:scale-95 relative z-10"
                 >
-                  <Plus className="w-3.5 h-3.5 mr-1.5" />
+                  <Plus className={`w-3.5 h-3.5 mr-1.5 ${activeMode === "contact" ? "text-white" : "[.light-theme_&]:!text-slate-800"}`} />
                   Start New Support Query
                 </Button>
 
