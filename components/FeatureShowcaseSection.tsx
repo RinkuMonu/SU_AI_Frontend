@@ -279,9 +279,21 @@ export function FeatureShowcaseSection({
   const content = showcaseContent[feature];
 
   return (
-    <section className={`relative overflow-hidden py-8 sm:py-12 ${dark ? 'bg-[#070B14] text-white' : 'bg-white text-slate-900'}`}>
+    <motion.section
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.08 }}
+      transition={{ duration: 0.5, ease: 'easeOut' }}
+      className={`relative overflow-hidden py-8 sm:py-12 ${dark ? 'bg-[#070B14] text-white' : 'bg-white text-slate-900'}`}
+    >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <header className="mx-auto mb-6 max-w-4xl text-center sm:mb-8">
+        <motion.header
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.45 }}
+          className="mx-auto mb-6 max-w-4xl text-center sm:mb-8"
+        >
           <span
             className="mb-3 inline-block text-xs font-medium uppercase tracking-[0.18em] sm:text-sm"
             style={{ color: content.accent }}
@@ -294,9 +306,13 @@ export function FeatureShowcaseSection({
           <p className={`mx-auto mt-3 max-w-2xl text-sm leading-relaxed sm:text-base sm:leading-7 ${dark ? 'text-slate-300' : 'text-slate-600'}`}>
             {content.description}
           </p>
-        </header>
+        </motion.header>
 
-        <div
+        <motion.div
+          initial={{ opacity: 0, scale: 0.98 }}
+          whileInView={{ opacity: 1, scale: 1 }}
+          viewport={{ once: true, amount: 0.12 }}
+          transition={{ duration: 0.5 }}
           className="relative overflow-hidden rounded-[24px] p-4 min-[375px]:p-5 shadow-xl sm:rounded-[36px] sm:p-8 lg:p-10"
           style={{
             background: `radial-gradient(ellipse at 15% 10%, ${content.accent} 0%, transparent 42%), radial-gradient(ellipse at 85% 90%, #7c3aed 0%, transparent 45%), linear-gradient(135deg, #07152f, #15102d 55%, #32104d)`,
@@ -359,7 +375,7 @@ export function FeatureShowcaseSection({
               </motion.article>
             ))}
           </div>
-        </div>
+        </motion.div>
 
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {content.items.map((item, index) => (
@@ -416,6 +432,6 @@ export function FeatureShowcaseSection({
           ))}
         </div>
       </div>
-    </section>
+    </motion.section>
   );
 }

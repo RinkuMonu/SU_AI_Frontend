@@ -61,6 +61,7 @@ export function CookieConsent() {
     return (
       <button
         type="button"
+        suppressHydrationWarning
         onClick={() => {
           setShowCustomize(true);
           setVisible(true);

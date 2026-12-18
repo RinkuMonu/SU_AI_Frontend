@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { Button } from '@/components/ui/button';
@@ -183,7 +183,12 @@ export default function AIAdsPage() {
           <div className="grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             
             {/* Left Column: Hero Text */}
-            <div className="lg:col-span-6 flex flex-col items-start">
+            <motion.div
+              initial={{ opacity: 0, x: -24 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+              className="lg:col-span-6 flex flex-col items-start"
+            >
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 mb-6 backdrop-blur-md">
                 <span className="flex h-2 w-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" />
                 <Sparkles className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
@@ -202,25 +207,39 @@ export default function AIAdsPage() {
                 </span>
               </h1>
 
-              <p className="text-sm sm:text-base md:text-[17px] text-slate-600 dark:text-slate-300 leading-relaxed font-normal mb-7 max-w-xl">
+              <p className="text-sm sm:text-[15px] text-slate-600 dark:text-slate-300 leading-relaxed font-normal mb-5 max-w-xl">
                 Stop burning ad spend on generic Canva banners that get ignored. Generate high-converting Meta, Instagram, Google, and Social Click-to-Chat ads with automatic price slash badges, Indian trust triggers, and persuasive Hinglish hooks.
               </p>
 
-              {/* Value Bullet Points */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-8 w-full max-w-lg">
+              {/* Feature Value Pill Cards */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-6 w-full max-w-xl">
                 {[
-                  '4.8x Average Return on Ad Spend (ROAS)',
-                  'Hinglish & Regional Persuasive Copy',
-                  'Auto Price-Slash & COD Trust Badges',
-                  'Instant Click-to-Social Setup',
-                  'Meta & Google Policy Compliant',
-                  'Multi-Format Auto Resize (4:5, 9:16, 16:9)'
-                ].map((item, idx) => (
-                  <div key={idx} className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                    <span>{item}</span>
-                  </div>
-                ))}
+                  { label: '4.8x Average Return on Ad Spend (ROAS)', icon: TrendingUp, bg: 'bg-emerald-100 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-300' },
+                  { label: 'Hinglish & Regional Persuasive Copy', icon: MessageCircle, bg: 'bg-teal-100 text-teal-600 dark:bg-teal-500/20 dark:text-teal-300' },
+                  { label: 'Auto Price-Slash & COD Trust Badges', icon: Percent, bg: 'bg-amber-100 text-amber-600 dark:bg-amber-500/20 dark:text-amber-300' },
+                  { label: 'Instant Click-to-Social Setup', icon: Zap, bg: 'bg-cyan-100 text-cyan-600 dark:bg-cyan-500/20 dark:text-cyan-300' },
+                  { label: 'Meta & Google Policy Compliant', icon: ShieldCheck, bg: 'bg-indigo-100 text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-300' },
+                  { label: 'Multi-Format Auto Resize (4:5, 9:16, 16:9)', icon: Layers, bg: 'bg-purple-100 text-purple-600 dark:bg-purple-500/20 dark:text-purple-300' },
+                ].map((item, idx) => {
+                  const Icon = item.icon;
+                  return (
+                    <motion.div
+                      key={item.label}
+                      initial={{ opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.4, delay: 0.1 + idx * 0.05, ease: [0.22, 1, 0.36, 1] }}
+                      whileHover={{ y: -4, scale: 1.02 }}
+                      className="flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-white/95 dark:bg-white/5 border border-emerald-100/90 dark:border-white/10 shadow-xs hover:border-emerald-300/80 dark:hover:border-emerald-400/50 hover:shadow-md transition-all cursor-default"
+                    >
+                      <div className={`w-7 h-7 rounded-xl ${item.bg} flex items-center justify-center shrink-0`}>
+                        <Icon className="w-3.5 h-3.5" />
+                      </div>
+                      <span className="text-[12px] font-semibold text-slate-700 dark:text-slate-200 leading-snug">
+                        {item.label}
+                      </span>
+                    </motion.div>
+                  );
+                })}
               </div>
 
               {/* Action Buttons */}
@@ -260,7 +279,7 @@ export default function AIAdsPage() {
                   <Store className="w-4 h-4 text-cyan-600 dark:text-cyan-400 shrink-0" /> Brand Kit Sync
                 </span>
               </div>
-            </div>
+            </motion.div>
 
             {/* Right Column: Hero Ad Studio Mockup */}
             <motion.div
@@ -341,18 +360,18 @@ export default function AIAdsPage() {
 
                 {/* Sub-bar stats */}
                 <div className="mt-4 grid grid-cols-3 gap-2 text-center pt-2">
-                  <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/5">
+                  <motion.div whileHover={{ y: -4 }} className="p-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/5 transition-colors">
                     <p className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase">CTR Lift</p>
                     <p className="text-sm sm:text-base font-semibold text-emerald-600 dark:text-emerald-400">+340%</p>
-                  </div>
-                  <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/5">
+                  </motion.div>
+                  <motion.div whileHover={{ y: -4 }} className="p-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/5 transition-colors">
                     <p className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase">Cost Per Lead</p>
                     <p className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white">₹8.50</p>
-                  </div>
-                  <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/5">
+                  </motion.div>
+                  <motion.div whileHover={{ y: -4 }} className="p-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/5 transition-colors">
                     <p className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase">Meta Sync</p>
                     <p className="text-sm sm:text-base font-semibold text-cyan-600 dark:text-cyan-400">Instant</p>
-                  </div>
+                  </motion.div>
                 </div>
 
               </motion.div>
@@ -366,7 +385,7 @@ export default function AIAdsPage() {
       <motion.section
         initial={{ opacity: 0, y: 24 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.12 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
         className="py-8 border-y border-slate-200 dark:border-emerald-500/20 bg-slate-50 dark:bg-[#060a14] relative z-20"
       >
@@ -382,7 +401,7 @@ export default function AIAdsPage() {
                 key={stat.label}
                 initial={{ opacity: 0, y: 18, scale: 0.94 }}
                 whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                viewport={{ once: false, amount: 0.2 }}
+                viewport={{ once: true, amount: 0.08 }}
                 transition={{ duration: 0.45, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
                 whileHover={{ y: -5, scale: 1.04, rotateX: 4, rotateY: -4 }}
                 style={{ transformPerspective: 900 }}
@@ -405,13 +424,19 @@ export default function AIAdsPage() {
         id="ad-simulator"
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.12 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         className="py-10 sm:py-14 bg-white dark:bg-[#0a0f1d] relative border-b border-slate-200 dark:border-emerald-500/20"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           
-          <div className="text-center mb-6 sm:mb-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="text-center mb-6 sm:mb-8"
+          >
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-xs font-semibold uppercase tracking-wider mb-2.5 border border-emerald-500/20">
               <Sparkles className="w-3.5 h-3.5" />
               Live Interactive Ad Simulator
@@ -422,17 +447,23 @@ export default function AIAdsPage() {
             <p className="text-slate-600 dark:text-slate-400 text-sm sm:text-base max-w-2xl mx-auto mt-2.5">
               Select an Indian retail product, toggle formats (Feed, Story, Social), test Hinglish or Hindi copy, and see how DhandaGrow AI crafts high-converting creatives.
             </p>
-          </div>
+          </motion.div>
 
           {/* Product Category Selector Chips */}
           <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-6">
-            {adPresets.map((preset) => {
+            {adPresets.map((preset, idx) => {
               const isSelected = activePreset.id === preset.id;
               return (
-                <button
+                <motion.button
                   key={preset.id}
+                  initial={{ opacity: 0, y: 14 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.08 }}
+                  transition={{ duration: 0.35, delay: idx * 0.08 }}
+                  whileHover={{ y: -3, scale: 1.04 }}
+                  whileTap={{ scale: 0.96 }}
                   onClick={() => setActivePreset(preset)}
-                  className={`inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                  className={`inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
                     isSelected
                       ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 shadow-lg shadow-emerald-500/25 scale-105'
                       : 'bg-slate-100 dark:bg-[#121829] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/10 hover:border-emerald-500/40 hover:text-slate-900 dark:hover:text-white'
@@ -440,13 +471,19 @@ export default function AIAdsPage() {
                 >
                   <ShoppingBag className="w-3.5 h-3.5" />
                   <span>{preset.category}</span>
-                </button>
+                </motion.button>
               );
             })}
           </div>
 
           {/* Simulator Workspace Card */}
-          <div className="bg-slate-50 dark:bg-[#0f172a] rounded-[24px] sm:rounded-[36px] border border-slate-200 dark:border-emerald-500/30 p-4 sm:p-6 md:p-8 max-w-5xl mx-auto shadow-xl dark:shadow-2xl">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            className="bg-slate-50 dark:bg-[#0f172a] rounded-[24px] sm:rounded-[36px] border border-slate-200 dark:border-emerald-500/30 p-4 sm:p-6 md:p-8 max-w-5xl mx-auto shadow-xl dark:shadow-2xl"
+          >
             
             {/* Top Workspace Controls: Format & Language */}
             <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 pb-5 mb-5 border-b border-slate-200 dark:border-white/10">
@@ -532,10 +569,18 @@ export default function AIAdsPage() {
             </div>
 
             {/* Split View: Left Visual Ad Preview | Right Copywriting & CTA */}
-            <div className="grid md:grid-cols-12 gap-6 items-stretch">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={`${activePreset.id}-${selectedFormat}-${selectedLang}`}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                className="grid md:grid-cols-12 gap-6 items-stretch"
+              >
               
               {/* Left Column: Visual Ad Card Preview */}
-              <div className="md:col-span-6 flex flex-col justify-between min-w-0">
+              <motion.div whileHover={{ y: -4 }} className="md:col-span-6 flex flex-col justify-between min-w-0">
                 <div className="relative rounded-2xl overflow-hidden border border-slate-200 dark:border-white/10 bg-slate-900 dark:bg-black group p-0 flex items-center justify-center">
                   <div
                     className={`relative overflow-hidden ${
@@ -593,10 +638,10 @@ export default function AIAdsPage() {
                     </span>
                   ))}
                 </div>
-              </div>
+              </motion.div>
 
               {/* Right Column: Copywriting & High-Converting Headline */}
-              <div className="md:col-span-6 flex flex-col justify-between bg-white dark:bg-[#131b2e] border border-slate-200 dark:border-white/10 rounded-2xl p-5 sm:p-6">
+              <motion.div whileHover={{ y: -4 }} className="md:col-span-6 flex flex-col justify-between bg-white dark:bg-[#131b2e] border border-slate-200 dark:border-white/10 rounded-2xl p-5 sm:p-6">
                 <div>
                   
                   {/* Psychological Opening Hook */}
@@ -666,11 +711,12 @@ export default function AIAdsPage() {
                   </Link>
                 </div>
 
-              </div>
+              </motion.div>
 
-            </div>
+            </motion.div>
+            </AnimatePresence>
 
-          </div>
+          </motion.div>
 
         </div>
       </motion.section>
@@ -679,13 +725,19 @@ export default function AIAdsPage() {
       <motion.section
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.12 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         className="py-10 sm:py-14 bg-slate-50 dark:bg-[#070b14] relative"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
-          <div className="text-center mb-6 sm:mb-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="text-center mb-6 sm:mb-8"
+          >
             <span className="text-emerald-600 dark:text-emerald-400 font-semibold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
               Multi-Placement Mastery
             </span>
@@ -695,16 +747,23 @@ export default function AIAdsPage() {
             <p className="text-slate-600 dark:text-slate-400 text-sm sm:text-base max-w-2xl mx-auto mt-2.5 font-normal">
               Whether you are running Instagram Feed ads, high-converting Social Click-to-Chat campaigns, or Google Display banners — DhandaGrow formats everything automatically.
             </p>
-          </div>
+          </motion.div>
 
           {/* Master Ad Collage Image */}
-          <div className="mb-8 rounded-[24px] sm:rounded-[32px] overflow-hidden border border-slate-200 dark:border-emerald-500/30 shadow-xl dark:shadow-2xl group bg-white dark:bg-slate-950 max-w-4xl mx-auto">
+          <motion.div
+            initial={{ opacity: 0, y: 24, scale: 0.97 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            whileHover={{ y: -5, scale: 1.01 }}
+            className="mb-8 rounded-[24px] sm:rounded-[32px] overflow-hidden border border-slate-200 dark:border-emerald-500/30 shadow-xl dark:shadow-2xl group bg-white dark:bg-slate-950 max-w-4xl mx-auto"
+          >
             <img 
               src="/images/ai-marketing-workspace.jpg" 
               alt="DhandaGrow AI Advertisement Maker multi-format ad engine for Indian businesses" 
               className="w-full aspect-[4/3] sm:aspect-auto sm:max-h-[380px] object-cover group-hover:scale-[1.01] transition-transform duration-500 select-none"
             />
-          </div>
+          </motion.div>
 
           {/* 4 Placement Feature Cards */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
@@ -750,9 +809,14 @@ export default function AIAdsPage() {
                 titleHover: 'group-hover:text-blue-600 dark:group-hover:text-blue-300',
               }
             ].map((item, idx) => (
-              <div 
-                key={idx} 
-                className={`group relative overflow-hidden bg-white dark:bg-gradient-to-br dark:from-[#131b30] dark:via-[#0f172a] dark:to-[#0b101d] border border-slate-200 dark:border-white/10 rounded-2xl p-6 shadow-md dark:shadow-lg hover:-translate-y-1.5 hover:shadow-xl dark:hover:shadow-2xl transition-all duration-300 ease-out flex flex-col justify-between ${item.cardHover}`}
+              <motion.div
+                key={idx}
+                initial={{ opacity: 0, y: 22 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.08 }}
+                transition={{ duration: 0.45, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                whileHover={{ y: -5, scale: 1.02 }}
+                className={`group relative overflow-hidden bg-white dark:bg-gradient-to-br dark:from-[#131b30] dark:via-[#0f172a] dark:to-[#0b101d] border border-slate-200 dark:border-white/10 rounded-2xl p-6 shadow-md dark:shadow-lg hover:shadow-xl dark:hover:shadow-2xl transition-all duration-300 ease-out flex flex-col justify-between ${item.cardHover}`}
               >
                 <div className={`absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r ${item.topBar} opacity-55 group-hover:opacity-100 transition-opacity duration-300`} />
                 <div className={`absolute -top-12 -right-12 w-32 h-32 rounded-full blur-3xl opacity-30 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none ${item.glow}`} />
@@ -767,7 +831,7 @@ export default function AIAdsPage() {
                     {item.desc}
                   </p>
                 </div>
-              </div>
+              </motion.div>
             ))}
           </div>
 
@@ -778,13 +842,19 @@ export default function AIAdsPage() {
       <motion.section
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.12 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         className="py-10 sm:py-14 bg-white dark:bg-[#0a0f1d] relative border-y border-slate-200 dark:border-emerald-500/20"
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           
-          <div className="text-center mb-6 sm:mb-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="text-center mb-6 sm:mb-8"
+          >
             <span className="text-emerald-600 dark:text-emerald-400 font-semibold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
               The Performance Advantage
             </span>
@@ -794,9 +864,15 @@ export default function AIAdsPage() {
             <p className="text-slate-600 dark:text-slate-400 text-sm sm:text-base max-w-2xl mx-auto mt-2.5 font-normal">
               Compare how DhandaGrow AI Advertisement Maker outclasses expensive performance agencies and generic international Canva templates.
             </p>
-          </div>
+          </motion.div>
 
-          <div className="rounded-3xl overflow-hidden shadow-xl dark:shadow-2xl border border-slate-200 dark:border-emerald-500/30 bg-white dark:bg-[#0d1322]">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.5 }}
+            className="rounded-3xl overflow-hidden shadow-xl dark:shadow-2xl border border-slate-200 dark:border-emerald-500/30 bg-white dark:bg-[#0d1322]"
+          >
             <div className="overflow-x-auto">
               <table className="w-full min-w-[640px] text-left border-collapse">
               <thead>
@@ -808,40 +884,70 @@ export default function AIAdsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200 dark:divide-white/10 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
-                <tr>
+                <motion.tr
+                  initial={{ opacity: 0, x: -16 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, amount: 0.08 }}
+                  transition={{ duration: 0.4, delay: 0 }}
+                  whileHover={{ backgroundColor: 'rgba(16, 185, 129, 0.04)' }}
+                >
                   <td className="p-4 sm:p-5 font-medium text-slate-900 dark:text-white">Ad Creative Turnaround</td>
                   <td className="p-4 sm:p-5 text-slate-600 dark:text-slate-400">3 – 5 Days</td>
                   <td className="p-4 sm:p-5 text-slate-600 dark:text-slate-400">2 – 3 Hours manual editing</td>
                   <td className="p-4 sm:p-5 font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50/70 dark:bg-emerald-500/10">⚡ Under 3 Seconds</td>
-                </tr>
-                <tr>
+                </motion.tr>
+                <motion.tr
+                  initial={{ opacity: 0, x: -16 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, amount: 0.08 }}
+                  transition={{ duration: 0.4, delay: 0.08 }}
+                  whileHover={{ backgroundColor: 'rgba(16, 185, 129, 0.04)' }}
+                >
                   <td className="p-4 sm:p-5 font-medium text-slate-900 dark:text-white">Monthly Retainer Cost</td>
                   <td className="p-4 sm:p-5 text-slate-600 dark:text-slate-400">₹25,000 – ₹50,000 / mo</td>
                   <td className="p-4 sm:p-5 text-slate-600 dark:text-slate-400">₹4,000 subscription + manual time</td>
                   <td className="p-4 sm:p-5 font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50/70 dark:bg-emerald-500/10">Included in DhandaGrow</td>
-                </tr>
-                <tr>
+                </motion.tr>
+                <motion.tr
+                  initial={{ opacity: 0, x: -16 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, amount: 0.08 }}
+                  transition={{ duration: 0.4, delay: 0.16 }}
+                  whileHover={{ backgroundColor: 'rgba(16, 185, 129, 0.04)' }}
+                >
                   <td className="p-4 sm:p-5 font-medium text-slate-900 dark:text-white">Hinglish &amp; Bharat Copy Nuance</td>
                   <td className="p-4 sm:p-5 text-slate-600 dark:text-slate-400">Hit or miss copywriters</td>
                   <td className="p-4 sm:p-5 text-slate-600 dark:text-slate-400">Zero (Manual typing only)</td>
                   <td className="p-4 sm:p-5 font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50/70 dark:bg-emerald-500/10">Native High-ROAS Nuance</td>
-                </tr>
-                <tr>
+                </motion.tr>
+                <motion.tr
+                  initial={{ opacity: 0, x: -16 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, amount: 0.08 }}
+                  transition={{ duration: 0.4, delay: 0.24 }}
+                  whileHover={{ backgroundColor: 'rgba(16, 185, 129, 0.04)' }}
+                >
                   <td className="p-4 sm:p-5 font-medium text-slate-900 dark:text-white">Price Slash &amp; COD Badging</td>
                   <td className="p-4 sm:p-5 text-slate-600 dark:text-slate-400">Manual revisions required</td>
                   <td className="p-4 sm:p-5 text-slate-600 dark:text-slate-400">Manual layout alignment</td>
                   <td className="p-4 sm:p-5 font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50/70 dark:bg-emerald-500/10">100% Automated Stamping</td>
-                </tr>
-                <tr>
+                </motion.tr>
+                <motion.tr
+                  initial={{ opacity: 0, x: -16 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, amount: 0.08 }}
+                  transition={{ duration: 0.4, delay: 0.32 }}
+                  whileHover={{ backgroundColor: 'rgba(16, 185, 129, 0.04)' }}
+                >
                   <td className="p-4 sm:p-5 font-medium text-slate-900 dark:text-white">1-Click Direct Lead Setup</td>
                   <td className="p-4 sm:p-5 text-slate-600 dark:text-slate-400">Complex URL tracking setup</td>
                   <td className="p-4 sm:p-5 text-slate-600 dark:text-slate-400">Not supported</td>
                   <td className="p-4 sm:p-5 font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50/70 dark:bg-emerald-500/10">Instant Pre-filled Hook</td>
-                </tr>
+                </motion.tr>
               </tbody>
             </table>
             </div>
-          </div>
+          </motion.div>
 
         </div>
       </motion.section>
@@ -850,13 +956,19 @@ export default function AIAdsPage() {
       <motion.section
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.12 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         className="py-10 sm:py-14 bg-slate-50 dark:bg-[#070b14] relative"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
-          <div className="text-center mb-6 sm:mb-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="text-center mb-6 sm:mb-8"
+          >
             <span className="text-emerald-600 dark:text-emerald-400 font-semibold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
               Engineered for High ROAS
             </span>
@@ -866,7 +978,7 @@ export default function AIAdsPage() {
             <p className="text-slate-600 dark:text-slate-400 text-sm sm:text-base max-w-2xl mx-auto mt-2.5 font-normal">
               Everything you need to launch, test, and scale winning campaigns on Meta and Google without graphic designers.
             </p>
-          </div>
+          </motion.div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[
@@ -943,9 +1055,14 @@ export default function AIAdsPage() {
                 titleHover: "group-hover:text-teal-600 dark:group-hover:text-teal-300"
               }
             ].map((feature, idx) => (
-              <div 
-                key={idx} 
-                className={`group relative overflow-hidden bg-white dark:bg-gradient-to-br dark:from-[#171d31] dark:via-[#121726] dark:to-[#0d111d] border border-slate-200 dark:border-white/10 rounded-2xl sm:rounded-3xl p-6 sm:p-7 shadow-md dark:shadow-lg hover:-translate-y-1.5 hover:shadow-xl dark:hover:shadow-2xl transition-all duration-300 ease-out ${feature.cardHover}`}
+              <motion.div
+                key={idx}
+                initial={{ opacity: 0, y: 22 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.08 }}
+                transition={{ duration: 0.45, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                whileHover={{ y: -5, scale: 1.02 }}
+                className={`group relative overflow-hidden bg-white dark:bg-gradient-to-br dark:from-[#171d31] dark:via-[#121726] dark:to-[#0d111d] border border-slate-200 dark:border-white/10 rounded-2xl sm:rounded-3xl p-6 sm:p-7 shadow-md dark:shadow-lg hover:shadow-xl dark:hover:shadow-2xl transition-all duration-300 ease-out ${feature.cardHover}`}
               >
                 <div className={`absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r ${feature.topBar} opacity-55 group-hover:opacity-100 transition-opacity duration-300`} />
                 <div className={`absolute -top-12 -right-12 w-36 h-36 rounded-full blur-3xl opacity-35 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none ${feature.glow}`} />
@@ -965,7 +1082,7 @@ export default function AIAdsPage() {
                     {feature.desc}
                   </p>
                 </div>
-              </div>
+              </motion.div>
             ))}
           </div>
 
@@ -976,27 +1093,38 @@ export default function AIAdsPage() {
       <motion.section
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.12 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         className="py-10 sm:py-14 bg-white dark:bg-[#0a0f1d] border-t border-slate-200 dark:border-emerald-500/20"
       >
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           
-          <div className="text-center mb-6 sm:mb-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.5 }}
+            className="text-center mb-6 sm:mb-8"
+          >
             <span className="text-emerald-600 dark:text-emerald-400 font-semibold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
               Common Questions
             </span>
             <h2 className="text-2xl sm:text-3xl md:text-[36px] font-semibold text-slate-900 dark:text-white tracking-tight leading-tight">
               Frequently Asked Questions
             </h2>
-          </div>
+          </motion.div>
 
           <div className="space-y-4">
             {faqs.map((faq, idx) => {
               const isOpen = openFaqIndex === idx;
               return (
-                <div 
+                <motion.div
                   key={idx}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.08 }}
+                  transition={{ duration: 0.4, delay: idx * 0.08 }}
+                  whileHover={{ y: -3 }}
                   className="bg-slate-50 dark:bg-[#0f172a] border border-slate-200 dark:border-white/10 rounded-2xl overflow-hidden transition-all"
                 >
                   <button
@@ -1009,12 +1137,23 @@ export default function AIAdsPage() {
                     <ChevronDown className={`w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
                   </button>
 
-                  {isOpen && (
-                    <div className="px-5 sm:px-6 pb-5 sm:pb-6 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-normal border-t border-slate-200 dark:border-white/5 pt-3">
-                      {faq.a}
-                    </div>
-                  )}
-                </div>
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        key="faq-body"
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                        className="overflow-hidden"
+                      >
+                        <div className="px-5 sm:px-6 pb-5 sm:pb-6 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-normal border-t border-slate-200 dark:border-white/5 pt-3">
+                          {faq.a}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </motion.div>
               );
             })}
           </div>
@@ -1029,12 +1168,19 @@ export default function AIAdsPage() {
       <motion.section
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.12 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         className="py-10 sm:py-14 bg-slate-50 dark:bg-[#070b14] relative"
       >
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-gradient-to-br from-emerald-600 via-teal-700 to-slate-900 rounded-[28px] sm:rounded-[44px] p-6 sm:p-14 text-center relative overflow-hidden shadow-2xl border border-emerald-500/30">
+          <motion.div
+            initial={{ opacity: 0, y: 24, scale: 0.98 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            whileHover={{ y: -4 }}
+            className="bg-gradient-to-br from-emerald-600 via-teal-700 to-slate-900 rounded-[28px] sm:rounded-[44px] p-6 sm:p-14 text-center relative overflow-hidden shadow-2xl border border-emerald-500/30"
+          >
             <div className="absolute top-0 right-0 w-80 h-80 bg-white/10 blur-[100px] rounded-full pointer-events-none -translate-y-1/2 translate-x-1/2" />
             <div className="absolute bottom-0 left-0 w-80 h-80 bg-emerald-500/10 blur-[100px] rounded-full pointer-events-none translate-y-1/2 -translate-x-1/2" />
             
@@ -1055,7 +1201,7 @@ export default function AIAdsPage() {
                 </Button>
               </Link>
             </div>
-          </div>
+          </motion.div>
         </div>
       </motion.section>
 

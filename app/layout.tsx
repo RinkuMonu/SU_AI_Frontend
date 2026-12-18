@@ -147,7 +147,7 @@ export default function RootLayout({
         />
         <Script
           id="fdprocessedid-hydration-guard"
-          strategy="beforeInteractive"
+          strategy="afterInteractive"
           dangerouslySetInnerHTML={{
             __html: `
               try {
@@ -220,7 +220,7 @@ export default function RootLayout({
         />
         <Script
           id="dhandagrow-theme-init"
-          strategy="beforeInteractive"
+          strategy="afterInteractive"
           dangerouslySetInnerHTML={{
             __html: `try{var t=localStorage.getItem('dhandagrow_theme');if(t==='dark'){document.documentElement.classList.add('dark');document.documentElement.classList.remove('light');}else{document.documentElement.classList.remove('dark');document.documentElement.classList.add('light');}var st=localStorage.getItem('dhandagrow_site_theme');document.documentElement.dataset.siteTheme=st==='dark'?'dark':'light';}catch(e){}`,
           }}

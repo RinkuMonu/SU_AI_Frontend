@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Navbar } from '@/components/Navbar';
@@ -383,144 +383,212 @@ export default function LeadsCRMPage() {
       <Navbar />
 
       {/* Hero Section */}
-      <section className="relative pt-24 sm:pt-28 lg:pt-28 pb-12 lg:pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto overflow-hidden">
+      <motion.section
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.45 }}
+        className="relative pt-20 sm:pt-24 lg:pt-24 pb-10 lg:pb-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto overflow-hidden"
+      >
         {/* Glow ambient background lights */}
-        <div className="absolute top-10 left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-gradient-to-tr from-teal-500/20 via-emerald-500/15 to-purple-600/20 blur-[140px] rounded-full pointer-events-none -z-10" />
-        <div className="absolute top-1/3 right-10 w-[400px] h-[400px] bg-cyan-500/15 blur-[120px] rounded-full pointer-events-none -z-10" />
+        <div className="dark:hidden absolute top-10 left-1/4 w-[600px] h-[450px] bg-gradient-to-tr from-teal-500/10 via-emerald-500/10 to-purple-600/10 blur-[140px] rounded-full pointer-events-none -z-10" />
+        <div className="dark:hidden absolute top-1/3 right-10 w-[400px] h-[400px] bg-cyan-500/10 blur-[120px] rounded-full pointer-events-none -z-10" />
 
-        <div className="text-center max-w-4xl mx-auto">
-          {/* Eyebrow badge */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0 }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-teal-500/10 border border-teal-500/30 text-teal-700 dark:text-teal-300 mb-6 backdrop-blur-md shadow-[0_0_20px_rgba(20,184,166,0.12)] dark:shadow-[0_0_20px_rgba(20,184,166,0.2)]"
-          >
-            <Bot className="w-4 h-4 text-teal-600 dark:text-teal-400 animate-pulse" />
-            <span className="text-xs font-medium uppercase tracking-wider">
-              DhandaGrow AI • Omnichannel Leads CRM
-            </span>
-            <span className="hidden sm:inline-block w-1 h-1 rounded-full bg-teal-600 dark:bg-teal-400" />
-            <span className="hidden sm:inline-block text-[11px] text-teal-700/80 dark:text-teal-200/80 font-medium">
-              6-Channel Unified Pipeline
-            </span>
-          </motion.div>
+        <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          {/* Left Column: Text & CTAs */}
+          <div className="lg:col-span-6 flex flex-col items-center lg:items-start text-center lg:text-left min-w-0">
+            {/* Eyebrow badge */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0 }}
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-teal-500/10 border border-teal-500/30 text-teal-700 dark:text-teal-300 mb-4 backdrop-blur-md shadow-[0_0_20px_rgba(20,184,166,0.12)] dark:shadow-[0_0_20px_rgba(20,184,166,0.2)] max-w-full"
+            >
+              <Bot className="w-4 h-4 text-teal-600 dark:text-teal-400 animate-pulse shrink-0" />
+              <span className="text-xs font-medium uppercase tracking-wider">
+                DhandaGrow AI • Omnichannel Leads CRM
+              </span>
+              <span className="hidden sm:inline-block w-1 h-1 rounded-full bg-teal-600 dark:bg-teal-400" />
+              <span className="hidden sm:inline-block text-[11px] text-teal-700/80 dark:text-teal-200/80 font-medium">
+                6-Channel Unified Pipeline
+              </span>
+            </motion.div>
 
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="text-3xl sm:text-5xl lg:text-6xl font-normal tracking-tight leading-[1.1] text-slate-900 dark:text-white mb-6"
-          >
-            Turn Social, Instagram, YouTube, Facebook, LinkedIn & Twitter Leads into{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-600 via-emerald-600 to-cyan-600 dark:from-teal-400 dark:via-emerald-400 dark:to-cyan-300">
-              Paid Customers.
-            </span>
-          </motion.h1>
+            <motion.h1
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.1 }}
+              className="text-2xl min-[375px]:text-[28px] sm:text-4xl lg:text-[40px] xl:text-[44px] font-semibold tracking-tight leading-[1.12] text-slate-900 dark:text-white mb-4"
+            >
+              Turn Social, Instagram, YouTube, Facebook, LinkedIn &amp; Twitter Leads into{' '}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-600 via-emerald-600 to-cyan-600 dark:from-teal-400 dark:via-emerald-400 dark:to-cyan-300">
+                Paid Customers.
+              </span>
+            </motion.h1>
 
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="text-base sm:text-xl text-slate-600 dark:text-slate-300/90 leading-relaxed mb-8 max-w-3xl mx-auto font-normal"
-          >
-            No more lost inquiries across fragmented chats and spreadsheets. Our AI automatically captures leads from Social, Instagram DMs, YouTube comments, Facebook Ads, LinkedIn B2B forms, and Twitter (X) messages, scores buyer urgency with AI, and closes deals with instant UPI checkout.
-          </motion.p>
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.2 }}
+              className="text-sm sm:text-[15px] text-slate-600 dark:text-slate-300/90 leading-relaxed mb-5 max-w-xl font-normal"
+            >
+              No more lost inquiries across fragmented chats and spreadsheets. Our AI automatically captures leads from Social, Instagram DMs, YouTube comments, Facebook Ads, LinkedIn B2B forms, and Twitter (X) messages, scores buyer urgency with AI, and closes deals with instant UPI checkout.
+            </motion.p>
 
-          {/* Social Platforms Connected Bar */}
-          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-10">
-            <span className="text-xs text-slate-500 dark:text-slate-400 font-medium mr-1">Directly Ingesting:</span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs font-medium text-emerald-700 dark:text-emerald-400">
-              <MessageCircle className="w-3.5 h-3.5" /> Social
-            </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-500/10 border border-pink-500/20 text-xs font-medium text-pink-700 dark:text-pink-400">
-              <MessageSquare className="w-3.5 h-3.5" /> Instagram
-            </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-500/10 border border-red-500/20 text-xs font-medium text-red-700 dark:text-red-400">
-              <YouTubeIcon className="w-3.5 h-3.5 text-red-600 dark:text-red-500" /> YouTube
-            </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-xs font-medium text-blue-700 dark:text-blue-400">
-              <FacebookIcon className="w-3.5 h-3.5 text-blue-600 dark:text-blue-500" /> Facebook
-            </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/20 text-xs font-medium text-sky-700 dark:text-sky-400">
-              <LinkedInIcon className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" /> LinkedIn
-            </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-200/70 dark:bg-slate-500/20 border border-slate-300 dark:border-slate-500/30 text-xs font-medium text-slate-700 dark:text-slate-200">
-              <TwitterXIcon className="w-3 h-3 text-slate-900 dark:text-white" /> Twitter (X)
-            </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-xs font-medium text-amber-700 dark:text-amber-400">
-              <Globe className="w-3.5 h-3.5" /> Website
-            </span>
+            {/* Social Platforms Connected Bar */}
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: 0.25 }}
+              className="flex flex-wrap items-center justify-center lg:justify-start gap-2 mb-6"
+            >
+              <span className="text-xs text-slate-500 dark:text-slate-400 font-medium mr-1">Directly Ingesting:</span>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                <MessageCircle className="w-3.5 h-3.5" /> Social
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-pink-500/10 border border-pink-500/20 text-xs font-medium text-pink-700 dark:text-pink-400">
+                <MessageSquare className="w-3.5 h-3.5" /> Instagram
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-500/10 border border-red-500/20 text-xs font-medium text-red-700 dark:text-red-400">
+                <YouTubeIcon className="w-3.5 h-3.5 text-red-600 dark:text-red-500" /> YouTube
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-xs font-medium text-blue-700 dark:text-blue-400">
+                <FacebookIcon className="w-3.5 h-3.5 text-blue-600 dark:text-blue-500" /> Facebook
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-500/10 border border-sky-500/20 text-xs font-medium text-sky-700 dark:text-sky-400">
+                <LinkedInIcon className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" /> LinkedIn
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-200/70 dark:bg-slate-500/20 border border-slate-300 dark:border-slate-500/30 text-xs font-medium text-slate-700 dark:text-slate-200">
+                <TwitterXIcon className="w-3 h-3 text-slate-900 dark:text-white" /> Twitter (X)
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-xs font-medium text-amber-700 dark:text-amber-400">
+                <Globe className="w-3.5 h-3.5" /> Website
+              </span>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.3 }}
+              className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 w-full sm:w-auto"
+            >
+              <Button
+                size="lg"
+                className="w-full sm:w-auto h-12 px-7 text-sm sm:text-base rounded-full text-white font-medium shadow-[0_0_30px_rgba(240,68,155,0.35)] transition-all hover:scale-[1.02] border-0 hover:opacity-95"
+                style={{
+                  background: "linear-gradient(90deg, #fc9a5d 0%, #f0449b 35%, #be32ff 70%, #7d36fa 100%)",
+                }}
+                asChild
+              >
+                <Link href="/download" className="flex items-center gap-2">
+                  Open Your Free Pipeline <ArrowRight className="w-4 h-4" />
+                </Link>
+              </Button>
+              <Button
+                size="lg"
+                variant="outline"
+                className="w-full sm:w-auto h-12 px-6 text-sm sm:text-base rounded-full border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-900 dark:text-white font-medium backdrop-blur-md"
+                onClick={() => {
+                  const el = document.getElementById('pipeline-demo');
+                  el?.scrollIntoView({ behavior: 'smooth' });
+                }}
+              >
+                <Sparkles className="w-4 h-4 text-teal-600 dark:text-teal-400 mr-2" />
+                Try Live Interactive Demo
+              </Button>
+            </motion.div>
           </div>
 
+          {/* Right Column: Theme-Matched CRM Pipeline Hero Image */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-            className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-14"
+            initial={{ opacity: 0, x: 24 }}
+            animate={{ opacity: 1, x: 0, y: [0, -8, 0] }}
+            transition={{
+              opacity: { duration: 0.55 },
+              x: { duration: 0.55, ease: [0.22, 1, 0.36, 1] },
+              y: { duration: 5.5, repeat: Infinity, ease: 'easeInOut' },
+            }}
+            className="lg:col-span-6 relative min-w-0"
           >
-            <Button
-              size="lg"
-              className="w-full sm:w-auto h-14 px-9 text-base rounded-full text-white font-medium shadow-[0_0_35px_rgba(240,68,155,0.4)] transition-all hover:scale-[1.02] border-0 hover:opacity-95"
-              style={{
-                background: "linear-gradient(90deg, #fc9a5d 0%, #f0449b 35%, #be32ff 70%, #7d36fa 100%)",
-              }}
-              asChild
-            >
-              <Link href="/download" className="flex items-center gap-2">
-                Open Your Free Pipeline <ArrowRight className="w-4 h-4" />
-              </Link>
-            </Button>
-            <Button
-              size="lg"
-              variant="outline"
-              className="w-full sm:w-auto h-14 px-8 text-base rounded-full border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-900 dark:text-white font-medium backdrop-blur-md"
-              onClick={() => {
-                const el = document.getElementById('pipeline-demo');
-                el?.scrollIntoView({ behavior: 'smooth' });
-              }}
-            >
-              <Sparkles className="w-4 h-4 text-teal-600 dark:text-teal-400 mr-2" />
-              Try Live Interactive Demo
-            </Button>
-          </motion.div>
-
-          {/* Stats Bar */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.4 }}
-            className="grid grid-cols-2 md:grid-cols-4 gap-0 sm:gap-2 p-3 sm:p-5 rounded-2xl bg-white/90 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800/80 backdrop-blur-xl max-w-4xl mx-auto shadow-xl dark:shadow-2xl"
-          >
-            <div className="flex flex-col items-center justify-center p-3 border-r border-b md:border-b-0 border-slate-200 dark:border-slate-800/80">
-              <span className="text-xl sm:text-3xl font-medium text-slate-900 dark:text-white tracking-tight">0 Sec</span>
-              <span className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium text-center">AI Instant Lead Response</span>
-            </div>
-            <div className="flex flex-col items-center justify-center p-3 border-b md:border-b-0 md:border-r border-slate-200 dark:border-slate-800/80">
-              <span className="text-xl sm:text-3xl font-medium text-teal-600 dark:text-teal-400 tracking-tight">3.8x</span>
-              <span className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium text-center">Higher Lead-to-Sale Rate</span>
-            </div>
-            <div className="flex flex-col items-center justify-center p-3 border-r border-slate-200 dark:border-slate-800/80">
-              <span className="text-xl sm:text-3xl font-medium text-emerald-600 dark:text-emerald-400 tracking-tight">6 Channels</span>
-              <span className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium text-center">All Social Media Ingestion</span>
-            </div>
-            <div className="flex flex-col items-center justify-center p-3">
-              <span className="text-xl sm:text-3xl font-medium text-cyan-600 dark:text-cyan-300 tracking-tight">₹18.4L+</span>
-              <span className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium text-center">Monthly Won Revenue</span>
+            <div className="relative group flex items-center justify-center lg:scale-105">
+              <img
+                src="/images/crm-hero.jpg"
+                alt="DhandaGrow AI Omnichannel CRM Leads Pipeline with AI Scoring and UPI Checkout"
+                className="w-full h-auto object-contain mix-blend-multiply group-hover:scale-[1.015] transition-transform duration-500 select-none dark:hidden"
+              />
+              <img
+                src="/images/crm-hero-dark.jpg"
+                alt="DhandaGrow AI Omnichannel CRM Leads Pipeline with AI Scoring and UPI Checkout"
+                className="hidden dark:block w-full h-auto object-contain rounded-2xl group-hover:scale-[1.015] transition-transform duration-500 select-none"
+              />
             </div>
           </motion.div>
         </div>
+
+        {/* Stats Bar */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.4 }}
+          className="mt-10 grid grid-cols-2 md:grid-cols-4 gap-0 sm:gap-2 p-3 sm:p-5 rounded-2xl bg-white/90 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800/80 backdrop-blur-xl max-w-5xl mx-auto shadow-xl dark:shadow-2xl"
+        >
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.4, delay: 0 }}
+            whileHover={{ y: -4 }}
+            className="flex flex-col items-center justify-center p-3 border-r border-b md:border-b-0 border-slate-200 dark:border-slate-800/80"
+          >
+            <span className="text-xl sm:text-3xl font-medium text-slate-900 dark:text-white tracking-tight">0 Sec</span>
+            <span className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium text-center">AI Instant Lead Response</span>
+          </motion.div>
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.4, delay: 0.08 }}
+            whileHover={{ y: -4 }}
+            className="flex flex-col items-center justify-center p-3 border-b md:border-b-0 md:border-r border-slate-200 dark:border-slate-800/80"
+          >
+            <span className="text-xl sm:text-3xl font-medium text-teal-600 dark:text-teal-400 tracking-tight">3.8x</span>
+            <span className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium text-center">Higher Lead-to-Sale Rate</span>
+          </motion.div>
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.4, delay: 0.16 }}
+            whileHover={{ y: -4 }}
+            className="flex flex-col items-center justify-center p-3 border-r border-slate-200 dark:border-slate-800/80"
+          >
+            <span className="text-xl sm:text-3xl font-medium text-emerald-600 dark:text-emerald-400 tracking-tight">6 Channels</span>
+            <span className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium text-center">All Social Media Ingestion</span>
+          </motion.div>
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.4, delay: 0.24 }}
+            whileHover={{ y: -4 }}
+            className="flex flex-col items-center justify-center p-3"
+          >
+            <span className="text-xl sm:text-3xl font-medium text-cyan-600 dark:text-cyan-300 tracking-tight">₹18.4L+</span>
+            <span className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium text-center">Monthly Won Revenue</span>
+          </motion.div>
+        </motion.div>
 
         {/* View Switcher Tabs */}
         <motion.div
           id="pipeline-demo"
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
+          viewport={{ once: true, amount: 0.08 }}
           transition={{ duration: 0.5 }}
           className="mt-10 sm:mt-16 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 sm:gap-3 max-w-sm sm:max-w-none mx-auto"
         >
-          <button
+          <motion.button
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.97 }}
             onClick={() => setActiveTab('simulator')}
             className={`px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium flex items-center justify-center gap-2 whitespace-nowrap transition-all cursor-pointer ${
               activeTab === 'simulator'
@@ -530,8 +598,10 @@ export default function LeadsCRMPage() {
           >
             <Sparkles className="w-4 h-4 shrink-0" />
             <span>Interactive Live Pipeline Simulator</span>
-          </button>
-          <button
+          </motion.button>
+          <motion.button
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.97 }}
             onClick={() => setActiveTab('dashboard')}
             className={`px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium flex items-center justify-center gap-2 whitespace-nowrap transition-all cursor-pointer ${
               activeTab === 'dashboard'
@@ -541,11 +611,25 @@ export default function LeadsCRMPage() {
           >
             <Eye className="w-4 h-4 shrink-0" />
             <span>HD SaaS Dashboard Preview</span>
-          </button>
+          </motion.button>
         </motion.div>
 
         {/* Main Showcase Container */}
-        <div className="mt-8 relative rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/80 shadow-2xl dark:shadow-[0_25px_60px_-15px_rgba(0,0,0,0.8)] overflow-hidden backdrop-blur-2xl">
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.08 }}
+          transition={{ duration: 0.5 }}
+          className="mt-8 relative rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950/80 shadow-2xl dark:shadow-[0_25px_60px_-15px_rgba(0,0,0,0.8)] overflow-hidden backdrop-blur-2xl"
+        >
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeTab}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.25 }}
+            >
           {activeTab === 'dashboard' ? (
             /* HD Image View */
             <div className="p-4 sm:p-8 flex flex-col items-center">
@@ -692,8 +776,9 @@ export default function LeadsCRMPage() {
                             {stageLeads.map(lead => {
                               const isSelected = selectedLead.id === lead.id;
                               return (
-                                <div
+                                <motion.div
                                   key={lead.id}
+                                  whileHover={{ y: -3 }}
                                   onClick={() => setSelectedLead(lead)}
                                   className={`p-3 rounded-xl border transition-all cursor-pointer relative group flex flex-col justify-between ${
                                     isSelected
@@ -743,14 +828,14 @@ export default function LeadsCRMPage() {
                                         Receipt Sent <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                                       </span>
                                     ) : (
-                                      <span className="text-[10px] text-slate-500 dark:text-slate-400 group-hover:text-teal-600 dark:group-hover:text-teal-400 flex items-center gap-1 whitespace-nowrap transition-colors">
-                                        View details <ChevronRight className="w-3 h-3" />
-                                      </span>
-                                    )}
-                                  </div>
-                                </div>
-                              );
-                            })}
+                                        <span className="text-[10px] text-slate-500 dark:text-slate-400 group-hover:text-teal-600 dark:group-hover:text-teal-400 flex items-center gap-1 whitespace-nowrap transition-colors">
+                                          View details <ChevronRight className="w-3 h-3" />
+                                        </span>
+                                      )}
+                                    </div>
+                                  </motion.div>
+                                );
+                              })}
 
                             {stageLeads.length === 0 && (
                               <div className="p-4 rounded-xl border border-dashed border-slate-300 dark:border-slate-800 text-center text-xs text-slate-500 bg-slate-50 dark:bg-slate-900/30">
@@ -911,19 +996,28 @@ export default function LeadsCRMPage() {
               </div>
             </div>
           )}
-        </div>
-      </section>
+            </motion.div>
+          </AnimatePresence>
+        </motion.div>
+      </motion.section>
 
       {/* Omnichannel Conversion Funnel Visual Section */}
-      <section className="py-20 lg:py-28 bg-slate-50 dark:bg-[#090E1A] border-y border-slate-200 dark:border-slate-800 relative">
+      <motion.section
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.08 }}
+        transition={{ duration: 0.5, ease: 'easeOut' }}
+        className="py-20 lg:py-28 bg-slate-50 dark:bg-[#090E1A] border-y border-slate-200 dark:border-slate-800 relative"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-16">
             {/* Visual Funnel Graphic */}
             <motion.div
               initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
+              viewport={{ once: true, amount: 0.08 }}
               transition={{ duration: 0.5 }}
+              whileHover={{ y: -4 }}
               className="w-full lg:w-1/2 relative"
             >
               <div className="relative rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-xl dark:shadow-2xl group">
@@ -946,7 +1040,7 @@ export default function LeadsCRMPage() {
               <motion.div
                 initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
+                viewport={{ once: true, amount: 0.08 }}
                 transition={{ duration: 0.5 }}
               >
                 <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-teal-500/10 border border-teal-500/20 text-teal-700 dark:text-teal-400 text-xs font-medium uppercase tracking-wider mb-4">
@@ -964,8 +1058,9 @@ export default function LeadsCRMPage() {
                 <motion.div
                   initial={{ opacity: 0, y: 24 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.15 }}
-                  transition={{ duration: 0.5, delay: 0 }}
+                  viewport={{ once: true, amount: 0.08 }}
+                  transition={{ duration: 0.4, delay: 0 }}
+                  whileHover={{ y: -5 }}
                   className="flex gap-4 p-4 rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none"
                 >
                   <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center justify-center shrink-0">
@@ -982,8 +1077,9 @@ export default function LeadsCRMPage() {
                 <motion.div
                   initial={{ opacity: 0, y: 24 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.15 }}
-                  transition={{ duration: 0.5, delay: 0.08 }}
+                  viewport={{ once: true, amount: 0.08 }}
+                  transition={{ duration: 0.4, delay: 0.08 }}
+                  whileHover={{ y: -5 }}
                   className="flex gap-4 p-4 rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none"
                 >
                   <div className="w-10 h-10 rounded-xl bg-teal-500/10 text-teal-600 dark:text-teal-400 border border-teal-500/20 flex items-center justify-center shrink-0">
@@ -1000,8 +1096,9 @@ export default function LeadsCRMPage() {
                 <motion.div
                   initial={{ opacity: 0, y: 24 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.15 }}
-                  transition={{ duration: 0.5, delay: 0.16 }}
+                  viewport={{ once: true, amount: 0.08 }}
+                  transition={{ duration: 0.4, delay: 0.16 }}
+                  whileHover={{ y: -5 }}
                   className="flex gap-4 p-4 rounded-xl bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 shadow-sm dark:shadow-none"
                 >
                   <div className="w-10 h-10 rounded-xl bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-500/20 flex items-center justify-center shrink-0">
@@ -1018,15 +1115,21 @@ export default function LeadsCRMPage() {
             </div>
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* 6 AI Superpowers Grid */}
-      <section className="py-20 lg:py-28 bg-white dark:bg-[#070B14]">
+      <motion.section
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.08 }}
+        transition={{ duration: 0.5, ease: 'easeOut' }}
+        className="py-20 lg:py-28 bg-white dark:bg-[#070B14]"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
+            viewport={{ once: true, amount: 0.08 }}
             transition={{ duration: 0.5 }}
             className="text-center max-w-3xl mx-auto mb-16"
           >
@@ -1140,8 +1243,9 @@ export default function LeadsCRMPage() {
                   key={card.title}
                   initial={{ opacity: 0, y: 24 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.15 }}
-                  transition={{ duration: 0.5, delay: index * 0.08 }}
+                  viewport={{ once: true, amount: 0.08 }}
+                  transition={{ duration: 0.4, delay: index * 0.08 }}
+                  whileHover={{ y: -5 }}
                   className={`group relative overflow-hidden flex flex-col justify-between p-7 rounded-3xl bg-white dark:bg-gradient-to-br dark:from-[#171d31] dark:via-[#121726] dark:to-[#0d111d] border shadow-md dark:shadow-lg hover:-translate-y-1.5 hover:shadow-xl dark:hover:shadow-2xl transition-all duration-300 ease-out text-left ${card.cardClass}`}
                 >
                   <div className={`absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r ${card.topBar} opacity-75 dark:opacity-55 group-hover:opacity-100 transition-opacity duration-300`} />
@@ -1176,20 +1280,26 @@ export default function LeadsCRMPage() {
             })}
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* Interactive ROI / Revenue Recovery Calculator */}
-      <section className="py-20 lg:py-28 bg-slate-50 dark:bg-[#0A101D] border-t border-slate-200 dark:border-slate-800">
+      <motion.section
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.08 }}
+        transition={{ duration: 0.5, ease: 'easeOut' }}
+        className="py-20 lg:py-28 bg-slate-50 dark:bg-[#0A101D] border-t border-slate-200 dark:border-slate-800"
+      >
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
+            viewport={{ once: true, amount: 0.08 }}
             transition={{ duration: 0.5 }}
             className="text-center mb-12"
           >
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-teal-500/10 border border-teal-500/20 text-teal-700 dark:text-teal-300 text-xs font-medium uppercase tracking-wider mb-4">
-              <DollarSign className="w-4 h-4" /> ROI Calculator
+              <DollarSign className="w-4 h-4 animate-pulse" /> ROI Calculator
             </div>
             <h2 className="text-3xl sm:text-4xl font-normal text-slate-900 dark:text-white tracking-tight mb-4">
               How Much Revenue Are You Leaving on the Table?
@@ -1202,7 +1312,7 @@ export default function LeadsCRMPage() {
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
+            viewport={{ once: true, amount: 0.08 }}
             transition={{ duration: 0.5, delay: 0.08 }}
             className="p-6 sm:p-10 rounded-3xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 shadow-xl dark:shadow-2xl backdrop-blur-xl grid grid-cols-1 md:grid-cols-12 gap-8"
           >
@@ -1315,15 +1425,21 @@ export default function LeadsCRMPage() {
             </div>
           </motion.div>
         </div>
-      </section>
+      </motion.section>
 
       {/* Comparison: Excel & Old CRMs vs DhandaGrow AI Lead CRM */}
-      <section className="py-20 lg:py-28 bg-white dark:bg-[#070B14] border-t border-slate-200 dark:border-slate-800">
+      <motion.section
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.08 }}
+        transition={{ duration: 0.5, ease: 'easeOut' }}
+        className="py-20 lg:py-28 bg-white dark:bg-[#070B14] border-t border-slate-200 dark:border-slate-800"
+      >
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
+            viewport={{ once: true, amount: 0.08 }}
             transition={{ duration: 0.5 }}
             className="text-center max-w-3xl mx-auto mb-16"
           >
@@ -1341,7 +1457,7 @@ export default function LeadsCRMPage() {
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
+            viewport={{ once: true, amount: 0.08 }}
             transition={{ duration: 0.5, delay: 0.08 }}
             className="overflow-x-auto"
           >
@@ -1391,25 +1507,31 @@ export default function LeadsCRMPage() {
             </table>
           </motion.div>
         </div>
-      </section>
+      </motion.section>
 
       {/* Feature Showcase & Expansion Sections */}
       <FeatureShowcaseSection feature="crm" />
       <FeatureExpansionSections feature="crm" />
 
       {/* Bottom CTA */}
-      <section className="py-24 bg-gradient-to-b from-slate-50 to-white dark:from-[#070B14] dark:to-[#04070D] text-center text-slate-900 dark:text-white relative overflow-hidden">
+      <motion.section
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.08 }}
+        transition={{ duration: 0.5, ease: 'easeOut' }}
+        className="py-24 bg-gradient-to-b from-slate-50 to-white dark:from-[#070B14] dark:to-[#04070D] text-center text-slate-900 dark:text-white relative overflow-hidden"
+      >
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-teal-500/10 blur-[150px] rounded-full pointer-events-none -z-10" />
 
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
+          viewport={{ once: true, amount: 0.08 }}
           transition={{ duration: 0.5 }}
           className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8"
         >
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/10 border border-teal-500/20 text-teal-700 dark:text-teal-400 text-xs font-medium uppercase tracking-wider mb-6">
-            <Sparkles className="w-3.5 h-3.5" /> Start Free Today
+            <Sparkles className="w-3.5 h-3.5 animate-pulse" /> Start Free Today
           </div>
           <h2 className="text-2xl sm:text-4xl lg:text-5xl font-normal tracking-tight mb-5 leading-tight">
             Stop Losing Sales in Your DMs &amp; Comments. Start Closing Them with AI.
@@ -1438,7 +1560,7 @@ export default function LeadsCRMPage() {
             </Button>
           </div>
         </motion.div>
-      </section>
+      </motion.section>
 
       <Footer />
     </main>

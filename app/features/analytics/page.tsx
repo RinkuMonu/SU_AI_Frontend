@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useSyncExternalStore } from 'react';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Navbar } from '@/components/Navbar';
@@ -199,125 +199,144 @@ export default function AnalyticsPage() {
       <Navbar />
 
       {/* Hero Section */}
-      <section className="relative pt-24 sm:pt-28 lg:pt-28 pb-12 lg:pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-center overflow-hidden">
+      <motion.section
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.45 }}
+        className="relative pt-24 sm:pt-28 lg:pt-28 pb-10 lg:pb-14 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto overflow-hidden"
+      >
         {/* Glow Effects */}
         <div className="absolute top-1/4 left-1/4 w-[320px] sm:w-[500px] h-[320px] sm:h-[500px] bg-cyan-500/10 dark:bg-cyan-600/15 blur-[140px] rounded-full pointer-events-none -translate-x-1/2 -translate-y-1/2" />
         <div className="absolute top-1/3 right-1/4 w-[300px] sm:w-[480px] h-[300px] sm:h-[480px] bg-purple-500/10 dark:bg-purple-600/15 blur-[130px] rounded-full pointer-events-none translate-x-1/2 -translate-y-1/2" />
 
-        <div className="relative z-10 max-w-4xl mx-auto">
+        <div className="relative z-10 grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          {/* Left Column: Hero Content */}
+          <div className="lg:col-span-6 flex flex-col items-center lg:items-start text-center lg:text-left min-w-0">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0 }}
+              className="inline-flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 rounded-full bg-cyan-50 dark:bg-cyan-500/10 border border-cyan-200 dark:border-cyan-500/30 text-cyan-700 dark:text-cyan-400 text-[11px] sm:text-xs font-medium uppercase tracking-wider mb-4 sm:mb-5 shadow-sm"
+            >
+              <TrendingUp className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-cyan-600 dark:text-cyan-400 shrink-0 animate-pulse" />
+              <span>AI Marketing Visual Analytics</span>
+              <span className="bg-gradient-to-r from-cyan-600 to-purple-600 text-white text-[10px] font-medium px-2 py-0.5 rounded-full whitespace-nowrap">
+                OpenAI GPT-4.1 Engine
+              </span>
+            </motion.div>
+
+            <motion.h1
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.1 }}
+              className="text-2xl min-[375px]:text-[28px] sm:text-4xl lg:text-[42px] xl:text-[44px] font-semibold tracking-tight text-slate-900 dark:text-white leading-[1.14] mb-4"
+            >
+              Stop guessing your marketing.{' '}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-600 via-blue-600 to-purple-600 dark:from-cyan-400 dark:via-blue-400 dark:to-purple-400">
+                See every lead &amp; revenue spike in real-time.
+              </span>
+            </motion.h1>
+
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.2 }}
+              className="text-sm sm:text-[15px] text-slate-600 dark:text-slate-300 leading-relaxed font-normal mb-5 max-w-xl"
+            >
+              One unified intelligence cockpit tailored for Indian businesses. Monitor AI content velocity across Reels, Posts &amp; Photoshoots, track Product catalogue conversions, and get predictive AI recommendations on peak posting times and festival campaigns.
+            </motion.p>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.3 }}
+              className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center lg:justify-start gap-3 w-full sm:w-auto max-w-md sm:max-w-none"
+            >
+              <Button size="lg" className="w-full sm:w-auto h-12 px-6 text-sm sm:text-base rounded-full bg-gradient-to-r from-cyan-600 via-blue-600 to-purple-600 hover:from-cyan-700 hover:to-purple-700 text-white font-medium shadow-xl shadow-cyan-500/25 border-0 flex items-center justify-center gap-2 transition-transform hover:scale-105" asChild>
+                <Link href={ctaHref}>
+                  <BarChart3 className="w-4 h-4 shrink-0" /> Launch Analytics Free
+                </Link>
+              </Button>
+              <Button size="lg" variant="outline" className="w-full sm:w-auto h-12 px-6 text-sm sm:text-base rounded-full border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/60 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-900 dark:text-white font-medium" asChild>
+                <a href="#interactive-analytics-cockpit">
+                  Explore Live Demo Cockpit <Sparkles className="w-4 h-4 ml-1.5 text-cyan-600 dark:text-cyan-400 shrink-0" />
+                </a>
+              </Button>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.4 }}
+              className="mt-5 flex flex-wrap items-center justify-center lg:justify-start gap-x-4 gap-y-2 text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 font-medium"
+            >
+              <span className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" /> AI Marketing Health Score (0-100)</span>
+              <span className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400 shrink-0" /> Instagram &amp; Facebook Lead Attribution</span>
+              <span className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" /> Automated Festival Spike Alerts</span>
+            </motion.div>
+          </div>
+
+          {/* Right Column: Compact Visual Dashboard Frame */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0 }}
-            className="inline-flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 rounded-full bg-cyan-50 dark:bg-cyan-500/10 border border-cyan-200 dark:border-cyan-500/30 text-cyan-700 dark:text-cyan-400 text-[11px] sm:text-xs font-medium uppercase tracking-wider mb-5 sm:mb-6 shadow-sm"
+            initial={{ opacity: 0, x: 24 }}
+            animate={{ opacity: 1, x: 0, y: [0, -8, 0] }}
+            transition={{
+              opacity: { duration: 0.55 },
+              x: { duration: 0.55, ease: [0.22, 1, 0.36, 1] },
+              y: { duration: 5.5, repeat: Infinity, ease: 'easeInOut' },
+            }}
+            className="lg:col-span-6 relative min-w-0"
           >
-            <TrendingUp className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-cyan-600 dark:text-cyan-400 shrink-0" />
-            <span>AI Marketing Visual Analytics</span>
-            <span className="bg-gradient-to-r from-cyan-600 to-purple-600 text-white text-[10px] font-medium px-2 py-0.5 rounded-full whitespace-nowrap">
-              OpenAI GPT-4.1 Engine
-            </span>
-          </motion.div>
+            <div className="relative rounded-2xl border border-cyan-200 dark:border-cyan-500/30 bg-white dark:bg-[#0B0F19] p-2 shadow-xl dark:shadow-2xl shadow-slate-200/70 dark:shadow-cyan-950/40">
+              <div className="relative aspect-[16/10] w-full rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800/80">
+                <Image
+                  src="/images/business-analytics-dashboard.jpg"
+                  alt="DhandaGrow AI Business Analytics Cockpit"
+                  fill
+                  className="object-cover"
+                  priority
+                />
+                <div className="hidden sm:block absolute inset-0 bg-gradient-to-t from-slate-900/60 dark:from-[#0A0D14]/80 via-transparent to-transparent" />
+              </div>
 
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="text-2xl min-[375px]:text-[28px] sm:text-4xl lg:text-[48px] font-semibold tracking-tight text-slate-900 dark:text-white leading-[1.15] mb-4 sm:mb-5"
-          >
-            Stop guessing your marketing.{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-600 via-blue-600 to-purple-600 dark:from-cyan-400 dark:via-blue-400 dark:to-purple-400">
-              See every lead &amp; revenue spike in real-time.
-            </span>
-          </motion.h1>
-
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="text-sm sm:text-base md:text-[17px] text-slate-600 dark:text-slate-300 leading-relaxed font-normal mb-7 sm:mb-9 max-w-3xl mx-auto"
-          >
-            One unified intelligence cockpit tailored for Indian businesses. Monitor AI content velocity across Reels, Posts &amp; Photoshoots, track Product catalogue conversions, and get predictive AI recommendations on peak posting times and festival campaigns.
-          </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-            className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 max-w-md sm:max-w-none mx-auto"
-          >
-            <Button size="lg" className="w-full sm:w-auto h-12 sm:h-14 px-7 sm:px-9 text-sm sm:text-base rounded-full bg-gradient-to-r from-cyan-600 via-blue-600 to-purple-600 hover:from-cyan-700 hover:to-purple-700 text-white font-medium shadow-xl shadow-cyan-500/25 border-0 flex items-center justify-center gap-2 transition-transform hover:scale-105" asChild>
-              <Link href={ctaHref}>
-                <BarChart3 className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" /> Launch Analytics Free
-              </Link>
-            </Button>
-            <Button size="lg" variant="outline" className="w-full sm:w-auto h-12 sm:h-14 px-6 sm:px-8 text-sm sm:text-base rounded-full border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/60 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-900 dark:text-white font-medium" asChild>
-              <a href="#interactive-analytics-cockpit">
-                Explore Live Demo Cockpit <Sparkles className="w-4 h-4 ml-2 text-cyan-600 dark:text-cyan-400 shrink-0" />
-              </a>
-            </Button>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.4 }}
-            className="mt-7 sm:mt-10 flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 font-medium"
-          >
-            <span className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-600 dark:text-emerald-400 shrink-0" /> AI Marketing Health Score (0-100)</span>
-            <span className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-cyan-600 dark:text-cyan-400 shrink-0" /> Instagram &amp; Facebook Lead Attribution</span>
-            <span className="flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-purple-600 dark:text-purple-400 shrink-0" /> Automated Festival Spike Alerts</span>
+              {/* Compact Floating Badge */}
+              <div className="mt-2 sm:mt-0 sm:absolute sm:bottom-4 sm:left-4 sm:right-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white/95 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200 dark:border-white/10 shadow-lg dark:shadow-none px-3 py-2.5 rounded-xl">
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className="w-7 h-7 rounded-lg bg-cyan-50 dark:bg-cyan-500/20 text-cyan-600 dark:text-cyan-400 flex items-center justify-center border border-cyan-200 dark:border-cyan-500/30 shrink-0">
+                    <Activity className="w-3.5 h-3.5 animate-pulse" />
+                  </div>
+                  <div className="text-left min-w-0">
+                    <p className="text-[9px] text-slate-500 dark:text-slate-400 font-semibold uppercase tracking-wider">Live Marketing Intelligence</p>
+                    <p className="text-[11px] font-medium text-slate-900 dark:text-white truncate">1.8M+ Reel Views &amp; ₹12.4L+ Revenue</p>
+                  </div>
+                </div>
+                <span
+                  aria-hidden="true"
+                  className="inline-flex items-center justify-center rounded-full bg-cyan-500 text-slate-950 font-semibold text-[10px] h-7 px-3 shrink-0 select-none self-start sm:self-auto"
+                >
+                  Connect <ArrowRight className="w-3 h-3 ml-1" />
+                </span>
+              </div>
+            </div>
           </motion.div>
         </div>
-
-        {/* Featured Visual Dashboard Frame */}
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.55 }}
-          className="mt-10 sm:mt-14 relative max-w-5xl mx-auto rounded-2xl sm:rounded-3xl border border-cyan-200 dark:border-cyan-500/30 bg-white dark:bg-[#0B0F19] p-2.5 sm:p-3 shadow-xl dark:shadow-2xl shadow-slate-200/70 dark:shadow-cyan-950/40"
-        >
-          <div className="relative aspect-[16/9] w-full rounded-xl sm:rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800/80">
-            <Image
-              src="/images/business-analytics-dashboard.jpg"
-              alt="DhandaGrow AI Business Analytics Cockpit"
-              fill
-              className="object-cover"
-              priority
-            />
-            {/* Overlay Gradient */}
-            <div className="hidden sm:block absolute inset-0 bg-gradient-to-t from-slate-900/60 dark:from-[#0A0D14]/80 via-transparent to-transparent" />
-          </div>
-
-          {/* Live Floating Badge (below image on mobile, floating overlay on sm+) */}
-          <div className="mt-2.5 sm:mt-0 sm:absolute sm:bottom-6 sm:left-6 sm:right-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white/95 dark:bg-slate-900/90 backdrop-blur-md border border-slate-200 dark:border-white/10 shadow-lg dark:shadow-none p-3 sm:p-4 rounded-xl sm:rounded-2xl">
-            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-cyan-50 dark:bg-cyan-500/20 text-cyan-600 dark:text-cyan-400 flex items-center justify-center border border-cyan-200 dark:border-cyan-500/30 shrink-0">
-                <Activity className="w-4 h-4 sm:w-5 sm:h-5 animate-pulse" />
-              </div>
-              <div className="text-left min-w-0">
-                <p className="text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 font-medium uppercase tracking-wider">Live Marketing Intelligence</p>
-                <p className="text-xs sm:text-sm font-medium text-slate-900 dark:text-white leading-snug">Tracking 1.8M+ Short-Form Reel Views &amp; ₹12.4L+ Customer Revenue</p>
-              </div>
-            </div>
-            <div
-              aria-hidden="true"
-              className="inline-flex items-center justify-center rounded-full bg-cyan-500 text-slate-950 font-medium text-xs h-8 sm:h-9 px-4 shrink-0 select-none pointer-events-none cursor-default self-start sm:self-auto"
-            >
-              Connect Your Business <ArrowRight className="w-3.5 h-3.5 ml-1" />
-            </div>
-          </div>
-        </motion.div>
-      </section>
+      </motion.section>
 
       {/* Interactive Analytics Cockpit Simulator */}
-      <section id="interactive-analytics-cockpit" className="py-14 md:py-20 bg-slate-50 dark:bg-[#0E131F] border-y border-slate-200 dark:border-slate-800/80">
+      <motion.section
+        id="interactive-analytics-cockpit"
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.08 }}
+        transition={{ duration: 0.5, ease: 'easeOut' }}
+        className="py-14 md:py-20 bg-slate-50 dark:bg-[#0E131F] border-y border-slate-200 dark:border-slate-800/80"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
+            viewport={{ once: true, amount: 0.08 }}
             transition={{ duration: 0.5 }}
             className="text-center max-w-3xl mx-auto mb-8 sm:mb-12"
           >
@@ -342,8 +361,10 @@ export default function AnalyticsPage() {
                   key={preset.id}
                   initial={{ opacity: 0, y: 24 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.15 }}
+                  viewport={{ once: true, amount: 0.08 }}
                   transition={{ duration: 0.4, delay: index * 0.08 }}
+                  whileHover={{ y: -3, scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
                   onClick={() => setSelectedPresetId(preset.id)}
                   className={`flex items-center gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl sm:rounded-2xl font-medium text-xs sm:text-sm transition-all duration-200 border cursor-pointer ${
                     isSelected
@@ -362,7 +383,7 @@ export default function AnalyticsPage() {
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
+            viewport={{ once: true, amount: 0.08 }}
             transition={{ duration: 0.5 }}
             className="rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B0F19] shadow-xl dark:shadow-2xl p-3.5 sm:p-6 space-y-5 sm:space-y-6"
           >
@@ -415,10 +436,26 @@ export default function AnalyticsPage() {
             </div>
 
             {/* 5-Column Content Velocity Cards */}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={`${selectedPresetId}-${timeRange}`}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.25 }}
+                className="space-y-5 sm:space-y-6"
+              >
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3.5">
               
               {/* Reels Card */}
-              <div className="p-3 sm:p-4 rounded-2xl bg-gradient-to-br from-white to-pink-50/70 dark:from-[#121726] dark:to-[#F0449B]/10 border border-slate-200 dark:border-slate-800 hover:border-[#F0449B]/40 transition-all text-left group">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.08 }}
+                transition={{ duration: 0.4, delay: 0 }}
+                whileHover={{ y: -5 }}
+                className="p-3 sm:p-4 rounded-2xl bg-gradient-to-br from-white to-pink-50/70 dark:from-[#121726] dark:to-[#F0449B]/10 border border-slate-200 dark:border-slate-800 hover:border-[#F0449B]/40 transition-all text-left group"
+              >
                 <div className="flex items-center justify-between gap-1.5">
                   <span className="text-[10px] sm:text-[11px] font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Short Reels</span>
                   <div className="p-1.5 rounded-lg bg-[#F0449B]/15 dark:bg-[#F0449B]/20 text-[#F0449B] group-hover:scale-110 transition-transform shrink-0">
@@ -432,10 +469,17 @@ export default function AnalyticsPage() {
                   <span>Viral Short-Form</span>
                   <span className="text-emerald-600 dark:text-emerald-400 font-medium">+28% MoM</span>
                 </div>
-              </div>
+              </motion.div>
 
               {/* Social Posts Card */}
-              <div className="p-3 sm:p-4 rounded-2xl bg-gradient-to-br from-white to-purple-50/70 dark:from-[#121726] dark:to-[#BE32FF]/10 border border-slate-200 dark:border-slate-800 hover:border-[#BE32FF]/40 transition-all text-left group">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.08 }}
+                transition={{ duration: 0.4, delay: 0.08 }}
+                whileHover={{ y: -5 }}
+                className="p-3 sm:p-4 rounded-2xl bg-gradient-to-br from-white to-purple-50/70 dark:from-[#121726] dark:to-[#BE32FF]/10 border border-slate-200 dark:border-slate-800 hover:border-[#BE32FF]/40 transition-all text-left group"
+              >
                 <div className="flex items-center justify-between gap-1.5">
                   <span className="text-[10px] sm:text-[11px] font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Branded Posts</span>
                   <div className="p-1.5 rounded-lg bg-[#BE32FF]/15 dark:bg-[#BE32FF]/20 text-[#BE32FF] group-hover:scale-110 transition-transform shrink-0">
@@ -449,10 +493,17 @@ export default function AnalyticsPage() {
                   <span>Feed Creatives</span>
                   <span className="text-emerald-600 dark:text-emerald-400 font-medium">+18% MoM</span>
                 </div>
-              </div>
+              </motion.div>
 
               {/* Photoshoots Card */}
-              <div className="p-3 sm:p-4 rounded-2xl bg-gradient-to-br from-white to-orange-50/70 dark:from-[#121726] dark:to-[#FC9A5D]/10 border border-slate-200 dark:border-slate-800 hover:border-[#FC9A5D]/40 transition-all text-left group">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.08 }}
+                transition={{ duration: 0.4, delay: 0.16 }}
+                whileHover={{ y: -5 }}
+                className="p-3 sm:p-4 rounded-2xl bg-gradient-to-br from-white to-orange-50/70 dark:from-[#121726] dark:to-[#FC9A5D]/10 border border-slate-200 dark:border-slate-800 hover:border-[#FC9A5D]/40 transition-all text-left group"
+              >
                 <div className="flex items-center justify-between gap-1.5">
                   <span className="text-[10px] sm:text-[11px] font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">AI Photoshoots</span>
                   <div className="p-1.5 rounded-lg bg-[#FC9A5D]/15 dark:bg-[#FC9A5D]/20 text-[#FC9A5D] group-hover:scale-110 transition-transform shrink-0">
@@ -466,10 +517,17 @@ export default function AnalyticsPage() {
                   <span>Studio Sets</span>
                   <span className="text-emerald-600 dark:text-emerald-400 font-medium">+34% MoM</span>
                 </div>
-              </div>
+              </motion.div>
 
               {/* Generative Images */}
-              <div className="p-3 sm:p-4 rounded-2xl bg-gradient-to-br from-white to-emerald-50/70 dark:from-[#121726] dark:to-emerald-500/10 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/40 transition-all text-left group">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.08 }}
+                transition={{ duration: 0.4, delay: 0.24 }}
+                whileHover={{ y: -5 }}
+                className="p-3 sm:p-4 rounded-2xl bg-gradient-to-br from-white to-emerald-50/70 dark:from-[#121726] dark:to-emerald-500/10 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/40 transition-all text-left group"
+              >
                 <div className="flex items-center justify-between gap-1.5">
                   <span className="text-[10px] sm:text-[11px] font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Images &amp; Posters</span>
                   <div className="p-1.5 rounded-lg bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 group-hover:scale-110 transition-transform shrink-0">
@@ -483,10 +541,17 @@ export default function AnalyticsPage() {
                   <span>Festival Banners</span>
                   <span className="text-emerald-600 dark:text-emerald-400 font-medium">+22% MoM</span>
                 </div>
-              </div>
+              </motion.div>
 
               {/* Captions & Copy */}
-              <div className="p-3 sm:p-4 rounded-2xl bg-gradient-to-br from-white to-amber-50/70 dark:from-[#121726] dark:to-amber-500/10 border border-slate-200 dark:border-slate-800 hover:border-amber-500/40 transition-all text-left group col-span-2 sm:col-span-1">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.08 }}
+                transition={{ duration: 0.4, delay: 0.32 }}
+                whileHover={{ y: -5 }}
+                className="p-3 sm:p-4 rounded-2xl bg-gradient-to-br from-white to-amber-50/70 dark:from-[#121726] dark:to-amber-500/10 border border-slate-200 dark:border-slate-800 hover:border-amber-500/40 transition-all text-left group col-span-2 sm:col-span-1"
+              >
                 <div className="flex items-center justify-between gap-1.5">
                   <span className="text-[10px] sm:text-[11px] font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider">Hinglish Captions</span>
                   <div className="p-1.5 rounded-lg bg-amber-500/15 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 group-hover:scale-110 transition-transform shrink-0">
@@ -500,7 +565,7 @@ export default function AnalyticsPage() {
                   <span>Tags &amp; Promos</span>
                   <span className="text-emerald-600 dark:text-emerald-400 font-medium">+41% MoM</span>
                 </div>
-              </div>
+              </motion.div>
 
             </div>
 
@@ -683,7 +748,14 @@ export default function AnalyticsPage() {
             {/* Omnichannel External Signals Row (Instagram Reach, Social Enquiries, Leads, ROAS) */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3.5">
               
-              <div className="p-3 sm:p-4 rounded-2xl bg-slate-50 dark:bg-[#121726] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.08 }}
+                transition={{ duration: 0.4, delay: 0 }}
+                whileHover={{ y: -5 }}
+                className="p-3 sm:p-4 rounded-2xl bg-slate-50 dark:bg-[#121726] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2"
+              >
                 <div className="min-w-0">
                   <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-medium leading-tight">Instagram &amp; FB Reach</p>
                   <p className="text-lg sm:text-2xl font-medium text-slate-900 dark:text-white mt-0.5">{scaledReach}</p>
@@ -692,9 +764,16 @@ export default function AnalyticsPage() {
                 <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-purple-500/15 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
                   <Eye className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
-              </div>
+              </motion.div>
 
-              <div className="p-3 sm:p-4 rounded-2xl bg-slate-50 dark:bg-[#121726] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.08 }}
+                transition={{ duration: 0.4, delay: 0.08 }}
+                whileHover={{ y: -5 }}
+                className="p-3 sm:p-4 rounded-2xl bg-slate-50 dark:bg-[#121726] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2"
+              >
                 <div className="min-w-0">
                   <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-medium leading-tight">Social Enquiries</p>
                   <p className="text-lg sm:text-2xl font-medium text-emerald-600 dark:text-emerald-400 mt-0.5">{scaledSocial}</p>
@@ -703,9 +782,16 @@ export default function AnalyticsPage() {
                 <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
                   <MessageCircle className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
-              </div>
+              </motion.div>
 
-              <div className="p-3 sm:p-4 rounded-2xl bg-slate-50 dark:bg-[#121726] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.08 }}
+                transition={{ duration: 0.4, delay: 0.16 }}
+                whileHover={{ y: -5 }}
+                className="p-3 sm:p-4 rounded-2xl bg-slate-50 dark:bg-[#121726] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2"
+              >
                 <div className="min-w-0">
                   <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-medium leading-tight">CRM Hot Leads</p>
                   <p className="text-lg sm:text-2xl font-medium text-cyan-600 dark:text-cyan-400 mt-0.5">{scaledLeads}</p>
@@ -714,9 +800,16 @@ export default function AnalyticsPage() {
                 <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 flex items-center justify-center shrink-0">
                   <Users className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
-              </div>
+              </motion.div>
 
-              <div className="p-3 sm:p-4 rounded-2xl bg-slate-50 dark:bg-[#121726] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.08 }}
+                transition={{ duration: 0.4, delay: 0.24 }}
+                whileHover={{ y: -5 }}
+                className="p-3 sm:p-4 rounded-2xl bg-slate-50 dark:bg-[#121726] border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2"
+              >
                 <div className="min-w-0">
                   <p className="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 font-medium leading-tight">Campaign ROAS</p>
                   <p className="text-lg sm:text-2xl font-medium text-amber-600 dark:text-amber-400 mt-0.5">{activePreset.roas}</p>
@@ -725,12 +818,15 @@ export default function AnalyticsPage() {
                 <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
                   <Target className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
-              </div>
+              </motion.div>
 
             </div>
 
             {/* AI Actionable Recommendation Card */}
-            <div className="rounded-2xl bg-gradient-to-r from-cyan-50/80 via-white to-purple-50/80 dark:from-cyan-950/40 dark:via-[#121726] dark:to-purple-950/40 border border-cyan-200 dark:border-cyan-500/40 p-3.5 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-left">
+            <motion.div
+              whileHover={{ y: -3 }}
+              className="rounded-2xl bg-gradient-to-r from-cyan-50/80 via-white to-purple-50/80 dark:from-cyan-950/40 dark:via-[#121726] dark:to-purple-950/40 border border-cyan-200 dark:border-cyan-500/40 p-3.5 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-left"
+            >
               <div className="flex items-start gap-3 sm:gap-3.5 min-w-0">
                 <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-cyan-500 text-slate-950 flex items-center justify-center shrink-0 shadow-lg shadow-cyan-500/30">
                   <Bot className="w-5 h-5 sm:w-6 sm:h-6" />
@@ -760,20 +856,28 @@ export default function AnalyticsPage() {
               >
                 {activePreset.recommendationAction} <ArrowRight className="w-3.5 h-3.5 ml-1.5 shrink-0" />
               </Link>
-            </div>
+            </motion.div>
+              </motion.div>
+            </AnimatePresence>
 
           </motion.div>
         </div>
-      </section>
+      </motion.section>
 
       {/* Deep-Dive Intelligence & Real Image Showcase */}
-      <section className="py-14 sm:py-20 bg-white dark:bg-[#0A0D14] border-b border-slate-200 dark:border-slate-800">
+      <motion.section
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.08 }}
+        transition={{ duration: 0.5, ease: 'easeOut' }}
+        className="py-14 sm:py-20 bg-white dark:bg-[#0A0D14] border-b border-slate-200 dark:border-slate-800"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
+            viewport={{ once: true, amount: 0.08 }}
             transition={{ duration: 0.5 }}
             className="text-center max-w-3xl mx-auto mb-10 sm:mb-14"
           >
@@ -794,8 +898,9 @@ export default function AnalyticsPage() {
             <motion.div
               initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
+              viewport={{ once: true, amount: 0.08 }}
               transition={{ duration: 0.5 }}
+              whileHover={{ y: -4 }}
               className="lg:col-span-7 rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0B0F19] p-2 sm:p-0 overflow-hidden shadow-xl dark:shadow-2xl relative group"
             >
               <div className="relative aspect-[16/9] w-full rounded-xl sm:rounded-none overflow-hidden">
@@ -818,8 +923,9 @@ export default function AnalyticsPage() {
               <motion.div
                 initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.45, delay: 0 }}
+                viewport={{ once: true, amount: 0.08 }}
+                transition={{ duration: 0.4, delay: 0 }}
+                whileHover={{ y: -5 }}
                 className="p-5 rounded-2xl bg-slate-50 dark:bg-[#121726] border border-slate-200 dark:border-slate-800 hover:border-cyan-500/40 transition-colors"
               >
                 <div className="flex items-center gap-3 mb-2">
@@ -836,8 +942,9 @@ export default function AnalyticsPage() {
               <motion.div
                 initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.45, delay: 0.08 }}
+                viewport={{ once: true, amount: 0.08 }}
+                transition={{ duration: 0.4, delay: 0.08 }}
+                whileHover={{ y: -5 }}
                 className="p-5 rounded-2xl bg-slate-50 dark:bg-[#121726] border border-slate-200 dark:border-slate-800 hover:border-emerald-500/40 transition-colors"
               >
                 <div className="flex items-center gap-3 mb-2">
@@ -854,8 +961,9 @@ export default function AnalyticsPage() {
               <motion.div
                 initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.45, delay: 0.16 }}
+                viewport={{ once: true, amount: 0.08 }}
+                transition={{ duration: 0.4, delay: 0.16 }}
+                whileHover={{ y: -5 }}
                 className="p-5 rounded-2xl bg-slate-50 dark:bg-[#121726] border border-slate-200 dark:border-slate-800 hover:border-purple-500/40 transition-colors"
               >
                 <div className="flex items-center gap-3 mb-2">
@@ -872,8 +980,9 @@ export default function AnalyticsPage() {
               <motion.div
                 initial={{ opacity: 0, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.45, delay: 0.24 }}
+                viewport={{ once: true, amount: 0.08 }}
+                transition={{ duration: 0.4, delay: 0.24 }}
+                whileHover={{ y: -5 }}
                 className="p-5 rounded-2xl bg-slate-50 dark:bg-[#121726] border border-slate-200 dark:border-slate-800 hover:border-amber-500/40 transition-colors"
               >
                 <div className="flex items-center gap-3 mb-2">
@@ -891,23 +1000,29 @@ export default function AnalyticsPage() {
           </div>
 
         </div>
-      </section>
+      </motion.section>
 
       {/* Feature Showcase & Expansion Sections */}
       <FeatureShowcaseSection feature="analytics" />
       <FeatureExpansionSections feature="analytics" />
 
       {/* Bottom CTA */}
-      <section className="py-14 sm:py-20 bg-gradient-to-b from-slate-50 to-white dark:from-[#0E131F] dark:to-[#0A0D14] text-center border-t border-slate-200 dark:border-slate-800">
+      <motion.section
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.08 }}
+        transition={{ duration: 0.5, ease: 'easeOut' }}
+        className="py-14 sm:py-20 bg-gradient-to-b from-slate-50 to-white dark:from-[#0E131F] dark:to-[#0A0D14] text-center border-t border-slate-200 dark:border-slate-800"
+      >
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
+          viewport={{ once: true, amount: 0.08 }}
           transition={{ duration: 0.5 }}
           className="max-w-4xl mx-auto px-4 sm:px-6"
         >
           <div className="inline-flex flex-wrap items-center justify-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-cyan-50 dark:bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 text-[11px] sm:text-xs font-medium mb-5 sm:mb-6 border border-cyan-200 dark:border-cyan-500/20">
-            <Activity className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+            <Activity className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 animate-pulse" />
             <span>Join 10,000+ Indian Businesses Growing With AI</span>
           </div>
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold text-slate-900 dark:text-white tracking-tight mb-4 leading-tight">
@@ -922,7 +1037,7 @@ export default function AnalyticsPage() {
             </Link>
           </Button>
         </motion.div>
-      </section>
+      </motion.section>
 
       <Footer />
     </main>

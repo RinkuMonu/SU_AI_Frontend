@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { Button } from '@/components/ui/button';
@@ -393,13 +393,13 @@ export default function PhotoshootPage() {
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        className="relative pt-24 sm:pt-28 lg:pt-28 pb-10 lg:pb-14 overflow-hidden flex flex-col items-center justify-center"
+        className="relative pt-24 sm:pt-26 lg:pt-26 pb-8 lg:pb-12 overflow-hidden flex flex-col items-center justify-center"
       >
-        {/* Ambient atmospheric glows */}
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] bg-purple-900/20 blur-[160px] rounded-full pointer-events-none" />
-        <div className="absolute top-10 right-0 w-[500px] h-[500px] bg-pink-900/15 blur-[150px] rounded-full pointer-events-none" />
+        {/* Ambient atmospheric glows (light mode only) */}
+        <div className="dark:hidden absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] bg-purple-200/20 blur-[160px] rounded-full pointer-events-none" />
+        <div className="dark:hidden absolute top-10 right-0 w-[500px] h-[500px] bg-pink-200/20 blur-[150px] rounded-full pointer-events-none" />
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 grid lg:grid-cols-12 gap-10 lg:gap-12 items-center w-full">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 grid lg:grid-cols-12 gap-6 lg:gap-8 items-center w-full">
           {/* Left Column: Text & CTAs */}
           <motion.div
             initial={{ opacity: 0, x: -32 }}
@@ -407,9 +407,9 @@ export default function PhotoshootPage() {
             transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
             className="lg:col-span-6 flex flex-col items-center lg:items-start text-center lg:text-left"
           >
-            <div className="inline-flex flex-wrap items-center justify-center gap-2 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-purple-50 dark:bg-white/5 border border-purple-200 dark:border-purple-500/20 mb-6 backdrop-blur-md shadow-sm dark:shadow-lg dark:shadow-purple-950/20 max-w-full">
-              <Sparkles className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
-              <span className="text-[11px] sm:text-xs font-bold tracking-widest uppercase text-slate-800 dark:text-slate-200">
+            <div className="inline-flex flex-wrap items-center justify-center gap-2 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-purple-50 dark:bg-white/5 border border-purple-200 dark:border-purple-500/20 mb-5 backdrop-blur-md shadow-sm dark:shadow-lg dark:shadow-purple-950/20 max-w-full">
+              <Sparkles className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
+              <span className="text-[11px] font-bold tracking-wider uppercase text-slate-800 dark:text-slate-200">
                 AI Photoshoot Studio • Virtual Model Photography
               </span>
               <span className="bg-purple-100 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 text-[10px] font-black uppercase px-2 py-0.5 rounded-full border border-purple-200 dark:border-purple-500/30 shrink-0">
@@ -417,47 +417,54 @@ export default function PhotoshootPage() {
               </span>
             </div>
 
-            <h1 className="text-3xl min-[375px]:text-[34px] sm:text-4xl md:text-5xl lg:text-[50px] xl:text-[56px] font-black mb-5 tracking-tight leading-[1.08]">
+            <h1 className="text-3xl min-[375px]:text-[34px] sm:text-4xl lg:text-[42px] xl:text-[46px] font-black mb-5 tracking-tight leading-[1.14]">
               From Raw Garment <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-400 to-amber-300 font-serif italic pr-2">
                 To Runway Model.
               </span>
             </h1>
 
-            <p className="text-sm sm:text-base lg:text-[17px] text-slate-600 dark:text-slate-300 max-w-xl font-normal leading-relaxed mb-7">
-              Generate professional fashion photography for your clothing items. Turn folded sarees, kurtis, lehengas, and streetwear into high-fashion model shoots on diverse Indian models in 3 seconds — zero studio rent or model hiring costs.
+            <p className="text-sm sm:text-[15px] text-slate-600 dark:text-slate-300 max-w-xl font-normal leading-relaxed mb-6">
+              Generate professional fashion photography for your clothing items. Turn folded sarees, kurtis, lehengas, and streetwear into high-fashion model shoots on diverse Indian models in 3 seconds &mdash; zero studio rent or model hiring costs.
             </p>
 
             {/* Key Value Highlights Bullets */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-8 w-full max-w-xl text-left">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-7 w-full max-w-xl text-left">
               {[
                 'Indian Male & Female AI Models',
                 'Sarees, Kurtis, Lehengas & Streetwear',
                 'Standing, Walking & Editorial Poses',
                 'Studio, Palace & Outdoor Environments'
               ].map((item, idx) => (
-                <div key={idx} className="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 text-xs sm:text-[13px] font-semibold text-slate-800 dark:text-slate-200">
+                <motion.div
+                  key={idx}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4, delay: 0.1 + idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                  whileHover={{ y: -3, scale: 1.02 }}
+                  className="flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-100/80 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 text-xs font-semibold text-slate-800 dark:text-slate-200 cursor-default"
+                >
                   <CheckCircle2 className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
                   <span>{item}</span>
-                </div>
+                </motion.div>
               ))}
             </div>
 
-            <div className="flex flex-col sm:flex-row sm:flex-nowrap items-stretch sm:items-center justify-center lg:justify-start gap-3 sm:gap-4 w-full sm:w-auto max-w-full">
+            <div className="flex flex-col sm:flex-row sm:flex-nowrap items-stretch sm:items-center justify-center lg:justify-start gap-3 w-full sm:w-auto max-w-full">
               <Link href="/login/user" className="w-full sm:w-auto max-w-full shrink-0">
                 <Button
                   variant="default"
                   size="lg"
-                  className="h-auto min-h-12 sm:h-13 py-3 sm:py-0 px-5 sm:px-7 text-sm sm:text-base rounded-full bg-gradient-to-r from-purple-600 via-pink-600 to-amber-500 hover:opacity-95 text-white font-bold shadow-xl shadow-purple-900/30 cursor-pointer w-full sm:w-auto max-w-full whitespace-normal sm:whitespace-nowrap text-center border-0"
+                  className="h-auto min-h-11 sm:h-12 py-2.5 sm:py-0 px-5 sm:px-6 text-sm rounded-full bg-gradient-to-r from-purple-600 via-pink-600 to-amber-500 hover:opacity-95 text-white font-bold shadow-xl shadow-purple-900/30 cursor-pointer w-full sm:w-auto max-w-full whitespace-normal sm:whitespace-nowrap text-center border-0"
                 >
                   <span>Launch Fashion Photoshoot</span>
-                  <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 ml-2 shrink-0" />
+                  <ArrowRight className="w-4 h-4 ml-2 shrink-0" />
                 </Button>
               </Link>
 
               <a
                 href="#interactive-simulator"
-                className="inline-flex items-center justify-center min-h-12 sm:h-13 py-3 sm:py-0 px-5 sm:px-6 text-sm sm:text-base font-semibold text-slate-800 dark:text-slate-200 bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 border border-slate-200 dark:border-white/10 hover:border-purple-400/40 rounded-full transition-all text-center w-full sm:w-auto max-w-full whitespace-normal sm:whitespace-nowrap shrink-0"
+                className="inline-flex items-center justify-center min-h-11 sm:h-12 py-2.5 sm:py-0 px-5 text-sm font-semibold text-slate-800 dark:text-slate-200 bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 border border-slate-200 dark:border-white/10 hover:border-purple-400/40 rounded-full transition-all text-center w-full sm:w-auto max-w-full whitespace-normal sm:whitespace-nowrap shrink-0"
               >
                 <Eye className="w-4 h-4 mr-2 text-purple-400 shrink-0" />
                 <span>Try Live Model Simulator</span>
@@ -465,131 +472,32 @@ export default function PhotoshootPage() {
             </div>
           </motion.div>
 
-          {/* Right Column: DHANDAGROW AI STUDIO — WORKFLOW Card */}
+          {/* Right Column: Colorful 3D Photoshoot Workflow */}
           <motion.div
             initial={{ opacity: 0, x: 32 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.65, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-            whileHover={{ y: -4 }}
-            className="lg:col-span-6 w-full"
+            animate={{ opacity: 1, x: 0, y: [-5, 5, -5] }}
+            transition={{
+              opacity: { duration: 0.65, delay: 0.1 },
+              x: { duration: 0.65, delay: 0.1, ease: [0.22, 1, 0.36, 1] },
+              y: { duration: 5, repeat: Infinity, ease: 'easeInOut' },
+            }}
+            className="lg:col-span-6 w-full relative min-w-0"
           >
-            <div className="rounded-3xl bg-white/95 dark:bg-[#0c101d]/95 border border-purple-200 dark:border-purple-500/25 p-4 sm:p-5 shadow-[0_25px_70px_-15px_rgba(147,51,234,0.12)] dark:shadow-[0_25px_70px_-15px_rgba(147,51,234,0.3)] backdrop-blur-xl">
-              {/* Studio Header */}
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 mb-4 border-b border-slate-200 dark:border-white/10">
-                <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-purple-600 dark:text-purple-400 animate-pulse" />
-                  <span className="text-[11px] font-bold tracking-wider uppercase text-slate-800 dark:text-slate-200">
-                    DhandaGrow AI Studio — Workflow
-                  </span>
-                </div>
-                <div className="flex items-center gap-1.5 text-[10px] font-semibold">
-                  {(['Saree', 'Kurti', 'Lehenga', 'Streetwear'] as const).map((tag) => {
-                    const isSelected = workflowGarment === tag;
-                    return (
-                      <button
-                        key={tag}
-                        type="button"
-                        onClick={() => setWorkflowGarment(tag)}
-                        className={`px-2.5 py-1 rounded-md transition-all cursor-pointer ${
-                          isSelected
-                            ? 'bg-purple-100 dark:bg-purple-500/25 text-purple-700 dark:text-purple-200 border border-purple-300 dark:border-purple-400/40 shadow-xs'
-                            : 'text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-white/5 hover:bg-slate-200 dark:hover:bg-white/10 hover:text-slate-900 dark:hover:text-slate-200'
-                        }`}
-                      >
-                        {tag}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Workflow Grid */}
-              <div className="grid sm:grid-cols-12 gap-3.5">
-                {/* Steps 01 & 02 */}
-                <div className="sm:col-span-6 flex flex-col gap-3.5">
-                  <div className="rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 p-3">
-                    <div className="flex items-center gap-2 mb-2">
-                      <span className="px-1.5 py-0.5 rounded bg-purple-100 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 text-[10px] font-bold">01</span>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Upload Garment</span>
-                    </div>
-                    <div className="relative h-24 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-white/10 flex items-center justify-center overflow-hidden">
-                      <img
-                        src={
-                          workflowGarment === 'Lehenga'
-                            ? '/images/bridal-lehenga-photoshoot.jpg'
-                            : workflowGarment === 'Streetwear'
-                              ? '/images/mens-luxury-photoshoot.jpg'
-                              : workflowGarment === 'Kurti'
-                                ? '/images/ai-photoshoot-hero.jpg'
-                                : '/images/product-banarasi-saree.jpg'
-                        }
-                        alt={workflowGarment}
-                        className="absolute inset-0 w-full h-full object-cover opacity-85 transition-all duration-300"
-                      />
-                      <motion.div
-                        animate={{ y: ['-100%', '200%'] }}
-                        transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
-                        className="absolute inset-x-0 h-0.5 bg-gradient-to-r from-transparent via-purple-400 to-transparent shadow-[0_0_12px_#a855f7] z-10"
-                      />
-                    </div>
-                    <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-2">Raw Garment Uploaded • Ready</p>
-                  </div>
-
-                  <div className="rounded-2xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 p-3">
-                    <div className="flex items-center gap-2 mb-2">
-                      <span className="px-1.5 py-0.5 rounded bg-purple-100 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 text-[10px] font-bold">02</span>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Select AI Model &amp; Pose</span>
-                    </div>
-                    <div className="p-2 rounded-xl bg-purple-50 dark:bg-purple-500/15 border border-purple-200 dark:border-purple-400/40 flex items-center justify-between mb-2">
-                      <div>
-                        <p className="text-[11px] font-bold text-slate-900 dark:text-white">Model: Ananya</p>
-                        <p className="text-[9px] text-purple-700 dark:text-purple-200">Ethnic / Editorial</p>
-                      </div>
-                      <CheckCircle2 className="w-4 h-4 text-purple-600 dark:text-purple-300" />
-                    </div>
-                    <div className="space-y-1.5 text-[10px] text-slate-700 dark:text-slate-300">
-                      <div className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10">Editorial Runway Walk</div>
-                      <div className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10">Palace Courtyard, Jaipur</div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Step 03 Runway Output */}
-                <div className="sm:col-span-6 rounded-2xl bg-slate-950 border border-purple-500/25 p-3 flex flex-col justify-between relative overflow-hidden min-h-[260px]">
-                  <img
-                    src={
-                      workflowGarment === 'Lehenga'
-                        ? '/images/bridal-lehenga-photoshoot.jpg'
-                        : workflowGarment === 'Streetwear'
-                          ? '/images/mens-luxury-photoshoot.jpg'
-                          : workflowGarment === 'Kurti'
-                            ? '/images/ai-photoshoot-sets.jpg'
-                            : '/images/fashion-photoshoot-hero.jpg'
-                    }
-                    alt={`${workflowGarment} Runway Model Output`}
-                    className="absolute inset-0 w-full h-full object-cover object-top transition-all duration-300"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-black/45" />
-                  <div className="flex items-center gap-2 relative z-10">
-                    <span className="px-1.5 py-0.5 rounded bg-pink-500/20 text-pink-300 text-[10px] font-bold">03</span>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-200">Runway Output</span>
-                  </div>
-
-                  <div className="my-auto py-4 flex flex-col items-center text-center relative z-10">
-                    <div className="px-2.5 py-1 rounded-lg bg-black/60 border border-white/15 text-[10px] font-semibold text-purple-200 mb-2">
-                      ✨ Fabric Texture Preserved 100%
-                    </div>
-                    <div className="px-2.5 py-1 rounded-lg bg-black/60 border border-white/15 text-[10px] font-semibold text-pink-200">
-                      3D Fit Simulation Active
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between text-[10px] text-emerald-300 font-semibold relative z-10 bg-black/50 px-2.5 py-1.5 rounded-lg border border-white/10">
-                    <span>Generated in 2.8s • 4K</span>
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                  </div>
-                </div>
-              </div>
+            <div className="relative group flex items-center justify-center lg:scale-110">
+              <img
+                src="/images/ai-photoshoot-hero-3d.jpg"
+                alt="DhandaGrow AI Photoshoot workflow from raw garment upload to 4K runway model"
+                style={{
+                  WebkitMaskImage: 'radial-gradient(ellipse 49% 49% at 50% 50%, #000 84%, transparent 100%)',
+                  maskImage: 'radial-gradient(ellipse 49% 49% at 50% 50%, #000 84%, transparent 100%)',
+                }}
+                className="w-full h-auto object-contain mix-blend-multiply brightness-[1.05] contrast-[1.04] group-hover:scale-[1.015] transition-transform duration-500 select-none dark:hidden"
+              />
+              <img
+                src="/images/ai-photoshoot-hero-3d-dark.jpg"
+                alt="DhandaGrow AI Photoshoot workflow from raw garment upload to 4K runway model"
+                className="hidden dark:block w-full h-auto object-contain rounded-3xl group-hover:scale-[1.015] transition-transform duration-500 select-none"
+              />
             </div>
           </motion.div>
         </div>
@@ -738,7 +646,7 @@ export default function PhotoshootPage() {
       <motion.section
         initial={{ opacity: 0, y: 24 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.12 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
         className="py-8 border-y border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#090b14] relative z-20"
       >
@@ -754,7 +662,7 @@ export default function PhotoshootPage() {
                 key={stat.label}
                 initial={{ opacity: 0, y: 18, scale: 0.94 }}
                 whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                viewport={{ once: false, amount: 0.2 }}
+                viewport={{ once: true, amount: 0.08 }}
                 transition={{ duration: 0.45, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
                 whileHover={{ y: -5, scale: 1.04, rotateX: 4, rotateY: -4 }}
                 style={{ transformPerspective: 900 }}
@@ -776,13 +684,19 @@ export default function PhotoshootPage() {
       <motion.section
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.12 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         className="py-10 sm:py-14 bg-white dark:bg-[#06080f] relative"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
-          <div className="text-center mb-6 sm:mb-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="text-center mb-6 sm:mb-8"
+          >
             <span className="text-purple-400 font-bold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
               The Real Magic
             </span>
@@ -792,13 +706,13 @@ export default function PhotoshootPage() {
             <p className="text-slate-600 dark:text-slate-400 text-sm sm:text-base max-w-2xl mx-auto mt-3 font-normal leading-relaxed">
               See how folded sarees or raw catalog clothing photos transform into magazine-worthy editorial fashion shoots with realistic Indian models, fabric drapes, and authentic jewelry.
             </p>
-          </div>
+          </motion.div>
 
           {/* Master Before/After Comparison Card */}
           <motion.div
             initial={{ opacity: 0, y: 24, scale: 0.97 }}
             whileInView={{ opacity: 1, y: 0, scale: 1 }}
-            viewport={{ once: false, amount: 0.2 }}
+            viewport={{ once: true, amount: 0.08 }}
             transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
             whileHover={{ y: -6, scale: 1.015, rotateX: 2, rotateY: -2 }}
             style={{ transformPerspective: 1100 }}
@@ -814,7 +728,7 @@ export default function PhotoshootPage() {
             <motion.div
               initial={{ opacity: 0, scale: 0.85, y: 8 }}
               whileInView={{ opacity: 1, scale: 1, y: 0 }}
-              viewport={{ once: false, amount: 0.3 }}
+              viewport={{ once: true, amount: 0.08 }}
               transition={{ type: 'spring', stiffness: 320, damping: 20, delay: 0.25 }}
               className="absolute bottom-4 right-4 z-20 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/95 dark:bg-slate-950/90 backdrop-blur-md border border-emerald-500/40 dark:border-emerald-400/50 text-emerald-700 dark:text-emerald-300 text-xs font-bold shadow-[0_10px_25px_rgba(16,185,129,0.22)]"
             >
@@ -829,7 +743,14 @@ export default function PhotoshootPage() {
 
           {/* 3 Step Breakdown Below Transformation */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 max-w-5xl mx-auto mt-6">
-            <div className="group relative overflow-hidden p-5 sm:p-6 rounded-2xl bg-white dark:bg-gradient-to-br dark:from-[#171d31] dark:via-[#121726] dark:to-[#0d111d] border border-slate-200 dark:border-white/10 shadow-lg hover:-translate-y-1.5 hover:shadow-2xl hover:border-purple-500/40 hover:shadow-purple-500/10 transition-all duration-300 ease-out">
+            <motion.div
+              initial={{ opacity: 0, y: 22 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.08 }}
+              transition={{ duration: 0.45, delay: 0, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ y: -5, scale: 1.02 }}
+              className="group relative overflow-hidden p-5 sm:p-6 rounded-2xl bg-white dark:bg-gradient-to-br dark:from-[#171d31] dark:via-[#121726] dark:to-[#0d111d] border border-slate-200 dark:border-white/10 shadow-lg hover:shadow-2xl hover:border-purple-500/40 hover:shadow-purple-500/10 transition-all duration-300 ease-out"
+            >
               <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-purple-400 via-fuchsia-500 to-pink-500 opacity-75 group-hover:opacity-100 transition-opacity duration-300 overflow-hidden">
                 <motion.div
                   animate={{ x: ['-100%', '200%'] }}
@@ -847,9 +768,16 @@ export default function PhotoshootPage() {
                   Choose custom clothing (e.g. Saree, Kurti, Lehenga, Shirt) with color/pattern details, or select directly from your uploaded products.
                 </p>
               </div>
-            </div>
+            </motion.div>
 
-            <div className="group relative overflow-hidden p-5 sm:p-6 rounded-2xl bg-white dark:bg-gradient-to-br dark:from-[#171d31] dark:via-[#121726] dark:to-[#0d111d] border border-slate-200 dark:border-white/10 shadow-lg hover:-translate-y-1.5 hover:shadow-2xl hover:border-pink-500/40 hover:shadow-pink-500/10 transition-all duration-300 ease-out">
+            <motion.div
+              initial={{ opacity: 0, y: 22 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.08 }}
+              transition={{ duration: 0.45, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ y: -5, scale: 1.02 }}
+              className="group relative overflow-hidden p-5 sm:p-6 rounded-2xl bg-white dark:bg-gradient-to-br dark:from-[#171d31] dark:via-[#121726] dark:to-[#0d111d] border border-slate-200 dark:border-white/10 shadow-lg hover:shadow-2xl hover:border-pink-500/40 hover:shadow-pink-500/10 transition-all duration-300 ease-out"
+            >
               <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-pink-400 via-rose-500 to-fuchsia-500 opacity-55 group-hover:opacity-100 transition-opacity duration-300" />
               <div className="absolute -top-12 -right-12 w-32 h-32 rounded-full blur-3xl bg-pink-500/20 opacity-30 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none" />
               <div className="relative z-10">
@@ -861,9 +789,16 @@ export default function PhotoshootPage() {
                   Pick model gender, style (Fashion, Bridal, Streetwear), pose (Standing, Walking, Sitting), and set environment (Studio, Palace, Cafe).
                 </p>
               </div>
-            </div>
+            </motion.div>
 
-            <div className="group relative overflow-hidden p-5 sm:p-6 rounded-2xl bg-white dark:bg-gradient-to-br dark:from-[#171d31] dark:via-[#121726] dark:to-[#0d111d] border border-slate-200 dark:border-white/10 shadow-lg hover:-translate-y-1.5 hover:shadow-2xl hover:border-amber-500/40 hover:shadow-amber-500/10 transition-all duration-300 ease-out">
+            <motion.div
+              initial={{ opacity: 0, y: 22 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.08 }}
+              transition={{ duration: 0.45, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ y: -5, scale: 1.02 }}
+              className="group relative overflow-hidden p-5 sm:p-6 rounded-2xl bg-white dark:bg-gradient-to-br dark:from-[#171d31] dark:via-[#121726] dark:to-[#0d111d] border border-slate-200 dark:border-white/10 shadow-lg hover:shadow-2xl hover:border-amber-500/40 hover:shadow-amber-500/10 transition-all duration-300 ease-out"
+            >
               <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-amber-400 via-orange-500 to-yellow-500 opacity-55 group-hover:opacity-100 transition-opacity duration-300" />
               <div className="absolute -top-12 -right-12 w-32 h-32 rounded-full blur-3xl bg-amber-500/20 opacity-30 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none" />
               <div className="relative z-10">
@@ -875,7 +810,7 @@ export default function PhotoshootPage() {
                   AI synthesizes ray-traced lighting, natural skin tones, and authentic fabric draping in seconds. Download in 4K or publish to catalogs.
                 </p>
               </div>
-            </div>
+            </motion.div>
           </div>
 
         </div>
@@ -886,13 +821,19 @@ export default function PhotoshootPage() {
         id="interactive-simulator"
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.12 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         className="py-10 sm:py-14 bg-slate-50 dark:bg-[#090b14] relative border-y border-slate-200 dark:border-white/10"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           
-          <div className="text-center mb-6 sm:mb-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="text-center mb-6 sm:mb-8"
+          >
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-100 dark:bg-purple-500/10 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-500/20 text-xs font-bold uppercase tracking-wider mb-3">
               <Camera className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
               Live Interactive Studio Flow
@@ -903,18 +844,24 @@ export default function PhotoshootPage() {
             <p className="text-slate-600 dark:text-slate-400 text-sm sm:text-base max-w-2xl mx-auto mt-3 font-normal leading-relaxed">
               Select custom clothing or catalog garments, configure Indian model gender &amp; styles, and run real-time AI fashion shoot generations right here.
             </p>
-          </div>
+          </motion.div>
 
           {/* Quick Preset Selector Buttons */}
           <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-8 sm:mb-10">
-            {fashionPresets.map((preset) => {
+            {fashionPresets.map((preset, idx) => {
               const isSelected = activePreset.id === preset.id;
               return (
-                <button
+                <motion.button
                   key={preset.id}
                   type="button"
+                  initial={{ opacity: 0, y: 14 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.08 }}
+                  transition={{ duration: 0.35, delay: idx * 0.08 }}
+                  whileHover={{ y: -3, scale: 1.04 }}
+                  whileTap={{ scale: 0.96 }}
                   onClick={() => handleSelectPreset(preset)}
-                  className={`inline-flex items-center gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer max-w-full ${
+                  className={`inline-flex items-center gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold transition-colors cursor-pointer max-w-full ${
                     isSelected
                       ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-lg shadow-purple-600/30 scale-105'
                       : 'bg-white dark:bg-[#121626] text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/10 hover:border-purple-400/50 hover:text-purple-700 dark:hover:text-white'
@@ -922,7 +869,7 @@ export default function PhotoshootPage() {
                 >
                   <span>{preset.category}</span>
                   <span className="text-[10px] opacity-75">({preset.color.split(' ')[0]})</span>
-                </button>
+                </motion.button>
               );
             })}
           </div>
@@ -931,7 +878,11 @@ export default function PhotoshootPage() {
           <div className="grid lg:grid-cols-12 gap-6 sm:gap-8 items-start max-w-6xl mx-auto">
             
             {/* Left: Interactive Fashion Photoshoot Form */}
-            <form
+            <motion.form
+              initial={{ opacity: 0, y: 22 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.08 }}
+              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
               onSubmit={handleSimulatePhotoshoot}
               className="lg:col-span-7 bg-white dark:bg-[#0e1222] rounded-[28px] sm:rounded-[36px] border border-purple-200 dark:border-purple-500/30 shadow-xl dark:shadow-2xl p-4 sm:p-7 lg:p-8 min-w-0"
             >
@@ -980,8 +931,16 @@ export default function PhotoshootPage() {
                       </div>
                     </div>
 
+                    <AnimatePresence mode="wait">
                     {inputType === 'custom' ? (
-                      <div className="p-4 sm:p-5 border border-slate-200 dark:border-white/10 rounded-2xl bg-slate-50 dark:bg-[#13172c] space-y-4">
+                      <motion.div
+                        key="custom-clothing"
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -8 }}
+                        transition={{ duration: 0.22 }}
+                        className="p-4 sm:p-5 border border-slate-200 dark:border-white/10 rounded-2xl bg-slate-50 dark:bg-[#13172c] space-y-4"
+                      >
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                           <div className="space-y-2">
                             <label htmlFor="clothing-category" className="text-xs font-semibold text-slate-700 dark:text-slate-300 block">
@@ -1059,9 +1018,16 @@ export default function PhotoshootPage() {
                           <Shirt className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
                           <span>We will generate a highly realistic fashion photo based on the category and color you select!</span>
                         </div>
-                      </div>
+                      </motion.div>
                     ) : (
-                      <div className="p-4 sm:p-5 border border-slate-200 dark:border-white/10 rounded-2xl bg-slate-50 dark:bg-[#13172c] space-y-3">
+                      <motion.div
+                        key="product-catalog"
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -8 }}
+                        transition={{ duration: 0.22 }}
+                        className="p-4 sm:p-5 border border-slate-200 dark:border-white/10 rounded-2xl bg-slate-50 dark:bg-[#13172c] space-y-3"
+                      >
                         <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 block">
                           Pick a Sample Product from Your Catalog:
                         </span>
@@ -1092,8 +1058,9 @@ export default function PhotoshootPage() {
                             );
                           })}
                         </div>
-                      </div>
+                      </motion.div>
                     )}
+                    </AnimatePresence>
                   </div>
 
                   {/* 2. Model & Style Settings Section */}
@@ -1241,10 +1208,16 @@ export default function PhotoshootPage() {
 
               </div>
 
-            </form>
+            </motion.form>
 
             {/* Right: Live Interactive Render Output & Simulation HUD */}
-            <div className="lg:col-span-5 bg-white dark:bg-[#0e1222] rounded-[28px] sm:rounded-[36px] border border-purple-200 dark:border-purple-500/30 shadow-xl dark:shadow-2xl p-4 sm:p-6 lg:p-7 flex flex-col justify-between lg:sticky lg:top-24 min-w-0">
+            <motion.div
+              initial={{ opacity: 0, y: 22 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.08 }}
+              transition={{ duration: 0.5, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+              className="lg:col-span-5 bg-white dark:bg-[#0e1222] rounded-[28px] sm:rounded-[36px] border border-purple-200 dark:border-purple-500/30 shadow-xl dark:shadow-2xl p-4 sm:p-6 lg:p-7 flex flex-col justify-between lg:sticky lg:top-24 min-w-0"
+            >
               
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-slate-200 dark:border-white/10 mb-4">
@@ -1361,7 +1334,7 @@ export default function PhotoshootPage() {
                 </p>
               </div>
 
-            </div>
+            </motion.div>
 
           </div>
 
@@ -1372,13 +1345,19 @@ export default function PhotoshootPage() {
       <motion.section
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.12 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         className="py-10 sm:py-14 bg-white dark:bg-[#06080f] relative"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
-          <div className="text-center mb-6 sm:mb-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="text-center mb-6 sm:mb-8"
+          >
             <span className="text-purple-400 font-bold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
               Indian Apparel Showcase
             </span>
@@ -1388,16 +1367,23 @@ export default function PhotoshootPage() {
             <p className="text-slate-600 dark:text-slate-400 text-sm sm:text-base max-w-2xl mx-auto mt-3 font-normal leading-relaxed">
               Whether you sell bridal Banarasi sarees, daily wear kurtis, regal groom sherwanis, or trendy streetwear, DhandaGrow AI produces flawless catalog aesthetics.
             </p>
-          </div>
+          </motion.div>
 
           {/* Master 4 Categories Collage Image */}
-          <div className="mb-8 rounded-[28px] sm:rounded-[40px] overflow-hidden border border-purple-500/25 shadow-2xl group max-w-6xl mx-auto">
+          <motion.div
+            initial={{ opacity: 0, y: 24, scale: 0.97 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            whileHover={{ y: -5, scale: 1.01 }}
+            className="mb-8 rounded-[28px] sm:rounded-[40px] overflow-hidden border border-purple-500/25 shadow-2xl group max-w-6xl mx-auto"
+          >
             <img 
               src="/images/fashion-categories-showcase.jpg" 
               alt="4 Indian Fashion Photoshoot Categories: Crimson Banarasi Saree, Pastel Anarkali Kurti, Royal Sherwani, and Purple Streetwear Hoodie" 
               className="w-full h-auto object-cover select-none group-hover:scale-[1.01] transition-transform duration-500"
             />
-          </div>
+          </motion.div>
 
           {/* 4 Category Detailed Cards */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6 max-w-6xl mx-auto">
@@ -1447,9 +1433,14 @@ export default function PhotoshootPage() {
                 titleHover: 'group-hover:text-purple-300'
               }
             ].map((item, idx) => (
-              <div
+              <motion.div
                 key={idx}
-                className={`group relative overflow-hidden bg-white dark:bg-gradient-to-br dark:from-[#171d31] dark:via-[#121726] dark:to-[#0d111d] border border-slate-200 dark:border-white/10 rounded-2xl p-5 sm:p-6 shadow-lg hover:-translate-y-1.5 hover:shadow-2xl transition-all duration-300 ease-out flex flex-col justify-between ${item.cardHover}`}
+                initial={{ opacity: 0, y: 22 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.08 }}
+                transition={{ duration: 0.45, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                whileHover={{ y: -5, scale: 1.02 }}
+                className={`group relative overflow-hidden bg-white dark:bg-gradient-to-br dark:from-[#171d31] dark:via-[#121726] dark:to-[#0d111d] border border-slate-200 dark:border-white/10 rounded-2xl p-5 sm:p-6 shadow-lg hover:shadow-2xl transition-all duration-300 ease-out flex flex-col justify-between ${item.cardHover}`}
               >
                 <div className={`absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r ${item.topBar} opacity-55 group-hover:opacity-100 transition-opacity duration-300`} />
                 <div className={`absolute -top-12 -right-12 w-32 h-32 rounded-full blur-3xl opacity-30 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none ${item.glow}`} />
@@ -1467,7 +1458,7 @@ export default function PhotoshootPage() {
                 <div className="relative z-10 pt-3 border-t border-slate-200 dark:border-white/10 text-[11px] sm:text-xs text-purple-600 dark:text-purple-400 font-semibold">
                   {item.category}
                 </div>
-              </div>
+              </motion.div>
             ))}
           </div>
 
@@ -1478,13 +1469,19 @@ export default function PhotoshootPage() {
       <motion.section
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.12 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         className="py-10 sm:py-14 bg-slate-50 dark:bg-[#090b14] relative border-t border-slate-200 dark:border-white/10"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
-          <div className="text-center mb-8 sm:mb-10">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="text-center mb-8 sm:mb-10"
+          >
             <span className="text-purple-400 font-bold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
               Virtual Model Intelligence
             </span>
@@ -1494,7 +1491,7 @@ export default function PhotoshootPage() {
             <p className="text-slate-600 dark:text-slate-400 text-sm sm:text-base max-w-2xl mx-auto mt-3 font-normal leading-relaxed">
               Eliminate model contracts, photographer schedules, and studio rent while getting magazine-quality imagery.
             </p>
-          </div>
+          </motion.div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
             {[
@@ -1571,9 +1568,14 @@ export default function PhotoshootPage() {
                 titleHover: "group-hover:text-rose-300"
               }
             ].map((feature, idx) => (
-              <div
+              <motion.div
                 key={idx}
-                className={`group relative overflow-hidden p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-white dark:bg-gradient-to-br dark:from-[#171d31] dark:via-[#121726] dark:to-[#0d111d] border border-slate-200 dark:border-white/10 shadow-lg hover:-translate-y-1.5 hover:shadow-2xl transition-all duration-300 ease-out ${feature.cardHover}`}
+                initial={{ opacity: 0, y: 22 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.08 }}
+                transition={{ duration: 0.45, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                whileHover={{ y: -5, scale: 1.02 }}
+                className={`group relative overflow-hidden p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-white dark:bg-gradient-to-br dark:from-[#171d31] dark:via-[#121726] dark:to-[#0d111d] border border-slate-200 dark:border-white/10 shadow-lg hover:shadow-2xl transition-all duration-300 ease-out ${feature.cardHover}`}
               >
                 <div className={`absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r ${feature.topBar} opacity-55 group-hover:opacity-100 transition-opacity duration-300`} />
                 <div className={`absolute -top-12 -right-12 w-36 h-36 rounded-full blur-3xl opacity-35 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none ${feature.glow}`} />
@@ -1593,7 +1595,7 @@ export default function PhotoshootPage() {
                     {feature.desc}
                   </p>
                 </div>
-              </div>
+              </motion.div>
             ))}
           </div>
 
@@ -1604,27 +1606,38 @@ export default function PhotoshootPage() {
       <motion.section
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.12 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         className="py-10 sm:py-14 bg-white dark:bg-[#06080f] border-t border-slate-200 dark:border-white/10"
       >
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           
-          <div className="text-center mb-6 sm:mb-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.5 }}
+            className="text-center mb-6 sm:mb-8"
+          >
             <span className="text-purple-400 font-bold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
               AI Photoshoot FAQs
             </span>
             <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[40px] font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
               Frequently Asked Questions
             </h2>
-          </div>
+          </motion.div>
 
           <div className="space-y-4">
             {photoshootFaqs.map((faq, idx) => {
               const isOpen = openFaqIndex === idx;
               return (
-                <div 
+                <motion.div
                   key={idx}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.08 }}
+                  transition={{ duration: 0.4, delay: idx * 0.08 }}
+                  whileHover={{ y: -3 }}
                   className="bg-white dark:bg-[#0e1222] border border-slate-200 dark:border-white/10 rounded-2xl overflow-hidden transition-all shadow-xs"
                 >
                   <button
@@ -1637,12 +1650,23 @@ export default function PhotoshootPage() {
                     <ChevronDown className={`w-5 h-5 text-purple-400 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
                   </button>
 
-                  {isOpen && (
-                    <div className="px-4 sm:px-5 lg:px-6 pb-4 sm:pb-5 lg:pb-6 text-[13px] sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-normal border-t border-slate-100 dark:border-white/5 pt-3">
-                      {faq.a}
-                    </div>
-                  )}
-                </div>
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        key="faq-body"
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                        className="overflow-hidden"
+                      >
+                        <div className="px-4 sm:px-5 lg:px-6 pb-4 sm:pb-5 lg:pb-6 text-[13px] sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed font-normal border-t border-slate-100 dark:border-white/5 pt-3">
+                          {faq.a}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </motion.div>
               );
             })}
           </div>
@@ -1655,12 +1679,19 @@ export default function PhotoshootPage() {
       <motion.section
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.12 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         className="py-10 sm:py-14 bg-white dark:bg-[#06080f] relative"
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="rounded-[28px] sm:rounded-[44px] bg-gradient-to-br from-purple-950 via-[#120f26] to-[#070913] border border-purple-500/30 flex flex-col lg:flex-row items-center justify-between gap-6 lg:gap-8 p-6 sm:p-10 md:p-14 xl:p-16 relative overflow-hidden shadow-2xl">
+          <motion.div
+            initial={{ opacity: 0, y: 24, scale: 0.98 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            whileHover={{ y: -4 }}
+            className="rounded-[28px] sm:rounded-[44px] bg-gradient-to-br from-purple-950 via-[#120f26] to-[#070913] border border-purple-500/30 flex flex-col lg:flex-row items-center justify-between gap-6 lg:gap-8 p-6 sm:p-10 md:p-14 xl:p-16 relative overflow-hidden shadow-2xl"
+          >
             {/* Ambient purple backlight */}
             <div className="absolute top-0 right-0 w-96 h-96 bg-purple-500/15 blur-[120px] rounded-full pointer-events-none -translate-y-1/2 translate-x-1/2" />
             
@@ -1685,7 +1716,7 @@ export default function PhotoshootPage() {
                 <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5 ml-1 shrink-0" />
               </Button>
             </Link>
-          </div>
+          </motion.div>
         </div>
       </motion.section>
 

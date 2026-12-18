@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { Button } from '@/components/ui/button';
@@ -231,48 +231,67 @@ export default function ReelMakerPage() {
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        className="pt-24 sm:pt-28 lg:pt-28 pb-10 lg:pb-14 overflow-hidden relative bg-gradient-to-b from-[#fdf8fa] via-white to-white dark:from-background dark:via-background dark:to-background"
+        className="pt-20 sm:pt-22 lg:pt-22 pb-8 lg:pb-10 overflow-hidden relative bg-gradient-to-b from-[#fdf8fa] via-white to-white dark:from-background dark:via-background dark:to-background"
       >
-        {/* Subtle Decorative Gradient Glows */}
-        <div className="absolute top-0 left-1/4 w-96 h-96 bg-pink-200/30 rounded-full blur-3xl pointer-events-none -translate-y-1/2" />
-        <div className="absolute top-1/3 right-10 w-96 h-96 bg-violet-200/30 rounded-full blur-3xl pointer-events-none" />
+        {/* Subtle Decorative Gradient Glows (light mode only) */}
+        <div className="dark:hidden absolute top-0 left-1/4 w-96 h-96 bg-pink-200/30 rounded-full blur-3xl pointer-events-none -translate-y-1/2" />
+        <div className="dark:hidden absolute top-1/3 right-10 w-96 h-96 bg-violet-200/30 rounded-full blur-3xl pointer-events-none" />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          <div className="grid lg:grid-cols-12 gap-6 lg:gap-8 items-center">
             
             {/* Left Content */}
-            <div className="lg:col-span-6 flex flex-col items-start min-w-0">
-              <div className="inline-flex flex-wrap items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-white dark:bg-white/10 shadow-sm border border-pink-200/80 dark:border-white/15 mb-5 sm:mb-6 max-w-full">
+            <motion.div
+              initial={{ opacity: 0, x: -24 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+              className="lg:col-span-6 flex flex-col items-start min-w-0"
+            >
+              <div className="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-white dark:bg-white/10 shadow-sm border border-pink-200/80 dark:border-white/15 mb-4 max-w-full">
                 <Video className="w-4 h-4 text-pink-500 shrink-0" />
                 <span className="text-xs sm:text-sm font-bold text-transparent bg-clip-text bg-gradient-to-r from-pink-600 via-rose-500 to-violet-600">
                   AI Viral Video Engine
                 </span>
               </div>
               
-              <h1 className="text-[28px] min-[375px]:text-3xl sm:text-4xl lg:text-[42px] xl:text-[48px] font-bold text-slate-900 dark:text-white mb-5 sm:mb-6 tracking-tight leading-[1.12]">
+              <h1 className="text-[28px] min-[375px]:text-3xl sm:text-4xl lg:text-[40px] xl:text-[44px] font-bold text-slate-900 dark:text-white mb-3.5 tracking-tight leading-[1.1]">
                 AI Reel Maker for <br />
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-pink-600 via-purple-600 to-violet-600">
                   High-Growth Brands
                 </span>
               </h1>
               
-              <p className="text-sm sm:text-base lg:text-[17px] text-slate-600 dark:text-slate-200 leading-relaxed font-normal mb-7 sm:mb-8 max-w-xl">
+              <p className="text-sm sm:text-[15px] text-slate-600 dark:text-slate-200 leading-relaxed font-normal mb-5 max-w-xl">
                 Turn simple product photos or prompts into viral Instagram Reels &amp; YouTube Shorts in 60 seconds. Auto-synced Hinglish voiceovers, Alex Hormozi-style kinetic captions, and high-converting hooks.
               </p>
 
-              {/* Feature Value Bullets */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-7 sm:mb-8 w-full max-w-lg">
+              {/* Feature Value Pill Cards */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-6 w-full max-w-2xl">
                 {[
-                  'Viral Hooks & 3-Scene Storyboard',
-                  'Natural Regional & Hinglish Voices',
-                  'Word-by-Word Kinetic Subtitles',
-                  '1-Click Instagram & Facebook Export'
-                ].map((item, idx) => (
-                  <div key={idx} className="flex items-center gap-2 text-[13px] sm:text-sm font-semibold text-slate-700 dark:text-slate-200">
-                    <CheckCircle2 className="w-4 h-4 text-pink-500 shrink-0" />
-                    <span>{item}</span>
-                  </div>
-                ))}
+                  { label: 'Viral Hooks & 3-Scene Storyboard', icon: Clapperboard, bg: 'bg-pink-100 text-pink-600' },
+                  { label: 'Natural Regional & Hinglish Voices', icon: Mic2, bg: 'bg-purple-100 text-purple-600' },
+                  { label: 'Word-by-Word Kinetic Subtitles', icon: Subtitles, bg: 'bg-violet-100 text-violet-600' },
+                  { label: '1-Click Instagram & Facebook Export', icon: Share2, bg: 'bg-indigo-100 text-indigo-600' },
+                ].map((item, idx) => {
+                  const Icon = item.icon;
+                  return (
+                    <motion.div
+                      key={item.label}
+                      initial={{ opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.4, delay: 0.1 + idx * 0.05 }}
+                      whileHover={{ y: -4, scale: 1.02 }}
+                      className="flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-white/95 dark:bg-white/5 border border-pink-100/90 dark:border-white/10 shadow-xs hover:border-pink-300/80 hover:shadow-md transition-all min-w-0"
+                    >
+                      <div className={`w-7 h-7 rounded-full ${item.bg} flex items-center justify-center shrink-0`}>
+                        <Icon className="w-3.5 h-3.5" />
+                      </div>
+                      <span className="text-[11px] sm:text-xs font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap truncate">
+                        {item.label}
+                      </span>
+                    </motion.div>
+                  );
+                })}
               </div>
               
               <div className="flex flex-col sm:flex-row sm:flex-nowrap items-stretch sm:items-center gap-3 sm:gap-2.5 xl:gap-3 w-full max-w-full">
@@ -296,37 +315,36 @@ export default function ReelMakerPage() {
                   <span>Watch Sample Reels</span>
                 </a>
               </div>
-            </div>
+            </motion.div>
             
             {/* Right Hero Mockup */}
             <motion.div
-              animate={{ y: [-6, 6, -6] }}
-              transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
+              initial={{ opacity: 0, x: 24 }}
+              animate={{ opacity: 1, x: 0, y: [-5, 5, -5] }}
+              transition={{
+                opacity: { duration: 0.6 },
+                x: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
+                y: { duration: 5, repeat: Infinity, ease: 'easeInOut' },
+              }}
               className="lg:col-span-6 relative min-w-0"
             >
-              <div className="max-w-[360px] sm:max-w-[440px] lg:max-w-[480px] mx-auto relative rounded-[24px] sm:rounded-[32px] overflow-hidden border border-pink-200/60 shadow-[0_25px_70px_-15px_rgba(236,72,153,0.18)] bg-slate-900 group flex flex-col">
-                {/* Floating Glass Badges (stacked cleanly above/below image on small mobile so hero image stays unobstructed) */}
-                <div className="flex items-center justify-between gap-2 p-2.5 bg-slate-900/95 border-b border-white/10 sm:border-0 sm:bg-transparent sm:p-0 sm:absolute sm:top-4 sm:left-4 sm:z-10 sm:pointer-events-none">
-                  <div className="bg-white/95 backdrop-blur-md border border-white/60 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full shadow-md flex items-center gap-2 max-w-full">
-                    <span className="w-2 h-2 rounded-full bg-pink-500 animate-pulse shrink-0" />
-                    <span className="text-[11px] sm:text-xs font-bold text-slate-800 truncate">
-                      Live 9:16 Reel Preview
-                    </span>
-                  </div>
-                </div>
-
+              <div className="relative group flex items-center justify-center lg:scale-110">
                 <img 
                   src="/images/ai-reel-maker-hero.jpg" 
                   alt="DhandaGrow AI Reel Maker creating viral 9:16 Instagram Reel with Hinglish voiceover and multi-scene timeline" 
-                  className="w-full h-auto object-cover group-hover:scale-[1.01] transition-transform duration-500 select-none"
+                  style={{
+                    WebkitMaskImage: 'linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 5%, #000 95%, transparent 100%)',
+                    maskImage: 'linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 5%, #000 95%, transparent 100%)',
+                    WebkitMaskComposite: 'source-in',
+                    maskComposite: 'intersect',
+                  }}
+                  className="w-full h-auto object-contain group-hover:scale-[1.015] transition-transform duration-500 select-none dark:hidden"
                 />
-
-                <div className="sm:absolute sm:bottom-4 sm:right-4 bg-slate-900 sm:bg-slate-900/90 backdrop-blur-md border-t sm:border border-white/20 px-3.5 py-2.5 sm:px-4 sm:py-2 rounded-b-[26px] sm:rounded-xl shadow-lg flex items-center justify-center sm:justify-start gap-2.5">
-                  <Flame className="w-4 h-4 text-orange-400 shrink-0" />
-                  <span className="text-[11px] sm:text-xs font-bold text-white">
-                    4.2x Watch-Time Retention
-                  </span>
-                </div>
+                <img 
+                  src="/images/ai-reel-maker-hero-dark.jpg" 
+                  alt="DhandaGrow AI Reel Maker creating viral 9:16 Instagram Reel with Hinglish voiceover and multi-scene timeline" 
+                  className="hidden dark:block w-full h-auto object-contain group-hover:scale-[1.015] transition-transform duration-500 select-none"
+                />
               </div>
             </motion.div>
 
@@ -338,7 +356,7 @@ export default function ReelMakerPage() {
       <motion.section
         initial={{ opacity: 0, y: 24 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.12 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
         className="py-8 border-y border-slate-100 bg-[#fffdfa] relative z-20"
       >
@@ -354,7 +372,7 @@ export default function ReelMakerPage() {
                 key={stat.label}
                 initial={{ opacity: 0, y: 18, scale: 0.94 }}
                 whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                viewport={{ once: false, amount: 0.2 }}
+                viewport={{ once: true, amount: 0.08 }}
                 transition={{ duration: 0.45, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
                 whileHover={{ y: -5, scale: 1.04, rotateX: 4, rotateY: -4 }}
                 style={{ transformPerspective: 900 }}
@@ -376,7 +394,7 @@ export default function ReelMakerPage() {
       <motion.section
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.12 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         className="py-10 sm:py-14 bg-[#faf9f6] relative border-b border-pink-100/70"
       >
@@ -390,7 +408,13 @@ export default function ReelMakerPage() {
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           
-          <div className="text-center mb-6 sm:mb-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="text-center mb-6 sm:mb-8"
+          >
             <span className="text-pink-600 font-bold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
               Interactive Storyboard Simulator
             </span>
@@ -400,30 +424,50 @@ export default function ReelMakerPage() {
             <p className="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto mt-3 leading-relaxed">
               Click any business category below to see instant viral hooks, 3-scene storyboards, and AI Hinglish voiceover configurations.
             </p>
-          </div>
+          </motion.div>
 
           {/* Preset Selector Chips */}
           <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-6">
-            {reelPresets.map((preset) => {
+            {reelPresets.map((preset, idx) => {
               const isSelected = activePreset.id === preset.id;
               return (
-                <button
+                <motion.button
                   key={preset.id}
+                  initial={{ opacity: 0, y: 14 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.08 }}
+                  transition={{ duration: 0.35, delay: idx * 0.08 }}
+                  whileHover={{ y: -3, scale: 1.04 }}
+                  whileTap={{ scale: 0.96 }}
                   onClick={() => setActivePreset(preset)}
-                  className={`inline-flex items-center gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer max-w-full ${
+                  className={`inline-flex items-center gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold transition-colors cursor-pointer max-w-full ${
                     isSelected
                       ? 'bg-gradient-to-r from-pink-600 to-violet-600 text-white shadow-lg shadow-pink-600/25 scale-105'
                       : 'bg-white text-slate-700 border border-slate-200 hover:border-pink-300 hover:text-pink-600'
                   }`}
                 >
                   <span>{preset.category}</span>
-                </button>
+                </motion.button>
               );
             })}
           </div>
 
           {/* Interactive Workspace Card */}
-          <div className="bg-white rounded-[28px] sm:rounded-[36px] border border-pink-200/80 shadow-xl shadow-pink-950/5 p-4 sm:p-8 lg:p-10 max-w-5xl mx-auto overflow-hidden">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            className="bg-white rounded-[28px] sm:rounded-[36px] border border-pink-200/80 shadow-xl shadow-pink-950/5 p-4 sm:p-8 lg:p-10 max-w-5xl mx-auto overflow-hidden"
+          >
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activePreset.id}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              >
             
             {/* Top Config Row */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 p-3.5 sm:p-4 rounded-2xl bg-[#fdf8fa] dark:bg-white/5 border border-pink-100 dark:border-white/15 mb-6 sm:mb-8">
@@ -467,8 +511,12 @@ export default function ReelMakerPage() {
                 {/* 3 Scenes Timeline */}
                 <div className="space-y-3">
                   {activePreset.scenes.map((scene, idx) => (
-                    <div 
+                    <motion.div
                       key={idx}
+                      initial={{ opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.3, delay: idx * 0.08 }}
+                      whileHover={{ y: -3, x: 2 }}
                       className="p-3.5 sm:p-4 rounded-xl bg-slate-50 border border-slate-100 flex items-start gap-3 sm:gap-3.5 hover:bg-white hover:shadow-xs transition-all"
                     >
                       <div className="w-7 h-7 rounded-lg bg-pink-100 flex items-center justify-center shrink-0 mt-0.5">
@@ -488,14 +536,14 @@ export default function ReelMakerPage() {
                           Text: {scene.onScreenText}
                         </span>
                       </div>
-                    </div>
+                    </motion.div>
                   ))}
                 </div>
 
               </div>
 
               {/* Right: Caption, Hashtags & Action */}
-              <div className="md:col-span-5 flex flex-col justify-between bg-[#fffdfa] border border-pink-100 rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-7 min-w-0">
+              <motion.div whileHover={{ y: -4 }} className="md:col-span-5 flex flex-col justify-between bg-[#fffdfa] border border-pink-100 rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-7 min-w-0">
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                     <span className="text-[11px] sm:text-xs font-bold text-pink-600 uppercase tracking-wider">
@@ -548,11 +596,13 @@ export default function ReelMakerPage() {
                   </Link>
                 </div>
 
-              </div>
+              </motion.div>
 
             </div>
+              </motion.div>
+            </AnimatePresence>
 
-          </div>
+          </motion.div>
 
         </div>
       </motion.section>
@@ -562,13 +612,19 @@ export default function ReelMakerPage() {
         id="reel-formats-showcase"
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.12 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         className="py-10 sm:py-14 bg-white relative"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
-          <div className="text-center mb-6 sm:mb-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="text-center mb-6 sm:mb-8"
+          >
             <span className="text-pink-600 font-bold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
               Formats That Go Viral
             </span>
@@ -578,13 +634,13 @@ export default function ReelMakerPage() {
             <p className="text-slate-500 text-sm sm:text-base max-w-2xl mx-auto mt-3 font-normal leading-relaxed">
               From festive sales and food cravings to tech unboxings and bridal transformations — formats engineered for maximum views.
             </p>
-          </div>
+          </motion.div>
 
           {/* Master Formats Collage Image */}
           <motion.div
             initial={{ opacity: 0, y: 24, scale: 0.97 }}
             whileInView={{ opacity: 1, y: 0, scale: 1 }}
-            viewport={{ once: false, amount: 0.2 }}
+            viewport={{ once: true, amount: 0.08 }}
             transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
             whileHover={{ y: -6, scale: 1.015, rotateX: 2, rotateY: -2 }}
             style={{ transformPerspective: 1100 }}
@@ -647,9 +703,14 @@ export default function ReelMakerPage() {
                 titleHover: 'group-hover:text-purple-600'
               }
             ].map((item, idx) => (
-              <div 
-                key={idx} 
-                className={`group relative overflow-hidden bg-[#faf9f6] hover:bg-white border border-pink-200/60 rounded-2xl p-5 sm:p-6 shadow-sm hover:-translate-y-1.5 hover:shadow-xl transition-all duration-300 ease-out ${item.cardHover}`}
+              <motion.div
+                key={idx}
+                initial={{ opacity: 0, y: 22 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.08 }}
+                transition={{ duration: 0.45, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                whileHover={{ y: -5, scale: 1.02 }}
+                className={`group relative overflow-hidden bg-[#faf9f6] hover:bg-white border border-pink-200/60 rounded-2xl p-5 sm:p-6 shadow-sm hover:shadow-xl transition-all duration-300 ease-out ${item.cardHover}`}
               >
                 <div className={`absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r ${item.topBar} opacity-55 group-hover:opacity-100 transition-opacity duration-300`} />
                 <div className={`absolute -top-12 -right-12 w-32 h-32 rounded-full blur-3xl opacity-30 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none ${item.glow}`} />
@@ -664,7 +725,7 @@ export default function ReelMakerPage() {
                     {item.desc}
                   </p>
                 </div>
-              </div>
+              </motion.div>
             ))}
           </div>
 
@@ -675,13 +736,19 @@ export default function ReelMakerPage() {
       <motion.section
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.12 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         className="py-10 sm:py-14 bg-[#fafbfc] border-y border-slate-100"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
-          <div className="text-center mb-8 sm:mb-10">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="text-center mb-8 sm:mb-10"
+          >
             <span className="text-violet-600 font-bold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
               Studio Walkthrough
             </span>
@@ -691,12 +758,19 @@ export default function ReelMakerPage() {
             <p className="text-slate-500 text-sm sm:text-base max-w-2xl mx-auto mt-3 font-normal leading-relaxed">
               From raw product photos to a finished 1080p vertical video with zero editing knowledge.
             </p>
-          </div>
+          </motion.div>
           
           <div className="flex flex-col lg:flex-row items-center gap-8 sm:gap-12 lg:gap-14 xl:gap-16">
             
             {/* Left AI Editing Studio Visual */}
-            <div className="w-full lg:w-1/2">
+            <motion.div
+              initial={{ opacity: 0, x: -24 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, amount: 0.08 }}
+              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ y: -5 }}
+              className="w-full lg:w-1/2"
+            >
               <div className="max-w-[360px] sm:max-w-[440px] lg:max-w-[480px] mx-auto relative rounded-[24px] sm:rounded-[32px] overflow-hidden shadow-2xl border border-slate-200/80 group">
                 <img 
                   src="/images/ai-reel-maker-workflow.jpg" 
@@ -704,12 +778,19 @@ export default function ReelMakerPage() {
                   className="w-full h-auto object-cover group-hover:scale-[1.01] transition-transform duration-500"
                 />
               </div>
-            </div>
+            </motion.div>
             
             {/* Right Steps Walkthrough */}
             <div className="w-full lg:w-1/2 flex flex-col space-y-6 sm:space-y-8">
               
-              <div className="flex gap-4 sm:gap-5 items-start">
+              <motion.div
+                initial={{ opacity: 0, x: 20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true, amount: 0.08 }}
+                transition={{ duration: 0.45, delay: 0 }}
+                whileHover={{ y: -3, x: 3 }}
+                className="flex gap-4 sm:gap-5 items-start"
+              >
                 <div className="flex-shrink-0 w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-pink-100 flex items-center justify-center shadow-xs">
                   <span className="text-base sm:text-lg font-black text-pink-700">1</span>
                 </div>
@@ -721,9 +802,16 @@ export default function ReelMakerPage() {
                     Select an item from your catalog or describe your offer. AI auto-detects your selling points and writes 3 attention-grabbing hooks.
                   </p>
                 </div>
-              </div>
+              </motion.div>
 
-              <div className="flex gap-4 sm:gap-5 items-start">
+              <motion.div
+                initial={{ opacity: 0, x: 20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true, amount: 0.08 }}
+                transition={{ duration: 0.45, delay: 0.08 }}
+                whileHover={{ y: -3, x: 3 }}
+                className="flex gap-4 sm:gap-5 items-start"
+              >
                 <div className="flex-shrink-0 w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-violet-100 flex items-center justify-center shadow-xs">
                   <span className="text-base sm:text-lg font-black text-violet-700">2</span>
                 </div>
@@ -735,9 +823,16 @@ export default function ReelMakerPage() {
                     Choose an emotional Indian voice (Hinglish, Hindi, Tamil, etc.). AI adds animated word-by-word kinetic captions with emoji highlights.
                   </p>
                 </div>
-              </div>
+              </motion.div>
 
-              <div className="flex gap-4 sm:gap-5 items-start">
+              <motion.div
+                initial={{ opacity: 0, x: 20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true, amount: 0.08 }}
+                transition={{ duration: 0.45, delay: 0.16 }}
+                whileHover={{ y: -3, x: 3 }}
+                className="flex gap-4 sm:gap-5 items-start"
+              >
                 <div className="flex-shrink-0 w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-emerald-100 flex items-center justify-center shadow-xs">
                   <span className="text-base sm:text-lg font-black text-emerald-700">3</span>
                 </div>
@@ -749,7 +844,7 @@ export default function ReelMakerPage() {
                     Export high-bitrate 1080p MP4 or schedule automatic publishing straight to your Instagram account with captions and viral hashtags included.
                   </p>
                 </div>
-              </div>
+              </motion.div>
 
               <div className="pt-2 sm:pt-4">
                 <Link href="/login/user" className="inline-block w-full sm:w-auto max-w-full">
@@ -769,14 +864,20 @@ export default function ReelMakerPage() {
       <motion.section
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.12 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         className="py-10 sm:py-14 bg-slate-50 dark:bg-[#090b14] relative overflow-hidden"
       >
         <div className="absolute inset-0 bg-gradient-to-b from-slate-50 via-white to-slate-50 dark:from-[#090b14] dark:via-[#0d101d] dark:to-[#090b14]" />
         
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="text-center mb-6 sm:mb-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="text-center mb-6 sm:mb-8"
+          >
             <span className="text-pink-600 dark:text-pink-400 font-bold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
               Viral Growth Engine
             </span>
@@ -786,7 +887,7 @@ export default function ReelMakerPage() {
             <p className="text-slate-600 dark:text-slate-400 text-sm sm:text-base max-w-2xl mx-auto font-normal leading-relaxed">
               Every feature is tuned around retention metrics, share velocity, and organic algorithmic reach.
             </p>
-          </div>
+          </motion.div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
             {[
@@ -867,9 +968,9 @@ export default function ReelMakerPage() {
                 key={idx}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: false, amount: 0.15 }}
-                transition={{ duration: 0.4, delay: (idx % 3) * 0.08, ease: [0.22, 1, 0.36, 1] }}
-                whileHover={{ y: -6, scale: 1.02, rotateX: 2, rotateY: -2 }}
+                viewport={{ once: true, amount: 0.08 }}
+                transition={{ duration: 0.4, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                whileHover={{ y: -5, scale: 1.02, rotateX: 2, rotateY: -2 }}
                 style={{ transformPerspective: 1000 }}
                 className={`group relative overflow-hidden bg-white dark:bg-gradient-to-br dark:from-[#171d31] dark:via-[#121726] dark:to-[#0d111d] border border-slate-200 dark:border-white/10 rounded-2xl sm:rounded-3xl p-5 sm:p-7 shadow-sm dark:shadow-lg hover:shadow-2xl transition-all duration-300 ease-out ${feature.cardHover}`}
               >
@@ -907,27 +1008,38 @@ export default function ReelMakerPage() {
       <motion.section
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.12 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         className="py-10 sm:py-14 bg-[#faf9f6] border-b border-pink-100/70"
       >
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           
-          <div className="text-center mb-6 sm:mb-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.5 }}
+            className="text-center mb-6 sm:mb-8"
+          >
             <span className="text-pink-600 font-bold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
               Reel Creation FAQs
             </span>
             <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[40px] font-bold text-slate-900 tracking-tight leading-tight">
               Frequently Asked Questions
             </h2>
-          </div>
+          </motion.div>
 
           <div className="space-y-4">
             {reelFaqs.map((faq, idx) => {
               const isOpen = openFaqIndex === idx;
               return (
-                <div 
+                <motion.div
                   key={idx}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.08 }}
+                  transition={{ duration: 0.4, delay: idx * 0.08 }}
+                  whileHover={{ y: -3 }}
                   className="bg-white border border-pink-200/60 rounded-2xl overflow-hidden transition-shadow shadow-xs"
                 >
                   <button
@@ -940,12 +1052,23 @@ export default function ReelMakerPage() {
                     <ChevronDown className={`w-5 h-5 text-pink-600 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
                   </button>
 
-                  {isOpen && (
-                    <div className="px-4 sm:px-5 lg:px-6 pb-4 sm:pb-5 lg:pb-6 text-[13px] sm:text-sm text-slate-600 leading-relaxed font-normal border-t border-slate-100 pt-3">
-                      {faq.a}
-                    </div>
-                  )}
-                </div>
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        key="faq-body"
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                        className="overflow-hidden"
+                      >
+                        <div className="px-4 sm:px-5 lg:px-6 pb-4 sm:pb-5 lg:pb-6 text-[13px] sm:text-sm text-slate-600 leading-relaxed font-normal border-t border-slate-100 pt-3">
+                          {faq.a}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </motion.div>
               );
             })}
           </div>
@@ -957,12 +1080,19 @@ export default function ReelMakerPage() {
       <motion.section
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.12 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         className="py-10 sm:py-14 bg-white relative"
       >
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-gradient-to-br from-pink-600 via-purple-600 to-violet-700 rounded-[28px] sm:rounded-[44px] p-6 sm:p-12 md:p-16 text-center relative overflow-hidden shadow-2xl">
+          <motion.div
+            initial={{ opacity: 0, y: 24, scale: 0.98 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            whileHover={{ y: -4 }}
+            className="bg-gradient-to-br from-pink-600 via-purple-600 to-violet-700 rounded-[28px] sm:rounded-[44px] p-6 sm:p-12 md:p-16 text-center relative overflow-hidden shadow-2xl"
+          >
             <div className="absolute top-0 right-0 w-80 h-80 bg-white/10 blur-[100px] rounded-full pointer-events-none -translate-y-1/2 translate-x-1/2" />
             <div className="absolute bottom-0 left-0 w-80 h-80 bg-black/10 blur-[100px] rounded-full pointer-events-none translate-y-1/2 -translate-x-1/2" />
             
@@ -982,7 +1112,7 @@ export default function ReelMakerPage() {
                 </Button>
               </Link>
             </div>
-          </div>
+          </motion.div>
         </div>
       </motion.section>
 

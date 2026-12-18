@@ -2,7 +2,7 @@
 
 import React, { useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { Button } from '@/components/ui/button';
@@ -208,79 +208,137 @@ export default function WebsiteBuilderPage() {
       <Navbar />
 
       {/* Hero Section */}
-      <section className="relative pt-24 sm:pt-28 lg:pt-28 pb-12 lg:pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-center overflow-hidden">
+      <motion.section
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.45 }}
+        className="relative pt-20 sm:pt-22 lg:pt-24 pb-8 lg:pb-12 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto overflow-hidden"
+      >
         {/* Glow Effects */}
-        <div className="absolute top-1/4 left-1/4 w-[280px] h-[280px] sm:w-[500px] sm:h-[500px] bg-blue-600/15 blur-[130px] rounded-full pointer-events-none -translate-x-1/2 -translate-y-1/2" />
-        <div className="absolute top-1/3 right-1/4 w-[260px] h-[260px] sm:w-[450px] sm:h-[450px] bg-indigo-600/15 blur-[120px] rounded-full pointer-events-none translate-x-1/2 -translate-y-1/2" />
+        <div className="dark:hidden absolute top-1/4 left-1/4 w-[280px] h-[280px] sm:w-[500px] sm:h-[500px] bg-blue-600/10 blur-[130px] rounded-full pointer-events-none -translate-x-1/2 -translate-y-1/2" />
+        <div className="dark:hidden absolute top-1/3 right-1/4 w-[260px] h-[260px] sm:w-[450px] sm:h-[450px] bg-indigo-600/10 blur-[120px] rounded-full pointer-events-none translate-x-1/2 -translate-y-1/2" />
 
-        <div className="relative z-10 max-w-4xl mx-auto">
+        <div className="relative z-10 grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          {/* Left Column: Hero Content */}
+          <div className="lg:col-span-6 flex flex-col items-center lg:items-start text-center lg:text-left min-w-0">
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45 }}
+              className="inline-flex flex-wrap items-center justify-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-700 dark:text-blue-400 text-[11px] sm:text-xs font-medium uppercase tracking-wider mb-4 sm:mb-5 shadow-sm"
+            >
+              <Globe className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0 animate-pulse" />
+              <span>Conversational AI Website Builder</span>
+              <span className="bg-blue-600 text-white text-[10px] font-medium px-2 py-0.5 rounded-full">
+                60s Setup
+              </span>
+            </motion.div>
+
+            <motion.h1
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.08 }}
+              className="text-3xl sm:text-4xl lg:text-[44px] xl:text-[48px] font-semibold tracking-tight text-slate-900 dark:text-white leading-[1.12] mb-4"
+            >
+              Build your business website{' '}
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 dark:from-blue-400 dark:via-indigo-400 dark:to-purple-400">
+                just by talking to AI.
+              </span>
+            </motion.h1>
+
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.16 }}
+              className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed font-normal mb-5 max-w-xl"
+            >
+              No drag-and-drop complexity. No coding required. Simply tell DhandaGrow AI about your store in Hindi or English, and watch it generate a complete, responsive, SEO-ready website with online catalogue &amp; Social ordering.
+            </motion.p>
+
+            {/* Feature Value Pill Cards (Above CTA Buttons) */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-6 w-full max-w-xl">
+              {[
+                { label: 'Voice & Chat AI Copilot', icon: Mic, bg: 'bg-blue-100 text-blue-600 dark:bg-blue-500/20 dark:text-blue-300' },
+                { label: 'Integrated Social & UPI Checkout', icon: ShoppingBag, bg: 'bg-emerald-100 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-300' },
+                { label: 'Download Complete ZIP or Host Free', icon: Download, bg: 'bg-indigo-100 text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-300' },
+                { label: 'SEO-Ready & Mobile Responsive', icon: Search, bg: 'bg-purple-100 text-purple-600 dark:bg-purple-500/20 dark:text-purple-300' },
+              ].map((item, idx) => {
+                const Icon = item.icon;
+                return (
+                  <motion.div
+                    key={item.label}
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.4, delay: 0.14 + idx * 0.06, ease: [0.22, 1, 0.36, 1] }}
+                    whileHover={{ y: -4, scale: 1.02 }}
+                    className="flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-white/95 dark:bg-white/5 border border-blue-100/90 dark:border-white/10 shadow-xs hover:border-blue-300/80 dark:hover:border-blue-400/50 hover:shadow-md transition-all cursor-default text-left"
+                  >
+                    <div className={`w-7 h-7 rounded-xl ${item.bg} flex items-center justify-center shrink-0`}>
+                      <Icon className="w-3.5 h-3.5" />
+                    </div>
+                    <span className="text-[12px] font-semibold text-slate-700 dark:text-slate-200 leading-snug">
+                      {item.label}
+                    </span>
+                  </motion.div>
+                );
+              })}
+            </div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.24 }}
+              className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-center lg:justify-start gap-3 w-full sm:w-auto"
+            >
+              <Button size="lg" className="w-full sm:w-auto h-12 sm:h-13 px-6 sm:px-7 text-sm sm:text-base rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold shadow-xl shadow-blue-500/25 border-0 flex items-center justify-center gap-2 transition-transform hover:scale-105" asChild>
+                <Link href={ctaHref}>
+                  <Wand2 className="w-4 h-4 sm:w-5 sm:h-5" /> Create Your Website Free
+                </Link>
+              </Button>
+              <Button size="lg" variant="outline" className="w-full sm:w-auto h-12 sm:h-13 px-6 text-sm sm:text-base rounded-full border-slate-300 bg-white hover:bg-slate-100 text-slate-900 dark:border-slate-700 dark:bg-slate-900/60 dark:hover:bg-slate-800 dark:text-white font-medium" asChild>
+                <a href="#interactive-website-editor">
+                  Try Live Editor Simulator <Sparkles className="w-4 h-4 ml-2 text-blue-600 dark:text-blue-400" />
+                </a>
+              </Button>
+            </motion.div>
+          </div>
+
+          {/* Right Column: Theme-Matched Website Builder Showcase */}
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45 }}
-            className="inline-flex flex-wrap items-center justify-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-700 dark:text-blue-400 text-[11px] sm:text-xs font-medium uppercase tracking-wider mb-6 sm:mb-8 shadow-sm"
+            initial={{ opacity: 0, x: 24 }}
+            animate={{ opacity: 1, x: 0, y: [0, -8, 0] }}
+            transition={{
+              opacity: { duration: 0.55 },
+              x: { duration: 0.55, ease: [0.22, 1, 0.36, 1] },
+              y: { duration: 5.5, repeat: Infinity, ease: 'easeInOut' },
+            }}
+            className="lg:col-span-6 relative min-w-0"
           >
-            <Globe className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
-            <span>Conversational AI Website Builder</span>
-            <span className="bg-blue-600 text-white text-[10px] font-medium px-2 py-0.5 rounded-full">
-              60s Setup
-            </span>
-          </motion.div>
-
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.08 }}
-            className="text-3xl sm:text-5xl lg:text-6xl xl:text-7xl font-semibold tracking-tight text-slate-900 dark:text-white leading-[1.1] sm:leading-[1.08] mb-5 sm:mb-6"
-          >
-            Build your business website{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 dark:from-blue-400 dark:via-indigo-400 dark:to-purple-400">
-              just by talking to AI.
-            </span>
-          </motion.h1>
-
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.16 }}
-            className="text-base sm:text-lg md:text-xl text-slate-600 dark:text-slate-300 leading-relaxed font-normal mb-8 sm:mb-10 max-w-3xl mx-auto"
-          >
-            No drag-and-drop complexity. No coding required. Simply tell DhandaGrow AI about your store in Hindi or English, and watch it generate a complete, responsive, SEO-ready website with online catalogue & Social ordering.
-          </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.24 }}
-            className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-center gap-3 sm:gap-4"
-          >
-            <Button size="lg" className="w-full sm:w-auto h-13 sm:h-16 px-7 sm:px-10 text-base sm:text-lg rounded-full bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-semibold shadow-xl shadow-blue-500/25 border-0 flex items-center justify-center gap-2 transition-transform hover:scale-105" asChild>
-              <Link href={ctaHref}>
-                <Wand2 className="w-5 h-5" /> Create Your Website Free
-              </Link>
-            </Button>
-            <Button size="lg" variant="outline" className="w-full sm:w-auto h-13 sm:h-16 px-6 sm:px-8 text-sm sm:text-base rounded-full border-slate-300 bg-white hover:bg-slate-100 text-slate-900 dark:border-slate-700 dark:bg-slate-900/60 dark:hover:bg-slate-800 dark:text-white font-medium" asChild>
-              <a href="#interactive-website-editor">
-                Try Live Editor Simulator <Sparkles className="w-4 h-4 ml-2 text-blue-600 dark:text-blue-400" />
-              </a>
-            </Button>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.32 }}
-            className="mt-10 flex flex-wrap items-center justify-center gap-6 text-xs text-slate-600 dark:text-slate-400 font-medium"
-          >
-            <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> Voice & Chat AI Copilot</span>
-            <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> Integrated Social & UPI Checkout</span>
-            <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> Download Complete ZIP or Host Free</span>
+            <div className="relative group flex items-center justify-center max-w-[510px] mx-auto">
+              <img
+                src="/images/website-builder-hero.jpg"
+                alt="DhandaGrow AI Website Builder generating live e-commerce store with SEO score and daily sales"
+                className="w-full h-auto object-contain mix-blend-multiply group-hover:scale-[1.015] transition-transform duration-500 select-none dark:hidden"
+              />
+              <img
+                src="/images/website-builder-hero-dark.jpg"
+                alt="DhandaGrow AI Website Builder generating live e-commerce store with SEO score and daily sales"
+                className="hidden dark:block w-full h-auto object-contain rounded-2xl group-hover:scale-[1.015] transition-transform duration-500 select-none"
+              />
+            </div>
           </motion.div>
         </div>
-      </section>
+      </motion.section>
 
 {/* Interactive Two-Pane Website Builder Studio Simulator */}
-      <section id="interactive-website-editor" className="py-16 md:py-24 bg-slate-50 dark:bg-[#0E131F] border-y border-slate-200 dark:border-slate-800/80 relative overflow-hidden">
+      <motion.section
+        id="interactive-website-editor"
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.08 }}
+        transition={{ duration: 0.5, ease: 'easeOut' }}
+        className="py-16 md:py-24 bg-slate-50 dark:bg-[#0E131F] border-y border-slate-200 dark:border-slate-800/80 relative overflow-hidden"
+      >
         {/* Glow ambient background lights */}
         <div className="absolute top-1/4 left-1/3 -translate-x-1/2 w-[600px] h-[400px] bg-blue-600/10 blur-[140px] rounded-full pointer-events-none -z-10" />
         <div className="absolute bottom-1/4 right-1/4 w-[500px] h-[350px] bg-indigo-600/10 blur-[130px] rounded-full pointer-events-none -z-10" />
@@ -290,7 +348,7 @@ export default function WebsiteBuilderPage() {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
+            viewport={{ once: true, amount: 0.08 }}
             transition={{ duration: 0.5 }}
             className="text-center max-w-3xl mx-auto mb-12"
           >
@@ -308,11 +366,17 @@ export default function WebsiteBuilderPage() {
 
           {/* Business Preset Switcher */}
           <div className="flex flex-wrap items-center justify-center gap-3 mb-10">
-            {websitePresets.map((preset) => {
+            {websitePresets.map((preset, index) => {
               const isSelected = preset.id === selectedPresetId;
               return (
-                <button
+                <motion.button
                   key={preset.id}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.08 }}
+                  transition={{ duration: 0.4, delay: index * 0.08 }}
+                  whileHover={{ y: -3, scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
                   onClick={() => setSelectedPresetId(preset.id)}
                   className={`flex items-center gap-2.5 px-5 py-3 rounded-2xl font-bold text-xs sm:text-sm transition-all duration-300 border cursor-pointer ${
                     isSelected
@@ -322,13 +386,19 @@ export default function WebsiteBuilderPage() {
                 >
                   <span className="text-base">{preset.tag.split(' ')[0]}</span>
                   <span>{preset.name}</span>
-                </button>
+                </motion.button>
               );
             })}
           </div>
 
           {/* TWO-PANE CONTAINER */}
-          <div className="rounded-3xl border border-slate-200 dark:border-slate-800/90 bg-white dark:bg-[#0B0F19] shadow-xl dark:shadow-[0_25px_60px_rgba(0,0,0,0.6)] overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[720px]">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.5 }}
+            className="rounded-3xl border border-slate-200 dark:border-slate-800/90 bg-white dark:bg-[#0B0F19] shadow-xl dark:shadow-[0_25px_60px_rgba(0,0,0,0.6)] overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[720px]"
+          >
             
             {/* LEFT PANE: AI EDITOR CHAT */}
             <div className="lg:col-span-5 border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#111827] flex flex-col text-left">
@@ -545,7 +615,13 @@ export default function WebsiteBuilderPage() {
               <div className="flex-1 p-3 sm:p-5 bg-[#070B14] flex justify-center items-start overflow-y-auto max-h-[640px] custom-scrollbar bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:20px_20px]">
                 
                 {/* Dynamically Sized Device Frame */}
-                <div 
+                <AnimatePresence mode="wait">
+                <motion.div
+                  key={selectedPresetId}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.25 }}
                   className={`bg-white text-slate-900 shadow-2xl overflow-hidden transition-all duration-300 flex flex-col ${
                     deviceMode === 'mobile' 
                       ? 'w-full max-w-[325px] border-[6px] border-slate-800 rounded-[36px] shadow-black/80 my-2' 
@@ -719,23 +795,30 @@ export default function WebsiteBuilderPage() {
                     </div>
                   </footer>
 
-                </div>
+                </motion.div>
+                </AnimatePresence>
               </div>
 
             </div>
 
-          </div>
+          </motion.div>
 
         </div>
-      </section>
+      </motion.section>
 
       {/* 4-Step How It Works (Project-aligned) */}
-      <section className="py-24 bg-white dark:bg-[#0A0D14] border-b border-slate-200 dark:border-slate-800">
+      <motion.section
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.08 }}
+        transition={{ duration: 0.5, ease: 'easeOut' }}
+        className="py-24 bg-white dark:bg-[#0A0D14] border-b border-slate-200 dark:border-slate-800"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
+            viewport={{ once: true, amount: 0.08 }}
             transition={{ duration: 0.5 }}
           >
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-700 dark:text-indigo-400 text-xs font-medium uppercase tracking-wider mb-4 border border-indigo-500/20">
@@ -755,8 +838,9 @@ export default function WebsiteBuilderPage() {
             <motion.div
               initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.45, delay: 0.05 }}
+              viewport={{ once: true, amount: 0.08 }}
+              transition={{ duration: 0.4, delay: 0 }}
+              whileHover={{ y: -5 }}
               className="bg-slate-50 dark:bg-[#121726] p-6 rounded-3xl border border-slate-200 dark:border-slate-800 text-left relative hover:border-slate-300 dark:hover:border-slate-700 transition-colors shadow-2xs dark:shadow-none"
             >
               <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center text-white font-semibold text-sm mb-4 shadow-lg shadow-blue-500/30">
@@ -771,8 +855,9 @@ export default function WebsiteBuilderPage() {
             <motion.div
               initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.45, delay: 0.15 }}
+              viewport={{ once: true, amount: 0.08 }}
+              transition={{ duration: 0.4, delay: 0.08 }}
+              whileHover={{ y: -5 }}
               className="bg-slate-50 dark:bg-[#121726] p-6 rounded-3xl border border-slate-200 dark:border-slate-800 text-left relative hover:border-slate-300 dark:hover:border-slate-700 transition-colors shadow-2xs dark:shadow-none"
             >
               <div className="w-10 h-10 bg-indigo-600 rounded-full flex items-center justify-center text-white font-semibold text-sm mb-4 shadow-lg shadow-indigo-500/30">
@@ -787,8 +872,9 @@ export default function WebsiteBuilderPage() {
             <motion.div
               initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.45, delay: 0.25 }}
+              viewport={{ once: true, amount: 0.08 }}
+              transition={{ duration: 0.4, delay: 0.16 }}
+              whileHover={{ y: -5 }}
               className="bg-slate-50 dark:bg-[#121726] p-6 rounded-3xl border border-slate-200 dark:border-slate-800 text-left relative hover:border-slate-300 dark:hover:border-slate-700 transition-colors shadow-2xs dark:shadow-none"
             >
               <div className="w-10 h-10 bg-purple-600 rounded-full flex items-center justify-center text-white font-semibold text-sm mb-4 shadow-lg shadow-purple-500/30">
@@ -803,8 +889,9 @@ export default function WebsiteBuilderPage() {
             <motion.div
               initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.45, delay: 0.35 }}
+              viewport={{ once: true, amount: 0.08 }}
+              transition={{ duration: 0.4, delay: 0.24 }}
+              whileHover={{ y: -5 }}
               className="bg-slate-50 dark:bg-[#121726] p-6 rounded-3xl border border-slate-200 dark:border-slate-800 text-left relative hover:border-slate-300 dark:hover:border-slate-700 transition-colors shadow-2xs dark:shadow-none"
             >
               <div className="w-10 h-10 bg-emerald-600 rounded-full flex items-center justify-center text-white font-semibold text-sm mb-4 shadow-lg shadow-emerald-500/30">
@@ -818,17 +905,23 @@ export default function WebsiteBuilderPage() {
 
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* Grid Features */}
-      <section className="py-24 bg-slate-50 dark:bg-[#0E131F] relative overflow-hidden">
+      <motion.section
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.08 }}
+        transition={{ duration: 0.5, ease: 'easeOut' }}
+        className="py-24 bg-slate-50 dark:bg-[#0E131F] relative overflow-hidden"
+      >
         <div className="absolute top-12 left-1/2 -translate-x-1/2 w-[720px] h-[260px] bg-gradient-to-r from-blue-600/10 via-purple-600/10 to-emerald-600/10 blur-[120px] rounded-full pointer-events-none" />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
+            viewport={{ once: true, amount: 0.08 }}
             transition={{ duration: 0.5 }}
             className="text-center mb-14 sm:mb-16"
           >
@@ -938,8 +1031,9 @@ export default function WebsiteBuilderPage() {
                   key={card.title}
                   initial={{ opacity: 0, y: 24 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.15 }}
-                  transition={{ duration: 0.45, delay: index * 0.08 }}
+                  viewport={{ once: true, amount: 0.08 }}
+                  transition={{ duration: 0.4, delay: index * 0.08 }}
+                  whileHover={{ y: -5 }}
                   className={`group relative overflow-hidden flex flex-col justify-between p-7 rounded-3xl bg-white dark:bg-gradient-to-br dark:from-[#171d31] dark:via-[#121726] dark:to-[#0d111d] border shadow-sm hover:-translate-y-1.5 hover:shadow-xl dark:shadow-lg dark:hover:shadow-2xl transition-all duration-300 ease-out text-left ${card.cardClass}`}
                 >
                   {/* Top subtle gradient accent */}
@@ -988,23 +1082,29 @@ export default function WebsiteBuilderPage() {
             })}
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* Feature Showcase & Expansion Sections */}
       <FeatureShowcaseSection feature="website-builder" />
       <FeatureExpansionSections feature="website-builder" />
 
       {/* Bottom CTA */}
-      <section className="py-14 sm:py-20 lg:py-24 bg-slate-50 dark:bg-gradient-to-b dark:from-[#0E131F] dark:to-[#0A0D14] text-center border-t border-slate-200 dark:border-slate-800">
+      <motion.section
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.08 }}
+        transition={{ duration: 0.5, ease: 'easeOut' }}
+        className="py-14 sm:py-20 lg:py-24 bg-slate-50 dark:bg-gradient-to-b dark:from-[#0E131F] dark:to-[#0A0D14] text-center border-t border-slate-200 dark:border-slate-800"
+      >
         <motion.div
           initial={{ opacity: 0, y: 24, scale: 0.98 }}
           whileInView={{ opacity: 1, y: 0, scale: 1 }}
-          viewport={{ once: true, amount: 0.2 }}
+          viewport={{ once: true, amount: 0.08 }}
           transition={{ duration: 0.55 }}
           className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8"
         >
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-500/10 text-blue-700 dark:text-blue-400 text-xs font-medium mb-5 sm:mb-6 border border-blue-500/20">
-            <Globe className="w-4 h-4 shrink-0" />
+            <Globe className="w-4 h-4 shrink-0 animate-pulse" />
             <span>Join 10,000+ Indian Businesses Online</span>
           </div>
           <h2 className="text-2xl sm:text-4xl md:text-5xl font-semibold text-slate-900 dark:text-white tracking-tight mb-4 sm:mb-6">
@@ -1019,7 +1119,7 @@ export default function WebsiteBuilderPage() {
             </Link>
           </Button>
         </motion.div>
-      </section>
+      </motion.section>
 
       <Footer />
     </main>

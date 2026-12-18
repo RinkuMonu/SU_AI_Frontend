@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { Button } from '@/components/ui/button';
@@ -248,80 +248,138 @@ export default function MarketingAgentPage() {
         <div className="absolute top-10 left-1/2 -translate-x-1/2 w-[750px] h-[550px] bg-gradient-to-tr from-indigo-600/25 via-purple-600/20 to-blue-500/20 blur-[150px] rounded-full pointer-events-none -z-10" />
         <div className="absolute top-1/3 right-10 w-[450px] h-[450px] bg-cyan-500/15 blur-[130px] rounded-full pointer-events-none -z-10" />
 
-        <div className="text-center max-w-4xl mx-auto">
-          {/* Eyebrow badge */}
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/30 text-indigo-700 dark:text-indigo-300 mb-6 backdrop-blur-md shadow-sm dark:shadow-[0_0_20px_rgba(99,102,241,0.25)]">
-            <Bot className="w-4 h-4 text-indigo-600 dark:text-indigo-400 animate-pulse" />
-            <span className="text-xs font-bold uppercase tracking-wider">
-              DhandaGrow AI • Autonomous AI CMO
-            </span>
-            <span className="hidden sm:inline-block w-1 h-1 rounded-full bg-indigo-500 dark:bg-indigo-400" />
-            <span className="hidden sm:inline-block text-[11px] text-indigo-600/80 dark:text-indigo-200/80 font-medium">
-              24/7 Digital Marketing Team
-            </span>
-          </div>
+        <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          {/* Left Column: Text & CTAs */}
+          <motion.div
+            initial={{ opacity: 0, x: -24 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            className="lg:col-span-6 flex flex-col items-center lg:items-start text-center lg:text-left min-w-0"
+          >
+            {/* Eyebrow badge */}
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/30 text-indigo-700 dark:text-indigo-300 mb-4 backdrop-blur-md shadow-sm dark:shadow-[0_0_20px_rgba(99,102,241,0.25)] max-w-full">
+              <Bot className="w-4 h-4 text-indigo-600 dark:text-indigo-400 animate-pulse shrink-0" />
+              <span className="text-xs font-bold uppercase tracking-wider">
+                DhandaGrow AI • Autonomous AI CMO
+              </span>
+              <span className="hidden sm:inline-block w-1 h-1 rounded-full bg-indigo-500 dark:bg-indigo-400" />
+              <span className="hidden sm:inline-block text-[11px] text-indigo-600/80 dark:text-indigo-200/80 font-medium">
+                24/7 Digital Marketing Team
+              </span>
+            </div>
 
-          <h1 className="text-2xl min-[375px]:text-[28px] sm:text-4xl lg:text-[46px] font-semibold tracking-tight leading-[1.15] text-slate-900 dark:text-white mb-5">
-            Meet Your 24/7 AI CMO. <br className="hidden sm:inline" />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-600 dark:from-indigo-400 dark:via-purple-300 dark:to-cyan-400 font-medium">
-              Marketing Strategies That Execute Themselves.
-            </span>
-          </h1>
+            <h1 className="text-2xl min-[375px]:text-[28px] sm:text-4xl lg:text-[42px] font-semibold tracking-tight leading-[1.15] text-slate-900 dark:text-white mb-4">
+              Meet Your 24/7 AI CMO. <br className="hidden sm:inline" />
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-600 dark:from-indigo-400 dark:via-purple-300 dark:to-cyan-400 font-medium">
+                Marketing Strategies That Execute Themselves.
+              </span>
+            </h1>
 
-          <p className="text-sm sm:text-base md:text-[17px] text-slate-600 dark:text-slate-300/90 leading-relaxed mb-7 max-w-3xl mx-auto font-normal">
-            Never hire expensive agencies or struggle with complex ad dashboards again. Tell DhandaGrow AI your business goals in simple Hinglish—it audits competitors, builds 30-day multi-channel campaigns, generates Reels & Meta ads, and continuously optimizes for maximum ROAS.
-          </p>
+            <p className="text-sm sm:text-[15px] text-slate-600 dark:text-slate-300/90 leading-relaxed mb-5 max-w-xl font-normal">
+              Never hire expensive agencies or struggle with complex ad dashboards again. Tell DhandaGrow AI your business goals in simple Hinglish—it audits competitors, builds 30-day multi-channel campaigns, generates Reels &amp; Meta ads, and continuously optimizes for maximum ROAS.
+            </p>
 
-          {/* Core Feature Badges */}
-          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-10">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/20 text-xs font-bold text-indigo-700 dark:text-indigo-300">
-              <CheckCircle2 className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" /> 30-Day Growth Roadmap
-            </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-50 dark:bg-purple-500/10 border border-purple-200 dark:border-purple-500/20 text-xs font-bold text-purple-700 dark:text-purple-300">
-              <Sparkles className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" /> Auto-Generated Reels & Ads
-            </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 text-xs font-bold text-emerald-700 dark:text-emerald-300">
-              <TrendingUp className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> Avg. 4.8x ROAS Multiplier
-            </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-50 dark:bg-cyan-500/10 border border-cyan-200 dark:border-cyan-500/20 text-xs font-bold text-cyan-700 dark:text-cyan-300">
-              <MessageSquare className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" /> Native Direct Lead Funnel
-            </span>
-          </div>
+            {/* Core Feature Badges */}
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 mb-6">
+              <motion.span
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.35, delay: 0.15 }}
+                whileHover={{ y: -3 }}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/20 text-xs font-bold text-indigo-700 dark:text-indigo-300"
+              >
+                <CheckCircle2 className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" /> 30-Day Growth Roadmap
+              </motion.span>
+              <motion.span
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.35, delay: 0.23 }}
+                whileHover={{ y: -3 }}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-50 dark:bg-purple-500/10 border border-purple-200 dark:border-purple-500/20 text-xs font-bold text-purple-700 dark:text-purple-300"
+              >
+                <Sparkles className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" /> Auto-Generated Reels &amp; Ads
+              </motion.span>
+              <motion.span
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.35, delay: 0.31 }}
+                whileHover={{ y: -3 }}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 text-xs font-bold text-emerald-700 dark:text-emerald-300"
+              >
+                <TrendingUp className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> Avg. 4.8x ROAS Multiplier
+              </motion.span>
+              <motion.span
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.35, delay: 0.39 }}
+                whileHover={{ y: -3 }}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-50 dark:bg-cyan-500/10 border border-cyan-200 dark:border-cyan-500/20 text-xs font-bold text-cyan-700 dark:text-cyan-300"
+              >
+                <MessageSquare className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" /> Native Direct Lead Funnel
+              </motion.span>
+            </div>
 
-          {/* Action Buttons */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-14">
-            <Button
-              size="lg"
-              className="w-full sm:w-auto h-14 px-8 text-base rounded-full bg-gradient-to-r from-indigo-600 via-indigo-500 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold shadow-[0_0_30px_rgba(99,102,241,0.4)] transition-all hover:scale-105 border-0"
-              asChild
-            >
-              <Link href="/login/user">
-                <Bot className="w-5 h-5 mr-2" /> Hire Your AI CMO Free
-              </Link>
-            </Button>
-            <Button
-              size="lg"
-              variant="outline"
-              className="w-full sm:w-auto h-14 px-8 text-base rounded-full border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/80 text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-800 backdrop-blur-md"
-              onClick={() => {
-                const el = document.getElementById('interactive-simulator');
-                if (!el) return;
-                const lenis = (window as unknown as {
-                  __lenis?: { scrollTo: (target: HTMLElement, options?: { offset?: number; duration?: number }) => void };
-                }).__lenis;
-                if (lenis?.scrollTo) {
-                  lenis.scrollTo(el, { offset: -85, duration: 1.0 });
-                } else {
-                  el.scrollIntoView({ behavior: 'smooth' });
-                }
-              }}
-            >
-              <Play className="w-4 h-4 mr-2 text-indigo-600 dark:text-indigo-400" /> Test Live Campaign Playbook
-            </Button>
-          </div>
+            {/* Action Buttons */}
+            <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 w-full sm:w-auto">
+              <Button
+                size="lg"
+                className="w-full sm:w-auto h-12 px-6 text-sm sm:text-base rounded-full bg-gradient-to-r from-indigo-600 via-indigo-500 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold shadow-[0_0_30px_rgba(99,102,241,0.4)] transition-all hover:scale-105 border-0"
+                asChild
+              >
+                <Link href="/login/user">
+                  <Bot className="w-4 h-4 mr-2" /> Hire Your AI CMO Free
+                </Link>
+              </Button>
+              <Button
+                size="lg"
+                variant="outline"
+                className="w-full sm:w-auto h-12 px-6 text-sm sm:text-base rounded-full border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/80 text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-800 backdrop-blur-md"
+                onClick={() => {
+                  const el = document.getElementById('interactive-simulator');
+                  if (!el) return;
+                  const lenis = (window as unknown as {
+                    __lenis?: { scrollTo: (target: HTMLElement, options?: { offset?: number; duration?: number }) => void };
+                  }).__lenis;
+                  if (lenis?.scrollTo) {
+                    lenis.scrollTo(el, { offset: -85, duration: 1.0 });
+                  } else {
+                    el.scrollIntoView({ behavior: 'smooth' });
+                  }
+                }}
+              >
+                <Play className="w-4 h-4 mr-2 text-indigo-600 dark:text-indigo-400" /> Test Live Campaign Playbook
+              </Button>
+            </div>
+          </motion.div>
 
-          {/* Metrics Pill Grid */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 max-w-4xl mx-auto rounded-2xl bg-slate-50/90 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800/80 p-3 backdrop-blur-xl">
+          {/* Right Column: CMO Dashboard Hero Image */}
+          <motion.div
+            initial={{ opacity: 0, x: 24 }}
+            animate={{ opacity: 1, x: 0, y: [0, -7, 0] }}
+            transition={{
+              opacity: { duration: 0.6 },
+              x: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
+              y: { duration: 5.5, repeat: Infinity, ease: 'easeInOut' },
+            }}
+            className="lg:col-span-6 relative min-w-0"
+          >
+            <div className="relative group flex items-center justify-center">
+              <img
+                src="/images/ai-marketing-cmo.jpg"
+                alt="DhandaGrow AI CMO Dashboard showing 4.8x ROAS and 30-Day Roadmap"
+                className="w-full h-auto object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-[1.02] select-none dark:hidden"
+              />
+              <img
+                src="/images/ai-marketing-cmo-dark.jpg"
+                alt="DhandaGrow AI CMO Dashboard showing 4.8x ROAS and 30-Day Roadmap"
+                className="hidden dark:block w-full h-auto object-contain rounded-2xl transition-transform duration-500 group-hover:scale-[1.02] select-none"
+              />
+            </div>
+          </motion.div>
+        </div>
+
+        {/* Metrics Pill Grid */}
+        <div className="mt-10 grid grid-cols-2 md:grid-cols-4 gap-3 max-w-5xl mx-auto rounded-2xl bg-slate-50/90 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800/80 p-3 backdrop-blur-xl">
             {[
               { value: '24/7', label: 'Autonomous Execution', color: 'text-indigo-600 dark:text-indigo-400' },
               { value: '4.8x+', label: 'Average Meta ROAS', color: 'text-emerald-600 dark:text-emerald-400' },
@@ -332,7 +390,7 @@ export default function MarketingAgentPage() {
                 key={stat.label}
                 initial={{ opacity: 0, y: 18, scale: 0.94 }}
                 whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                viewport={{ once: false, amount: 0.2 }}
+                viewport={{ once: true, amount: 0.1 }}
                 transition={{ duration: 0.45, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
                 whileHover={{ y: -5, scale: 1.04, rotateX: 4, rotateY: -4 }}
                 style={{ transformPerspective: 900 }}
@@ -346,11 +404,16 @@ export default function MarketingAgentPage() {
                 </span>
               </motion.div>
             ))}
-          </div>
         </div>
 
         {/* Hero Visual Mockup: AI Marketing Command Cockpit */}
-        <div className="mt-14 max-w-6xl mx-auto relative">
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.08 }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-14 max-w-6xl mx-auto relative"
+        >
           <div className="relative rounded-3xl border border-indigo-200 dark:border-indigo-500/30 bg-gradient-to-b from-slate-50 to-white dark:from-slate-900/90 dark:to-[#0A0F1D]/90 p-4 sm:p-6 shadow-xl dark:shadow-[0_20px_70px_rgba(79,70,229,0.25)] backdrop-blur-2xl overflow-hidden">
             
             {/* Top Bar */}
@@ -402,29 +465,50 @@ export default function MarketingAgentPage() {
                   </div>
 
                   <div className="space-y-2 text-xs text-slate-600 dark:text-slate-300">
-                    <div className="flex items-start gap-2.5 p-2 rounded-lg bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800/80">
+                    <motion.div
+                      initial={{ opacity: 0, x: -12 }}
+                      whileInView={{ opacity: 1, x: 0 }}
+                      viewport={{ once: true, amount: 0.1 }}
+                      transition={{ duration: 0.35, delay: 0 * 0.08 }}
+                      whileHover={{ y: -2 }}
+                      className="flex items-start gap-2.5 p-2 rounded-lg bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800/80"
+                    >
                       <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                       <div>
                         <span className="font-semibold text-slate-900 dark:text-white">Audited 14 Competitors in Rajasthan & Delhi:</span>
                         <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">Identified high-performing hooks: &apos;Pure Handloom Banarasi at Factory Prices&apos; & &apos;Free Matching Jewellery with Bridal Lehengas&apos;.</p>
                       </div>
-                    </div>
+                    </motion.div>
 
-                    <div className="flex items-start gap-2.5 p-2 rounded-lg bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800/80">
+                    <motion.div
+                      initial={{ opacity: 0, x: -12 }}
+                      whileInView={{ opacity: 1, x: 0 }}
+                      viewport={{ once: true, amount: 0.1 }}
+                      transition={{ duration: 0.35, delay: 1 * 0.08 }}
+                      whileHover={{ y: -2 }}
+                      className="flex items-start gap-2.5 p-2 rounded-lg bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800/80"
+                    >
                       <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                       <div>
                         <span className="font-semibold text-slate-900 dark:text-white">Created 3-Phase Campaign Funnel:</span>
                         <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">Phase 1: Brand Awareness Reels (₹6K) → Phase 2: Click-to-Social Ads (₹14K) → Phase 3: Last-Chance Retargeting (₹5K).</p>
                       </div>
-                    </div>
+                    </motion.div>
 
-                    <div className="flex items-start gap-2.5 p-2 rounded-lg bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800/80">
+                    <motion.div
+                      initial={{ opacity: 0, x: -12 }}
+                      whileInView={{ opacity: 1, x: 0 }}
+                      viewport={{ once: true, amount: 0.1 }}
+                      transition={{ duration: 0.35, delay: 2 * 0.08 }}
+                      whileHover={{ y: -2 }}
+                      className="flex items-start gap-2.5 p-2 rounded-lg bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800/80"
+                    >
                       <Sparkles className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0 mt-0.5" />
                       <div>
                         <span className="font-semibold text-slate-900 dark:text-white">Generated 10 Reels + 6 Meta Banners:</span>
                         <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">Assets ready in Brand Brain with official logo, exact hex colors, and pre-tested festive audio.</p>
                       </div>
-                    </div>
+                    </motion.div>
                   </div>
 
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-indigo-100/80 dark:bg-indigo-900/30 border border-indigo-200 dark:border-indigo-500/30">
@@ -439,49 +523,22 @@ export default function MarketingAgentPage() {
                 </div>
               </div>
 
-              {/* Right Column: Real Visual Asset & Live Marketing Workspace */}
+              {/* Right Column: CMO Dashboard Visual */}
               <div className="lg:col-span-6 relative">
-                <div className="relative rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700/80 shadow-2xl group">
-                  <Image 
-                    src="/images/ai-marketing-workspace.jpg" 
-                    alt="DhandaGrow AI Marketing Workspace and Campaign Cockpit" 
-                    width={720} 
+                <div className="relative rounded-2xl overflow-hidden border border-indigo-200/80 dark:border-indigo-500/30 shadow-2xl dark:shadow-[0_20px_60px_-15px_rgba(79,70,229,0.35)] bg-[#0b0e17] group">
+                  <Image
+                    src="/images/ai-marketing-workspace.jpg"
+                    alt="DhandaGrow AI Marketing Workspace and Campaign Cockpit"
+                    width={720}
                     height={460}
-                    className="w-full h-[300px] sm:h-[340px] object-cover transition-transform duration-500 group-hover:scale-105"
+                    className="w-full h-[300px] sm:h-[340px] object-cover transition-transform duration-500 group-hover:scale-[1.02]"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#070B14] via-transparent to-black/20" />
-
-                  {/* Floating Analytics Badges over the image */}
-                  <div className="absolute top-3 left-3 sm:top-4 sm:left-4 p-2.5 sm:p-3 rounded-xl bg-slate-900/90 border border-slate-700/80 backdrop-blur-md shadow-xl flex items-center gap-2.5 sm:gap-3">
-                    <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center shrink-0">
-                      <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400" />
-                    </div>
-                    <div>
-                      <span className="text-[10px] uppercase font-semibold text-slate-400 tracking-wider">Live Meta ROAS</span>
-                      <p className="text-xs sm:text-sm font-semibold text-emerald-400">5.28x Active</p>
-                    </div>
-                  </div>
-
-                  <div className="absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-4 p-3 sm:p-3.5 rounded-xl bg-slate-950/90 border border-slate-800/90 backdrop-blur-md shadow-2xl flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5">
-                    <div className="flex items-center gap-3 min-w-0 flex-1">
-                      <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-indigo-600/30 border border-indigo-500/40 flex items-center justify-center shrink-0">
-                        <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5 text-indigo-300" />
-                      </div>
-                      <div className="min-w-0">
-                        <h4 className="text-xs font-semibold text-white truncate">Diwali Mahotsav Mega Sale</h4>
-                        <p className="text-[11px] text-slate-400 truncate">1,248 Social inquiries · 89.2% positive sentiment</p>
-                      </div>
-                    </div>
-                    <span className="text-xs font-semibold text-indigo-400 bg-indigo-500/10 px-2.5 py-1 rounded-md border border-indigo-500/20 shrink-0 whitespace-nowrap">
-                      ₹1,56,400 Sold
-                    </span>
-                  </div>
                 </div>
               </div>
 
             </div>
           </div>
-        </div>
+        </motion.div>
       </motion.section>
 
       {/* 2. Interactive Industry Playbooks (Simulator) */}
@@ -489,13 +546,19 @@ export default function MarketingAgentPage() {
         id="interactive-simulator"
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.12 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         className="py-20 lg:py-24 bg-slate-50 dark:bg-[#050811] border-y border-slate-200 dark:border-slate-800/80 relative"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
-          <div className="text-center max-w-3xl mx-auto mb-12">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.1 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="text-center max-w-3xl mx-auto mb-12"
+          >
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/30 text-indigo-700 dark:text-indigo-300 text-xs font-semibold uppercase tracking-wider mb-3">
               <Sparkles className="w-3.5 h-3.5" /> Interactive Playbook Simulator
             </span>
@@ -505,31 +568,47 @@ export default function MarketingAgentPage() {
             <p className="mt-3 text-slate-600 dark:text-slate-300 text-sm sm:text-base">
               Select your business vertical to explore how the agent designs, generates, and deploys hyper-targeted marketing campaigns.
             </p>
-          </div>
+          </motion.div>
 
           {/* Industry Selection Tabs */}
-          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-12">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.1 }}
+            transition={{ duration: 0.45, delay: 0.08 }}
+            className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-12"
+          >
             {playbooks.map((p) => {
               const isSelected = activePlaybook.id === p.id;
               return (
-                <button
+                <motion.button
                   key={p.id}
+                  whileHover={{ y: -3 }}
+                  whileTap={{ scale: 0.97 }}
                   onClick={() => setActivePlaybook(p)}
-                  className={`px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all flex items-center gap-2 border ${
+                  className={`px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all flex items-center gap-2 border cursor-pointer ${
                     isSelected
                       ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white border-indigo-400/50 shadow-[0_0_20px_rgba(99,102,241,0.35)] scale-105'
                       : 'bg-white dark:bg-slate-900/80 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-800 hover:text-slate-900 dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-700'
                   }`}
                 >
                   <span>{p.tabLabel}</span>
-                </button>
+                </motion.button>
               );
             })}
-          </div>
+          </motion.div>
 
           {/* Active Playbook Detailed Display */}
           <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 p-6 sm:p-8 backdrop-blur-xl shadow-sm dark:shadow-none">
-            <div className="grid lg:grid-cols-12 gap-8 items-start">
+            <AnimatePresence mode="wait">
+            <motion.div
+              key={activePlaybook.id}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              className="grid lg:grid-cols-12 gap-8 items-start"
+            >
               
               {/* Left Details: Merchant Brief & Strategy */}
               <div className="lg:col-span-7 flex flex-col gap-6">
@@ -597,9 +676,13 @@ export default function MarketingAgentPage() {
                   </h4>
                   <div className="space-y-2">
                     {activePlaybook.milestones.map((m, idx) => (
-                      <div
+                      <motion.div
                         key={idx}
-                        className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/70 hover:bg-slate-100 dark:hover:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/40 hover:translate-x-1.5 hover:shadow-md transition-all duration-200 text-xs cursor-pointer group"
+                        initial={{ opacity: 0, x: -10 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.3, delay: idx * 0.08 }}
+                        whileHover={{ y: -3, x: 4 }}
+                        className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/70 hover:bg-slate-100 dark:hover:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-500/40 hover:shadow-md transition-all duration-200 text-xs cursor-pointer group"
                       >
                         <div className="flex items-start sm:items-center gap-3 min-w-0">
                           <span className="px-2.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 font-bold text-[11px] border border-indigo-200 dark:border-indigo-500/20 group-hover:bg-indigo-100 dark:group-hover:bg-indigo-500/20 transition-colors whitespace-nowrap shrink-0">
@@ -615,7 +698,7 @@ export default function MarketingAgentPage() {
                           {m.status === 'active' && <span className="w-2 h-2 rounded-full bg-amber-500 dark:bg-amber-400 animate-pulse shrink-0" />}
                           {m.status === 'scheduled' && <span className="w-2 h-2 rounded-full bg-slate-400 dark:bg-slate-600 shrink-0" />}
                         </div>
-                      </div>
+                      </motion.div>
                     ))}
                   </div>
                 </div>
@@ -652,9 +735,13 @@ export default function MarketingAgentPage() {
                   </h4>
                   <div className="space-y-2.5">
                     {activePlaybook.generatedAssets.map((asset, index) => (
-                      <div
+                      <motion.div
                         key={index}
-                        className="p-3 rounded-xl bg-white dark:bg-[#070B14] hover:bg-slate-50 dark:hover:bg-slate-950 border border-slate-200 dark:border-slate-800/80 hover:border-indigo-500/40 hover:-translate-y-1 hover:shadow-lg hover:shadow-indigo-500/10 transition-all duration-200 flex items-start justify-between gap-3 text-xs cursor-pointer group"
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.3, delay: index * 0.08 }}
+                        whileHover={{ y: -4 }}
+                        className="p-3 rounded-xl bg-white dark:bg-[#070B14] hover:bg-slate-50 dark:hover:bg-slate-950 border border-slate-200 dark:border-slate-800/80 hover:border-indigo-500/40 hover:shadow-lg hover:shadow-indigo-500/10 transition-all duration-200 flex items-start justify-between gap-3 text-xs cursor-pointer group"
                       >
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
@@ -666,7 +753,7 @@ export default function MarketingAgentPage() {
                           <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-1">{asset.description}</p>
                         </div>
                         <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-1 group-hover:scale-110 transition-transform" />
-                      </div>
+                      </motion.div>
                     ))}
                   </div>
                 </div>
@@ -678,7 +765,8 @@ export default function MarketingAgentPage() {
                 </Button>
               </div>
 
-            </div>
+            </motion.div>
+            </AnimatePresence>
           </div>
 
         </div>
@@ -688,13 +776,19 @@ export default function MarketingAgentPage() {
       <motion.section
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.12 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         className="py-20 lg:py-28 bg-white dark:bg-[#070B14] relative"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
-          <div className="text-center max-w-3xl mx-auto mb-14">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.1 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="text-center max-w-3xl mx-auto mb-14"
+          >
             <span className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-600 dark:text-indigo-400">
               Complete Marketing Automation
             </span>
@@ -704,7 +798,7 @@ export default function MarketingAgentPage() {
             <p className="mt-3 text-slate-600 dark:text-slate-400 text-sm sm:text-base">
               Built specifically for Indian manufacturers, D2C brands, and retail shops looking to grow their sales without burning money on guesswork.
             </p>
-          </div>
+          </motion.div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {capabilities.map((cap, i) => {
@@ -761,9 +855,14 @@ export default function MarketingAgentPage() {
               ];
               const theme = themes[i % themes.length];
               return (
-                <div 
-                  key={i} 
-                  className={`group relative overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-800/90 bg-white dark:bg-gradient-to-br dark:from-[#171d31] dark:via-[#121726] dark:to-[#0d111d] p-6 sm:p-8 shadow-sm dark:shadow-lg hover:-translate-y-1.5 hover:shadow-xl dark:hover:shadow-2xl transition-all duration-300 ease-out cursor-pointer ${theme.cardHover}`}
+                <motion.div
+                  key={i}
+                  initial={{ opacity: 0, y: 24 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.1 }}
+                  transition={{ duration: 0.45, delay: (i % 3) * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                  whileHover={{ y: -5 }}
+                  className={`group relative overflow-hidden rounded-3xl border border-slate-200 dark:border-slate-800/90 bg-white dark:bg-gradient-to-br dark:from-[#171d31] dark:via-[#121726] dark:to-[#0d111d] p-6 sm:p-8 shadow-sm dark:shadow-lg hover:shadow-xl dark:hover:shadow-2xl transition-all duration-300 ease-out cursor-pointer ${theme.cardHover}`}
                 >
                   <div className={`absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r ${theme.topBar} opacity-55 group-hover:opacity-100 transition-opacity duration-300`} />
                   <div className={`absolute -top-12 -right-12 w-36 h-36 rounded-full blur-3xl opacity-35 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none ${theme.glow}`} />
@@ -784,7 +883,7 @@ export default function MarketingAgentPage() {
                       {cap.description}
                     </p>
                   </div>
-                </div>
+                </motion.div>
               );
             })}
           </div>
@@ -796,14 +895,20 @@ export default function MarketingAgentPage() {
       <motion.section
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.12 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         className="py-20 lg:py-24 bg-slate-50 dark:bg-[#050811] border-t border-slate-200 dark:border-slate-800/80 relative overflow-hidden"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-12 gap-12 items-center">
             
-            <div className="lg:col-span-6 flex flex-col gap-6">
+            <motion.div
+              initial={{ opacity: 0, x: -24 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, amount: 0.1 }}
+              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+              className="lg:col-span-6 flex flex-col gap-6"
+            >
               <span className="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
                 Closed-Loop Performance Engine
               </span>
@@ -815,32 +920,50 @@ export default function MarketingAgentPage() {
               </p>
 
               <div className="space-y-3.5 mt-2">
-                <div className="flex items-start gap-3">
+                <motion.div
+                  initial={{ opacity: 0, y: 12 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.1 }}
+                  transition={{ duration: 0.4, delay: 0 * 0.08 }}
+                  className="flex items-start gap-3"
+                >
                   <div className="w-6 h-6 rounded-full bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 flex items-center justify-center shrink-0 mt-0.5">
                     <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                   </div>
                   <p className="text-sm text-slate-600 dark:text-slate-300">
                     <strong className="text-slate-900 dark:text-white">Auto-Kill Fatigue Ads:</strong> Stops ads when frequency hits saturation before ad spend is wasted.
                   </p>
-                </div>
+                </motion.div>
 
-                <div className="flex items-start gap-3">
+                <motion.div
+                  initial={{ opacity: 0, y: 12 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.1 }}
+                  transition={{ duration: 0.4, delay: 1 * 0.08 }}
+                  className="flex items-start gap-3"
+                >
                   <div className="w-6 h-6 rounded-full bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 flex items-center justify-center shrink-0 mt-0.5">
                     <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                   </div>
                   <p className="text-sm text-slate-600 dark:text-slate-300">
                     <strong className="text-slate-900 dark:text-white">Hinglish Review Sentiment Analysis:</strong> Analyzes customer comments on your posts and generates addressing replies.
                   </p>
-                </div>
+                </motion.div>
 
-                <div className="flex items-start gap-3">
+                <motion.div
+                  initial={{ opacity: 0, y: 12 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.1 }}
+                  transition={{ duration: 0.4, delay: 2 * 0.08 }}
+                  className="flex items-start gap-3"
+                >
                   <div className="w-6 h-6 rounded-full bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 flex items-center justify-center shrink-0 mt-0.5">
                     <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                   </div>
                   <p className="text-sm text-slate-600 dark:text-slate-300">
                     <strong className="text-slate-900 dark:text-white">Instant Social Retargeting:</strong> Alerts previous purchasers with timely festive discount codes for high repeat purchases.
                   </p>
-                </div>
+                </motion.div>
               </div>
 
               <div className="mt-4 flex items-center gap-4">
@@ -848,10 +971,17 @@ export default function MarketingAgentPage() {
                   <Link href="/login/user">Experience Auto-Optimization</Link>
                 </Button>
               </div>
-            </div>
+            </motion.div>
 
-            <div className="lg:col-span-6">
-              <div className="relative rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-700/80 hover:border-emerald-400/60 shadow-2xl hover:shadow-[0_24px_70px_rgba(16,185,129,0.28)] hover:-translate-y-1.5 transition-all duration-300 bg-white dark:bg-slate-950 p-2 sm:p-3 group">
+            <motion.div
+              initial={{ opacity: 0, x: 24 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, amount: 0.1 }}
+              transition={{ duration: 0.55, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ y: -5 }}
+              className="lg:col-span-6"
+            >
+              <div className="relative rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-700/80 hover:border-emerald-400/60 shadow-2xl hover:shadow-[0_24px_70px_rgba(16,185,129,0.28)] transition-all duration-300 bg-white dark:bg-slate-950 p-2 sm:p-3 group">
                 {/* Gradient Flow Shimmer */}
                 <motion.div
                   animate={{ x: ['-100%', '200%'] }}
@@ -881,7 +1011,7 @@ export default function MarketingAgentPage() {
                   </div>
                 </div>
               </div>
-            </div>
+            </motion.div>
 
           </div>
         </div>
@@ -891,12 +1021,18 @@ export default function MarketingAgentPage() {
       <motion.section
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.12 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         className="py-20 lg:py-24 bg-white dark:bg-[#070B14] relative"
       >
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-12">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.1 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="text-center mb-12"
+          >
             <span className="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
               Clear Answers
             </span>
@@ -906,19 +1042,24 @@ export default function MarketingAgentPage() {
             <p className="mt-3 text-slate-600 dark:text-slate-400 text-sm sm:text-base">
               Everything you need to know about setting up and running your AI Chief Marketing Officer.
             </p>
-          </div>
+          </motion.div>
 
           <div className="space-y-4">
             {faqs.map((faq, index) => {
               const isOpen = openFaqIndex === index;
               return (
-                <div 
+                <motion.div
                   key={index}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.08 }}
+                  transition={{ duration: 0.4, delay: index * 0.08 }}
+                  whileHover={{ y: -3 }}
                   className="rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-indigo-500/40 bg-slate-50/70 dark:bg-slate-900/60 hover:bg-white dark:hover:bg-slate-900/80 hover:shadow-lg hover:shadow-indigo-500/5 overflow-hidden transition-all duration-200"
                 >
                   <button
                     onClick={() => setOpenFaqIndex(isOpen ? null : index)}
-                    className="w-full flex items-center justify-between p-5 sm:p-6 text-left"
+                    className="w-full flex items-center justify-between p-5 sm:p-6 text-left cursor-pointer"
                   >
                     <span className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white pr-4">
                       {faq.q}
@@ -926,12 +1067,22 @@ export default function MarketingAgentPage() {
                     <ChevronDown className={`w-5 h-5 text-indigo-600 dark:text-indigo-400 shrink-0 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`} />
                   </button>
 
-                  {isOpen && (
-                    <div className="px-5 pb-5 sm:px-6 sm:pb-6 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-200 dark:border-slate-800/80 pt-4">
-                      {faq.a}
-                    </div>
-                  )}
-                </div>
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                        className="overflow-hidden"
+                      >
+                        <div className="px-5 pb-5 sm:px-6 sm:pb-6 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed border-t border-slate-200 dark:border-slate-800/80 pt-4">
+                          {faq.a}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </motion.div>
               );
             })}
           </div>
@@ -946,13 +1097,19 @@ export default function MarketingAgentPage() {
       <motion.section
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.12 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         className="py-20 lg:py-24 bg-gradient-to-b from-slate-50 to-white dark:from-[#070B14] dark:to-[#04070D] text-center text-slate-900 dark:text-white relative overflow-hidden border-t border-slate-200 dark:border-slate-800/80"
       >
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-indigo-600/10 dark:bg-indigo-600/15 blur-[140px] rounded-full pointer-events-none -z-10" />
 
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.1 }}
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8"
+        >
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/30 text-indigo-700 dark:text-indigo-300 text-xs font-bold uppercase tracking-wider mb-6">
             <Bot className="w-4 h-4 text-indigo-600 dark:text-indigo-400" /> Start Growing Today
           </div>
@@ -992,7 +1149,7 @@ export default function MarketingAgentPage() {
               <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> Cancel anytime
             </span>
           </div>
-        </div>
+        </motion.div>
       </motion.section>
 
       <Footer />
