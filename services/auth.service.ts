@@ -288,7 +288,7 @@ export const authService = {
    * Verify 6-digit Mobile OTP
    */
   verifyOtp: async (
-    phoneOrObj: string | { phone: string; countryCode?: string; country_code?: string; email?: string; channel?: OtpDeliveryChannel; mode?: 'signup' | 'login' },
+    phoneOrObj: string | { phone: string; countryCode?: string; country_code?: string; email?: string; firstName?: string; lastName?: string; channel?: OtpDeliveryChannel; mode?: 'signup' | 'login' },
     otpCode?: string,
     emailArg?: string
   ): Promise<AuthSuccessResponse> => {
@@ -296,6 +296,8 @@ export const authService = {
       const rawPhone = typeof phoneOrObj === 'object' ? phoneOrObj.phone : phoneOrObj;
       const rawCc = typeof phoneOrObj === 'object' ? (phoneOrObj.countryCode || phoneOrObj.country_code) : undefined;
       const rawEmail = typeof phoneOrObj === 'object' ? phoneOrObj.email : emailArg;
+      const rawFirstName = typeof phoneOrObj === 'object' ? phoneOrObj.firstName : undefined;
+      const rawLastName = typeof phoneOrObj === 'object' ? phoneOrObj.lastName : undefined;
       const rawChannel = typeof phoneOrObj === 'object' ? phoneOrObj.channel : undefined;
       const rawMode = typeof phoneOrObj === 'object' ? phoneOrObj.mode : undefined;
       const rawOtp = otpCode || '';
@@ -313,6 +315,14 @@ export const authService = {
       }
       if (rawEmail && rawEmail.trim()) {
         payload.email = rawEmail.trim().toLowerCase();
+      }
+      if (rawFirstName && rawFirstName.trim()) {
+        payload.firstName = rawFirstName.trim();
+        payload.first_name = rawFirstName.trim();
+      }
+      if (rawLastName && rawLastName.trim()) {
+        payload.lastName = rawLastName.trim();
+        payload.last_name = rawLastName.trim();
       }
       if (rawChannel) {
         payload.channel = rawChannel;
@@ -366,13 +376,16 @@ export const authService = {
    * Send Mobile OTP via SMS (Fast2SMS) or WhatsApp (MSG91)
    */
   sendOtp: async (
-    phoneOrObj: string | { phone: string; countryCode?: string; country_code?: string; email?: string; channel?: OtpDeliveryChannel },
+    phoneOrObj: string | { phone: string; countryCode?: string; country_code?: string; email?: string; firstName?: string; lastName?: string; channel?: OtpDeliveryChannel; mode?: 'signup' | 'login' },
     emailArg?: string,
     channelArg?: OtpDeliveryChannel
   ): Promise<{ status: string; message: string; canonical_phone_number?: string; channel?: OtpDeliveryChannel }> => {
     const rawPhone = typeof phoneOrObj === 'object' ? phoneOrObj.phone : phoneOrObj;
     const rawCc = typeof phoneOrObj === 'object' ? (phoneOrObj.countryCode || phoneOrObj.country_code) : undefined;
     const rawEmail = typeof phoneOrObj === 'object' ? phoneOrObj.email : emailArg;
+    const rawFirstName = typeof phoneOrObj === 'object' ? phoneOrObj.firstName : undefined;
+    const rawLastName = typeof phoneOrObj === 'object' ? phoneOrObj.lastName : undefined;
+    const rawMode = typeof phoneOrObj === 'object' ? phoneOrObj.mode : undefined;
     const activeChannel: OtpDeliveryChannel = (typeof phoneOrObj === 'object' ? phoneOrObj.channel : channelArg) || 'sms';
 
     try {
@@ -392,6 +405,17 @@ export const authService = {
       }
       if (rawEmail && rawEmail.trim()) {
         payload.email = rawEmail.trim().toLowerCase();
+      }
+      if (rawFirstName && rawFirstName.trim()) {
+        payload.firstName = rawFirstName.trim();
+        payload.first_name = rawFirstName.trim();
+      }
+      if (rawLastName && rawLastName.trim()) {
+        payload.lastName = rawLastName.trim();
+        payload.last_name = rawLastName.trim();
+      }
+      if (rawMode) {
+        payload.mode = rawMode;
       }
 
       const response = await api.post('/api/v1/auth/send-otp', payload);

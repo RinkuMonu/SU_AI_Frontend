@@ -195,19 +195,23 @@ export default function BrandKitPage() {
         }
         return [createdKit, ...prev];
       });
+      setForceNew(false);
+      setSelectedBrandKit(createdKit);
     }
-    setForceNew(true);
-    setSelectedBrandKit(null);
     setJustCreatedBanner(true);
 
     if (typeof window !== "undefined") {
       window.scrollTo({ top: 0, behavior: "smooth" });
+      const mainEl = document.querySelector("main");
+      if (mainEl) {
+        mainEl.scrollTo({ top: 0, behavior: "smooth" });
+      }
     }
     if (sliderRef.current) {
       sliderRef.current.scrollTo({ left: 0, behavior: "smooth" });
     }
 
-    await fetchBrandKits("reset-new");
+    await fetchBrandKits(createdKit ? "keep" : "reset-new");
     setTimeout(() => setJustCreatedBanner(false), 4500);
   };
 
@@ -1087,44 +1091,6 @@ export default function BrandKitPage() {
 
       {/* BOTTOM CREATION / EDIT FORM (ALWAYS SHOWN JUST LIKE BEFORE) */}
       <div id="brand-kit-form-section" className="scroll-mt-4 space-y-3">
-        {brandKits.length > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-2xl bg-[#090C19]/90 border border-white/10 text-xs">
-            {!forceNew && selectedBrandKit ? (
-              <>
-                <div className="flex items-center gap-2 text-slate-200">
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 font-semibold text-[11px]">
-                    <Pencil className="w-3 h-3" />
-                    Editing
-                  </span>
-                  <span className="font-semibold text-white">
-                    {getBrandDisplayName(selectedBrandKit)}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleStartNewBrand}
-                  className="inline-flex items-center gap-1 px-3 py-1 rounded-xl bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-white font-semibold text-[11px] hover:brightness-110 transition-all cursor-pointer"
-                >
-                  <Plus className="w-3 h-3" />
-                  <span>Create New Brand Instead</span>
-                </button>
-              </>
-            ) : (
-              <div className="flex items-center gap-2 text-slate-300">
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-500/15 border border-purple-400/30 text-purple-300 font-semibold text-[11px]">
-                  <Plus className="w-3 h-3" />
-                  New Brand Mode
-                </span>
-                <span>
-                  Create a new brand kit below — it will appear alongside your{" "}
-                  <span className="text-white font-semibold">{brandKits.length}</span> saved{" "}
-                  {brandKits.length === 1 ? "brand" : "brands"} above.
-                </span>
-              </div>
-            )}
-          </div>
-        )}
-
         <BrandKitRegistrationModal
           isOpen={true}
           onClose={() => router.push("/dashboard")}
