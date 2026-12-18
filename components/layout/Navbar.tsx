@@ -448,7 +448,7 @@ export function Navbar() {
 
           {/* Search Input Box */}
           <div
-            className={`relative w-full max-w-2xl lg:max-w-3xl xl:max-w-4xl items-center ${
+            className={`relative flex-1 min-w-0 max-w-2xl lg:max-w-3xl xl:max-w-4xl items-center ${
               mobileSearchOpen
                 ? "flex fixed left-3 right-3 top-16 z-50 sm:static sm:flex"
                 : "hidden sm:flex"
@@ -496,7 +496,7 @@ export function Navbar() {
               }}
               placeholder="Search tools, brand kit, billing, reels...."
               aria-label="Search dashboard tools and pages"
-              className="w-full h-9.5 pl-9 pr-16 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-brand-purple transition-all"
+              className="w-full min-w-0 h-9.5 pl-9 pr-16 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-brand-purple transition-all"
             />
             {searchQuery ? (
               <button
