@@ -256,16 +256,17 @@ export default function InfluencerAIStudioPage() {
           </Link>
 
           {/* Notification Bell with Badge */}
-          <button 
-            type="button" 
+          <Link
+            href="/influencer/notifications"
             aria-label="Notifications"
+            title="View Notifications"
             className="w-9 h-9 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-neutral-300 hover:text-white relative transition-colors cursor-pointer"
           >
             <Bell className="w-4 h-4" />
             <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-[#f0449b] text-white text-[9px] font-medium flex items-center justify-center">
               2
             </span>
-          </button>
+          </Link>
 
           {/* User Profile Avatar */}
           <div className="w-9 h-9 rounded-full p-0.5 bg-gradient-to-tr from-[#38bdf8] via-[#be32ff] to-[#f0449b] shadow-md shrink-0 overflow-hidden">

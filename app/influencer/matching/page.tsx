@@ -211,7 +211,7 @@ export default function SmartBusinessMatchingPage() {
                         {biz.category} · {biz.location || "India"}
                       </p>
                     </div>
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gradient-to-r from-[#be32ff]/20 to-[#ec4899]/20 border border-[#be32ff]/40 text-[#e7b5ff] text-[10px] sm:text-[11px] font-semibold shrink-0 whitespace-nowrap">
+                    <span className="matching-pct-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gradient-to-r from-[#be32ff]/20 to-[#ec4899]/20 border border-[#be32ff]/40 text-[10px] sm:text-[11px] font-semibold shrink-0 whitespace-nowrap">
                       <Sparkles className="w-3 h-3" /> {pct}% Match
                     </span>
                   </div>
