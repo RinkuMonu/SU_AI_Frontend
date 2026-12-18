@@ -1886,12 +1886,10 @@ export default function WebsiteBuilderPage() {
 
       const data = await websiteBuilderService.getSession(id);
       if (!data) {
-        if (storedMsgs) {
-          try {
-            setMessages(JSON.parse(storedMsgs));
-            return;
-          } catch {}
-        }
+        localStorage.removeItem("website_builder_session_id");
+        localStorage.removeItem("website_builder_context");
+        localStorage.removeItem("website_builder_messages");
+        localStorage.removeItem("website_builder_site_data");
         await startNewSession(language || "English");
         return;
       }
