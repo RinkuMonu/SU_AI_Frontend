@@ -112,7 +112,7 @@ export const Step5Results: React.FC<Step5ResultsProps> = ({
               <p className="text-xs sm:text-sm text-slate-400 mt-1 font-normal">
                 High-resolution commercial photos created for {productName || "your product"}. Select, download, or save to library.
               </p>
-            </div>
+            </div>      
           </div>
 
           <div className="flex items-center gap-2.5 self-start sm:self-auto">
