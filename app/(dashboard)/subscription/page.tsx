@@ -563,7 +563,7 @@ export default function SubscriptionPage() {
             return (
               <div
                 key={plan.id}
-                className={`relative rounded-3xl p-4.5 pt-6 xl:p-5 xl:pt-6 flex flex-col justify-between transition-all duration-300 ${
+                className={`group relative rounded-3xl p-4.5 pt-6 xl:p-5 xl:pt-6 flex flex-col justify-between transition-all duration-300 cursor-pointer hover:-translate-y-1.5 hover:border-[#C026D3] hover:shadow-[0_12px_36px_rgba(192,38,211,0.22)] ${
                   isHighlighted && !isCurrent
                     ? "bg-gradient-to-b from-[#251545] to-[#120B24] border-2 border-[#f0449b] ring-2 ring-[#f0449b]/40 shadow-[0_0_32px_rgba(240,68,155,0.28)]"
                     : plan.isPopular
@@ -693,14 +693,15 @@ export default function SubscriptionPage() {
 
                   {isCurrent ? (
                     <Button
-                      disabled
-                      className={`w-full py-2 border cursor-default flex items-center justify-center gap-1.5 text-xs font-bold rounded-full ${
+                      type="button"
+                      title="You are currently on this plan"
+                      className={`w-full py-2 border cursor-pointer flex items-center justify-center gap-1.5 text-xs font-bold rounded-full ${
                         isLight
-                          ? "bg-slate-100 text-slate-700 border-slate-200"
+                          ? "bg-slate-100 !text-slate-700 border-slate-200 !opacity-100"
                           : "bg-white/10 text-gray-300 border-white/10"
                       }`}
                     >
-                      <Check className="w-3.5 h-3.5 text-emerald-400" />
+                      <Check className="w-3.5 h-3.5 text-emerald-500" />
                       Active Plan
                     </Button>
                   ) : (
@@ -709,9 +710,9 @@ export default function SubscriptionPage() {
                       disabled={isProcessing}
                       className={`w-full py-2 rounded-full text-xs font-bold transition-all shadow-md active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer ${
                         plan.isPopular
-                          ? "bg-gradient-to-r from-[#C026D3] to-[#9333EA] hover:opacity-90 text-white"
+                          ? "bg-gradient-to-r from-[#C026D3] to-[#9333EA] hover:opacity-90 text-white [&_*]:!text-white"
                           : isLight
-                            ? "bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200"
+                            ? "bg-slate-100 hover:bg-slate-200 !text-slate-800 [&_*]:!text-slate-800 border border-slate-200"
                             : "bg-white/10 hover:bg-white/20 text-white"
                       }`}
                     >

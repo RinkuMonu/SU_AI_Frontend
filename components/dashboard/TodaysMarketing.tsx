@@ -68,61 +68,68 @@ export function TodaysMarketing() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {/* Card 1: Today's Post & Reel */}
         <Link href="/content?type=post" className="block group">
-          <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-[#0c1020] aspect-[16/9] sm:aspect-[16/10] hover:border-purple-500/50 hover:shadow-[0_14px_35px_rgba(190,50,255,0.25)] transition-all duration-300 hover:-translate-y-1">
-            <Image
-              src="/images/dashboard/marketing-post-reel-v3.webp"
-              alt="Today's Post & Reel"
-              fill
-              className="object-cover group-hover:scale-105 transition-transform duration-500"
-            />
-            <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 pt-12 sm:pt-16 bg-gradient-to-t from-black/95 via-black/65 to-transparent z-10 flex flex-col justify-end">
-              <h3 className="text-lg sm:text-xl font-normal text-white group-hover:text-purple-300 transition-colors leading-snug">
-                Today&apos;s Post &amp; Reel
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-300 mt-0.5 leading-normal">
-                Festive &amp; product creatives in 1 click
-              </p>
+          <div
+            className="relative rounded-2xl overflow-hidden border border-emerald-400/40 h-40 sm:h-44 shadow-[0_10px_30px_rgba(16,185,129,0.2)] hover:border-emerald-300/80 hover:shadow-[0_18px_45px_rgba(16,185,129,0.4)] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-2 hover:scale-[1.02] active:scale-[0.99] bg-no-repeat"
+            style={{
+              backgroundImage: "url('/images/dashboard/todays-marketing-v3.webp')",
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+            }}
+          >
+            <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-3.5 pt-8">
+              <h3 className="text-sm sm:text-base font-semibold text-white !text-white leading-tight">Today&apos;s Post &amp; Reel</h3>
+              <p className="text-[11px] sm:text-xs text-slate-200 !text-slate-200 mt-0.5 line-clamp-1">Festive &amp; product creatives in 1 click</p>
             </div>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 z-20 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/20 to-transparent"
+            />
           </div>
         </Link>
 
         {/* Card 2: Customer Enquiries */}
         <Link href="/messages" className="block group">
-          <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-[#0c1020] aspect-[16/9] sm:aspect-[16/10] hover:border-purple-500/50 hover:shadow-[0_14px_35px_rgba(190,50,255,0.25)] transition-all duration-300 hover:-translate-y-1">
-            <Image
-              src="/images/dashboard/marketing-enquiries-v3.webp"
-              alt="Customer Enquiries"
-              fill
-              className="object-cover group-hover:scale-105 transition-transform duration-500"
-            />
-            <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 pt-12 sm:pt-16 bg-gradient-to-t from-black/95 via-black/65 to-transparent z-10 flex flex-col justify-end">
-              <h3 className="text-lg sm:text-xl font-normal text-white group-hover:text-purple-300 transition-colors leading-snug">
-                Customer Enquiries
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-300 mt-0.5 leading-normal">
+          <div
+            className="relative rounded-2xl overflow-hidden border border-amber-400/40 h-40 sm:h-44 shadow-[0_10px_30px_rgba(245,158,11,0.2)] hover:border-amber-300/80 hover:shadow-[0_18px_45px_rgba(245,158,11,0.4)] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-2 hover:scale-[1.02] active:scale-[0.99] bg-no-repeat"
+            style={{
+              backgroundImage: "url('/images/dashboard/marketing-enquiries-v3.webp')",
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+            }}
+          >
+            <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-3.5 pt-8">
+              <h3 className="text-sm sm:text-base font-semibold text-white !text-white leading-tight">Customer Enquiries</h3>
+              <p className="text-[11px] sm:text-xs text-slate-200 !text-slate-200 mt-0.5 line-clamp-1">
                 {data.enquiries > 0 ? `${data.enquiries} Enquiries need attention` : "2 Enquiries need attention"}
               </p>
             </div>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 z-20 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/20 to-transparent"
+            />
           </div>
         </Link>
 
         {/* Card 3: Campaign Running */}
         <Link href="/campaigns" className="block group">
-          <div className="relative rounded-2xl overflow-hidden border border-white/10 bg-[#0c1020] aspect-[16/9] sm:aspect-[16/10] hover:border-purple-500/50 hover:shadow-[0_14px_35px_rgba(190,50,255,0.25)] transition-all duration-300 hover:-translate-y-1">
-            <Image
-              src="/images/dashboard/marketing-campaign-v3.webp"
-              alt="Campaign Running"
-              fill
-              className="object-cover group-hover:scale-105 transition-transform duration-500"
-            />
-            <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5 pt-12 sm:pt-16 bg-gradient-to-t from-black/95 via-black/65 to-transparent z-10 flex flex-col justify-end">
-              <h3 className="text-lg sm:text-xl font-normal text-white group-hover:text-purple-300 transition-colors leading-snug">
-                Campaign Running
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-300 mt-0.5 leading-normal">
+          <div
+            className="relative rounded-2xl overflow-hidden border border-indigo-400/40 h-40 sm:h-44 shadow-[0_10px_30px_rgba(59,130,246,0.2)] hover:border-indigo-300/80 hover:shadow-[0_18px_45px_rgba(59,130,246,0.4)] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-2 hover:scale-[1.02] active:scale-[0.99] bg-no-repeat"
+            style={{
+              backgroundImage: "url('/images/dashboard/marketing-campaign-v3.webp')",
+              backgroundSize: 'cover',
+              backgroundPosition: 'center',
+            }}
+          >
+            <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-3.5 pt-8">
+              <h3 className="text-sm sm:text-base font-semibold text-white !text-white leading-tight">Campaign Running</h3>
+              <p className="text-[11px] sm:text-xs text-slate-200 !text-slate-200 mt-0.5 line-clamp-1">
                 {data.campaigns > 0 ? `${data.campaigns} Active Campaigns Running` : "No active campaigns"}
               </p>
             </div>
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 z-20 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/20 to-transparent"
+            />
           </div>
         </Link>
       </div>

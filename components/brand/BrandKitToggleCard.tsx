@@ -54,14 +54,14 @@ function AnimatedBrandSwitch({
         <span
           className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider border transition-all duration-300 ${
             enabled
-              ? "text-fuchsia-200 bg-purple-500/20 border-purple-400/45 shadow-[0_0_14px_rgba(192,38,211,0.3)]"
-              : "text-slate-400 bg-white/[0.04] border-white/10"
+              ? "brandkit-on-badge text-fuchsia-200 bg-purple-500/20 border-purple-400/45 shadow-[0_0_14px_rgba(192,38,211,0.3)]"
+              : "text-slate-400 bg-white/[0.04] border-white/10 [.light-theme_&]:!text-slate-600 [.light-theme_&]:!bg-slate-100 [.light-theme_&]:!border-slate-300"
           }`}
         >
           <span
             className={`w-1.5 h-1.5 rounded-full transition-all duration-300 ${
               enabled
-                ? "bg-fuchsia-300 shadow-[0_0_8px_rgba(240,171,252,0.95)] animate-pulse scale-110"
+                ? "bg-fuchsia-300 [.light-theme_&]:!bg-purple-600 shadow-[0_0_8px_rgba(240,171,252,0.95)] animate-pulse scale-110"
                 : "bg-slate-500 scale-90"
             }`}
           />

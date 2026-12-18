@@ -1,5 +1,6 @@
 'use client';
 
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 
 type FeatureShowcaseKey =
@@ -370,12 +371,24 @@ export function FeatureShowcaseSection({
               transition={{ duration: 0.4, delay: index * 0.08, ease: [0.22, 1, 0.36, 1] }}
               whileHover={{ y: -6, scale: 1.02, rotateX: 2, rotateY: -2 }}
               style={{ transformPerspective: 1000 }}
+              onMouseMove={(e) => {
+                const rect = e.currentTarget.getBoundingClientRect();
+                e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+                e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
+              }}
               className={`relative overflow-hidden rounded-2xl border p-5 transition-all duration-300 hover:shadow-[0_18px_40px_-10px_rgba(99,102,241,0.3)] cursor-pointer group sm:p-6 ${
                 dark
                   ? 'border-white/10 bg-[#0d1322] hover:border-indigo-400/60 hover:bg-[#121a30]'
                   : 'border-slate-200 hover:border-indigo-300 bg-[#faf9f6] hover:bg-white'
               }`}
             >
+              {/* Cursor-Following Spotlight Glow */}
+              <div
+                className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                style={{
+                  background: `radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgba(217, 70, 239, 0.24), rgba(139, 92, 246, 0.14) 40%, transparent 72%)`,
+                }}
+              />
               {/* Border Glow on Hover */}
               <div className="pointer-events-none absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 ring-2 ring-inset ring-indigo-400/40" />
               {/* Gradient Flow Top Line */}

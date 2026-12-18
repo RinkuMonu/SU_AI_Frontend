@@ -60,7 +60,9 @@ import {
   Video,
   Zap,
   TrendingUp,
-  LogOut
+  LogOut,
+  Sun,
+  Moon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -4864,8 +4866,26 @@ export default function OnboardingPage() {
     } bg-[#081226] text-[#ededf2] flex flex-col justify-between relative selection:bg-[#be32ff]/30 ${
       ["website_photos", "maps_photos", "photos"].includes(currentStepObj.id) ? "overflow-y-auto" : "overflow-y-auto md:overflow-hidden"
     }`}>
-      {/* Top right Logout / Exit to Login button */}
+      {/* Top right Theme Toggle + Logout / Exit to Login button */}
       <div className="absolute top-3 right-3 sm:top-4 sm:right-6 z-50 flex items-center gap-2">
+        <button
+          type="button"
+          role="switch"
+          onClick={() => {
+            const isLight = document.documentElement.classList.toggle("light-theme");
+            try {
+              localStorage.setItem("dhandagrow_theme", isLight ? "light" : "dark");
+            } catch {}
+          }}
+          aria-label="Toggle Dark / Light Theme"
+          title="Toggle Dark / Light Theme"
+          className="relative w-12 h-6 rounded-full p-0.5 flex items-center bg-white/10 [.light-theme_&]:bg-slate-800 border border-white/20 [.light-theme_&]:border-purple-400/50 transition-all duration-300 cursor-pointer shrink-0"
+        >
+          <span className="w-5 h-5 rounded-full flex items-center justify-center shadow-md transition-transform duration-300 translate-x-0 [.light-theme_&]:translate-x-6 bg-amber-400 [.light-theme_&]:bg-purple-600 text-slate-950 [.light-theme_&]:text-white">
+            <Sun className="w-3 h-3 block [.light-theme_&]:hidden" />
+            <Moon className="w-3 h-3 hidden [.light-theme_&]:block" />
+          </span>
+        </button>
         <button
           type="button"
           onClick={logout}
@@ -5922,8 +5942,8 @@ export default function OnboardingPage() {
       {currentStepObj.id === "website_url" && (
         <div className="w-full max-w-6xl xl:max-w-7xl mx-auto pt-1 sm:pt-2 pb-2 flex flex-col justify-start animate-in fade-in duration-400 relative z-10 px-4 sm:px-8">
           <div>
-            {/* Top Bar: Back button + Full-width Thin Gradient Progress Bar (~30%) */}
-            <div className="flex items-center gap-3 w-full mb-3 sm:mb-5">
+            {/* Top Bar: Back button + Thin Gradient Progress Bar (~30%) */}
+            <div className="flex items-center gap-3 w-full mb-3 sm:mb-5 pr-36 sm:pr-44">
               <button
                 type="button"
                 onClick={handleWebsiteUrlBack}
@@ -5976,14 +5996,15 @@ export default function OnboardingPage() {
                         }
                       }}
                       placeholder="yourwebsite.com"
-                      className="w-full bg-transparent border-none text-white text-xs sm:text-sm placeholder:text-slate-500 focus:outline-none tracking-normal font-normal"
+                      autoComplete="url"
+                      className="w-full bg-transparent [.light-theme_&]:!bg-transparent border-none text-xs sm:text-sm focus:outline-none tracking-normal font-normal [transition:background-color_5000s_ease-in-out_0s]"
                       autoFocus
                     />
                     {websiteUrl && (
                       <button
                         type="button"
                         onClick={() => setWebsiteUrl("")}
-                        className="text-slate-400 hover:text-white transition-colors p-1"
+                        className="text-slate-400 hover:text-white [.light-theme_&]:text-slate-500 [.light-theme_&]:hover:text-slate-900 transition-colors p-1"
                         aria-label="Clear input"
                       >
                         <X className="w-4 h-4" />
@@ -6059,7 +6080,7 @@ export default function OnboardingPage() {
                     disabled={!isValidWebsiteUrl(websiteUrl) || isSavingWebsite}
                     className={`w-full h-[48px] sm:h-[50px] rounded-full font-normal text-sm sm:text-base flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer shadow-lg shadow-[#be32ff]/25 ${isValidWebsiteUrl(websiteUrl) && !isSavingWebsite
                         ? "bg-gradient-to-r from-[#7d36fa] via-[#be32ff] via-[#f0449b] to-[#fc9a5d] text-white hover:brightness-110 active:scale-[0.98]"
-                        : "bg-white/10 text-white/40 cursor-not-allowed opacity-60 pointer-events-none"
+                        : "bg-white/15 text-white/80 border border-white/15 opacity-90 [.light-theme_&]:bg-slate-200 [.light-theme_&]:text-slate-700 [.light-theme_&]:border-slate-300 [.light-theme_&]:opacity-100 cursor-not-allowed pointer-events-none"
                       }`}
                   >
                     {isSavingWebsite ? (
@@ -6070,7 +6091,7 @@ export default function OnboardingPage() {
                     ) : (
                       <>
                         <span>Continue</span>
-                        <ArrowRight className="w-4 h-4 text-white" />
+                        <ArrowRight className="w-4 h-4" />
                       </>
                     )}
                   </button>
@@ -6083,7 +6104,12 @@ export default function OnboardingPage() {
                   <img
                     src="/images/website-reading-artwork.png"
                     alt="What's your website?"
-                    className="w-full h-auto object-contain select-none pointer-events-none drop-shadow-[0_0_40px_rgba(153,54,241,0.25)] animate-in fade-in duration-500"
+                    className="w-full h-auto object-contain select-none pointer-events-none drop-shadow-[0_0_40px_rgba(153,54,241,0.25)] animate-in fade-in duration-500 [.light-theme_&]:hidden"
+                  />
+                  <img
+                    src="/images/website-reading-artwork-light.jpg"
+                    alt="What's your website?"
+                    className="hidden [.light-theme_&]:block w-full h-auto object-contain mix-blend-multiply [mask-image:radial-gradient(closest-side,black_75%,transparent_100%)] select-none pointer-events-none animate-in fade-in duration-500"
                   />
                 </div>
               </div>
@@ -8047,7 +8073,7 @@ export default function OnboardingPage() {
                     )}
 
                     {/* Logo Tile - Enlarged */}
-                    <div className="mb-2.5 shrink-0 flex items-center justify-center">
+                    <div className="mb-2.5 shrink-0 flex items-center justify-center marketplace-logo-tile">
                       <PlatformIcon
                         id={item.id}
                         name={item.name}
@@ -8291,14 +8317,15 @@ export default function OnboardingPage() {
                         }
                       }}
                       placeholder="yourwebsite.com"
-                      className="w-full bg-transparent border-none text-white text-xs sm:text-sm placeholder:text-slate-500 focus:outline-none tracking-normal font-normal"
+                      autoComplete="url"
+                      className="w-full bg-transparent [.light-theme_&]:!bg-transparent border-none text-xs sm:text-sm focus:outline-none tracking-normal font-normal [transition:background-color_5000s_ease-in-out_0s]"
                       autoFocus
                     />
                     {websiteUrl && (
                       <button
                         type="button"
                         onClick={() => setWebsiteUrl("")}
-                        className="text-slate-400 hover:text-white transition-colors p-1"
+                        className="text-slate-400 hover:text-white [.light-theme_&]:text-slate-500 [.light-theme_&]:hover:text-slate-900 transition-colors p-1"
                         aria-label="Clear input"
                       >
                         <X className="w-4 h-4" />
@@ -8374,7 +8401,7 @@ export default function OnboardingPage() {
                     disabled={!isValidWebsiteUrl(websiteUrl) || isSavingMarketplace}
                     className={`w-full max-w-md sm:max-w-lg h-[46px] sm:h-[48px] rounded-full font-normal text-sm sm:text-base flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer shadow-lg shadow-[#be32ff]/25 ${isValidWebsiteUrl(websiteUrl) && !isSavingMarketplace
                         ? "bg-gradient-to-r from-[#7d36fa] via-[#be32ff] via-[#f0449b] to-[#fc9a5d] text-white hover:brightness-110 active:scale-[0.98]"
-                        : "bg-white/10 text-white/40 cursor-not-allowed opacity-60 pointer-events-none"
+                        : "bg-white/15 text-white/80 border border-white/15 opacity-90 [.light-theme_&]:bg-slate-200 [.light-theme_&]:text-slate-700 [.light-theme_&]:border-slate-300 [.light-theme_&]:opacity-100 cursor-not-allowed pointer-events-none"
                       }`}
                   >
                     {isSavingMarketplace ? (
@@ -8385,7 +8412,7 @@ export default function OnboardingPage() {
                     ) : (
                       <>
                         <span>Continue</span>
-                        <ArrowRight className="w-4 h-4 text-white" />
+                        <ArrowRight className="w-4 h-4" />
                       </>
                     )}
                   </button>
@@ -8463,7 +8490,7 @@ export default function OnboardingPage() {
                     )}
 
                     {/* Logo Tile - Enlarged */}
-                    <div className="mb-2.5 shrink-0 flex items-center justify-center">
+                    <div className="mb-2.5 shrink-0 flex items-center justify-center marketplace-logo-tile">
                       <PlatformIcon
                         id={item.id}
                         name={item.name}
@@ -8707,14 +8734,15 @@ export default function OnboardingPage() {
                         }
                       }}
                       placeholder="yourwebsite.com"
-                      className="w-full bg-transparent border-none text-white text-xs sm:text-sm placeholder:text-slate-500 focus:outline-none tracking-normal font-normal"
+                      autoComplete="url"
+                      className="w-full bg-transparent [.light-theme_&]:!bg-transparent border-none text-xs sm:text-sm focus:outline-none tracking-normal font-normal [transition:background-color_5000s_ease-in-out_0s]"
                       autoFocus
                     />
                     {websiteUrl && (
                       <button
                         type="button"
                         onClick={() => setWebsiteUrl("")}
-                        className="text-slate-400 hover:text-white transition-colors p-1"
+                        className="text-slate-400 hover:text-white [.light-theme_&]:text-slate-500 [.light-theme_&]:hover:text-slate-900 transition-colors p-1"
                         aria-label="Clear input"
                       >
                         <X className="w-4 h-4" />
@@ -8790,7 +8818,7 @@ export default function OnboardingPage() {
                     disabled={!isValidWebsiteUrl(websiteUrl) || isSavingB2b}
                     className={`w-full max-w-md sm:max-w-lg h-[46px] sm:h-[48px] rounded-full font-normal text-sm sm:text-base flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer shadow-lg shadow-[#be32ff]/25 ${isValidWebsiteUrl(websiteUrl) && !isSavingB2b
                         ? "bg-gradient-to-r from-[#7d36fa] via-[#be32ff] via-[#f0449b] to-[#fc9a5d] text-white hover:brightness-110 active:scale-[0.98]"
-                        : "bg-white/10 text-white/40 cursor-not-allowed opacity-60 pointer-events-none"
+                        : "bg-white/15 text-white/80 border border-white/15 opacity-90 [.light-theme_&]:bg-slate-200 [.light-theme_&]:text-slate-700 [.light-theme_&]:border-slate-300 [.light-theme_&]:opacity-100 cursor-not-allowed pointer-events-none"
                       }`}
                   >
                     {isSavingB2b ? (
@@ -8801,7 +8829,7 @@ export default function OnboardingPage() {
                     ) : (
                       <>
                         <span>Continue</span>
-                        <ArrowRight className="w-4 h-4 text-white" />
+                        <ArrowRight className="w-4 h-4" />
                       </>
                     )}
                   </button>

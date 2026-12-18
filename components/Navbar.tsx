@@ -20,17 +20,7 @@ import { cn } from '@/lib/utils';
 import { featuresMenu } from '@/data/features';
 import { smoothScrollTo } from '@/lib/scroll';
 
-const DARK_FEATURE_PAGES = [
-  '/features/ai-ads',
-  '/features/ai-photoshoot',
-  '/features/analytics',
-  '/features/brand-brain',
-  '/features/catalogue',
-  '/features/crm',
-  '/features/marketing-agent',
-  '/features/uni-ai',
-  '/features/website-builder',
-] as const;
+const DARK_FEATURE_PAGES = [] as const;
 
 interface NavbarProps {
   isLightPage?: boolean;
@@ -142,6 +132,8 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
   );
   const isLightPage = propIsLightPage ?? (!isDarkFeaturePage && (
     pathname === '/features/social-calendar' ||
+    pathname === '/features/ai-photoshoot' ||
+    pathname === '/features/brand-brain' ||
     pathname.startsWith('/legal') ||
     pathname === '/careers' ||
     pathname === '/contact' ||

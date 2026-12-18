@@ -532,7 +532,7 @@ export default function FestivalEnginePage() {
 
             {/* Card 3: Dhanteras */}
             <div 
-              className="w-full max-w-[360px] sm:max-w-none mx-auto bg-white dark:bg-slate-900/90 p-2 rounded-2xl shadow-xl shadow-slate-900/10 border border-slate-200/90 dark:border-white/15 dark:hover:border-pink-400/60 dark:hover:shadow-[0_20px_50px_rgba(236,72,153,0.28)] md:-translate-y-2 md:rotate-[-2deg] md:hover:rotate-0 hover:scale-[1.02] md:hover:scale-105 transition-all duration-300 group cursor-pointer text-left"
+              className="w-full max-w-[360px] sm:max-w-none mx-auto bg-white dark:bg-slate-900/90 p-2 rounded-2xl shadow-xl shadow-slate-900/10 border border-slate-200/90 dark:border-white/15 dark:hover:border-pink-400/60 dark:hover:shadow-[0_20px_50px_rgba(236,72,153,0.28)] md:hover:scale-105 transition-all duration-300 group cursor-pointer text-left"
               onClick={() => handleSelectHeroFestival('dhanteras')}
             >
               <div className="aspect-[4/3] md:aspect-[16/10] bg-slate-100 rounded-xl overflow-hidden relative">

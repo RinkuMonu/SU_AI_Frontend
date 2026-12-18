@@ -299,7 +299,11 @@ export default function ReelMakerPage() {
             </div>
             
             {/* Right Hero Mockup */}
-            <div className="lg:col-span-6 relative min-w-0">
+            <motion.div
+              animate={{ y: [-6, 6, -6] }}
+              transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
+              className="lg:col-span-6 relative min-w-0"
+            >
               <div className="max-w-[360px] sm:max-w-[440px] lg:max-w-[480px] mx-auto relative rounded-[24px] sm:rounded-[32px] overflow-hidden border border-pink-200/60 shadow-[0_25px_70px_-15px_rgba(236,72,153,0.18)] bg-slate-900 group flex flex-col">
                 {/* Floating Glass Badges (stacked cleanly above/below image on small mobile so hero image stays unobstructed) */}
                 <div className="flex items-center justify-between gap-2 p-2.5 bg-slate-900/95 border-b border-white/10 sm:border-0 sm:bg-transparent sm:p-0 sm:absolute sm:top-4 sm:left-4 sm:z-10 sm:pointer-events-none">
@@ -324,7 +328,7 @@ export default function ReelMakerPage() {
                   </span>
                 </div>
               </div>
-            </div>
+            </motion.div>
 
           </div>
         </div>
@@ -767,19 +771,19 @@ export default function ReelMakerPage() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: false, amount: 0.12 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-        className="py-10 sm:py-14 bg-[#090b14] relative overflow-hidden"
+        className="py-10 sm:py-14 bg-slate-50 dark:bg-[#090b14] relative overflow-hidden"
       >
-        <div className="absolute inset-0 bg-gradient-to-b from-[#090b14] via-[#0d101d] to-[#090b14]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-slate-50 via-white to-slate-50 dark:from-[#090b14] dark:via-[#0d101d] dark:to-[#090b14]" />
         
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="text-center mb-6 sm:mb-8">
-            <span className="text-pink-400 font-bold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
+            <span className="text-pink-600 dark:text-pink-400 font-bold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
               Viral Growth Engine
             </span>
-            <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[40px] font-bold text-white tracking-tight leading-tight mb-4">
+            <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[40px] font-bold text-slate-900 dark:text-white tracking-tight leading-tight mb-4">
               Built to Keep Audiences Hooked Till the Last Second
             </h2>
-            <p className="text-slate-400 text-sm sm:text-base max-w-2xl mx-auto font-normal leading-relaxed">
+            <p className="text-slate-600 dark:text-slate-400 text-sm sm:text-base max-w-2xl mx-auto font-normal leading-relaxed">
               Every feature is tuned around retention metrics, share velocity, and organic algorithmic reach.
             </p>
           </div>
@@ -859,11 +863,23 @@ export default function ReelMakerPage() {
                 titleHover: "group-hover:text-rose-300"
               }
             ].map((feature, idx) => (
-              <div 
-                key={idx} 
-                className={`group relative overflow-hidden bg-gradient-to-br from-[#171d31] via-[#121726] to-[#0d111d] border border-white/10 rounded-2xl sm:rounded-3xl p-5 sm:p-7 shadow-lg hover:-translate-y-1.5 hover:shadow-2xl transition-all duration-300 ease-out ${feature.cardHover}`}
+              <motion.div
+                key={idx}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: false, amount: 0.15 }}
+                transition={{ duration: 0.4, delay: (idx % 3) * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                whileHover={{ y: -6, scale: 1.02, rotateX: 2, rotateY: -2 }}
+                style={{ transformPerspective: 1000 }}
+                className={`group relative overflow-hidden bg-white dark:bg-gradient-to-br dark:from-[#171d31] dark:via-[#121726] dark:to-[#0d111d] border border-slate-200 dark:border-white/10 rounded-2xl sm:rounded-3xl p-5 sm:p-7 shadow-sm dark:shadow-lg hover:shadow-2xl transition-all duration-300 ease-out ${feature.cardHover}`}
               >
-                <div className={`absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r ${feature.topBar} opacity-55 group-hover:opacity-100 transition-opacity duration-300`} />
+                <div className={`absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r ${feature.topBar} opacity-75 group-hover:opacity-100 transition-opacity duration-300 overflow-hidden`}>
+                  <motion.div
+                    animate={{ x: ['-100%', '200%'] }}
+                    transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut', delay: (idx % 3) * 0.35, repeatDelay: 0.7 }}
+                    className="w-1/2 h-full bg-gradient-to-r from-transparent via-white/90 to-transparent"
+                  />
+                </div>
                 <div className={`absolute -top-12 -right-12 w-36 h-36 rounded-full blur-3xl opacity-35 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none ${feature.glow}`} />
                 <div className="relative z-10">
                   <div className="flex items-start justify-between gap-3 mb-5">
@@ -874,14 +890,14 @@ export default function ReelMakerPage() {
                       {feature.badge}
                     </span>
                   </div>
-                  <h3 className={`text-base sm:text-lg font-semibold text-white mb-2 tracking-tight transition-colors duration-300 ${feature.titleHover}`}>
+                  <h3 className={`text-base sm:text-lg font-semibold text-slate-900 dark:text-white mb-2 tracking-tight transition-colors duration-300 ${feature.titleHover}`}>
                     {feature.title}
                   </h3>
-                  <p className="text-slate-400 leading-relaxed text-[13px] sm:text-sm font-normal">
+                  <p className="text-slate-600 dark:text-slate-400 leading-relaxed text-[13px] sm:text-sm font-normal">
                     {feature.desc}
                   </p>
                 </div>
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>
@@ -960,7 +976,7 @@ export default function ReelMakerPage() {
               <Link href="/login/user" className="w-full sm:w-auto max-w-full">
                 <Button 
                   size="lg" 
-                  className="h-auto min-h-13 sm:min-h-14 py-3 px-5 sm:px-10 text-sm sm:text-base w-full sm:w-auto max-w-full whitespace-normal text-center font-bold rounded-full !text-purple-900 !bg-white hover:!bg-slate-50 border-0 shadow-xl cursor-pointer"
+                  className="h-auto min-h-13 sm:min-h-14 py-3 px-5 sm:px-10 text-sm sm:text-base w-full sm:w-auto max-w-full whitespace-normal text-center font-bold rounded-full !text-purple-900 !bg-none !bg-white hover:!bg-slate-50 border-0 shadow-xl cursor-pointer"
                 >
                   <span>Generate Your First Reel Free</span>
                 </Button>

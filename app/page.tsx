@@ -18,12 +18,10 @@ import { Blog } from '@/components/Blog';
 import { Contact } from '@/components/Contact';
 import { Footer } from '@/components/Footer';
 import { ScrollToHash } from '@/components/ScrollToHash';
-import { NewUserSignInGate } from '@/components/auth/NewUserSignInGate';
 
 export default function Home() {
   return (
     <main className="min-h-screen bg-background selection:bg-primary/30 selection:text-white overflow-x-clip">
-      <NewUserSignInGate />
       <ScrollToHash />
       <Navbar />
       <Hero />

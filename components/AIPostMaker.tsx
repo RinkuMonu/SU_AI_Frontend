@@ -348,7 +348,7 @@ export function AIPostMaker() {
                         whileInView={{ opacity: 1, x: 0 }}
                         viewport={{ once: false, amount: 0.18 }}
                         transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-                        className="lg:col-span-6 flex flex-col items-center justify-start w-full order-2 lg:order-1 relative group min-w-0"
+                        className="lg:col-span-6 flex flex-col items-center justify-start w-full order-2 lg:order-2 relative group min-w-0"
                     >
 
                         {/* Ambient Backlight Glow behind device */}
@@ -828,7 +828,7 @@ export function AIPostMaker() {
                         whileInView={{ opacity: 1, x: 0 }}
                         viewport={{ once: false, amount: 0.18 }}
                         transition={{ duration: 0.65, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
-                        className="lg:col-span-6 flex flex-col items-start z-10 pointer-events-none select-none cursor-default pt-1 sm:pt-2 order-1 lg:order-2 min-w-0 w-full"
+                        className="lg:col-span-6 flex flex-col items-start z-10 pt-1 sm:pt-2 order-1 lg:order-1 min-w-0 w-full"
                     >
 
                         {/* Top Badge */}
@@ -837,11 +837,15 @@ export function AIPostMaker() {
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: false, amount: 0.2 }}
                             transition={{ duration: 0.45, ease: "easeOut" }}
-                            className="inline-flex flex-wrap items-center gap-2 px-3 sm:px-3.5 py-1.5 rounded-full bg-white border border-slate-200/90 shadow-2xs mb-3 sm:mb-4 max-w-full"
+                            className="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-orange-200/80 shadow-xs mb-4 max-w-full"
                         >
-                            <Palette className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-cyan-600 shrink-0 animate-pulse" />
-                            <span className="text-xs font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-600 via-blue-600 to-indigo-600">
-                                AI Social Post &amp; Ad Creative Generator
+                            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                            <Sparkles className="w-3.5 h-3.5 text-orange-500 shrink-0" />
+                            <span className="text-xs font-semibold text-orange-600">
+                                AI-Powered Creative Studio for Bharat
+                            </span>
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-100 text-orange-700 uppercase tracking-wider">
+                                V2.0 ACTIVE
                             </span>
                         </motion.div>
 
@@ -851,11 +855,11 @@ export function AIPostMaker() {
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: false, amount: 0.2 }}
                             transition={{ duration: 0.5, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-                            className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[38px] xl:text-[42px] font-black text-slate-900 leading-[1.15] sm:leading-[1.12] mb-3.5 tracking-tight"
+                            className="text-3xl sm:text-4xl lg:text-[44px] xl:text-[48px] font-black text-slate-900 leading-[1.12] mb-4 tracking-tight"
                         >
-                            Instant AI Post Maker <br className="hidden sm:inline" />
-                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-600 via-blue-600 to-indigo-600">
-                                With 1-Click Publishing
+                            AI Postmaker for <br />
+                            <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-600 via-fuchsia-500 to-orange-500">
+                                Bharat Businesses
                             </span>
                         </motion.h2>
 
@@ -865,10 +869,61 @@ export function AIPostMaker() {
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: false, amount: 0.2 }}
                             transition={{ duration: 0.5, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
-                            className="text-[13px] min-[375px]:text-sm sm:text-base text-slate-600 mb-6 sm:mb-7 leading-relaxed font-medium max-w-xl"
+                            className="text-sm sm:text-base text-slate-600 mb-6 leading-relaxed font-normal max-w-xl"
                         >
-                            Watch the device keyboard auto-type your campaign prompt, fold away, render 4K high-converting ad creatives, and publish directly to Facebook, Instagram, LinkedIn, and X.
+                            Generate studio-grade festive posters, flash sale flyers, and engaging social posts in seconds. Zero design skills required — automatic brand logo sync, regional Hinglish copywriting, and 1-click Social &amp; Instagram publishing.
                         </motion.p>
+
+                        {/* 2-Column Feature Checklist */}
+                        <motion.div
+                            initial={{ opacity: 0, y: 16 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: false, amount: 0.2 }}
+                            transition={{ duration: 0.5, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                            className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 mb-7 w-full max-w-xl"
+                        >
+                            {[
+                                '10,000+ High-Converting Brand Templates',
+                                'Hinglish & Regional Captions',
+                                'Auto-Logo & Brand Color Sync',
+                                'Instant Instagram & Facebook Export',
+                                'AI Vision Reference Matching',
+                                '8K Ultra-Realistic Commercial Graphics',
+                            ].map((item) => (
+                                <div key={item} className="flex items-start gap-2.5">
+                                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                                    <span className="text-xs sm:text-[13px] font-medium text-slate-700 leading-snug">{item}</span>
+                                </div>
+                            ))}
+                        </motion.div>
+
+                        {/* Action Buttons */}
+                        <motion.div
+                            initial={{ opacity: 0, y: 16 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: false, amount: 0.2 }}
+                            transition={{ duration: 0.5, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                            className="flex flex-wrap items-center gap-3 mb-7"
+                        >
+                            <a
+                                href="/login/user"
+                                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-orange-500 via-pink-500 to-violet-600 text-white text-sm font-semibold shadow-lg shadow-pink-500/25 hover:opacity-95 transition-all"
+                            >
+                                Try Live Interactive Studio →
+                            </a>
+                            <a
+                                href="/features/postmaker"
+                                className="inline-flex items-center px-5 py-3 rounded-full bg-white border border-slate-200 text-slate-800 text-sm font-semibold hover:bg-slate-50 transition-all shadow-2xs"
+                            >
+                                Post Maker Studio
+                            </a>
+                            <a
+                                href="/features/postmaker#templates"
+                                className="inline-flex items-center px-5 py-3 rounded-full bg-white border border-slate-200 text-slate-800 text-sm font-semibold hover:bg-slate-50 transition-all shadow-2xs"
+                            >
+                                View Templates
+                            </a>
+                        </motion.div>
 
                         {/* Studio Card */}
                         <motion.div

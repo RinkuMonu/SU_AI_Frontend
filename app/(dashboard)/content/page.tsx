@@ -89,8 +89,8 @@ function ContentStudioContent() {
       {/* Top Page Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-border/80 pb-5">
         <div className="flex items-center gap-3.5">
-          <div className="h-11 w-11 rounded-2xl bg-gradient-to-tr from-brand-purple to-pink-500 flex items-center justify-center text-white shadow-lg shadow-purple-500/20 shrink-0">
-            <Sparkles className="h-6 w-6" />
+          <div className="h-11 w-11 rounded-2xl bg-gradient-to-tr from-brand-purple to-pink-500 flex items-center justify-center text-white [&_*]:!text-white shadow-lg shadow-purple-500/20 shrink-0">
+            <Sparkles className="h-6 w-6 !text-white" />
           </div>
           <div>
             <div className="flex items-center gap-2.5 flex-wrap">
@@ -176,17 +176,17 @@ function ContentStudioContent() {
               </p>
 
               {/* Sample Card Outline */}
-              <div className="w-full max-w-xs rounded-xl bg-[#091226] border border-border/80 p-3.5 text-left space-y-2.5 opacity-60">
+              <div className="w-full max-w-xs rounded-xl bg-[#091226] [.light-theme_&]:bg-slate-50 border border-border/80 p-3.5 text-left space-y-2.5 opacity-60 [.light-theme_&]:opacity-100">
                 <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-full bg-slate-700" />
-                  <div className="h-3 w-28 bg-slate-700 rounded" />
+                  <div className="w-6 h-6 rounded-full bg-slate-700 [.light-theme_&]:bg-slate-300" />
+                  <div className="h-3 w-28 bg-slate-700 [.light-theme_&]:bg-slate-300 rounded" />
                 </div>
-                <div className="h-2 w-full bg-slate-800 rounded" />
-                <div className="h-2 w-4/5 bg-slate-800 rounded" />
-                <div className="h-2 w-2/3 bg-slate-800 rounded" />
+                <div className="h-2 w-full bg-slate-800 [.light-theme_&]:!bg-slate-300 rounded" />
+                <div className="h-2 w-4/5 bg-slate-800 [.light-theme_&]:!bg-slate-300 rounded" />
+                <div className="h-2 w-2/3 bg-slate-800 [.light-theme_&]:!bg-slate-300 rounded" />
                 <div className="pt-2 flex gap-1.5">
-                  <div className="h-4 w-12 bg-brand-purple/20 rounded" />
-                  <div className="h-4 w-12 bg-brand-purple/20 rounded" />
+                  <div className="h-4 w-12 bg-brand-purple/20 [.light-theme_&]:bg-purple-200 rounded" />
+                  <div className="h-4 w-12 bg-brand-purple/20 [.light-theme_&]:bg-purple-200 rounded" />
                 </div>
               </div>
             </div>

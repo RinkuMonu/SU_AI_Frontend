@@ -1203,8 +1203,12 @@ export const PhotoshootWorkflowContainer: React.FC<PhotoshootWorkflowContainerPr
     setState(createInitialState(mode));
   };
 
-  const canNavigateToStep = (_targetStep: 1 | 2 | 3 | 4 | 5): boolean => {
-    return true;
+  const canNavigateToStep = (targetStep: 1 | 2 | 3 | 4 | 5): boolean => {
+    if (targetStep <= state.step) return true;
+    if (targetStep === 2 && state.step === 1) {
+      return state.uploadedImages.length > 0;
+    }
+    return false;
   };
 
   return (
