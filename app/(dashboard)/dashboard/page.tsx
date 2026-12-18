@@ -177,7 +177,7 @@ export default function DashboardPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3 self-start sm:self-auto shrink-0 whitespace-nowrap">
+        <div className="flex items-center gap-2 sm:gap-3 self-start sm:self-auto flex-wrap w-full sm:w-auto">
           {/* Billing report pill matching Image 1 */}
           <button
             type="button"
@@ -347,7 +347,7 @@ export default function DashboardPage() {
               </div>
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 z-20 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/20 to-transparent"
+                className="pointer-events-none absolute inset-0 z-20 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/15 to-transparent"
               />
             </div>
           </Link>

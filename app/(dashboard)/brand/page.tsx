@@ -64,11 +64,13 @@ const getBrandDisplayName = (brand: BrandKit | null): string => {
 
 const isMeaningfulBrandKit = (brand: BrandKit | null): boolean => {
   if (!brand) return false;
-  if (brand.brand_kit_completed || brand.brand_kit_status === "completed") return true;
-  if (brand.logo_url && brand.logo_url.trim()) return true;
-  if (brand.business_name && !isDummyBrandName(brand.business_name)) return true;
-  if (brand.brand_name && !isDummyBrandName(brand.brand_name)) return true;
-  return false;
+  if (brand.is_draft) return false;
+  const isCompleted = Boolean(brand.brand_kit_completed || brand.brand_kit_status === "completed");
+  if (!isCompleted) return false;
+  const hasRealName =
+    (brand.business_name && !isDummyBrandName(brand.business_name)) ||
+    (brand.brand_name && !isDummyBrandName(brand.brand_name));
+  return Boolean(hasRealName);
 };
 
 const formatSectionLabel = (sec: string): string =>
@@ -109,7 +111,7 @@ export default function BrandKitPage() {
   const [brandKits, setBrandKits] = useState<BrandKit[]>([]);
   const [selectedBrandKit, setSelectedBrandKit] = useState<BrandKit | null>(null);
   const [drawerBrandKit, setDrawerBrandKit] = useState<BrandKit | null>(null);
-  const [forceNew, setForceNew] = useState(false);
+  const [forceNew, setForceNew] = useState(true);
   const [loading, setLoading] = useState(true);
   const [failedLogoIds, setFailedLogoIds] = useState<Record<string, boolean>>({});
   const [drawerLogoFailed, setDrawerLogoFailed] = useState(false);
@@ -131,7 +133,7 @@ export default function BrandKitPage() {
 
       if (deduped.length > 0) {
         if (mode === "initial" || mode === "reset-new") {
-          // Default to Create New Brand mode so filling the form adds a new card alongside old ones
+          // Default to Create New Brand mode so refresh/login never pre-fills old data
           setForceNew(true);
           setSelectedBrandKit(null);
         } else {
@@ -141,7 +143,7 @@ export default function BrandKitPage() {
           });
         }
       } else {
-        setForceNew(false);
+        setForceNew(true);
         setSelectedBrandKit(null);
       }
     } finally {
@@ -166,9 +168,7 @@ export default function BrandKitPage() {
         }
         return [detail, ...prev];
       });
-      setSelectedBrandKit(detail);
       setDrawerBrandKit((prev) => (prev?.id && detail.id && prev.id === detail.id ? detail : prev));
-      setForceNew(false);
     };
     window.addEventListener("brandkit:updated", handleUpdated);
     return () => window.removeEventListener("brandkit:updated", handleUpdated);
@@ -1093,7 +1093,7 @@ export default function BrandKitPage() {
       <div id="brand-kit-form-section" className="scroll-mt-4 space-y-3">
         <BrandKitRegistrationModal
           isOpen={true}
-          onClose={() => router.push("/dashboard")}
+          onClose={() => {}}
           onComplete={handleWizardComplete}
           selectedBrandKit={selectedBrandKit}
           forceNew={forceNew}

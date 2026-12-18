@@ -75,21 +75,20 @@ export function SimpleReelPrompt({
             Describe your reel
           </label>
           <span className="text-[11px] text-slate-400">
-            {prompt.length}/500
+            {prompt.length}/2000
           </span>
         </div>
 
         <textarea
           id="reel-prompt-input"
           rows={6}
-          maxLength={500}
+          maxLength={2000}
           value={prompt}
           onChange={(e) => onPromptChange(e.target.value)}
           placeholder="Describe the reel you want to create... e.g. Cinematic showcase of our new summer sneaker collection with energetic transitions and upbeat music"
           className="w-full resize-none rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#070b18] px-4 py-3.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-purple-500/40 focus:border-purple-500 transition-all"
         />
       </div>
-
       {/* Compact Optional Controls */}
       <div className="flex flex-wrap items-center gap-2 pt-1">
         <div className="inline-flex items-center gap-1 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.03] p-1">
@@ -131,7 +130,6 @@ export function SimpleReelPrompt({
             </button>
           ))}
         </div>
-
         <button
           type="button"
           onClick={() => setWithVoice((prev) => !prev)}

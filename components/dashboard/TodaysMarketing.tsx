@@ -73,7 +73,7 @@ export function TodaysMarketing() {
           <div
             className="relative rounded-2xl overflow-hidden border border-emerald-400/40 h-40 sm:h-44 shadow-[0_10px_30px_rgba(16,185,129,0.2)] hover:border-emerald-300/80 hover:shadow-[0_18px_45px_rgba(16,185,129,0.4)] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-2 hover:scale-[1.02] active:scale-[0.99] bg-no-repeat"
             style={{
-              backgroundImage: "url('/images/dashboard/marketing-post-reel-v3.webp')",
+              backgroundImage: "url('/images/dashboard/todays-marketing-v3.webp')",
               backgroundSize: 'cover',
               backgroundPosition: 'center',
             }}
@@ -126,7 +126,9 @@ export function TodaysMarketing() {
           >
             <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-3.5 pt-8">
               <h3 className="text-sm sm:text-base font-semibold text-white !text-white leading-tight">Campaign Running</h3>
-              <p className="text-[11px] sm:text-xs text-slate-200 !text-slate-200 mt-0.5 line-clamp-1">No active campaigns</p>
+              <p className="text-[11px] sm:text-xs text-slate-200 !text-slate-200 mt-0.5 line-clamp-1">
+                {data.campaigns > 0 ? `${data.campaigns} Active Campaigns Running` : "No active campaigns"}
+              </p>
             </div>
             <span
               aria-hidden="true"
