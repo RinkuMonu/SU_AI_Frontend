@@ -76,6 +76,10 @@ export function TodaysMarketing() {
               backgroundPosition: 'center',
             }}
           >
+            <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-3.5 pt-8">
+              <h3 className="text-sm sm:text-base font-semibold text-white !text-white leading-tight">Today&apos;s Post &amp; Reel</h3>
+              <p className="text-[11px] sm:text-xs text-slate-200 !text-slate-200 mt-0.5 line-clamp-1">Festive &amp; product creatives in 1 click</p>
+            </div>
             <span
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 z-20 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/20 to-transparent"
@@ -93,6 +97,10 @@ export function TodaysMarketing() {
               backgroundPosition: 'center',
             }}
           >
+            <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-3.5 pt-8">
+              <h3 className="text-sm sm:text-base font-semibold text-white !text-white leading-tight">Customer Enquiries</h3>
+              <p className="text-[11px] sm:text-xs text-slate-200 !text-slate-200 mt-0.5 line-clamp-1">2 Enquiries need attention</p>
+            </div>
             <span
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 z-20 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/20 to-transparent"
@@ -110,6 +118,10 @@ export function TodaysMarketing() {
               backgroundPosition: 'center',
             }}
           >
+            <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-3.5 pt-8">
+              <h3 className="text-sm sm:text-base font-semibold text-white !text-white leading-tight">Campaign Running</h3>
+              <p className="text-[11px] sm:text-xs text-slate-200 !text-slate-200 mt-0.5 line-clamp-1">No active campaigns</p>
+            </div>
             <span
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 z-20 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/20 to-transparent"

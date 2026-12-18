@@ -341,6 +341,10 @@ export default function DashboardPage() {
                 fill
                 className="object-fill scale-[1.06] group-hover:scale-110 transition-transform duration-700 ease-out"
               />
+              <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-3.5 pt-8">
+                <h3 className="text-sm sm:text-base font-semibold text-white !text-white leading-tight">Post Created</h3>
+                <p className="text-[11px] sm:text-xs text-slate-200 !text-slate-200 mt-0.5 line-clamp-1">Festive &amp; product creatives in 1 click</p>
+              </div>
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 z-20 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/20 to-transparent"
@@ -357,6 +361,10 @@ export default function DashboardPage() {
                 fill
                 className="object-fill origin-top scale-x-[1.06] scale-y-[1.22] group-hover:scale-x-[1.10] group-hover:scale-y-[1.26] transition-transform duration-700 ease-out"
               />
+              <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-3.5 pt-8">
+                <h3 className="text-sm sm:text-base font-semibold text-white !text-white leading-tight">Reel Created</h3>
+                <p className="text-[11px] sm:text-xs text-slate-200 !text-slate-200 mt-0.5 line-clamp-1">Trending audio, hooks &amp; AI captions</p>
+              </div>
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 z-20 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/20 to-transparent"
@@ -373,6 +381,10 @@ export default function DashboardPage() {
                 fill
                 className="object-fill scale-[1.04] group-hover:scale-110 transition-transform duration-700 ease-out"
               />
+              <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-3.5 pt-8">
+                <h3 className="text-sm sm:text-base font-semibold text-white !text-white leading-tight">AI Avatar</h3>
+                <p className="text-[11px] sm:text-xs text-slate-200 !text-slate-200 mt-0.5 line-clamp-1">Realistic Indian presenters &amp; models</p>
+              </div>
               <span
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 z-20 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/20 to-transparent"
