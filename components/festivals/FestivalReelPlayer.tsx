@@ -825,25 +825,16 @@ export default function FestivalReelPlayer({
       >
         <button
           onClick={togglePlay}
-          style={{
-            flex: 1,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: 8,
-            padding: "10px 16px",
-            background: isPlaying
-              ? "rgba(255,255,255,0.15)"
-              : "linear-gradient(135deg, #7C3AED, #EC4899)",
-            border: "1px solid rgba(255,255,255,0.2)",
-            borderRadius: 10,
-            color: "#fff",
-            fontSize: 13,
-            fontWeight: 700,
-            cursor: "pointer",
-            transition: "all 0.2s",
-            boxShadow: isPlaying ? "none" : "0 4px 15px rgba(124,58,237,0.4)",
-          }}
+          className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-[10px] text-[13px] font-bold cursor-pointer transition-all ${
+            isPlaying
+              ? "bg-slate-200 hover:bg-slate-300 text-slate-900 border border-slate-300 dark:bg-white/15 dark:hover:bg-white/25 dark:text-white dark:border-white/20 shadow-none"
+              : "text-white border border-white/20 shadow-[0_4px_15px_rgba(124,58,237,0.4)]"
+          }`}
+          style={
+            isPlaying
+              ? undefined
+              : { background: "linear-gradient(135deg, #7C3AED, #EC4899)" }
+          }
         >
           {isPlaying ? <Pause size={16} /> : <Play size={16} />}
           {isPlaying ? "Pause Reel" : "▶ Play Reel with Audio"}
@@ -861,14 +852,7 @@ export default function FestivalReelPlayer({
             }
           }}
           title="Restart Reel"
-          style={{
-            padding: "10px 12px",
-            background: "rgba(255,255,255,0.08)",
-            border: "1px solid rgba(255,255,255,0.15)",
-            borderRadius: 10,
-            color: "#fff",
-            cursor: "pointer",
-          }}
+          className="px-3 py-2.5 rounded-[10px] bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 dark:bg-white/[0.08] dark:hover:bg-white/15 dark:text-white dark:border-white/15 cursor-pointer transition-colors"
         >
           <RotateCcw size={16} />
         </button>
