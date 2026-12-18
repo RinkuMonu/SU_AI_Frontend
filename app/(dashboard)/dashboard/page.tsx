@@ -336,7 +336,7 @@ export default function DashboardPage() {
           <Link href="/ai-post" style={{ animationDelay: "300ms" }} className="block group dash-fade-up">
             <div className="relative rounded-2xl overflow-hidden border border-purple-400/40 h-40 sm:h-44 shadow-[0_10px_30px_rgba(124,58,237,0.25)] hover:border-purple-300/80 hover:shadow-[0_18px_45px_rgba(190,50,255,0.45)] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-2 hover:scale-[1.02] active:scale-[0.99]">
               <Image
-                src="/images/dashboard/quick-action-post-v2.png"
+                src="/images/dashboard/quick-action-post-v3.webp"
                 alt="Post Created"
                 fill
                 className="object-fill scale-[1.06] group-hover:scale-110 transition-transform duration-700 ease-out"
@@ -352,7 +352,7 @@ export default function DashboardPage() {
           <Link href="/create/reel" style={{ animationDelay: "360ms" }} className="block group dash-fade-up">
             <div className="relative rounded-2xl overflow-hidden border border-cyan-400/40 h-40 sm:h-44 shadow-[0_10px_30px_rgba(56,189,248,0.2)] hover:border-cyan-300/80 hover:shadow-[0_18px_45px_rgba(56,189,248,0.4)] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-2 hover:scale-[1.02] active:scale-[0.99]">
               <Image
-                src="/images/dashboard/quick-action-reel-v2.jpg"
+                src="/images/dashboard/quick-action-reel-v3.webp"
                 alt="Reel Created"
                 fill
                 className="object-fill origin-top scale-x-[1.06] scale-y-[1.22] group-hover:scale-x-[1.10] group-hover:scale-y-[1.26] transition-transform duration-700 ease-out"
@@ -368,7 +368,7 @@ export default function DashboardPage() {
           <Link href="/fashion-ai/photoshoot" style={{ animationDelay: "420ms" }} className="block group dash-fade-up">
             <div className="relative rounded-2xl overflow-hidden border border-amber-400/40 h-40 sm:h-44 shadow-[0_10px_30px_rgba(245,158,11,0.2)] hover:border-amber-300/80 hover:shadow-[0_18px_45px_rgba(245,158,11,0.4)] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-2 hover:scale-[1.02] active:scale-[0.99]">
               <Image
-                src="/images/dashboard/quick-action-avatar-v2.jpg"
+                src="/images/dashboard/quick-action-avatar-v3.webp"
                 alt="AI Avatar"
                 fill
                 className="object-fill scale-[1.04] group-hover:scale-110 transition-transform duration-700 ease-out"
