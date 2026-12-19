@@ -36,13 +36,12 @@ export function ReelGenerationProgress({
           onError(data.message || data.stage || "Reel generation failed.");
         }
       } catch (err: any) {
-        clearInterval(interval);
-        onError(err.message || "Failed to check status.");
+        console.warn("Transient reel status poll error:", err?.message);
       }
     };
 
     pollStatus();
-    interval = setInterval(pollStatus, 3000);
+    interval = setInterval(pollStatus, 1800);
 
     return () => clearInterval(interval);
   }, [jobId, onComplete, onError]);
@@ -70,7 +69,7 @@ export function ReelGenerationProgress({
           Creating your reel...
         </p>
         <p className="relative z-10 text-xs text-slate-400 mt-1.5">
-          {progress}% complete · Usually takes ~1 min
+          {progress}% complete · {status?.stage || "Fast AI rendering"}
         </p>
 
         <div className="relative z-10 w-full mt-6 h-2 rounded-full bg-white/10 overflow-hidden">

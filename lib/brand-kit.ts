@@ -194,62 +194,77 @@ export function calculateBrandKitCompletion(
       remainingPercentage: 100,
       isComplete: false,
       sections: [
-        { id: "basics", name: "Business Basics", completed: false, score: 0, weight: 25, missingFields: ["Business Name", "Category", "Description"] },
-        { id: "logo", name: "Brand Logo", completed: false, score: 0, weight: 25, missingFields: ["Logo Image"] },
-        { id: "identity", name: "Colors & Typography", completed: false, score: 0, weight: 25, missingFields: ["Brand Colors", "Font", "Tone"] },
-        { id: "audience", name: "Audience & Market", completed: false, score: 0, weight: 25, missingFields: ["Target Audience", "Location Focus"] },
+        { id: "basics", name: "Business Basics", completed: false, score: 0, weight: 20, missingFields: ["Business Name", "Category", "Description"] },
+        { id: "logo", name: "Brand Logo", completed: false, score: 0, weight: 20, missingFields: ["Logo Image"] },
+        { id: "identity", name: "Brand Identity", completed: false, score: 0, weight: 20, missingFields: ["Brand Colors", "Font", "Tone"] },
+        { id: "audience", name: "Audience & Market", completed: false, score: 0, weight: 20, missingFields: ["Target Audience", "Location Focus"] },
+        { id: "products", name: "Product Photos", completed: false, score: 0, weight: 20, missingFields: ["Product Images"] },
       ],
       completedSections: [],
-      pendingSections: ["Business Basics", "Brand Logo", "Colors & Typography", "Audience & Market"],
+      pendingSections: ["Business Basics", "Brand Logo", "Brand Identity", "Audience & Market", "Product Photos"],
     };
   }
 
-  // 1. Basics (Weight: 25%)
+  // 1. Business Basics (Weight: 20%)
   const hasName = Boolean(brandKit?.business_name?.trim() || business?.name?.trim());
-  const hasDesc = Boolean(brandKit?.business_description?.trim() || brandKit?.brand_description?.trim() || business?.description?.trim());
+  const hasDesc = Boolean(
+    (brandKit?.business_description?.trim().length || 0) >= 5 ||
+      (brandKit?.brand_description?.trim().length || 0) >= 5 ||
+      (business?.description?.trim().length || 0) >= 5
+  );
   const hasCat = Boolean(brandKit?.business_category || business?.category);
   let basicsScore = 0;
   const basicsMissing: string[] = [];
-  if (hasName) basicsScore += 15; else basicsMissing.push("Business Name");
-  if (hasDesc) basicsScore += 5; else basicsMissing.push("Description");
-  if (hasCat) basicsScore += 5; else basicsMissing.push("Category");
-  const basicsCompleted = basicsScore >= 20;
+  if (hasName) basicsScore += 7; else basicsMissing.push("Business Name");
+  if (hasCat) basicsScore += 7; else basicsMissing.push("Category");
+  if (hasDesc) basicsScore += 6; else basicsMissing.push("Description");
+  const basicsCompleted = Boolean(hasName && hasCat && hasDesc);
 
-  // 2. Logo (Weight: 25%)
+  // 2. Brand Logo (Weight: 20%)
   const hasLogo = Boolean(brandKit?.logo_url?.trim());
-  const logoScore = hasLogo ? 25 : 0;
+  const logoScore = hasLogo ? 20 : 0;
   const logoMissing: string[] = hasLogo ? [] : ["Logo Image"];
   const logoCompleted = hasLogo;
 
-  // 3. Colors & Typography (Weight: 25%)
+  // 3. Brand Identity (Weight: 20%)
   const hasPrimary = Boolean(brandKit?.primary_color);
   const hasSecondary = Boolean(brandKit?.secondary_color);
   const hasFont = Boolean(brandKit?.font);
   const hasTone = Boolean(brandKit?.tone);
   let identityScore = 0;
   const identityMissing: string[] = [];
-  if (hasPrimary && hasSecondary) identityScore += 15; else identityMissing.push("Brand Colors");
-  if (hasFont) identityScore += 5; else identityMissing.push("Typography");
-  if (hasTone) identityScore += 5; else identityMissing.push("Brand Tone");
-  const identityCompleted = identityScore >= 20;
+  if (hasPrimary && hasSecondary) identityScore += 8; else identityMissing.push("Brand Colors");
+  if (hasFont) identityScore += 6; else identityMissing.push("Typography");
+  if (hasTone) identityScore += 6; else identityMissing.push("Brand Tone");
+  const identityCompleted = Boolean(hasPrimary && hasSecondary && hasFont && hasTone);
 
-  // 4. Audience & Market (Weight: 25%)
+  // 4. Audience & Market (Weight: 20%)
   const hasAudience = Boolean(brandKit?.target_audience || brandKit?.age_group || brandKit?.gender);
   const hasModel = Boolean(brandKit?.customer_type || brandKit?.location_focus || brandKit?.business_model);
   let audienceScore = 0;
   const audienceMissing: string[] = [];
-  if (hasAudience) audienceScore += 15; else audienceMissing.push("Target Demographics");
+  if (hasAudience) audienceScore += 10; else audienceMissing.push("Target Demographics");
   if (hasModel) audienceScore += 10; else audienceMissing.push("Customer Type / Location");
-  const audienceCompleted = audienceScore >= 15;
+  const audienceCompleted = Boolean(hasAudience && hasModel);
 
-  const totalScore = Math.min(100, Math.max(0, basicsScore + logoScore + identityScore + audienceScore));
+  // 5. Product Photos (Weight: 20%)
+  const hasProducts = Boolean(
+    (brandKit?.product_images && brandKit.product_images.length > 0) ||
+      (brandKit?.selected_photos && brandKit.selected_photos.length > 0)
+  );
+  const productsScore = hasProducts ? 20 : 0;
+  const productsMissing: string[] = hasProducts ? [] : ["Product Images"];
+  const productsCompleted = hasProducts;
+
+  const totalScore = Math.min(100, Math.max(0, basicsScore + logoScore + identityScore + audienceScore + productsScore));
   const remainingPercentage = 100 - totalScore;
 
   const sections: BrandKitSectionStatus[] = [
-    { id: "basics", name: "Business Basics", completed: basicsCompleted, score: basicsScore, weight: 25, missingFields: basicsMissing },
-    { id: "logo", name: "Brand Logo", completed: logoCompleted, score: logoScore, weight: 25, missingFields: logoMissing },
-    { id: "identity", name: "Colors & Typography", completed: identityCompleted, score: identityScore, weight: 25, missingFields: identityMissing },
-    { id: "audience", name: "Audience & Market", completed: audienceCompleted, score: audienceScore, weight: 25, missingFields: audienceMissing },
+    { id: "basics", name: "Business Basics", completed: basicsCompleted, score: basicsScore, weight: 20, missingFields: basicsMissing },
+    { id: "logo", name: "Brand Logo", completed: logoCompleted, score: logoScore, weight: 20, missingFields: logoMissing },
+    { id: "identity", name: "Brand Identity", completed: identityCompleted, score: identityScore, weight: 20, missingFields: identityMissing },
+    { id: "audience", name: "Audience & Market", completed: audienceCompleted, score: audienceScore, weight: 20, missingFields: audienceMissing },
+    { id: "products", name: "Product Photos", completed: productsCompleted, score: productsScore, weight: 20, missingFields: productsMissing },
   ];
 
   const completedSections = sections.filter(s => s.completed).map(s => s.name);
@@ -258,7 +273,7 @@ export function calculateBrandKitCompletion(
   return {
     percentage: totalScore,
     remainingPercentage,
-    isComplete: totalScore >= 75 && Boolean(hasName && (hasPrimary || hasFont)),
+    isComplete: totalScore >= 100 && Boolean(hasName && hasLogo && hasProducts && (hasPrimary || hasFont)),
     sections,
     completedSections,
     pendingSections,

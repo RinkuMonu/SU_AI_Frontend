@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { generatePost } from '@/services/content.service';
+import { PromptImagePinPicker, PinnedPromptImage } from '@/components/ai/PromptImagePinPicker';
 import { resolveImageUrl } from '@/lib/imageUtils';
 import {
   Wand2,
@@ -49,6 +50,7 @@ export default function AiPostMakerPage() {
   const [prompt, setPrompt] = useState('');
   const [selectedStyle, setSelectedStyle] = useState<string>('Modern');
   const [aspectRatio, setAspectRatio] = useState<'1:1' | '9:16' | '16:9'>('1:1');
+  const [pinnedImages, setPinnedImages] = useState<PinnedPromptImage[]>([]);
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedPost, setGeneratedPost] = useState<string | null>(null);
   const [generatedMeta, setGeneratedMeta] = useState<{
@@ -86,6 +88,7 @@ export default function AiPostMakerPage() {
 
   const handleReset = () => {
     setPrompt('');
+    setPinnedImages([]);
     setSelectedStyle('Modern');
     setAspectRatio('1:1');
     setGeneratedPost(null);
@@ -95,9 +98,14 @@ export default function AiPostMakerPage() {
 
   const handleGenerate = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    const activePrompt = prompt.trim();
+    const typedPrompt = prompt.trim();
+    const activePrompt =
+      typedPrompt ||
+      (pinnedImages.length > 0
+        ? 'Create a high-converting luxury social media commercial post showcasing the pinned product image.'
+        : '');
     if (!activePrompt) {
-      setErrorMsg('Please enter a prompt describing the post you want to generate.');
+      setErrorMsg('Please enter a prompt or pin an image describing the post you want to generate.');
       promptRef.current?.focus();
       return;
     }
@@ -106,15 +114,30 @@ export default function AiPostMakerPage() {
     setErrorMsg(null);
 
     try {
+      const pinnedUrls = pinnedImages.map((p) => p.url).filter(Boolean);
+      const pinnedBrand = pinnedImages.find((p) => p.brandKitId);
       const res = await generatePost({
         product_id: '',
+        product_name: pinnedBrand?.brandName || undefined,
+        category: pinnedBrand?.brandCategory || undefined,
         platform: 'instagram',
         objective: 'brand_awareness',
         content_type: 'post',
-        language: 'English',
+        language: 'auto',
         aspect_ratio: aspectRatio,
-        use_brand_kit: false,
-        additional_instruction: activePrompt,
+        use_brand_kit: Boolean(pinnedBrand?.brandKitId),
+        brand_kit_id: pinnedBrand?.brandKitId || undefined,
+        brand_name: pinnedBrand?.brandName || undefined,
+        brand_colors: pinnedBrand?.brandColors || undefined,
+        brand_font: pinnedBrand?.brandFont || undefined,
+        brand_tone: pinnedBrand?.brandTone || undefined,
+        logo_url: pinnedBrand?.brandLogoUrl || undefined,
+        reference_images: pinnedUrls,
+        product_images: pinnedUrls,
+        additional_instruction:
+          pinnedBrand?.brandDescription && typedPrompt.length < 60
+            ? `${activePrompt} (Brand context: ${pinnedBrand.brandDescription})`
+            : activePrompt,
       });
 
       const resolvedUrl = resolveImageUrl(res?.image_url, activePrompt);
@@ -255,9 +278,18 @@ export default function AiPostMakerPage() {
                   }}
                   rows={5}
                   maxLength={2000}
-                  placeholder="e.g. Create a stylish post for new summer collection with a 20% discount..."
+                  placeholder="Pin a Brand photo or upload below, then write your prompt in Hindi, Hinglish, or English..."
                   className="w-full bg-transparent text-xs sm:text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none resize-none"
                 />
+                <div className="pt-2 border-t border-slate-200/70 dark:border-white/10">
+                  <PromptImagePinPicker
+                    pinnedImages={pinnedImages}
+                    onChange={setPinnedImages}
+                    maxImages={5}
+                    disabled={isGenerating}
+                    helperText="Pin up to 5 Brand or uploaded photos • Hindi/Hinglish/English"
+                  />
+                </div>
                 <div className="flex items-center justify-between text-[11px] text-slate-400 pt-1">
                   <span className="flex items-center gap-1.5">
                     <Lightbulb className="w-3.5 h-3.5 text-amber-500" />

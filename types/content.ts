@@ -65,6 +65,9 @@ export interface GenerateContentRequest {
 export interface GeneratePostRequest {
   product_id: string;
   product_ids?: string[];
+  product_name?: string;
+  category?: string;
+  product_images?: string[];
   platform: string;
   objective: string;
   language: string;

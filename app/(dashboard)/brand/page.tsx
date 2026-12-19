@@ -31,9 +31,15 @@ import {
   Clock,
   Award,
   Package,
+  ImagePlus,
+  Trash2,
 } from "lucide-react";
 import { BrandKitRegistrationModal } from "@/components/brand/BrandKitRegistrationModal";
-import { listBrandKits } from "@/services/brand.service";
+import {
+  listBrandKits,
+  updateBrandKit,
+  uploadBrandProductImage,
+} from "@/services/brand.service";
 import { BrandKit } from "@/types/brand";
 import {
   BUSINESS_CATEGORIES,
@@ -116,6 +122,9 @@ export default function BrandKitPage() {
   const [failedLogoIds, setFailedLogoIds] = useState<Record<string, boolean>>({});
   const [drawerLogoFailed, setDrawerLogoFailed] = useState(false);
   const [justCreatedBanner, setJustCreatedBanner] = useState(false);
+  const [drawerImgUploading, setDrawerImgUploading] = useState(false);
+  const [drawerPhotoError, setDrawerPhotoError] = useState<string | null>(null);
+  const drawerPhotoInputRef = useRef<HTMLInputElement>(null);
 
   const fetchBrandKits = useCallback(async (mode: "initial" | "reset-new" | "keep" = "initial") => {
     try {
@@ -239,7 +248,99 @@ export default function BrandKitPage() {
 
   const handleOpenBrandDrawer = (kit: BrandKit) => {
     setDrawerLogoFailed(false);
+    setDrawerPhotoError(null);
     setDrawerBrandKit(kit);
+  };
+
+  const handleDrawerAddProductImages = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length || !drawerBrandKit) return;
+
+    setDrawerImgUploading(true);
+    setDrawerPhotoError(null);
+
+    try {
+      const existingRaw = Array.from(
+        new Set([
+          ...(drawerBrandKit.product_images || []),
+          ...(drawerBrandKit.selected_photos || []),
+        ].filter((u) => Boolean(u && u.trim())))
+      );
+
+      const newUrls: string[] = [];
+      for (const file of files) {
+        if (file.size > 5 * 1024 * 1024) {
+          setDrawerPhotoError(`"${file.name}" exceeds the 5MB limit.`);
+          continue;
+        }
+        const url = await uploadBrandProductImage(file);
+        if (url) newUrls.push(url);
+      }
+
+      if (newUrls.length > 0) {
+        const mergedRaw = Array.from(new Set([...existingRaw, ...newUrls]));
+        const updatedKit = await updateBrandKit({
+          brand_id: drawerBrandKit.id,
+          business_name: drawerBrandKit.business_name || drawerBrandKit.brand_name,
+          product_images: mergedRaw,
+          selected_photos: mergedRaw,
+        });
+        const nextKit: BrandKit = {
+          ...drawerBrandKit,
+          ...updatedKit,
+          product_images: updatedKit?.product_images || mergedRaw,
+          selected_photos: updatedKit?.selected_photos || mergedRaw,
+        };
+        setDrawerBrandKit(nextKit);
+        setBrandKits((prev) =>
+          prev.map((item) => (item.id && nextKit.id && item.id === nextKit.id ? nextKit : item))
+        );
+      }
+    } catch (err: any) {
+      setDrawerPhotoError(
+        err?.response?.data?.detail || err?.message || "Could not upload product image."
+      );
+    } finally {
+      setDrawerImgUploading(false);
+      if (drawerPhotoInputRef.current) drawerPhotoInputRef.current.value = "";
+    }
+  };
+
+  const handleDrawerRemoveProductImage = async (targetResolvedUrl: string) => {
+    if (!drawerBrandKit) return;
+    setDrawerImgUploading(true);
+    setDrawerPhotoError(null);
+    try {
+      const existingRaw = Array.from(
+        new Set([
+          ...(drawerBrandKit.product_images || []),
+          ...(drawerBrandKit.selected_photos || []),
+        ].filter((u) => Boolean(u && u.trim())))
+      );
+      const remainingRaw = existingRaw.filter((raw) => resolveLogoUrl(raw) !== targetResolvedUrl);
+      const updatedKit = await updateBrandKit({
+        brand_id: drawerBrandKit.id,
+        business_name: drawerBrandKit.business_name || drawerBrandKit.brand_name,
+        product_images: remainingRaw,
+        selected_photos: remainingRaw,
+      });
+      const nextKit: BrandKit = {
+        ...drawerBrandKit,
+        ...updatedKit,
+        product_images: updatedKit?.product_images || remainingRaw,
+        selected_photos: updatedKit?.selected_photos || remainingRaw,
+      };
+      setDrawerBrandKit(nextKit);
+      setBrandKits((prev) =>
+        prev.map((item) => (item.id && nextKit.id && item.id === nextKit.id ? nextKit : item))
+      );
+    } catch (err: any) {
+      setDrawerPhotoError(
+        err?.response?.data?.detail || err?.message || "Could not remove product image."
+      );
+    } finally {
+      setDrawerImgUploading(false);
+    }
   };
 
   const handleEditFromDrawer = (kit: BrandKit) => {
@@ -351,8 +452,15 @@ export default function BrandKitPage() {
         .filter((a): a is string => Boolean(a))
     )
   );
-  const drawerPhotos = (drawerBrandKit?.selected_photos || []).filter((u) =>
-    Boolean(u && u.trim())
+  const drawerPhotos = Array.from(
+    new Set(
+      [
+        ...(drawerBrandKit?.product_images || []),
+        ...(drawerBrandKit?.selected_photos || []),
+      ]
+        .filter((u) => Boolean(u && u.trim()))
+        .map((u) => resolveLogoUrl(u))
+    )
   );
   const drawerLocationText = [
     drawerBrandKit?.location_focus,
@@ -458,6 +566,13 @@ export default function BrandKitPage() {
                 kit.tone ||
                 (kit as unknown as { brand_voice?: string }).brand_voice ||
                 "Modern";
+              const kitPhotos = Array.from(
+                new Set(
+                  [...(kit.product_images || []), ...(kit.selected_photos || [])]
+                    .filter((u) => Boolean(u && u.trim()))
+                    .map((u) => resolveLogoUrl(u))
+                )
+              );
 
               return (
                 <button
@@ -513,6 +628,28 @@ export default function BrandKitPage() {
                       </div>
                     </div>
                   </div>
+
+                  {kitPhotos.length > 0 && (
+                    <div className="mt-2.5 flex items-center gap-1.5">
+                      {kitPhotos.slice(0, 4).map((pUrl, pIdx) => (
+                        <div
+                          key={`${keyId}-p-${pIdx}`}
+                          className="w-9 h-9 rounded-lg bg-[#070913] border border-white/10 overflow-hidden shrink-0"
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={pUrl} alt={`${name} product ${pIdx + 1}`} className="w-full h-full object-cover" />
+                        </div>
+                      ))}
+                      {kitPhotos.length > 4 && (
+                        <span
+                          className="w-9 h-9 rounded-lg bg-purple-500/20 border border-purple-400/40 text-[11px] font-bold text-purple-200 flex items-center justify-center shrink-0"
+                          title={`${kitPhotos.length - 4} more product photos`}
+                        >
+                          +{kitPhotos.length - 4}
+                        </span>
+                      )}
+                    </div>
+                  )}
 
                   {/* Bottom Meta Row: Color Dots + Font + View Prompt */}
                   <div className="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between gap-2 text-[10.5px] text-slate-300">
@@ -683,17 +820,14 @@ export default function BrandKitPage() {
                   ].map((c) => (
                     <div
                       key={c.label}
-                      className="p-2.5 rounded-xl bg-[#060914] border border-white/10 flex items-center gap-2"
+                      className="p-2.5 rounded-xl bg-[#060914] border border-white/10 flex items-center gap-2.5"
                     >
                       <span
-                        className="w-6 h-6 rounded-lg border border-white/25 shrink-0"
+                        className="w-7 h-7 rounded-full border border-white/25 shrink-0 shadow-sm"
                         style={{ backgroundColor: c.hex }}
                       />
                       <div className="min-w-0">
-                        <span className="text-[10px] text-slate-400 block">{c.label}</span>
-                        <span className="text-[11px] font-mono text-white block truncate">
-                          {c.hex}
-                        </span>
+                        <span className="text-xs font-medium text-slate-200 block">{c.label}</span>
                       </div>
                     </div>
                   ))}
@@ -715,17 +849,12 @@ export default function BrandKitPage() {
                       Extended Brand Palette
                     </span>
                     <div className="flex flex-wrap gap-2">
-                      {drawerExtendedColors.map((hex) => (
+                      {drawerExtendedColors.map((hex, idx) => (
                         <span
-                          key={hex}
-                          className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white/[0.04] border border-white/10 text-[11px] font-mono text-slate-200"
-                        >
-                          <span
-                            className="w-3.5 h-3.5 rounded border border-white/25 shrink-0"
-                            style={{ backgroundColor: hex }}
-                          />
-                          {hex}
-                        </span>
+                          key={`${hex}-${idx}`}
+                          className="w-6 h-6 rounded-full border border-white/25 shrink-0 shadow-xs"
+                          style={{ backgroundColor: hex }}
+                        />
                       ))}
                     </div>
                   </div>
@@ -784,14 +913,21 @@ export default function BrandKitPage() {
                   </div>
                 </div>
 
-                {drawerBrandKit.social_style && (
-                  <div className="p-2.5 rounded-xl bg-[#060914] border border-white/10 text-[11px] text-slate-300 flex items-center justify-between gap-2">
-                    <span className="text-slate-400 shrink-0">Social Style</span>
-                    <span className="text-slate-200 font-medium text-right truncate">
-                      {drawerBrandKit.social_style}
-                    </span>
-                  </div>
-                )}
+                {(() => {
+                  const cleanSocialStyle = (drawerBrandKit.social_style || "")
+                    .replace(/Theme:\s*#[0-9a-fA-F-]+\s*\|\s*/gi, "")
+                    .replace(/#[0-9a-fA-F]{3,8}\b/g, "")
+                    .trim();
+                  if (!cleanSocialStyle) return null;
+                  return (
+                    <div className="p-2.5 rounded-xl bg-[#060914] border border-white/10 text-[11px] text-slate-300 flex items-center justify-between gap-2">
+                      <span className="text-slate-400 shrink-0">Social Style</span>
+                      <span className="text-slate-200 font-medium text-right truncate">
+                        {cleanSocialStyle}
+                      </span>
+                    </div>
+                  );
+                })()}
               </div>
 
               {/* Business, Market & Contact Details */}
@@ -996,41 +1132,89 @@ export default function BrandKitPage() {
                 </div>
               )}
 
-              {/* Brand Photos / Visual Assets */}
-              {drawerPhotos.length > 0 && (
-                <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-3">
-                  <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-slate-300">
-                    <span className="flex items-center gap-2">
-                      <Images className="w-4 h-4 text-sky-400" />
-                      <span>Brand Visual Assets</span>
-                    </span>
-                    <span className="text-[10px] font-normal text-slate-400">
-                      {drawerPhotos.length} saved
-                    </span>
-                  </div>
+              {/* Product & Brand Visual Assets (Live add/remove inside right drawer) */}
+              <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-3">
+                <div className="flex items-center justify-between gap-2 text-xs font-semibold uppercase tracking-wider text-slate-300">
+                  <span className="flex items-center gap-2">
+                    <Images className="w-4 h-4 text-sky-400" />
+                    <span>Product Photos ({drawerPhotos.length})</span>
+                  </span>
+
+                  <input
+                    ref={drawerPhotoInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/jpg"
+                    multiple
+                    onChange={handleDrawerAddProductImages}
+                    className="hidden"
+                  />
+
+                  <button
+                    type="button"
+                    disabled={drawerImgUploading}
+                    onClick={() => drawerPhotoInputRef.current?.click()}
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-[#be32ff] to-[#f0449b] hover:brightness-110 text-white text-[11px] font-semibold normal-case tracking-normal shadow-sm disabled:opacity-50 cursor-pointer"
+                  >
+                    {drawerImgUploading ? (
+                      <>
+                        <Loader2 className="w-3 h-3 animate-spin" />
+                        <span>Uploading...</span>
+                      </>
+                    ) : (
+                      <>
+                        <ImagePlus className="w-3 h-3" />
+                        <span>Add More</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                {drawerPhotoError && (
+                  <p className="text-[11px] text-red-400">{drawerPhotoError}</p>
+                )}
+
+                {drawerPhotos.length > 0 ? (
                   <div className="grid grid-cols-4 gap-2">
-                    {drawerPhotos.slice(0, 8).map((photoUrl, pIdx) => (
-                      <a
+                    {drawerPhotos.map((photoUrl, pIdx) => (
+                      <div
                         key={`${photoUrl}-${pIdx}`}
-                        href={photoUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="aspect-square rounded-xl bg-[#060914] border border-white/10 hover:border-purple-400/50 overflow-hidden flex items-center justify-center p-1.5 transition-colors"
+                        className="group relative aspect-square rounded-xl bg-[#060914] border border-white/10 hover:border-purple-400/50 overflow-hidden flex items-center justify-center p-1 transition-colors"
                       >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={photoUrl}
-                          alt={`${drawerName} asset ${pIdx + 1}`}
-                          onError={(e) => {
-                            (e.currentTarget.parentElement as HTMLElement).style.display = "none";
-                          }}
-                          className="w-full h-full object-contain rounded-lg"
-                        />
-                      </a>
+                        <a
+                          href={photoUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="w-full h-full flex items-center justify-center"
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={photoUrl}
+                            alt={`${drawerName} asset ${pIdx + 1}`}
+                            onError={(e) => {
+                              (e.currentTarget.parentElement?.parentElement as HTMLElement).style.display = "none";
+                            }}
+                            className="w-full h-full object-cover rounded-lg"
+                          />
+                        </a>
+                        <button
+                          type="button"
+                          disabled={drawerImgUploading}
+                          onClick={() => handleDrawerRemoveProductImage(photoUrl)}
+                          title="Remove photo"
+                          aria-label={`Remove product photo ${pIdx + 1}`}
+                          className="absolute top-1 right-1 w-5 h-5 rounded-full bg-red-600/90 hover:bg-red-500 text-white flex items-center justify-center opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity cursor-pointer"
+                        >
+                          <Trash2 className="w-2.5 h-2.5" />
+                        </button>
+                      </div>
                     ))}
                   </div>
-                </div>
-              )}
+                ) : (
+                  <p className="text-xs text-slate-400">
+                    No product photos yet. Click &ldquo;Add More&rdquo; to upload.
+                  </p>
+                )}
+              </div>
 
               {/* Completed Sections & Timestamp */}
               {((drawerBrandKit.completed_sections &&
