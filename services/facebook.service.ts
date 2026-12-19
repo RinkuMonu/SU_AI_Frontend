@@ -223,18 +223,6 @@ export class FacebookService {
     if (activePageToken) {
       promises.push(
         api
-          .post("/api/facebook/save-token", {
-            access_token: activePageToken,
-            user_access_token: userAccessToken || undefined,
-            page_access_token: pageAccessToken || undefined,
-            fb_page_id: pageId || undefined,
-            fb_page_name: pageName || undefined,
-          })
-          .catch((e) => console.warn("Notice: /api/facebook/save-token sync:", e))
-      );
-
-      promises.push(
-        api
           .put("/api/v1/businesses/me", {
             fb_page_id: pageId || undefined,
             fb_page_name: pageName || undefined,

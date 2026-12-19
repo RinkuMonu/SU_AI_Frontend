@@ -19,6 +19,7 @@ import {
   RefreshCw,
   X,
   Clock,
+  Trash2,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -123,6 +124,33 @@ export default function BusinessNotificationsPage() {
     }
   };
 
+  const handleDeleteNotification = async (e: React.MouseEvent, notif: UserNotificationItem) => {
+    e.stopPropagation();
+    setNotifications((prev) => prev.filter((n) => n.id !== notif.id));
+    if (!notif.is_read) {
+      setUnreadCount((c) => Math.max(0, c - 1));
+    }
+    if (selectedNotif?.id === notif.id) {
+      setSelectedNotif(null);
+    }
+    try {
+      await notificationsService.deleteNotification(notif.id);
+    } catch {
+      void loadNotifications();
+    }
+  };
+
+  const handleClearAll = async () => {
+    setNotifications([]);
+    setUnreadCount(0);
+    setSelectedNotif(null);
+    try {
+      await notificationsService.clearAllNotifications();
+    } catch {
+      void loadNotifications();
+    }
+  };
+
   const hasSpecificActionUrl = (url?: string | null) =>
     Boolean(url && url.trim() && url.trim() !== "/dashboard");
 
@@ -145,6 +173,26 @@ export default function BusinessNotificationsPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex items-center rounded-lg border border-white/10 bg-white/5 p-0.5">
+            <button
+              type="button"
+              onClick={() => setUnreadOnly(false)}
+              className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                !unreadOnly ? "bg-[#be32ff] text-white" : "text-neutral-300 hover:text-white"
+              }`}
+            >
+              All
+            </button>
+            <button
+              type="button"
+              onClick={() => setUnreadOnly(true)}
+              className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                unreadOnly ? "bg-[#be32ff] text-white" : "text-neutral-300 hover:text-white"
+              }`}
+            >
+              Unread {unreadCount > 0 ? `(${unreadCount})` : ""}
+            </button>
+          </div>
           <Button
             size="sm"
             variant="outline"
@@ -153,18 +201,6 @@ export default function BusinessNotificationsPage() {
           >
             <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${loading ? "animate-spin" : ""}`} />
             Refresh
-          </Button>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => setUnreadOnly((v) => !v)}
-            className={`border-white/10 text-xs h-9 ${
-              unreadOnly
-                ? "bg-[#be32ff]/20 text-[#d88cff] border-[#be32ff]/40"
-                : "bg-white/5 text-neutral-300"
-            }`}
-          >
-            {unreadOnly ? "Showing Unread" : "Unread Only"}
           </Button>
           {unreadCount > 0 && (
             <Button
@@ -179,6 +215,17 @@ export default function BusinessNotificationsPage() {
                 <CheckCheck className="w-3.5 h-3.5 mr-1.5" />
               )}
               Mark All Read
+            </Button>
+          )}
+          {notifications.length > 0 && (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={handleClearAll}
+              className="border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs h-9"
+            >
+              <Trash2 className="w-3.5 h-3.5 mr-1.5" />
+              Clear All
             </Button>
           )}
           <Link href="/dashboard">
@@ -250,21 +297,50 @@ export default function BusinessNotificationsPage() {
                           {new Date(notif.created_at).toLocaleString()}
                         </span>
                       )}
+                      <button
+                        type="button"
+                        onClick={(e) => void handleDeleteNotification(e, notif)}
+                        className="p-1 rounded-lg text-neutral-500 hover:text-rose-400 hover:bg-white/10 transition-colors cursor-pointer"
+                        title="Delete notification"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
                     </div>
                   </div>
                   <p className="text-xs text-neutral-300 mt-1.5 leading-relaxed line-clamp-2">
                     {notif.message}
                   </p>
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      void handleOpenNotification(notif);
-                    }}
-                    className="inline-flex items-center gap-1 text-[11px] text-[#be32ff] hover:text-[#d88cff] font-medium mt-2 cursor-pointer"
-                  >
-                    Open <ArrowRight className="w-3 h-3" />
-                  </button>
+                  <div className="flex flex-wrap items-center gap-4 mt-2">
+                    {hasSpecificActionUrl(notif.action_url) && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (!notif.is_read) {
+                            setNotifications((prev) =>
+                              prev.map((n) => (n.id === notif.id ? { ...n, is_read: true } : n))
+                            );
+                            setUnreadCount((c) => Math.max(0, c - 1));
+                            notificationsService.markAsRead(notif.id).catch(() => {});
+                          }
+                          router.push(notif.action_url as string);
+                        }}
+                        className="inline-flex items-center gap-1 text-[11px] text-[#be32ff] hover:text-[#d88cff] font-medium cursor-pointer"
+                      >
+                        Open {notif.meta?.module_label || "Page"} <ArrowRight className="w-3 h-3" />
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        void handleOpenNotification(notif);
+                      }}
+                      className="inline-flex items-center gap-1 text-[11px] text-neutral-400 hover:text-white font-medium cursor-pointer"
+                    >
+                      View Details
+                    </button>
+                  </div>
                 </div>
               </div>
             </Card>

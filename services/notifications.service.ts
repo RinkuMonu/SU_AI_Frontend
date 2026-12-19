@@ -72,6 +72,16 @@ export const notificationsService = {
     const res = await api.post('/api/v1/notifications/read-all');
     return res.data;
   },
+
+  deleteNotification: async (notificationId: string): Promise<{ success: boolean; unread_count?: number }> => {
+    const res = await api.delete(`/api/v1/notifications/${encodeURIComponent(notificationId)}`);
+    return res.data;
+  },
+
+  clearAllNotifications: async (): Promise<{ success: boolean; unread_count?: number }> => {
+    const res = await api.delete('/api/v1/notifications');
+    return res.data;
+  },
 };
 
 export default notificationsService;

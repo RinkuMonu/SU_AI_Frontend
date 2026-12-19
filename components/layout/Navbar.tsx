@@ -22,7 +22,8 @@ import {
   Headphones,
   Compass,
   X,
-  ArrowRight
+  ArrowRight,
+  Trash2
 } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { userService } from "@/services/user.service";
@@ -33,6 +34,7 @@ import { useSidebar } from "@/components/layout/SidebarContext";
 import { navigation } from "@/components/layout/Sidebar";
 import { isMobileViewport, startDashboardTour } from "@/components/tour/DashboardTour";
 import { sanitizeUserNames } from "@/lib/user-name";
+import api from "@/lib/api";
 import { SiteThemeToggle } from "@/components/theme/SiteThemeToggle";
 
 interface SearchResultItem {
@@ -277,6 +279,14 @@ export function Navbar() {
     router.push(item.href);
   };
 
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    (window as unknown as { __dgUnreadNotifCount?: number }).__dgUnreadNotifCount = unreadCount;
+    window.dispatchEvent(
+      new CustomEvent("notifications-unread-count", { detail: { unreadCount } })
+    );
+  }, [unreadCount]);
+
   const loadNotifications = async () => {
     if (!user) return;
     try {
@@ -298,20 +308,71 @@ export function Navbar() {
     const refreshNotifications = () => {
       void loadNotifications();
     };
-    const refreshUnreadOnly = () => {
-      void notificationsService.getUnreadCount().then(setUnreadCount).catch(() => {});
-    };
 
-    const interval = setInterval(refreshUnreadOnly, 10000);
     window.addEventListener("notifications-updated", refreshNotifications);
     window.addEventListener("credit-update", refreshNotifications);
-    window.addEventListener("focus", refreshUnreadOnly);
+
+    // Real-time Server-Sent Events (SSE) for instant notifications (zero polling)
+    let eventSource: EventSource | null = null;
+    let cancelled = false;
+
+    const connectSse = async () => {
+      if (typeof window === "undefined" || typeof EventSource === "undefined") return;
+      const isLocal =
+        window.location.hostname === "localhost" ||
+        window.location.hostname === "127.0.0.1" ||
+        window.location.hostname === "0.0.0.0";
+      const sseBase = isLocal
+        ? (process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000").replace(/\/+$/, "")
+        : "";
+
+      let token =
+        localStorage.getItem("access_token") || localStorage.getItem("token") || "";
+      if (!token) {
+        try {
+          const res = await api.get("/api/v1/notifications/stream-token");
+          token = res.data?.token || "";
+        } catch {
+          token = "";
+        }
+      }
+      if (cancelled) return;
+
+      const streamUrl = token
+        ? `${sseBase}/api/v1/notifications/stream?token=${encodeURIComponent(token)}`
+        : `${sseBase}/api/v1/notifications/stream`;
+
+      try {
+        eventSource = new EventSource(streamUrl, { withCredentials: true });
+        eventSource.addEventListener("new_notification", (ev: MessageEvent) => {
+          try {
+            const parsed = JSON.parse(ev.data || "{}");
+            const incoming = parsed?.notification as UserNotificationItem | undefined;
+            if (!incoming || !incoming.id) {
+              void loadNotifications();
+              return;
+            }
+            setNotifications((prev) => {
+              if (prev.some((n) => n.id === incoming.id)) return prev;
+              setUnreadCount((c) => c + (incoming.is_read ? 0 : 1));
+              return [incoming, ...prev].slice(0, 10);
+            });
+          } catch {
+            void loadNotifications();
+          }
+        });
+      } catch {
+        // Ignore if EventSource initialization fails
+      }
+    };
+
+    void connectSse();
 
     return () => {
-      clearInterval(interval);
+      cancelled = true;
       window.removeEventListener("notifications-updated", refreshNotifications);
       window.removeEventListener("credit-update", refreshNotifications);
-      window.removeEventListener("focus", refreshUnreadOnly);
+      eventSource?.close();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user?.id, (user as any)?._id]);
@@ -323,6 +384,11 @@ export function Navbar() {
       notificationsService.markAsRead(notif.id).catch(() => {});
     }
     setShowNotifications(false);
+    const targetUrl = notif.action_url?.trim();
+    if (targetUrl && targetUrl !== "/dashboard") {
+      router.push(targetUrl);
+      return;
+    }
     router.push(`/notifications?open=${encodeURIComponent(notif.id)}`);
   };
 
@@ -330,6 +396,21 @@ export function Navbar() {
     setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
     setUnreadCount(0);
     notificationsService.markAllAsRead().catch(() => {});
+  };
+
+  const handleDeleteNotification = async (e: React.MouseEvent, notif: UserNotificationItem) => {
+    e.stopPropagation();
+    setNotifications((prev) => prev.filter((n) => n.id !== notif.id));
+    if (!notif.is_read) {
+      setUnreadCount((c) => Math.max(0, c - 1));
+    }
+    notificationsService.deleteNotification(notif.id).catch(() => {});
+  };
+
+  const handleClearAllNotifications = async () => {
+    setNotifications([]);
+    setUnreadCount(0);
+    notificationsService.clearAllNotifications().catch(() => {});
   };
 
   const formatNotifTime = (iso?: string | null) => {
@@ -597,7 +678,7 @@ export function Navbar() {
                 const next = !showNotifications;
                 setShowNotifications(next);
                 setShowProfileMenu(false);
-                if (next) void loadNotifications();
+                if (next && notifications.length === 0) void loadNotifications();
               }}
               title="Notifications"
             >
@@ -612,13 +693,20 @@ export function Navbar() {
             
             {showNotifications && (
               <div className="absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] origin-top-right rounded-xl bg-surface-elevated py-1 shadow-2xl border border-border ring-1 ring-black/20 focus:outline-none animate-in fade-in slide-in-from-top-2 z-50">
-                <div className="px-4 py-3 border-b border-border flex justify-between items-center bg-white/[0.02]">
+                <div className="px-4 py-3 border-b border-border flex justify-between items-center gap-2 bg-white/[0.02]">
                   <h3 className="text-sm font-semibold text-white">Notifications</h3>
-                  {hasUnread && (
-                    <button className="text-xs text-brand-coral hover:text-brand-pink font-medium transition-colors cursor-pointer" onClick={markAllAsRead}>
-                      Mark all as read
-                    </button>
-                  )}
+                  <div className="flex items-center gap-3">
+                    {hasUnread && (
+                      <button className="text-xs text-brand-coral hover:text-brand-pink font-medium transition-colors cursor-pointer" onClick={markAllAsRead}>
+                        Mark all read
+                      </button>
+                    )}
+                    {notifications.length > 0 && (
+                      <button className="text-xs text-text-muted hover:text-rose-400 font-medium transition-colors cursor-pointer" onClick={handleClearAllNotifications}>
+                        Clear all
+                      </button>
+                    )}
+                  </div>
                 </div>
                 <div className="max-h-96 overflow-y-auto custom-scrollbar">
                   {notifLoading && notifications.length === 0 ? (
@@ -626,22 +714,48 @@ export function Navbar() {
                   ) : notifications.length === 0 ? (
                     <div className="px-4 py-8 text-center text-xs text-text-muted">No notifications yet.</div>
                   ) : (
-                    notifications.map((notif) => (
-                      <div 
-                        key={notif.id} 
-                        className={`px-4 py-3 hover:bg-surface-secondary cursor-pointer flex gap-3 transition-colors ${!notif.is_read ? 'bg-brand-purple/10' : ''}`}
-                        onClick={() => void markAsRead(notif)}
-                      >
-                        <div className="mt-1 shrink-0">
-                          {!notif.is_read ? <Circle className="h-2.5 w-2.5 fill-brand-purple text-brand-purple" /> : <CheckCircle2 className="h-3 w-3 text-text-muted" />}
+                    notifications.map((notif) => {
+                      const hasAction = Boolean(notif.action_url?.trim() && notif.action_url.trim() !== "/dashboard");
+                      const moduleLabel = notif.meta?.module_label;
+                      return (
+                        <div 
+                          key={notif.id} 
+                          className={`px-4 py-3 hover:bg-surface-secondary cursor-pointer flex gap-3 transition-colors group ${!notif.is_read ? 'bg-brand-purple/10' : ''}`}
+                          onClick={() => void markAsRead(notif)}
+                        >
+                          <div className="mt-1 shrink-0">
+                            {!notif.is_read ? <Circle className="h-2.5 w-2.5 fill-brand-purple text-brand-purple" /> : <CheckCircle2 className="h-3 w-3 text-text-muted" />}
+                          </div>
+                          <div className="flex-1 min-w-0 space-y-1">
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-1.5 min-w-0">
+                                {moduleLabel && (
+                                  <span className="px-1.5 py-0.5 rounded bg-white/10 text-[10px] font-medium text-purple-200 shrink-0">
+                                    {moduleLabel}
+                                  </span>
+                                )}
+                                <span className="text-[10px] text-text-muted truncate">{formatNotifTime(notif.created_at)}</span>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={(e) => void handleDeleteNotification(e, notif)}
+                                className="opacity-70 group-hover:opacity-100 p-1 rounded text-text-muted hover:text-rose-400 hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+                                title="Delete notification"
+                              >
+                                <Trash2 className="w-3 h-3" />
+                              </button>
+                            </div>
+                            <p className="text-sm font-medium leading-snug text-white truncate">{notif.title}</p>
+                            <p className="text-xs text-text-secondary line-clamp-2">{notif.message}</p>
+                            {hasAction && (
+                              <span className="inline-flex items-center gap-1 text-[11px] text-[#d88cff] font-medium pt-0.5">
+                                Open {moduleLabel || "Page"} <ArrowRight className="w-3 h-3" />
+                              </span>
+                            )}
+                          </div>
                         </div>
-                        <div className="flex-1 min-w-0 space-y-1">
-                          <p className="text-sm font-medium leading-snug text-white truncate">{notif.title}</p>
-                          <p className="text-xs text-text-secondary line-clamp-2">{notif.message}</p>
-                          <p className="text-[10px] text-text-muted">{formatNotifTime(notif.created_at)}</p>
-                        </div>
-                      </div>
-                    ))
+                      );
+                    })
                   )}
                 </div>
                 <div className="px-4 py-2.5 border-t border-border text-center bg-white/[0.01]">

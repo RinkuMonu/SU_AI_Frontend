@@ -133,7 +133,12 @@ export default function PPTMakerPage() {
         <div className="inline-flex items-center rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-100/80 dark:bg-[#0d1123] p-1 self-start sm:self-auto">
           <button
             type="button"
-            onClick={() => setActiveTab("create")}
+            onClick={() => {
+              if (activeTab === "create" && genState.status === "result") {
+                handleNewPPT();
+              }
+              setActiveTab("create");
+            }}
             className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
               activeTab === "create"
                 ? "bg-gradient-to-r from-[#8b5cf6] to-[#d946ef] text-white shadow-md"
@@ -187,6 +192,7 @@ export default function PPTMakerPage() {
                 onSettingsChange={setSettings}
                 onGenerate={handleGenerate}
                 isLoading={isGenerating}
+                isGenerated={genState.status === "result"}
               />
             </div>
 
@@ -241,7 +247,10 @@ export default function PPTMakerPage() {
       {activeTab === "my-ppts" && (
         <MyPPTsTab
           refreshTrigger={myPPTsRefresh}
-          onCreateNew={() => setActiveTab("create")}
+          onCreateNew={() => {
+            handleNewPPT();
+            setActiveTab("create");
+          }}
         />
       )}
     </div>
