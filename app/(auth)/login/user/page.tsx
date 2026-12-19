@@ -1311,7 +1311,7 @@ export default function LoginPage() {
                   }}
                   disabled={isVerifyingOtp}
                   hasError={!!otpError}
-                  boxClassName="w-11 h-12 sm:w-12 sm:h-13 text-center text-lg font-bold rounded-xl bg-[#10131c] text-white border border-slate-600/70 hover:border-slate-500"
+                  boxClassName="w-11 h-12 sm:w-12 sm:h-13 text-center text-lg font-bold rounded-xl bg-[#10131c] !text-white caret-white border border-slate-600/70 hover:border-slate-500"
                   autoFocus
                 />
 
