@@ -64,6 +64,7 @@ export interface BrandKit {
     differentiators?: string[];
     products_services?: string[];
     selected_photos?: string[];
+    product_images?: string[];
     target_audience_summary?: string;
     services_products_summary?: string[];
     tagline?: string;
@@ -124,6 +125,7 @@ export interface BrandCreate {
     differentiators?: string[];
     products_services?: string[];
     selected_photos?: string[];
+    product_images?: string[];
     target_audience_summary?: string;
     services_products_summary?: string[];
     tagline?: string;
