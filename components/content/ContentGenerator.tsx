@@ -376,74 +376,79 @@ export function ContentGenerator({ initialType, initialProductId, onGenerate, is
   };
 
   return (
-    <Card className="border border-border/80 bg-surface/90 backdrop-blur-xl shadow-2xl rounded-2xl relative overflow-hidden transition-all">
-      <CardHeader className="pb-4 border-b border-border/60">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-brand-purple/20 flex items-center justify-center text-brand-purple border border-brand-purple/30 shadow-inner shrink-0">
-              <ShoppingBag className="h-5 w-5" />
-            </div>
-            <div>
-              <CardTitle className="text-xl font-normal text-white tracking-tight flex items-center gap-2">
-                Product-Based AI Studio
-              </CardTitle>
-              <CardDescription className="text-xs text-text-muted mt-0.5">
-                Generate high-converting posts, captions, ads &amp; reels from your product details.
-              </CardDescription>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-purple/10 border border-brand-purple/20 text-brand-purple text-[11px] font-normal whitespace-nowrap shrink-0 self-start sm:self-auto">
-            <Sparkles className="w-3 h-3 animate-pulse shrink-0" />
-            <span>AI Copywriter &amp; Visuals</span>
-          </div>
-        </div>
-      </CardHeader>
-
-      <CardContent className="pt-5 space-y-6">
-        
-        {/* Prominent Use My Brand Kit Toggle */}
-        <BrandKitToggleCard
-          enabled={useBrandKit}
-          onChange={handleToggleBrandKit}
-          onBrandKitLoaded={(brand, complete) => {
-            setLoadedBrandKit(brand);
-            setIsBrandKitComplete(complete);
-          }}
-          title="Use My Brand Kit"
-          description="Automatically infuse your brand's colors, typography, logo, and brand tone into this content."
-        />
-
-        {/* Validation Warning Alert */}
-        {validationError && (
-          <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-300 flex items-center justify-between gap-3 animate-in fade-in">
-            <div className="flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0 text-amber-400" />
-              <span className="font-semibold">{validationError}</span>
-            </div>
-            <button
-              type="button"
-              onClick={() => setValidationError(null)}
-              className="text-amber-400 hover:text-white p-1"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-6">
-          
-          {/* ══════════════════════════════════════════
-              SECTION 1: Product Photos & Uploads
-             ══════════════════════════════════════════ */}
-          <div className="space-y-3.5 rounded-2xl bg-[#091226] border border-border/80 p-4 sm:p-5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+    <div className="space-y-5">
+      {/* ══════════════════════════════════════════
+          BOX 1: Product-Based AI Studio & Brand Kit
+         ══════════════════════════════════════════ */}
+      <Card className="border border-border/80 bg-surface/90 backdrop-blur-xl shadow-lg rounded-2xl relative overflow-hidden transition-all">
+        <CardHeader className="pb-4 border-b border-border/60">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="h-10 w-10 rounded-xl bg-brand-purple/20 flex items-center justify-center text-brand-purple border border-brand-purple/30 shadow-inner shrink-0">
+                <ShoppingBag className="h-5 w-5" />
+              </div>
               <div>
+                <CardTitle className="text-xl font-normal text-white tracking-tight flex items-center gap-2">
+                  Product-Based AI Studio
+                </CardTitle>
+                <CardDescription className="text-xs text-text-muted mt-0.5">
+                  Generate high-converting posts, captions, ads &amp; reels from your product details.
+                </CardDescription>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-purple/10 border border-brand-purple/20 text-brand-purple text-[11px] font-normal whitespace-nowrap shrink-0 self-start sm:self-auto">
+              <Sparkles className="w-3 h-3 animate-pulse shrink-0" />
+              <span>AI Copywriter &amp; Visuals</span>
+            </div>
+          </div>
+        </CardHeader>
+
+        <CardContent className="pt-5 space-y-4">
+          {/* Prominent Use My Brand Kit Toggle */}
+          <BrandKitToggleCard
+            enabled={useBrandKit}
+            onChange={handleToggleBrandKit}
+            onBrandKitLoaded={(brand, complete) => {
+              setLoadedBrandKit(brand);
+              setIsBrandKitComplete(complete);
+            }}
+            title="Use My Brand Kit"
+            description="Automatically infuse your brand's colors, typography, logo, and brand tone into this content."
+          />
+
+          {/* Validation Warning Alert */}
+          {validationError && (
+            <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-300 flex items-center justify-between gap-3 animate-in fade-in">
+              <div className="flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 text-amber-400" />
+                <span className="font-semibold">{validationError}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setValidationError(null)}
+                className="text-amber-400 hover:text-white p-1"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <form onSubmit={handleSubmit} className="space-y-5">
+        {/* ══════════════════════════════════════════
+            BOX 2 (STEP 1): Product Photos & Uploads
+           ══════════════════════════════════════════ */}
+        <Card className="border border-border/80 bg-surface/90 backdrop-blur-xl shadow-lg rounded-2xl relative overflow-hidden transition-all">
+          <CardContent className="p-4 sm:p-5 space-y-3.5">
+            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <div className="min-w-0 flex-1">
                 <Label className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
                   <span className="w-5 h-5 rounded-full bg-brand-purple/20 text-brand-purple text-xs font-bold flex items-center justify-center shrink-0">1</span>
                   Product Photos (Up to 4)
                 </Label>
-                <p className="text-[11px] text-text-muted mt-0.5">
+                <p className="text-[11px] text-text-muted mt-1 leading-relaxed">
                   Drag &amp; drop product photos or select from your catalog. Vision models analyze color, cut &amp; style.
                 </p>
               </div>
@@ -452,9 +457,13 @@ export function ContentGenerator({ initialType, initialProductId, onGenerate, is
                 <button
                   type="button"
                   onClick={() => setShowCatalogSelector(!showCatalogSelector)}
-                  className="text-xs font-semibold text-brand-purple hover:underline flex items-center gap-1 self-start sm:self-auto cursor-pointer"
+                  className={`shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all self-start cursor-pointer ${
+                    showCatalogSelector
+                      ? "bg-brand-purple text-white border-brand-purple shadow-sm"
+                      : "bg-brand-purple/10 hover:bg-brand-purple/20 text-brand-purple border-brand-purple/30"
+                  }`}
                 >
-                  <Package className="w-3.5 h-3.5" />
+                  <Package className="w-3.5 h-3.5 shrink-0" />
                   <span>{showCatalogSelector ? "Hide Catalog" : "Pick from Catalog"}</span>
                 </button>
               )}
@@ -582,21 +591,23 @@ export function ContentGenerator({ initialType, initialProductId, onGenerate, is
                 ))}
               </div>
             )}
-          </div>
+          </CardContent>
+        </Card>
 
-          {/* ══════════════════════════════════════════
-              SECTION 2: Product Information
-             ══════════════════════════════════════════ */}
-          <div className="space-y-4 rounded-2xl bg-[#091226] border border-border/80 p-4 sm:p-5">
+        {/* ══════════════════════════════════════════
+            BOX 3 (STEP 2): Product Information
+           ══════════════════════════════════════════ */}
+        <Card className="border border-border/80 bg-surface/90 backdrop-blur-xl shadow-lg rounded-2xl relative overflow-hidden transition-all">
+          <CardContent className="p-3.5 sm:p-4 space-y-3">
             <Label className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
               <span className="w-5 h-5 rounded-full bg-brand-purple/20 text-brand-purple text-xs font-bold flex items-center justify-center shrink-0">2</span>
               Product Details &amp; Highlights
             </Label>
 
             {/* Product Name & Price Row */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-              <div className="sm:col-span-2 space-y-1.5">
-                <Label htmlFor="prodName" className="text-xs font-semibold text-slate-200">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
+              <div className="sm:col-span-2 space-y-1">
+                <Label htmlFor="prodName" className="text-xs font-semibold text-slate-200 whitespace-nowrap block">
                   Product Name <span className="text-rose-400">*</span>
                 </Label>
                 <Input
@@ -604,13 +615,13 @@ export function ContentGenerator({ initialType, initialProductId, onGenerate, is
                   value={productName}
                   onChange={(e) => setProductName(e.target.value)}
                   placeholder="e.g. Royal Kanjivaram Silk Saree"
-                  className="h-10 rounded-xl bg-surface border-border text-white text-xs placeholder:text-text-muted/60 focus:border-brand-purple"
+                  className="h-9 rounded-xl bg-surface border-border text-white text-xs placeholder:text-text-muted/60 focus:border-brand-purple"
                 />
               </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="prodPrice" className="text-xs font-semibold text-slate-200">
-                  Price / Discounted Price <span className="text-text-muted font-normal">(Optional)</span>
+              <div className="space-y-1">
+                <Label htmlFor="prodPrice" className="text-xs font-semibold text-slate-200 whitespace-nowrap block">
+                  Price <span className="text-text-muted font-normal">(Optional)</span>
                 </Label>
                 <div className="relative">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted text-xs font-semibold">₹</span>
@@ -619,14 +630,14 @@ export function ContentGenerator({ initialType, initialProductId, onGenerate, is
                     value={price}
                     onChange={(e) => setPrice(e.target.value)}
                     placeholder="4,999"
-                    className="h-10 pl-7 rounded-xl bg-surface border-border text-white text-xs placeholder:text-text-muted/60 focus:border-brand-purple"
+                    className="h-9 pl-7 rounded-xl bg-surface border-border text-white text-xs placeholder:text-text-muted/60 focus:border-brand-purple"
                   />
                 </div>
               </div>
             </div>
 
             {/* Product Description */}
-            <div className="space-y-1.5">
+            <div className="space-y-1">
               <div className="flex items-center justify-between">
                 <Label htmlFor="prodDesc" className="text-xs font-semibold text-slate-200">
                   Product Description
@@ -644,19 +655,18 @@ export function ContentGenerator({ initialType, initialProductId, onGenerate, is
               <div className="relative">
                 <textarea
                   id="prodDesc"
-                  rows={3}
+                  rows={2}
                   maxLength={400}
                   value={productDescription}
                   onChange={(e) => setProductDescription(e.target.value)}
-                  placeholder="e.g. Traditional pure silk saree woven with intricate golden zari motifs and regal contrast pallu, perfect for grand weddings and festivals."
-                  className="w-full rounded-xl border border-border bg-surface p-3 text-xs text-white placeholder:text-text-muted/60 focus:outline-none focus:border-brand-purple leading-relaxed"
+                  placeholder="e.g. Traditional pure silk saree woven with intricate golden zari motifs and regal contrast pallu..."
+                  className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-xs text-white placeholder:text-text-muted/60 focus:outline-none focus:border-brand-purple leading-snug"
                 />
-                
               </div>
             </div>
 
             {/* Features / Key Selling Points */}
-            <div className="space-y-1.5">
+            <div className="space-y-1">
               <Label htmlFor="prodFeatures" className="text-xs font-semibold text-slate-200">
                 Key Features / Bullet Points <span className="text-text-muted font-normal">(Optional)</span>
               </Label>
@@ -664,17 +674,17 @@ export function ContentGenerator({ initialType, initialProductId, onGenerate, is
                 id="prodFeatures"
                 value={features}
                 onChange={(e) => setFeatures(e.target.value)}
-                placeholder="e.g. 100% Pure Mulberry Silk • Zari Woven Border • Lightweight Festive Drape • Unstitched Blouse Piece"
-                className="h-10 rounded-xl bg-surface border-border text-white text-xs placeholder:text-text-muted/60 focus:border-brand-purple"
+                placeholder="e.g. 100% Pure Mulberry Silk • Zari Woven Border • Lightweight Festive Drape"
+                className="h-9 rounded-xl bg-surface border-border text-white text-xs placeholder:text-text-muted/60 focus:border-brand-purple"
               />
-              <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                <span className="text-[10px] text-text-muted">Suggestions:</span>
+              <div className="flex flex-wrap items-center gap-1 pt-0.5">
+                <span className="text-[10px] text-text-muted mr-0.5">Suggestions:</span>
                 {QUICK_FEATURE_SUGGESTIONS.map((feat) => (
                   <button
                     key={feat}
                     type="button"
                     onClick={() => handleAddFeatureChip(feat)}
-                    className="text-[10px] px-2 py-0.5 rounded-full bg-surface border border-border/80 text-text-muted hover:text-white hover:border-brand-purple transition-colors cursor-pointer"
+                    className="text-[10px] px-2 py-0.5 rounded-full bg-surface border border-border/80 text-text-muted hover:text-white hover:border-brand-purple transition-colors cursor-pointer leading-tight"
                   >
                     + {feat}
                   </button>
@@ -683,8 +693,8 @@ export function ContentGenerator({ initialType, initialProductId, onGenerate, is
             </div>
 
             {/* Target Audience & Campaign Objective */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
-              <div className="space-y-1.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div className="space-y-1">
                 <Label htmlFor="prodAudience" className="text-xs font-semibold text-slate-200">
                   Target Audience <span className="text-text-muted font-normal">(Optional)</span>
                 </Label>
@@ -693,15 +703,15 @@ export function ContentGenerator({ initialType, initialProductId, onGenerate, is
                   value={targetAudience}
                   onChange={(e) => setTargetAudience(e.target.value)}
                   placeholder="e.g. Brides &amp; wedding shoppers in India"
-                  className="h-10 rounded-xl bg-surface border-border text-white text-xs placeholder:text-text-muted/60 focus:border-brand-purple"
+                  className="h-9 rounded-xl bg-surface border-border text-white text-xs placeholder:text-text-muted/60 focus:border-brand-purple"
                 />
-                <div className="flex flex-wrap gap-1 pt-1">
+                <div className="flex flex-wrap gap-1 pt-0.5">
                   {QUICK_AUDIENCES.map((aud) => (
                     <button
                       key={aud}
                       type="button"
                       onClick={() => handleAddAudienceChip(aud)}
-                      className="text-[10px] px-2 py-0.5 rounded-full bg-surface border border-border/80 text-text-muted hover:text-white hover:border-brand-purple transition-colors cursor-pointer"
+                      className="text-[10px] px-2 py-0.5 rounded-full bg-surface border border-border/80 text-text-muted hover:text-white hover:border-brand-purple transition-colors cursor-pointer leading-tight"
                     >
                       + {aud}
                     </button>
@@ -709,7 +719,7 @@ export function ContentGenerator({ initialType, initialProductId, onGenerate, is
                 </div>
               </div>
 
-              <div className="space-y-1.5">
+              <div className="space-y-1">
                 <Label htmlFor="campaignObj" className="text-xs font-semibold text-slate-200">
                   Campaign Objective
                 </Label>
@@ -718,7 +728,7 @@ export function ContentGenerator({ initialType, initialProductId, onGenerate, is
                     id="campaignObj"
                     value={campaignObjective}
                     onChange={(e) => setCampaignObjective(e.target.value)}
-                    className="w-full h-10 appearance-none rounded-xl border border-border bg-surface px-3 text-xs text-white focus:outline-none focus:border-brand-purple cursor-pointer pr-8"
+                    className="w-full h-9 appearance-none rounded-xl border border-border bg-surface px-3 text-xs text-white focus:outline-none focus:border-brand-purple cursor-pointer pr-8"
                   >
                     {CAMPAIGN_OBJECTIVES.map((obj) => (
                       <option key={obj.value} value={obj.value}>
@@ -730,12 +740,14 @@ export function ContentGenerator({ initialType, initialProductId, onGenerate, is
                 </div>
               </div>
             </div>
-          </div>
+          </CardContent>
+        </Card>
 
-          {/* ══════════════════════════════════════════
-              SECTION 3: Content Type Selection
-             ══════════════════════════════════════════ */}
-          <div className="space-y-3 rounded-2xl bg-[#091226] border border-border/80 p-4 sm:p-5">
+        {/* ══════════════════════════════════════════
+            BOX 4 (STEP 3): Content Type Selection
+           ══════════════════════════════════════════ */}
+        <Card className="border border-border/80 bg-surface/90 backdrop-blur-xl shadow-lg rounded-2xl relative overflow-hidden transition-all">
+          <CardContent className="p-4 sm:p-5 space-y-3">
             <div className="flex items-center justify-between">
               <Label className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
                 <span className="w-5 h-5 rounded-full bg-brand-purple/20 text-brand-purple text-xs font-bold flex items-center justify-center shrink-0">3</span>
@@ -780,12 +792,14 @@ export function ContentGenerator({ initialType, initialProductId, onGenerate, is
                 );
               })}
             </div>
-          </div>
+          </CardContent>
+        </Card>
 
-          {/* ══════════════════════════════════════════
-              SECTION 4: Platform, Language & Tone
-             ══════════════════════════════════════════ */}
-          <div className="space-y-4 rounded-2xl bg-[#091226] border border-border/80 p-4 sm:p-5">
+        {/* ══════════════════════════════════════════
+            BOX 5 (STEP 4): Platform, Language & Tone
+           ══════════════════════════════════════════ */}
+        <Card className="border border-border/80 bg-surface/90 backdrop-blur-xl shadow-lg rounded-2xl relative overflow-hidden transition-all">
+          <CardContent className="p-4 sm:p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <Label className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
                 <span className="w-5 h-5 rounded-full bg-brand-purple/20 text-brand-purple text-xs font-bold flex items-center justify-center shrink-0">4</span>
@@ -921,33 +935,32 @@ export function ContentGenerator({ initialType, initialProductId, onGenerate, is
                 
               </div>
             </div>
-          </div>
-
-          {/* Generate Button */}
-          <div className="pt-2">
-            <Button
-              type="submit"
-              disabled={isLoading || (!productName.trim() && !productDescription.trim() && uploadedImages.length === 0)}
-              className="w-full h-13 bg-brand-gradient hover:opacity-95 text-white font-bold text-sm rounded-xl shadow-xl shadow-brand-purple/20 transition-all duration-200 cursor-pointer disabled:opacity-50"
-            >
-              {isLoading ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin text-white" />
-                  Generating AI Content &amp; Visuals...
-                </>
-              ) : (
-                <>
-                  <Sparkles className="mr-2 h-4 w-4 text-white animate-pulse" />
-                  Generate {selectedType}
-                  <span className="text-xs font-normal opacity-80 ml-1">
-                    ({useBrandKit && isBrandKitComplete ? "With Brand Kit" : "Standard"})
-                  </span>
-                </>
-              )}
-            </Button>
-          </div>
-        </form>
-      </CardContent>
-    </Card>
+            {/* Generate Button */}
+            <div className="pt-3 border-t border-border/60">
+              <Button
+                type="submit"
+                disabled={isLoading || (!productName.trim() && !productDescription.trim() && uploadedImages.length === 0)}
+                className="w-full h-13 bg-brand-gradient hover:opacity-95 text-white font-bold text-sm rounded-xl shadow-xl shadow-brand-purple/20 transition-all duration-200 cursor-pointer disabled:opacity-50"
+              >
+                {isLoading ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin text-white" />
+                    Generating AI Content &amp; Visuals...
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="mr-2 h-4 w-4 text-white animate-pulse" />
+                    Generate {selectedType}
+                    <span className="text-xs font-normal opacity-80 ml-1">
+                      ({useBrandKit && isBrandKitComplete ? "With Brand Kit" : "Standard"})
+                    </span>
+                  </>
+                )}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </form>
+    </div>
   );
 }

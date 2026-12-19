@@ -790,7 +790,11 @@ function InfluencerChatsContent() {
                     type="button"
                     className={`
                       w-full text-left p-3.5 transition-all flex items-start gap-3 cursor-pointer group relative
-                      ${isActive ? 'bg-[#181926] border-l-4 border-l-[#f0449b]' : 'hover:bg-white/[0.03]'}
+                      ${isActive
+                        ? isLight
+                          ? 'bg-purple-50/90 border-l-4 border-l-[#f0449b]'
+                          : 'bg-[#181926] border-l-4 border-l-[#f0449b]'
+                        : 'hover:bg-white/[0.03]'}
                     `}
                   >
                     {/* Brand Logo with Online Status */}
@@ -1053,7 +1057,11 @@ function InfluencerChatsContent() {
                 <div className={`border-b border-white/10 bg-[#121320] px-3.5 sm:px-4 py-2 sm:py-2.5 transition-all text-xs shrink-0 ${showCampaignDetails ? 'block' : 'hidden sm:block'}`}>
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="px-2 py-0.5 rounded-md bg-[#be32ff]/20 text-[#d87aff] font-medium text-[10px] border border-[#be32ff]/30">
+                      <span className={`px-2 py-0.5 rounded-md font-medium text-[10px] border ${
+                        isLight
+                          ? 'bg-purple-100 text-purple-700 border-purple-200'
+                          : 'bg-[#be32ff]/20 text-[#d87aff] border-[#be32ff]/30'
+                      }`}>
                         {activeConversation.campaign_status || 'Active Deal'}
                       </span>
                       <span className="font-medium text-white truncate">
@@ -1069,7 +1077,9 @@ function InfluencerChatsContent() {
                       )}
                       <Link
                         href="/influencer/collaborations"
-                        className="text-[#be32ff] hover:text-[#d87aff] font-medium flex items-center gap-0.5"
+                        className={`font-medium flex items-center gap-0.5 ${
+                          isLight ? 'text-purple-700 hover:text-purple-900' : 'text-[#be32ff] hover:text-[#d87aff]'
+                        }`}
                       >
                         <span>Collaborations</span>
                         <ChevronRight className="w-3 h-3" />
@@ -1097,11 +1107,17 @@ function InfluencerChatsContent() {
                 onClick={() => {
                   if (showEmojiPicker) setShowEmojiPicker(false);
                 }}
-                className="flex-1 min-h-0 w-full min-w-0 overflow-y-auto p-3 sm:p-5 space-y-3.5 sm:space-y-4 scrollbar-thin scrollbar-thumb-white/10 overscroll-contain touch-pan-y"
+                className={`flex-1 min-h-0 w-full min-w-0 overflow-y-auto p-3 sm:p-5 space-y-3.5 sm:space-y-4 scrollbar-thin scrollbar-thumb-white/10 overscroll-contain touch-pan-y ${
+                  isLight ? 'bg-slate-50/70' : ''
+                }`}
               >
                 {/* Date separator */}
                 <div className="flex items-center justify-center my-2">
-                  <span className="px-3 py-1 rounded-full bg-white/5 text-[10px] font-medium text-neutral-400 border border-white/5">
+                  <span className={`px-3 py-1 rounded-full text-[10px] font-medium border ${
+                    isLight
+                      ? 'bg-white text-slate-600 border-slate-200 shadow-xs'
+                      : 'bg-white/5 text-neutral-400 border-white/5'
+                  }`}>
                     Today
                   </span>
                 </div>
@@ -1150,7 +1166,7 @@ function InfluencerChatsContent() {
                           className={`
                             max-w-[85%] sm:max-w-md rounded-2xl p-3.5 space-y-1.5 shadow-md
                             ${isMe 
-                              ? 'bg-gradient-to-r from-[#6b1cb0] via-[#8a2be2] to-[#be32ff] text-white rounded-br-xs' 
+                              ? 'chat-bubble-outgoing bg-gradient-to-r from-[#6b1cb0] via-[#8a2be2] to-[#be32ff] text-white rounded-br-xs' 
                               : isLight
                                 ? 'bg-white text-slate-900 border border-slate-200 rounded-bl-xs'
                                 : 'bg-[#181926] text-neutral-100 border border-white/10 rounded-bl-xs'
@@ -1181,7 +1197,7 @@ function InfluencerChatsContent() {
                                   key={att.id}
                                   className={`flex items-center justify-between gap-3 p-2 rounded-xl border text-xs ${
                                     isMe
-                                      ? 'bg-black/20 border-white/10'
+                                      ? 'chat-attachment-card bg-black/20 border-white/10'
                                       : isLight
                                         ? 'bg-slate-50 border-slate-200'
                                         : 'bg-black/20 border-white/10'

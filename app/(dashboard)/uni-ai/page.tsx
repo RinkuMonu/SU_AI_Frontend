@@ -701,9 +701,9 @@ export default function UniAIPage() {
                 </div>
 
                 {/* Bottom Suggestions Chips & Input Bar matching Image 2 & Image 3 */}
-                <div className="w-full max-w-3xl mx-auto px-4 pb-6 space-y-4">
+                <div className="w-full max-w-3xl mx-auto px-2.5 sm:px-4 pb-5 sm:pb-6 space-y-4">
                   {/* Suggestion Chips */}
-                  <div className="flex flex-wrap items-center justify-center gap-2.5">
+                  <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
                     {[
                       "Diwali sale instagram post",
                       "Viral Reel Script (0-3s Hook)",
@@ -715,7 +715,7 @@ export default function UniAIPage() {
                         key={promptText}
                         type="button"
                         onClick={() => handleSend(promptText)}
-                        className="px-5 py-2.5 rounded-full bg-[#0c1630] hover:bg-[#152348] border border-[#1e2a4a] hover:border-[#8b5cf6]/50 text-slate-300 hover:text-white text-xs sm:text-sm font-normal transition-all cursor-pointer shadow-sm"
+                        className="px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-[#0c1630] hover:bg-[#152348] border border-[#1e2a4a] hover:border-[#8b5cf6]/50 text-slate-300 hover:text-white text-xs sm:text-sm font-normal transition-all cursor-pointer shadow-sm"
                       >
                         {promptText}
                       </button>
@@ -739,7 +739,7 @@ export default function UniAIPage() {
                   />
 
                   {/* Input Pill Bar matching Image 3 with fully clickable circular buttons */}
-                  <div className="flex items-center gap-2.5 bg-[#0c1630] border border-[#1e2a4a] focus-within:border-[#8b5cf6]/70 rounded-full px-4 py-2.5 shadow-2xl transition-all">
+                  <div className="w-full flex items-center gap-1.5 sm:gap-2.5 bg-[#0c1630] border border-[#1e2a4a] focus-within:border-[#8b5cf6]/70 rounded-full px-2.5 sm:px-4 py-1.5 sm:py-2.5 shadow-2xl transition-all overflow-hidden">
                     <button
                       type="button"
                       onClick={() => {
@@ -749,10 +749,10 @@ export default function UniAIPage() {
                           inputRef.current?.focus();
                         }
                       }}
-                      className="text-slate-400 hover:text-white transition-colors cursor-pointer shrink-0 ml-1 p-0.5"
+                      className="text-slate-400 hover:text-white transition-colors cursor-pointer shrink-0 ml-0.5 sm:ml-1 p-0.5"
                       title="Search / Focus input"
                     >
-                      <Search className="w-5 h-5" />
+                      <Search className="w-4 h-4 sm:w-5 sm:h-5" />
                     </button>
                     <input
                       ref={inputRef}
@@ -761,9 +761,9 @@ export default function UniAIPage() {
                       onChange={(e) => setInput(e.target.value)}
                       onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && handleSend()}
                       placeholder="Describe your prompt..."
-                      className="flex-1 min-w-0 bg-transparent border-none text-white placeholder:text-slate-500 outline-none text-sm sm:text-base font-normal px-2"
+                      className="w-0 flex-1 min-w-0 bg-transparent border-none text-white placeholder:text-slate-500 outline-none text-sm sm:text-base font-normal px-1 sm:px-2"
                     />
-                    <div className="flex items-center gap-1.5 shrink-0 pr-1.5">
+                    <div className="flex items-center gap-1 sm:gap-1.5 shrink-0 pr-0.5 sm:pr-1">
                       {/* Button 1: Mic */}
                       <button
                         type="button"
@@ -787,7 +787,7 @@ export default function UniAIPage() {
                             handleSend(templatePrompt);
                           }
                         }}
-                        className="w-9 h-9 rounded-full bg-[#1e2538] hover:bg-[#28324a] active:scale-95 text-slate-300 hover:text-white flex items-center justify-center transition-all cursor-pointer shrink-0"
+                        className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#1e2538] hover:bg-[#28324a] active:scale-95 text-slate-300 hover:text-white flex items-center justify-center transition-all cursor-pointer shrink-0"
                         title="Upload product image / Add prompt"
                       >
                         <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -809,7 +809,7 @@ export default function UniAIPage() {
                             handleSend(defaultMsg);
                           }
                         }}
-                        className="w-9 h-9 rounded-full bg-[#5225b8] hover:bg-[#6232cf] active:scale-95 text-white flex items-center justify-center transition-all cursor-pointer shrink-0 shadow-md shadow-purple-950/40 border border-[#7a49e6]/40"
+                        className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#5225b8] hover:bg-[#6232cf] active:scale-95 text-white flex items-center justify-center transition-all cursor-pointer shrink-0 shadow-md shadow-purple-950/40 border border-[#7a49e6]/40"
                         title="Send message"
                       >
                         <svg className="w-4 h-4 text-white fill-white ml-0.5" viewBox="0 0 24 24">
@@ -873,8 +873,8 @@ export default function UniAIPage() {
               </div>
 
               {/* Bottom Input Pill Bar for active stream */}
-              <div className="max-w-3xl mx-auto w-full px-4 pb-6 pt-2">
-                <div className="flex items-center gap-2.5 bg-[#0c1630] border border-[#1e2a4a] focus-within:border-[#8b5cf6]/70 rounded-full px-4 py-2.5 shadow-2xl transition-all">
+              <div className="max-w-3xl mx-auto w-full px-2.5 sm:px-4 pb-5 sm:pb-6 pt-2">
+                <div className="w-full flex items-center gap-1.5 sm:gap-2.5 bg-[#0c1630] border border-[#1e2a4a] focus-within:border-[#8b5cf6]/70 rounded-full px-2.5 sm:px-4 py-1.5 sm:py-2.5 shadow-2xl transition-all overflow-hidden">
                   <button
                     type="button"
                     onClick={() => {
@@ -882,10 +882,10 @@ export default function UniAIPage() {
                         handleSend();
                       }
                     }}
-                    className="text-slate-400 hover:text-white transition-colors cursor-pointer shrink-0 ml-1 p-0.5"
+                    className="text-slate-400 hover:text-white transition-colors cursor-pointer shrink-0 ml-0.5 sm:ml-1 p-0.5"
                     title="Search / Submit"
                   >
-                    <Search className="w-5 h-5" />
+                    <Search className="w-4 h-4 sm:w-5 sm:h-5" />
                   </button>
                   <input
                     type="text"
@@ -893,15 +893,15 @@ export default function UniAIPage() {
                     onChange={(e) => setInput(e.target.value)}
                     onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && handleSend()}
                     placeholder="Describe your prompt..."
-                    className="flex-1 bg-transparent border-none text-white placeholder:text-slate-500 outline-none text-base font-normal px-2"
+                    className="w-0 flex-1 min-w-0 bg-transparent border-none text-white placeholder:text-slate-500 outline-none text-sm sm:text-base font-normal px-1 sm:px-2"
                   />
-                  <div className="flex items-center gap-2 shrink-0 pr-1">
+                  <div className="flex items-center gap-1 sm:gap-2 shrink-0 pr-0.5 sm:pr-1">
                     {/* Button 1: Mic */}
                     <button
                       type="button"
                       onClick={startListening}
                       title={isListening ? "Listening..." : "Click to speak"}
-                      className={`w-9 h-9 rounded-full bg-[#1e2538] hover:bg-[#28324a] active:scale-95 flex items-center justify-center transition-all cursor-pointer shrink-0 ${isListening ? "bg-red-500/20 text-red-400 animate-pulse border border-red-500/40" : "text-slate-300 hover:text-white"
+                      className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#1e2538] hover:bg-[#28324a] active:scale-95 flex items-center justify-center transition-all cursor-pointer shrink-0 ${isListening ? "bg-red-500/20 text-red-400 animate-pulse border border-red-500/40" : "text-slate-300 hover:text-white"
                         }`}
                     >
                       <Mic className="w-4 h-4" />
@@ -919,7 +919,7 @@ export default function UniAIPage() {
                           handleSend(templatePrompt);
                         }
                       }}
-                      className="w-9 h-9 rounded-full bg-[#1e2538] hover:bg-[#28324a] active:scale-95 text-slate-300 hover:text-white flex items-center justify-center transition-all cursor-pointer shrink-0"
+                      className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#1e2538] hover:bg-[#28324a] active:scale-95 text-slate-300 hover:text-white flex items-center justify-center transition-all cursor-pointer shrink-0"
                       title="Upload product image / Add prompt"
                     >
                       <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -941,7 +941,7 @@ export default function UniAIPage() {
                           handleSend(defaultMsg);
                         }
                       }}
-                      className="w-9 h-9 rounded-full bg-[#5225b8] hover:bg-[#6232cf] active:scale-95 text-white flex items-center justify-center transition-all cursor-pointer shrink-0 shadow-md shadow-purple-950/40 border border-[#7a49e6]/40"
+                      className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#5225b8] hover:bg-[#6232cf] active:scale-95 text-white flex items-center justify-center transition-all cursor-pointer shrink-0 shadow-md shadow-purple-950/40 border border-[#7a49e6]/40"
                       title="Send message"
                     >
                       <svg className="w-4 h-4 text-white fill-white ml-0.5" viewBox="0 0 24 24">

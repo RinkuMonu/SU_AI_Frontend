@@ -245,7 +245,7 @@ export default function ReelMakerPage() {
               initial={{ opacity: 0, x: -24 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-              className="lg:col-span-6 flex flex-col items-start min-w-0"
+              className="lg:col-span-6 flex flex-col items-start min-w-0 relative z-20"
             >
               <div className="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-white dark:bg-white/10 shadow-sm border border-pink-200/80 dark:border-white/15 mb-4 max-w-full">
                 <Video className="w-4 h-4 text-pink-500 shrink-0" />
@@ -326,9 +326,9 @@ export default function ReelMakerPage() {
                 x: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
                 y: { duration: 5, repeat: Infinity, ease: 'easeInOut' },
               }}
-              className="lg:col-span-6 relative min-w-0"
+              className="lg:col-span-6 relative z-10 min-w-0"
             >
-              <div className="relative group flex items-center justify-center lg:scale-110">
+              <div className="relative group flex items-center justify-center scale-105 sm:scale-110 lg:scale-[1.20] xl:scale-[1.24] lg:translate-x-4 xl:translate-x-5">
                 <img 
                   src="/images/ai-reel-maker-hero.jpg" 
                   alt="DhandaGrow AI Reel Maker creating viral 9:16 Instagram Reel with Hinglish voiceover and multi-scene timeline" 

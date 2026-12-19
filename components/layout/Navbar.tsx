@@ -82,7 +82,6 @@ export function Navbar() {
   // Global Search State
   const [searchQuery, setSearchQuery] = useState("");
   const [showSearchDropdown, setShowSearchDropdown] = useState(false);
-  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [activeSearchIdx, setActiveSearchIdx] = useState(0);
   const [cachedBrands, setCachedBrands] = useState<BrandKit[]>([]);
   const brandsFetchedRef = useRef(false);
@@ -156,7 +155,6 @@ export function Navbar() {
     function handleKeyDown(event: KeyboardEvent) {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
-        setMobileSearchOpen(true);
         setShowSearchDropdown(true);
         setTimeout(() => searchInputRef.current?.focus(), 20);
         return;
@@ -165,7 +163,6 @@ export function Navbar() {
         setShowNotifications(false);
         setShowProfileMenu(false);
         setShowSearchDropdown(false);
-        setMobileSearchOpen(false);
       }
     }
 
@@ -272,7 +269,6 @@ export function Navbar() {
 
   const handleSelectSearchItem = (item: SearchResultItem) => {
     setShowSearchDropdown(false);
-    setMobileSearchOpen(false);
     setSearchQuery("");
     router.push(item.href);
   };
@@ -412,49 +408,28 @@ export function Navbar() {
   const initials = getInitials(displayName, user?.email);
 
   return (
-    <header className="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-x-4 border-b border-white/5 bg-[#071023] px-4 shadow-sm sm:gap-x-6 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-x-2.5 border-b border-white/5 bg-[#071023] px-3 shadow-sm sm:gap-x-6 sm:px-6 lg:px-8">
       <button 
         type="button" 
         onClick={toggleSidebar}
-        className="-m-2.5 p-2.5 text-text-muted hover:text-white md:hidden cursor-pointer rounded-lg hover:bg-white/5 transition-colors"
+        className="-m-2 p-2 text-text-muted hover:text-white md:hidden cursor-pointer rounded-lg hover:bg-white/5 transition-colors shrink-0"
         title="Open Sidebar"
       >
         <span className="sr-only">Open sidebar</span>
-        <Menu className="h-6 w-6" aria-hidden="true" />
+        <Menu className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />
       </button>
 
       {/* Separator */}
-      <div className="h-6 w-px bg-border md:hidden" aria-hidden="true" />
+      <div className="h-5 w-px bg-border md:hidden shrink-0" aria-hidden="true" />
 
-      <div className="flex flex-1 items-center gap-x-2.5 sm:gap-x-4 self-stretch lg:gap-x-6 min-w-0">
+      <div className="flex flex-1 items-center gap-x-2 sm:gap-x-4 self-stretch lg:gap-x-6 min-w-0">
         <div
           ref={searchContainerRef}
-          className="relative flex flex-1 items-center justify-start gap-2.5 sm:gap-3 pr-1 sm:pr-4 min-w-0"
+          className="relative flex flex-1 items-center justify-start gap-2 sm:gap-3 pr-0 sm:pr-4 min-w-0"
         >
-          {/* Mobile Search Toggle */}
-          <button
-            type="button"
-            onClick={() => {
-              ensureBrandsLoaded();
-              setMobileSearchOpen((prev) => !prev);
-              setShowSearchDropdown(true);
-              setTimeout(() => searchInputRef.current?.focus(), 30);
-            }}
-            aria-label="Search dashboard"
-            className="sm:hidden w-9 h-9 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-slate-300 hover:text-white transition-colors shrink-0 cursor-pointer"
-          >
-            <Search className="w-4 h-4" />
-          </button>
-
           {/* Search Input Box */}
-          <div
-            className={`relative flex-1 min-w-0 max-w-2xl lg:max-w-3xl xl:max-w-4xl items-center ${
-              mobileSearchOpen
-                ? "flex fixed left-3 right-3 top-16 z-50 sm:static sm:flex"
-                : "hidden sm:flex"
-            }`}
-          >
-            <Search className="absolute left-3.5 w-4 h-4 text-slate-400 pointer-events-none" />
+          <div className="relative flex flex-1 min-w-0 max-w-2xl lg:max-w-3xl xl:max-w-4xl items-center">
+            <Search className="absolute left-2.5 sm:left-3.5 w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400 pointer-events-none" />
             <input
               ref={searchInputRef}
               type="text"
@@ -491,12 +466,11 @@ export function Navbar() {
                   }
                 } else if (e.key === "Escape") {
                   setShowSearchDropdown(false);
-                  setMobileSearchOpen(false);
                 }
               }}
-              placeholder="Search tools, brand kit, billing, reels...."
+              placeholder="Search tools, brand kit, reels..."
               aria-label="Search dashboard tools and pages"
-              className="w-full min-w-0 h-9.5 pl-9 pr-16 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-brand-purple transition-all"
+              className="w-full min-w-0 h-9 sm:h-9.5 pl-8 sm:pl-9 pr-7 sm:pr-16 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-brand-purple transition-all"
             />
             {searchQuery ? (
               <button
@@ -507,7 +481,7 @@ export function Navbar() {
                   searchInputRef.current?.focus();
                 }}
                 aria-label="Clear search"
-                className="absolute right-2.5 p-1 rounded-md text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                className="absolute right-2 p-1 rounded-md text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -519,7 +493,7 @@ export function Navbar() {
 
             {/* Live Search Results Dropdown */}
             {showSearchDropdown && (
-              <div className="absolute left-0 right-0 top-[calc(100%+8px)] rounded-2xl bg-[#0d1123] border border-white/15 shadow-2xl overflow-hidden z-50 animate-in fade-in slide-in-from-top-1 duration-150">
+              <div className="fixed left-3 right-3 top-16 sm:absolute sm:left-0 sm:right-0 sm:top-[calc(100%+8px)] rounded-2xl bg-[#0d1123] border border-white/15 shadow-2xl overflow-hidden z-50 animate-in fade-in slide-in-from-top-1 duration-150">
                 <div className="px-3.5 py-2 border-b border-white/10 flex items-center justify-between text-[11px] text-slate-400">
                   <span>
                     {searchQuery.trim()
@@ -572,15 +546,13 @@ export function Navbar() {
             )}
           </div>
 
-          {/* Theme Toggle Button right next to Search Bar */}
-          <SiteThemeToggle />
         </div>
-        <div className="flex items-center gap-x-2.5 sm:gap-x-4 lg:gap-x-5">
+        <div className="flex items-center gap-x-1.5 sm:gap-x-3 lg:gap-x-4 shrink-0">
           {!isMobileViewport() && (
             <button
               type="button"
               onClick={() => startDashboardTour()}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 border border-purple-500/25 text-xs font-semibold shadow-xs transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 border border-purple-500/25 text-xs font-semibold shadow-xs transition-all cursor-pointer"
               title="Launch Interactive Tour Guide"
             >
               <Compass className="w-3.5 h-3.5 text-purple-400" />
@@ -588,11 +560,14 @@ export function Navbar() {
             </button>
           )}
 
+          {/* Theme Toggle Button right next to Notifications */}
+          <SiteThemeToggle />
+
           {/* Notifications Dropdown */}
           <div className="relative" ref={notifDropdownRef}>
             <button 
               type="button" 
-              className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#181132] hover:bg-[#201742] border border-[#5b21b6]/40 flex items-center justify-center text-white relative transition-all cursor-pointer focus:outline-none shadow-sm"
+              className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-[#181132] hover:bg-[#201742] border border-[#5b21b6]/40 flex items-center justify-center text-white relative transition-all cursor-pointer focus:outline-none shadow-sm"
               onClick={() => {
                 const next = !showNotifications;
                 setShowNotifications(next);

@@ -1659,10 +1659,10 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
             {(loading || refreshing) ? 'Refreshing...' : 'Refresh'}
           </Button>
           <Link href="/messages" className="shrink-0">
-            <Button variant="outline" className="relative bg-gradient-to-r from-[#fc9a5d]/10 to-[#f0449b]/10 border-[#fc9a5d]/30 hover:from-[#fc9a5d]/20 hover:to-[#f0449b]/20 hover:border-[#fc9a5d]/50 text-white text-xs h-9 px-4 rounded-xl hover:scale-105 transition-all duration-300 shadow-md hover:shadow-[0_0_25px_rgba(252,154,93,0.4)] overflow-hidden group">
-              <div className="absolute inset-0 bg-gradient-to-r from-[#fc9a5d]/0 via-white/10 to-[#fc9a5d]/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000" />
-              <MessageSquare className="w-4 h-4 mr-2 text-[#fc9a5d] relative z-10 group-hover:scale-110 transition-transform" />
-              <span className="relative z-10">Creator Messages</span>
+            <Button variant="outline" className="relative bg-orange-50 hover:bg-orange-100 border-orange-200 hover:border-orange-300 text-slate-900 dark:bg-orange-500/10 dark:border-orange-400/30 dark:hover:bg-orange-500/20 dark:hover:border-orange-400/50 dark:text-white text-xs h-9 px-4 rounded-xl hover:scale-105 transition-all duration-300 shadow-md hover:shadow-[0_0_25px_rgba(252,154,93,0.28)] overflow-hidden group">
+              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 dark:via-white/10 to-transparent translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000" />
+              <MessageSquare className="w-4 h-4 mr-2 text-orange-600 dark:text-[#fc9a5d] relative z-10 group-hover:scale-110 transition-transform" />
+              <span className="relative z-10 font-medium">Creator Messages</span>
             </Button>
           </Link>
         </div>
@@ -3865,7 +3865,7 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                       </div>
 
                       <div className={`p-3.5 rounded-2xl max-w-md text-xs shadow-md space-y-2 ${isMe
-                          ? 'bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-white rounded-br-sm'
+                          ? 'chat-bubble-outgoing bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-white rounded-br-sm'
                           : 'bg-[#181926] border border-white/10 text-white rounded-bl-sm'
                         }`}>
                         {/* Image attachments if any */}

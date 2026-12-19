@@ -5049,7 +5049,7 @@ export default function OnboardingPage() {
         <div className="w-full max-w-5xl mx-auto py-3 sm:py-6 pb-8 flex flex-col justify-between min-h-[540px] sm:min-h-[580px] animate-in fade-in duration-400 relative z-10 px-3 sm:px-6">
           <div>
             {/* Top Bar: Back button + Long Gradient Progress Bar (Image 4) */}
-            <div className="flex items-center w-full mb-4 sm:mb-6">
+            <div className="flex items-center gap-3 sm:gap-4 w-full mb-4 sm:mb-6 pr-28 sm:pr-40">
               <button
                 type="button"
                 onClick={handleServicesBack}
@@ -5058,7 +5058,7 @@ export default function OnboardingPage() {
               >
                 <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
               </button>
-              <div className="flex-1 h-1.5 sm:h-2 bg-slate-800 rounded-full overflow-hidden ml-4 sm:ml-6 mr-12 sm:mr-14">
+              <div className="flex-1 h-1.5 sm:h-2 bg-slate-800 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] via-[#be32ff] to-[#7d36fa] rounded-full transition-all duration-500 shadow-[0_0_10px_rgba(240,68,155,0.5)]"
                   style={{ width: "25%" }}
@@ -5216,7 +5216,7 @@ export default function OnboardingPage() {
         <div className="w-full max-w-5xl lg:max-w-6xl mx-auto pt-2 sm:pt-4 pb-20 sm:pb-8 flex flex-col justify-start animate-in fade-in duration-400 relative z-10 px-4 sm:px-6">
           <div>
             {/* Top Bar: Back button + Long Gradient Progress Bar (Image 5) */}
-            <div className="flex items-center w-full mb-3 sm:mb-4">
+            <div className="flex items-center gap-3 sm:gap-4 w-full mb-3 sm:mb-4 pr-28 sm:pr-40">
               <button
                 type="button"
                 onClick={handlePresenceBack}
@@ -5225,7 +5225,7 @@ export default function OnboardingPage() {
               >
                 <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
               </button>
-              <div className="flex-1 h-1.5 sm:h-2 bg-slate-800 rounded-full overflow-hidden ml-4 sm:ml-6 mr-12 sm:mr-14">
+              <div className="flex-1 h-1.5 sm:h-2 bg-slate-800 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] via-[#be32ff] to-[#7d36fa] rounded-full transition-all duration-500 shadow-[0_0_10px_rgba(240,68,155,0.5)]"
                   style={{ width: "50%" }}
@@ -5367,7 +5367,7 @@ export default function OnboardingPage() {
         <div className="w-full max-w-4xl lg:max-w-5xl mx-auto my-auto py-2 sm:py-4 flex flex-col justify-center animate-in fade-in duration-400 relative z-10 px-4 sm:px-8">
           <div>
             {/* Top Bar: Back button + Full-width Thin Gradient Progress Bar (~35%) */}
-            <div className="flex items-center gap-3 w-full mb-4 sm:mb-6">
+            <div className="flex items-center gap-3 w-full mb-4 sm:mb-6 pr-28 sm:pr-40">
               <button
                 type="button"
                 onClick={handleSocialPlatformsBack}
@@ -5943,7 +5943,7 @@ export default function OnboardingPage() {
         <div className="w-full max-w-6xl xl:max-w-7xl mx-auto pt-1 sm:pt-2 pb-2 flex flex-col justify-start animate-in fade-in duration-400 relative z-10 px-4 sm:px-8">
           <div>
             {/* Top Bar: Back button + Thin Gradient Progress Bar (~30%) */}
-            <div className="flex items-center gap-3 w-full mb-3 sm:mb-5 pr-36 sm:pr-44">
+            <div className="flex items-center gap-3 w-full mb-3 sm:mb-5 pr-28 sm:pr-40">
               <button
                 type="button"
                 onClick={handleWebsiteUrlBack}
@@ -6109,7 +6109,7 @@ export default function OnboardingPage() {
                   <img
                     src="/images/website-reading-artwork-light.jpg"
                     alt="What's your website?"
-                    className="hidden [.light-theme_&]:block w-full h-auto object-contain mix-blend-multiply [mask-image:radial-gradient(closest-side,black_75%,transparent_100%)] select-none pointer-events-none animate-in fade-in duration-500"
+                    className="hidden [.light-theme_&]:block w-full h-auto object-contain [mask-image:radial-gradient(closest-side,black_72%,transparent_100%)] select-none pointer-events-none animate-in fade-in duration-500"
                   />
                 </div>
               </div>
@@ -6272,7 +6272,7 @@ export default function OnboardingPage() {
         <div className="w-full max-w-6xl lg:max-w-7xl xl:max-w-[1400px] mx-auto h-full flex flex-col justify-between animate-in fade-in duration-400 relative z-10 px-4 sm:px-8 lg:px-12 xl:px-16 py-1 overflow-hidden select-none">
           <div className="space-y-3 sm:space-y-3.5">
             {/* Top Header: Back button + Progress bar (~50%) */}
-            <div className="flex items-center gap-3 w-full mb-1 sm:mb-1.5">
+            <div className="flex items-center gap-3 w-full mb-1 sm:mb-1.5 pr-28 sm:pr-40">
               <button
                 type="button"
                 onClick={handleBusinessDetailsBack}
@@ -6513,7 +6513,7 @@ export default function OnboardingPage() {
         <div className="w-full max-w-6xl lg:max-w-7xl xl:max-w-[1400px] mx-auto min-h-full md:h-full flex flex-col justify-between animate-in fade-in duration-400 relative z-10 px-4 sm:px-8 lg:px-12 xl:px-16 pt-1 pb-24 md:py-1 md:overflow-hidden select-none">
           <div className="space-y-3 sm:space-y-3.5">
             {/* Top Header: Back button + Progress bar (~58%) */}
-            <div className="flex items-center gap-3 w-full mb-1 sm:mb-1.5">
+            <div className="flex items-center gap-3 w-full mb-1 sm:mb-1.5 pr-28 sm:pr-40">
               <button
                 type="button"
                 onClick={handleBusinessDetails2Back}
@@ -6780,7 +6780,7 @@ export default function OnboardingPage() {
         <div className="w-full max-w-6xl lg:max-w-7xl xl:max-w-[1400px] mx-auto min-h-full md:h-full flex flex-col justify-between animate-in fade-in duration-400 relative z-10 px-4 sm:px-8 lg:px-12 xl:px-16 pt-1 pb-24 md:py-1 md:overflow-hidden select-none">
           <div className="space-y-3 sm:space-y-3.5">
             {/* Top Header: Back button + Progress bar (~70%) */}
-            <div className="flex items-center gap-3 w-full mb-1 sm:mb-1.5">
+            <div className="flex items-center gap-3 w-full mb-1 sm:mb-1.5 pr-28 sm:pr-40">
               <button
                 type="button"
                 onClick={handleBrandPreferencesBack}
@@ -6971,7 +6971,7 @@ export default function OnboardingPage() {
         <div className="w-full max-w-6xl lg:max-w-7xl xl:max-w-[1400px] mx-auto min-h-full md:h-full flex flex-col justify-between animate-in fade-in duration-400 relative z-10 px-4 sm:px-8 lg:px-12 xl:px-16 pt-1 pb-24 md:py-1 md:overflow-hidden select-none">
           <div className="space-y-3 sm:space-y-3.5">
             {/* Top Header: Back button + Progress bar (~78%) */}
-            <div className="flex items-center gap-3 w-full mb-1 sm:mb-1.5">
+            <div className="flex items-center gap-3 w-full mb-1 sm:mb-1.5 pr-28 sm:pr-40">
               <button
                 type="button"
                 onClick={handleBrandServicesBack}
@@ -7154,7 +7154,7 @@ export default function OnboardingPage() {
         <div className="w-full max-w-5xl lg:max-w-6xl xl:max-w-7xl mx-auto pt-2 pb-14 flex flex-col justify-start relative z-10 px-4 sm:px-8">
           <div className="space-y-6">
             {/* Top Header: Back button + Progress bar (~85%) */}
-            <div className="flex items-center gap-3 w-full mb-2">
+            <div className="flex items-center gap-3 w-full mb-2 pr-28 sm:pr-40">
               <button
                 type="button"
                 onClick={handleWebsitePhotosBack}
@@ -7293,7 +7293,7 @@ export default function OnboardingPage() {
         <div className="w-full max-w-4xl lg:max-w-5xl xl:max-w-6xl mx-auto pt-2 sm:pt-3 md:pt-4 pb-2 flex flex-col animate-in fade-in duration-400 relative z-10 px-4 sm:px-8 lg:px-12">
           <div className="space-y-4 sm:space-y-5">
             {/* Top Header: Back button + Progress bar (~20%) */}
-            <div className="flex items-center gap-3 w-full mb-1 sm:mb-1.5">
+            <div className="flex items-center gap-3 w-full mb-1 sm:mb-1.5 pr-28 sm:pr-40">
               <button
                 type="button"
                 onClick={handleMapsSearchBack}
@@ -7523,7 +7523,7 @@ export default function OnboardingPage() {
         <div className="w-full max-w-4xl lg:max-w-5xl xl:max-w-6xl mx-auto pt-4 sm:pt-6 md:pt-8 pb-4 flex flex-col animate-in fade-in duration-400 relative z-10 px-4 sm:px-8 lg:px-12">
           <div className="space-y-4 sm:space-y-6">
             {/* Top Header: Back button + Progress bar (~40%) */}
-            <div className="flex items-center gap-3.5 w-full mb-1 sm:mb-2">
+            <div className="flex items-center gap-3.5 w-full mb-1 sm:mb-2 pr-28 sm:pr-40">
               <button
                 type="button"
                 onClick={handleMapsWebsiteBack}
@@ -7617,7 +7617,7 @@ export default function OnboardingPage() {
         <div className="w-full max-w-4xl lg:max-w-5xl xl:max-w-6xl mx-auto pt-4 sm:pt-6 md:pt-8 pb-4 flex flex-col animate-in fade-in duration-400 relative z-10 px-4 sm:px-8 lg:px-12">
           <div className="space-y-6 sm:space-y-8">
             {/* Top Header: Back button + Progress bar (~55%) */}
-            <div className="flex items-center gap-3.5 w-full mb-2 sm:mb-3">
+            <div className="flex items-center gap-3.5 w-full mb-2 sm:mb-3 pr-28 sm:pr-40">
               <button
                 type="button"
                 onClick={handleMapsCategoryBack}
@@ -7706,7 +7706,7 @@ export default function OnboardingPage() {
         <div className="w-full max-w-4xl lg:max-w-5xl xl:max-w-6xl mx-auto pt-1 sm:pt-2 pb-2 flex flex-col justify-start animate-in fade-in duration-400 relative z-10 px-4 sm:px-8 lg:px-12">
           <div className="space-y-2.5 sm:space-y-3">
             {/* Top Header: Back button + Progress bar (~70%) */}
-            <div className="flex items-center gap-3 w-full mb-1">
+            <div className="flex items-center gap-3 w-full mb-1 pr-28 sm:pr-40">
               <button
                 type="button"
                 onClick={handleMapsDetailsBack}
@@ -7869,7 +7869,7 @@ export default function OnboardingPage() {
         <div className="w-full max-w-5xl lg:max-w-6xl xl:max-w-7xl mx-auto pt-2 pb-14 flex flex-col justify-start relative z-10 px-4 sm:px-8">
           <div className="space-y-2.5 sm:space-y-3">
             {/* Top Header: Back button + Progress bar (~85%) */}
-            <div className="flex items-center gap-3 w-full mb-0.5 sm:mb-1">
+            <div className="flex items-center gap-3 w-full mb-0.5 sm:mb-1 pr-28 sm:pr-40">
               <button
                 type="button"
                 onClick={handleMapsPhotosBack}
@@ -8022,7 +8022,7 @@ export default function OnboardingPage() {
         <div className="w-full max-w-4xl lg:max-w-5xl mx-auto my-auto py-1 sm:py-2 flex flex-col justify-center animate-in fade-in duration-400 relative z-10 px-4 sm:px-6">
           <div>
             {/* Top Header: Back button + Long Gradient Progress Bar */}
-            <div className="flex items-center w-full mb-3 sm:mb-4">
+            <div className="flex items-center gap-3 sm:gap-4 w-full mb-3 sm:mb-4 pr-28 sm:pr-40">
               <button
                 type="button"
                 onClick={handleMarketplacePlatformsBack}
@@ -8031,7 +8031,7 @@ export default function OnboardingPage() {
               >
                 <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
               </button>
-              <div className="flex-1 h-1.5 sm:h-2 bg-slate-800 rounded-full overflow-hidden ml-4 sm:ml-6 mr-12 sm:mr-14">
+              <div className="flex-1 h-1.5 sm:h-2 bg-slate-800 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] via-[#be32ff] to-[#7d36fa] rounded-full transition-all duration-500 shadow-[0_0_10px_rgba(240,68,155,0.5)]"
                   style={{ width: "35%" }}
@@ -8132,7 +8132,7 @@ export default function OnboardingPage() {
         <div className="w-full max-w-md sm:max-w-lg mx-auto my-auto py-2 flex flex-col justify-between min-h-[580px] sm:min-h-[660px] animate-in fade-in duration-400 relative z-10 px-3 sm:px-4">
           <div>
             {/* Top Header: Back button + Progress bar (~45%) */}
-            <div className="flex items-center gap-3 w-full mb-6">
+            <div className="flex items-center gap-3 w-full mb-6 pr-28 sm:pr-40">
               <button
                 type="button"
                 onClick={handleMarketplaceListingsBack}
@@ -8264,7 +8264,7 @@ export default function OnboardingPage() {
         <div className="w-full max-w-5xl xl:max-w-6xl mx-auto my-auto py-1 sm:py-2 flex flex-col justify-center animate-in fade-in duration-400 relative z-10 px-4 sm:px-6">
           <div>
             {/* Top Bar: Back button + Full-width Thin Gradient Progress Bar (~40%) */}
-            <div className="flex items-center gap-3 w-full mb-3 sm:mb-4 lg:mb-4">
+            <div className="flex items-center gap-3 w-full mb-3 sm:mb-4 lg:mb-4 pr-28 sm:pr-40">
               <button
                 type="button"
                 onClick={handleMarketplaceWebsiteBack}
@@ -8425,7 +8425,12 @@ export default function OnboardingPage() {
                   <img
                     src="/images/website-reading-artwork.png"
                     alt="What your website?"
-                    className="w-full h-auto object-contain select-none pointer-events-none drop-shadow-[0_0_40px_rgba(153,54,241,0.25)] animate-in fade-in duration-500"
+                    className="w-full h-auto object-contain select-none pointer-events-none drop-shadow-[0_0_40px_rgba(153,54,241,0.25)] animate-in fade-in duration-500 [.light-theme_&]:hidden"
+                  />
+                  <img
+                    src="/images/website-reading-artwork-light.jpg"
+                    alt="What your website?"
+                    className="hidden [.light-theme_&]:block w-full h-auto object-contain [mask-image:radial-gradient(closest-side,black_72%,transparent_100%)] select-none pointer-events-none animate-in fade-in duration-500"
                   />
                 </div>
               </div>
@@ -8442,7 +8447,7 @@ export default function OnboardingPage() {
         <div className="w-full max-w-4xl lg:max-w-5xl mx-auto my-auto py-1 sm:py-2 flex flex-col justify-center animate-in fade-in duration-400 relative z-10 px-4 sm:px-6">
           <div>
             {/* Top Header: Back button + Long Gradient Progress Bar */}
-            <div className="flex items-center w-full mb-3 sm:mb-4">
+            <div className="flex items-center gap-3 sm:gap-4 w-full mb-3 sm:mb-4 pr-28 sm:pr-40">
               <button
                 type="button"
                 onClick={handleB2bPlatformsBack}
@@ -8451,7 +8456,7 @@ export default function OnboardingPage() {
               >
                 <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
               </button>
-              <div className="flex-1 h-1.5 sm:h-2 bg-slate-800 rounded-full overflow-hidden ml-4 sm:ml-6 mr-12 sm:mr-14">
+              <div className="flex-1 h-1.5 sm:h-2 bg-slate-800 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] via-[#be32ff] to-[#7d36fa] rounded-full transition-all duration-500 shadow-[0_0_10px_rgba(240,68,155,0.5)]"
                   style={{ width: "35%" }}
@@ -8549,7 +8554,7 @@ export default function OnboardingPage() {
         <div className="w-full max-w-md sm:max-w-lg mx-auto my-auto py-2 flex flex-col justify-between min-h-[580px] sm:min-h-[660px] animate-in fade-in duration-400 relative z-10 px-3 sm:px-4">
           <div>
             {/* Top Header: Back button + Progress bar (~45%) */}
-            <div className="flex items-center gap-3 w-full mb-6">
+            <div className="flex items-center gap-3 w-full mb-6 pr-28 sm:pr-40">
               <button
                 type="button"
                 onClick={handleB2bListingsBack}
@@ -8681,7 +8686,7 @@ export default function OnboardingPage() {
         <div className="w-full max-w-5xl xl:max-w-6xl mx-auto my-auto py-1 sm:py-2 flex flex-col justify-center animate-in fade-in duration-400 relative z-10 px-4 sm:px-6">
           <div>
             {/* Top Bar: Back button + Full-width Thin Gradient Progress Bar (~40%) */}
-            <div className="flex items-center gap-3 w-full mb-3 sm:mb-4 lg:mb-4">
+            <div className="flex items-center gap-3 w-full mb-3 sm:mb-4 lg:mb-4 pr-28 sm:pr-40">
               <button
                 type="button"
                 onClick={handleB2bWebsiteBack}
@@ -8842,7 +8847,12 @@ export default function OnboardingPage() {
                   <img
                     src="/images/website-reading-artwork.png"
                     alt="What your website?"
-                    className="w-full h-auto object-contain select-none pointer-events-none drop-shadow-[0_0_40px_rgba(153,54,241,0.25)] animate-in fade-in duration-500"
+                    className="w-full h-auto object-contain select-none pointer-events-none drop-shadow-[0_0_40px_rgba(153,54,241,0.25)] animate-in fade-in duration-500 [.light-theme_&]:hidden"
+                  />
+                  <img
+                    src="/images/website-reading-artwork-light.jpg"
+                    alt="What your website?"
+                    className="hidden [.light-theme_&]:block w-full h-auto object-contain [mask-image:radial-gradient(closest-side,black_72%,transparent_100%)] select-none pointer-events-none animate-in fade-in duration-500"
                   />
                 </div>
               </div>
@@ -8896,7 +8906,7 @@ export default function OnboardingPage() {
         <div className="w-full max-w-4xl mx-auto my-auto py-2 sm:py-4 flex flex-col justify-between min-h-[580px] sm:min-h-[660px] animate-in fade-in duration-400 relative z-10 px-3 sm:px-6">
           <div>
             {/* Top Header: Back button + Progress Indicator (~75%) */}
-            <div className="flex items-center gap-3 sm:gap-4 w-full mb-6 sm:mb-8">
+            <div className="flex items-center gap-3 sm:gap-4 w-full mb-6 sm:mb-8 pr-28 sm:pr-40">
               <button
                 type="button"
                 onClick={handleFirstThingBack}
@@ -9218,7 +9228,7 @@ export default function OnboardingPage() {
             ══════════════════════════════════════════════════════════════════════ */
             <>
               <div>
-                <div className="flex items-center gap-3 sm:gap-4 w-full mb-2 sm:mb-3">
+                <div className="flex items-center gap-3 sm:gap-4 w-full mb-2 sm:mb-3 pr-28 sm:pr-40">
                   <button
                     type="button"
                     onClick={handlePostMakerPickBack}
@@ -9520,7 +9530,7 @@ export default function OnboardingPage() {
       {isFormCardStep && (
         <div className="w-full max-w-5xl mx-auto my-auto py-2 z-10 relative">
           {/* Top Progress Bar matching Designer Header */}
-          <div className="flex items-center gap-3 w-full mb-6">
+          <div className="flex items-center gap-3 w-full mb-6 pr-28 sm:pr-40">
             <button
               type="button"
               onClick={handleBack}

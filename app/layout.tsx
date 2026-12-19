@@ -51,6 +51,86 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="light" suppressHydrationWarning>
+      <head>
+        <script
+          id="dhandagrow-theme-init"
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem('dhandagrow_theme');if(t==='dark'){document.documentElement.classList.add('dark');document.documentElement.classList.remove('light');}else{document.documentElement.classList.remove('dark');document.documentElement.classList.add('light');}var st=localStorage.getItem('dhandagrow_site_theme');document.documentElement.dataset.siteTheme=st==='dark'?'dark':'light';}catch(e){}`,
+          }}
+        />
+        <script
+          id="fdprocessedid-hydration-guard"
+          dangerouslySetInnerHTML={{
+            __html: `
+              try {
+                function stripFdProcessedId(root) {
+                  try {
+                    if (!root) return;
+                    if (root.nodeType === 1 && root.hasAttribute && root.hasAttribute("fdprocessedid")) {
+                      root.removeAttribute("fdprocessedid");
+                    }
+                    if (root.querySelectorAll) {
+                      var nodes = root.querySelectorAll("[fdprocessedid]");
+                      for (var i = 0; i < nodes.length; i++) {
+                        nodes[i].removeAttribute("fdprocessedid");
+                      }
+                    }
+                  } catch (_) {}
+                }
+
+                if (typeof Element !== "undefined" && Element.prototype) {
+                  var origSetAttribute = Element.prototype.setAttribute;
+                  Element.prototype.setAttribute = function(name, value) {
+                    if (name === "fdprocessedid") {
+                      return;
+                    }
+                    return origSetAttribute.apply(this, arguments);
+                  };
+                }
+
+                if (typeof console !== "undefined" && console.error) {
+                  var _origError = console.error;
+                  console.error = function() {
+                    for (var i = 0; i < arguments.length; i++) {
+                      var arg = arguments[i];
+                      if (typeof arg === "string" && (arg.indexOf("fdprocessedid") !== -1 || (arg.indexOf("hydration-mismatch") !== -1 && arg.indexOf("extension") !== -1))) {
+                        return;
+                      }
+                    }
+                    return _origError.apply(console, arguments);
+                  };
+                }
+
+                if (typeof document !== "undefined") {
+                  stripFdProcessedId(document);
+                  document.addEventListener("readystatechange", function() {
+                    stripFdProcessedId(document);
+                  });
+                  document.addEventListener("DOMContentLoaded", function() {
+                    stripFdProcessedId(document);
+                  }, true);
+                }
+
+                if (typeof MutationObserver !== "undefined" && typeof document !== "undefined" && document.documentElement) {
+                  var fdObserver = new MutationObserver(function(mutations) {
+                    for (var i = 0; i < mutations.length; i++) {
+                      var m = mutations[i];
+                      if (m.type === "attributes" && m.attributeName === "fdprocessedid" && m.target && m.target.removeAttribute) {
+                        m.target.removeAttribute("fdprocessedid");
+                      }
+                    }
+                  });
+                  fdObserver.observe(document.documentElement, {
+                    attributes: true,
+                    subtree: true,
+                    attributeFilter: ["fdprocessedid"]
+                  });
+                }
+              } catch (_) {}
+            `,
+          }}
+        />
+      </head>
       <body className={`${inter.variable} ${roboto.variable} font-sans antialiased bg-background text-foreground min-h-screen`} suppressHydrationWarning>
         <Script
           id="anti-screenshare-early"
@@ -143,86 +223,6 @@ export default function RootLayout({
 
               } catch(_) {}
             `,
-          }}
-        />
-        <Script
-          id="fdprocessedid-hydration-guard"
-          strategy="afterInteractive"
-          dangerouslySetInnerHTML={{
-            __html: `
-              try {
-                function stripFdProcessedId(root) {
-                  try {
-                    if (!root) return;
-                    if (root.nodeType === 1 && root.hasAttribute && root.hasAttribute("fdprocessedid")) {
-                      root.removeAttribute("fdprocessedid");
-                    }
-                    if (root.querySelectorAll) {
-                      var nodes = root.querySelectorAll("[fdprocessedid]");
-                      for (var i = 0; i < nodes.length; i++) {
-                        nodes[i].removeAttribute("fdprocessedid");
-                      }
-                    }
-                  } catch (_) {}
-                }
-
-                if (typeof Element !== "undefined" && Element.prototype) {
-                  var origSetAttribute = Element.prototype.setAttribute;
-                  Element.prototype.setAttribute = function(name, value) {
-                    if (name === "fdprocessedid") {
-                      return;
-                    }
-                    return origSetAttribute.apply(this, arguments);
-                  };
-                }
-
-                if (typeof console !== "undefined" && console.error) {
-                  var _origError = console.error;
-                  console.error = function() {
-                    for (var i = 0; i < arguments.length; i++) {
-                      var arg = arguments[i];
-                      if (typeof arg === "string" && (arg.indexOf("fdprocessedid") !== -1 || (arg.indexOf("hydration-mismatch") !== -1 && arg.indexOf("extension") !== -1))) {
-                        return;
-                      }
-                    }
-                    return _origError.apply(console, arguments);
-                  };
-                }
-
-                if (typeof document !== "undefined") {
-                  stripFdProcessedId(document);
-                  document.addEventListener("readystatechange", function() {
-                    stripFdProcessedId(document);
-                  });
-                  document.addEventListener("DOMContentLoaded", function() {
-                    stripFdProcessedId(document);
-                  }, true);
-                }
-
-                if (typeof MutationObserver !== "undefined" && typeof document !== "undefined" && document.documentElement) {
-                  var fdObserver = new MutationObserver(function(mutations) {
-                    for (var i = 0; i < mutations.length; i++) {
-                      var m = mutations[i];
-                      if (m.type === "attributes" && m.attributeName === "fdprocessedid" && m.target && m.target.removeAttribute) {
-                        m.target.removeAttribute("fdprocessedid");
-                      }
-                    }
-                  });
-                  fdObserver.observe(document.documentElement, {
-                    attributes: true,
-                    subtree: true,
-                    attributeFilter: ["fdprocessedid"]
-                  });
-                }
-              } catch (_) {}
-            `,
-          }}
-        />
-        <Script
-          id="dhandagrow-theme-init"
-          strategy="afterInteractive"
-          dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem('dhandagrow_theme');if(t==='dark'){document.documentElement.classList.add('dark');document.documentElement.classList.remove('light');}else{document.documentElement.classList.remove('dark');document.documentElement.classList.add('light');}var st=localStorage.getItem('dhandagrow_site_theme');document.documentElement.dataset.siteTheme=st==='dark'?'dark':'light';}catch(e){}`,
           }}
         />
         <SmoothScrollProvider>

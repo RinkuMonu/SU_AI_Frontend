@@ -7,12 +7,37 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { isMobileViewport, startDashboardTour } from "@/components/tour/DashboardTour";
 
+const HIDDEN_BANNER_PREFIXES = [
+  "/dashboard",
+  "/ppt-maker",
+  "/brand",
+  "/content",
+  "/create/reel",
+  "/ai-calendar",
+  "/ai-post",
+  "/ai-photoshoot",
+  "/festivals",
+  "/influencers",
+  "/uni-ai",
+  "/social-platforms",
+  "/analytics",
+  "/subscription",
+  "/billing",
+  "/support",
+  "/settings",
+  "/notifications",
+];
+
 export function DashboardPageBanner() {
   const pathname = usePathname();
   const [dismissedPages, setDismissedPages] = useState<Record<string, boolean>>({});
 
   // Reset or check dismissal on path change
-  const isDashboard = pathname === "/dashboard" || pathname === "/" || pathname === "/ppt-maker";
+  const isDashboard =
+    pathname === "/" ||
+    HIDDEN_BANNER_PREFIXES.some(
+      (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+    );
   const meta = getPageMeta(pathname);
 
   // If on main dashboard or dedicated studio pages, skip the generic banner

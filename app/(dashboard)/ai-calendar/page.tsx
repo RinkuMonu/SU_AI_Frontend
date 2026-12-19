@@ -1333,8 +1333,8 @@ export default function AICalendarPage() {
                   </div>
                   <div className="flex-1 min-w-0 space-y-1.5">
                     <div className="flex items-center justify-between">
-                      <span className="px-3 py-0.5 rounded-full bg-emerald-950/70 border border-emerald-500/40 text-emerald-400 text-[10px] sm:text-[11px] font-medium flex items-center gap-1.5 shadow-sm">
-                        <Check className="w-3 h-3 text-emerald-400" /> Published
+                      <span className="px-3 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 dark:bg-emerald-950/70 dark:border-emerald-500/40 dark:text-emerald-400 text-[10px] sm:text-[11px] font-semibold flex items-center gap-1.5 shadow-sm">
+                        <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" /> Published
                       </span>
                       <div className="flex items-center gap-2 text-slate-400">
                         <button type="button" onClick={() => handleOpenScheduleForDay(selectedDay || 4)} className="hover:text-white cursor-pointer p-1">

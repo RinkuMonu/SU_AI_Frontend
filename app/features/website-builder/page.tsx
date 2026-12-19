@@ -318,7 +318,15 @@ export default function WebsiteBuilderPage() {
               <img
                 src="/images/website-builder-hero.jpg"
                 alt="DhandaGrow AI Website Builder generating live e-commerce store with SEO score and daily sales"
-                className="w-full h-auto object-contain mix-blend-multiply group-hover:scale-[1.015] transition-transform duration-500 select-none dark:hidden"
+                style={{
+                  WebkitMaskImage:
+                    'linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 7%, #000 93%, transparent 100%)',
+                  maskImage:
+                    'linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%), linear-gradient(to bottom, transparent 0%, #000 7%, #000 93%, transparent 100%)',
+                  WebkitMaskComposite: 'source-in',
+                  maskComposite: 'intersect',
+                }}
+                className="w-full h-auto object-contain mix-blend-multiply brightness-[1.03] contrast-[1.03] group-hover:scale-[1.015] transition-transform duration-500 select-none dark:hidden"
               />
               <img
                 src="/images/website-builder-hero-dark.jpg"
