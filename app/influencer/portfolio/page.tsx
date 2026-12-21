@@ -402,8 +402,8 @@ export default function InfluencerPortfolioPage() {
                 <span className="text-neutral-300">250K+ Community</span>
               </div>
 
-              {/* Tag Pills (Single Line Strictly - No Cutoff) */}
-              <div className="flex items-center justify-start gap-1.5 sm:gap-2 pt-2 flex-nowrap w-full overflow-visible">
+              {/* Tag Pills (Wrap cleanly on mobile, single row on larger screens) */}
+              <div className="flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 pt-2 flex-wrap w-full">
                 {['Fashion', 'Beauty', 'Lifestyle', 'Travel', 'Self Care'].map((tag, idx) => (
                   <span
                     key={idx}

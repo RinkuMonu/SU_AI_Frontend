@@ -223,7 +223,7 @@ export default function InfluencerAIStudioPage() {
         <div className="flex items-center gap-3.5 min-w-0">
           <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#9333ea] via-[#c084fc] to-[#f472b6] p-0.5 shadow-lg shadow-purple-500/30 shrink-0">
             <div className="w-full h-full bg-[#0e0f19] rounded-[14px] flex items-center justify-center">
-              <Wand2 className="w-6 h-6 text-[#be32ff] drop-shadow-[0_0_8px_#be32ff]" />
+              <Wand2 className="w-6 h-6 text-[#7c3aed] dark:text-[#be32ff] dark:drop-shadow-[0_0_8px_#be32ff]" />
             </div>
           </div>
           <div className="min-w-0 flex-1">
@@ -311,10 +311,10 @@ export default function InfluencerAIStudioPage() {
           {/* Card Bottom: Text info & Clapper Graphic */}
           <div className="flex items-end justify-between relative z-10 mt-3">
             <div>
-              <h3 className="text-sm font-medium text-white group-hover:text-purple-200 transition-colors">
+              <h3 className={`text-sm font-medium transition-colors ${activeTool === 'hooks' ? '!text-white' : 'text-white group-hover:text-purple-300'}`}>
                 Viral Reel Hooks
               </h3>
-              <p className="text-[11px] text-white/80 mt-0.5">
+              <p className={`text-[11px] mt-0.5 ${activeTool === 'hooks' ? '!text-white/85' : 'text-neutral-400'}`}>
                 Stop the scroll in 3 seconds
               </p>
             </div>
@@ -338,20 +338,28 @@ export default function InfluencerAIStudioPage() {
               : 'bg-[#0e0f19] border border-white/10 hover:border-white/20 hover:-translate-y-0.5'
           }`}
         >
-          <div className="w-8 h-8 rounded-xl bg-blue-500/15 border border-blue-400/20 flex items-center justify-center text-blue-400">
+          <div className={`w-8 h-8 rounded-xl border flex items-center justify-center transition-colors ${
+            activeTool === 'scripts'
+              ? 'bg-white/15 border-white/25 !text-white'
+              : 'bg-blue-500/15 border-blue-400/20 text-blue-400'
+          }`}>
             <FileText className="w-4 h-4" />
           </div>
 
           <div className="flex items-end justify-between mt-3">
             <div>
-              <h3 className="text-sm font-medium text-white group-hover:text-purple-300 transition-colors">
+              <h3 className={`text-sm font-medium transition-colors ${activeTool === 'scripts' ? '!text-white' : 'text-white group-hover:text-purple-300'}`}>
                 Brand Scriptwriter
               </h3>
-              <p className="text-[11px] text-neutral-400 mt-0.5">
+              <p className={`text-[11px] mt-0.5 ${activeTool === 'scripts' ? '!text-white/85' : 'text-neutral-400'}`}>
                 3-act reel structure
               </p>
             </div>
-            <div className="w-7 h-7 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-neutral-400 group-hover:text-white group-hover:bg-[#be32ff] group-hover:border-transparent transition-all">
+            <div className={`w-7 h-7 rounded-full border flex items-center justify-center transition-all ${
+              activeTool === 'scripts'
+                ? 'bg-white/20 border-white/30 !text-white'
+                : 'bg-white/5 border-white/10 text-neutral-400 group-hover:text-white group-hover:bg-[#be32ff] group-hover:border-transparent'
+            }`}>
               <ArrowRight className="w-3.5 h-3.5" />
             </div>
           </div>
@@ -366,20 +374,28 @@ export default function InfluencerAIStudioPage() {
               : 'bg-[#0e0f19] border border-white/10 hover:border-white/20 hover:-translate-y-0.5'
           }`}
         >
-          <div className="w-8 h-8 rounded-xl bg-purple-500/15 border border-purple-400/20 flex items-center justify-center text-[#be32ff]">
+          <div className={`w-8 h-8 rounded-xl border flex items-center justify-center transition-colors ${
+            activeTool === 'captions'
+              ? 'bg-white/15 border-white/25 !text-white'
+              : 'bg-purple-500/15 border-purple-400/20 text-[#be32ff]'
+          }`}>
             <Hash className="w-4 h-4" />
           </div>
 
           <div className="flex items-end justify-between mt-3">
             <div>
-              <h3 className="text-sm font-medium text-white group-hover:text-purple-300 transition-colors">
+              <h3 className={`text-sm font-medium transition-colors ${activeTool === 'captions' ? '!text-white' : 'text-white group-hover:text-purple-300'}`}>
                 Captions &amp; Tags
               </h3>
-              <p className="text-[11px] text-neutral-400 mt-0.5">
+              <p className={`text-[11px] mt-0.5 ${activeTool === 'captions' ? '!text-white/85' : 'text-neutral-400'}`}>
                 SEO optimized engagement
               </p>
             </div>
-            <div className="w-7 h-7 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-neutral-400 group-hover:text-white group-hover:bg-[#be32ff] group-hover:border-transparent transition-all">
+            <div className={`w-7 h-7 rounded-full border flex items-center justify-center transition-all ${
+              activeTool === 'captions'
+                ? 'bg-white/20 border-white/30 !text-white'
+                : 'bg-white/5 border-white/10 text-neutral-400 group-hover:text-white group-hover:bg-[#be32ff] group-hover:border-transparent'
+            }`}>
               <ArrowRight className="w-3.5 h-3.5" />
             </div>
           </div>
@@ -394,20 +410,28 @@ export default function InfluencerAIStudioPage() {
               : 'bg-[#0e0f19] border border-white/10 hover:border-white/20 hover:-translate-y-0.5'
           }`}
         >
-          <div className="w-8 h-8 rounded-xl bg-cyan-500/15 border border-cyan-400/20 flex items-center justify-center text-cyan-400">
+          <div className={`w-8 h-8 rounded-xl border flex items-center justify-center transition-colors ${
+            activeTool === 'pitches'
+              ? 'bg-white/15 border-white/25 !text-white'
+              : 'bg-cyan-500/15 border-cyan-400/20 text-cyan-400'
+          }`}>
             <Send className="w-4 h-4" />
           </div>
 
           <div className="flex items-end justify-between mt-3">
             <div>
-              <h3 className="text-sm font-medium text-white group-hover:text-purple-300 transition-colors">
+              <h3 className={`text-sm font-medium transition-colors ${activeTool === 'pitches' ? '!text-white' : 'text-white group-hover:text-purple-300'}`}>
                 Brand Pitch Proposal
               </h3>
-              <p className="text-[11px] text-neutral-400 mt-0.5">
+              <p className={`text-[11px] mt-0.5 ${activeTool === 'pitches' ? '!text-white/85' : 'text-neutral-400'}`}>
                 Land high-ticket sponsors
               </p>
             </div>
-            <div className="w-7 h-7 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-neutral-400 group-hover:text-white group-hover:bg-[#be32ff] group-hover:border-transparent transition-all">
+            <div className={`w-7 h-7 rounded-full border flex items-center justify-center transition-all ${
+              activeTool === 'pitches'
+                ? 'bg-white/20 border-white/30 !text-white'
+                : 'bg-white/5 border-white/10 text-neutral-400 group-hover:text-white group-hover:bg-[#be32ff] group-hover:border-transparent'
+            }`}>
               <ArrowRight className="w-3.5 h-3.5" />
             </div>
           </div>

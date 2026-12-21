@@ -97,94 +97,97 @@ export default function InstagramDMPage() {
           >
              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[300px] sm:w-[500px] h-[300px] sm:h-[500px] bg-gradient-to-tr from-pink-500/20 to-purple-500/20 blur-[80px] rounded-full pointer-events-none -z-10" />
 
-             {/* Floating 3D Badges around Phone */}
-             <motion.div
-               animate={{ y: [0, -8, 0] }}
-               transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
-               className="hidden sm:flex absolute top-14 -right-2 xl:-right-4 z-20 items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/15 shadow-lg text-xs font-bold text-slate-800 dark:text-white"
-             >
-               <span>👗</span>
-               <span>Floral Summer Dress • ₹1,499</span>
-             </motion.div>
+             {/* Phone Mockup + Attached Badges Wrapper */}
+             <div className="relative w-full max-w-[260px] sm:max-w-[290px]">
+               {/* Floating 3D Badges anchored to Phone */}
+               <motion.div
+                 animate={{ y: [0, -6, 0] }}
+                 transition={{ duration: 4.5, repeat: Infinity, ease: 'easeInOut' }}
+                 className="hidden sm:flex absolute top-14 -right-6 md:-right-10 z-20 items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/15 shadow-lg text-xs font-bold text-slate-800 dark:text-white whitespace-nowrap"
+               >
+                 <span>👗</span>
+                 <span>Floral Summer Dress • ₹1,499</span>
+               </motion.div>
 
-             <motion.div
-               animate={{ y: [0, 8, 0] }}
-               transition={{ duration: 4.8, repeat: Infinity, ease: 'easeInOut', delay: 0.6 }}
-               className="hidden sm:flex absolute bottom-28 -left-2 xl:-left-4 z-20 items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/15 shadow-lg text-xs font-bold text-slate-800 dark:text-white"
-             >
-               <span>🛍️</span>
-               <span>+1 Sale via DM</span>
-             </motion.div>
+               <motion.div
+                 animate={{ y: [0, 6, 0] }}
+                 transition={{ duration: 4.8, repeat: Infinity, ease: 'easeInOut', delay: 0.6 }}
+                 className="hidden sm:flex absolute bottom-28 -left-6 md:-left-10 z-20 items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/15 shadow-lg text-xs font-bold text-slate-800 dark:text-white whitespace-nowrap"
+               >
+                 <span>🛍️</span>
+                 <span>+1 Sale via DM</span>
+               </motion.div>
 
-             <motion.div
-               animate={{ y: [0, -7, 0] }}
-               transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 1.1 }}
-               className="hidden sm:flex absolute bottom-12 -right-2 xl:-right-4 z-20 items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/15 shadow-lg text-xs font-bold text-slate-800 dark:text-white"
-             >
-               <span>💳</span>
-               <span>Payment Link Sent</span>
-             </motion.div>
+               <motion.div
+                 animate={{ y: [0, -5, 0] }}
+                 transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 1.1 }}
+                 className="hidden sm:flex absolute bottom-12 -right-6 md:-right-10 z-20 items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/15 shadow-lg text-xs font-bold text-slate-800 dark:text-white whitespace-nowrap"
+               >
+                 <span>💳</span>
+                 <span>Payment Link Sent</span>
+               </motion.div>
              
-             {/* Phone Container */}
-             <div className="w-full max-w-[260px] sm:max-w-[290px] h-[440px] sm:h-[480px] bg-white rounded-[30px] sm:rounded-[34px] shadow-2xl border-[6px] sm:border-[7px] border-slate-900 overflow-hidden relative flex flex-col">
-               {/* Notch */}
-               <div className="absolute top-0 left-1/2 -translate-x-1/2 w-24 sm:w-28 h-4 sm:h-5 bg-slate-900 rounded-b-2xl z-20" />
-               
-               {/* IG Header */}
-               <div className="h-14 sm:h-16 bg-white border-b border-slate-100 flex items-end justify-between px-3.5 pb-2 z-10 shrink-0">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-7 h-7 rounded-full bg-slate-200 overflow-hidden shrink-0"><img src="https://i.pravatar.cc/150?img=32" alt="Avatar" className="w-full h-full object-cover" /></div>
-                    <div className="flex flex-col min-w-0">
-                      <span className="text-xs font-semibold leading-tight truncate">Sarah Jenkins</span>
-                      <span className="text-[10px] text-slate-500">Active now</span>
-                    </div>
-                  </div>
-               </div>
-
-               {/* Chat Body */}
-               <div className="flex-1 bg-slate-50 p-3 sm:p-3.5 flex flex-col gap-2.5 sm:gap-3 overflow-y-auto">
-                 <div className="text-center text-[10px] text-slate-400 font-medium my-0.5">Today 2:45 PM</div>
+               {/* Phone Container */}
+               <div className="w-full h-[440px] sm:h-[480px] bg-white rounded-[30px] sm:rounded-[34px] shadow-2xl border-[6px] sm:border-[7px] border-slate-900 overflow-hidden relative flex flex-col">
+                 {/* Notch */}
+                 <div className="absolute top-0 left-1/2 -translate-x-1/2 w-24 sm:w-28 h-4 sm:h-5 bg-slate-900 rounded-b-2xl z-20" />
                  
-                 {/* User Msg */}
-                 <motion.div
-                   initial={{ opacity: 0, y: 10 }}
-                   animate={{ opacity: 1, y: 0 }}
-                   transition={{ duration: 0.4, delay: 0.3 }}
-                   className="self-end bg-slate-200 text-slate-900 px-3 py-1.5 rounded-2xl rounded-tr-sm max-w-[85%] text-[11px] sm:text-xs shadow-sm leading-snug"
-                 >
-                   Hey! Is the floral summer dress still in stock in medium?
-                 </motion.div>
-
-                 {/* AI Typing Indicator */}
-                 <div className="self-start bg-white border border-slate-100 px-3 py-1.5 rounded-2xl rounded-tl-sm shadow-sm flex items-center gap-1">
-                    <div className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                    <div className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                    <div className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                 {/* IG Header */}
+                 <div className="h-14 sm:h-16 bg-white border-b border-slate-100 flex items-end justify-between px-3.5 pb-2 z-10 shrink-0">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-7 h-7 rounded-full bg-slate-200 overflow-hidden shrink-0"><img src="https://i.pravatar.cc/150?img=32" alt="Avatar" className="w-full h-full object-cover" /></div>
+                      <div className="flex flex-col min-w-0">
+                        <span className="text-xs font-semibold text-slate-900 leading-tight truncate">Sarah Jenkins</span>
+                        <span className="text-[10px] text-slate-500">Active now</span>
+                      </div>
+                    </div>
                  </div>
 
-                 {/* AI Reply */}
-                 <motion.div
-                   initial={{ opacity: 0, y: 12 }}
-                   animate={{ opacity: 1, y: 0 }}
-                   transition={{ duration: 0.45, delay: 0.5 }}
-                   className="self-start bg-gradient-to-r from-pink-500 to-purple-500 text-white px-3 py-2.5 rounded-2xl rounded-tl-sm max-w-[90%] text-[11px] sm:text-xs shadow-md mt-[-4px]"
-                 >
-                   <p className="mb-1.5 leading-snug">Hi Sarah! 👋 Yes, we have exactly 3 pieces left in Medium for the Floral Summer Dress.</p>
-                   <div className="bg-white/20 p-1.5 rounded-lg mb-1.5 flex gap-2">
-                     <div className="w-10 h-10 bg-white/50 rounded-md overflow-hidden shrink-0"><img src="/images/about-business.jpg" alt="Dress" className="w-full h-full object-cover" /></div>
-                     <div className="flex flex-col justify-center min-w-0">
-                       <span className="font-semibold text-[11px] truncate">Floral Dress</span>
-                       <span className="text-[10px] opacity-90">₹1,499</span>
-                     </div>
-                   </div>
-                   <p className="font-medium text-[11px] leading-snug">Would you like me to send you a direct payment link to secure yours?</p>
-                 </motion.div>
-               </div>
+                 {/* Chat Body */}
+                 <div className="flex-1 bg-slate-50 p-3 sm:p-3.5 flex flex-col gap-2.5 sm:gap-3 overflow-y-auto">
+                   <div className="text-center text-[10px] text-slate-400 font-medium my-0.5">Today 2:45 PM</div>
+                   
+                   {/* User Msg */}
+                   <motion.div
+                     initial={{ opacity: 0, y: 10 }}
+                     animate={{ opacity: 1, y: 0 }}
+                     transition={{ duration: 0.4, delay: 0.3 }}
+                     className="self-end bg-slate-200 text-slate-900 px-3 py-1.5 rounded-2xl rounded-tr-sm max-w-[85%] text-[11px] sm:text-xs shadow-sm leading-snug"
+                   >
+                     Hey! Is the floral summer dress still in stock in medium?
+                   </motion.div>
 
-               {/* Input */}
-               <div className="h-12 sm:h-14 bg-white border-t border-slate-100 flex items-center px-3 gap-2 shrink-0">
-                  <div className="w-7 h-7 rounded-full bg-pink-100 flex items-center justify-center text-pink-600 shrink-0"><Sparkles className="w-3.5 h-3.5" /></div>
-                  <div className="flex-1 h-8 bg-slate-100 rounded-full flex items-center px-3 text-[11px] text-slate-400">Message...</div>
+                   {/* AI Typing Indicator */}
+                   <div className="self-start bg-white border border-slate-100 px-3 py-1.5 rounded-2xl rounded-tl-sm shadow-sm flex items-center gap-1">
+                      <div className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+                      <div className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+                      <div className="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                   </div>
+
+                   {/* AI Reply */}
+                   <motion.div
+                     initial={{ opacity: 0, y: 12 }}
+                     animate={{ opacity: 1, y: 0 }}
+                     transition={{ duration: 0.45, delay: 0.5 }}
+                     className="self-start bg-gradient-to-r from-pink-500 to-purple-500 text-white px-3 py-2.5 rounded-2xl rounded-tl-sm max-w-[90%] text-[11px] sm:text-xs shadow-md mt-[-4px]"
+                   >
+                     <p className="mb-1.5 leading-snug">Hi Sarah! 👋 Yes, we have exactly 3 pieces left in Medium for the Floral Summer Dress.</p>
+                     <div className="bg-white/20 p-1.5 rounded-lg mb-1.5 flex gap-2">
+                       <div className="w-10 h-10 bg-white/50 rounded-md overflow-hidden shrink-0"><img src="/images/about-business.jpg" alt="Dress" className="w-full h-full object-cover" /></div>
+                       <div className="flex flex-col justify-center min-w-0">
+                         <span className="font-semibold text-[11px] truncate">Floral Dress</span>
+                         <span className="text-[10px] opacity-90">₹1,499</span>
+                       </div>
+                     </div>
+                     <p className="font-medium text-[11px] leading-snug">Would you like me to send you a direct payment link to secure yours?</p>
+                   </motion.div>
+                 </div>
+
+                 {/* Input */}
+                 <div className="h-12 sm:h-14 bg-white border-t border-slate-100 flex items-center px-3 gap-2 shrink-0">
+                    <div className="w-7 h-7 rounded-full bg-pink-100 flex items-center justify-center text-pink-600 shrink-0"><Sparkles className="w-3.5 h-3.5" /></div>
+                    <div className="flex-1 h-8 bg-slate-100 rounded-full flex items-center px-3 text-[11px] text-slate-400">Message...</div>
+                 </div>
                </div>
              </div>
           </motion.div>

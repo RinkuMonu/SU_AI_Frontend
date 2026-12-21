@@ -1396,8 +1396,8 @@ function InfluencerChatsContent() {
           VOICE CALL MODAL (Simulated Encrypted Call)
          ======================================================== */}
       {showCallModal && activeConversation && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className="w-full max-w-sm rounded-3xl bg-[#0e0f1a] border border-white/15 p-6 shadow-2xl flex flex-col items-center text-center relative overflow-hidden">
+        <div data-lenis-prevent className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200">
+          <div className="w-full max-w-sm max-h-[90vh] overflow-y-auto overscroll-contain custom-scrollbar rounded-3xl bg-[#0e0f1a] border border-white/15 p-6 shadow-2xl flex flex-col items-center text-center relative">
             {/* Ambient background glow */}
             <div className="absolute -top-24 -left-24 w-48 h-48 bg-[#be32ff]/20 rounded-full blur-3xl pointer-events-none" />
             <div className="absolute -bottom-24 -right-24 w-48 h-48 bg-[#f0449b]/20 rounded-full blur-3xl pointer-events-none" />
@@ -1498,8 +1498,8 @@ function InfluencerChatsContent() {
           BRAND PROFILE & INFO MODAL
          ======================================================== */}
       {showBrandInfoModal && activeConversation && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200">
-          <div className="w-full max-w-md rounded-3xl bg-[#0f101d] border border-white/15 p-6 shadow-2xl relative">
+        <div data-lenis-prevent className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200">
+          <div className="w-full max-w-md max-h-[90vh] overflow-y-auto overscroll-contain custom-scrollbar rounded-3xl bg-[#0f101d] border border-white/15 p-6 shadow-2xl relative">
             <button
               type="button"
               onClick={() => setShowBrandInfoModal(false)}

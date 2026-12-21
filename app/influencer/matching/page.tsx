@@ -259,7 +259,7 @@ export default function SmartBusinessMatchingPage() {
           <div
             data-lenis-prevent
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md max-h-[90vh] overflow-y-auto custom-scrollbar rounded-2xl bg-[#0e101c] border border-white/15 p-4 sm:p-6 space-y-4"
+            className="w-full max-w-md max-h-[90vh] overflow-y-auto overscroll-contain custom-scrollbar rounded-2xl bg-[#0e101c] border border-white/15 p-4 sm:p-6 space-y-4"
           >
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm sm:text-base font-bold truncate">

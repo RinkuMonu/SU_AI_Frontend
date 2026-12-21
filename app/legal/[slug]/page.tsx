@@ -85,7 +85,7 @@ export default async function LegalPage({ params }: { params: Promise<{ slug: st
         </div>
 
         {/* Hero Header Card */}
-        <div className="bg-gradient-to-b from-white to-slate-50/90 dark:from-white/[0.07] dark:to-white/[0.02] border border-slate-200/90 dark:border-white/10 rounded-2xl sm:rounded-3xl p-4 sm:p-7 md:p-10 mb-6 sm:mb-10 shadow-xl shadow-slate-200/60 dark:shadow-2xl relative overflow-hidden backdrop-blur-xl">
+        <div className="bg-gradient-to-b from-white to-slate-50/90 dark:from-white/[0.07] dark:to-white/[0.02] border border-slate-200/90 dark:border-white/10 rounded-2xl sm:rounded-3xl p-4 sm:p-7 md:p-10 mb-6 sm:mb-10 shadow-xl shadow-slate-200/60 dark:shadow-none relative overflow-hidden backdrop-blur-xl">
           <div className="absolute top-0 right-0 w-48 sm:w-80 h-48 sm:h-80 bg-gradient-to-bl from-pink-500/10 via-purple-500/10 to-transparent rounded-full blur-3xl pointer-events-none" />
 
           <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-3 sm:mb-4">
@@ -118,7 +118,7 @@ export default async function LegalPage({ params }: { params: Promise<{ slug: st
           
           {/* Left / Sidebar Table of Contents */}
           <aside className="lg:col-span-4 lg:sticky lg:top-24 space-y-6 order-1">
-            <div className="bg-white dark:bg-white/[0.03] border border-slate-200/90 dark:border-white/10 rounded-2xl p-4 sm:p-5 backdrop-blur-xl shadow-lg shadow-slate-200/50 dark:shadow-xl">
+            <div className="bg-white dark:bg-white/[0.03] border border-slate-200/90 dark:border-white/10 rounded-2xl p-4 sm:p-5 backdrop-blur-xl shadow-lg shadow-slate-200/50 dark:shadow-none">
               <div className="flex items-center gap-2 pb-3 mb-3 border-b border-slate-200 dark:border-white/10">
                 <FileText className="w-4 h-4 text-pink-600 dark:text-pink-400 shrink-0" />
                 <h3 className="text-sm font-bold text-slate-900 dark:text-white tracking-wide uppercase">Table of Contents</h3>
@@ -145,7 +145,7 @@ export default async function LegalPage({ params }: { params: Promise<{ slug: st
 
             {/* Company / Contact Details Card */}
             {policy.company && (
-              <div className="bg-gradient-to-br from-purple-50 via-white to-pink-50/40 dark:from-purple-950/30 dark:via-white/[0.02] dark:to-white/[0.01] border border-purple-200/80 dark:border-purple-500/20 rounded-2xl p-5 backdrop-blur-xl shadow-lg shadow-purple-100/50 dark:shadow-xl">
+              <div className="bg-gradient-to-br from-purple-50 via-white to-pink-50/40 dark:from-purple-950/30 dark:via-white/[0.02] dark:to-white/[0.01] border border-purple-200/80 dark:border-purple-500/20 rounded-2xl p-5 backdrop-blur-xl shadow-lg shadow-purple-100/50 dark:shadow-none">
                 <div className="flex items-center gap-2 mb-3 text-purple-700 dark:text-purple-300 text-xs font-bold uppercase tracking-wider">
                   <Building2 className="w-4 h-4 text-purple-600 dark:text-purple-400" /> Company Contact
                 </div>
@@ -189,7 +189,7 @@ export default async function LegalPage({ params }: { params: Promise<{ slug: st
                 <section
                   key={index}
                   id={`section-${secNumber}`}
-                  className="bg-white dark:bg-white/[0.03] border border-slate-200/90 dark:border-white/10 rounded-2xl p-4 sm:p-6 md:p-8 backdrop-blur-md hover:border-pink-200 dark:hover:border-white/20 transition-all scroll-mt-24 shadow-md shadow-slate-200/50 dark:shadow-lg group"
+                  className="bg-white dark:bg-white/[0.03] border border-slate-200/90 dark:border-white/10 rounded-2xl p-4 sm:p-6 md:p-8 backdrop-blur-md hover:border-pink-200 dark:hover:border-white/20 transition-all scroll-mt-24 shadow-md shadow-slate-200/50 dark:shadow-none group"
                 >
                   <div className="flex items-baseline gap-2.5 sm:gap-3 mb-3 sm:mb-4 border-b border-slate-100 dark:border-white/5 pb-3">
                     <span className="font-mono text-sm sm:text-base font-bold text-transparent bg-clip-text bg-gradient-to-r from-orange-500 to-pink-600 dark:from-orange-400 dark:to-pink-500 shrink-0">

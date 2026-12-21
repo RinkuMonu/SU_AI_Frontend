@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -298,6 +298,16 @@ export default function LeadsCRMPage() {
   const [channelFilter, setChannelFilter] = useState<string>('all');
   const [activeTab, setActiveTab] = useState<'simulator' | 'dashboard'>('simulator');
   const [copiedLink, setCopiedLink] = useState(false);
+  const [spotlightStat, setSpotlightStat] = useState(0);
+  const [hoveredStat, setHoveredStat] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (hoveredStat !== null) return;
+    const timer = setInterval(() => {
+      setSpotlightStat((prev) => (prev + 1) % 4);
+    }, 2200);
+    return () => clearInterval(timer);
+  }, [hoveredStat]);
 
   // ROI Calculator states
   const [monthlyLeads, setMonthlyLeads] = useState<number>(350);
@@ -442,27 +452,26 @@ export default function LeadsCRMPage() {
               className="flex flex-wrap items-center justify-center lg:justify-start gap-2 mb-6"
             >
               <span className="text-xs text-slate-500 dark:text-slate-400 font-medium mr-1">Directly Ingesting:</span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs font-medium text-emerald-700 dark:text-emerald-400">
-                <MessageCircle className="w-3.5 h-3.5" /> Social
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-pink-500/10 border border-pink-500/20 text-xs font-medium text-pink-700 dark:text-pink-400">
-                <MessageSquare className="w-3.5 h-3.5" /> Instagram
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-500/10 border border-red-500/20 text-xs font-medium text-red-700 dark:text-red-400">
-                <YouTubeIcon className="w-3.5 h-3.5 text-red-600 dark:text-red-500" /> YouTube
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-xs font-medium text-blue-700 dark:text-blue-400">
-                <FacebookIcon className="w-3.5 h-3.5 text-blue-600 dark:text-blue-500" /> Facebook
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-500/10 border border-sky-500/20 text-xs font-medium text-sky-700 dark:text-sky-400">
-                <LinkedInIcon className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" /> LinkedIn
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-200/70 dark:bg-slate-500/20 border border-slate-300 dark:border-slate-500/30 text-xs font-medium text-slate-700 dark:text-slate-200">
-                <TwitterXIcon className="w-3 h-3 text-slate-900 dark:text-white" /> Twitter (X)
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-xs font-medium text-amber-700 dark:text-amber-400">
-                <Globe className="w-3.5 h-3.5" /> Website
-              </span>
+              {[
+                { label: 'Social', icon: <MessageCircle className="w-3.5 h-3.5" />, cls: 'bg-emerald-500/10 border-emerald-500/20 text-emerald-700 dark:text-emerald-400' },
+                { label: 'Instagram', icon: <MessageSquare className="w-3.5 h-3.5" />, cls: 'bg-pink-500/10 border-pink-500/20 text-pink-700 dark:text-pink-400' },
+                { label: 'YouTube', icon: <YouTubeIcon className="w-3.5 h-3.5 text-red-600 dark:text-red-500" />, cls: 'bg-red-500/10 border-red-500/20 text-red-700 dark:text-red-400' },
+                { label: 'Facebook', icon: <FacebookIcon className="w-3.5 h-3.5 text-blue-600 dark:text-blue-500" />, cls: 'bg-blue-500/10 border-blue-500/20 text-blue-700 dark:text-blue-400' },
+                { label: 'LinkedIn', icon: <LinkedInIcon className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />, cls: 'bg-sky-500/10 border-sky-500/20 text-sky-700 dark:text-sky-400' },
+                { label: 'Twitter (X)', icon: <TwitterXIcon className="w-3 h-3 text-slate-900 dark:text-white" />, cls: 'bg-slate-200/70 dark:bg-slate-500/20 border-slate-300 dark:border-slate-500/30 text-slate-700 dark:text-slate-200' },
+                { label: 'Website', icon: <Globe className="w-3.5 h-3.5" />, cls: 'bg-amber-500/10 border-amber-500/20 text-amber-700 dark:text-amber-400' },
+              ].map((platform, idx) => (
+                <motion.span
+                  key={platform.label}
+                  initial={{ opacity: 0, scale: 0.9, y: 8 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  transition={{ duration: 0.35, delay: 0.28 + idx * 0.05 }}
+                  whileHover={{ y: -3, scale: 1.05 }}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-medium cursor-default transition-shadow hover:shadow-sm ${platform.cls}`}
+                >
+                  {platform.icon} {platform.label}
+                </motion.span>
+              ))}
             </motion.div>
 
             <motion.div
@@ -473,20 +482,20 @@ export default function LeadsCRMPage() {
             >
               <Button
                 size="lg"
-                className="w-full sm:w-auto h-12 px-7 text-sm sm:text-base rounded-full text-white font-medium shadow-[0_0_30px_rgba(240,68,155,0.35)] transition-all hover:scale-[1.02] border-0 hover:opacity-95"
+                className="w-full sm:w-auto h-12 px-7 text-sm sm:text-base rounded-full text-white font-medium shadow-[0_0_30px_rgba(240,68,155,0.35)] transition-all hover:scale-105 active:scale-95 border-0 hover:opacity-95 animate-shimmer-btn group"
                 style={{
                   background: "linear-gradient(90deg, #fc9a5d 0%, #f0449b 35%, #be32ff 70%, #7d36fa 100%)",
                 }}
                 asChild
               >
                 <Link href="/download" className="flex items-center gap-2">
-                  Open Your Free Pipeline <ArrowRight className="w-4 h-4" />
+                  Open Your Free Pipeline <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </Link>
               </Button>
               <Button
                 size="lg"
                 variant="outline"
-                className="w-full sm:w-auto h-12 px-6 text-sm sm:text-base rounded-full border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-900 dark:text-white font-medium backdrop-blur-md"
+                className="w-full sm:w-auto h-12 px-6 text-sm sm:text-base rounded-full border-slate-300 dark:border-slate-700 bg-white/80 dark:bg-slate-900/80 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-900 dark:text-white font-medium backdrop-blur-md hover:scale-103 active:scale-97 transition-all"
                 onClick={() => {
                   const el = document.getElementById('pipeline-demo');
                   el?.scrollIntoView({ behavior: 'smooth' });
@@ -529,52 +538,40 @@ export default function LeadsCRMPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.4 }}
-          className="mt-10 grid grid-cols-2 md:grid-cols-4 gap-0 sm:gap-2 p-3 sm:p-5 rounded-2xl bg-white/90 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800/80 backdrop-blur-xl max-w-5xl mx-auto shadow-xl dark:shadow-2xl"
+          className="mt-10 grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 max-w-5xl mx-auto"
         >
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.08 }}
-            transition={{ duration: 0.4, delay: 0 }}
-            whileHover={{ y: -4 }}
-            className="flex flex-col items-center justify-center p-3 border-r border-b md:border-b-0 border-slate-200 dark:border-slate-800/80"
-          >
-            <span className="text-xl sm:text-3xl font-medium text-slate-900 dark:text-white tracking-tight">0 Sec</span>
-            <span className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium text-center">AI Instant Lead Response</span>
-          </motion.div>
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.08 }}
-            transition={{ duration: 0.4, delay: 0.08 }}
-            whileHover={{ y: -4 }}
-            className="flex flex-col items-center justify-center p-3 border-b md:border-b-0 md:border-r border-slate-200 dark:border-slate-800/80"
-          >
-            <span className="text-xl sm:text-3xl font-medium text-teal-600 dark:text-teal-400 tracking-tight">3.8x</span>
-            <span className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium text-center">Higher Lead-to-Sale Rate</span>
-          </motion.div>
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.08 }}
-            transition={{ duration: 0.4, delay: 0.16 }}
-            whileHover={{ y: -4 }}
-            className="flex flex-col items-center justify-center p-3 border-r border-slate-200 dark:border-slate-800/80"
-          >
-            <span className="text-xl sm:text-3xl font-medium text-emerald-600 dark:text-emerald-400 tracking-tight">6 Channels</span>
-            <span className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium text-center">All Social Media Ingestion</span>
-          </motion.div>
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.08 }}
-            transition={{ duration: 0.4, delay: 0.24 }}
-            whileHover={{ y: -4 }}
-            className="flex flex-col items-center justify-center p-3"
-          >
-            <span className="text-xl sm:text-3xl font-medium text-cyan-600 dark:text-cyan-300 tracking-tight">₹18.4L+</span>
-            <span className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium text-center">Monthly Won Revenue</span>
-          </motion.div>
+          {[
+            { value: '0 Sec', label: 'AI Instant Lead Response', valClass: 'text-slate-900 dark:text-white' },
+            { value: '3.8x', label: 'Higher Lead-to-Sale Rate', valClass: 'text-teal-600 dark:text-teal-400' },
+            { value: '6 Channels', label: 'All Social Media Ingestion', valClass: 'text-emerald-600 dark:text-emerald-400' },
+            { value: '₹18.4L+', label: 'Monthly Won Revenue', valClass: 'text-cyan-600 dark:text-cyan-300' },
+          ].map((stat, idx) => {
+            const isHighlighted = (hoveredStat ?? spotlightStat) === idx;
+            return (
+              <motion.div
+                key={stat.label}
+                initial={{ opacity: 0, y: 18, scale: 0.94 }}
+                animate={
+                  isHighlighted
+                    ? { opacity: 1, y: -5, scale: 1.04, rotateX: 4, rotateY: -4 }
+                    : { opacity: 1, y: 0, scale: 1, rotateX: 0, rotateY: 0 }
+                }
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                whileHover={{ y: -5, scale: 1.04, rotateX: 4, rotateY: -4 }}
+                onHoverStart={() => setHoveredStat(idx)}
+                onHoverEnd={() => setHoveredStat(null)}
+                style={{ transformPerspective: 900 }}
+                className={`flex flex-col items-center justify-center p-4 sm:p-5 rounded-2xl border backdrop-blur-xl transition-colors duration-200 cursor-default ${
+                  isHighlighted
+                    ? 'border-teal-400/70 dark:border-teal-400/60 bg-white dark:bg-slate-900/95 shadow-[0_14px_35px_-8px_rgba(20,184,166,0.3)]'
+                    : 'border-slate-200 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/70 hover:border-teal-400/60'
+                }`}
+              >
+                <span className={`text-xl sm:text-3xl font-semibold tracking-tight ${stat.valClass}`}>{stat.value}</span>
+                <span className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-1 font-medium text-center">{stat.label}</span>
+              </motion.div>
+            );
+          })}
         </motion.div>
 
         {/* View Switcher Tabs */}
@@ -703,18 +700,20 @@ export default function LeadsCRMPage() {
                   ].map(tab => {
                     const Icon = tab.icon;
                     return (
-                      <button
+                      <motion.button
                         key={tab.id}
+                        whileHover={{ y: -2, scale: 1.03 }}
+                        whileTap={{ scale: 0.96 }}
                         onClick={() => setChannelFilter(tab.id)}
-                        className={`text-xs px-2.5 py-1.5 rounded-lg font-medium flex items-center gap-1.5 transition-all ${
+                        className={`text-xs px-2.5 py-1.5 rounded-lg font-medium flex items-center gap-1.5 transition-all cursor-pointer ${
                           channelFilter === tab.id
-                            ? 'bg-teal-600 dark:bg-teal-500 text-white dark:text-slate-950 shadow-md'
+                            ? 'bg-teal-600 dark:bg-teal-500 text-white dark:text-slate-950 shadow-md shadow-teal-500/25'
                             : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-transparent'
                         }`}
                       >
                         {Icon && <Icon className="w-3 h-3" />}
                         {tab.label}
-                      </button>
+                      </motion.button>
                     );
                   })}
                 </div>
@@ -773,12 +772,16 @@ export default function LeadsCRMPage() {
                           </div>
 
                           <div className="flex flex-col gap-2.5 flex-1">
-                            {stageLeads.map(lead => {
+                            {stageLeads.map((lead, leadIdx) => {
                               const isSelected = selectedLead.id === lead.id;
                               return (
                                 <motion.div
                                   key={lead.id}
-                                  whileHover={{ y: -3 }}
+                                  initial={{ opacity: 0, y: 14, scale: 0.98 }}
+                                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                                  transition={{ duration: 0.3, delay: leadIdx * 0.06, ease: [0.22, 1, 0.36, 1] }}
+                                  whileHover={{ y: -4, scale: 1.015 }}
+                                  whileTap={{ scale: 0.98 }}
                                   onClick={() => setSelectedLead(lead)}
                                   className={`p-3 rounded-xl border transition-all cursor-pointer relative group flex flex-col justify-between ${
                                     isSelected
@@ -852,7 +855,15 @@ export default function LeadsCRMPage() {
                 </div>
 
                 {/* Compact Lead Intelligence & Action Bar */}
-                <div className="p-4 sm:p-5 bg-slate-50 dark:bg-slate-900/95 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch">
+                <AnimatePresence mode="wait">
+                <motion.div
+                  key={selectedLead.id}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.25 }}
+                  className="p-4 sm:p-5 bg-slate-50 dark:bg-slate-900/95 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch"
+                >
                   {/* Profile + AI Score (4 Cols) */}
                   <div className="lg:col-span-4 flex flex-col justify-between gap-3">
                     <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
@@ -875,15 +886,17 @@ export default function LeadsCRMPage() {
                     <div className="p-3 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700/80 flex-1 flex flex-col justify-center">
                       <div className="flex items-center justify-between mb-1.5">
                         <div className="flex items-center gap-1.5">
-                          <Sparkles className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+                          <Sparkles className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 animate-pulse" />
                           <span className="text-[11px] font-medium text-slate-900 dark:text-white uppercase tracking-wider">AI Intent Score</span>
                         </div>
                         <span className="text-xs font-medium text-teal-700 dark:text-teal-300 font-mono">{selectedLead.aiScore}% Ready</span>
                       </div>
                       <div className="w-full bg-slate-200 dark:bg-slate-700 h-1.5 rounded-full overflow-hidden">
-                        <div
-                          className="bg-gradient-to-r from-teal-400 via-emerald-400 to-cyan-300 h-full rounded-full transition-all duration-500"
-                          style={{ width: `${selectedLead.aiScore}%` }}
+                        <motion.div
+                          initial={{ width: 0 }}
+                          animate={{ width: `${selectedLead.aiScore}%` }}
+                          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+                          className="bg-gradient-to-r from-teal-400 via-emerald-400 to-cyan-300 h-full rounded-full"
                         />
                       </div>
                       <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">
@@ -896,12 +909,17 @@ export default function LeadsCRMPage() {
                   <div className="lg:col-span-4 flex flex-col">
                     <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400 mb-2">
                       <span>Recent Interaction Thread</span>
-                      <span className="text-[10px] text-teal-600 dark:text-teal-400">Live Sync</span>
+                      <span className="text-[10px] text-teal-600 dark:text-teal-400 flex items-center gap-1">
+                        <span className="w-1.5 h-1.5 rounded-full bg-teal-400 animate-pulse" /> Live Sync
+                      </span>
                     </div>
                     <div className="p-3 rounded-xl bg-white dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 flex-1 max-h-48 overflow-y-auto flex flex-col gap-2 text-xs">
                       {selectedLead.chatSnippet.map((chat, idx) => (
-                        <div
+                        <motion.div
                           key={idx}
+                          initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          transition={{ duration: 0.25, delay: idx * 0.08 }}
                           className={`p-2.5 rounded-xl max-w-[88%] leading-relaxed ${
                             chat.sender === 'customer'
                               ? 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 self-start rounded-tl-sm'
@@ -915,7 +933,7 @@ export default function LeadsCRMPage() {
                             <span>{chat.time}</span>
                           </div>
                           <p className="text-[11px]">{chat.text}</p>
-                        </div>
+                        </motion.div>
                       ))}
                     </div>
                   </div>
@@ -992,7 +1010,8 @@ export default function LeadsCRMPage() {
                       </div>
                     </div>
                   </div>
-                </div>
+                </motion.div>
+                </AnimatePresence>
               </div>
             </div>
           )}
@@ -1244,11 +1263,18 @@ export default function LeadsCRMPage() {
                   initial={{ opacity: 0, y: 24 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.08 }}
-                  transition={{ duration: 0.4, delay: index * 0.08 }}
-                  whileHover={{ y: -5 }}
-                  className={`group relative overflow-hidden flex flex-col justify-between p-7 rounded-3xl bg-white dark:bg-gradient-to-br dark:from-[#171d31] dark:via-[#121726] dark:to-[#0d111d] border shadow-md dark:shadow-lg hover:-translate-y-1.5 hover:shadow-xl dark:hover:shadow-2xl transition-all duration-300 ease-out text-left ${card.cardClass}`}
+                  transition={{ duration: 0.4, delay: index * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                  whileHover={{ y: -5, scale: 1.02, rotateX: 2, rotateY: -2 }}
+                  style={{ transformPerspective: 1000 }}
+                  className={`group relative overflow-hidden flex flex-col justify-between p-7 rounded-3xl bg-white dark:bg-gradient-to-br dark:from-[#171d31] dark:via-[#121726] dark:to-[#0d111d] border shadow-md dark:shadow-lg hover:shadow-xl dark:hover:shadow-2xl transition-all duration-300 ease-out text-left ${card.cardClass}`}
                 >
-                  <div className={`absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r ${card.topBar} opacity-75 dark:opacity-55 group-hover:opacity-100 transition-opacity duration-300`} />
+                  <div className={`absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r ${card.topBar} opacity-75 group-hover:opacity-100 transition-opacity duration-300 overflow-hidden`}>
+                    <motion.div
+                      animate={{ x: ['-100%', '200%'] }}
+                      transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut', delay: (index % 3) * 0.35, repeatDelay: 0.7 }}
+                      className="w-1/2 h-full bg-gradient-to-r from-transparent via-white/90 to-transparent"
+                    />
+                  </div>
                   <div className={`absolute -top-12 -right-12 w-36 h-36 rounded-full blur-3xl opacity-15 dark:opacity-35 group-hover:opacity-30 dark:group-hover:opacity-75 transition-opacity duration-300 pointer-events-none ${card.glow}`} />
 
                   <div className="relative z-10">
@@ -1414,7 +1440,7 @@ export default function LeadsCRMPage() {
               </div>
 
               <Button
-                className="mt-6 w-full h-12 text-white font-medium rounded-xl shadow-[0_0_25px_rgba(240,68,155,0.35)] transition-all hover:scale-[1.01] border-0 hover:opacity-95"
+                className="mt-6 w-full h-12 text-white font-medium rounded-xl shadow-[0_0_25px_rgba(240,68,155,0.35)] transition-all hover:scale-[1.02] active:scale-98 border-0 hover:opacity-95 animate-shimmer-btn"
                 style={{
                   background: "linear-gradient(90deg, #fc9a5d 0%, #f0449b 35%, #be32ff 70%, #7d36fa 100%)",
                 }}
@@ -1542,7 +1568,7 @@ export default function LeadsCRMPage() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
             <Button
               size="lg"
-              className="w-full sm:w-auto h-12 sm:h-14 px-8 sm:px-10 text-sm sm:text-base rounded-full text-white font-medium shadow-[0_0_40px_rgba(240,68,155,0.4)] transition-all hover:scale-105 border-0 hover:opacity-95"
+              className="w-full sm:w-auto h-12 sm:h-14 px-8 sm:px-10 text-sm sm:text-base rounded-full text-white font-medium shadow-[0_0_40px_rgba(240,68,155,0.4)] transition-all hover:scale-105 active:scale-95 border-0 hover:opacity-95 animate-shimmer-btn"
               style={{
                 background: "linear-gradient(90deg, #fc9a5d 0%, #f0449b 35%, #be32ff 70%, #7d36fa 100%)",
               }}
@@ -1553,7 +1579,7 @@ export default function LeadsCRMPage() {
             <Button
               size="lg"
               variant="outline"
-              className="w-full sm:w-auto h-12 sm:h-14 px-7 sm:px-8 text-sm sm:text-base rounded-full border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/80 text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="w-full sm:w-auto h-12 sm:h-14 px-7 sm:px-8 text-sm sm:text-base rounded-full border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900/80 text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-800 hover:scale-103 active:scale-97 transition-all"
               asChild
             >
               <Link href="/features/marketing-agent">Explore Marketing AI</Link>

@@ -755,7 +755,10 @@ export default function BrandKitPage() {
             </div>
 
             {/* Drawer Scrollable Body */}
-            <div className="flex-1 overflow-y-auto p-5 space-y-5 custom-scrollbar">
+            <div
+              data-lenis-prevent
+              className="flex-1 overflow-y-auto overscroll-contain p-5 space-y-5 custom-scrollbar"
+            >
               {/* Brand Hero */}
               <div className="flex items-start gap-4 p-4 rounded-2xl bg-white/[0.03] border border-white/10">
                 <div className="w-20 h-20 rounded-2xl bg-[#060812] border border-white/15 flex items-center justify-center overflow-hidden shrink-0 p-1.5 shadow-md">

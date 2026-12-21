@@ -510,7 +510,10 @@ export function Navbar() {
                     No matching tools, brands, or notifications found for &ldquo;{searchQuery}&rdquo;.
                   </div>
                 ) : (
-                  <div className="max-h-72 overflow-y-auto py-1.5 custom-scrollbar">
+                  <div
+                    data-lenis-prevent
+                    className="max-h-72 overflow-y-auto py-1.5 custom-scrollbar overscroll-contain"
+                  >
                     {searchResults.map((item, idx) => {
                       const isActive = idx === activeSearchIdx;
                       return (
@@ -595,7 +598,10 @@ export function Navbar() {
                     </button>
                   )}
                 </div>
-                <div className="max-h-96 overflow-y-auto custom-scrollbar">
+                <div
+                  data-lenis-prevent
+                  className="max-h-96 overflow-y-auto custom-scrollbar overscroll-contain"
+                >
                   {notifLoading && notifications.length === 0 ? (
                     <div className="px-4 py-8 text-center text-xs text-text-muted">Loading notifications...</div>
                   ) : notifications.length === 0 ? (

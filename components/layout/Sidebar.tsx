@@ -190,7 +190,10 @@ export function Sidebar() {
   };
 
   const renderNavItems = (onItemClick?: () => void) => (
-    <nav className="flex-1 space-y-1.5 px-3 py-4 overflow-y-auto custom-scrollbar">
+    <nav
+      data-lenis-prevent
+      className="flex-1 space-y-1.5 px-3 py-4 overflow-y-auto custom-scrollbar overscroll-contain"
+    >
       {navigation.map((item: any, index: number) => {
         const staggerDelay = `${Math.min(index * 25, 250)}ms`;
 

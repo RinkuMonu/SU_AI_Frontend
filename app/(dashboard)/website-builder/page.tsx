@@ -3378,7 +3378,10 @@ Shall I generate your custom website draft now?`;
         )}
 
         {/* Chat History Area */}
-        <div className="flex-1 overflow-y-auto p-3 sm:p-4 custom-scrollbar space-y-3 sm:space-y-4">
+        <div
+          data-lenis-prevent
+          className="flex-1 overflow-y-auto overscroll-contain p-3 sm:p-4 custom-scrollbar space-y-3 sm:space-y-4"
+        >
           {messages.map((msg, i) => {
             const isUser = msg.role === "user";
             return (
@@ -3953,7 +3956,10 @@ Shall I generate your custom website draft now?`;
         )}
 
         {/* Live Website Canvas Area */}
-        <div className="flex-1 overflow-auto p-2 sm:p-4 md:p-6 flex items-center justify-center custom-scrollbar bg-[#050505]">
+        <div
+          data-lenis-prevent
+          className="flex-1 overflow-auto overscroll-contain p-2 sm:p-4 md:p-6 flex items-center justify-center custom-scrollbar bg-[#050505]"
+        >
           {hasValidSiteContent(generatedSiteData) ? (
             <div
               className={`transition-all duration-300 h-full bg-white shadow-2xl overflow-hidden border border-gray-800 flex flex-col ${

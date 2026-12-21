@@ -160,8 +160,8 @@ export function InfluencerSocialConnectionModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
-      <div className="relative w-full max-w-lg bg-[#0B132B] border border-white/15 rounded-3xl p-6 sm:p-7 shadow-[0_0_50px_rgba(190,50,255,0.25)] text-white space-y-5 overflow-hidden">
+    <div data-lenis-prevent className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
+      <div data-lenis-prevent className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto overscroll-contain custom-scrollbar bg-[#0B132B] border border-white/15 rounded-3xl p-5 sm:p-7 shadow-[0_0_50px_rgba(190,50,255,0.25)] text-white space-y-5">
         {/* Ambient Top Glow */}
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-72 h-20 bg-gradient-to-b from-[#BE32FF]/30 to-transparent blur-3xl pointer-events-none -z-0" />
 

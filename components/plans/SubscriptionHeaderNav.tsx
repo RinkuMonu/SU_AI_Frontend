@@ -68,7 +68,7 @@ export function SubscriptionHeaderNav({
   showGetCredits = false,
 }: SubscriptionHeaderNavProps) {
   return (
-    <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+    <div className="flex flex-wrap items-center gap-2.5 xl:justify-end min-w-0 max-w-full">
       {/* Frosted Segmented Navigation Dock */}
       <nav
         aria-label="Billing sections"
@@ -131,7 +131,7 @@ export function SubscriptionHeaderNav({
             type="button"
             onClick={onExport}
             disabled={exporting}
-            className="group relative overflow-hidden inline-flex items-center gap-1.5 h-9 px-4 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-purple-600/35 via-fuchsia-600/30 to-indigo-600/35 hover:from-purple-500/55 hover:via-fuchsia-500/50 hover:to-pink-500/50 backdrop-blur-md border border-purple-400/45 hover:border-fuchsia-300/80 shadow-[0_4px_18px_rgba(168,85,247,0.28),inset_0_1px_0_rgba(255,255,255,0.14)] hover:shadow-[0_8px_26px_rgba(217,70,239,0.48)] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-0.5 active:scale-95 disabled:opacity-55 cursor-pointer"
+            className="sub-export-btn group relative overflow-hidden inline-flex items-center gap-1.5 h-9 px-4 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-purple-600/35 via-fuchsia-600/30 to-indigo-600/35 hover:from-purple-500/55 hover:via-fuchsia-500/50 hover:to-pink-500/50 backdrop-blur-md border border-purple-400/45 hover:border-fuchsia-300/80 shadow-[0_4px_18px_rgba(168,85,247,0.28),inset_0_1px_0_rgba(255,255,255,0.14)] hover:shadow-[0_8px_26px_rgba(217,70,239,0.48)] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-0.5 active:scale-95 disabled:opacity-55 cursor-pointer whitespace-nowrap"
           >
             {/* Ambient subtle sweep + brighter hover sweep */}
             <span

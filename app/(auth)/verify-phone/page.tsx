@@ -179,7 +179,7 @@ function VerifyPhoneContent() {
       const destination = getDashboardRouteForRole(user.role);
       router.replace(destination);
       return (
-        <div className="dashboard-dark-scope min-h-screen flex items-center justify-center p-4 bg-background text-white">
+        <div className="portal-shell portal-auth min-h-screen flex items-center justify-center p-4 bg-background text-white">
           <div className="flex items-center gap-3 text-text-muted">
             <Loader2 className="w-5 h-5 animate-spin text-brand-purple" />
             <span>Redirecting to your dashboard...</span>
@@ -371,7 +371,7 @@ export default function VerifyPhonePage() {
   return (
     <Suspense
       fallback={
-        <div className="dashboard-dark-scope min-h-screen flex items-center justify-center p-4 bg-background text-white">
+        <div className="portal-shell portal-auth min-h-screen flex items-center justify-center p-4 bg-background text-white">
           <Loader2 className="h-8 w-8 animate-spin text-brand-purple" />
         </div>
       }

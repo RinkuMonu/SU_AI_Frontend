@@ -429,7 +429,7 @@ export default function PostmakerPage() {
 
                 <a 
                   href="#interactive-studio" 
-                  className="inline-flex items-center justify-center min-h-12 sm:h-12 xl:h-13 py-3 sm:py-0 px-5 sm:px-5 lg:px-3.5 xl:px-5 text-sm lg:text-xs xl:text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 hover:border-orange-300 hover:scale-102 active:scale-98 rounded-full transition-all duration-200 text-center shadow-xs w-full sm:w-auto max-w-full whitespace-normal sm:whitespace-nowrap shrink-0"
+                  className="inline-flex items-center justify-center min-h-12 sm:h-12 xl:h-13 py-3 sm:py-0 px-5 sm:px-5 lg:px-3.5 xl:px-5 text-sm lg:text-xs xl:text-sm font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-white/10 border border-slate-200 dark:border-white/15 hover:bg-slate-50 dark:hover:bg-white/15 hover:border-orange-300 hover:scale-102 active:scale-98 rounded-full transition-all duration-200 text-center shadow-xs w-full sm:w-auto max-w-full whitespace-normal sm:whitespace-nowrap shrink-0"
                 >
                   <Eye className="w-4 h-4 mr-1.5 sm:mr-2 text-orange-600 shrink-0" />
                   <span>Try Live Interactive Studio</span>
@@ -552,8 +552,8 @@ export default function PostmakerPage() {
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
             className="text-center mb-6 sm:mb-8"
           >
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-100 text-orange-800 text-xs font-bold uppercase tracking-wider mb-3">
-              <Sparkles className="w-3.5 h-3.5 text-orange-600" />
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-100 dark:bg-orange-500/20 text-orange-800 dark:text-orange-300 dark:border dark:border-orange-500/30 text-xs font-bold uppercase tracking-wider mb-3">
+              <Sparkles className="w-3.5 h-3.5 text-orange-600 dark:text-orange-400" />
               Interactive Live Preview
             </div>
             <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[40px] font-bold text-slate-900 tracking-tight leading-tight">
@@ -616,7 +616,7 @@ export default function PostmakerPage() {
                     onClick={() => setSelectedAspect('square')}
                     className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                       selectedAspect === 'square'
-                        ? 'bg-white text-orange-600 shadow-xs'
+                        ? 'bg-white text-orange-600 dark:text-orange-400 shadow-xs'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
@@ -626,7 +626,7 @@ export default function PostmakerPage() {
                     onClick={() => setSelectedAspect('story')}
                     className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                       selectedAspect === 'story'
-                        ? 'bg-white text-orange-600 shadow-xs'
+                        ? 'bg-white text-orange-600 dark:text-orange-400 shadow-xs'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
@@ -636,7 +636,7 @@ export default function PostmakerPage() {
                     onClick={() => setSelectedAspect('banner')}
                     className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                       selectedAspect === 'banner'
-                        ? 'bg-white text-orange-600 shadow-xs'
+                        ? 'bg-white text-orange-600 dark:text-orange-400 shadow-xs'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
@@ -655,7 +655,7 @@ export default function PostmakerPage() {
                     onClick={() => setSelectedLang('hinglish')}
                     className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                       selectedLang === 'hinglish'
-                        ? 'bg-white text-purple-700 shadow-xs'
+                        ? 'bg-white text-purple-700 dark:text-purple-300 shadow-xs'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
@@ -665,7 +665,7 @@ export default function PostmakerPage() {
                     onClick={() => setSelectedLang('hindi')}
                     className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                       selectedLang === 'hindi'
-                        ? 'bg-white text-purple-700 shadow-xs'
+                        ? 'bg-white text-purple-700 dark:text-purple-300 shadow-xs'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
@@ -675,7 +675,7 @@ export default function PostmakerPage() {
                     onClick={() => setSelectedLang('english')}
                     className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                       selectedLang === 'english'
-                        ? 'bg-white text-purple-700 shadow-xs'
+                        ? 'bg-white text-purple-700 dark:text-purple-300 shadow-xs'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
@@ -685,12 +685,12 @@ export default function PostmakerPage() {
               </div>
 
               {/* Brand Auto-Stamp Tag */}
-              <div className="hidden lg:flex items-center gap-2 bg-orange-50 border border-orange-200/80 px-3 py-1.5 rounded-xl shrink-0">
-                <Building2 className="w-3.5 h-3.5 text-orange-600 shrink-0" />
-                <span className="text-xs font-bold text-orange-900">
+              <div className="hidden lg:flex items-center gap-2 bg-orange-50 dark:bg-orange-500/15 border border-orange-200/80 dark:border-orange-500/30 px-3 py-1.5 rounded-xl shrink-0">
+                <Building2 className="w-3.5 h-3.5 text-orange-600 dark:text-orange-400 shrink-0" />
+                <span className="text-xs font-bold text-orange-900 dark:text-orange-200">
                   {activePreset.businessName}
                 </span>
-                <span className="text-[10px] text-orange-700/80">({activePreset.businessCity})</span>
+                <span className="text-[10px] text-orange-700/80 dark:text-orange-300/80">({activePreset.businessCity})</span>
               </div>
 
             </div>
@@ -723,7 +723,7 @@ export default function PostmakerPage() {
                   <RotateCw className={`w-3.5 h-3.5 ${isSimulating ? 'animate-spin' : ''}`} />
                   {isSimulating ? 'Synthesizing...' : 'Re-generate'}
                 </button>
-                <span className="text-[11px] font-bold text-emerald-700 bg-emerald-100/90 px-3 py-1.5 rounded-full flex items-center gap-1.5 whitespace-nowrap">
+                <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100/90 dark:bg-emerald-500/20 dark:border dark:border-emerald-500/30 px-3 py-1.5 rounded-full flex items-center gap-1.5 whitespace-nowrap">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping" />
                   {activePreset.simulatedTime}
                 </span>
@@ -732,8 +732,8 @@ export default function PostmakerPage() {
 
             {/* Simulation Overlay Banner if active */}
             {isSimulating && (
-              <div className="mb-6 p-4 rounded-xl bg-purple-50 border border-purple-200 text-purple-900 text-xs font-semibold flex items-center gap-3 animate-pulse">
-                <Sparkles className="w-4 h-4 text-purple-600 animate-spin" />
+              <div className="mb-6 p-4 rounded-xl bg-purple-50 dark:bg-purple-500/15 border border-purple-200 dark:border-purple-500/30 text-purple-900 dark:text-purple-200 text-xs font-semibold flex items-center gap-3 animate-pulse">
+                <Sparkles className="w-4 h-4 text-purple-600 dark:text-purple-400 animate-spin" />
                 <span>
                   {simStep === 1 && "1/4: Syncing brand colors and logo watermark from Brand Kit..."}
                   {simStep === 2 && "2/4: AI Vision analyzing subject attributes and festive palette..."}
@@ -867,9 +867,9 @@ export default function PostmakerPage() {
                       {activePreset.captions[selectedLang]}
                     </p>
 
-                    <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-orange-600">
+                    <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-orange-600 dark:text-orange-400">
                       <span>Call to Action:</span>
-                      <span className="bg-orange-50 px-2 py-0.5 rounded text-orange-700">
+                      <span className="bg-orange-50 dark:bg-orange-500/15 px-2 py-0.5 rounded text-orange-700 dark:text-orange-300 dark:border dark:border-orange-500/30">
                         {activePreset.ctaText}
                       </span>
                     </div>
@@ -882,7 +882,7 @@ export default function PostmakerPage() {
                     </span>
                     <div className="flex flex-wrap gap-1.5">
                       {activePreset.hashtags.map((tag, idx) => (
-                        <span key={idx} className="text-xs font-semibold text-purple-700 bg-purple-50/80 hover:bg-purple-100 px-2.5 py-1 rounded-md border border-purple-200/60 transition-colors">
+                        <span key={idx} className="text-xs font-semibold text-purple-700 dark:text-purple-300 bg-purple-50/80 dark:bg-purple-500/15 hover:bg-purple-100 dark:hover:bg-purple-500/25 px-2.5 py-1 rounded-md border border-purple-200/60 dark:border-purple-500/30 transition-colors">
                           {tag}
                         </span>
                       ))}
@@ -927,8 +927,8 @@ export default function PostmakerPage() {
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
             className="text-center mb-8 sm:mb-10"
           >
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-100 text-purple-800 text-xs font-bold uppercase tracking-wider mb-3">
-              <Layers className="w-3.5 h-3.5 text-purple-600" />
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-100 dark:bg-purple-500/20 text-purple-800 dark:text-purple-300 dark:border dark:border-purple-500/30 text-xs font-bold uppercase tracking-wider mb-3">
+              <Layers className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
               Backend Architecture
             </div>
             <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[40px] font-bold text-slate-900 tracking-tight leading-tight">
@@ -1048,7 +1048,7 @@ export default function PostmakerPage() {
                 title: 'Retail & Commercial Sales',
                 desc: 'Mega flash sales, wedding season collections, promotional discounts, and branded flyers with gold luxury borders and 3D typography.',
                 tag: 'High Conversion',
-                tagColor: 'bg-amber-100 text-amber-900 border-amber-200',
+                tagColor: 'bg-amber-100 text-amber-900 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30',
                 cardHover: 'hover:border-amber-300 hover:shadow-amber-500/10',
                 topBar: 'from-amber-400 via-orange-500 to-yellow-500',
                 glow: 'bg-amber-400/20',
@@ -1058,7 +1058,7 @@ export default function PostmakerPage() {
                 title: 'Electronics & Gadgets',
                 desc: 'Flash sales, festive bonanzas, zero EMI promotions, and gadget unboxing posters with sleek tech styling.',
                 tag: 'Bestseller',
-                tagColor: 'bg-blue-100 text-blue-900 border-blue-200',
+                tagColor: 'bg-blue-100 text-blue-900 border-blue-200 dark:bg-blue-500/15 dark:text-blue-300 dark:border-blue-500/30',
                 cardHover: 'hover:border-blue-300 hover:shadow-blue-500/10',
                 topBar: 'from-blue-400 via-indigo-500 to-sky-500',
                 glow: 'bg-blue-400/20',
@@ -1068,7 +1068,7 @@ export default function PostmakerPage() {
                 title: 'Salon, Spa & Beauty',
                 desc: 'Bridal glow packages, weekend haircut discounts, and seasonal skincare flyers with direct Social booking.',
                 tag: 'Social Ready',
-                tagColor: 'bg-pink-100 text-pink-900 border-pink-200',
+                tagColor: 'bg-pink-100 text-pink-900 border-pink-200 dark:bg-pink-500/15 dark:text-pink-300 dark:border-pink-500/30',
                 cardHover: 'hover:border-pink-300 hover:shadow-pink-500/10',
                 topBar: 'from-pink-400 via-rose-500 to-fuchsia-500',
                 glow: 'bg-pink-400/20',
@@ -1078,7 +1078,7 @@ export default function PostmakerPage() {
                 title: 'Real Estate & Services',
                 desc: 'Luxury apartment launches, coaching classes, gym memberships, and local clinic announcements.',
                 tag: 'Lead Gen',
-                tagColor: 'bg-emerald-100 text-emerald-900 border-emerald-200',
+                tagColor: 'bg-emerald-100 text-emerald-900 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30',
                 cardHover: 'hover:border-emerald-300 hover:shadow-emerald-500/10',
                 topBar: 'from-emerald-400 via-teal-500 to-emerald-500',
                 glow: 'bg-emerald-400/20',
@@ -1092,7 +1092,7 @@ export default function PostmakerPage() {
                 viewport={{ once: true, amount: 0.08 }}
                 transition={{ duration: 0.45, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
                 whileHover={{ y: -5, scale: 1.02 }}
-                className={`group relative overflow-hidden bg-white border border-orange-200/80 rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 ease-out ${cat.cardHover}`}
+                className={`group relative overflow-hidden bg-white border border-orange-200/80 dark:border-white/15 rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 ease-out ${cat.cardHover}`}
               >
                 <div className={`absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r ${cat.topBar} opacity-55 group-hover:opacity-100 transition-opacity duration-300`} />
                 <div className={`absolute -top-12 -right-12 w-32 h-32 rounded-full blur-3xl opacity-30 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none ${cat.glow}`} />
@@ -1460,24 +1460,24 @@ export default function PostmakerPage() {
             viewport={{ once: true, amount: 0.08 }}
             transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
             whileHover={{ y: -4 }}
-            className="bg-gradient-to-br from-purple-700 via-pink-600 to-orange-500 rounded-[28px] sm:rounded-[44px] p-6 sm:p-12 md:p-16 text-center relative overflow-hidden shadow-2xl"
+            className="bg-gradient-to-br from-purple-700 via-pink-600 to-orange-500 dark:from-[#1b1035] dark:via-[#2a123b] dark:to-[#18102c] dark:border dark:border-pink-500/30 rounded-[28px] sm:rounded-[44px] p-6 sm:p-12 md:p-16 text-center relative overflow-hidden shadow-2xl"
           >
-            <div className="absolute top-0 right-0 w-80 h-80 bg-white/10 blur-[100px] rounded-full pointer-events-none -translate-y-1/2 translate-x-1/2" />
-            <div className="absolute bottom-0 left-0 w-80 h-80 bg-black/10 blur-[100px] rounded-full pointer-events-none translate-y-1/2 -translate-x-1/2" />
+            <div className="absolute top-0 right-0 w-80 h-80 bg-white/10 dark:bg-pink-500/15 blur-[100px] rounded-full pointer-events-none -translate-y-1/2 translate-x-1/2" />
+            <div className="absolute bottom-0 left-0 w-80 h-80 bg-black/10 dark:bg-purple-500/15 blur-[100px] rounded-full pointer-events-none translate-y-1/2 -translate-x-1/2" />
             
             <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[40px] font-black text-white mb-5 relative z-10 tracking-tight leading-tight">
               Ready to Supercharge Your Social Media?
             </h2>
-            <p className="text-white/95 text-sm sm:text-base max-w-2xl mx-auto mb-8 relative z-10 font-normal leading-relaxed">
+            <p className="text-white/95 dark:text-slate-300 text-sm sm:text-base max-w-2xl mx-auto mb-8 relative z-10 font-normal leading-relaxed">
               Join thousands of Indian business owners, retail shops, and creators who save hours every week creating professional marketing posts &amp; flyers with DhandaGrow AI.
             </p>
             <div className="relative z-10 flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link href="/login/user" className="w-full sm:w-auto max-w-full">
                 <Button 
                   size="lg" 
-                  className="h-auto min-h-14 py-3 px-5 sm:px-10 text-sm sm:text-base w-full sm:w-auto max-w-full whitespace-normal text-center font-bold rounded-full text-purple-900 dark:text-white bg-white dark:bg-slate-900 dark:border dark:border-white/20 hover:bg-slate-50 dark:hover:bg-slate-800 border-0 shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 animate-shimmer-btn cursor-pointer"
+                  className="h-auto min-h-14 py-3 px-5 sm:px-10 text-sm sm:text-base w-full sm:w-auto max-w-full whitespace-normal text-center font-bold rounded-full text-purple-900 dark:text-white bg-white dark:bg-gradient-to-r dark:from-purple-600 dark:via-pink-600 dark:to-orange-500 hover:bg-slate-50 dark:hover:from-purple-500 dark:hover:to-orange-400 border border-transparent dark:border-white/20 shadow-2xl dark:shadow-[0_12px_36px_rgba(236,72,153,0.4)] hover:scale-105 active:scale-95 transition-all duration-300 animate-shimmer-btn cursor-pointer"
                 >
-                  <Sparkles className="w-5 h-5 text-orange-500 mr-2 shrink-0" />
+                  <Sparkles className="w-5 h-5 text-orange-500 dark:text-amber-200 mr-2 shrink-0" />
                   <span>Try AI Postmaker for Free</span>
                 </Button>
               </Link>

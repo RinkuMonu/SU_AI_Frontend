@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -155,6 +155,16 @@ export default function CataloguePage() {
   const [copiedUpiId, setCopiedUpiId] = useState<string | null>(null);
   const [copiedCopyId, setCopiedCopyId] = useState<string | null>(null);
   const [isSyncing, setIsSyncing] = useState(false);
+  const [spotlightStat, setSpotlightStat] = useState(0);
+  const [hoveredStat, setHoveredStat] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (hoveredStat !== null) return;
+    const timer = setInterval(() => {
+      setSpotlightStat((prev) => (prev + 1) % 4);
+    }, 2200);
+    return () => clearInterval(timer);
+  }, [hoveredStat]);
 
   const filteredProducts = selectedCategory === 'all'
     ? CATALOGUE_PRODUCTS
@@ -270,21 +280,24 @@ export default function CataloguePage() {
               className="flex flex-wrap items-center justify-center lg:justify-start gap-2 mb-6"
             >
               <span className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 font-normal mr-1">Natively Synchronizing:</span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-medium text-emerald-700 dark:bg-emerald-500/10 dark:border-emerald-500/20 dark:text-emerald-400">
-                <Smartphone className="w-3.5 h-3.5 shrink-0" /> Social Shop
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-pink-50 border border-pink-200 text-[11px] font-medium text-pink-700 dark:bg-pink-500/10 dark:border-pink-500/20 dark:text-pink-400">
-                <Share2 className="w-3.5 h-3.5 shrink-0" /> Instagram DMs
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-teal-50 border border-teal-200 text-[11px] font-medium text-teal-700 dark:bg-teal-500/10 dark:border-teal-500/20 dark:text-teal-400">
-                <Globe className="w-3.5 h-3.5 shrink-0" /> Web Storefront
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-[11px] font-medium text-blue-700 dark:bg-blue-500/10 dark:border-blue-500/20 dark:text-blue-400">
-                <Package className="w-3.5 h-3.5 shrink-0" /> Leads CRM
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-purple-50 border border-purple-200 text-[11px] font-medium text-purple-700 dark:bg-purple-500/10 dark:border-purple-500/20 dark:text-purple-400">
-                <QrCode className="w-3.5 h-3.5 shrink-0" /> UPI &amp; Razorpay
-              </span>
+              {[
+                { label: 'Social Shop', icon: Smartphone, cls: 'bg-emerald-50 border-emerald-200 text-emerald-700 dark:bg-emerald-500/10 dark:border-emerald-500/20 dark:text-emerald-400' },
+                { label: 'Instagram DMs', icon: Share2, cls: 'bg-pink-50 border-pink-200 text-pink-700 dark:bg-pink-500/10 dark:border-pink-500/20 dark:text-pink-400' },
+                { label: 'Web Storefront', icon: Globe, cls: 'bg-teal-50 border-teal-200 text-teal-700 dark:bg-teal-500/10 dark:border-teal-500/20 dark:text-teal-400' },
+                { label: 'Leads CRM', icon: Package, cls: 'bg-blue-50 border-blue-200 text-blue-700 dark:bg-blue-500/10 dark:border-blue-500/20 dark:text-blue-400' },
+                { label: 'UPI & Razorpay', icon: QrCode, cls: 'bg-purple-50 border-purple-200 text-purple-700 dark:bg-purple-500/10 dark:border-purple-500/20 dark:text-purple-400' },
+              ].map(({ label, icon: Icon, cls }, idx) => (
+                <motion.span
+                  key={label}
+                  initial={{ opacity: 0, scale: 0.9, y: 8 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  transition={{ duration: 0.35, delay: 0.26 + idx * 0.05 }}
+                  whileHover={{ y: -3, scale: 1.05 }}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-medium cursor-default transition-shadow hover:shadow-sm ${cls}`}
+                >
+                  <Icon className="w-3.5 h-3.5 shrink-0" /> {label}
+                </motion.span>
+              ))}
             </motion.div>
 
             {/* Action Buttons */}
@@ -296,7 +309,7 @@ export default function CataloguePage() {
             >
               <Button
                 size="lg"
-                className="w-full sm:w-auto h-12 px-6 sm:px-7 text-sm sm:text-base rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold shadow-[0_0_30px_rgba(16,185,129,0.35)] transition-all hover:scale-105 border-0"
+                className="w-full sm:w-auto h-12 px-6 sm:px-7 text-sm sm:text-base rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold shadow-[0_0_30px_rgba(16,185,129,0.35)] transition-all hover:scale-105 active:scale-95 border-0 animate-shimmer-btn"
                 asChild
               >
                 <Link href="/download">
@@ -306,7 +319,7 @@ export default function CataloguePage() {
               <Button
                 size="lg"
                 variant="outline"
-                className="w-full sm:w-auto h-12 px-6 text-sm sm:text-base rounded-full border-slate-300 bg-white text-slate-900 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900/80 dark:text-white dark:hover:bg-slate-800 backdrop-blur-md"
+                className="w-full sm:w-auto h-12 px-6 text-sm sm:text-base rounded-full border-slate-300 bg-white text-slate-900 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900/80 dark:text-white dark:hover:bg-slate-800 backdrop-blur-md hover:scale-103 active:scale-97 transition-all"
                 asChild
               >
                 <Link href="/features/crm">
@@ -347,52 +360,40 @@ export default function CataloguePage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.4 }}
-          className="mt-10 grid grid-cols-2 md:grid-cols-4 gap-0 sm:gap-2 max-w-5xl mx-auto rounded-2xl bg-slate-50 border border-slate-200 dark:bg-slate-900/60 dark:border-slate-800/80 p-3 backdrop-blur-xl"
+          className="mt-10 grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 max-w-5xl mx-auto"
         >
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.08 }}
-            transition={{ duration: 0.4, delay: 0 }}
-            whileHover={{ y: -4 }}
-            className="flex flex-col items-center justify-center p-3 border-r border-b md:border-b-0 border-slate-200 dark:border-slate-800/80"
-          >
-            <span className="text-lg sm:text-2xl md:text-3xl font-semibold text-emerald-600 dark:text-emerald-400 tracking-tight">&lt; 5 Sec</span>
-            <span className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 mt-1 font-normal text-center">AI Photo to Listing</span>
-          </motion.div>
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.08 }}
-            transition={{ duration: 0.4, delay: 0.08 }}
-            whileHover={{ y: -4 }}
-            className="flex flex-col items-center justify-center p-3 border-b md:border-b-0 md:border-r border-slate-200 dark:border-slate-800/80"
-          >
-            <span className="text-lg sm:text-2xl md:text-3xl font-semibold text-teal-600 dark:text-teal-400 tracking-tight">100% Live</span>
-            <span className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 mt-1 font-normal text-center">Omnichannel Stock Lock</span>
-          </motion.div>
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.08 }}
-            transition={{ duration: 0.4, delay: 0.16 }}
-            whileHover={{ y: -4 }}
-            className="flex flex-col items-center justify-center p-3 border-r border-slate-200 dark:border-slate-800/80"
-          >
-            <span className="text-lg sm:text-2xl md:text-3xl font-semibold text-cyan-600 dark:text-cyan-400 tracking-tight">₹0 Studio</span>
-            <span className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 mt-1 font-normal text-center">DSLR Expenses Saved</span>
-          </motion.div>
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.08 }}
-            transition={{ duration: 0.4, delay: 0.24 }}
-            whileHover={{ y: -4 }}
-            className="flex flex-col items-center justify-center p-3"
-          >
-            <span className="text-lg sm:text-2xl md:text-3xl font-semibold text-purple-600 dark:text-purple-300 tracking-tight">3.8x Faster</span>
-            <span className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 mt-1 font-normal text-center">In-Chat UPI Conversions</span>
-          </motion.div>
+          {[
+            { value: '< 5 Sec', label: 'AI Photo to Listing', cls: 'text-emerald-600 dark:text-emerald-400' },
+            { value: '100% Live', label: 'Omnichannel Stock Lock', cls: 'text-teal-600 dark:text-teal-400' },
+            { value: '₹0 Studio', label: 'DSLR Expenses Saved', cls: 'text-cyan-600 dark:text-cyan-400' },
+            { value: '3.8x Faster', label: 'In-Chat UPI Conversions', cls: 'text-purple-600 dark:text-purple-300' },
+          ].map((stat, idx) => {
+            const isHighlighted = (hoveredStat ?? spotlightStat) === idx;
+            return (
+              <motion.div
+                key={stat.label}
+                initial={{ opacity: 0, y: 18, scale: 0.94 }}
+                animate={
+                  isHighlighted
+                    ? { opacity: 1, y: -5, scale: 1.04, rotateX: 4, rotateY: -4 }
+                    : { opacity: 1, y: 0, scale: 1, rotateX: 0, rotateY: 0 }
+                }
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                whileHover={{ y: -5, scale: 1.04, rotateX: 4, rotateY: -4 }}
+                onHoverStart={() => setHoveredStat(idx)}
+                onHoverEnd={() => setHoveredStat(null)}
+                style={{ transformPerspective: 900 }}
+                className={`flex flex-col items-center justify-center p-4 rounded-2xl border backdrop-blur-xl transition-colors duration-200 cursor-default ${
+                  isHighlighted
+                    ? 'border-emerald-400/70 dark:border-emerald-400/60 bg-white dark:bg-slate-900/95 shadow-[0_14px_35px_-8px_rgba(16,185,129,0.28)]'
+                    : 'border-slate-200 bg-slate-50/90 dark:bg-slate-900/60 dark:border-slate-800/80 hover:border-emerald-400/60'
+                }`}
+              >
+                <span className={`text-lg sm:text-2xl md:text-3xl font-semibold tracking-tight ${stat.cls}`}>{stat.value}</span>
+                <span className="text-[11px] sm:text-xs text-slate-600 dark:text-slate-400 mt-1 font-normal text-center">{stat.label}</span>
+              </motion.div>
+            );
+          })}
         </motion.div>
 
         {/* Interactive Master Inventory Showcase Container */}
@@ -416,8 +417,10 @@ export default function CataloguePage() {
             </div>
 
             {/* Interactive Sync Trigger */}
-            <button
+            <motion.button
               type="button"
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.96 }}
               onClick={handleTriggerSync}
               className="self-start sm:self-auto inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 hover:border-emerald-500/40 text-xs font-medium text-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800 dark:border-slate-800 dark:text-slate-200 transition-all cursor-pointer shrink-0 whitespace-nowrap"
             >
@@ -427,7 +430,7 @@ export default function CataloguePage() {
                 <span className="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" />
               )}
               <span>{isSyncing ? 'Syncing Channels...' : 'Omnichannel Sync Active (100% Live)'}</span>
-            </button>
+            </motion.button>
           </div>
 
           {/* Interactive Category Filter Pills */}
@@ -471,12 +474,12 @@ export default function CataloguePage() {
               return (
                 <motion.div
                   key={product.id}
-                  initial={{ opacity: 0, y: 24 }}
-                  whileInView={{ opacity: 1, y: 0 }}
+                  initial={{ opacity: 0, y: 24, scale: 0.98 }}
+                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
                   viewport={{ once: true, amount: 0.08 }}
-                  transition={{ duration: 0.4, delay: index * 0.08 }}
-                  whileHover={{ y: -5 }}
-                  className="rounded-2xl border border-slate-200 hover:border-emerald-500/40 bg-white dark:border-slate-800 dark:bg-slate-900/50 overflow-hidden flex flex-col shadow-sm dark:shadow-lg transition-all duration-300"
+                  transition={{ duration: 0.4, delay: index * 0.07, ease: [0.22, 1, 0.36, 1] }}
+                  whileHover={{ y: -6, scale: 1.015 }}
+                  className="group relative rounded-2xl border border-slate-200 hover:border-emerald-500/50 bg-white dark:border-slate-800 dark:bg-slate-900/50 overflow-hidden flex flex-col shadow-sm dark:shadow-lg hover:shadow-xl hover:shadow-emerald-500/10 transition-all duration-300"
                 >
                   {/* Card Top: Studio Image & Badges */}
                   <div className="relative h-48 sm:h-52 w-full overflow-hidden bg-slate-100 dark:bg-slate-950">
@@ -484,7 +487,7 @@ export default function CataloguePage() {
                       src={product.image}
                       alt={product.name}
                       fill
-                      className="object-cover"
+                      className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
                       priority
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent" />
@@ -539,29 +542,36 @@ export default function CataloguePage() {
                           Live Stock:
                         </span>
                         <div className="flex items-center gap-1.5">
-                          <button
+                          <motion.button
                             type="button"
+                            whileTap={{ scale: 0.88 }}
                             onClick={() => updateStock(product.id, -1)}
                             aria-label={`Decrease stock for ${product.name}`}
                             className="w-6 h-6 rounded-md bg-slate-200 hover:bg-slate-300 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 flex items-center justify-center transition-colors cursor-pointer"
                           >
                             <Minus className="w-3 h-3" />
-                          </button>
-                          <span className={`text-[11px] font-medium px-2 py-0.5 rounded border whitespace-nowrap ${
+                          </motion.button>
+                          <motion.span
+                            key={currentStock}
+                            initial={{ scale: 1.15 }}
+                            animate={{ scale: 1 }}
+                            transition={{ duration: 0.2 }}
+                            className={`text-[11px] font-medium px-2 py-0.5 rounded border whitespace-nowrap ${
                             currentStock === 0
                               ? 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/10 dark:text-rose-400 dark:border-rose-500/20'
                               : 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20'
                           }`}>
                             {currentStock} pcs
-                          </span>
-                          <button
+                          </motion.span>
+                          <motion.button
                             type="button"
+                            whileTap={{ scale: 0.88 }}
                             onClick={() => updateStock(product.id, 1)}
                             aria-label={`Increase stock for ${product.name}`}
                             className="w-6 h-6 rounded-md bg-slate-200 hover:bg-slate-300 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-200 flex items-center justify-center transition-colors cursor-pointer"
                           >
                             <Plus className="w-3 h-3" />
-                          </button>
+                          </motion.button>
                         </div>
                       </div>
 
@@ -584,8 +594,9 @@ export default function CataloguePage() {
 
                     {/* Interactive Card Action Buttons */}
                     <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
-                      <button
+                      <motion.button
                         type="button"
+                        whileTap={{ scale: 0.95 }}
                         onClick={() => handleCopyUpi(product)}
                         className={`py-2 px-2 rounded-xl border text-[11px] sm:text-xs font-medium flex items-center justify-center gap-1.5 whitespace-nowrap transition-all cursor-pointer ${
                           isUpiCopied
@@ -595,9 +606,10 @@ export default function CataloguePage() {
                       >
                         {isUpiCopied ? <Check className="w-3.5 h-3.5 shrink-0" /> : <QrCode className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />}
                         <span>{isUpiCopied ? 'UPI Copied!' : 'UPI QR Active'}</span>
-                      </button>
-                      <button
+                      </motion.button>
+                      <motion.button
                         type="button"
+                        whileTap={{ scale: 0.95 }}
                         onClick={() => handleCopyAiCaption(product)}
                         className={`py-2 px-2 rounded-xl border text-[11px] sm:text-xs font-medium flex items-center justify-center gap-1.5 whitespace-nowrap transition-all cursor-pointer ${
                           isCaptionCopied
@@ -607,7 +619,7 @@ export default function CataloguePage() {
                       >
                         {isCaptionCopied ? <Check className="w-3.5 h-3.5 shrink-0" /> : <Wand2 className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0" />}
                         <span>{isCaptionCopied ? 'Copy Saved!' : 'AI Copy Synced'}</span>
-                      </button>
+                      </motion.button>
                     </div>
                   </div>
                 </motion.div>
@@ -695,16 +707,20 @@ export default function CataloguePage() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.08 }}
                 transition={{ duration: 0.4, delay: 0.08 }}
-                whileHover={{ y: -5 }}
+                whileHover={{ y: -5, scale: 1.02 }}
                 className="relative p-5 sm:p-7 rounded-2xl sm:rounded-3xl bg-gradient-to-b from-white via-slate-50 to-white dark:from-slate-900 dark:via-slate-950 dark:to-slate-900 border-2 border-emerald-500/50 shadow-lg dark:shadow-[0_0_50px_rgba(16,185,129,0.25)] flex flex-col items-center text-center my-2 md:my-0"
               >
                 <div className="absolute -top-3 px-3 py-1 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-medium uppercase tracking-wider">
                   Single Source of Truth
                 </div>
 
-                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 dark:bg-emerald-500/10 dark:border-emerald-500/30 dark:text-emerald-400 flex items-center justify-center mb-3 sm:mb-4 animate-pulse">
+                <motion.div
+                  animate={{ scale: [1, 1.06, 1] }}
+                  transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}
+                  className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 dark:bg-emerald-500/10 dark:border-emerald-500/30 dark:text-emerald-400 flex items-center justify-center mb-3 sm:mb-4"
+                >
                   <Package className="w-8 h-8 sm:w-10 sm:h-10" />
-                </div>
+                </motion.div>
 
                 <h3 className="font-medium text-lg sm:text-xl text-slate-900 dark:text-white">DhandaGrow Master Catalog</h3>
                 <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 mb-4">1,240 Active Products Synchronized</p>
@@ -714,8 +730,14 @@ export default function CataloguePage() {
                     <span className="text-slate-700 dark:text-slate-300 font-normal truncate">Banarasi Silk Saree #402:</span>
                     <span className="text-emerald-600 dark:text-emerald-400 font-medium shrink-0">{stockMap['prod-1'] ?? 14} units</span>
                   </div>
-                  <div className="h-1.5 w-full bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
-                    <div className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 w-3/4 animate-pulse" />
+                  <div className="h-1.5 w-full bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden relative">
+                    <div className="h-full bg-gradient-to-r from-emerald-500 to-teal-400 w-3/4 rounded-full relative overflow-hidden">
+                      <motion.div
+                        animate={{ x: ['-100%', '200%'] }}
+                        transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+                        className="w-1/2 h-full bg-gradient-to-r from-transparent via-white/75 to-transparent"
+                      />
+                    </div>
                   </div>
                   <p className="text-[10px] text-slate-500">Auto-locks stock upon customer checkout</p>
                 </div>
@@ -794,113 +816,114 @@ export default function CataloguePage() {
           </motion.div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-            {/* Superpower 1 */}
-            <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.08 }}
-              transition={{ duration: 0.4, delay: 0 }}
-              whileHover={{ y: -5 }}
-              className="p-5 sm:p-7 rounded-2xl bg-slate-50 border border-slate-200 dark:bg-slate-900/70 dark:border-slate-800 hover:border-emerald-500/40 transition-all group"
-            >
-              <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20 flex items-center justify-center mb-4 sm:mb-5 group-hover:scale-110 transition-transform">
-                <Wand2 className="w-5 h-5 sm:w-6 sm:h-6" />
-              </div>
-              <h3 className="text-base sm:text-lg font-medium text-slate-900 dark:text-white mb-2">1-Click AI Photoshoot</h3>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                Take raw phone photos on any table or bed. DhandaGrow AI removes clutter, irons out wrinkles, and showcases apparel or jewellery on virtual Indian models in royal palace settings.
-              </p>
-            </motion.div>
-
-            {/* Superpower 2 */}
-            <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.08 }}
-              transition={{ duration: 0.4, delay: 0.08 }}
-              whileHover={{ y: -5 }}
-              className="p-5 sm:p-7 rounded-2xl bg-slate-50 border border-slate-200 dark:bg-slate-900/70 dark:border-slate-800 hover:border-teal-500/40 transition-all group"
-            >
-              <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-teal-50 text-teal-600 border border-teal-200 dark:bg-teal-500/10 dark:text-teal-400 dark:border-teal-500/20 flex items-center justify-center mb-4 sm:mb-5 group-hover:scale-110 transition-transform">
-                <Bot className="w-5 h-5 sm:w-6 sm:h-6" />
-              </div>
-              <h3 className="text-base sm:text-lg font-medium text-slate-900 dark:text-white mb-2">Multilingual AI Copywriter</h3>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                AI writes high-converting product descriptions in natural Hinglish, Hindi, and English. Automatically extracts fabrics, wash care instructions, and festive hashtags.
-              </p>
-            </motion.div>
-
-            {/* Superpower 3 */}
-            <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.08 }}
-              transition={{ duration: 0.4, delay: 0.16 }}
-              whileHover={{ y: -5 }}
-              className="p-5 sm:p-7 rounded-2xl bg-slate-50 border border-slate-200 dark:bg-slate-900/70 dark:border-slate-800 hover:border-cyan-500/40 transition-all group"
-            >
-              <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-cyan-50 text-cyan-600 border border-cyan-200 dark:bg-cyan-500/10 dark:text-cyan-400 dark:border-cyan-500/20 flex items-center justify-center mb-4 sm:mb-5 group-hover:scale-110 transition-transform">
-                <RefreshCw className="w-5 h-5 sm:w-6 sm:h-6" />
-              </div>
-              <h3 className="text-base sm:text-lg font-medium text-slate-900 dark:text-white mb-2">Omnichannel Stock Lock</h3>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                When a customer buys your last bridal saree on Social Media, stock decrements instantly on your Website and Instagram Shop, preventing embarrassing double sales.
-              </p>
-            </motion.div>
-
-            {/* Superpower 4 */}
-            <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.08 }}
-              transition={{ duration: 0.4, delay: 0.24 }}
-              whileHover={{ y: -5 }}
-              className="p-5 sm:p-7 rounded-2xl bg-slate-50 border border-slate-200 dark:bg-slate-900/70 dark:border-slate-800 hover:border-purple-500/40 transition-all group"
-            >
-              <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-purple-50 text-purple-600 border border-purple-200 dark:bg-purple-500/10 dark:text-purple-400 dark:border-purple-500/20 flex items-center justify-center mb-4 sm:mb-5 group-hover:scale-110 transition-transform">
-                <QrCode className="w-5 h-5 sm:w-6 sm:h-6" />
-              </div>
-              <h3 className="text-base sm:text-lg font-medium text-slate-900 dark:text-white mb-2">1-Tap UPI QR In-Chat</h3>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                Every product automatically generates a unique checkout link with Google Pay, PhonePe, and Paytm support. Send it into any chat to collect instant advance payment.
-              </p>
-            </motion.div>
-
-            {/* Superpower 5 */}
-            <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.08 }}
-              transition={{ duration: 0.4, delay: 0.32 }}
-              whileHover={{ y: -5 }}
-              className="p-5 sm:p-7 rounded-2xl bg-slate-50 border border-slate-200 dark:bg-slate-900/70 dark:border-slate-800 hover:border-pink-500/40 transition-all group"
-            >
-              <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-pink-50 text-pink-600 border border-pink-200 dark:bg-pink-500/10 dark:text-pink-400 dark:border-pink-500/20 flex items-center justify-center mb-4 sm:mb-5 group-hover:scale-110 transition-transform">
-                <Flame className="w-5 h-5 sm:w-6 sm:h-6" />
-              </div>
-              <h3 className="text-base sm:text-lg font-medium text-slate-900 dark:text-white mb-2">Festive Price Drops &amp; Nudges</h3>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                Apply 15% Diwali or Wedding Season discounts across 500 products with one click. Automated nudges notify leads who inquired about those items earlier.
-              </p>
-            </motion.div>
-
-            {/* Superpower 6 */}
-            <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.08 }}
-              transition={{ duration: 0.4, delay: 0.4 }}
-              whileHover={{ y: -5 }}
-              className="p-5 sm:p-7 rounded-2xl bg-slate-50 border border-slate-200 dark:bg-slate-900/70 dark:border-slate-800 hover:border-amber-500/40 transition-all group"
-            >
-              <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-amber-50 text-amber-600 border border-amber-200 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/20 flex items-center justify-center mb-4 sm:mb-5 group-hover:scale-110 transition-transform">
-                <Tag className="w-5 h-5 sm:w-6 sm:h-6" />
-              </div>
-              <h3 className="text-base sm:text-lg font-medium text-slate-900 dark:text-white mb-2">Predictive Restock Alerts</h3>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                Receive proactive Instant alerts when fast-moving items dip below safety thresholds, forecasting supplier reorder times before peak wedding rush.
-              </p>
-            </motion.div>
+            {[
+              {
+                title: '1-Click AI Photoshoot',
+                desc: 'Take raw phone photos on any table or bed. DhandaGrow AI removes clutter, irons out wrinkles, and showcases apparel or jewellery on virtual Indian models in royal palace settings.',
+                badge: 'Studio AI',
+                Icon: Wand2,
+                cardClass: 'hover:border-emerald-500/45 hover:shadow-emerald-500/15',
+                topBar: 'from-emerald-400 via-teal-400 to-cyan-400',
+                glow: 'bg-emerald-500/20',
+                iconWrap: 'bg-emerald-50 text-emerald-600 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20',
+                badgeClass: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border-emerald-500/25',
+                titleHover: 'group-hover:text-emerald-600 dark:group-hover:text-emerald-300',
+              },
+              {
+                title: 'Multilingual AI Copywriter',
+                desc: 'AI writes high-converting product descriptions in natural Hinglish, Hindi, and English. Automatically extracts fabrics, wash care instructions, and festive hashtags.',
+                badge: 'Hinglish SEO',
+                Icon: Bot,
+                cardClass: 'hover:border-teal-500/45 hover:shadow-teal-500/15',
+                topBar: 'from-teal-400 via-emerald-400 to-sky-400',
+                glow: 'bg-teal-500/20',
+                iconWrap: 'bg-teal-50 text-teal-600 border-teal-200 dark:bg-teal-500/10 dark:text-teal-400 dark:border-teal-500/20',
+                badgeClass: 'bg-teal-500/10 text-teal-600 dark:text-teal-300 border-teal-500/25',
+                titleHover: 'group-hover:text-teal-600 dark:group-hover:text-teal-300',
+              },
+              {
+                title: 'Omnichannel Stock Lock',
+                desc: 'When a customer buys your last bridal saree on Social Media, stock decrements instantly on your Website and Instagram Shop, preventing embarrassing double sales.',
+                badge: '250ms Sync',
+                Icon: RefreshCw,
+                cardClass: 'hover:border-cyan-500/45 hover:shadow-cyan-500/15',
+                topBar: 'from-cyan-400 via-sky-400 to-indigo-400',
+                glow: 'bg-cyan-500/20',
+                iconWrap: 'bg-cyan-50 text-cyan-600 border-cyan-200 dark:bg-cyan-500/10 dark:text-cyan-400 dark:border-cyan-500/20',
+                badgeClass: 'bg-cyan-500/10 text-cyan-600 dark:text-cyan-300 border-cyan-500/25',
+                titleHover: 'group-hover:text-cyan-600 dark:group-hover:text-cyan-300',
+              },
+              {
+                title: '1-Tap UPI QR In-Chat',
+                desc: 'Every product automatically generates a unique checkout link with Google Pay, PhonePe, and Paytm support. Send it into any chat to collect instant advance payment.',
+                badge: 'Instant Pay',
+                Icon: QrCode,
+                cardClass: 'hover:border-purple-500/45 hover:shadow-purple-500/15',
+                topBar: 'from-purple-400 via-fuchsia-400 to-pink-400',
+                glow: 'bg-purple-500/20',
+                iconWrap: 'bg-purple-50 text-purple-600 border-purple-200 dark:bg-purple-500/10 dark:text-purple-400 dark:border-purple-500/20',
+                badgeClass: 'bg-purple-500/10 text-purple-600 dark:text-purple-300 border-purple-500/25',
+                titleHover: 'group-hover:text-purple-600 dark:group-hover:text-purple-300',
+              },
+              {
+                title: 'Festive Price Drops & Nudges',
+                desc: 'Apply 15% Diwali or Wedding Season discounts across 500 products with one click. Automated nudges notify leads who inquired about those items earlier.',
+                badge: 'Auto Deals',
+                Icon: Flame,
+                cardClass: 'hover:border-pink-500/45 hover:shadow-pink-500/15',
+                topBar: 'from-pink-400 via-rose-400 to-orange-400',
+                glow: 'bg-pink-500/20',
+                iconWrap: 'bg-pink-50 text-pink-600 border-pink-200 dark:bg-pink-500/10 dark:text-pink-400 dark:border-pink-500/20',
+                badgeClass: 'bg-pink-500/10 text-pink-600 dark:text-pink-300 border-pink-500/25',
+                titleHover: 'group-hover:text-pink-600 dark:group-hover:text-pink-300',
+              },
+              {
+                title: 'Predictive Restock Alerts',
+                desc: 'Receive proactive Instant alerts when fast-moving items dip below safety thresholds, forecasting supplier reorder times before peak wedding rush.',
+                badge: 'Smart Alerts',
+                Icon: Tag,
+                cardClass: 'hover:border-amber-500/45 hover:shadow-amber-500/15',
+                topBar: 'from-amber-400 via-orange-400 to-yellow-400',
+                glow: 'bg-amber-500/20',
+                iconWrap: 'bg-amber-50 text-amber-600 border-amber-200 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/20',
+                badgeClass: 'bg-amber-500/10 text-amber-600 dark:text-amber-300 border-amber-500/25',
+                titleHover: 'group-hover:text-amber-600 dark:group-hover:text-amber-300',
+              },
+            ].map(({ title, desc, badge, Icon, cardClass, topBar, glow, iconWrap, badgeClass, titleHover }, idx) => (
+              <motion.div
+                key={title}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.08 }}
+                transition={{ duration: 0.4, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                whileHover={{ y: -5, scale: 1.02, rotateX: 2, rotateY: -2 }}
+                style={{ transformPerspective: 1000 }}
+                className={`group relative overflow-hidden p-5 sm:p-7 rounded-2xl bg-slate-50 border border-slate-200 dark:bg-gradient-to-br dark:from-[#171d31] dark:via-[#121726] dark:to-[#0d111d] dark:border-slate-800 shadow-sm dark:shadow-lg hover:shadow-xl transition-all duration-300 ease-out ${cardClass}`}
+              >
+                <div className={`absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r ${topBar} opacity-75 group-hover:opacity-100 transition-opacity duration-300 overflow-hidden`}>
+                  <motion.div
+                    animate={{ x: ['-100%', '200%'] }}
+                    transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut', delay: (idx % 3) * 0.35, repeatDelay: 0.7 }}
+                    className="w-1/2 h-full bg-gradient-to-r from-transparent via-white/90 to-transparent"
+                  />
+                </div>
+                <div className={`absolute -top-12 -right-12 w-32 h-32 rounded-full blur-3xl opacity-15 dark:opacity-35 group-hover:opacity-30 dark:group-hover:opacity-75 transition-opacity duration-300 pointer-events-none ${glow}`} />
+                <div className="relative z-10">
+                  <div className="flex items-start justify-between gap-3 mb-4 sm:mb-5">
+                    <div className={`w-11 h-11 sm:w-12 sm:h-12 rounded-xl border flex items-center justify-center group-hover:scale-110 group-hover:-rotate-3 transition-all duration-300 ease-out ${iconWrap}`}>
+                      <Icon className="w-5 h-5 sm:w-6 sm:h-6" />
+                    </div>
+                    <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-medium border ${badgeClass}`}>
+                      {badge}
+                    </span>
+                  </div>
+                  <h3 className={`text-base sm:text-lg font-medium text-slate-900 dark:text-white mb-2 transition-colors duration-300 ${titleHover}`}>{title}</h3>
+                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                    {desc}
+                  </p>
+                </div>
+              </motion.div>
+            ))}
           </div>
         </div>
       </motion.section>
@@ -938,7 +961,7 @@ export default function CataloguePage() {
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 max-w-md sm:max-w-none mx-auto">
             <Button
               size="lg"
-              className="w-full sm:w-auto h-12 sm:h-14 px-7 sm:px-9 text-sm sm:text-base rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold shadow-[0_0_40px_rgba(16,185,129,0.35)] transition-all hover:scale-105 border-0"
+              className="w-full sm:w-auto h-12 sm:h-14 px-7 sm:px-9 text-sm sm:text-base rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold shadow-[0_0_40px_rgba(16,185,129,0.35)] transition-all hover:scale-105 active:scale-95 border-0 animate-shimmer-btn"
               asChild
             >
               <Link href="/download">Launch Smart Catalogue Free</Link>
@@ -946,7 +969,7 @@ export default function CataloguePage() {
             <Button
               size="lg"
               variant="outline"
-              className="w-full sm:w-auto h-12 sm:h-14 px-7 sm:px-8 text-sm sm:text-base rounded-full border-slate-300 bg-white text-slate-900 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900/80 dark:text-white dark:hover:bg-slate-800"
+              className="w-full sm:w-auto h-12 sm:h-14 px-7 sm:px-8 text-sm sm:text-base rounded-full border-slate-300 bg-white text-slate-900 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900/80 dark:text-white dark:hover:bg-slate-800 hover:scale-103 active:scale-97 transition-all"
               asChild
             >
               <Link href="/features/crm">Explore Leads CRM</Link>

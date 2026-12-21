@@ -885,7 +885,10 @@ export function ReelResult({ result, onReset }: ReelResultProps) {
                       </div>
 
                       {/* Mock Verified Buyer Comments */}
-                      <div className="mt-3 space-y-3 overflow-y-auto max-h-[160px] pr-1">
+                      <div
+                        data-lenis-prevent
+                        className="mt-3 space-y-3 overflow-y-auto overscroll-contain max-h-[160px] pr-1 custom-scrollbar"
+                      >
                         <div className="flex items-start gap-2.5 text-xs text-white">
                           <div className="w-6 h-6 rounded-full bg-purple-500 flex-shrink-0 flex items-center justify-center text-[10px] font-bold">
                             R

@@ -187,23 +187,23 @@ export default function CreditUsagePage() {
     }
 
     return (
-        <div className="max-w-7xl mx-auto space-y-6 py-6 animate-in fade-in duration-300">
+        <div className="max-w-7xl mx-auto space-y-6 py-6 px-2 sm:px-4 lg:px-6 animate-in fade-in duration-300">
             {/* Top Breadcrumb & Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div>
-                    <div className="flex items-center gap-2 text-xs text-text-muted mb-2">
-                        <Link href="/subscription" className="hover:text-white transition-colors flex items-center gap-1">
-                            <ArrowLeft className="w-3.5 h-3.5" />
+            <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-5">
+                <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-text-muted mb-2">
+                        <Link href="/subscription" className="hover:text-white transition-colors flex items-center gap-1 whitespace-nowrap">
+                            <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
                             <span>Billing &amp; Plans</span>
                         </Link>
                         <span>/</span>
-                        <span className="text-white font-medium">AI Token/Credit Usage</span>
+                        <span className="text-white font-medium whitespace-nowrap">AI Token/Credit Usage</span>
                     </div>
-                    <h1 className="text-3xl font-medium tracking-tight text-white flex items-center gap-2.5">
-                        <Zap className="w-7 h-7 text-brand-purple fill-brand-purple" />
-                        <span>AI Token/Credit Usage</span>
+                    <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white flex items-center gap-2.5">
+                        <Zap className="w-6 h-6 sm:w-7 sm:h-7 text-brand-purple fill-brand-purple shrink-0" />
+                        <span className="sm:whitespace-nowrap">AI Token/Credit Usage</span>
                     </h1>
-                    <p className="text-xs text-text-muted mt-1 font-normal">
+                    <p className="text-xs sm:text-sm text-text-muted mt-1.5 font-normal max-w-xl leading-relaxed">
                         Audit your AI token consumption, remaining credit reserves, and deduction ledger per AI feature.
                     </p>
                 </div>
@@ -404,7 +404,7 @@ export default function CreditUsagePage() {
                         )}
                     </CardContent>
                 ) : (
-                    <div className="overflow-x-auto">
+                    <div className="overflow-x-auto custom-scrollbar">
                         <table className="w-full text-sm text-left text-text-muted">
                             <thead className="text-[11px] sm:text-xs uppercase bg-surface-elevated/50 text-text-muted border-b border-border">
                                 <tr>
@@ -459,13 +459,13 @@ export default function CreditUsagePage() {
                                                     </span>
                                                 </span>
                                             </td>
-                                            <td className="px-6 py-4 whitespace-nowrap">
+                                            <td className="px-3 py-3 sm:px-6 sm:py-4 whitespace-nowrap">
                                                 <span className="font-normal text-white font-mono text-xs">
                                                     {tx.balance_after}
                                                 </span>
                                                 <span className="text-[10px] text-text-muted ml-1">remaining</span>
                                             </td>
-                                            <td className="px-6 py-4 text-right whitespace-nowrap">
+                                            <td className="px-3 py-3 sm:px-6 sm:py-4 text-right whitespace-nowrap">
                                                 <span className="inline-flex items-center gap-1 text-[11px] font-normal text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
                                                     <CheckCircle2 className="w-3 h-3" />
                                                     Recorded

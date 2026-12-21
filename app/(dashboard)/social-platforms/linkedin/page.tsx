@@ -221,7 +221,7 @@ export default function LinkedinIntegrationPage() {
   return (
     <div 
       style={{ backgroundColor: "#081226", fontFamily: "'Roboto', sans-serif" }} 
-      className="-my-6 -mx-4 sm:-mx-6 md:-mx-8 px-4 sm:px-6 md:px-8 py-6 min-h-[calc(100vh-64px)] overflow-y-auto animate-in fade-in duration-300"
+      className="-my-6 -mx-4 sm:-mx-6 md:-mx-8 px-4 sm:px-6 md:px-8 py-6 min-h-[calc(100vh-64px)] animate-in fade-in duration-300"
     >
       <div className="max-w-4xl mx-auto w-full space-y-6 pb-12">
         {/* Header */}

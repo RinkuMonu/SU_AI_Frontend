@@ -3136,8 +3136,14 @@ export function BrandKitRegistrationModal({
   // If used as modal overlay
   if (isModal) {
     return (
-      <div className="fixed inset-0 z-50 overflow-y-auto bg-black/80 backdrop-blur-md flex items-start sm:items-center justify-center p-2.5 sm:p-6 animate-in fade-in duration-300">
-        <div className="relative w-full max-w-4xl max-h-[94dvh] sm:max-h-[92vh] overflow-y-auto rounded-2xl sm:rounded-3xl bg-[#090A15] border border-white/15 p-3.5 sm:p-8 shadow-2xl custom-scrollbar">
+      <div
+        data-lenis-prevent
+        className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-black/80 backdrop-blur-md flex items-start sm:items-center justify-center p-2.5 sm:p-6 animate-in fade-in duration-300"
+      >
+        <div
+          data-lenis-prevent
+          className="relative w-full max-w-4xl max-h-[94dvh] sm:max-h-[92vh] overflow-y-auto overscroll-contain rounded-2xl sm:rounded-3xl bg-[#090A15] border border-white/15 p-3.5 sm:p-8 shadow-2xl custom-scrollbar"
+        >
           {content}
         </div>
       </div>

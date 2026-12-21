@@ -25,7 +25,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
-  themeColor: "#071023",
+  themeColor: "#ffffff",
 };
 
 export const metadata: Metadata = {
@@ -50,12 +50,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="light" suppressHydrationWarning>
+    <html lang="en" className="light" data-site-theme="light" suppressHydrationWarning>
       <head>
         <script
           id="dhandagrow-theme-init"
           dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem('dhandagrow_theme');if(t==='dark'){document.documentElement.classList.add('dark');document.documentElement.classList.remove('light');}else{document.documentElement.classList.remove('dark');document.documentElement.classList.add('light');}var st=localStorage.getItem('dhandagrow_site_theme');document.documentElement.dataset.siteTheme=st==='dark'?'dark':'light';}catch(e){}`,
+            __html: `try{if(localStorage.getItem('dhandagrow_default_light_v1')!=='1'){localStorage.setItem('dhandagrow_theme','light');localStorage.setItem('dhandagrow_site_theme','light');localStorage.setItem('dhandagrow_default_light_v1','1');}var st=localStorage.getItem('dhandagrow_site_theme');var t=localStorage.getItem('dhandagrow_theme');var isDark=st==='dark'||(!st&&t==='dark');document.documentElement.classList.remove('light-theme');if(isDark){document.documentElement.classList.add('dark');document.documentElement.classList.remove('light');document.documentElement.dataset.siteTheme='dark';}else{document.documentElement.classList.remove('dark');document.documentElement.classList.add('light');document.documentElement.dataset.siteTheme='light';}}catch(e){}`,
           }}
         />
         <script

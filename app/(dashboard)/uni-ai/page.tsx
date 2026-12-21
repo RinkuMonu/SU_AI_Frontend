@@ -493,7 +493,10 @@ export default function UniAIPage() {
                 <Camera className="w-3.5 h-3.5 text-brand-purple" />
                 Scene Directions ({data.scenes.length} Scenes)
               </div>
-              <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+              <div
+                data-lenis-prevent
+                className="space-y-2 max-h-56 overflow-y-auto overscroll-contain pr-1 custom-scrollbar"
+              >
                 {data.scenes.map((scene: any, sIdx: number) => (
                   <div key={sIdx} className="bg-black/30 rounded-xl p-2.5 border border-white/5 space-y-1 text-xs">
                     <div className="flex items-center justify-between text-[10px] text-text-muted font-semibold">
@@ -636,7 +639,10 @@ export default function UniAIPage() {
         </div>
 
         {/* Session List matching Image 1: Clean text items (font-normal, larger text) */}
-        <div className="flex-1 overflow-y-auto px-2 pb-4 space-y-0.5 scrollbar-thin">
+        <div
+          data-lenis-prevent
+          className="flex-1 overflow-y-auto overscroll-contain px-2 pb-4 space-y-0.5 custom-scrollbar"
+        >
           {sessions.map((s) => (
             <div
               key={s.id}
@@ -827,7 +833,10 @@ export default function UniAIPage() {
           return (
             <div className="flex-1 flex flex-col justify-between overflow-hidden">
               {/* Message Stream */}
-              <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+              <div
+                data-lenis-prevent
+                className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6 space-y-6 custom-scrollbar"
+              >
                 {userMessages.map((msg) => (
                   <div
                     key={msg.id}

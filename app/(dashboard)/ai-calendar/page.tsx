@@ -1104,7 +1104,7 @@ export default function AICalendarPage() {
                     <span className="px-3 py-0.5 rounded-full bg-[#7c3aed] text-white text-[10px] sm:text-[11px] font-medium shadow-sm">
                       Today&apos;s Post
                     </span>
-                    <div className="flex items-center gap-2 text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                    <div className="flex items-center gap-2 text-slate-400 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300">
                       <button type="button" onClick={() => handleOpenScheduleForDay(selectedDay || 4)} className="hover:text-white hover:bg-white/10 rounded-lg cursor-pointer p-1.5 transition-all duration-200 hover:scale-110" title="Edit">
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
@@ -1140,7 +1140,7 @@ export default function AICalendarPage() {
                     <span className="px-3 py-0.5 rounded-full bg-[#9333ea] text-white text-[10px] sm:text-[11px] font-medium shadow-sm">
                       Reel
                     </span>
-                    <div className="flex items-center gap-2 text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                    <div className="flex items-center gap-2 text-slate-400 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300">
                       <button type="button" onClick={() => handleOpenScheduleForDay(selectedDay || 4)} className="hover:text-white hover:bg-white/10 rounded-lg cursor-pointer p-1.5 transition-all duration-200 hover:scale-110" title="Edit">
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
@@ -1176,7 +1176,7 @@ export default function AICalendarPage() {
                     <span className="px-3 py-0.5 rounded-full bg-[#db2777] text-white text-[10px] sm:text-[11px] font-medium shadow-sm">
                       Post
                     </span>
-                    <div className="flex items-center gap-2 text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                    <div className="flex items-center gap-2 text-slate-400 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300">
                       <button type="button" onClick={() => handleOpenScheduleForDay(selectedDay || 4)} className="hover:text-white hover:bg-white/10 rounded-lg cursor-pointer p-1.5 transition-all duration-200 hover:scale-110" title="Edit">
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
@@ -1217,7 +1217,7 @@ export default function AICalendarPage() {
                     <span className="px-3 py-0.5 rounded-full bg-[#7c3aed] text-white text-[10px] sm:text-[11px] font-medium shadow-sm">
                       Today&apos;s Post
                     </span>
-                    <div className="flex items-center gap-2 text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                    <div className="flex items-center gap-2 text-slate-400 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300">
                       <button type="button" onClick={() => handleOpenScheduleForDay(selectedDay || 4)} className="hover:text-white hover:bg-white/10 rounded-lg cursor-pointer p-1.5 transition-all duration-200 hover:scale-110" title="Edit">
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
@@ -1253,7 +1253,7 @@ export default function AICalendarPage() {
                     <span className="px-3 py-0.5 rounded-full bg-[#9333ea] text-white text-[10px] sm:text-[11px] font-medium shadow-sm">
                       Reel
                     </span>
-                    <div className="flex items-center gap-2 text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                    <div className="flex items-center gap-2 text-slate-400 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300">
                       <button type="button" onClick={() => handleOpenScheduleForDay(selectedDay || 4)} className="hover:text-white hover:bg-white/10 rounded-lg cursor-pointer p-1.5 transition-all duration-200 hover:scale-110" title="Edit">
                         <Pencil className="w-3.5 h-3.5" />
                       </button>
@@ -1459,7 +1459,10 @@ export default function AICalendarPage() {
               </Button>
             </div>
 
-            <div className="p-5 sm:p-6 space-y-4 max-h-[75vh] overflow-y-auto bg-[#081226]">
+            <div
+              data-lenis-prevent
+              className="p-5 sm:p-6 space-y-4 max-h-[75vh] overflow-y-auto overscroll-contain custom-scrollbar bg-[#081226]"
+            >
               {/* Quick Import from Library & Type Switcher */}
               <div>
                 {contents.length > 0 && (
@@ -1858,7 +1861,10 @@ export default function AICalendarPage() {
             </div>
 
             {/* Modal Body: Social Mock Preview */}
-            <div className="p-5 sm:p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+            <div
+              data-lenis-prevent
+              className="p-5 sm:p-6 space-y-4 max-h-[75vh] overflow-y-auto overscroll-contain custom-scrollbar"
+            >
               {/* Media Preview Box */}
               <div className="relative aspect-video sm:aspect-[16/10] rounded-2xl bg-black/60 overflow-hidden border border-border flex items-center justify-center">
                 {isReelContent(selectedItem) ? (
@@ -1995,7 +2001,10 @@ export default function AICalendarPage() {
               </Button>
             </div>
 
-            <div className="p-5 sm:p-6 space-y-6 max-h-[75vh] overflow-y-auto">
+            <div
+              data-lenis-prevent
+              className="p-5 sm:p-6 space-y-6 max-h-[75vh] overflow-y-auto overscroll-contain custom-scrollbar"
+            >
               {/* Generation Controls */}
               <div className="flex flex-col sm:flex-row gap-3">
                 <Input

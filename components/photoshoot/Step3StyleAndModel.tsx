@@ -263,10 +263,10 @@ export const Step3StyleAndModel: React.FC<Step3StyleAndModelProps> = ({
                       </div>
                     )}
 
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent pointer-events-none" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent pointer-events-none" />
 
                     <div className="absolute top-1.5 left-1.5">
-                      <span className="model-gender-badge px-1.5 py-0.5 rounded bg-black/70 backdrop-blur-md text-[9px] font-medium border border-white/10">
+                      <span className="model-gender-badge px-1.5 py-0.5 rounded bg-black/75 text-white backdrop-blur-md text-[9px] font-medium border border-white/15">
                         {model.gender === "male" ? "Male" : "Female"}
                       </span>
                     </div>
@@ -280,7 +280,7 @@ export const Step3StyleAndModel: React.FC<Step3StyleAndModelProps> = ({
                       </div>
                     )}
 
-                    <div className="absolute bottom-1.5 left-1.5 right-1.5">
+                    <div className="photo-overlay-caption absolute bottom-1.5 left-1.5 right-1.5">
                       <span className="text-xs font-normal text-white block leading-tight truncate">
                         {model.name}
                       </span>

@@ -21,14 +21,22 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    // 1. Read existing theme from localStorage
+    // 1. Read existing theme from localStorage, defaulting cleanly to light mode
     try {
-      const savedTheme = localStorage.getItem('dhandagrow_theme') as Theme | null;
-      if (savedTheme === 'light' || savedTheme === 'dark') {
-        setThemeState(savedTheme);
-        applyThemeClass(savedTheme);
+      if (localStorage.getItem('dhandagrow_default_light_v1') !== '1') {
+        localStorage.setItem('dhandagrow_theme', 'light');
+        localStorage.setItem('dhandagrow_site_theme', 'light');
+        localStorage.setItem('dhandagrow_default_light_v1', '1');
+      }
+      const siteTheme = localStorage.getItem('dhandagrow_site_theme');
+      const savedTheme = (siteTheme === 'light' || siteTheme === 'dark'
+        ? siteTheme
+        : localStorage.getItem('dhandagrow_theme')) as Theme | null;
+      if (savedTheme === 'dark') {
+        setThemeState('dark');
+        applyThemeClass('dark');
       } else {
-        // Default to light mode
+        setThemeState('light');
         applyThemeClass('light');
       }
     } catch {
@@ -53,6 +61,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     applyThemeClass(newTheme);
     try {
       localStorage.setItem('dhandagrow_theme', newTheme);
+      localStorage.setItem('dhandagrow_site_theme', newTheme);
+      document.documentElement.dataset.siteTheme = newTheme;
     } catch {}
   };
 

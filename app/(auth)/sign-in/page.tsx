@@ -47,7 +47,7 @@ export default function SignInPage() {
   };
 
   return (
-    <main className="min-h-screen w-full bg-[#070b19] text-white flex items-center justify-center p-4 sm:p-6 relative overflow-hidden">
+    <main className="portal-shell portal-auth min-h-screen w-full bg-[#070b19] text-white flex items-center justify-center p-4 sm:p-6 relative overflow-hidden">
       {/* Ambient Radial Glows */}
       <div className="absolute -top-40 -left-40 w-[520px] h-[520px] rounded-full bg-purple-600/25 blur-[150px] pointer-events-none" />
       <div className="absolute -bottom-40 -right-40 w-[520px] h-[520px] rounded-full bg-pink-600/20 blur-[150px] pointer-events-none" />

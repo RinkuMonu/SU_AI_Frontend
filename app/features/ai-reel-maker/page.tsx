@@ -268,10 +268,10 @@ export default function ReelMakerPage() {
               {/* Feature Value Pill Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-6 w-full max-w-2xl">
                 {[
-                  { label: 'Viral Hooks & 3-Scene Storyboard', icon: Clapperboard, bg: 'bg-pink-100 text-pink-600' },
-                  { label: 'Natural Regional & Hinglish Voices', icon: Mic2, bg: 'bg-purple-100 text-purple-600' },
-                  { label: 'Word-by-Word Kinetic Subtitles', icon: Subtitles, bg: 'bg-violet-100 text-violet-600' },
-                  { label: '1-Click Instagram & Facebook Export', icon: Share2, bg: 'bg-indigo-100 text-indigo-600' },
+                  { label: 'Viral Hooks & 3-Scene Storyboard', icon: Clapperboard, bg: 'bg-pink-100 text-pink-600 dark:bg-pink-500/20 dark:text-pink-300' },
+                  { label: 'Natural Regional & Hinglish Voices', icon: Mic2, bg: 'bg-purple-100 text-purple-600 dark:bg-purple-500/20 dark:text-purple-300' },
+                  { label: 'Word-by-Word Kinetic Subtitles', icon: Subtitles, bg: 'bg-violet-100 text-violet-600 dark:bg-violet-500/20 dark:text-violet-300' },
+                  { label: '1-Click Instagram & Facebook Export', icon: Share2, bg: 'bg-indigo-100 text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-300' },
                 ].map((item, idx) => {
                   const Icon = item.icon;
                   return (
@@ -310,7 +310,7 @@ export default function ReelMakerPage() {
 
                 <a 
                   href="#reel-formats-showcase" 
-                  className="inline-flex items-center justify-center min-h-12 sm:h-12 py-3 sm:py-0 px-5 sm:px-5 lg:px-3.5 xl:px-5 text-sm lg:text-xs xl:text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 hover:border-slate-300 rounded-full transition-colors text-center w-full sm:w-auto max-w-full whitespace-normal sm:whitespace-nowrap shrink-0"
+                  className="inline-flex items-center justify-center min-h-12 sm:h-12 py-3 sm:py-0 px-5 sm:px-5 lg:px-3.5 xl:px-5 text-sm lg:text-xs xl:text-sm font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-white/10 border border-slate-200 dark:border-white/15 hover:bg-slate-50 dark:hover:bg-white/15 hover:border-slate-300 rounded-full transition-colors text-center w-full sm:w-auto max-w-full whitespace-normal sm:whitespace-nowrap shrink-0"
                 >
                   <span>Watch Sample Reels</span>
                 </a>
@@ -396,10 +396,10 @@ export default function ReelMakerPage() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-        className="py-10 sm:py-14 bg-[#faf9f6] relative border-b border-pink-100/70"
+        className="py-10 sm:py-14 bg-[#faf9f6] relative border-b border-pink-100/70 dark:border-white/10"
       >
         <div 
-          className="absolute inset-0 pointer-events-none opacity-40"
+          className="absolute inset-0 pointer-events-none opacity-40 dark:opacity-10"
           style={{
             backgroundImage: `linear-gradient(to right, #f8e7ee 1px, transparent 1px), linear-gradient(to bottom, #f8e7ee 1px, transparent 1px)`,
             backgroundSize: '36px 36px'
@@ -415,7 +415,7 @@ export default function ReelMakerPage() {
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
             className="text-center mb-6 sm:mb-8"
           >
-            <span className="text-pink-600 font-bold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
+            <span className="text-pink-600 dark:text-pink-400 font-bold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
               Interactive Storyboard Simulator
             </span>
             <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[40px] font-bold text-slate-900 tracking-tight leading-tight">
@@ -496,10 +496,10 @@ export default function ReelMakerPage() {
               <div className="md:col-span-7 flex flex-col space-y-4 min-w-0">
                 
                 {/* Hook Callout */}
-                <div className="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-pink-500/10 via-purple-500/10 to-transparent border border-pink-200/80">
+                <div className="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-pink-500/10 via-purple-500/10 to-transparent border border-pink-200/80 dark:border-pink-500/25">
                   <div className="flex items-center gap-2 mb-1.5">
-                    <Flame className="w-4 h-4 text-pink-600 shrink-0" />
-                    <span className="text-[11px] sm:text-xs font-bold text-pink-700 uppercase tracking-wider">
+                    <Flame className="w-4 h-4 text-pink-600 dark:text-pink-400 shrink-0" />
+                    <span className="text-[11px] sm:text-xs font-bold text-pink-700 dark:text-pink-400 uppercase tracking-wider">
                       Opening Hook (First 3 Seconds)
                     </span>
                   </div>
@@ -517,22 +517,22 @@ export default function ReelMakerPage() {
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.3, delay: idx * 0.08 }}
                       whileHover={{ y: -3, x: 2 }}
-                      className="p-3.5 sm:p-4 rounded-xl bg-slate-50 border border-slate-100 flex items-start gap-3 sm:gap-3.5 hover:bg-white hover:shadow-xs transition-all"
+                      className="p-3.5 sm:p-4 rounded-xl bg-slate-50 border border-slate-100 flex items-start gap-3 sm:gap-3.5 hover:bg-white dark:hover:bg-[#1e293b] hover:shadow-xs transition-all"
                     >
-                      <div className="w-7 h-7 rounded-lg bg-pink-100 flex items-center justify-center shrink-0 mt-0.5">
-                        <span className="text-xs font-black text-pink-700">{idx + 1}</span>
+                      <div className="w-7 h-7 rounded-lg bg-pink-100 dark:bg-pink-500/20 dark:border dark:border-pink-500/30 flex items-center justify-center shrink-0 mt-0.5">
+                        <span className="text-xs font-black text-pink-700 dark:text-pink-300">{idx + 1}</span>
                       </div>
                       <div className="w-full min-w-0">
                         <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
                           <h4 className="text-[13px] sm:text-sm font-bold text-slate-900">{scene.title}</h4>
-                          <span className="text-[10px] sm:text-[11px] font-mono font-bold bg-slate-200/70 text-slate-700 px-2 py-0.5 rounded shrink-0">
+                          <span className="text-[10px] sm:text-[11px] font-mono font-bold bg-slate-200/70 dark:bg-white/10 text-slate-700 dark:text-slate-200 border border-transparent dark:border-white/15 px-2 py-0.5 rounded shrink-0">
                             {scene.timestamp}
                           </span>
                         </div>
                         <p className="text-[13px] sm:text-sm text-slate-500 leading-relaxed font-normal mb-2">
                           {scene.description}
                         </p>
-                        <span className="inline-block text-[11px] sm:text-xs font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-100/60 break-words max-w-full">
+                        <span className="inline-block text-[11px] sm:text-xs font-bold text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-500/15 px-2.5 py-0.5 rounded border border-purple-100/60 dark:border-purple-500/30 break-words max-w-full">
                           Text: {scene.onScreenText}
                         </span>
                       </div>
@@ -543,15 +543,15 @@ export default function ReelMakerPage() {
               </div>
 
               {/* Right: Caption, Hashtags & Action */}
-              <motion.div whileHover={{ y: -4 }} className="md:col-span-5 flex flex-col justify-between bg-[#fffdfa] border border-pink-100 rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-7 min-w-0">
+              <motion.div whileHover={{ y: -4 }} className="md:col-span-5 flex flex-col justify-between bg-[#fffdfa] border border-pink-100 dark:border-white/15 rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-7 min-w-0">
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                    <span className="text-[11px] sm:text-xs font-bold text-pink-600 uppercase tracking-wider">
+                    <span className="text-[11px] sm:text-xs font-bold text-pink-600 dark:text-pink-400 uppercase tracking-wider">
                       Auto-Generated Caption
                     </span>
                     <button
                       onClick={handleCopyCaption}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-pink-600 bg-white border border-slate-200 px-3 py-1 rounded-lg transition-colors cursor-pointer shrink-0"
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-pink-600 dark:hover:text-pink-400 bg-white border border-slate-200 px-3 py-1 rounded-lg transition-colors cursor-pointer shrink-0"
                     >
                       {copiedCaption ? (
                         <>
@@ -577,7 +577,7 @@ export default function ReelMakerPage() {
                     </span>
                     <div className="flex flex-wrap gap-1.5">
                       {activePreset.hashtags.map((tag, idx) => (
-                        <span key={idx} className="text-xs font-semibold text-pink-700 bg-pink-50 px-2.5 py-1 rounded-md border border-pink-100/70">
+                        <span key={idx} className="text-xs font-semibold text-pink-700 dark:text-pink-300 bg-pink-50 px-2.5 py-1 rounded-md border border-pink-100/70 dark:border-pink-500/30">
                           {tag}
                         </span>
                       ))}
@@ -585,7 +585,7 @@ export default function ReelMakerPage() {
                   </div>
                 </div>
 
-                <div className="pt-4 border-t border-pink-100 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-3">
+                <div className="pt-4 border-t border-pink-100 dark:border-white/15 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-3">
                   <div className="text-xs sm:text-[13px] text-slate-500 font-medium">
                     Ready to render in full HD?
                   </div>
@@ -625,7 +625,7 @@ export default function ReelMakerPage() {
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
             className="text-center mb-6 sm:mb-8"
           >
-            <span className="text-pink-600 font-bold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
+            <span className="text-pink-600 dark:text-pink-400 font-bold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
               Formats That Go Viral
             </span>
             <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[40px] font-bold text-slate-900 tracking-tight leading-tight">
@@ -666,7 +666,7 @@ export default function ReelMakerPage() {
                 title: 'Viral Hook + Flash Sale',
                 desc: 'Pattern-interrupting opening hook with bold kinetic text to stop fast-scrolling shoppers within the first 1.5 seconds.',
                 badge: '26.3K Likes',
-                badgeColor: 'bg-rose-100 text-rose-800 border-rose-200',
+                badgeColor: 'bg-rose-100 text-rose-800 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30',
                 cardHover: 'hover:border-rose-300 hover:shadow-rose-500/10',
                 topBar: 'from-rose-400 via-pink-500 to-orange-500',
                 glow: 'bg-rose-400/20',
@@ -676,7 +676,7 @@ export default function ReelMakerPage() {
                 title: 'Sizzling Culinary Teaser',
                 desc: 'Mouthwatering sensory close-ups paired with upbeat regional music to trigger instant weekend cravings and delivery orders.',
                 badge: '34.2K Likes',
-                badgeColor: 'bg-amber-100 text-amber-800 border-amber-200',
+                badgeColor: 'bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30',
                 cardHover: 'hover:border-amber-300 hover:shadow-amber-500/10',
                 topBar: 'from-amber-400 via-orange-500 to-yellow-500',
                 glow: 'bg-amber-400/20',
@@ -686,7 +686,7 @@ export default function ReelMakerPage() {
                 title: 'Gadget & Tech Teardown',
                 desc: 'Curiosity-driven comparisons, pricing reveals, and feature breakdowns that generate massive comment section debate.',
                 badge: '31.9K Likes',
-                badgeColor: 'bg-blue-100 text-blue-800 border-blue-200',
+                badgeColor: 'bg-blue-100 text-blue-800 border-blue-200 dark:bg-blue-500/15 dark:text-blue-300 dark:border-blue-500/30',
                 cardHover: 'hover:border-blue-300 hover:shadow-blue-500/10',
                 topBar: 'from-blue-400 via-indigo-500 to-sky-500',
                 glow: 'bg-blue-400/20',
@@ -696,7 +696,7 @@ export default function ReelMakerPage() {
                 title: 'Before & After Transformation',
                 desc: 'Social-proof transformations for salons, skincare, fitness, and home decor with high save and share velocity.',
                 badge: '41.5K Likes',
-                badgeColor: 'bg-purple-100 text-purple-800 border-purple-200',
+                badgeColor: 'bg-purple-100 text-purple-800 border-purple-200 dark:bg-purple-500/15 dark:text-purple-300 dark:border-purple-500/30',
                 cardHover: 'hover:border-purple-300 hover:shadow-purple-500/10',
                 topBar: 'from-purple-400 via-fuchsia-500 to-pink-500',
                 glow: 'bg-purple-400/20',
@@ -710,7 +710,7 @@ export default function ReelMakerPage() {
                 viewport={{ once: true, amount: 0.08 }}
                 transition={{ duration: 0.45, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
                 whileHover={{ y: -5, scale: 1.02 }}
-                className={`group relative overflow-hidden bg-[#faf9f6] hover:bg-white border border-pink-200/60 rounded-2xl p-5 sm:p-6 shadow-sm hover:shadow-xl transition-all duration-300 ease-out ${item.cardHover}`}
+                className={`group relative overflow-hidden bg-[#faf9f6] hover:bg-white dark:hover:bg-[#1b253d] border border-pink-200/60 dark:border-white/15 rounded-2xl p-5 sm:p-6 shadow-sm hover:shadow-xl transition-all duration-300 ease-out ${item.cardHover}`}
               >
                 <div className={`absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r ${item.topBar} opacity-55 group-hover:opacity-100 transition-opacity duration-300`} />
                 <div className={`absolute -top-12 -right-12 w-32 h-32 rounded-full blur-3xl opacity-30 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none ${item.glow}`} />
@@ -749,7 +749,7 @@ export default function ReelMakerPage() {
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
             className="text-center mb-8 sm:mb-10"
           >
-            <span className="text-violet-600 font-bold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
+            <span className="text-violet-600 dark:text-violet-400 font-bold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
               Studio Walkthrough
             </span>
             <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[40px] font-bold text-slate-900 tracking-tight leading-tight">
@@ -791,8 +791,8 @@ export default function ReelMakerPage() {
                 whileHover={{ y: -3, x: 3 }}
                 className="flex gap-4 sm:gap-5 items-start"
               >
-                <div className="flex-shrink-0 w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-pink-100 flex items-center justify-center shadow-xs">
-                  <span className="text-base sm:text-lg font-black text-pink-700">1</span>
+                <div className="flex-shrink-0 w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-pink-100 dark:bg-pink-500/20 dark:border dark:border-pink-500/30 flex items-center justify-center shadow-xs">
+                  <span className="text-base sm:text-lg font-black text-pink-700 dark:text-pink-300">1</span>
                 </div>
                 <div className="min-w-0">
                   <h3 className="text-base sm:text-lg font-bold text-slate-900 mb-1.5">
@@ -812,8 +812,8 @@ export default function ReelMakerPage() {
                 whileHover={{ y: -3, x: 3 }}
                 className="flex gap-4 sm:gap-5 items-start"
               >
-                <div className="flex-shrink-0 w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-violet-100 flex items-center justify-center shadow-xs">
-                  <span className="text-base sm:text-lg font-black text-violet-700">2</span>
+                <div className="flex-shrink-0 w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-violet-100 dark:bg-violet-500/20 dark:border dark:border-violet-500/30 flex items-center justify-center shadow-xs">
+                  <span className="text-base sm:text-lg font-black text-violet-700 dark:text-violet-300">2</span>
                 </div>
                 <div className="min-w-0">
                   <h3 className="text-base sm:text-lg font-bold text-slate-900 mb-1.5">
@@ -833,8 +833,8 @@ export default function ReelMakerPage() {
                 whileHover={{ y: -3, x: 3 }}
                 className="flex gap-4 sm:gap-5 items-start"
               >
-                <div className="flex-shrink-0 w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-emerald-100 flex items-center justify-center shadow-xs">
-                  <span className="text-base sm:text-lg font-black text-emerald-700">3</span>
+                <div className="flex-shrink-0 w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-500/20 dark:border dark:border-emerald-500/30 flex items-center justify-center shadow-xs">
+                  <span className="text-base sm:text-lg font-black text-emerald-700 dark:text-emerald-300">3</span>
                 </div>
                 <div className="min-w-0">
                   <h3 className="text-base sm:text-lg font-bold text-slate-900 mb-1.5">
@@ -1010,7 +1010,7 @@ export default function ReelMakerPage() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-        className="py-10 sm:py-14 bg-[#faf9f6] border-b border-pink-100/70"
+        className="py-10 sm:py-14 bg-[#faf9f6] border-b border-pink-100/70 dark:border-white/10"
       >
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           
@@ -1021,7 +1021,7 @@ export default function ReelMakerPage() {
             transition={{ duration: 0.5 }}
             className="text-center mb-6 sm:mb-8"
           >
-            <span className="text-pink-600 font-bold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
+            <span className="text-pink-600 dark:text-pink-400 font-bold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
               Reel Creation FAQs
             </span>
             <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[40px] font-bold text-slate-900 tracking-tight leading-tight">
@@ -1040,16 +1040,16 @@ export default function ReelMakerPage() {
                   viewport={{ once: true, amount: 0.08 }}
                   transition={{ duration: 0.4, delay: idx * 0.08 }}
                   whileHover={{ y: -3 }}
-                  className="bg-white border border-pink-200/60 rounded-2xl overflow-hidden transition-shadow shadow-xs"
+                  className="bg-white border border-pink-200/60 dark:border-white/15 rounded-2xl overflow-hidden transition-shadow shadow-xs"
                 >
                   <button
                     onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                    className="w-full p-4 sm:p-5 lg:p-6 text-left flex items-center justify-between gap-4 font-bold text-slate-900 hover:text-pink-600 transition-colors cursor-pointer"
+                    className="w-full p-4 sm:p-5 lg:p-6 text-left flex items-center justify-between gap-4 font-bold text-slate-900 hover:text-pink-600 dark:hover:text-pink-400 transition-colors cursor-pointer"
                   >
                     <span className="text-sm sm:text-base leading-snug">
                       {faq.q}
                     </span>
-                    <ChevronDown className={`w-5 h-5 text-pink-600 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
+                    <ChevronDown className={`w-5 h-5 text-pink-600 dark:text-pink-400 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
                   </button>
 
                   <AnimatePresence initial={false}>
@@ -1106,7 +1106,7 @@ export default function ReelMakerPage() {
               <Link href="/login/user" className="w-full sm:w-auto max-w-full">
                 <Button 
                   size="lg" 
-                  className="h-auto min-h-13 sm:min-h-14 py-3 px-5 sm:px-10 text-sm sm:text-base w-full sm:w-auto max-w-full whitespace-normal text-center font-bold rounded-full !text-purple-900 !bg-none !bg-white hover:!bg-slate-50 border-0 shadow-xl cursor-pointer"
+                  className="h-auto min-h-13 sm:min-h-14 py-3 px-5 sm:px-10 text-sm sm:text-base w-full sm:w-auto max-w-full whitespace-normal text-center font-bold rounded-full !text-purple-900 !bg-none bg-[#fefeff] hover:bg-slate-100 border-0 shadow-xl cursor-pointer"
                 >
                   <span>Generate Your First Reel Free</span>
                 </Button>

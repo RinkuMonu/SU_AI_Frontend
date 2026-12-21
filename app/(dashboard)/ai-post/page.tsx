@@ -491,7 +491,10 @@ export default function AiPostMakerPage() {
               </button>
             </div>
 
-            <div className="overflow-y-auto space-y-3 pr-1 flex-1">
+            <div
+              data-lenis-prevent
+              className="overflow-y-auto overscroll-contain space-y-3 pr-1 flex-1 custom-scrollbar"
+            >
               {history.length === 0 ? (
                 <div className="text-center py-10 text-xs sm:text-sm text-slate-400">
                   No posts generated yet. Create your first post to see it here!
