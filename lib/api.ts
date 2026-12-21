@@ -290,6 +290,11 @@ const CACHEABLE_GET_PATHS = [
   "/api/v1/businesses/me",
   "/api/v1/credits/me",
   "/api/v1/campaigns",
+  "/api/v1/analytics/overview",
+  "/api/v1/content",
+  "/api/v1/support/tickets",
+  "/api/v1/brands",
+  "/api/v1/brands/list",
 ];
 const GET_CACHE_TTL_MS = 4000;
 const inFlightGetRequests = new Map<string, Promise<any>>();
