@@ -84,62 +84,122 @@ export class ActivityService {
   }
 
   /**
-   * Fetch all recent activities aggregated from:
+   * Fetch all recent activities aggregated in parallel from:
    * 1. Backend content items (/api/v1/content)
-   * 2. Live Social account connections (Facebook, Instagram, LinkedIn)
-   * 3. Local activity history (AI photoshoot, Reels, Post maker, etc.)
+   * 2. Backend notifications (/api/v1/notifications — PPT, Reels, Photoshoot, Brand, Support)
+   * 3. Backend campaigns (/api/v1/campaigns)
+   * 4. Live Social account connections & Local activity history
    */
-  static async getAllRecentActivities(): Promise<UserActivityItem[]> {
+  static async getAllRecentActivities(forceRefresh: boolean = false): Promise<UserActivityItem[]> {
     const activities: UserActivityItem[] = [];
+    const reqConfig = forceRefresh ? { headers: { "Cache-Control": "no-cache" } } : undefined;
 
-    // 1. Fetch live content from backend
-    try {
-      const res = await api.get("/api/v1/content");
-      const contentItems = Array.isArray(res.data) 
-        ? res.data 
-        : Array.isArray(res.data?.data) 
-        ? res.data.data 
+    const [contentRes, notifRes, campaignRes] = await Promise.allSettled([
+      api.get("/api/v1/content", reqConfig),
+      api.get("/api/v1/notifications?page=1&limit=10&unread_only=false", reqConfig),
+      api.get("/api/v1/campaigns", reqConfig),
+    ]);
+
+    // 1. Live content from backend
+    if (contentRes.status === "fulfilled") {
+      const payload = contentRes.value.data;
+      const contentItems = Array.isArray(payload)
+        ? payload
+        : Array.isArray(payload?.data)
+        ? payload.data
+        : Array.isArray(payload?.items)
+        ? payload.items
+        : Array.isArray(payload?.contents)
+        ? payload.contents
         : [];
 
       for (const item of contentItems) {
         const plat = (item.platform || "ai").toLowerCase() as ActivityPlatform;
+        const ts = item.created_at || item.createdAt || item.updated_at || item.updatedAt || "";
         activities.push({
-          id: item._id || "cnt-" + Math.random(),
+          id: `cnt-${item.id || item._id || item.title || Math.random()}`,
           title: item.title || `Created ${item.type || "AI Post"}`,
-          description: item.caption 
+          description: item.caption
             ? (item.caption.length > 90 ? item.caption.substring(0, 90) + "..." : item.caption)
             : "Generated AI marketing post with caption and hashtags.",
           category: "content",
           platform: ["facebook", "instagram", "linkedin"].includes(plat) ? plat : "ai",
           status: item.status || "Completed",
-          timestamp: item.createdAt || item.updatedAt || new Date().toISOString(),
+          timestamp: ts,
           imageUrl: item.imageUrl || item.image_url || item.media_url,
           actionUrl: "/content",
         });
       }
-    } catch (e: any) {
-      if (e?.response?.status !== 401) {
-        console.warn("Could not fetch remote content activities:", e);
+    }
+
+    // 2. Live notifications (PPT, Reels, Photoshoot, Brand Kit, Support, Billing)
+    if (notifRes.status === "fulfilled") {
+      const notifList = Array.isArray(notifRes.value.data?.notifications)
+        ? notifRes.value.data.notifications
+        : [];
+      for (const n of notifList) {
+        const t = String(n.type || "").toLowerCase();
+        const category: ActivityCategory =
+          t.includes("ppt") || t.includes("reel") || t.includes("photoshoot") || t.includes("website")
+            ? "ai_generation"
+            : t.includes("post") || t.includes("calendar") || t.includes("festival")
+            ? "content"
+            : t.includes("social")
+            ? "social"
+            : "account";
+        activities.push({
+          id: `notif-${n.id}`,
+          title: n.title || "Platform Update",
+          description: n.message || "",
+          category,
+          platform: "ai",
+          status: t.includes("fail") ? "Draft" : "Completed",
+          timestamp: n.created_at || "",
+          actionUrl: n.action_url || "/notifications",
+        });
       }
     }
 
-    // 2. Check Facebook Live Connection
+    // 3. Live campaigns from backend
+    if (campaignRes.status === "fulfilled") {
+      const payload = campaignRes.value.data;
+      const campItems = Array.isArray(payload)
+        ? payload
+        : Array.isArray(payload?.campaigns)
+        ? payload.campaigns
+        : Array.isArray(payload?.data)
+        ? payload.data
+        : [];
+      for (const c of campItems.slice(0, 5)) {
+        activities.push({
+          id: `camp-${c.id || c._id}`,
+          title: c.name || c.title || "Marketing Campaign",
+          description: c.objective || c.description || "Campaign created in your workspace.",
+          category: "campaign",
+          platform: "general",
+          status: c.status === "active" ? "Active" : "Completed",
+          timestamp: c.created_at || c.createdAt || c.updated_at || "",
+          actionUrl: "/campaigns",
+        });
+      }
+    }
+
+    // 4. Social Connections (use savedAt if available, avoid fake current time)
     if (typeof window !== "undefined") {
       const fbCreds = FacebookService.getStoredCredentials();
       if (!fbCreds.isExpired && fbCreds.pageId && (fbCreds.pageAccessToken || fbCreds.userAccessToken)) {
         activities.push({
           id: "act-fb-connected",
           title: "Facebook Page Connected",
-          description: `Active Page: "${fbCreds.pageName || 'Facebook Page'}" (ID: ${fbCreds.pageId}). 24h auto-sync active.`,
+          description: `Active Page: "${fbCreds.pageName || 'Facebook Page'}" (ID: ${fbCreds.pageId}).`,
           category: "social",
           platform: "facebook",
           status: "Active",
-          timestamp: fbCreds.savedAt ? new Date(fbCreds.savedAt).toISOString() : new Date().toISOString(),
+          timestamp: fbCreds.savedAt ? new Date(fbCreds.savedAt).toISOString() : "",
           actionUrl: "/social-platforms/facebook",
         });
       }
 
-      // Check Instagram Live Connection
       const igCreds = InstagramService.getStoredCredentials();
       if (igCreds.accountId || igCreds.accessToken) {
         activities.push({
@@ -149,54 +209,19 @@ export class ActivityService {
           category: "social",
           platform: "instagram",
           status: "Active",
-          timestamp: new Date().toISOString(),
+          timestamp: (igCreds as { savedAt?: string | number }).savedAt
+            ? new Date((igCreds as { savedAt?: string | number }).savedAt as string | number).toISOString()
+            : "",
           actionUrl: "/social-platforms/instagram",
         });
       }
     }
 
-    // 3. Merge Local Activities
+    // 5. Merge Local Activities
     const local = this.getLocalActivities();
     activities.push(...local);
 
-    // 4. If list has very few items, add helpful default activities so new users have a lively timeline
-    if (activities.length < 3) {
-      const now = Date.now();
-      activities.push(
-        {
-          id: "default-1",
-          title: "AI Studio Initialized",
-          description: "Marketing engine & AI prompt models ready for generation.",
-          category: "ai_generation",
-          platform: "ai",
-          status: "Completed",
-          timestamp: new Date(now - 1000 * 60 * 35).toISOString(), // 35 mins ago
-          actionUrl: "/content?type=post",
-        },
-        {
-          id: "default-2",
-          title: "Brand Profile Created",
-          description: "Business profile and target audience preferences successfully configured.",
-          category: "account",
-          platform: "general",
-          status: "Completed",
-          timestamp: new Date(now - 1000 * 60 * 60 * 3).toISOString(), // 3 hours ago
-          actionUrl: "/settings",
-        },
-        {
-          id: "default-3",
-          title: "AI Photoshoot Ready",
-          description: "Upload product photos to instantly generate professional model shots.",
-          category: "ai_generation",
-          platform: "ai",
-          status: "Active",
-          timestamp: new Date(now - 1000 * 60 * 60 * 20).toISOString(), // 20 hours ago
-          actionUrl: "/ai-photoshoot",
-        }
-      );
-    }
-
-    // 5. Deduplicate by ID and sort descending by timestamp
+    // 6. Deduplicate by ID and sort descending by real timestamp
     const seen = new Set<string>();
     const unique: UserActivityItem[] = [];
 
@@ -207,7 +232,11 @@ export class ActivityService {
       }
     }
 
-    unique.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+    unique.sort((a, b) => {
+      const ta = a.timestamp ? new Date(a.timestamp).getTime() : 0;
+      const tb = b.timestamp ? new Date(b.timestamp).getTime() : 0;
+      return (Number.isNaN(tb) ? 0 : tb) - (Number.isNaN(ta) ? 0 : ta);
+    });
 
     return unique;
   }
