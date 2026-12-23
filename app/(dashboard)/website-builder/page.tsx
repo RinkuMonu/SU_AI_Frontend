@@ -45,6 +45,15 @@ import {
   WebsiteSection,
   WebsiteSectionItem
 } from "@/services/website-builder.service";
+import {
+  resolveSiteLayoutVariant,
+  getDesignSurfaceTokens,
+  detectSiteLanguageFromContent,
+  getSiteUiLabels,
+  renderDistinctHeroHtml,
+  LAYOUT_OPTIONS,
+  LayoutVariantId
+} from "@/lib/website-themes";
 
 /* -------------------------------------------------------------------------- */
 /*                               TYPE DEFINITIONS                             */
@@ -684,14 +693,31 @@ const generateHtmlFromJSON = (rawData: any): string => {
   const bName = escapeHtml(data.business_name || "My Business");
   const bCategory = data.business_category || "Business";
   const theme = data.theme || {};
+  const layoutVariant = resolveSiteLayoutVariant(
+    theme,
+    bCategory,
+    (data as any).template_id || "",
+    (data as any).template_name || ""
+  );
+  const tokens = getDesignSurfaceTokens(layoutVariant);
+  const siteLang = detectSiteLanguageFromContent(data);
+  const labels = getSiteUiLabels(siteLang);
+  const defaultFontByVariant: Record<LayoutVariantId, string> = {
+    dark_tech: "Inter",
+    editorial_luxury: "Playfair Display",
+    organic_earth: "Plus Jakarta Sans",
+    vibrant_bistro: "Poppins",
+    minimal_studio: "Outfit",
+    bold_commerce: "Montserrat",
+  };
   const primaryColor = theme.primary || theme.primary_color || "#4F46E5";
   const secondaryColor = theme.secondary || theme.secondary_color || "#4338CA";
   const accentColor = theme.accent || theme.accent_color || "#EC4899";
-  const fontFamily = theme.font || theme.font_family || "Outfit";
+  const fontFamily = theme.font || theme.font_family || defaultFontByVariant[layoutVariant] || "Outfit";
   const buttonColor = theme.button_color || theme.buttonColor || primaryColor;
   const buttonTextColor = theme.button_text_color || theme.buttonTextColor || "#ffffff";
   const buttonHoverColor = theme.button_hover || theme.buttonHoverColor || secondaryColor;
-  const buttonRadius = theme.button_radius || theme.buttonRadius || "0.75rem";
+  const buttonRadius = theme.button_radius || theme.buttonRadius || (layoutVariant === "editorial_luxury" ? "0.25rem" : layoutVariant === "organic_earth" ? "9999px" : "0.75rem");
 
   // Gather all available sections across all incoming pages
   const allIncomingSections: WebsiteSection[] = [];
@@ -714,12 +740,27 @@ const generateHtmlFromJSON = (rawData: any): string => {
     bCategory.toLowerCase().includes(w)
   );
   const serviceTabName = isRetail ? "Products" : "Services";
+  const servicePageId = "offerings";
 
-  // Guaranteed 4-page multi-page website model
+  const findPageByAliases = (aliases: string[], fallbackIndex?: number) => {
+    for (const a of aliases) {
+      const hit = existingPageMap.get(a.toLowerCase());
+      if (hit) return hit;
+    }
+    if (typeof fallbackIndex === "number" && pages[fallbackIndex]) {
+      return pages[fallbackIndex];
+    }
+    return undefined;
+  };
+
+  // Guaranteed 4-page multi-page website model with safe ASCII IDs for all scripts/languages
   const resolvedPages: { name: string; id: string; sections: WebsiteSection[] }[] = [];
 
   // 1. HOME PAGE
-  const rawHomePage = existingPageMap.get("home");
+  const rawHomePage = findPageByAliases(
+    ["home", "होम", "मुख्यपृष्ठ", "હોમ", "ਹੋਮ", "হোম", "முகப்பு", "హోమ్", "ಮುಖಪುಟ", "ഹോം"],
+    0
+  );
   let homeSections: WebsiteSection[] = [];
   if (rawHomePage?.sections?.length) {
     homeSections = rawHomePage.sections.filter((s: any) => s.type !== "navbar" && s.type !== "footer");
@@ -732,8 +773,8 @@ const generateHtmlFromJSON = (rawData: any): string => {
       type: "hero",
       title: `${bName}`,
       subtitle: `Discover unmatched craftsmanship, authentic dedication, and exquisite quality in every detail.`,
-      cta: "Explore Offerings",
-      secondary_cta: "Our Story"
+      cta: labels.exploreNow,
+      secondary_cta: labels.ourStory
     });
   }
 
@@ -915,10 +956,13 @@ const generateHtmlFromJSON = (rawData: any): string => {
     });
   }
 
-  resolvedPages.push({ name: "Home", id: "home", sections: homeSections });
+  resolvedPages.push({ name: rawHomePage?.name || "Home", id: "home", sections: homeSections });
 
   // 2. ABOUT PAGE
-  const rawAboutPage = existingPageMap.get("about");
+  const rawAboutPage = findPageByAliases(
+    ["about", "हमारे बारे में", "आमच्याबद्दल", "અમારા વિશે", "ਸਾਡੇ ਬਾਰੇ", "আমাদের সম্পর্কে", "எங்களைப் பற்றி", "మా గురించి", "ನಮ್ಮ ಬಗ್ಗೆ", "ഞങ്ങളെക്കുറിച്ച്", "hamare baare mein"],
+    pages.length >= 4 ? 1 : undefined
+  );
   let aboutSections: WebsiteSection[] = [];
   if (rawAboutPage?.sections?.length) {
     aboutSections = rawAboutPage.sections.filter((s: any) => s.type !== "navbar" && s.type !== "footer");
@@ -926,14 +970,14 @@ const generateHtmlFromJSON = (rawData: any): string => {
     const existingAbout = allIncomingSections.find((s: any) => ["about", "story"].includes(s.type));
     const aboutStory = existingAbout || {
       type: "about",
-      title: `Our Story & Mission`,
-      subtitle: `Dedicated to excellence in ${bCategory}`,
-      description: `At ${bName}, our journey is built upon a profound passion for excellence. We believe in delivering genuine value, personal attention, and memorable experiences for every customer who walks through our doors or visits us online.`
+      title: `${labels.aboutPrefix} — ${bName}`,
+      subtitle: `${bCategory}`,
+      description: `At ${bName}, our journey is built upon a profound passion for excellence. We believe in delivering genuine value, personal attention, and memorable experiences for every customer.`
     };
     const aboutFeatures = {
       type: "features",
-      title: "Our Guiding Values",
-      subtitle: "The principles that define our craft and customer experience",
+      title: labels.whyChooseUs,
+      subtitle: `${bName}`,
       items: [
         { title: "Authenticity & Care", description: "Every offering is created and handled with true dedication." },
         { title: "Customer Focused", description: "Your satisfaction and joy inspire everything we do." },
@@ -944,13 +988,13 @@ const generateHtmlFromJSON = (rawData: any): string => {
     aboutSections = [aboutStory, aboutFeatures];
     if (existingGallery) aboutSections.push(existingGallery);
   }
-  resolvedPages.push({ name: "About", id: "about", sections: aboutSections });
+  resolvedPages.push({ name: rawAboutPage?.name || labels.aboutHeading, id: "about", sections: aboutSections });
 
   // 3. SERVICES / PRODUCTS PAGE
-  const rawServicePage =
-    existingPageMap.get("services") ||
-    existingPageMap.get("products") ||
-    existingPageMap.get(serviceTabName.toLowerCase());
+  const rawServicePage = findPageByAliases(
+    ["services", "products", serviceTabName.toLowerCase(), "उत्पाद", "सेवाएं", "उत्पादने", "सेवा", "પ્રોડક્ટ્સ", "સેવાઓ", "ਉਤਪਾਦ", "ਸੇਵਾਵਾਂ", "পণ্য", "সেবাসমূহ", "தயாரிப்புகள்", "சேவைகள்", "ఉత్పత్తులు", "సేవలు", "ಉತ್ಪನ್ನಗಳು", "ಸೇವೆಗಳು", "ഉൽപ്പന്നങ്ങൾ", "സേവനങ്ങൾ", "menu", "catalog"],
+    pages.length >= 4 ? 2 : undefined
+  );
   let serviceSections: WebsiteSection[] = [];
   if (rawServicePage?.sections?.length) {
     serviceSections = rawServicePage.sections.filter((s: any) => s.type !== "navbar" && s.type !== "footer");
@@ -999,13 +1043,16 @@ const generateHtmlFromJSON = (rawData: any): string => {
     serviceSections = [prodSection, gallery];
   }
   resolvedPages.push({
-    name: serviceTabName,
-    id: serviceTabName.toLowerCase().replace(/[^a-z0-9]/g, "-"),
+    name: rawServicePage?.name || serviceTabName,
+    id: servicePageId,
     sections: serviceSections
   });
 
   // 4. CONTACT PAGE
-  const rawContactPage = existingPageMap.get("contact");
+  const rawContactPage = findPageByAliases(
+    ["contact", "संपर्क करें", "संपर्क", "संपर्क साधा", "સંપર્ક", "ਸੰਪਰਕ", "যোগাযোগ", "தொடர்பு", "సంప్రదించండి", "ಸಂಪರ್ಕಿಸಿ", "ബന്ധപ്പെടുക", "sampark karein"],
+    pages.length >= 4 ? 3 : undefined
+  );
   let contactSections: WebsiteSection[] = [];
   if (rawContactPage?.sections?.length) {
     contactSections = rawContactPage.sections.filter((s: any) => s.type !== "navbar" && s.type !== "footer");
@@ -1013,13 +1060,13 @@ const generateHtmlFromJSON = (rawData: any): string => {
     const existingContact = allIncomingSections.find((s: any) => s.type === "contact");
     const contactSec = existingContact || {
       type: "contact",
-      title: "Contact & Inquiries",
-      subtitle: `We are here to assist you. Get in touch with ${bName} today.`,
+      title: labels.contactTitle,
+      subtitle: `${bName}`,
       hours: "Monday - Saturday: 9:00 AM - 8:00 PM"
     };
     contactSections = [contactSec];
   }
-  resolvedPages.push({ name: "Contact", id: "contact", sections: contactSections });
+  resolvedPages.push({ name: rawContactPage?.name || labels.contactTitle, id: "contact", sections: contactSections });
 
   // Navigation tabs derived from guaranteed pages
   const navTabs = resolvedPages.map((p) => ({
@@ -1041,56 +1088,39 @@ const generateHtmlFromJSON = (rawData: any): string => {
       const sTitle = escapeHtml(rawTitle);
       const sSubtitle = escapeHtml(section.subtitle || "");
       const sDesc = escapeHtml(section.description || section.content || "");
-      const sectionId = rawTitle
-        ? `section-${rawTitle.replace(/[^a-zA-Z0-9]/g, "-").toLowerCase()}`
-        : `section-${sectionType}-${idx}`;
+      const asciiSlug = rawTitle
+        .replace(/[^a-zA-Z0-9]/g, "-")
+        .replace(/-+/g, "-")
+        .replace(/^-|-$/g, "")
+        .toLowerCase();
+      const sectionId = asciiSlug ? `section-${asciiSlug}` : `section-${sectionType}-${idx}`;
 
-      // 1. HERO SECTION
+      // 1. HERO SECTION (Distinct per layoutVariant)
       if (sectionType === "hero") {
         const heroImg = resolveImageUrl(section.image_url, bCategory, "hero", rawTitle, data.business_name, 1200, 700);
-
-        pageSectionsHtml += `
-          <section id="${sectionId}" class="relative bg-gradient-to-b from-gray-50/70 to-white py-10 sm:py-16 md:py-20 border-b border-gray-100 overflow-hidden">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-10 lg:gap-12 items-center">
-                <div class="text-center md:text-left">
-                  <span class="inline-block px-3 py-1 text-xs font-bold rounded-full bg-primary/10 text-primary mb-3 sm:mb-4 tracking-wider uppercase">${escapeHtml(bCategory)}</span>
-                  <h1 class="text-2xl sm:text-4xl md:text-5xl font-extrabold text-gray-900 leading-tight tracking-tight">
-                    <span class="block text-primary">${sTitle || bName}</span>
-                  </h1>
-                  ${sSubtitle || sDesc ? `<p class="mt-3 sm:mt-4 text-sm sm:text-base text-gray-600 leading-relaxed max-w-xl mx-auto md:mx-0">${sSubtitle || sDesc}</p>` : ""}
-                  <div class="mt-6 sm:mt-8 flex flex-wrap justify-center md:justify-start gap-3 sm:gap-4">
-                    <button type="button" onclick="switchWebsitePage('contact')" class="inline-flex items-center justify-center px-5 sm:px-7 py-2.5 sm:py-3 rounded-xl text-white font-semibold bg-primary hover:bg-secondary transition shadow-lg shadow-primary/25 text-xs sm:text-sm cursor-pointer">
-                      ${escapeHtml(section.cta || "Explore Now")}
-                    </button>
-                    ${
-                      section.secondary_cta
-                        ? `<button type="button" onclick="switchWebsitePage('about')" class="inline-flex items-center justify-center px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl font-semibold border border-gray-200 text-gray-700 bg-white hover:bg-gray-50 transition text-xs sm:text-sm cursor-pointer">${escapeHtml(section.secondary_cta)}</button>`
-                        : ""
-                    }
-                  </div>
-                  <div class="mt-6 pt-4 border-t border-gray-100 flex items-center justify-center md:justify-start gap-3 sm:gap-5 text-[11px] sm:text-xs text-gray-500 font-medium">
-                    <span class="flex items-center gap-1"><span class="text-amber-500 font-bold">★</span> 4.9/5 Rating</span>
-                    <span>•</span>
-                    <span class="flex items-center gap-1"><span class="text-emerald-500 font-bold">✓</span> Verified Quality</span>
-                    <span>•</span>
-                    <span class="flex items-center gap-1"><span class="text-primary font-bold">⚡</span> Prompt Service</span>
-                  </div>
-                </div>
-                <div class="relative rounded-2xl overflow-hidden shadow-xl border border-gray-100 aspect-video md:aspect-[4/3] bg-gray-100 max-h-96">
-                  <img src="${heroImg}" alt="${sTitle || bName}" class="w-full h-full object-cover transition duration-700 hover:scale-105" loading="eager" />
-                </div>
-              </div>
-            </div>
-          </section>
-        `;
+        pageSectionsHtml += renderDistinctHeroHtml({
+          variant: layoutVariant,
+          tokens,
+          sectionId,
+          bCategory: escapeHtml(bCategory),
+          bName,
+          sTitle,
+          sSubtitle,
+          sDesc,
+          ctaLabel: escapeHtml(section.cta || labels.exploreNow),
+          secondaryCta: section.secondary_cta ? escapeHtml(section.secondary_cta) : "",
+          heroImg,
+          labels,
+          aboutPageId: "about",
+          contactPageId: "contact",
+        });
       }
 
       // 1b. STATS / METRICS BAR
       else if (sectionType === "stats" || sectionType === "metrics") {
         const items = section.items || [];
         pageSectionsHtml += `
-          <section id="${sectionId}" class="py-8 sm:py-12 bg-gray-50/80 border-b border-gray-100">
+          <section id="${sectionId}" class="py-8 sm:py-12 ${tokens.sectionAltBgClass}">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
                 ${items
@@ -1099,10 +1129,10 @@ const generateHtmlFromJSON = (rawData: any): string => {
                     const lbl = escapeHtml(stat.label || stat.title || "Quality");
                     const desc = escapeHtml(stat.description || "");
                     return `
-                      <div class="p-4 sm:p-6 bg-white rounded-2xl border border-gray-100 text-center shadow-xs hover:border-primary/30 hover:shadow-md transition duration-300">
+                      <div class="p-4 sm:p-6 ${tokens.cardClass} ${tokens.cardRadiusClass} text-center transition duration-300">
                         <div class="text-2xl sm:text-3xl md:text-4xl font-black text-primary tracking-tight">${val}</div>
-                        <div class="mt-1 text-xs sm:text-sm font-bold text-gray-900">${lbl}</div>
-                        ${desc ? `<p class="mt-1 text-[11px] sm:text-xs text-gray-500 leading-snug">${desc}</p>` : ""}
+                        <div class="mt-1 text-xs sm:text-sm font-bold ${tokens.headingColorClass}">${lbl}</div>
+                        ${desc ? `<p class="mt-1 text-[11px] sm:text-xs ${tokens.mutedColorClass} leading-snug">${desc}</p>` : ""}
                       </div>
                     `;
                   })
@@ -1124,14 +1154,20 @@ const generateHtmlFromJSON = (rawData: any): string => {
         sectionType === "offerings"
       ) {
         const items = section.items || [];
+        const gridClass =
+          layoutVariant === "bold_commerce"
+            ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
+            : layoutVariant === "editorial_luxury"
+              ? "grid-cols-1 md:grid-cols-2 gap-8"
+              : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8";
         pageSectionsHtml += `
-          <section id="${sectionId}" class="py-12 sm:py-16 md:py-24 bg-gray-50/70 border-b border-gray-100">
+          <section id="${sectionId}" class="py-12 sm:py-16 md:py-24 ${tokens.sectionAltBgClass}">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div class="text-center max-w-3xl mx-auto">
-                <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight">${sTitle || "Featured Offerings"}</h2>
-                ${sSubtitle ? `<p class="mt-3 sm:mt-4 text-sm sm:text-base md:text-lg text-gray-600 leading-relaxed">${sSubtitle}</p>` : ""}
+              <div class="${layoutVariant === "minimal_studio" ? "max-w-3xl mb-10" : "text-center max-w-3xl mx-auto"}">
+                <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold ${tokens.headingColorClass} tracking-tight">${sTitle || labels.featuredOfferings}</h2>
+                ${sSubtitle ? `<p class="mt-3 sm:mt-4 text-sm sm:text-base md:text-lg ${tokens.mutedColorClass} leading-relaxed">${sSubtitle}</p>` : ""}
               </div>
-              <div class="mt-8 sm:mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+              <div class="mt-8 sm:mt-12 grid ${gridClass}">
                 ${items
                   .map((item: WebsiteSectionItem, itemIdx: number) => {
                     const itemTitle = escapeHtml(item.title || item.name || `Option ${itemIdx + 1}`);
@@ -1140,19 +1176,19 @@ const generateHtmlFromJSON = (rawData: any): string => {
                     const itemImg = resolveImageUrl(item.image_url, bCategory, sectionType, item.title || item.name, data.business_name, 600, 450);
 
                     return `
-                      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-xl hover:-translate-y-1 transition duration-300 flex flex-col">
-                        <div class="relative h-48 sm:h-56 bg-gray-100 overflow-hidden">
+                      <div class="${tokens.cardClass} ${tokens.cardRadiusClass} overflow-hidden transition duration-300 flex flex-col">
+                        <div class="relative h-48 sm:h-56 overflow-hidden ${tokens.isDark ? "bg-slate-900" : "bg-gray-100"}">
                           <img class="w-full h-full object-cover transition duration-500 hover:scale-105" src="${itemImg}" alt="${itemTitle}" loading="lazy" />
-                          ${itemPrice ? `<span class="absolute top-3 right-3 bg-white/95 backdrop-blur px-3 py-1 rounded-full text-xs font-bold text-primary shadow">${itemPrice}</span>` : ""}
+                          ${itemPrice ? `<span class="absolute top-3 right-3 ${tokens.isDark ? "bg-slate-950/90 text-white border border-white/15" : "bg-white/95 text-primary"} backdrop-blur px-3 py-1 rounded-full text-xs font-bold shadow">${itemPrice}</span>` : ""}
                         </div>
                         <div class="p-5 sm:p-6 flex-1 flex flex-col justify-between">
                           <div>
-                            <h3 class="text-lg sm:text-xl font-bold text-gray-900">${itemTitle}</h3>
-                            ${itemDesc ? `<p class="mt-2 text-xs sm:text-sm text-gray-600 leading-relaxed">${itemDesc}</p>` : ""}
+                            <h3 class="text-lg sm:text-xl font-bold ${tokens.headingColorClass}">${itemTitle}</h3>
+                            ${itemDesc ? `<p class="mt-2 text-xs sm:text-sm ${tokens.mutedColorClass} leading-relaxed">${itemDesc}</p>` : ""}
                           </div>
-                          <div class="mt-4 sm:mt-5 pt-4 border-t border-gray-50 flex items-center justify-between">
+                          <div class="mt-4 sm:mt-5 pt-4 border-t ${tokens.borderClass} flex items-center justify-between">
                             ${itemPrice ? `<span class="text-base sm:text-lg font-bold text-primary">${itemPrice}</span>` : `<span></span>`}
-                            <button onclick="alert('Inquiry for: ${itemTitle.replace(/'/g, "\\'")}')" class="px-4 py-2 text-xs font-semibold rounded-lg bg-primary/10 text-primary hover:bg-primary hover:text-white transition cursor-pointer">Select</button>
+                            <button onclick="switchWebsitePage('contact')" class="px-4 py-2 text-xs font-semibold rounded-lg ${tokens.isDark ? "bg-primary text-white" : "bg-primary/10 text-primary hover:bg-primary hover:text-white"} transition cursor-pointer">${labels.selectBtn}</button>
                           </div>
                         </div>
                       </div>
@@ -1169,11 +1205,11 @@ const generateHtmlFromJSON = (rawData: any): string => {
       else if (sectionType === "features" || sectionType === "services" || sectionType === "facilities") {
         const items = section.items || [];
         pageSectionsHtml += `
-          <section id="${sectionId}" class="py-12 sm:py-16 md:py-20 bg-white border-b border-gray-100">
+          <section id="${sectionId}" class="py-12 sm:py-16 md:py-20 ${tokens.sectionBaseBgClass}">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div class="text-center max-w-3xl mx-auto">
-                <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight">${sTitle || "Why Choose Us"}</h2>
-                ${sSubtitle ? `<p class="mt-3 sm:mt-4 text-sm sm:text-base md:text-lg text-gray-600">${sSubtitle}</p>` : ""}
+                <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold ${tokens.headingColorClass} tracking-tight">${sTitle || labels.whyChooseUs}</h2>
+                ${sSubtitle ? `<p class="mt-3 sm:mt-4 text-sm sm:text-base md:text-lg ${tokens.mutedColorClass}">${sSubtitle}</p>` : ""}
               </div>
               <div class="mt-8 sm:mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
                 ${items
@@ -1183,10 +1219,10 @@ const generateHtmlFromJSON = (rawData: any): string => {
                     const itemImg = item.image_url ? resolveImageUrl(item.image_url, bCategory, sectionType, item.title, data.business_name, 500, 320) : null;
 
                     return `
-                      <div class="p-6 sm:p-8 bg-gray-50/80 rounded-2xl border border-gray-100 hover:border-primary/30 transition duration-300">
-                        ${itemImg ? `<div class="mb-4 sm:mb-5 h-36 sm:h-44 rounded-xl overflow-hidden"><img src="${itemImg}" alt="${itemTitle}" class="w-full h-full object-cover" loading="lazy" /></div>` : `<div class="w-10 sm:w-12 h-10 sm:h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center font-bold text-base sm:text-lg mb-4 sm:mb-5">✓</div>`}
-                        <h3 class="text-lg sm:text-xl font-bold text-gray-900">${itemTitle}</h3>
-                        ${itemDesc ? `<p class="mt-2 sm:mt-3 text-xs sm:text-sm text-gray-600 leading-relaxed">${itemDesc}</p>` : ""}
+                      <div class="p-6 sm:p-8 ${tokens.cardClass} ${tokens.cardRadiusClass} transition duration-300">
+                        ${itemImg ? `<div class="mb-4 sm:mb-5 h-36 sm:h-44 rounded-xl overflow-hidden"><img src="${itemImg}" alt="${itemTitle}" class="w-full h-full object-cover" loading="lazy" /></div>` : `<div class="w-10 sm:w-12 h-10 sm:h-12 rounded-xl ${tokens.badgeClass} flex items-center justify-center font-bold text-base sm:text-lg mb-4 sm:mb-5">✓</div>`}
+                        <h3 class="text-lg sm:text-xl font-bold ${tokens.headingColorClass}">${itemTitle}</h3>
+                        ${itemDesc ? `<p class="mt-2 sm:mt-3 text-xs sm:text-sm ${tokens.mutedColorClass} leading-relaxed">${itemDesc}</p>` : ""}
                       </div>
                     `;
                   })
@@ -1201,11 +1237,11 @@ const generateHtmlFromJSON = (rawData: any): string => {
       else if (sectionType === "gallery" || sectionType === "portfolio") {
         const items = section.items || [];
         pageSectionsHtml += `
-          <section id="${sectionId}" class="py-12 sm:py-16 md:py-24 bg-gray-50 border-b border-gray-100">
+          <section id="${sectionId}" class="py-12 sm:py-16 md:py-24 ${tokens.sectionAltBgClass}">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div class="text-center max-w-3xl mx-auto">
-                <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight">${sTitle || "Visual Gallery"}</h2>
-                ${sSubtitle ? `<p class="mt-3 sm:mt-4 text-sm sm:text-base md:text-lg text-gray-600">${sSubtitle}</p>` : ""}
+                <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold ${tokens.headingColorClass} tracking-tight">${sTitle || labels.visualGallery}</h2>
+                ${sSubtitle ? `<p class="mt-3 sm:mt-4 text-sm sm:text-base md:text-lg ${tokens.mutedColorClass}">${sSubtitle}</p>` : ""}
               </div>
               <div class="mt-8 sm:mt-12 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
                 ${items
@@ -1214,7 +1250,7 @@ const generateHtmlFromJSON = (rawData: any): string => {
                     const itemImg = resolveImageUrl(item.image_url, bCategory, "gallery", item.title || item.name, data.business_name, 600, 600);
 
                     return `
-                      <div class="relative group rounded-xl overflow-hidden aspect-square shadow-sm bg-gray-200">
+                      <div class="relative group ${tokens.cardRadiusClass} overflow-hidden aspect-square shadow-sm ${tokens.isDark ? "bg-slate-900 border border-white/10" : "bg-gray-200"}">
                         <img src="${itemImg}" alt="${itemTitle}" class="w-full h-full object-cover group-hover:scale-110 transition duration-500" loading="lazy" />
                         <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition duration-300 flex items-end p-2 sm:p-4">
                           <span class="text-white text-xs sm:text-sm font-semibold truncate">${itemTitle}</span>
@@ -1234,18 +1270,18 @@ const generateHtmlFromJSON = (rawData: any): string => {
         const aboutImg = resolveImageUrl(section.image_url, bCategory, "about", "workshop", data.business_name, 800, 600);
 
         pageSectionsHtml += `
-          <section id="${sectionId}" class="py-12 sm:py-16 md:py-24 bg-white border-b border-gray-100">
+          <section id="${sectionId}" class="py-12 sm:py-16 md:py-24 ${tokens.sectionBaseBgClass}">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 lg:gap-16 items-center">
-                <div>
-                  <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight">${sTitle || `About ${bName}`}</h2>
+                <div class="${layoutVariant === "organic_earth" ? "lg:order-2" : ""}">
+                  <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold ${tokens.headingColorClass} tracking-tight">${sTitle || `${labels.aboutPrefix} ${bName}`}</h2>
                   ${sSubtitle ? `<p class="mt-2 sm:mt-3 text-base sm:text-lg font-medium text-primary">${sSubtitle}</p>` : ""}
-                  <div class="mt-4 sm:mt-6 text-gray-600 space-y-3 sm:space-y-4 text-sm sm:text-base leading-relaxed">
-                    <p>${sDesc || `At ${bName}, we are dedicated to providing the highest quality ${escapeHtml(bCategory)} offerings. We strive for excellence, personal care, and customer satisfaction.`}</p>
+                  <div class="mt-4 sm:mt-6 ${tokens.mutedColorClass} space-y-3 sm:space-y-4 text-sm sm:text-base leading-relaxed">
+                    <p>${sDesc || `${bName} — ${escapeHtml(bCategory)}.`}</p>
                   </div>
                 </div>
-                <div class="mt-4 sm:mt-8 lg:mt-0">
-                  <div class="relative rounded-2xl overflow-hidden shadow-xl sm:shadow-2xl">
+                <div class="mt-4 sm:mt-8 lg:mt-0 ${layoutVariant === "organic_earth" ? "lg:order-1" : ""}">
+                  <div class="relative ${tokens.cardRadiusClass} overflow-hidden shadow-xl sm:shadow-2xl border ${tokens.borderClass}">
                     <img class="w-full h-56 sm:h-72 md:h-96 object-cover" src="${aboutImg}" alt="${sTitle || bName}" loading="lazy" />
                   </div>
                 </div>
@@ -1263,17 +1299,17 @@ const generateHtmlFromJSON = (rawData: any): string => {
         const hours = escapeHtml(section.hours || data.hours || "");
 
         pageSectionsHtml += `
-          <section id="${sectionId}" class="py-12 sm:py-16 md:py-24 bg-white border-b border-gray-100">
+          <section id="${sectionId}" class="py-12 sm:py-16 md:py-24 ${tokens.sectionBaseBgClass}">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div class="text-center max-w-2xl mx-auto mb-8 sm:mb-12">
-                <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-gray-900">${sTitle || "Contact & Inquiries"}</h2>
-                <p class="mt-2 sm:mt-3 text-sm sm:text-base md:text-lg text-gray-600">${sSubtitle || sDesc || `Reach out to ${bName}. We look forward to serving you.`}</p>
+                <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold ${tokens.headingColorClass}">${sTitle || labels.contactTitle}</h2>
+                <p class="mt-2 sm:mt-3 text-sm sm:text-base md:text-lg ${tokens.mutedColorClass}">${sSubtitle || sDesc || bName}</p>
               </div>
-              <div class="max-w-xl mx-auto bg-gray-50 p-6 sm:p-8 rounded-2xl border border-gray-100 shadow-sm">
+              <div class="max-w-xl mx-auto ${tokens.cardClass} p-6 sm:p-8 ${tokens.cardRadiusClass}">
                 ${
                   address || phone || email || hours
                     ? `
-                  <div class="space-y-2 sm:space-y-3 mb-6 text-xs sm:text-sm text-gray-700">
+                  <div class="space-y-2 sm:space-y-3 mb-6 text-xs sm:text-sm ${tokens.mutedColorClass}">
                     ${address ? `<p class="flex items-center gap-2"><span class="font-bold text-primary">Location:</span> ${address}</p>` : ""}
                     ${phone ? `<p class="flex items-center gap-2"><span class="font-bold text-primary">Phone:</span> ${phone}</p>` : ""}
                     ${email ? `<p class="flex items-center gap-2"><span class="font-bold text-primary">Email:</span> ${email}</p>` : ""}
@@ -1282,20 +1318,20 @@ const generateHtmlFromJSON = (rawData: any): string => {
                 `
                     : ""
                 }
-                <form onsubmit="event.preventDefault(); alert('Message sent successfully!');" class="space-y-3 sm:space-y-4">
+                <form onsubmit="event.preventDefault(); alert('${labels.sentAlert.replace(/'/g, "\\'")}');" class="space-y-3 sm:space-y-4">
                   <div>
-                    <label class="block text-xs font-semibold text-gray-700 mb-1">Your Name</label>
-                    <input type="text" required placeholder="Full Name" class="w-full px-3.5 py-2.5 rounded-lg border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary" />
+                    <label class="block text-xs font-semibold ${tokens.headingColorClass} mb-1">${labels.yourName}</label>
+                    <input type="text" required placeholder="${labels.yourName}" class="w-full px-3.5 py-2.5 rounded-lg border text-sm ${tokens.inputClass} focus:outline-none focus:ring-2 focus:ring-primary" />
                   </div>
                   <div>
-                    <label class="block text-xs font-semibold text-gray-700 mb-1">Email / Phone</label>
-                    <input type="text" required placeholder="contact@example.com" class="w-full px-3.5 py-2.5 rounded-lg border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary" />
+                    <label class="block text-xs font-semibold ${tokens.headingColorClass} mb-1">${labels.emailOrPhone}</label>
+                    <input type="text" required placeholder="contact@example.com" class="w-full px-3.5 py-2.5 rounded-lg border text-sm ${tokens.inputClass} focus:outline-none focus:ring-2 focus:ring-primary" />
                   </div>
                   <div>
-                    <label class="block text-xs font-semibold text-gray-700 mb-1">How can we help?</label>
-                    <textarea rows="3" required placeholder="Tell us what you need..." class="w-full px-3.5 py-2.5 rounded-lg border border-gray-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-primary"></textarea>
+                    <label class="block text-xs font-semibold ${tokens.headingColorClass} mb-1">${labels.howCanWeHelp}</label>
+                    <textarea rows="3" required placeholder="..." class="w-full px-3.5 py-2.5 rounded-lg border text-sm ${tokens.inputClass} focus:outline-none focus:ring-2 focus:ring-primary"></textarea>
                   </div>
-                  <button type="submit" class="w-full py-3 px-6 rounded-xl text-white font-semibold bg-primary hover:bg-secondary transition shadow-md text-sm sm:text-base cursor-pointer">Send Inquiry</button>
+                  <button type="submit" class="w-full py-3 px-6 rounded-xl text-white font-semibold bg-primary hover:bg-secondary transition shadow-md text-sm sm:text-base cursor-pointer">${labels.sendInquiry}</button>
                 </form>
               </div>
             </div>
@@ -1307,12 +1343,12 @@ const generateHtmlFromJSON = (rawData: any): string => {
       else if (sectionType === "testimonials" || sectionType === "reviews") {
         const items = section.items || [];
         pageSectionsHtml += `
-          <section id="${sectionId}" class="py-12 sm:py-16 md:py-24 bg-gray-50/70 border-b border-gray-100">
+          <section id="${sectionId}" class="py-12 sm:py-16 md:py-24 ${tokens.sectionAltBgClass}">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div class="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
-                <span class="inline-block px-3 py-1 text-xs font-bold rounded-full bg-primary/10 text-primary mb-3 tracking-wider uppercase">Customer Love</span>
-                <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight">${sTitle || "What Our Customers Say"}</h2>
-                ${sSubtitle ? `<p class="mt-3 sm:mt-4 text-sm sm:text-base md:text-lg text-gray-600">${sSubtitle}</p>` : `<p class="mt-3 sm:mt-4 text-sm sm:text-base text-gray-600">Hear directly from clients who trust ${bName} every day.</p>`}
+                <span class="inline-block px-3 py-1 text-xs font-bold rounded-full ${tokens.badgeClass} mb-3 tracking-wider uppercase">${labels.trustedLabel}</span>
+                <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold ${tokens.headingColorClass} tracking-tight">${sTitle || labels.trustedLabel}</h2>
+                ${sSubtitle ? `<p class="mt-3 sm:mt-4 text-sm sm:text-base md:text-lg ${tokens.mutedColorClass}">${sSubtitle}</p>` : ""}
               </div>
               <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
                 ${items
@@ -1320,25 +1356,25 @@ const generateHtmlFromJSON = (rawData: any): string => {
                     const ratingNum = item.rating || 5;
                     const stars = "★".repeat(ratingNum) + "☆".repeat(Math.max(0, 5 - ratingNum));
                     const authorName = escapeHtml(item.name || item.author || `Client ${i + 1}`);
-                    const authorRole = escapeHtml(item.role || item.title || "Verified Customer");
-                    const quoteText = escapeHtml(item.quote || item.text || item.description || "Outstanding quality and service!");
+                    const authorRole = escapeHtml(item.role || item.title || labels.trustedLabel);
+                    const quoteText = escapeHtml(item.quote || item.text || item.description || "");
                     const initial = authorName.charAt(0).toUpperCase();
 
                     return `
-                      <div class="bg-white p-6 sm:p-8 rounded-2xl border border-gray-100 shadow-xs hover:shadow-xl hover:-translate-y-1 transition duration-300 flex flex-col justify-between">
+                      <div class="${tokens.cardClass} p-6 sm:p-8 ${tokens.cardRadiusClass} transition duration-300 flex flex-col justify-between">
                         <div>
                           <div class="flex items-center gap-1 text-amber-400 text-sm sm:text-base mb-4 tracking-wider">
                             ${stars}
                           </div>
-                          <p class="text-xs sm:text-sm text-gray-700 leading-relaxed italic">"${quoteText}"</p>
+                          <p class="text-xs sm:text-sm ${tokens.mutedColorClass} leading-relaxed italic">"${quoteText}"</p>
                         </div>
-                        <div class="mt-6 pt-4 border-t border-gray-50 flex items-center gap-3">
-                          <div class="w-10 h-10 rounded-full bg-primary/10 text-primary font-extrabold flex items-center justify-center text-sm shadow-xs">
+                        <div class="mt-6 pt-4 border-t ${tokens.borderClass} flex items-center gap-3">
+                          <div class="w-10 h-10 rounded-full ${tokens.badgeClass} font-extrabold flex items-center justify-center text-sm">
                             ${initial}
                           </div>
                           <div>
-                            <h4 class="text-xs sm:text-sm font-bold text-gray-900">${authorName}</h4>
-                            <p class="text-[11px] sm:text-xs text-gray-500">${authorRole}</p>
+                            <h4 class="text-xs sm:text-sm font-bold ${tokens.headingColorClass}">${authorName}</h4>
+                            <p class="text-[11px] sm:text-xs ${tokens.mutedColorClass}">${authorRole}</p>
                           </div>
                         </div>
                       </div>
@@ -1355,25 +1391,24 @@ const generateHtmlFromJSON = (rawData: any): string => {
       else if (sectionType === "faq" || sectionType === "faqs") {
         const items = section.items || [];
         pageSectionsHtml += `
-          <section id="${sectionId}" class="py-12 sm:py-16 md:py-24 bg-white border-b border-gray-100">
+          <section id="${sectionId}" class="py-12 sm:py-16 md:py-24 ${tokens.sectionBaseBgClass}">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
               <div class="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
-                <span class="inline-block px-3 py-1 text-xs font-bold rounded-full bg-primary/10 text-primary mb-3 tracking-wider uppercase">Answers & Support</span>
-                <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold text-gray-900 tracking-tight">${sTitle || "Frequently Asked Questions"}</h2>
-                ${sSubtitle ? `<p class="mt-3 sm:mt-4 text-sm sm:text-base md:text-lg text-gray-600">${sSubtitle}</p>` : `<p class="mt-3 sm:mt-4 text-sm sm:text-base text-gray-600">Quick answers to common questions about our products and services.</p>`}
+                <h2 class="text-2xl sm:text-3xl md:text-4xl font-extrabold ${tokens.headingColorClass} tracking-tight">${sTitle || "FAQ"}</h2>
+                ${sSubtitle ? `<p class="mt-3 sm:mt-4 text-sm sm:text-base md:text-lg ${tokens.mutedColorClass}">${sSubtitle}</p>` : ""}
               </div>
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 max-w-5xl mx-auto">
                 ${items
                   .map((item: any, i: number) => {
-                    const question = escapeHtml(item.question || item.title || `Question ${i + 1}`);
+                    const question = escapeHtml(item.question || item.title || `Q${i + 1}`);
                     const answer = escapeHtml(item.answer || item.description || item.content || "");
                     return `
-                      <div class="p-5 sm:p-7 bg-gray-50/80 rounded-2xl border border-gray-100 hover:border-primary/40 hover:bg-white transition duration-200">
-                        <h3 class="text-sm sm:text-base font-bold text-gray-900 flex items-start gap-2.5">
+                      <div class="p-5 sm:p-7 ${tokens.cardClass} ${tokens.cardRadiusClass} transition duration-200">
+                        <h3 class="text-sm sm:text-base font-bold ${tokens.headingColorClass} flex items-start gap-2.5">
                           <span class="text-primary font-black shrink-0">Q.</span>
                           <span>${question}</span>
                         </h3>
-                        ${answer ? `<p class="mt-2.5 text-xs sm:text-sm text-gray-600 leading-relaxed pl-6">${answer}</p>` : ""}
+                        ${answer ? `<p class="mt-2.5 text-xs sm:text-sm ${tokens.mutedColorClass} leading-relaxed pl-6">${answer}</p>` : ""}
                       </div>
                     `;
                   })
@@ -1389,18 +1424,18 @@ const generateHtmlFromJSON = (rawData: any): string => {
         pageSectionsHtml += `
           <section id="${sectionId}" class="py-14 sm:py-20 bg-gradient-to-r from-gray-900 via-primary/95 to-gray-900 text-white relative overflow-hidden">
             <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-              <span class="inline-block px-3 py-1 text-xs font-bold rounded-full bg-white/10 text-white mb-3 sm:mb-4 tracking-wider uppercase border border-white/20">Get Started</span>
-              <h2 class="text-2xl sm:text-4xl md:text-5xl font-black tracking-tight">${sTitle || `Ready to experience ${bName}?`}</h2>
+              <span class="inline-block px-3 py-1 text-xs font-bold rounded-full bg-white/10 text-white mb-3 sm:mb-4 tracking-wider uppercase border border-white/20">${labels.getStarted}</span>
+              <h2 class="text-2xl sm:text-4xl md:text-5xl font-black tracking-tight">${sTitle || bName}</h2>
               <p class="mt-3 sm:mt-5 text-sm sm:text-base md:text-lg text-gray-200 max-w-2xl mx-auto leading-relaxed">
-                ${sSubtitle || sDesc || `Connect with us today for personalized solutions, orders, or consultations.`}
+                ${sSubtitle || sDesc || bCategory}
               </p>
               <div class="mt-8 flex flex-wrap justify-center gap-3 sm:gap-4">
                 <button type="button" onclick="switchWebsitePage('contact')" class="inline-flex items-center justify-center px-7 sm:px-9 py-3 sm:py-3.5 rounded-xl font-bold bg-white text-gray-900 hover:bg-gray-100 transition shadow-xl text-xs sm:text-sm cursor-pointer">
-                  ${escapeHtml(section.cta || "Contact Us Today")}
+                  ${escapeHtml(section.cta || labels.contactToday)}
                 </button>
                 ${
                   section.secondary_cta
-                    ? `<button type="button" onclick="switchWebsitePage('${serviceTabName.toLowerCase().replace(/[^a-z0-9]/g, "-")}')" class="inline-flex items-center justify-center px-6 sm:px-8 py-3 sm:py-3.5 rounded-xl font-bold border border-white/30 text-white hover:bg-white/10 transition text-xs sm:text-sm cursor-pointer">${escapeHtml(section.secondary_cta)}</button>`
+                    ? `<button type="button" onclick="switchWebsitePage('${servicePageId}')" class="inline-flex items-center justify-center px-6 sm:px-8 py-3 sm:py-3.5 rounded-xl font-bold border border-white/30 text-white hover:bg-white/10 transition text-xs sm:text-sm cursor-pointer">${escapeHtml(section.secondary_cta)}</button>`
                     : ""
                 }
               </div>
@@ -1412,10 +1447,10 @@ const generateHtmlFromJSON = (rawData: any): string => {
       // 10. GENERIC SECTION FALLBACK
       else {
         pageSectionsHtml += `
-          <section id="${sectionId}" class="py-12 sm:py-16 bg-white border-b border-gray-100">
+          <section id="${sectionId}" class="py-12 sm:py-16 ${tokens.sectionBaseBgClass}">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              ${sTitle ? `<h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900">${sTitle}</h2>` : ""}
-              ${sDesc ? `<p class="mt-3 sm:mt-4 text-sm sm:text-base text-gray-600 leading-relaxed">${sDesc}</p>` : ""}
+              ${sTitle ? `<h2 class="text-2xl sm:text-3xl font-extrabold ${tokens.headingColorClass}">${sTitle}</h2>` : ""}
+              ${sDesc ? `<p class="mt-3 sm:mt-4 text-sm sm:text-base ${tokens.mutedColorClass} leading-relaxed">${sDesc}</p>` : ""}
             </div>
           </section>
         `;
@@ -1431,7 +1466,7 @@ const generateHtmlFromJSON = (rawData: any): string => {
 
   return `
     <!DOCTYPE html>
-    <html lang="en">
+    <html lang="${siteLang === "hinglish" ? "en" : siteLang}">
     <head>
       <meta charset="UTF-8">
       <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1451,7 +1486,7 @@ const generateHtmlFromJSON = (rawData: any): string => {
         }
       </script>
       <style>
-        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=Lato:wght@300;400;700&family=Montserrat:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=Lato:wght@300;400;700&family=Montserrat:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Gujarati:wght@400;600;700&family=Noto+Sans+Gurmukhi:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap');
         
         :root {
           --primary-color: ${primaryColor};
@@ -1461,7 +1496,7 @@ const generateHtmlFromJSON = (rawData: any): string => {
           --btn-text: ${buttonTextColor};
           --btn-hover: ${buttonHoverColor};
           --btn-radius: ${buttonRadius};
-          --font-family: '${fontFamily}', sans-serif;
+          --font-family: '${fontFamily}', 'Noto Sans Devanagari', 'Noto Sans Gujarati', 'Noto Sans Gurmukhi', 'Noto Sans Bengali', 'Noto Sans Tamil', 'Noto Sans Telugu', 'Noto Sans Kannada', 'Noto Sans Malayalam', sans-serif;
         }
 
         html { scroll-behavior: smooth; }
@@ -1484,9 +1519,9 @@ const generateHtmlFromJSON = (rawData: any): string => {
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
       </style>
     </head>
-    <body class="bg-gray-50 text-gray-900 antialiased selection:bg-primary selection:text-white min-h-screen flex flex-col justify-between">
+    <body class="${tokens.bodyClass} antialiased selection:bg-primary selection:text-white min-h-screen flex flex-col justify-between" data-is-dark="${tokens.isDark ? "true" : "false"}">
       <!-- Navbar with Desktop Tabs and Mobile Toggle -->
-      <nav class="bg-white/95 backdrop-blur-md shadow-xs sticky top-0 z-50 border-b border-gray-100">
+      <nav class="${tokens.navClass} sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div class="flex justify-between h-16 sm:h-20 items-center">
             <!-- Brand Logo & Name side by side -->
@@ -1496,7 +1531,7 @@ const generateHtmlFromJSON = (rawData: any): string => {
                   ? `<img src="${logoUrl}" alt="${bName}" class="h-8 sm:h-10 w-auto object-contain rounded-md" />`
                   : `<div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-white font-extrabold text-sm sm:text-base bg-primary shadow-xs">${bName.charAt(0).toUpperCase()}</div>`
               }
-              <span class="text-base sm:text-xl font-extrabold text-gray-900 tracking-tight">${bName}</span>
+              <span class="text-base sm:text-xl font-extrabold ${tokens.headingColorClass} tracking-tight">${bName}</span>
             </div>
 
             <!-- Desktop Navigation Tabs (Hidden on mobile) -->
@@ -1505,21 +1540,19 @@ const generateHtmlFromJSON = (rawData: any): string => {
                 .filter((t) => t.id !== "contact")
                 .map(
                   (tab: any, idx: number) =>
-                    `<button type="button" onclick="switchWebsitePage('${tab.id}')" data-nav-id="${tab.id}" class="nav-tab-btn px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap ${
-                      idx === 0
-                        ? "text-primary bg-primary/10 font-bold"
-                        : "text-gray-600 hover:text-primary hover:bg-gray-50"
+                    `<button type="button" onclick="switchWebsitePage('${tab.id}')" data-nav-id="${tab.id}" data-active-cls="${tokens.navLinkClass}" data-inactive-cls="${tokens.navLinkInactiveClass}" class="nav-tab-btn px-3 py-2 text-xs sm:text-sm font-semibold transition cursor-pointer whitespace-nowrap ${
+                      idx === 0 ? tokens.navLinkClass : tokens.navLinkInactiveClass
                     }">${tab.name}</button>`
                 )
                 .join("")}
-              <button type="button" onclick="switchWebsitePage('contact')" data-nav-id="contact" class="nav-tab-btn ml-3 bg-primary text-white px-4 sm:px-5 py-2 rounded-xl font-bold hover:bg-secondary transition shadow-md shadow-primary/20 text-xs sm:text-sm whitespace-nowrap cursor-pointer">
-                Contact
+              <button type="button" onclick="switchWebsitePage('contact')" data-nav-id="contact" class="ml-3 bg-primary text-white px-4 sm:px-5 py-2 rounded-xl font-bold hover:bg-secondary transition shadow-md shadow-primary/20 text-xs sm:text-sm whitespace-nowrap cursor-pointer">
+                ${escapeHtml(navTabs.find((t) => t.id === "contact")?.name || labels.contactTitle)}
               </button>
             </div>
 
             <!-- Mobile Hamburger Toggle Button (Visible on mobile only) -->
             <div class="flex items-center md:hidden">
-              <button type="button" id="mobile-menu-btn" onclick="toggleMobileNavbar()" aria-label="Toggle navigation menu" class="p-2 rounded-lg text-gray-700 hover:text-primary hover:bg-gray-100 transition focus:outline-none cursor-pointer">
+              <button type="button" id="mobile-menu-btn" onclick="toggleMobileNavbar()" aria-label="Toggle navigation menu" class="p-2 rounded-lg ${tokens.mutedColorClass} hover:text-primary transition focus:outline-none cursor-pointer">
                 <svg id="hamburger-svg" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
                 </svg>
@@ -1532,14 +1565,12 @@ const generateHtmlFromJSON = (rawData: any): string => {
         </div>
 
         <!-- Mobile Dropdown Drawer -->
-        <div id="mobile-menu-dropdown" class="hidden md:hidden border-t border-gray-100 bg-white/98 backdrop-blur-md px-4 pt-2 pb-4 space-y-1 shadow-lg">
+        <div id="mobile-menu-dropdown" class="hidden md:hidden ${tokens.isDark ? "bg-[#0b1120] border-t border-white/10" : "border-t border-gray-100 bg-white/98"} backdrop-blur-md px-4 pt-2 pb-4 space-y-1 shadow-lg">
           ${navTabs
             .map(
               (tab: any, idx: number) =>
-                `<button type="button" onclick="switchWebsitePage('${tab.id}'); toggleMobileNavbar(false);" data-nav-id="${tab.id}" class="nav-tab-btn block w-full text-left px-3.5 py-2.5 rounded-lg text-sm font-semibold transition cursor-pointer ${
-                  idx === 0
-                    ? "text-primary bg-primary/10 font-bold"
-                    : "text-gray-700 hover:text-primary hover:bg-gray-50"
+                `<button type="button" onclick="switchWebsitePage('${tab.id}'); toggleMobileNavbar(false);" data-nav-id="${tab.id}" data-active-cls="${tokens.navLinkClass}" data-inactive-cls="${tokens.navLinkInactiveClass}" class="nav-tab-btn block w-full text-left px-3.5 py-2.5 text-sm font-semibold transition cursor-pointer ${
+                  idx === 0 ? tokens.navLinkClass : tokens.navLinkInactiveClass
                 }">${tab.name}</button>`
             )
             .join("")}
@@ -1550,7 +1581,7 @@ const generateHtmlFromJSON = (rawData: any): string => {
         ${pagesBodyHtml}
       </main>
 
-      <footer class="bg-gray-950 text-gray-400 border-t border-gray-800">
+      <footer class="${tokens.footerClass}">
         <div class="max-w-7xl mx-auto py-12 sm:py-16 px-4 sm:px-6 lg:px-8">
           <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-8 sm:gap-12 text-center sm:text-left">
             <div>
@@ -1558,21 +1589,21 @@ const generateHtmlFromJSON = (rawData: any): string => {
                 ${logoUrl ? `<img src="${logoUrl}" alt="${bName}" class="h-6 w-auto object-contain" />` : ""}
                 <h3 class="text-xl sm:text-2xl font-black text-white">${bName}</h3>
               </div>
-              <p class="text-xs sm:text-sm leading-relaxed">${escapeHtml(data.tagline || `Quality products and exceptional service tailored to you.`)}</p>
+              <p class="text-xs sm:text-sm leading-relaxed">${escapeHtml(data.tagline || bCategory)}</p>
             </div>
             <div>
-              <h4 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-white mb-3 sm:mb-4">Pages & Links</h4>
+              <h4 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-white mb-3 sm:mb-4">${labels.pagesAndLinks}</h4>
               <ul class="space-y-2 text-xs sm:text-sm">
                 ${navTabs.map((tab: any) => `<li><button type="button" onclick="switchWebsitePage('${tab.id}')" class="hover:text-white transition text-xs sm:text-sm cursor-pointer">${tab.name}</button></li>`).join("")}
               </ul>
             </div>
             <div class="sm:col-span-2 md:col-span-1">
-              <h4 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-white mb-3 sm:mb-4">About</h4>
-              <p class="text-xs sm:text-sm leading-relaxed">${bCategory ? `${bName} is your trusted ${escapeHtml(bCategory)}.` : `Dedicated to outstanding quality and customer satisfaction.`}</p>
+              <h4 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-white mb-3 sm:mb-4">${labels.aboutHeading}</h4>
+              <p class="text-xs sm:text-sm leading-relaxed">${bName} — ${escapeHtml(bCategory)}</p>
             </div>
           </div>
-          <div class="border-t border-gray-900 mt-8 sm:mt-12 pt-6 sm:pt-8 text-center text-xs text-gray-500">
-            &copy; ${new Date().getFullYear()} ${bName}. All rights reserved.
+          <div class="border-t border-white/10 mt-8 sm:mt-12 pt-6 sm:pt-8 text-center text-xs opacity-75">
+            &copy; ${new Date().getFullYear()} ${bName}. ${labels.allRightsReserved}
           </div>
         </div>
       </footer>
@@ -1598,6 +1629,7 @@ const generateHtmlFromJSON = (rawData: any): string => {
 
         function switchWebsitePage(targetId) {
           var cleanId = (targetId || 'home').toLowerCase().replace(/[^a-z0-9]/g, '-');
+          if (cleanId === 'products' || cleanId === 'services') cleanId = 'offerings';
           var views = document.querySelectorAll('.website-page-view');
           var targetView = document.getElementById('page-view-' + cleanId);
 
@@ -1609,7 +1641,6 @@ const generateHtmlFromJSON = (rawData: any): string => {
             views.forEach(function(v) { v.classList.add('hidden'); });
             targetView.classList.remove('hidden');
           } else {
-            // Keep first view visible and scroll to section anchor
             if (views.length > 0) {
               views.forEach(function(v, i) {
                 if (i === 0) v.classList.remove('hidden');
@@ -1622,19 +1653,19 @@ const generateHtmlFromJSON = (rawData: any): string => {
             }
           }
 
-          // Update active state on nav buttons (desktop and mobile)
           var buttons = document.querySelectorAll('.nav-tab-btn');
           buttons.forEach(function(btn) {
+            var act = (btn.getAttribute('data-active-cls') || 'text-primary bg-primary/10 font-bold').split(/\s+/).filter(Boolean);
+            var inact = (btn.getAttribute('data-inactive-cls') || 'text-gray-600').split(/\s+/).filter(Boolean);
             if (btn.getAttribute('data-nav-id') === cleanId) {
-              btn.classList.add('text-primary', 'bg-primary/10', 'font-bold');
-              btn.classList.remove('text-gray-600', 'text-gray-700', 'hover:bg-gray-50');
+              inact.forEach(function(c) { btn.classList.remove(c); });
+              act.forEach(function(c) { btn.classList.add(c); });
             } else {
-              btn.classList.remove('text-primary', 'bg-primary/10', 'font-bold');
-              btn.classList.add('text-gray-600', 'hover:bg-gray-50');
+              act.forEach(function(c) { btn.classList.remove(c); });
+              inact.forEach(function(c) { btn.classList.add(c); });
             }
           });
 
-          // Close mobile menu if open
           toggleMobileNavbar(false);
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -1754,7 +1785,7 @@ export default function WebsiteBuilderPage() {
 
   // Theme & Styling Customizer State
   const [showThemeModal, setShowThemeModal] = useState(false);
-  const [themeActiveTab, setThemeActiveTab] = useState<"colors" | "fonts" | "buttons">("colors");
+  const [themeActiveTab, setThemeActiveTab] = useState<"layout" | "colors" | "fonts" | "buttons">("layout");
 
   // Direct Theme Customization Handler
   const updateWebsiteTheme = useCallback((
@@ -1766,6 +1797,7 @@ export default function WebsiteBuilderPage() {
       button_color: string;
       button_text_color: string;
       button_radius: string;
+      layout_variant: LayoutVariantId;
     }>,
     label: string = "Theme Customization"
   ) => {
@@ -3715,6 +3747,15 @@ Shall I generate your custom website draft now?`;
                 {/* Customizer Tabs */}
                 <div className="flex items-center gap-1 bg-white/5 p-1 rounded-lg border border-white/10">
                   <button
+                    onClick={() => setThemeActiveTab("layout")}
+                    className={`px-2.5 py-1 text-xs font-semibold rounded-md transition cursor-pointer flex items-center gap-1 ${
+                      themeActiveTab === "layout" ? "bg-purple-600 text-white shadow-xs" : "text-gray-400 hover:text-white"
+                    }`}
+                  >
+                    <Layout className="w-3 h-3" />
+                    <span>Layout Style</span>
+                  </button>
+                  <button
                     onClick={() => setThemeActiveTab("colors")}
                     className={`px-2.5 py-1 text-xs font-semibold rounded-md transition cursor-pointer flex items-center gap-1 ${
                       themeActiveTab === "colors" ? "bg-purple-600 text-white shadow-xs" : "text-gray-400 hover:text-white"
@@ -3748,6 +3789,56 @@ Shall I generate your custom website draft now?`;
                   <X className="w-4 h-4" />
                 </button>
               </div>
+
+              {/* TAB 0: LAYOUT STYLE */}
+              {themeActiveTab === "layout" && (
+                <div className="space-y-3">
+                  <div className="text-xs text-gray-400">
+                    Switch between 6 completely different website architectures (Hero style, surface tone, card grid & typography).
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                    {LAYOUT_OPTIONS.map((opt) => {
+                      const activeLayout = resolveSiteLayoutVariant(
+                        generatedSiteData.theme,
+                        generatedSiteData.business_category || "",
+                        generatedSiteData.template_id || "",
+                        generatedSiteData.template_name || ""
+                      );
+                      const isActive = activeLayout === opt.id;
+                      return (
+                        <button
+                          key={opt.id}
+                          onClick={() =>
+                            updateWebsiteTheme(
+                              { layout_variant: opt.id, accent: opt.previewAccent },
+                              `${opt.label} Layout`
+                            )
+                          }
+                          className={`p-2.5 rounded-xl border text-left transition cursor-pointer flex flex-col gap-1.5 ${
+                            isActive
+                              ? "bg-purple-600/25 border-purple-500 shadow-xs"
+                              : "bg-white/5 hover:bg-white/10 border-white/10"
+                          }`}
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-bold text-white">{opt.label}</span>
+                            <span
+                              className="w-5 h-3.5 rounded border border-white/25 flex items-center justify-end p-0.5"
+                              style={{ backgroundColor: opt.previewBg }}
+                            >
+                              <span
+                                className="w-1.5 h-1.5 rounded-full"
+                                style={{ backgroundColor: opt.previewAccent }}
+                              />
+                            </span>
+                          </div>
+                          <span className="text-[10px] text-gray-400 leading-snug">{opt.desc}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
               {/* TAB 1: THEME COLORS */}
               {themeActiveTab === "colors" && (
