@@ -709,7 +709,7 @@ export default function BrandOffersPage() {
       {/* 1. Modal: Respond to Offer (Accept / Negotiate / Decline) */}
       {selectedOffer && actionType && (
         <Dialog open={!!actionType} onOpenChange={() => { setSelectedOffer(null); setActionType(null); }}>
-          <DialogContent className="bg-[#0e0f17] border-white/10 text-white max-w-md">
+          <DialogContent data-lenis-prevent className="bg-[#0e0f17] border-white/10 text-white max-w-md max-h-[90vh] overflow-y-auto overscroll-contain custom-scrollbar">
             <DialogHeader>
               <DialogTitle className="text-lg font-bold capitalize flex items-center gap-2">
                 {actionType === 'accept' && <CheckCircle2 className="w-5 h-5 text-emerald-400" />}
@@ -788,7 +788,7 @@ export default function BrandOffersPage() {
       {/* 2. Modal: Direct Chat between Business & Influencer */}
       {chatCampaign && (
         <Dialog open={!!chatCampaign} onOpenChange={() => setChatCampaign(null)}>
-          <DialogContent className="bg-[#08090d] border border-white/10 text-white max-w-6xl w-[96vw] h-[88vh] p-6 flex flex-col overflow-hidden rounded-2xl shadow-2xl">
+          <DialogContent data-lenis-prevent className="bg-[#08090d] border border-white/10 text-white max-w-6xl w-[96vw] h-[88vh] p-4 sm:p-6 flex flex-col overflow-hidden rounded-2xl shadow-2xl">
             {/* Top Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-white/10 gap-3 shrink-0 pr-10">
               <div className="flex items-center gap-3">
@@ -861,7 +861,7 @@ export default function BrandOffersPage() {
                   </div>
                 </div>
 
-                <div className="flex-1 overflow-y-auto p-2 space-y-2 custom-scrollbar">
+                <div data-lenis-prevent className="flex-1 overflow-y-auto overscroll-contain p-2 space-y-2 custom-scrollbar">
                   {offers.filter(c => {
                     const q = chatSearchQuery.toLowerCase();
                     const reqId = c.hiring_request_id || c.id || '';
@@ -998,7 +998,7 @@ export default function BrandOffersPage() {
                 </div>
 
                 {/* Chat Body */}
-                <div className="flex-1 overflow-y-auto p-4 space-y-3.5 custom-scrollbar bg-[#090a10]">
+                <div data-lenis-prevent className="flex-1 overflow-y-auto overscroll-contain p-4 space-y-3.5 custom-scrollbar bg-[#090a10]">
                   {chatGated ? (
                     <div className="h-full flex flex-col items-center justify-center text-center p-6 space-y-3">
                       <div className="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 shadow-lg">
@@ -1163,7 +1163,7 @@ export default function BrandOffersPage() {
       {/* 3. Modal: Agreement Preview & E-Signature with Seal */}
       {signCampaign && (
         <Dialog open={!!signCampaign} onOpenChange={() => setSignCampaign(null)}>
-          <DialogContent className="bg-[#0e0f17] border-white/10 text-white max-w-2xl max-h-[85vh] flex flex-col p-0 overflow-hidden">
+          <DialogContent data-lenis-prevent className="bg-[#0e0f17] border-white/10 text-white max-w-2xl max-h-[85vh] flex flex-col p-0 overflow-hidden">
             <DialogHeader className="p-5 border-b border-white/10 shrink-0">
               <DialogTitle className="text-base font-bold text-white flex items-center gap-2">
                 <FileText className="w-5 h-5 text-[#be32ff]" /> Bilateral Legal Agreement &amp; E-Sign
@@ -1173,7 +1173,7 @@ export default function BrandOffersPage() {
               </DialogDescription>
             </DialogHeader>
 
-            <div className="flex-1 overflow-y-auto p-5 space-y-4 custom-scrollbar text-xs">
+            <div data-lenis-prevent className="flex-1 overflow-y-auto overscroll-contain p-5 space-y-4 custom-scrollbar text-xs">
               {agreementLoading ? (
                 <div className="h-48 flex items-center justify-center">
                   <Loader2 className="w-7 h-7 animate-spin text-[#be32ff]" />
@@ -1232,7 +1232,7 @@ export default function BrandOffersPage() {
                   </div>
 
                   {/* Legal Clauses Extract */}
-                  <div className="space-y-2 p-3 rounded-xl bg-[#08090d] border border-white/5 max-h-48 overflow-y-auto custom-scrollbar">
+                  <div data-lenis-prevent className="space-y-2 p-3 rounded-xl bg-[#08090d] border border-white/5 max-h-48 overflow-y-auto overscroll-contain custom-scrollbar">
                     <span className="text-neutral-300 font-semibold block">Binding Legal Clauses ({agreementDetail.legal_clauses?.length || 3}):</span>
                     {agreementDetail.legal_clauses && agreementDetail.legal_clauses.length > 0 ? (
                       <div className="space-y-2">
@@ -1335,7 +1335,7 @@ export default function BrandOffersPage() {
       {/* 4. Modal: Submit Deliverables */}
       {deliverableCampaign && (
         <Dialog open={!!deliverableCampaign} onOpenChange={() => setDeliverableCampaign(null)}>
-          <DialogContent className="bg-[#0e0f17] border-white/10 text-white max-w-md">
+          <DialogContent data-lenis-prevent className="bg-[#0e0f17] border-white/10 text-white max-w-md max-h-[90vh] overflow-y-auto overscroll-contain custom-scrollbar">
             <DialogHeader>
               <DialogTitle className="text-base font-bold text-white flex items-center gap-2">
                 <Upload className="w-4 h-4 text-emerald-400" /> Submit Campaign Deliverables

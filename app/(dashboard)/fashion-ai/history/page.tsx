@@ -58,17 +58,17 @@ export default function FashionHistoryPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold text-white">Generation History</h1>
           <p className="text-text-muted mt-1">View your previous fashion generations</p>
         </div>
-        <div className="flex gap-2 bg-surface p-1 rounded-lg border border-border">
+        <div className="flex gap-2 bg-surface p-1 rounded-lg border border-border overflow-x-auto max-w-full self-start sm:self-auto">
           {(['all', 'photoshoot', 'tryon'] as const).map(t => (
             <button
               key={t}
               onClick={() => setFilter(t)}
-              className={`px-4 py-1.5 rounded-md text-sm transition-colors ${
+              className={`px-3.5 sm:px-4 py-1.5 rounded-md text-xs sm:text-sm whitespace-nowrap transition-colors cursor-pointer ${
                 filter === t 
                   ? "bg-brand-purple text-white" 
                   : "text-text-muted hover:text-white"
@@ -118,7 +118,7 @@ export default function FashionHistoryPage() {
                 
                 {/* Overlay Actions */}
                 {item.result_image_url && (
-                  <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3 backdrop-blur-sm">
+                  <div className="absolute inset-0 bg-black/60 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3 backdrop-blur-sm">
                     <button 
                       onClick={() => handleDownload(item.result_image_url!)}
                       className="p-2 bg-white/10 hover:bg-white/20 rounded-lg text-white transition-colors"

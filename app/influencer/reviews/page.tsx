@@ -232,7 +232,8 @@ export default function InfluencerReviewsPage() {
                   cy="32"
                   r={ringRadius}
                   fill="none"
-                  stroke="rgba(255,255,255,0.08)"
+                  stroke="currentColor"
+                  className="text-slate-200 dark:text-white/10"
                   strokeWidth="6"
                 />
                 <circle
@@ -264,7 +265,7 @@ export default function InfluencerReviewsPage() {
           </div>
           <div className="mt-3 flex items-baseline gap-2">
             <span className="text-3xl font-bold tracking-tight text-white">{totalReviews}</span>
-            <span className="text-xs text-emerald-300/80">Verified</span>
+            <span className="text-xs text-emerald-600 dark:text-emerald-300/80">Verified</span>
           </div>
           <p className="text-[11px] text-neutral-400 mt-3 flex items-center gap-1.5">
             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
@@ -411,7 +412,7 @@ export default function InfluencerReviewsPage() {
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#fc9a5d]/25 via-[#f0449b]/25 to-[#be32ff]/25 border border-white/10 flex items-center justify-center text-sm font-bold text-white shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#fc9a5d]/25 via-[#f0449b]/25 to-[#be32ff]/25 border border-white/10 flex items-center justify-center text-sm font-bold text-purple-900 dark:text-white shrink-0">
                       {initial}
                     </div>
                     <div className="min-w-0">

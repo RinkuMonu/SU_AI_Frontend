@@ -179,7 +179,7 @@ export default function AIImagePage() {
         )}
 
         <div className="space-y-6">
-          <section className="rounded-2xl bg-surface border border-border p-6 shadow-lg">
+          <section className="rounded-2xl bg-surface border border-border p-4 sm:p-6 shadow-lg">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-xl font-semibold text-white">
                 Prompt
@@ -200,7 +200,7 @@ export default function AIImagePage() {
             </div>
           </section>
 
-          <section className="rounded-2xl bg-surface border border-border p-6 shadow-lg">
+          <section className="rounded-2xl bg-surface border border-border p-4 sm:p-6 shadow-lg">
             <h2 className="text-xl font-semibold mb-2 text-white">
               Reference Images <span className="text-sm font-normal text-text-muted">(Optional)</span>
             </h2>
@@ -240,7 +240,7 @@ export default function AIImagePage() {
           </section>
 
           {generatedImage && (
-            <section className="rounded-2xl bg-surface border border-border p-6 shadow-lg animate-in fade-in zoom-in duration-300">
+            <section className="rounded-2xl bg-surface border border-border p-4 sm:p-6 shadow-lg animate-in fade-in zoom-in duration-300">
               <h2 className="text-xl font-semibold mb-5 text-white">
                 Generated Image
               </h2>
@@ -272,7 +272,7 @@ export default function AIImagePage() {
                     <CheckCircle2 className="w-5 h-5" /> {publishSuccessMessage}
                   </div>
                 ) : (
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                     <button
                       onClick={() => handlePublish('instagram')}
                       disabled={isPublishingInstagram || isPublishingFacebook || isPublishingLinkedIn}

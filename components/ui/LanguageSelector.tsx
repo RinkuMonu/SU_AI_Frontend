@@ -57,6 +57,7 @@ export function LanguageSelector({
     <div className={cn("relative notranslate", className)} ref={containerRef}>
       <button
         type="button"
+        suppressHydrationWarning
         onClick={() => setIsOpen(!isOpen)}
         aria-expanded={isOpen}
         aria-haspopup="listbox"

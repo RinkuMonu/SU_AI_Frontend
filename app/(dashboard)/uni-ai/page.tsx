@@ -204,6 +204,32 @@ export default function UniAIPage() {
     setMounted(true);
   }, []);
 
+  const isMongoId = (id: string) => /^[0-9a-fA-F]{24}$/.test(id || "");
+
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    agentService
+      .getSessions()
+      .then((serverSessions) => {
+        if (!active || !serverSessions || serverSessions.length === 0) return;
+        const mapped: ChatSession[] = serverSessions.map((s) => ({
+          id: s.id,
+          title: s.title || "New Chat",
+          messages: s.messages || [],
+          createdAt: s.created_at ? new Date(s.created_at) : new Date(),
+        }));
+        setSessions(mapped);
+        setActiveId((prevId) =>
+          mapped.some((m) => m.id === prevId) ? prevId : mapped[0].id
+        );
+      })
+      .catch((err) => console.warn("Failed to load UNI AI sessions:", err));
+    return () => {
+      active = false;
+    };
+  }, [user]);
+
   const activeSession = sessions.find((s) => s.id === activeId) ?? sessions[0];
 
   useEffect(() => {
@@ -224,7 +250,25 @@ export default function UniAIPage() {
     setInput("");
   };
 
+  const selectSession = async (id: string) => {
+    setActiveId(id);
+    if (!isMongoId(id)) return;
+    try {
+      const full = await agentService.getSession(id);
+      if (full?.messages) {
+        setSessions((prev) =>
+          prev.map((s) => (s.id === id ? { ...s, messages: full.messages } : s))
+        );
+      }
+    } catch (err) {
+      console.warn("Failed to load session detail:", err);
+    }
+  };
+
   const deleteSession = (id: string) => {
+    if (isMongoId(id)) {
+      agentService.deleteSession(id).catch(() => {});
+    }
     setSessions((prev) => {
       const updated = prev.filter((s) => s.id !== id);
       if (updated.length === 0) {
@@ -259,11 +303,12 @@ export default function UniAIPage() {
     const commandToSend = (overridePrompt ?? input).trim();
     if (!commandToSend || loading) return;
 
+    const sendingSessionId = activeId;
     const userMsg: Message = { id: Date.now().toString(), role: "user", content: commandToSend };
 
     setSessions((prev) =>
       prev.map((s) => {
-        if (s.id !== activeId) return s;
+        if (s.id !== sendingSessionId) return s;
         const isFirst = s.messages.filter((m) => m.role === "user").length === 0;
         return {
           ...s,
@@ -276,7 +321,8 @@ export default function UniAIPage() {
     setLoading(true);
 
     try {
-      const res = await agentService.sendCommand(userMsg.content);
+      const currentSessionId = isMongoId(sendingSessionId) ? sendingSessionId : undefined;
+      const res = await agentService.sendCommand(userMsg.content, currentSessionId);
 
       let aiContent = "";
       let customAction = res.action;
@@ -308,11 +354,18 @@ export default function UniAIPage() {
         data: res.data,
       };
 
+      const savedId = res.session_id || sendingSessionId;
+
       setSessions((prev) =>
         prev.map((s) =>
-          s.id !== activeId ? s : { ...s, messages: [...s.messages, aiMsg] }
+          s.id !== sendingSessionId
+            ? s
+            : { ...s, id: savedId, messages: [...s.messages, aiMsg] }
         )
       );
+      if (res.session_id && res.session_id !== sendingSessionId) {
+        setActiveId((cur) => (cur === sendingSessionId ? res.session_id! : cur));
+      }
     } catch (e: any) {
       const errMsg =
         e?.response?.data?.message ||
@@ -325,7 +378,7 @@ export default function UniAIPage() {
 
       setSessions((prev) =>
         prev.map((s) =>
-          s.id !== activeId
+          s.id !== sendingSessionId
             ? s
             : {
               ...s,
@@ -493,7 +546,10 @@ export default function UniAIPage() {
                 <Camera className="w-3.5 h-3.5 text-brand-purple" />
                 Scene Directions ({data.scenes.length} Scenes)
               </div>
-              <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+              <div
+                data-lenis-prevent
+                className="space-y-2 max-h-56 overflow-y-auto overscroll-contain pr-1 custom-scrollbar"
+              >
                 {data.scenes.map((scene: any, sIdx: number) => (
                   <div key={sIdx} className="bg-black/30 rounded-xl p-2.5 border border-white/5 space-y-1 text-xs">
                     <div className="flex items-center justify-between text-[10px] text-text-muted font-semibold">
@@ -636,11 +692,14 @@ export default function UniAIPage() {
         </div>
 
         {/* Session List matching Image 1: Clean text items (font-normal, larger text) */}
-        <div className="flex-1 overflow-y-auto px-2 pb-4 space-y-0.5 scrollbar-thin">
+        <div
+          data-lenis-prevent
+          className="flex-1 overflow-y-auto overscroll-contain px-2 pb-4 space-y-0.5 custom-scrollbar"
+        >
           {sessions.map((s) => (
             <div
               key={s.id}
-              onClick={() => setActiveId(s.id)}
+              onClick={() => selectSession(s.id)}
               style={s.id === activeId ? {
                 backgroundColor: "rgba(40, 18, 77, 0.55)",
               } : {}}
@@ -701,9 +760,9 @@ export default function UniAIPage() {
                 </div>
 
                 {/* Bottom Suggestions Chips & Input Bar matching Image 2 & Image 3 */}
-                <div className="w-full max-w-3xl mx-auto px-4 pb-6 space-y-4">
+                <div className="w-full max-w-3xl mx-auto px-2.5 sm:px-4 pb-5 sm:pb-6 space-y-4">
                   {/* Suggestion Chips */}
-                  <div className="flex flex-wrap items-center justify-center gap-2.5">
+                  <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
                     {[
                       "Diwali sale instagram post",
                       "Viral Reel Script (0-3s Hook)",
@@ -715,7 +774,7 @@ export default function UniAIPage() {
                         key={promptText}
                         type="button"
                         onClick={() => handleSend(promptText)}
-                        className="px-5 py-2.5 rounded-full bg-[#0c1630] hover:bg-[#152348] border border-[#1e2a4a] hover:border-[#8b5cf6]/50 text-slate-300 hover:text-white text-xs sm:text-sm font-normal transition-all cursor-pointer shadow-sm"
+                        className="px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-[#0c1630] hover:bg-[#152348] border border-[#1e2a4a] hover:border-[#8b5cf6]/50 text-slate-300 hover:text-white text-xs sm:text-sm font-normal transition-all cursor-pointer shadow-sm"
                       >
                         {promptText}
                       </button>
@@ -739,7 +798,7 @@ export default function UniAIPage() {
                   />
 
                   {/* Input Pill Bar matching Image 3 with fully clickable circular buttons */}
-                  <div className="flex items-center gap-2.5 bg-[#0c1630] border border-[#1e2a4a] focus-within:border-[#8b5cf6]/70 rounded-full px-4 py-2.5 shadow-2xl transition-all">
+                  <div className="w-full flex items-center gap-1.5 sm:gap-2.5 bg-[#0c1630] border border-[#1e2a4a] focus-within:border-[#8b5cf6]/70 rounded-full px-2.5 sm:px-4 py-1.5 sm:py-2.5 shadow-2xl transition-all overflow-hidden">
                     <button
                       type="button"
                       onClick={() => {
@@ -749,10 +808,10 @@ export default function UniAIPage() {
                           inputRef.current?.focus();
                         }
                       }}
-                      className="text-slate-400 hover:text-white transition-colors cursor-pointer shrink-0 ml-1 p-0.5"
+                      className="text-slate-400 hover:text-white transition-colors cursor-pointer shrink-0 ml-0.5 sm:ml-1 p-0.5"
                       title="Search / Focus input"
                     >
-                      <Search className="w-5 h-5" />
+                      <Search className="w-4 h-4 sm:w-5 sm:h-5" />
                     </button>
                     <input
                       ref={inputRef}
@@ -761,9 +820,9 @@ export default function UniAIPage() {
                       onChange={(e) => setInput(e.target.value)}
                       onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && handleSend()}
                       placeholder="Describe your prompt..."
-                      className="flex-1 min-w-0 bg-transparent border-none text-white placeholder:text-slate-500 outline-none text-sm sm:text-base font-normal px-2"
+                      className="w-0 flex-1 min-w-0 bg-transparent border-none text-white placeholder:text-slate-500 outline-none text-sm sm:text-base font-normal px-1 sm:px-2"
                     />
-                    <div className="flex items-center gap-1.5 shrink-0 pr-1.5">
+                    <div className="flex items-center gap-1 sm:gap-1.5 shrink-0 pr-0.5 sm:pr-1">
                       {/* Button 1: Mic */}
                       <button
                         type="button"
@@ -787,7 +846,7 @@ export default function UniAIPage() {
                             handleSend(templatePrompt);
                           }
                         }}
-                        className="w-9 h-9 rounded-full bg-[#1e2538] hover:bg-[#28324a] active:scale-95 text-slate-300 hover:text-white flex items-center justify-center transition-all cursor-pointer shrink-0"
+                        className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#1e2538] hover:bg-[#28324a] active:scale-95 text-slate-300 hover:text-white flex items-center justify-center transition-all cursor-pointer shrink-0"
                         title="Upload product image / Add prompt"
                       >
                         <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -809,7 +868,7 @@ export default function UniAIPage() {
                             handleSend(defaultMsg);
                           }
                         }}
-                        className="w-9 h-9 rounded-full bg-[#5225b8] hover:bg-[#6232cf] active:scale-95 text-white flex items-center justify-center transition-all cursor-pointer shrink-0 shadow-md shadow-purple-950/40 border border-[#7a49e6]/40"
+                        className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#5225b8] hover:bg-[#6232cf] active:scale-95 text-white flex items-center justify-center transition-all cursor-pointer shrink-0 shadow-md shadow-purple-950/40 border border-[#7a49e6]/40"
                         title="Send message"
                       >
                         <svg className="w-4 h-4 text-white fill-white ml-0.5" viewBox="0 0 24 24">
@@ -827,7 +886,10 @@ export default function UniAIPage() {
           return (
             <div className="flex-1 flex flex-col justify-between overflow-hidden">
               {/* Message Stream */}
-              <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+              <div
+                data-lenis-prevent
+                className="flex-1 overflow-y-auto overscroll-contain p-4 sm:p-6 space-y-6 custom-scrollbar"
+              >
                 {userMessages.map((msg) => (
                   <div
                     key={msg.id}
@@ -873,8 +935,8 @@ export default function UniAIPage() {
               </div>
 
               {/* Bottom Input Pill Bar for active stream */}
-              <div className="max-w-3xl mx-auto w-full px-4 pb-6 pt-2">
-                <div className="flex items-center gap-2.5 bg-[#0c1630] border border-[#1e2a4a] focus-within:border-[#8b5cf6]/70 rounded-full px-4 py-2.5 shadow-2xl transition-all">
+              <div className="max-w-3xl mx-auto w-full px-2.5 sm:px-4 pb-5 sm:pb-6 pt-2">
+                <div className="w-full flex items-center gap-1.5 sm:gap-2.5 bg-[#0c1630] border border-[#1e2a4a] focus-within:border-[#8b5cf6]/70 rounded-full px-2.5 sm:px-4 py-1.5 sm:py-2.5 shadow-2xl transition-all overflow-hidden">
                   <button
                     type="button"
                     onClick={() => {
@@ -882,10 +944,10 @@ export default function UniAIPage() {
                         handleSend();
                       }
                     }}
-                    className="text-slate-400 hover:text-white transition-colors cursor-pointer shrink-0 ml-1 p-0.5"
+                    className="text-slate-400 hover:text-white transition-colors cursor-pointer shrink-0 ml-0.5 sm:ml-1 p-0.5"
                     title="Search / Submit"
                   >
-                    <Search className="w-5 h-5" />
+                    <Search className="w-4 h-4 sm:w-5 sm:h-5" />
                   </button>
                   <input
                     type="text"
@@ -893,15 +955,15 @@ export default function UniAIPage() {
                     onChange={(e) => setInput(e.target.value)}
                     onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && handleSend()}
                     placeholder="Describe your prompt..."
-                    className="flex-1 bg-transparent border-none text-white placeholder:text-slate-500 outline-none text-base font-normal px-2"
+                    className="w-0 flex-1 min-w-0 bg-transparent border-none text-white placeholder:text-slate-500 outline-none text-sm sm:text-base font-normal px-1 sm:px-2"
                   />
-                  <div className="flex items-center gap-2 shrink-0 pr-1">
+                  <div className="flex items-center gap-1 sm:gap-2 shrink-0 pr-0.5 sm:pr-1">
                     {/* Button 1: Mic */}
                     <button
                       type="button"
                       onClick={startListening}
                       title={isListening ? "Listening..." : "Click to speak"}
-                      className={`w-9 h-9 rounded-full bg-[#1e2538] hover:bg-[#28324a] active:scale-95 flex items-center justify-center transition-all cursor-pointer shrink-0 ${isListening ? "bg-red-500/20 text-red-400 animate-pulse border border-red-500/40" : "text-slate-300 hover:text-white"
+                      className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#1e2538] hover:bg-[#28324a] active:scale-95 flex items-center justify-center transition-all cursor-pointer shrink-0 ${isListening ? "bg-red-500/20 text-red-400 animate-pulse border border-red-500/40" : "text-slate-300 hover:text-white"
                         }`}
                     >
                       <Mic className="w-4 h-4" />
@@ -919,7 +981,7 @@ export default function UniAIPage() {
                           handleSend(templatePrompt);
                         }
                       }}
-                      className="w-9 h-9 rounded-full bg-[#1e2538] hover:bg-[#28324a] active:scale-95 text-slate-300 hover:text-white flex items-center justify-center transition-all cursor-pointer shrink-0"
+                      className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#1e2538] hover:bg-[#28324a] active:scale-95 text-slate-300 hover:text-white flex items-center justify-center transition-all cursor-pointer shrink-0"
                       title="Upload product image / Add prompt"
                     >
                       <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -941,7 +1003,7 @@ export default function UniAIPage() {
                           handleSend(defaultMsg);
                         }
                       }}
-                      className="w-9 h-9 rounded-full bg-[#5225b8] hover:bg-[#6232cf] active:scale-95 text-white flex items-center justify-center transition-all cursor-pointer shrink-0 shadow-md shadow-purple-950/40 border border-[#7a49e6]/40"
+                      className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#5225b8] hover:bg-[#6232cf] active:scale-95 text-white flex items-center justify-center transition-all cursor-pointer shrink-0 shadow-md shadow-purple-950/40 border border-[#7a49e6]/40"
                       title="Send message"
                     >
                       <svg className="w-4 h-4 text-white fill-white ml-0.5" viewBox="0 0 24 24">

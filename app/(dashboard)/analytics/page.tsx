@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useMemo } from "react";
 import { analyticsService } from "@/services/analytics.service";
+import { useSiteTheme } from "@/components/theme/SiteThemeToggle";
 import { geminiAnalyticsService, GeminiVisualAnalytics } from "@/services/geminiAnalytics.service";
 import { AnalyticsData } from "@/types/analytics";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -112,6 +113,7 @@ function CustomPieTooltip({ active, payload }: any) {
 }
 
 export default function AnalyticsPage() {
+  const { siteDark } = useSiteTheme();
   const [data, setData] = useState<AnalyticsData | null>(null);
   const [range, setRange] = useState<Range>(30);
   const [loading, setLoading] = useState(true);
@@ -533,7 +535,7 @@ export default function AnalyticsPage() {
           <div className="grid gap-6 lg:grid-cols-12">
             {/* 1. Daily Activity Interactive Area Chart (8 Columns) */}
             <Card className="lg:col-span-8 bg-surface border-border">
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2">
                 <div>
                   <CardTitle className="text-white text-base font-semibold flex items-center gap-2">
                     <BarChart3 className="h-4 w-4 text-brand-purple" />
@@ -605,16 +607,16 @@ export default function AnalyticsPage() {
                           </linearGradient>
                         </defs>
 
-                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" vertical={false} />
+                        <CartesianGrid strokeDasharray="3 3" stroke={siteDark ? "rgba(255,255,255,0.06)" : "rgba(15,23,42,0.08)"} vertical={false} />
                         <XAxis
                           dataKey="date"
-                          stroke="#64748B"
+                          stroke={siteDark ? "#64748B" : "#475569"}
                           fontSize={11}
                           tickLine={false}
-                          axisLine={{ stroke: "rgba(255,255,255,0.1)" }}
+                          axisLine={{ stroke: siteDark ? "rgba(255,255,255,0.1)" : "rgba(15,23,42,0.12)" }}
                         />
                         <YAxis
-                          stroke="#64748B"
+                          stroke={siteDark ? "#64748B" : "#475569"}
                           fontSize={11}
                           tickLine={false}
                           axisLine={false}
@@ -767,11 +769,11 @@ export default function AnalyticsPage() {
                   <div className="h-[240px] w-full">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={channelBarData} layout="vertical" margin={{ top: 5, right: 20, left: 10, bottom: 5 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.06)" horizontal={false} />
-                        <XAxis type="number" stroke="#64748B" fontSize={11} tickLine={false} axisLine={false} />
-                        <YAxis dataKey="channel" type="category" stroke="#94A3B8" fontSize={11} tickLine={false} axisLine={false} width={80} />
+                        <CartesianGrid strokeDasharray="3 3" stroke={siteDark ? "rgba(255,255,255,0.06)" : "rgba(15,23,42,0.08)"} horizontal={false} />
+                        <XAxis type="number" stroke={siteDark ? "#64748B" : "#475569"} fontSize={11} tickLine={false} axisLine={false} />
+                        <YAxis dataKey="channel" type="category" stroke={siteDark ? "#94A3B8" : "#475569"} fontSize={11} tickLine={false} axisLine={false} width={80} />
                         <Tooltip
-                          cursor={{ fill: "rgba(255,255,255,0.03)" }}
+                          cursor={{ fill: siteDark ? "rgba(255,255,255,0.03)" : "rgba(15,23,42,0.04)" }}
                           content={({ active, payload }) => {
                             if (active && payload && payload.length) {
                               const d = payload[0].payload;
@@ -798,7 +800,7 @@ export default function AnalyticsPage() {
 
             {/* Daily Activity Matrix Log (7 Columns) */}
             <Card className="lg:col-span-7 bg-surface border-border">
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2">
                 <div>
                   <CardTitle className="text-white text-base font-semibold flex items-center gap-2">
                     <Activity className="h-4 w-4 text-brand-purple" />
@@ -812,7 +814,7 @@ export default function AnalyticsPage() {
               </CardHeader>
 
               <CardContent className="pt-2">
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto custom-scrollbar">
                   <table className="w-full text-xs text-left">
                     <thead>
                       <tr className="border-b border-border text-text-muted uppercase tracking-wider">
@@ -841,7 +843,7 @@ export default function AnalyticsPage() {
                                     {day.posts}
                                   </span>
                                 ) : (
-                                  <span className="text-white/20">—</span>
+                                  <span className="text-slate-400/50">—</span>
                                 )}
                               </td>
                               <td className="py-2.5 text-center">
@@ -850,7 +852,7 @@ export default function AnalyticsPage() {
                                     {day.reels}
                                   </span>
                                 ) : (
-                                  <span className="text-white/20">—</span>
+                                  <span className="text-slate-400/50">—</span>
                                 )}
                               </td>
                               <td className="py-2.5 text-center">
@@ -859,7 +861,7 @@ export default function AnalyticsPage() {
                                     {day.ai_generations}
                                   </span>
                                 ) : (
-                                  <span className="text-white/20">—</span>
+                                  <span className="text-slate-400/50">—</span>
                                 )}
                               </td>
                               <td className="py-2.5 text-right">

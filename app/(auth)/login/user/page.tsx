@@ -246,7 +246,8 @@ export default function LoginPage() {
   const router = useRouter();
   const { login, user, isLoading: isAuthLoading } = useAuth();
 
-  // Screen flow: "phone" -> "otp" -> "details"
+  // Auth mode ("login" | "signup") & Screen flow: "phone" -> "otp" -> "details"
+  const [authMode, setAuthMode] = useState<"login" | "signup">("login");
   const [step, setStep] = useState<"phone" | "otp" | "get_started" | "details">("phone");
 
   // Clear any stale profile-completion flag when arriving at the login page
@@ -319,6 +320,9 @@ export default function LoginPage() {
   const [profileEmail, setProfileEmail] = useState("");
   const [profileAvatarPreview, setProfileAvatarPreview] = useState<string>("");
   const [lastName, setLastName] = useState("");
+  const [firstNameError, setFirstNameError] = useState("");
+  const [lastNameError, setLastNameError] = useState("");
+  const [emailError, setEmailError] = useState("");
   const [detailsError, setDetailsError] = useState("");
   const [isSavingDetails, setIsSavingDetails] = useState(false);
   const [pendingDashboardRoute, setPendingDashboardRoute] = useState<string | undefined>(undefined);
@@ -380,6 +384,11 @@ export default function LoginPage() {
     const verParam = searchParams.get("verified");
     const phoneParam = searchParams.get("phone");
     const stepParam = searchParams.get("step");
+    const modeParam = searchParams.get("mode");
+
+    if (modeParam === "signup") {
+      setAuthMode("signup");
+    }
 
     if (stepParam === "get_started" || stepParam === "2") {
       setStep("get_started");
@@ -420,7 +429,7 @@ export default function LoginPage() {
     // Check if the user reached valid number length (e.g. 10 digits in India)
     const isReadyForAutoSend = validation.isValid && (countryCode === "+91" ? cleanNumber.length === 10 : cleanNumber.length >= 8);
 
-    if (isReadyForAutoSend && validation.e164 !== lastAutoSentPhoneRef.current && !isSendingOtp) {
+    if (authMode === "login" && isReadyForAutoSend && validation.e164 !== lastAutoSentPhoneRef.current && !isSendingOtp) {
       if (autoSendTimeoutRef.current) clearTimeout(autoSendTimeoutRef.current);
       autoSendTimeoutRef.current = setTimeout(() => {
         handleSendOtp(selectedChannel, validation.e164);
@@ -430,15 +439,36 @@ export default function LoginPage() {
     return () => {
       if (autoSendTimeoutRef.current) clearTimeout(autoSendTimeoutRef.current);
     };
-  }, [phone, countryCode, step, selectedChannel, isSendingOtp]);
+  }, [phone, countryCode, step, selectedChannel, isSendingOtp, authMode]);
 
   /**
    * Send OTP via SMS (Fast2SMS) or WhatsApp (MSG91)
    */
   const handleSendOtp = async (channel: OtpDeliveryChannel = "sms", targetE164?: string) => {
     setPhoneError("");
+    setFirstNameError("");
+    setLastNameError("");
+    setEmailError("");
     setError("");
     setOtpError("");
+    setSuccessMsg("");
+
+    let hasSignupFieldErr = false;
+    if (authMode === "signup") {
+      if (!firstName.trim() || firstName.trim().length < 2) {
+        setFirstNameError("Enter first name (min 2 chars)");
+        hasSignupFieldErr = true;
+      }
+      if (!lastName.trim()) {
+        setLastNameError("Enter last name");
+        hasSignupFieldErr = true;
+      }
+      const trimmedEmail = profileEmail.trim().toLowerCase();
+      if (trimmedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+        setEmailError("Please enter a valid email address");
+        hasSignupFieldErr = true;
+      }
+    }
 
     const validation = validatePhoneNumber(countryCode, phone);
     const e164 = targetE164 || (validation.isValid ? validation.e164 : (countryCode + phone));
@@ -447,6 +477,8 @@ export default function LoginPage() {
       setPhoneError(validation.error || "Please enter a valid mobile number");
       return;
     }
+
+    if (hasSignupFieldErr) return;
 
     if (isSendingOtp) return;
     setIsSendingOtp(true);
@@ -457,13 +489,21 @@ export default function LoginPage() {
       if (typeof window !== "undefined") {
         sessionStorage.setItem("google_auth_phone", e164);
         sessionStorage.setItem("google_auth_country_code", countryCode);
-        sessionStorage.setItem("google_auth_mode", "login");
+        sessionStorage.setItem("google_auth_mode", authMode);
       }
 
       await authService.sendOtp({
         phone: e164,
         countryCode,
         channel,
+        mode: authMode,
+        ...(authMode === "signup"
+          ? {
+              email: profileEmail.trim().toLowerCase(),
+              firstName: firstName.trim(),
+              lastName: lastName.trim(),
+            }
+          : {}),
       });
 
       setStep("otp");
@@ -475,8 +515,10 @@ export default function LoginPage() {
     } catch (err: any) {
       console.warn("Failed to send OTP:", err?.message || err);
       const errMsg = err?.message || "";
-      if (errMsg.toLowerCase().includes("not registered") || errMsg.toLowerCase().includes("not found")) {
-        setError("No account found with this phone number. Please sign up below.");
+      if (errMsg.toLowerCase().includes("not registered") || errMsg.toLowerCase().includes("not found") || errMsg.toLowerCase().includes("no account found")) {
+        setError("No account found with this mobile number. Please sign up.");
+      } else if (errMsg.toLowerCase().includes("already exists") || errMsg.toLowerCase().includes("already registered")) {
+        setError(errMsg);
       } else if (err.code === "SMS_GATEWAY_ERROR" || errMsg.toLowerCase().includes("sms")) {
         setError(errMsg || "SMS service is temporarily delayed. Try WhatsApp OTP instead.");
       } else if (err.code === "WHATSAPP_GATEWAY_ERROR" || errMsg.toLowerCase().includes("whatsapp")) {
@@ -512,7 +554,19 @@ export default function LoginPage() {
 
     try {
       const response = await authService.verifyOtp(
-        { phone: targetPhone, countryCode, channel: selectedChannel, mode: "login" },
+        {
+          phone: targetPhone,
+          countryCode,
+          channel: selectedChannel,
+          mode: authMode,
+          ...(authMode === "signup"
+            ? {
+                email: profileEmail.trim().toLowerCase(),
+                firstName: firstName.trim(),
+                lastName: lastName.trim(),
+              }
+            : {}),
+        },
         finalOtp
       );
 
@@ -564,7 +618,21 @@ export default function LoginPage() {
 
         const needsNameAndLast = !cleanedNames.firstName || !cleanedNames.lastName;
 
-        // Always open the Sign In / Details screen after OTP verification
+        // If user already has First Name & Last Name (login or signup), log them straight in!
+        if (!needsNameAndLast) {
+          if (typeof window !== "undefined") {
+            sessionStorage.removeItem("auth_completing_profile");
+            if (token && typeof document !== "undefined") {
+              document.cookie = `access_token=${token}; path=/; max-age=604800; SameSite=Lax`;
+            }
+          }
+          login(sanitizedFinalUser, token);
+          const dest = (response as any).dashboard_route || (isDone ? getDashboardRouteForRole(sanitizedFinalUser.role) : "/select-role");
+          router.replace(dest);
+          return;
+        }
+
+        // Only open the Details screen if First Name or Last Name is missing
         setFirstName(cleanedNames.firstName);
         setLastName(cleanedNames.lastName);
         setProfileEmail(sanitizedFinalUser.email || "");
@@ -748,7 +816,10 @@ export default function LoginPage() {
         "260412504334-00s4ah5tslv9rgso3g86fcb079bb84nr.apps.googleusercontent.com";
       const scope = "openid email profile";
       const originEncoded = typeof window !== "undefined" ? btoa(window.location.origin).replace(/=/g, "") : "";
-      const state = `login_origin_${originEncoded}_${Math.random().toString(36).substring(7)}`;
+      const state = `${authMode}_origin_${originEncoded}_${Math.random().toString(36).substring(7)}`;
+      if (typeof window !== "undefined") {
+        sessionStorage.setItem("google_auth_mode", authMode);
+      }
 
       if (typeof window !== "undefined") {
         sessionStorage.setItem("google_auth_mode", "login");
@@ -1100,13 +1171,33 @@ export default function LoginPage() {
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-400" />
                 <span className="leading-snug">{error}</span>
               </div>
-              {error.includes("No account found") || error.includes("sign up") ? (
-                <Link
-                  href="/signup"
-                  className="shrink-0 font-bold text-xs text-purple-400 hover:underline"
+              {error.includes("No account found") || error.toLowerCase().includes("sign up") ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthMode("signup");
+                    setError("");
+                    setPhoneError("");
+                  }}
+                  className="shrink-0 font-bold text-xs text-purple-400 hover:underline cursor-pointer"
                 >
                   Sign Up &rarr;
-                </Link>
+                </button>
+              ) : error.toLowerCase().includes("already exists") || error.toLowerCase().includes("already registered") ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthMode("login");
+                    setError("");
+                    setFirstNameError("");
+                    setLastNameError("");
+                    setEmailError("");
+                    setPhoneError("");
+                  }}
+                  className="shrink-0 font-bold text-xs text-purple-400 hover:underline cursor-pointer"
+                >
+                  Log In &rarr;
+                </button>
               ) : (error.toLowerCase().includes("sms") || error.toLowerCase().includes("whatsapp") || error.toLowerCase().includes("temporarily unavailable")) ? (
                 <button
                   type="button"
@@ -1150,13 +1241,83 @@ export default function LoginPage() {
                 </div>
               </div>
 
+              {/* Signup Fields (First Name, Last Name, Email ID) when in Sign Up mode */}
+              {authMode === "signup" && (
+                <div className="space-y-2.5 pt-0.5">
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <div className="space-y-1">
+                      <label htmlFor="signup-first-name" className="block text-xs font-normal text-slate-400">
+                        First name <span className="text-red-400">*</span>
+                      </label>
+                      <input
+                        id="signup-first-name"
+                        type="text"
+                        placeholder="First name"
+                        value={firstName}
+                        onChange={(e) => {
+                          setFirstName(e.target.value);
+                          if (firstNameError) setFirstNameError("");
+                          if (error) setError("");
+                        }}
+                        className={`w-full h-[42px] px-3 rounded-xl bg-[#242832] text-white placeholder:text-slate-400 text-sm font-normal border ${
+                          firstNameError ? "border-red-500" : "border-slate-700/60 hover:border-slate-600"
+                        } focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500/30 transition-all`}
+                      />
+                      {firstNameError && <p className="text-[11px] text-red-400 pl-0.5">{firstNameError}</p>}
+                    </div>
+                    <div className="space-y-1">
+                      <label htmlFor="signup-last-name" className="block text-xs font-normal text-slate-400">
+                        Last name <span className="text-red-400">*</span>
+                      </label>
+                      <input
+                        id="signup-last-name"
+                        type="text"
+                        placeholder="Last name"
+                        value={lastName}
+                        onChange={(e) => {
+                          setLastName(e.target.value);
+                          if (lastNameError) setLastNameError("");
+                          if (error) setError("");
+                        }}
+                        className={`w-full h-[42px] px-3 rounded-xl bg-[#242832] text-white placeholder:text-slate-400 text-sm font-normal border ${
+                          lastNameError ? "border-red-500" : "border-slate-700/60 hover:border-slate-600"
+                        } focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500/30 transition-all`}
+                      />
+                      {lastNameError && <p className="text-[11px] text-red-400 pl-0.5">{lastNameError}</p>}
+                    </div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <label htmlFor="signup-email" className="block text-xs font-normal text-slate-400">
+                      Email ID <span className="text-slate-500">(Optional)</span>
+                    </label>
+                    <input
+                      id="signup-email"
+                      type="email"
+                      placeholder="you@example.com"
+                      value={profileEmail}
+                      onChange={(e) => {
+                        setProfileEmail(e.target.value);
+                        if (emailError) setEmailError("");
+                        if (error) setError("");
+                      }}
+                      className={`w-full h-[42px] px-3.5 rounded-xl bg-[#242832] text-white placeholder:text-slate-400 text-sm font-normal border ${
+                        emailError ? "border-red-500" : "border-slate-700/60 hover:border-slate-600"
+                      } focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500/30 transition-all`}
+                    />
+                    {emailError && <p className="text-[11px] text-red-400 pl-0.5">{emailError}</p>}
+                  </div>
+                </div>
+              )}
+
               {/* Phone Field Group with Exact Image 1 Box Size */}
               <div className="space-y-1.5 pt-0.5">
                 <label
                   htmlFor="login-phone-input"
                   className="block text-xs font-normal text-slate-400"
                 >
-                  Enter your phone number
+                  {authMode === "signup" ? "Mobile number (OTP verification)" : "Enter your phone number"}{" "}
+                  <span className="text-red-400">*</span>
                 </label>
 
                 <div className="relative flex items-center">
@@ -1214,7 +1375,7 @@ export default function LoginPage() {
                     <span>Sending OTP...</span>
                   </>
                 ) : (
-                  <span>Send OTP</span>
+                  <span>{authMode === "signup" ? "Sign Up & Send OTP" : "Send OTP"}</span>
                 )}
               </button>
 
@@ -1240,10 +1401,10 @@ export default function LoginPage() {
                   ) : (
                     <GoogleIcon className="w-4 h-4 shrink-0" />
                   )}
-                  <span>Continue with Gmail</span>
+                  <span>{authMode === "signup" ? "Sign up with Gmail" : "Continue with Gmail"}</span>
                 </button>
 
-                {/* Login with Whatsapp */}
+                {/* Login / Sign up with Whatsapp */}
                 <button
                   type="button"
                   onClick={handleContinueWithWhatsApp}
@@ -1257,8 +1418,50 @@ export default function LoginPage() {
                       <WhatsAppIcon className="w-2.5 h-2.5 text-white" />
                     </span>
                   )}
-                  <span>Login with Whatsapp</span>
+                  <span>{authMode === "signup" ? "Sign up with Whatsapp" : "Login with Whatsapp"}</span>
                 </button>
+              </div>
+
+              {/* Toggle between Login & Sign Up on the same page */}
+              <div className="pt-2 text-center text-xs text-slate-400">
+                {authMode === "login" ? (
+                  <>
+                    Don&apos;t have an account?{" "}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAuthMode("signup");
+                        setError("");
+                        setSuccessMsg("");
+                        setPhoneError("");
+                        lastAutoSentPhoneRef.current = "";
+                      }}
+                      className="text-purple-400 hover:text-purple-300 font-semibold hover:underline cursor-pointer"
+                    >
+                      Sign up
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    Already have an account?{" "}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAuthMode("login");
+                        setError("");
+                        setSuccessMsg("");
+                        setFirstNameError("");
+                        setLastNameError("");
+                        setEmailError("");
+                        setPhoneError("");
+                        lastAutoSentPhoneRef.current = "";
+                      }}
+                      className="text-purple-400 hover:text-purple-300 font-semibold hover:underline cursor-pointer"
+                    >
+                      Log in
+                    </button>
+                  </>
+                )}
               </div>
             </div>
           )}

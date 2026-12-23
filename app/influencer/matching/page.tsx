@@ -211,7 +211,7 @@ export default function SmartBusinessMatchingPage() {
                         {biz.category} · {biz.location || "India"}
                       </p>
                     </div>
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gradient-to-r from-[#be32ff]/20 to-[#ec4899]/20 border border-[#be32ff]/40 text-[#e7b5ff] text-[10px] sm:text-[11px] font-semibold shrink-0 whitespace-nowrap">
+                    <span className="matching-pct-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gradient-to-r from-[#be32ff]/20 to-[#ec4899]/20 border border-[#be32ff]/40 text-[10px] sm:text-[11px] font-semibold shrink-0 whitespace-nowrap">
                       <Sparkles className="w-3 h-3" /> {pct}% Match
                     </span>
                   </div>
@@ -259,7 +259,7 @@ export default function SmartBusinessMatchingPage() {
           <div
             data-lenis-prevent
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md max-h-[90vh] overflow-y-auto custom-scrollbar rounded-2xl bg-[#0e101c] border border-white/15 p-4 sm:p-6 space-y-4"
+            className="w-full max-w-md max-h-[90vh] overflow-y-auto overscroll-contain custom-scrollbar rounded-2xl bg-[#0e101c] border border-white/15 p-4 sm:p-6 space-y-4"
           >
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm sm:text-base font-bold truncate">

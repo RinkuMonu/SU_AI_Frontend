@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
+import api from '@/lib/api';
 
 const categories = [
   {
@@ -235,6 +236,33 @@ export default function HelpCenterPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [selectedGuide, setSelectedGuide] = useState<(typeof popularGuides)[number] | null>(null);
+  const [aiQuestion, setAiQuestion] = useState("");
+  const [aiAnswer, setAiAnswer] = useState<string | null>(null);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiError, setAiError] = useState<string | null>(null);
+
+  const handleAskUniAi = async (customQuestion?: string) => {
+    const queryText = (customQuestion ?? aiQuestion).trim();
+    if (!queryText || aiLoading) return;
+
+    if (customQuestion) setAiQuestion(customQuestion);
+    setAiLoading(true);
+    setAiError(null);
+
+    try {
+      const res = await api.post("/api/v1/support/ask-ai", { question: queryText });
+      if (res.data?.success && res.data?.answer) {
+        setAiAnswer(res.data.answer);
+      } else {
+        setAiError("Could not get a response. Please try again.");
+      }
+    } catch (err: any) {
+      const msg = err?.response?.data?.detail || "Something went wrong. Please try again.";
+      setAiError(typeof msg === "string" ? msg : "Request failed.");
+    } finally {
+      setAiLoading(false);
+    }
+  };
 
   const toggleFaq = (index: number) => {
     setOpenFaq(openFaq === index ? null : index);
@@ -418,18 +446,63 @@ export default function HelpCenterPage() {
               <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mb-6">
                 <input
                   type="text"
+                  value={aiQuestion}
+                  onChange={(e) => setAiQuestion(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      handleAskUniAi();
+                    }
+                  }}
                   placeholder="Ask anything about DhandaGrow..."
                   className="w-full sm:flex-1 h-12 sm:h-14 min-h-[48px] bg-white/5 border border-white/10 rounded-xl px-4 sm:px-5 text-sm sm:text-base text-white placeholder:text-slate-500 focus:outline-none focus:border-purple-500/50 focus:ring-1 focus:ring-purple-500/50 transition-all"
                 />
-                <Button className="w-full sm:w-auto h-12 sm:h-14 px-6 sm:px-8 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold transition-all shadow-[0_0_20px_rgba(147,51,234,0.3)]">
-                  Ask UNI AI <ArrowRight className="w-4 h-4 ml-2" />
+                <Button
+                  type="button"
+                  onClick={() => handleAskUniAi()}
+                  disabled={aiLoading || !aiQuestion.trim()}
+                  className="w-full sm:w-auto h-12 sm:h-14 px-6 sm:px-8 rounded-xl bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-white font-bold transition-all shadow-[0_0_20px_rgba(147,51,234,0.3)]"
+                >
+                  {aiLoading ? "Thinking..." : "Ask UNI AI"} <ArrowRight className="w-4 h-4 ml-2" />
                 </Button>
               </div>
+
+              {(aiAnswer || aiError) && (
+                <div className="mb-6 p-4 sm:p-5 rounded-2xl bg-black/40 border border-purple-500/30 text-left">
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs font-bold uppercase tracking-wider text-purple-300 flex items-center gap-1.5">
+                      <Bot className="w-3.5 h-3.5" /> UNI AI Answer
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAiAnswer(null);
+                        setAiError(null);
+                      }}
+                      className="text-xs text-slate-400 hover:text-white cursor-pointer"
+                    >
+                      Clear
+                    </button>
+                  </div>
+                  {aiError ? (
+                    <p className="text-sm text-rose-400">{aiError}</p>
+                  ) : (
+                    <p className="text-sm sm:text-base text-slate-200 whitespace-pre-line leading-relaxed">
+                      {aiAnswer}
+                    </p>
+                  )}
+                </div>
+              )}
 
               <div className="flex flex-wrap gap-2">
                 <span className="text-xs sm:text-sm font-medium text-slate-500 w-full sm:w-auto sm:mr-2 py-1">Example questions:</span>
                 {["How do I create a Reel?", "How do I connect Instagram?", "How do AI credits work?"].map((q) => (
-                  <button key={q} className="text-xs sm:text-sm text-purple-400 bg-purple-400/10 hover:bg-purple-400/20 px-3 py-1 rounded-full transition-colors font-medium text-left">
+                  <button
+                    key={q}
+                    type="button"
+                    onClick={() => handleAskUniAi(q)}
+                    className="text-xs sm:text-sm text-purple-400 bg-purple-400/10 hover:bg-purple-400/20 px-3 py-1 rounded-full transition-colors font-medium text-left cursor-pointer"
+                  >
                     "{q}"
                   </button>
                 ))}

@@ -192,7 +192,7 @@ function BusinessMessagesContent() {
   });
 
   return (
-    <div className="h-[calc(100vh-8rem)] flex flex-col gap-4">
+    <div className="min-h-[calc(100vh-8rem)] md:h-[calc(100vh-8rem)] flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-white flex items-center gap-2">
@@ -235,7 +235,7 @@ function BusinessMessagesContent() {
 
       <div className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-12 rounded-2xl border border-white/10 bg-[#0e101c] overflow-hidden shadow-xl">
         {/* Conversation List */}
-        <div className="md:col-span-4 border-r border-white/10 flex flex-col min-h-0">
+        <div className="md:col-span-4 border-b md:border-b-0 md:border-r border-white/10 flex flex-col min-h-0 max-h-64 md:max-h-none">
           <div className="p-3 border-b border-white/10">
             <div className="relative">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -248,7 +248,10 @@ function BusinessMessagesContent() {
             </div>
           </div>
 
-          <div className="flex-1 overflow-y-auto divide-y divide-white/5 custom-scrollbar">
+          <div
+            data-lenis-prevent
+            className="flex-1 overflow-y-auto overscroll-contain divide-y divide-white/5 custom-scrollbar"
+          >
             {loadingConvs ? (
               <div className="p-6 text-center text-xs text-slate-400 flex flex-col items-center gap-2">
                 <Loader2 className="w-5 h-5 animate-spin text-[#be32ff]" />
@@ -323,7 +326,7 @@ function BusinessMessagesContent() {
         </div>
 
         {/* Message Thread */}
-        <div className="md:col-span-8 flex flex-col min-h-0">
+        <div className="md:col-span-8 flex flex-col min-h-[400px] md:min-h-0">
           {!activeConversation ? (
             <div className="flex-1 flex flex-col items-center justify-center p-8 text-center">
               <ShieldCheck className="w-10 h-10 text-[#be32ff]/60 mb-3" />
@@ -382,7 +385,10 @@ function BusinessMessagesContent() {
                 )}
               </div>
 
-              <div className="flex-1 overflow-y-auto p-4 space-y-3 custom-scrollbar">
+              <div
+                data-lenis-prevent
+                className="flex-1 overflow-y-auto overscroll-contain p-4 space-y-3 custom-scrollbar"
+              >
                 {msgError && (
                   <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-200 flex items-center gap-2">
                     <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />

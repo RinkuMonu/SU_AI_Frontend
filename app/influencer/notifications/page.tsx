@@ -126,17 +126,17 @@ export default function InfluencerNotificationsPage() {
           {unreadCount > 0 && (
             <Button
               size="sm"
-              variant="outline"
               disabled={markingAll}
               onClick={handleMarkAllRead}
-              className="border-white/10 bg-white/5 text-white text-xs h-9"
+              style={{ backgroundImage: "linear-gradient(90deg, #FF7E38 0%, #FF2E93 50%, #C438FF 100%)" }}
+              className="border-0 text-white text-xs h-9 px-4 cursor-pointer shadow-[0_4px_18px_rgba(255,46,147,0.35)] hover:opacity-95"
             >
               {markingAll ? (
-                <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />
+                <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin text-white" />
               ) : (
-                <CheckCheck className="w-3.5 h-3.5 mr-1.5 text-emerald-400" />
+                <CheckCheck className="w-3.5 h-3.5 mr-1.5 text-white" />
               )}
-              Mark All Read
+              <span>Mark All Read</span>
             </Button>
           )}
           <Link href="/influencer">

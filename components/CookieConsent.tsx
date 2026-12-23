@@ -41,11 +41,41 @@ function hasCookieConsent(): boolean {
   }
 }
 
+const SIDEBAR_ROUTE_PREFIXES = [
+  '/dashboard',
+  '/brand',
+  '/content',
+  '/content-library',
+  '/create',
+  '/ai-post',
+  '/ai-calendar',
+  '/ai-image',
+  '/ai-photoshoot',
+  '/website-builder',
+  '/ppt-maker',
+  '/festivals',
+  '/influencers',
+  '/influencer',
+  '/messages',
+  '/uni-ai',
+  '/social-platforms',
+  '/analytics',
+  '/subscription',
+  '/campaigns',
+  '/reviews',
+  '/support',
+  '/settings',
+  '/notifications',
+  '/fashion-ai',
+];
+
 export function CookieConsent() {
   const { siteDark } = useSiteTheme();
   const isLight = !siteDark;
   const pathname = usePathname();
-  const hasSidebar = pathname?.startsWith('/dashboard') || pathname?.startsWith('/influencer');
+  const hasSidebar = SIDEBAR_ROUTE_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname?.startsWith(`${prefix}/`)
+  );
   const [visible, setVisible] = useState(false);
   const [showCustomize, setShowCustomize] = useState(false);
   const [analytics, setAnalytics] = useState(true);
@@ -61,12 +91,13 @@ export function CookieConsent() {
     return (
       <button
         type="button"
+        suppressHydrationWarning
         onClick={() => {
           setShowCustomize(true);
           setVisible(true);
         }}
         aria-label="Manage cookie preferences"
-        className={`fixed bottom-4 left-16 ${hasSidebar ? 'md:left-[156px]' : ''} z-[9998] flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs shadow-lg backdrop-blur-md transition-all cursor-pointer border ${
+        className={`fixed bottom-3 ${hasSidebar ? 'left-14' : 'left-16'} z-[9998] flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs shadow-lg backdrop-blur-md transition-all cursor-pointer border ${
           siteDark
             ? 'bg-[#0B1222]/90 hover:bg-[#141e38] border-purple-500/30 text-slate-300 hover:text-white'
             : 'bg-white/95 hover:bg-slate-50 border-slate-200 text-slate-700 hover:text-slate-900 shadow-slate-200/70'

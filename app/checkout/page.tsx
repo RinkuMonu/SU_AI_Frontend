@@ -23,6 +23,7 @@ import {
   Mail,
   Phone,
 } from "lucide-react";
+import { SiteThemeToggle } from "@/components/theme/SiteThemeToggle";
 import { paymentService } from "@/services/payment.service";
 import { subscriptionService } from "@/services/subscription.service";
 import { launchCashfreeCheckout } from "@/lib/cashfree";
@@ -173,7 +174,7 @@ function CheckoutContent() {
   };
 
   return (
-    <div className="dashboard-dark-scope min-h-screen bg-[#070913] text-white py-10 px-4 sm:px-6 lg:px-8 relative overflow-hidden selection:bg-pink-500 selection:text-white">
+    <div className="portal-shell portal-auth min-h-screen bg-[#070913] text-white py-10 px-4 sm:px-6 lg:px-8 relative overflow-hidden selection:bg-pink-500 selection:text-white">
       {/* Background Ambience */}
       <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-fuchsia-600/10 blur-[140px] rounded-full pointer-events-none" />
       <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-orange-500/10 blur-[140px] rounded-full pointer-events-none" />
@@ -194,24 +195,7 @@ function CheckoutContent() {
               <Lock className="w-3.5 h-3.5" />
               <span>256-Bit SSL Bank Grade Security</span>
             </div>
-            <button
-              type="button"
-              role="switch"
-              onClick={() => {
-                const isLight = document.documentElement.classList.toggle("light-theme");
-                try {
-                  localStorage.setItem("dhandagrow_theme", isLight ? "light" : "dark");
-                } catch {}
-              }}
-              aria-label="Toggle Dark / Light Theme"
-              title="Toggle Dark / Light Theme"
-              className="relative w-14 h-7 rounded-full p-1 flex items-center bg-white/10 [.light-theme_&]:bg-slate-800 border border-white/20 [.light-theme_&]:border-purple-400/50 transition-all duration-300 cursor-pointer shrink-0"
-            >
-              <span className="w-5 h-5 rounded-full flex items-center justify-center shadow-md transition-transform duration-300 translate-x-0 [.light-theme_&]:translate-x-7 bg-amber-400 [.light-theme_&]:bg-purple-600 text-slate-950 [.light-theme_&]:text-white">
-                <Sun className="w-3 h-3 block [.light-theme_&]:hidden" />
-                <Moon className="w-3 h-3 hidden [.light-theme_&]:block" />
-              </span>
-            </button>
+            <SiteThemeToggle />
           </div>
         </div>
 

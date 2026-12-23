@@ -51,23 +51,23 @@ export const supportService = {
     const qs = new URLSearchParams();
     if (params.status && params.status !== "all") qs.append("status", params.status);
     if (params.search?.trim()) qs.append("search", params.search.trim());
-    if (params.page) qs.append("page", String(params.page));
-    if (params.limit) qs.append("limit", String(params.limit));
     const query = qs.toString() ? `?${qs.toString()}` : "";
 
-    const res = await api.get(`/api/v1/support/conversations${query}`);
-    const payload = res.data || {};
-    const items: SupportConversation[] = Array.isArray(payload.data)
+    const res = await api.get(`/api/v1/support/tickets${query}`);
+    const payload = res.data;
+    const items: SupportConversation[] = Array.isArray(payload)
+      ? payload
+      : Array.isArray(payload?.data)
       ? payload.data
-      : Array.isArray(payload.items)
+      : Array.isArray(payload?.items)
       ? payload.items
       : [];
 
     return {
       items,
-      total: Number(payload.total ?? items.length),
+      total: Number(payload?.total ?? items.length),
       unread_total: Number(
-        payload.unread_total ??
+        payload?.unread_total ??
           items.reduce((acc, c) => acc + Number(c.unread_count || 0), 0)
       ),
     };

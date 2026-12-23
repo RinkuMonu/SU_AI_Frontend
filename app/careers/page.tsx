@@ -114,8 +114,8 @@ export default function CareersPage() {
         <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-indigo-200/40 blur-[120px] rounded-full pointer-events-none translate-y-1/2 -translate-x-1/3" />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-600 font-semibold text-sm mb-6">
-            <Briefcase className="w-4 h-4" /> We're Hiring!
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-indigo-50 border border-indigo-100 text-indigo-600 dark:bg-indigo-500/15 dark:border-indigo-500/30 dark:text-indigo-300 font-semibold text-sm mb-6">
+            <Briefcase className="w-4 h-4" /> We&apos;re Hiring!
           </div>
           <h1 className="text-5xl md:text-7xl font-bold text-slate-900 mb-6 tracking-tight">
             Build the future of <br className="hidden md:block" /> AI with us.
@@ -139,7 +139,7 @@ export default function CareersPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             {benefits.map((b, i) => (
               <div key={i} className="bg-[#f8f9fc] rounded-3xl p-8 border border-slate-100 text-center hover:-translate-y-2 transition-transform duration-300">
-                <div className="w-14 h-14 rounded-2xl bg-white shadow-sm flex items-center justify-center mx-auto mb-6 text-indigo-600">
+                <div className="w-14 h-14 rounded-2xl bg-white shadow-sm dark:shadow-none flex items-center justify-center mx-auto mb-6 text-indigo-600 dark:text-indigo-400">
                   {b.icon}
                 </div>
                 <h3 className="text-xl font-bold text-slate-900 mb-3">{b.title}</h3>
@@ -163,18 +163,18 @@ export default function CareersPage() {
               <div
                 key={idx}
                 onClick={() => openApplyModal(pos.title)}
-                className="bg-white rounded-[32px] p-8 border border-slate-100 shadow-xl shadow-slate-200/40 group hover:border-indigo-100 transition-colors cursor-pointer"
+                className="bg-white rounded-[32px] p-8 border border-slate-100 shadow-xl shadow-slate-200/40 dark:shadow-none group hover:border-indigo-100 dark:hover:border-indigo-400/40 transition-colors cursor-pointer"
               >
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                   <div>
                     <div className="flex items-center gap-3 mb-3 text-sm font-semibold">
-                      <span className="text-indigo-600">{pos.department}</span>
-                      <span className="w-1 h-1 rounded-full bg-slate-300" />
+                      <span className="text-indigo-600 dark:text-indigo-400">{pos.department}</span>
+                      <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-600" />
                       <span className="text-slate-500 flex items-center gap-1"><MapPin className="w-3.5 h-3.5" /> {pos.location}</span>
-                      <span className="w-1 h-1 rounded-full bg-slate-300 hidden sm:block" />
+                      <span className="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-600 hidden sm:block" />
                       <span className="text-slate-500 hidden sm:flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> {pos.type}</span>
                     </div>
-                    <h3 className="text-2xl font-bold text-slate-900 mb-3 group-hover:text-indigo-600 transition-colors">{pos.title}</h3>
+                    <h3 className="text-2xl font-bold text-slate-900 mb-3 group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors">{pos.title}</h3>
                     <p className="text-slate-600 font-medium">{pos.desc}</p>
                   </div>
                   <div className="shrink-0">
@@ -198,16 +198,16 @@ export default function CareersPage() {
 
       {selectedRole && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative">
+          <div className="bg-white dark:bg-[#0E131F] dark:border dark:border-white/15 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl dark:shadow-none relative">
             <button
               onClick={() => setSelectedRole(null)}
-              className="absolute top-5 right-5 text-slate-400 hover:text-slate-700"
+              className="absolute top-5 right-5 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
 
-            <h3 className="text-2xl font-bold text-slate-900 mb-1">Apply for {selectedRole}</h3>
-            <p className="text-sm text-slate-500 mb-6">Fill in your details and our team will get back to you.</p>
+            <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-1">Apply for {selectedRole}</h3>
+            <p className="text-sm text-slate-500 dark:text-slate-400 mb-6">Fill in your details and our team will get back to you.</p>
 
             {status === 'success' ? (
               <div className="text-center py-6 space-y-3">

@@ -206,7 +206,7 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
         </div>
 
         {/* Navigation Items (8 Essential Items Only) */}
-        <div className="flex-1 overflow-y-auto py-5 px-3 space-y-1.5 custom-scrollbar">
+        <div data-lenis-prevent className="flex-1 overflow-y-auto overscroll-contain py-5 px-3 space-y-1.5 custom-scrollbar">
           {navigationItems.map((item) => {
             const isActive = pathname === item.href || (item.href !== '/influencer' && pathname?.startsWith(item.href));
             const Icon = item.icon;
@@ -278,7 +278,7 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
           </div>
           <button
             onClick={() => logout()}
-            className="w-[calc(100%-98px)] flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-400/80 hover:text-rose-300 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition-all cursor-pointer"
+            className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-400/80 hover:text-rose-300 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition-all cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>Sign Out</span>
@@ -288,7 +288,7 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex">
+        <div data-lenis-prevent className="md:hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex">
           <div className="w-72 bg-[#0b0c13] h-full border-r border-white/10 flex flex-col p-4 animate-in slide-in-from-left duration-200">
             <div className="flex items-center justify-between pb-4 border-b border-white/10">
               <Link href="/influencer" className="flex flex-col justify-center">
@@ -308,7 +308,7 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="flex-1 py-4 space-y-2 overflow-y-auto custom-scrollbar">
+            <div data-lenis-prevent className="flex-1 py-4 space-y-2 overflow-y-auto overscroll-contain custom-scrollbar">
               {navigationItems.map((item) => {
                 const isActive = pathname === item.href || (item.href !== '/influencer' && pathname?.startsWith(item.href));
                 const Icon = item.icon;
@@ -324,7 +324,7 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
                     }`}
                   >
                     <div className="flex items-center gap-3.5">
-                      <Icon className="w-4 h-4 text-white" />
+                      <Icon className={`w-4 h-4 ${isActive ? "text-white" : "text-neutral-400"}`} />
                       <span className="tracking-[0.035em]">{item.name}</span>
                     </div>
                     {item.badge !== undefined && item.badge !== null && Number(item.badge) > 0 && (

@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { Button } from '@/components/ui/button';
@@ -144,22 +144,33 @@ export default function SocialCalendarPage() {
           </Button>
         </div>
 
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs text-slate-600 dark:text-slate-300 font-medium">
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, delay: 0.2 }}
+          whileHover={{ y: -4 }}
+          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs text-slate-600 dark:text-slate-300 font-medium"
+        >
           <span>Loved by 15,000+ creators &amp; brands</span>
           <span className="text-amber-400 tracking-tighter">★★★★★</span>
           <span className="font-bold text-slate-800 dark:text-white">(4.9/5)</span>
-        </div>
+        </motion.div>
       </motion.section>
 
       {/* Massive Calendar UI Mockup */}
       <motion.section
         id="calendar-preview"
         initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.55, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
         className="pb-16 sm:pb-24 px-4 sm:px-6 lg:px-8 max-w-[1400px] mx-auto"
       >
-        <div className="w-full bg-white dark:bg-surface rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-white/15 hover:border-orange-400/50 shadow-2xl shadow-slate-200/50 dark:shadow-[0_24px_70px_rgba(249,115,22,0.12)] overflow-hidden flex flex-col transition-all duration-300">
+        <motion.div
+          animate={{ y: [0, -7, 0] }}
+          transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
+          className="w-full bg-white dark:bg-surface rounded-2xl sm:rounded-3xl border border-slate-200 dark:border-white/15 hover:border-orange-400/50 shadow-2xl shadow-slate-200/50 dark:shadow-[0_24px_70px_rgba(249,115,22,0.12)] overflow-hidden flex flex-col transition-all duration-300"
+        >
           {/* Calendar Header */}
           <div className="border-b border-slate-100 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-6 py-3.5 sm:py-4 bg-slate-50 dark:bg-white/5">
             <div className="flex flex-wrap items-center justify-between sm:justify-start gap-3 sm:gap-4">
@@ -223,8 +234,16 @@ export default function SocialCalendarPage() {
             </div>
           </div>
 
+          <AnimatePresence mode="wait">
           {viewMode === 'calendar' ? (
-            <div className="flex-1 bg-slate-50/50 p-3 sm:p-6">
+            <motion.div
+              key={`calendar-${timeRange}`}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              className="flex-1 bg-slate-50/50 p-3 sm:p-6"
+            >
               <p className="text-[11px] font-medium text-slate-400 mb-2.5 md:hidden">
                 Swipe horizontally to view all 7 days or switch to Board View
               </p>
@@ -312,18 +331,32 @@ export default function SocialCalendarPage() {
                   })}
                 </div>
               </div>
-            </div>
+            </motion.div>
           ) : (
-            <div className="flex-1 bg-slate-50/50 p-4 sm:p-6">
+            <motion.div
+              key="board-view"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              className="flex-1 bg-slate-50/50 p-4 sm:p-6"
+            >
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {[
                   { label: 'Optimal AI Slots', status: 'optimal' as const, badge: 'bg-orange-100 text-orange-700' },
                   { label: 'Scheduled Queue', status: 'scheduled' as const, badge: 'bg-blue-100 text-blue-700' },
                   { label: 'Published', status: 'published' as const, badge: 'bg-emerald-100 text-emerald-700' },
-                ].map((col) => {
+                ].map((col, colIdx) => {
                   const colPosts = posts.filter((p) => p.status === col.status);
                   return (
-                    <div key={col.status} className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+                    <motion.div
+                      key={col.status}
+                      initial={{ opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.3, delay: colIdx * 0.08 }}
+                      whileHover={{ y: -4 }}
+                      className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3"
+                    >
                       <div className="flex items-center justify-between pb-2 border-b border-slate-100">
                         <span className="text-sm font-bold text-slate-900">{col.label}</span>
                         <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${col.badge}`}>
@@ -348,16 +381,23 @@ export default function SocialCalendarPage() {
                           </div>
                         ))}
                       </div>
-                    </div>
+                    </motion.div>
                   );
                 })}
               </div>
-            </div>
+            </motion.div>
           )}
-        </div>
+          </AnimatePresence>
+        </motion.div>
 
         {/* Calendar Legend Footer */}
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3 rounded-2xl bg-white dark:bg-surface border border-slate-200/80 dark:border-white/10 shadow-xs text-xs font-semibold text-slate-600 dark:text-slate-300">
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.1 }}
+          transition={{ duration: 0.45, delay: 0.1 }}
+          className="mt-4 flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3 rounded-2xl bg-white dark:bg-surface border border-slate-200/80 dark:border-white/10 shadow-xs text-xs font-semibold text-slate-600 dark:text-slate-300"
+        >
           <div className="flex flex-wrap items-center gap-4 sm:gap-6">
             <span className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-blue-500" />
@@ -375,20 +415,27 @@ export default function SocialCalendarPage() {
           <span className="text-[11px] font-bold text-orange-600 dark:text-orange-400">
             ✨ AI Auto-Pilot Active
           </span>
-        </div>
+        </motion.div>
       </motion.section>
 
       {/* Grid Features */}
       <motion.section
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.12 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         className="py-16 sm:py-24 bg-slate-50 border-y border-slate-200"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-            <div className="group relative overflow-hidden bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 shadow-sm hover:-translate-y-1.5 hover:shadow-xl hover:border-orange-300 hover:shadow-orange-500/10 transition-all duration-300 ease-out">
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.1 }}
+              transition={{ duration: 0.45, delay: 0 * 0.08, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ y: -5 }}
+              className="group relative overflow-hidden bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-xl hover:border-orange-300 hover:shadow-orange-500/10 transition-all duration-300 ease-out"
+            >
               <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-orange-400 via-amber-500 to-rose-500 opacity-55 group-hover:opacity-100 transition-opacity duration-300" />
               <div className="absolute -top-12 -right-12 w-36 h-36 rounded-full blur-3xl bg-orange-400/20 opacity-30 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none" />
               <div className="relative z-10">
@@ -405,9 +452,16 @@ export default function SocialCalendarPage() {
                   AI analyzes your followers&apos; activity to suggest the exact minute you should post for maximum reach and engagement.
                 </p>
               </div>
-            </div>
+            </motion.div>
 
-            <div className="group relative overflow-hidden bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 shadow-sm hover:-translate-y-1.5 hover:shadow-xl hover:border-blue-300 hover:shadow-blue-500/10 transition-all duration-300 ease-out">
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.1 }}
+              transition={{ duration: 0.45, delay: 1 * 0.08, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ y: -5 }}
+              className="group relative overflow-hidden bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-xl hover:border-blue-300 hover:shadow-blue-500/10 transition-all duration-300 ease-out"
+            >
               <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-blue-400 via-indigo-500 to-sky-500 opacity-55 group-hover:opacity-100 transition-opacity duration-300" />
               <div className="absolute -top-12 -right-12 w-36 h-36 rounded-full blur-3xl bg-blue-400/20 opacity-30 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none" />
               <div className="relative z-10">
@@ -424,9 +478,16 @@ export default function SocialCalendarPage() {
                   Click &quot;Fill my month&quot; and the AI will populate your entire calendar with a mix of promotional, educational, and engaging posts.
                 </p>
               </div>
-            </div>
+            </motion.div>
 
-            <div className="group relative overflow-hidden bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 shadow-sm hover:-translate-y-1.5 hover:shadow-xl hover:border-emerald-300 hover:shadow-emerald-500/10 transition-all duration-300 ease-out md:col-span-2 lg:col-span-1">
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.1 }}
+              transition={{ duration: 0.45, delay: 2 * 0.08, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ y: -5 }}
+              className="group relative overflow-hidden bg-white p-6 sm:p-8 rounded-3xl border border-slate-200/80 shadow-sm hover:shadow-xl hover:border-emerald-300 hover:shadow-emerald-500/10 transition-all duration-300 ease-out md:col-span-2 lg:col-span-1"
+            >
               <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-emerald-400 via-teal-500 to-cyan-500 opacity-55 group-hover:opacity-100 transition-opacity duration-300" />
               <div className="absolute -top-12 -right-12 w-36 h-36 rounded-full blur-3xl bg-emerald-400/20 opacity-30 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none" />
               <div className="relative z-10">
@@ -443,7 +504,7 @@ export default function SocialCalendarPage() {
                   Plan once, publish everywhere. Drag a post to a new date and it automatically reschedules across Instagram, Facebook, and LinkedIn.
                 </p>
               </div>
-            </div>
+            </motion.div>
           </div>
         </div>
       </motion.section>
@@ -454,11 +515,17 @@ export default function SocialCalendarPage() {
       <motion.section
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.12 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         className="py-16 sm:py-24 bg-white relative"
       >
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.1 }}
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center"
+        >
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold text-slate-900 mb-6 tracking-tight">
             Take control of your content.
           </h2>
@@ -469,7 +536,7 @@ export default function SocialCalendarPage() {
           >
             <Link href="/download">Open Calendar</Link>
           </Button>
-        </div>
+        </motion.div>
       </motion.section>
 
       <Footer />

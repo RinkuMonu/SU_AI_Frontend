@@ -566,7 +566,10 @@ export default function SupportPage() {
                 </Button>
               </CardHeader>
 
-              <CardContent className="p-2 space-y-1 max-h-[500px] overflow-y-auto custom-scrollbar">
+              <CardContent
+                data-lenis-prevent
+                className="p-2 space-y-1 max-h-[500px] overflow-y-auto overscroll-contain custom-scrollbar"
+              >
                 {conversations.map((c) => {
                   const isSelected = c.id === activeChatId;
                   const lastMsg = c.messages[c.messages.length - 1];
@@ -689,7 +692,10 @@ export default function SupportPage() {
               )}
 
               {/* Chat Message Scroll Area */}
-              <CardContent className="flex-1 p-4 sm:p-5 overflow-y-auto custom-scrollbar space-y-4">
+              <CardContent
+                data-lenis-prevent
+                className="flex-1 p-4 sm:p-5 overflow-y-auto overscroll-contain custom-scrollbar space-y-4"
+              >
                 {activeConversation?.messages.map((msg) => {
                   const isUser = msg.sender === "user";
                   return (

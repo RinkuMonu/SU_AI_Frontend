@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { Button } from '@/components/ui/button';
@@ -428,7 +428,12 @@ export default function FestivalEnginePage() {
         <div className="absolute top-1/4 left-1/4 w-[550px] h-[550px] bg-rose-500/10 blur-[120px] rounded-full pointer-events-none -translate-x-1/2 -translate-y-1/2" />
         <div className="absolute top-1/4 right-1/4 w-[500px] h-[500px] bg-amber-500/15 blur-[120px] rounded-full pointer-events-none translate-x-1/2 -translate-y-1/2" />
         
-        <div className="relative z-10">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          className="relative z-10"
+        >
           <div className="inline-flex flex-wrap items-center justify-center gap-2 max-w-full px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-gradient-to-r from-amber-100 via-orange-100 to-rose-100 dark:from-amber-500/20 dark:via-orange-500/20 dark:to-rose-500/20 border border-amber-200 dark:border-amber-400/30 mb-6 mx-auto shadow-sm">
             <Flame className="w-4 h-4 text-orange-600 dark:text-orange-300 animate-pulse shrink-0" />
             <span className="text-xs font-bold text-orange-800 dark:text-orange-200 uppercase tracking-wider">Indian Festival Engine</span>
@@ -463,7 +468,7 @@ export default function FestivalEnginePage() {
             <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /> 10-Day Automated Campaign Blueprint</span>
             <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /> Social + Instagram + Ads Ready</span>
           </div>
-        </div>
+        </motion.div>
 
         {/* Masonry Mockup with Authentic Festive Posters */}
         <div className="mt-10 sm:mt-14 md:mt-16 relative z-10 w-full max-w-5xl mx-auto">
@@ -473,8 +478,12 @@ export default function FestivalEnginePage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 md:gap-4 items-center">
             
             {/* Card 1: Navratri */}
-            <div 
-              className="w-full max-w-[360px] sm:max-w-none mx-auto bg-white dark:bg-slate-900/90 p-2 rounded-2xl shadow-xl shadow-slate-900/10 border border-slate-200/90 dark:border-white/15 dark:hover:border-pink-400/60 dark:hover:shadow-[0_20px_50px_rgba(236,72,153,0.28)] md:rotate-[-2deg] md:hover:rotate-0 hover:scale-[1.02] md:hover:scale-105 transition-all duration-300 group cursor-pointer text-left"
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ y: -6, scale: 1.04 }}
+              className="w-full max-w-[360px] sm:max-w-none mx-auto bg-white dark:bg-slate-900/90 p-2 rounded-2xl shadow-xl shadow-slate-900/10 border border-slate-200/90 dark:border-white/15 dark:hover:border-pink-400/60 dark:hover:shadow-[0_20px_50px_rgba(236,72,153,0.28)] md:rotate-[-2deg] md:hover:rotate-0 transition-all duration-300 group cursor-pointer text-left"
               onClick={() => handleSelectHeroFestival('navratri')}
             >
               <div className="aspect-[4/3] md:aspect-[16/10] bg-slate-100 rounded-xl overflow-hidden relative">
@@ -499,11 +508,15 @@ export default function FestivalEnginePage() {
                   </Link>
                 </Button>
               </div>
-            </div>
+            </motion.div>
 
             {/* Card 2: Diwali */}
-            <div 
-              className="w-full max-w-[360px] sm:max-w-none mx-auto bg-white p-2 rounded-2xl shadow-xl shadow-slate-900/10 border border-amber-200/90 md:translate-y-4 md:rotate-[1deg] md:hover:rotate-0 hover:scale-[1.02] md:hover:scale-105 transition-all duration-300 group cursor-pointer text-left"
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ y: -6, scale: 1.04 }}
+              className="w-full max-w-[360px] sm:max-w-none mx-auto bg-white p-2 rounded-2xl shadow-xl shadow-slate-900/10 border border-amber-200/90 md:translate-y-4 md:rotate-[1deg] md:hover:rotate-0 transition-all duration-300 group cursor-pointer text-left"
               onClick={() => handleSelectHeroFestival('diwali')}
             >
               <div className="aspect-[4/3] md:aspect-[16/10] bg-slate-100 rounded-xl overflow-hidden relative">
@@ -528,11 +541,15 @@ export default function FestivalEnginePage() {
                   </Link>
                 </Button>
               </div>
-            </div>
+            </motion.div>
 
             {/* Card 3: Dhanteras */}
-            <div 
-              className="w-full max-w-[360px] sm:max-w-none mx-auto bg-white dark:bg-slate-900/90 p-2 rounded-2xl shadow-xl shadow-slate-900/10 border border-slate-200/90 dark:border-white/15 dark:hover:border-pink-400/60 dark:hover:shadow-[0_20px_50px_rgba(236,72,153,0.28)] md:hover:scale-105 transition-all duration-300 group cursor-pointer text-left"
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.26, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ y: -6, scale: 1.04 }}
+              className="w-full max-w-[360px] sm:max-w-none mx-auto bg-white dark:bg-slate-900/90 p-2 rounded-2xl shadow-xl shadow-slate-900/10 border border-slate-200/90 dark:border-white/15 dark:hover:border-pink-400/60 dark:hover:shadow-[0_20px_50px_rgba(236,72,153,0.28)] transition-all duration-300 group cursor-pointer text-left"
               onClick={() => handleSelectHeroFestival('dhanteras')}
             >
               <div className="aspect-[4/3] md:aspect-[16/10] bg-slate-100 rounded-xl overflow-hidden relative">
@@ -557,11 +574,15 @@ export default function FestivalEnginePage() {
                   </Link>
                 </Button>
               </div>
-            </div>
+            </motion.div>
 
             {/* Card 4: Holi */}
-            <div 
-              className="w-full max-w-[360px] sm:max-w-none mx-auto bg-white dark:bg-slate-900/90 p-2 rounded-2xl shadow-xl shadow-slate-900/10 border border-slate-200/90 dark:border-white/15 dark:hover:border-pink-400/60 dark:hover:shadow-[0_20px_50px_rgba(236,72,153,0.28)] md:translate-y-3 md:rotate-[3deg] md:hover:rotate-0 hover:scale-[1.02] md:hover:scale-105 transition-all duration-300 group cursor-pointer text-left"
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.34, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ y: -6, scale: 1.04 }}
+              className="w-full max-w-[360px] sm:max-w-none mx-auto bg-white dark:bg-slate-900/90 p-2 rounded-2xl shadow-xl shadow-slate-900/10 border border-slate-200/90 dark:border-white/15 dark:hover:border-pink-400/60 dark:hover:shadow-[0_20px_50px_rgba(236,72,153,0.28)] md:translate-y-3 md:rotate-[3deg] md:hover:rotate-0 transition-all duration-300 group cursor-pointer text-left"
               onClick={() => handleSelectHeroFestival('holi')}
             >
               <div className="aspect-[4/3] md:aspect-[16/10] bg-slate-100 rounded-xl overflow-hidden relative">
@@ -586,7 +607,7 @@ export default function FestivalEnginePage() {
                   </Link>
                 </Button>
               </div>
-            </div>
+            </motion.div>
 
           </div>
         </div>
@@ -597,13 +618,19 @@ export default function FestivalEnginePage() {
         id="interactive-simulator"
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.12 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         className="py-24 bg-white border-y border-slate-200/80"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
-          <div className="text-center max-w-3xl mx-auto mb-14">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="text-center max-w-3xl mx-auto mb-14"
+          >
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-semibold uppercase tracking-wider mb-4">
               <Bot className="w-3.5 h-3.5 text-amber-600" />
               Live Interactive Campaign Simulator
@@ -614,7 +641,7 @@ export default function FestivalEnginePage() {
             <p className="mt-3 text-sm sm:text-base text-slate-600">
               In your actual DhandaGrow dashboard, AI monitors the Indian calendar, prepares banners, reels, ad copy, and Direct messages, and schedules them with zero stress.
             </p>
-          </div>
+          </motion.div>
 
           {/* Festival Selection Tabs */}
           <div className="flex flex-wrap items-center justify-center gap-3 mb-12">
@@ -625,8 +652,8 @@ export default function FestivalEnginePage() {
                   key={fest.id}
                   initial={{ opacity: 0, y: 14, scale: 0.95 }}
                   whileInView={{ opacity: 1, y: 0, scale: isSelected ? 1.05 : 1 }}
-                  viewport={{ once: false, amount: 0.2 }}
-                  transition={{ duration: 0.35, delay: idx * 0.06 }}
+                  viewport={{ once: true, amount: 0.08 }}
+                  transition={{ duration: 0.35, delay: idx * 0.08 }}
                   whileHover={{ y: -4, scale: 1.05 }}
                   whileTap={{ scale: 0.96 }}
                   onClick={() => {
@@ -653,7 +680,13 @@ export default function FestivalEnginePage() {
           </div>
 
           {/* 10-Day Campaign Blueprint Tracker */}
-          <div className="mb-12 p-4 sm:p-6 rounded-3xl bg-slate-50 border border-slate-200">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.5 }}
+            className="mb-12 p-4 sm:p-6 rounded-3xl bg-slate-50 border border-slate-200"
+          >
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
               <div>
                 <span className="text-xs font-bold uppercase tracking-wider text-orange-600 bg-orange-100 px-2.5 py-1 rounded-full">
@@ -670,41 +703,82 @@ export default function FestivalEnginePage() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-              <div className="bg-white p-3.5 rounded-2xl border border-slate-200">
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.08 }}
+                transition={{ duration: 0.4, delay: 0 }}
+                whileHover={{ y: -5, scale: 1.02 }}
+                className="bg-white p-3.5 rounded-2xl border border-slate-200 transition-shadow hover:shadow-md"
+              >
                 <span className="text-[10px] font-extrabold text-slate-400 uppercase">Day 1</span>
                 <p className="text-xs font-bold text-slate-900 mt-0.5">{selectedPreset.name} Teaser</p>
                 <p className="text-[11px] text-slate-500 mt-1">Announce {selectedPreset.offerBadge} &amp; build festive anticipation</p>
                 <span className="inline-block mt-2 text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Ready</span>
-              </div>
-              <div className="bg-white p-3.5 rounded-2xl border border-slate-200">
+              </motion.div>
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.08 }}
+                transition={{ duration: 0.4, delay: 0.08 }}
+                whileHover={{ y: -5, scale: 1.02 }}
+                className="bg-white p-3.5 rounded-2xl border border-slate-200 transition-shadow hover:shadow-md"
+              >
                 <span className="text-[10px] font-extrabold text-slate-400 uppercase">Day 3</span>
                 <p className="text-xs font-bold text-slate-900 mt-0.5">Catalogue Drop</p>
                 <p className="text-[11px] text-slate-500 mt-1">Pre-order perks for {selectedPreset.businessName}</p>
                 <span className="inline-block mt-2 text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Ready</span>
-              </div>
-              <div className="bg-white p-3.5 rounded-2xl border border-slate-200">
+              </motion.div>
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.08 }}
+                transition={{ duration: 0.4, delay: 0.16 }}
+                whileHover={{ y: -5, scale: 1.02 }}
+                className="bg-white p-3.5 rounded-2xl border border-slate-200 transition-shadow hover:shadow-md"
+              >
                 <span className="text-[10px] font-extrabold text-slate-400 uppercase">Day 5</span>
                 <p className="text-xs font-bold text-slate-900 mt-0.5">VIP Social</p>
                 <p className="text-[11px] text-slate-500 mt-1">Direct offer broadcast to past buyers in {selectedPreset.city}</p>
                 <span className="inline-block mt-2 text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Ready</span>
-              </div>
-              <div className="bg-white p-3.5 rounded-2xl border border-slate-200">
+              </motion.div>
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.08 }}
+                transition={{ duration: 0.4, delay: 0.24 }}
+                whileHover={{ y: -5, scale: 1.02 }}
+                className="bg-white p-3.5 rounded-2xl border border-slate-200 transition-shadow hover:shadow-md"
+              >
                 <span className="text-[10px] font-extrabold text-slate-400 uppercase">Day 8</span>
                 <p className="text-xs font-bold text-slate-900 mt-0.5">Countdown Reel</p>
                 <p className="text-[11px] text-slate-500 mt-1">{selectedPreset.reelInfo.title}</p>
                 <span className="inline-block mt-2 text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Ready</span>
-              </div>
-              <div className="bg-white p-3.5 rounded-2xl border border-slate-200 sm:col-span-2 lg:col-span-1">
+              </motion.div>
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.08 }}
+                transition={{ duration: 0.4, delay: 0.32 }}
+                whileHover={{ y: -5, scale: 1.02 }}
+                className="bg-white p-3.5 rounded-2xl border border-slate-200 sm:col-span-2 lg:col-span-1 transition-shadow hover:shadow-md"
+              >
                 <span className="text-[10px] font-extrabold text-slate-400 uppercase">Day 10</span>
                 <p className="text-xs font-bold text-slate-900 mt-0.5">Warm Greetings</p>
                 <p className="text-[11px] text-slate-500 mt-1">Heartfelt {selectedPreset.name} wishes card with brand logo</p>
                 <span className="inline-block mt-2 text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">Ready</span>
-              </div>
+              </motion.div>
             </div>
-          </div>
+          </motion.div>
 
           {/* Multi-Channel Asset Showcase Box */}
-          <div className="bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            className="bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden"
+          >
             {/* Channel Tabs */}
             <div className="flex border-b border-slate-200 bg-slate-50/70 overflow-x-auto">
               <button
@@ -751,12 +825,20 @@ export default function FestivalEnginePage() {
 
             {/* Tab Contents */}
             <div className="p-6 md:p-10">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={`${selectedFestivalId}-${activeChannelTab}`}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                >
               
               {/* 1. SOCIAL POST VIEW */}
               {activeChannelTab === 'post' && (
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                   <div className="lg:col-span-5 flex justify-center">
-                    <div className="w-full max-w-[340px] sm:max-w-[320px] rounded-2xl overflow-hidden border border-slate-200 shadow-xl bg-slate-950 relative group">
+                    <motion.div whileHover={{ y: -5 }} className="w-full max-w-[340px] sm:max-w-[320px] rounded-2xl overflow-hidden border border-slate-200 shadow-xl bg-slate-950 relative group">
                       <div className="relative aspect-[4/3] sm:aspect-[5/4]">
                         <img 
                           src={selectedPreset.bannerImage} 
@@ -776,7 +858,7 @@ export default function FestivalEnginePage() {
                           <Link href="/login/user">Download HD</Link>
                         </Button>
                       </div>
-                    </div>
+                    </motion.div>
                   </div>
 
                   <div className="lg:col-span-7 space-y-6 text-left">
@@ -796,7 +878,7 @@ export default function FestivalEnginePage() {
                     </div>
 
                     {/* Hinglish Caption Card */}
-                    <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                    <motion.div whileHover={{ y: -3 }} className="p-4 rounded-2xl bg-slate-50 border border-slate-200 transition-shadow hover:shadow-sm">
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-xs font-bold text-slate-700">Hinglish Caption (Ready to Post):</span>
                         <button
@@ -810,15 +892,15 @@ export default function FestivalEnginePage() {
                       <p className="text-xs text-slate-700 leading-relaxed font-sans">
                         {selectedPreset.hinglishCaption}
                       </p>
-                    </div>
+                    </motion.div>
 
                     {/* Hindi Caption Card */}
-                    <div className="p-4 rounded-2xl bg-amber-50/50 border border-amber-200">
+                    <motion.div whileHover={{ y: -3 }} className="p-4 rounded-2xl bg-amber-50/50 border border-amber-200 transition-shadow hover:shadow-sm">
                       <span className="text-xs font-bold text-amber-900 block mb-1">Hindi Shubhkaamnaye:</span>
                       <p className="text-xs text-slate-800 leading-relaxed">
                         {selectedPreset.hindiCaption}
                       </p>
-                    </div>
+                    </motion.div>
 
                     <div className="pt-2 flex flex-wrap gap-4 items-center">
                       <Button className="h-12 px-6 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold" asChild>
@@ -839,7 +921,7 @@ export default function FestivalEnginePage() {
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                   <div className="lg:col-span-5 flex justify-center">
                     {/* Realistic Reel Player Mockup */}
-                    <div className="w-full max-w-[270px] sm:max-w-[260px] aspect-[9/16] rounded-3xl bg-slate-950 border-4 border-slate-800 shadow-2xl relative overflow-hidden flex flex-col justify-between p-3.5 sm:p-4 text-white">
+                    <motion.div whileHover={{ y: -5 }} className="w-full max-w-[270px] sm:max-w-[260px] aspect-[9/16] rounded-3xl bg-slate-950 border-4 border-slate-800 shadow-2xl relative overflow-hidden flex flex-col justify-between p-3.5 sm:p-4 text-white">
                       {/* Background Visual */}
                       <img 
                         src={selectedPreset.bannerImage} 
@@ -901,7 +983,7 @@ export default function FestivalEnginePage() {
                           ))}
                         </div>
                       </div>
-                    </div>
+                    </motion.div>
                   </div>
 
                   <div className="lg:col-span-7 space-y-6 text-left">
@@ -921,8 +1003,12 @@ export default function FestivalEnginePage() {
                     {/* Scene Breakdown */}
                     <div className="space-y-3">
                       {selectedPreset.reelInfo.scenes.map((scene, idx) => (
-                        <div
+                        <motion.div
                           key={scene.scene_number}
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.25, delay: idx * 0.08 }}
+                          whileHover={{ y: -3, x: 2 }}
                           onClick={() => setActiveReelScene(idx)}
                           className={`p-4 rounded-2xl border transition-all cursor-pointer ${
                             activeReelScene === idx 
@@ -944,7 +1030,7 @@ export default function FestivalEnginePage() {
                           <p className="text-xs text-slate-600 mt-1">
                             Voiceover: {scene.voiceover}
                           </p>
-                        </div>
+                        </motion.div>
                       ))}
                     </div>
 
@@ -967,7 +1053,7 @@ export default function FestivalEnginePage() {
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                   <div className="lg:col-span-5 flex justify-center">
                     {/* Realistic Customer Chat Box */}
-                    <div className="w-full max-w-[340px] sm:max-w-[330px] rounded-3xl bg-[#EFEAE2] border-4 border-slate-300 shadow-xl overflow-hidden text-left">
+                    <motion.div whileHover={{ y: -5 }} className="w-full max-w-[340px] sm:max-w-[330px] rounded-3xl bg-[#EFEAE2] border-4 border-slate-300 shadow-xl overflow-hidden text-left">
                       {/* Social Header */}
                       <div className="bg-[#075E54] text-white p-3 flex items-center gap-3">
                         <div className="w-8 h-8 rounded-full bg-emerald-600 flex items-center justify-center font-bold text-sm shrink-0">
@@ -1002,7 +1088,7 @@ export default function FestivalEnginePage() {
                       <div className="bg-slate-100 p-2 text-center text-[10px] text-slate-500 font-medium border-t border-slate-200">
                         1-Click Send via DhandaGrow Social Engine
                       </div>
-                    </div>
+                    </motion.div>
                   </div>
 
                   <div className="lg:col-span-7 space-y-6 text-left">
@@ -1018,7 +1104,7 @@ export default function FestivalEnginePage() {
                       </p>
                     </div>
 
-                    <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+                    <motion.div whileHover={{ y: -3 }} className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 transition-shadow hover:shadow-sm">
                       <div className="flex items-center justify-between mb-2">
                         <span className="text-xs font-bold text-emerald-900">Broadcast Template Message:</span>
                         <button
@@ -1032,17 +1118,17 @@ export default function FestivalEnginePage() {
                       <pre className="text-xs text-slate-800 whitespace-pre-line font-sans leading-relaxed">
                         {selectedPreset.socialMessage}
                       </pre>
-                    </div>
+                    </motion.div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                      <motion.div whileHover={{ y: -4 }} className="p-3 bg-slate-50 rounded-xl border border-slate-200">
                         <p className="text-xs text-slate-500">Average Open Rate</p>
                         <p className="text-base font-semibold text-slate-900 mt-0.5">94% within 2 Hours</p>
-                      </div>
-                      <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                      </motion.div>
+                      <motion.div whileHover={{ y: -4 }} className="p-3 bg-slate-50 rounded-xl border border-slate-200">
                         <p className="text-xs text-slate-500">Automated Reply Bot</p>
                         <p className="text-base font-semibold text-slate-900 mt-0.5">Instant Product Links</p>
-                      </div>
+                      </motion.div>
                     </div>
 
                     <div className="pt-2">
@@ -1061,7 +1147,7 @@ export default function FestivalEnginePage() {
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                   <div className="lg:col-span-5 flex justify-center">
                     {/* Realistic Ad Card Mockup */}
-                    <div className="w-full max-w-[340px] sm:max-w-[320px] rounded-2xl bg-white border border-slate-200 shadow-xl overflow-hidden text-left">
+                    <motion.div whileHover={{ y: -5 }} className="w-full max-w-[340px] sm:max-w-[320px] rounded-2xl bg-white border border-slate-200 shadow-xl overflow-hidden text-left">
                       <div className="p-3 flex items-center justify-between border-b border-slate-100">
                         <div className="flex items-center gap-2 min-w-0">
                           <div className="w-8 h-8 rounded-full bg-gradient-to-r from-orange-500 to-rose-500 text-white font-bold flex items-center justify-center text-xs shrink-0">
@@ -1095,7 +1181,7 @@ export default function FestivalEnginePage() {
                           Shop Now
                         </span>
                       </div>
-                    </div>
+                    </motion.div>
                   </div>
 
                   <div className="lg:col-span-7 space-y-6 text-left">
@@ -1112,22 +1198,22 @@ export default function FestivalEnginePage() {
                     </div>
 
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                      <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200">
+                      <motion.div whileHover={{ y: -4 }} className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200">
                         <span className="text-[10px] font-semibold text-amber-800 uppercase">Target ROAS</span>
                         <p className="text-lg font-semibold text-amber-950 mt-1">{selectedPreset.adMetrics.roas}</p>
-                      </div>
-                      <div className="p-3.5 rounded-2xl bg-blue-50 border border-blue-200">
+                      </motion.div>
+                      <motion.div whileHover={{ y: -4 }} className="p-3.5 rounded-2xl bg-blue-50 border border-blue-200">
                         <span className="text-[10px] font-semibold text-blue-800 uppercase">Est. Reach</span>
                         <p className="text-lg font-semibold text-blue-950 mt-1">{selectedPreset.adMetrics.reach}</p>
-                      </div>
-                      <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200">
+                      </motion.div>
+                      <motion.div whileHover={{ y: -4 }} className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200">
                         <span className="text-[10px] font-semibold text-emerald-800 uppercase">Click-Through</span>
                         <p className="text-lg font-semibold text-emerald-950 mt-1">{selectedPreset.adMetrics.ctr}</p>
-                      </div>
-                      <div className="p-3.5 rounded-2xl bg-purple-50 border border-purple-200">
+                      </motion.div>
+                      <motion.div whileHover={{ y: -4 }} className="p-3.5 rounded-2xl bg-purple-50 border border-purple-200">
                         <span className="text-[10px] font-semibold text-purple-800 uppercase">Avg. Orders</span>
                         <p className="text-lg font-semibold text-purple-950 mt-1">{selectedPreset.adMetrics.conversions}</p>
-                      </div>
+                      </motion.div>
                     </div>
 
                     <div className="pt-2">
@@ -1141,8 +1227,10 @@ export default function FestivalEnginePage() {
                 </div>
               )}
 
+                </motion.div>
+              </AnimatePresence>
             </div>
-          </div>
+          </motion.div>
 
         </div>
       </motion.section>
@@ -1151,12 +1239,18 @@ export default function FestivalEnginePage() {
       <motion.section
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.12 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         className="py-20 bg-[#FFFDF7]"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-14">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="text-center max-w-3xl mx-auto mb-14"
+          >
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-semibold uppercase tracking-wider mb-4">
               <Calendar className="w-3.5 h-3.5 text-rose-600" />
               Annual Indian Retail &amp; Festival Calendar
@@ -1167,11 +1261,19 @@ export default function FestivalEnginePage() {
             <p className="mt-3 text-sm sm:text-base text-slate-600">
               National celebrations, harvest festivals, state observances, and religious moments are pre-configured. Your brand is always ready weeks before everyone else.
             </p>
-          </div>
+          </motion.div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
             {annualCalendar.map((item, idx) => (
-              <div key={item.month} className="group relative overflow-hidden p-5 rounded-2xl bg-white border border-slate-200 shadow-sm hover:-translate-y-2 hover:scale-[1.02] hover:shadow-[0_18px_40px_-10px_rgba(249,115,22,0.25)] hover:border-orange-400/70 transition-all duration-300 ease-out">
+              <motion.div
+                key={item.month}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.08 }}
+                transition={{ duration: 0.4, delay: (idx % 4) * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                whileHover={{ y: -5, scale: 1.02 }}
+                className="group relative overflow-hidden p-5 rounded-2xl bg-white border border-slate-200 shadow-sm hover:shadow-[0_18px_40px_-10px_rgba(249,115,22,0.25)] hover:border-orange-400/70 transition-all duration-300 ease-out"
+              >
                 <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-orange-400 via-rose-500 to-amber-400 opacity-75 group-hover:opacity-100 transition-opacity duration-300 overflow-hidden">
                   <motion.div
                     animate={{ x: ['-100%', '200%'] }}
@@ -1201,7 +1303,7 @@ export default function FestivalEnginePage() {
                     ))}
                   </div>
                 </div>
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>
@@ -1211,13 +1313,20 @@ export default function FestivalEnginePage() {
       <motion.section
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.12 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         className="py-20 bg-white border-y border-slate-200"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-            <div className="group relative overflow-hidden p-6 sm:p-8 rounded-3xl bg-amber-50/50 dark:bg-surface border border-amber-200/70 dark:border-white/15 shadow-sm hover:-translate-y-1.5 hover:shadow-xl hover:border-amber-400 hover:shadow-amber-500/10 transition-all duration-300 ease-out">
+            <motion.div
+              initial={{ opacity: 0, y: 22 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.08 }}
+              transition={{ duration: 0.45, delay: 0, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ y: -5, scale: 1.02 }}
+              className="group relative overflow-hidden p-6 sm:p-8 rounded-3xl bg-amber-50/50 dark:bg-surface border border-amber-200/70 dark:border-white/15 shadow-sm hover:shadow-xl hover:border-amber-400 hover:shadow-amber-500/10 transition-all duration-300 ease-out"
+            >
               <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-amber-400 via-orange-500 to-yellow-500 opacity-55 group-hover:opacity-100 transition-opacity duration-300" />
               <div className="absolute -top-12 -right-12 w-36 h-36 rounded-full blur-3xl bg-amber-400/20 opacity-30 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none" />
               <div className="relative z-10">
@@ -1234,9 +1343,16 @@ export default function FestivalEnginePage() {
                   AI notifies you 14 days in advance before every festival. You review, approve, and schedule full campaigns while competitors are still scrambling last minute.
                 </p>
               </div>
-            </div>
+            </motion.div>
 
-            <div className="group relative overflow-hidden p-6 sm:p-8 rounded-3xl bg-rose-50/50 dark:bg-surface border border-rose-200/70 dark:border-white/15 shadow-sm hover:-translate-y-1.5 hover:shadow-xl hover:border-rose-400 hover:shadow-rose-500/10 transition-all duration-300 ease-out">
+            <motion.div
+              initial={{ opacity: 0, y: 22 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.08 }}
+              transition={{ duration: 0.45, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ y: -5, scale: 1.02 }}
+              className="group relative overflow-hidden p-6 sm:p-8 rounded-3xl bg-rose-50/50 dark:bg-surface border border-rose-200/70 dark:border-white/15 shadow-sm hover:shadow-xl hover:border-rose-400 hover:shadow-rose-500/10 transition-all duration-300 ease-out"
+            >
               <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-rose-400 via-pink-500 to-fuchsia-500 opacity-55 group-hover:opacity-100 transition-opacity duration-300" />
               <div className="absolute -top-12 -right-12 w-36 h-36 rounded-full blur-3xl bg-rose-400/20 opacity-30 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none" />
               <div className="relative z-10">
@@ -1253,9 +1369,16 @@ export default function FestivalEnginePage() {
                   No generic greeting clipart. The engine embeds your real business name, logo, phone number, address, and product offers directly onto 4K festive posters.
                 </p>
               </div>
-            </div>
+            </motion.div>
 
-            <div className="group relative overflow-hidden p-6 sm:p-8 rounded-3xl bg-purple-50/50 dark:bg-surface border border-purple-200/70 dark:border-white/15 shadow-sm hover:-translate-y-1.5 hover:shadow-xl hover:border-purple-400 hover:shadow-purple-500/10 transition-all duration-300 ease-out md:col-span-2 lg:col-span-1">
+            <motion.div
+              initial={{ opacity: 0, y: 22 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.08 }}
+              transition={{ duration: 0.45, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ y: -5, scale: 1.02 }}
+              className="group relative overflow-hidden p-6 sm:p-8 rounded-3xl bg-purple-50/50 dark:bg-surface border border-purple-200/70 dark:border-white/15 shadow-sm hover:shadow-xl hover:border-purple-400 hover:shadow-purple-500/10 transition-all duration-300 ease-out md:col-span-2 lg:col-span-1"
+            >
               <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-purple-400 via-violet-500 to-indigo-500 opacity-55 group-hover:opacity-100 transition-opacity duration-300" />
               <div className="absolute -top-12 -right-12 w-36 h-36 rounded-full blur-3xl bg-purple-400/20 opacity-30 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none" />
               <div className="relative z-10">
@@ -1272,7 +1395,7 @@ export default function FestivalEnginePage() {
                   Send festive wishes and sale offers straight to your customer Social broadcast list, schedule Instagram reels, and launch Meta Ads in just one tap.
                 </p>
               </div>
-            </div>
+            </motion.div>
           </div>
         </div>
       </motion.section>
@@ -1285,11 +1408,17 @@ export default function FestivalEnginePage() {
       <motion.section
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.12 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         className="py-20 bg-gradient-to-b from-[#FFFDF7] to-amber-50/50"
       >
-        <div className="max-w-4xl mx-auto px-4 text-center">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.08 }}
+          transition={{ duration: 0.5 }}
+          className="max-w-4xl mx-auto px-4 text-center"
+        >
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-orange-100 text-orange-800 text-xs font-semibold mb-6">
             <Flame className="w-4 h-4 text-orange-600" />
             Join 10,000+ Indian Retailers &amp; Brands
@@ -1307,7 +1436,7 @@ export default function FestivalEnginePage() {
               </Link>
             </Button>
           </div>
-        </div>
+        </motion.div>
       </motion.section>
 
       <Footer />

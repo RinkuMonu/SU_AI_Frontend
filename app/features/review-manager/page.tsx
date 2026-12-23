@@ -22,11 +22,21 @@ export default function ReviewManagerPage() {
       >
         <div className="absolute top-0 right-0 w-[320px] sm:w-[500px] h-[320px] sm:h-[500px] bg-amber-400/10 blur-[100px] rounded-full pointer-events-none -z-10" />
         
-        <div className="w-full lg:w-1/2 relative z-10 min-w-0">
-           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-100 border border-amber-200 mb-5 sm:mb-6">
+        <motion.div
+          initial={{ opacity: 0, x: -28 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          className="w-full lg:w-1/2 relative z-10 min-w-0"
+        >
+           <motion.div
+             initial={{ opacity: 0, y: 10 }}
+             animate={{ opacity: 1, y: 0 }}
+             transition={{ duration: 0.4, delay: 0.05 }}
+             className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-100 border border-amber-200 mb-5 sm:mb-6"
+           >
               <Star className="w-4 h-4 text-amber-600 fill-amber-600 shrink-0" />
               <span className="text-xs font-bold text-amber-700 uppercase tracking-wider">AI Review Manager</span>
-            </div>
+            </motion.div>
             
             <h1 className="text-3xl min-[375px]:text-4xl sm:text-5xl lg:text-[54px] font-bold mb-4 sm:mb-5 tracking-tight text-slate-900 dark:text-white leading-[1.1]">
               Own your <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-500 to-orange-600">reputation.</span>
@@ -43,7 +53,13 @@ export default function ReviewManagerPage() {
             </div>
             
             {/* Social Proof */}
-            <div className="mt-8 sm:mt-10 inline-flex flex-wrap items-center gap-4 p-3.5 sm:p-4 bg-white dark:bg-surface rounded-2xl border border-slate-200 dark:border-white/15 shadow-sm max-w-full">
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: 0.2 }}
+              whileHover={{ y: -5 }}
+              className="mt-8 sm:mt-10 inline-flex flex-wrap items-center gap-4 p-3.5 sm:p-4 bg-white dark:bg-surface rounded-2xl border border-slate-200 dark:border-white/15 shadow-sm max-w-full transition-shadow hover:shadow-md"
+            >
               <div className="flex -space-x-3 shrink-0">
                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border-2 border-white bg-slate-200 overflow-hidden"><img src="https://i.pravatar.cc/150?img=12" alt="Customer avatar" className="w-full h-full object-cover" /></div>
                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border-2 border-white bg-slate-200 overflow-hidden"><img src="https://i.pravatar.cc/150?img=32" alt="Customer avatar" className="w-full h-full object-cover" /></div>
@@ -59,14 +75,29 @@ export default function ReviewManagerPage() {
                  </div>
                  <span className="text-xs font-semibold text-slate-700 dark:text-slate-200 mt-0.5">&quot;Saved me 10 hours a week.&quot;</span>
               </div>
-            </div>
-        </div>
+            </motion.div>
+        </motion.div>
         
         {/* Review Mockups UI */}
-        <div className="w-full lg:w-1/2 flex flex-col gap-5 sm:gap-6 relative min-w-0">
+        <motion.div
+          initial={{ opacity: 0, x: 28 }}
+          animate={{ opacity: 1, x: 0, y: [0, -7, 0] }}
+          transition={{
+            opacity: { duration: 0.6, delay: 0.1 },
+            x: { duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] },
+            y: { duration: 5.5, repeat: Infinity, ease: 'easeInOut' },
+          }}
+          className="w-full lg:w-1/2 flex flex-col gap-5 sm:gap-6 relative min-w-0"
+        >
            
            {/* Positive Review */}
-           <div className="bg-white dark:bg-surface rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-xl border border-slate-100 dark:border-white/15">
+           <motion.div
+             initial={{ opacity: 0, y: 16 }}
+             animate={{ opacity: 1, y: 0 }}
+             transition={{ duration: 0.45, delay: 0.18 }}
+             whileHover={{ y: -5 }}
+             className="bg-white dark:bg-surface rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-xl border border-slate-100 dark:border-white/15 transition-shadow hover:shadow-2xl"
+           >
              <div className="flex justify-between items-start gap-2 mb-3.5 sm:mb-4">
                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                   <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-emerald-100 dark:bg-emerald-500/20 flex items-center justify-center text-emerald-700 dark:text-emerald-300 font-bold text-xs sm:text-sm shrink-0">JD</div>
@@ -94,10 +125,16 @@ export default function ReviewManagerPage() {
                  <Button size="sm" className="h-8 px-3.5 text-xs bg-emerald-500 hover:bg-emerald-600 text-white cursor-pointer"><ThumbsUp className="w-3 h-3 mr-1" /> Approve &amp; Post</Button>
                </div>
              </div>
-           </div>
+           </motion.div>
 
            {/* Negative Review Flag */}
-           <div className="bg-white dark:bg-surface rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-xl border border-red-100 dark:border-red-500/25">
+           <motion.div
+             initial={{ opacity: 0, y: 16 }}
+             animate={{ opacity: 1, y: 0 }}
+             transition={{ duration: 0.45, delay: 0.28 }}
+             whileHover={{ y: -5 }}
+             className="bg-white dark:bg-surface rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-xl border border-red-100 dark:border-red-500/25 transition-shadow hover:shadow-2xl"
+           >
              <div className="flex justify-between items-start gap-2 mb-3.5 sm:mb-4">
                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                   <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-red-100 dark:bg-red-500/20 flex items-center justify-center text-red-700 dark:text-red-300 font-bold text-xs sm:text-sm shrink-0">SM</div>
@@ -122,30 +159,36 @@ export default function ReviewManagerPage() {
                </div>
                <Button size="sm" variant="outline" className="w-full sm:w-auto h-8 px-3.5 text-xs border-red-200 dark:border-red-400/30 text-red-700 dark:text-red-200 bg-white dark:bg-white/10 hover:bg-red-100/60 dark:hover:bg-white/15 shrink-0 cursor-pointer">Handle Manually</Button>
              </div>
-           </div>
+           </motion.div>
            
-        </div>
+        </motion.div>
       </motion.section>
 
       {/* Feature Grid */}
       <motion.section
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.12 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         className="py-20 sm:py-24 bg-white border-y border-slate-100 relative overflow-hidden"
       >
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[250px] bg-gradient-to-r from-amber-100/30 via-rose-100/20 to-emerald-100/30 blur-[110px] rounded-full pointer-events-none" />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-           <div className="text-center mb-10 sm:mb-14">
+           <motion.div
+             initial={{ opacity: 0, y: 20 }}
+             whileInView={{ opacity: 1, y: 0 }}
+             viewport={{ once: true, amount: 0.1 }}
+             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+             className="text-center mb-10 sm:mb-14"
+           >
              <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-700 text-xs font-semibold uppercase tracking-wider mb-4 shadow-2xs">
                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
                <span>Core Capabilities</span>
              </div>
              <h2 className="text-2xl sm:text-3xl md:text-[36px] font-semibold tracking-tight mb-3 text-slate-900 leading-tight">Why managing reviews matters.</h2>
              <p className="text-slate-500 text-sm sm:text-base max-w-2xl mx-auto">Replying to reviews isn&apos;t just polite—it&apos;s the #1 driver for local SEO and customer trust.</p>
-           </div>
+           </motion.div>
 
            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
              {[
@@ -213,12 +256,17 @@ export default function ReviewManagerPage() {
                  footerText: 'text-emerald-700/90',
                  dotClass: 'bg-emerald-500',
                },
-             ].map((card) => {
+             ].map((card, idx) => {
                const Icon = card.Icon;
                return (
-                 <div
+                 <motion.div
                    key={card.title}
-                   className={`group relative overflow-hidden flex flex-col justify-between p-7 sm:p-8 rounded-[28px] bg-gradient-to-br from-white via-slate-50/70 to-white dark:from-[#2c1854] dark:via-[#221242] dark:to-[#180d2e] border border-slate-200/80 dark:border-white/15 shadow-[0_8px_30px_rgba(15,23,42,0.04)] hover:bg-white dark:hover:bg-[#2c1854] hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300 ease-out ${card.cardHover}`}
+                   initial={{ opacity: 0, y: 24 }}
+                   whileInView={{ opacity: 1, y: 0 }}
+                   viewport={{ once: true, amount: 0.1 }}
+                   transition={{ duration: 0.45, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                   whileHover={{ y: -5 }}
+                   className={`group relative overflow-hidden flex flex-col justify-between p-7 sm:p-8 rounded-[28px] bg-gradient-to-br from-white via-slate-50/70 to-white dark:from-[#2c1854] dark:via-[#221242] dark:to-[#180d2e] border border-slate-200/80 dark:border-white/15 shadow-[0_8px_30px_rgba(15,23,42,0.04)] hover:bg-white dark:hover:bg-[#2c1854] hover:shadow-2xl transition-all duration-300 ease-out ${card.cardHover}`}
                  >
                    {/* Top hover gradient accent */}
                    <div className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${card.topBar} opacity-70 group-hover:opacity-100 transition-opacity duration-300`} />
@@ -250,7 +298,7 @@ export default function ReviewManagerPage() {
                        {card.footer}
                      </span>
                    </div>
-                 </div>
+                 </motion.div>
                );
              })}
            </div>
@@ -263,11 +311,17 @@ export default function ReviewManagerPage() {
       <motion.section
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.12 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         className="py-12 sm:py-16 bg-slate-50 dark:bg-slate-900 text-center"
       >
-         <div className="max-w-4xl mx-auto px-4 sm:px-6">
+         <motion.div
+           initial={{ opacity: 0, y: 20 }}
+           whileInView={{ opacity: 1, y: 0 }}
+           viewport={{ once: true, amount: 0.1 }}
+           transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+           className="max-w-4xl mx-auto px-4 sm:px-6"
+         >
            <HeartHandshake className="w-11 h-11 sm:w-14 sm:h-14 text-amber-500 mx-auto mb-4" />
            <h2 className="text-2xl sm:text-3xl md:text-4xl font-semibold tracking-tight text-slate-900 dark:text-white mb-3">Build a 5-Star Brand.</h2>
            <p className="text-sm sm:text-lg text-slate-600 dark:text-slate-400 mb-6 sm:mb-7 max-w-xl mx-auto">Protect your online reputation without spending hours writing replies.</p>
@@ -281,7 +335,7 @@ export default function ReviewManagerPage() {
            >
              <a href="/download">Start Managing Reviews</a>
            </Button>
-         </div>
+         </motion.div>
       </motion.section>
 
       <Footer />

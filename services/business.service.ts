@@ -46,7 +46,7 @@ export const businessService = {
         preferredLanguage: data.preferredLanguage || data.preferred_language || "hinglish",
         targetAudience: data.targetAudience || data.target_location || data.target_customer || "Local",
       };
-      const response = await api.post('/api/v1/businesses/', payload);
+      const response = await api.post('/api/v1/businesses', payload);
       return response.data?.data || response.data;
     } catch (error: any) {
       if (error.response?.data?.detail) {

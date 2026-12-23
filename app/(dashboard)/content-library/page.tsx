@@ -283,7 +283,10 @@ export default function ContentLibraryPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={(e) => {
           if (e.target === e.currentTarget) setSelectedContent(null);
         }}>
-          <div className="w-full max-w-4xl max-h-[90vh] overflow-y-auto bg-background rounded-xl shadow-xl relative animate-in fade-in zoom-in-95">
+          <div
+            data-lenis-prevent
+            className="w-full max-w-4xl max-h-[90vh] overflow-y-auto overscroll-contain custom-scrollbar bg-background rounded-xl shadow-xl relative animate-in fade-in zoom-in-95"
+          >
             <Button 
               variant="ghost" 
               className="absolute top-3 right-3 z-10 rounded-full w-8 h-8 p-0 text-text-muted hover:text-white hover:bg-surface-elevated"
@@ -312,14 +315,14 @@ export default function ContentLibraryPage() {
                         Publish Post
                       </Button>
                     ) : (
-                      <div className="space-y-3 bg-white p-3 rounded-md border border-pink-200 shadow-sm animate-in fade-in">
-                        <p className="text-xs font-medium text-red-600">Please register API credentials.</p>
+                      <div className="space-y-3 bg-white dark:bg-[#131728] p-3 rounded-md border border-pink-200 dark:border-pink-500/30 shadow-sm animate-in fade-in">
+                        <p className="text-xs font-medium text-red-600 dark:text-red-400">Please register API credentials.</p>
                         <div>
-                          <Label className="text-[10px]">Instagram Account ID</Label>
+                          <Label className="text-[10px] text-slate-700 dark:text-slate-300">Instagram Account ID</Label>
                           <Input value={igRegAccountId} onChange={(e) => setIgRegAccountId(e.target.value)} className="mt-1 h-7 text-xs" />
                         </div>
                         <div>
-                          <Label className="text-[10px]">Access Token</Label>
+                          <Label className="text-[10px] text-slate-700 dark:text-slate-300">Access Token</Label>
                           <Input type="password" value={igRegToken} onChange={(e) => setIgRegToken(e.target.value)} className="mt-1 h-7 text-xs" />
                         </div>
                         <div className="flex gap-2">

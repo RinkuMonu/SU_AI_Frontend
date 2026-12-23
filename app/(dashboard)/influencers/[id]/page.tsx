@@ -343,7 +343,7 @@ export default function InfluencerProfileDetailPage({
           className="h-44 sm:h-52 w-full bg-gradient-to-r from-[#1c1038] via-[#2b1046] to-[#111936] bg-cover bg-center relative"
           style={bannerUrl ? { backgroundImage: `url(${bannerUrl})` } : undefined}
         >
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0e101c] via-[#0e101c]/30 to-transparent" />
+          <div className="creator-banner-scrim absolute inset-0 bg-gradient-to-t from-[#0e101c] via-[#0e101c]/30 to-transparent" />
         </div>
 
         <CardContent className="px-6 pb-6 -mt-14 relative z-10">

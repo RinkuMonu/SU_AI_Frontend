@@ -287,7 +287,10 @@ function CampaignModal({
         </div>
 
         
-        <div className="custom-scrollbar overflow-y-auto flex-1 px-6 py-5 text-slate-700 dark:text-slate-200 text-sm whitespace-pre-wrap leading-relaxed">
+        <div
+          data-lenis-prevent
+          className="custom-scrollbar overflow-y-auto overscroll-contain flex-1 px-4 sm:px-6 py-5 text-slate-700 dark:text-slate-200 text-sm whitespace-pre-wrap leading-relaxed"
+        >
           {campaign.media_status === "generating" && (
             <div className="mb-4 px-3.5 py-2.5 rounded-[10px] bg-purple-50 border border-purple-200 text-purple-900 dark:bg-[#7C3AED]/20 dark:border-[#7C3AED]/40 dark:text-[#E9D5FF] text-[13px] font-semibold">
               ⏳ Runway AI is generating your custom festival video &amp; bespoke image in the background — preview will auto-refresh once ready...
@@ -305,7 +308,7 @@ function CampaignModal({
               </div>
 
               {/* Grid: Reel Video Player (Left) + Storyboard Details (Right) */}
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(310px, 1fr))", gap: 24, alignItems: "start" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: 24, alignItems: "start" }}>
                 {/* Left: Dynamic 9:16 Reel Player with Real Runway Video or Motion & Audio */}
                 <div style={{ display: "flex", justifyContent: "center" }}>
                   <FestivalReelPlayer

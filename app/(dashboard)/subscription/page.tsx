@@ -329,12 +329,12 @@ export default function SubscriptionPage() {
   return (
     <div className="max-w-[1650px] w-full mx-auto space-y-8 animate-in fade-in duration-500 py-6 px-2 sm:px-4 lg:px-6">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 text-xs text-text-muted mb-2">
-            <span>Billing &amp; Plans</span>
+      <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-text-muted mb-2">
+            <span className="whitespace-nowrap">Billing &amp; Plans</span>
             <span>/</span>
-            <span className="text-white font-medium">All Subscription Plans</span>
+            <span className="text-white font-medium whitespace-nowrap">All Subscription Plans</span>
           </div>
           <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white flex items-center gap-2">
             <Crown className="w-5 h-5 sm:w-6 sm:h-6 text-brand-purple shrink-0" />
@@ -346,7 +346,7 @@ export default function SubscriptionPage() {
         </div>
 
         {/* Navigation Tabs (1st: Plan, 2nd: Transaction & AutoPay, 3rd: Credit) */}
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 xl:justify-end min-w-0 max-w-full">
           <Link
             href="/subscription"
             className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-white bg-brand-purple/20 border border-brand-purple/50 shadow-sm transition-all"

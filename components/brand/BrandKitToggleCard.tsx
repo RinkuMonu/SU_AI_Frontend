@@ -54,14 +54,14 @@ function AnimatedBrandSwitch({
         <span
           className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider border transition-all duration-300 ${
             enabled
-              ? "brandkit-on-badge text-fuchsia-200 bg-purple-500/20 border-purple-400/45 shadow-[0_0_14px_rgba(192,38,211,0.3)]"
-              : "text-slate-400 bg-white/[0.04] border-white/10 [.light-theme_&]:!text-slate-600 [.light-theme_&]:!bg-slate-100 [.light-theme_&]:!border-slate-300"
+              ? "brandkit-on-badge text-purple-800 bg-purple-100 border-purple-300 shadow-xs dark:text-fuchsia-200 dark:bg-purple-500/20 dark:border-purple-400/45 dark:shadow-[0_0_14px_rgba(192,38,211,0.3)]"
+              : "text-slate-600 bg-slate-100 border-slate-300 dark:text-slate-400 dark:bg-white/[0.04] dark:border-white/10"
           }`}
         >
           <span
             className={`w-1.5 h-1.5 rounded-full transition-all duration-300 ${
               enabled
-                ? "bg-fuchsia-300 [.light-theme_&]:!bg-purple-600 shadow-[0_0_8px_rgba(240,171,252,0.95)] animate-pulse scale-110"
+                ? "bg-purple-600 dark:bg-fuchsia-300 shadow-[0_0_8px_rgba(147,51,234,0.55)] dark:shadow-[0_0_8px_rgba(240,171,252,0.95)] animate-pulse scale-110"
                 : "bg-slate-500 scale-90"
             }`}
           />
@@ -458,51 +458,51 @@ export function BrandKitToggleCard({
               {/* Color Swatches & Badges */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
                 {/* Colors */}
-                <div className="p-2.5 rounded-xl bg-surface/40 border border-border/60 flex items-center justify-between gap-2">
-                  <span className="text-text-muted font-medium flex items-center gap-1.5">
-                    <Palette className="w-3.5 h-3.5 text-brand-purple" />
-                    Colors
+                <div className="min-w-0 overflow-hidden p-2.5 sm:p-3 rounded-xl bg-surface/40 border border-border/60 flex flex-col justify-between gap-1.5">
+                  <span className="text-[11px] text-text-muted font-medium flex items-center gap-1.5 whitespace-nowrap">
+                    <Palette className="w-3.5 h-3.5 text-brand-purple shrink-0" />
+                    <span>Colors</span>
                   </span>
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-1.5 min-w-0">
                     <div
-                      className="w-4 h-4 rounded-full border border-white/30 shadow-sm"
+                      className="w-4 h-4 rounded-full border border-white/30 shadow-sm shrink-0"
                       style={{ backgroundColor: primaryColor }}
                       title={`Primary: ${primaryColor}`}
                     />
                     <div
-                      className="w-4 h-4 rounded-full border border-white/30 shadow-sm"
+                      className="w-4 h-4 rounded-full border border-white/30 shadow-sm shrink-0"
                       style={{ backgroundColor: secondaryColor }}
                       title={`Secondary: ${secondaryColor}`}
                     />
                     <div
-                      className="w-4 h-4 rounded-full border border-white/30 shadow-sm"
+                      className="w-4 h-4 rounded-full border border-white/30 shadow-sm shrink-0"
                       style={{ backgroundColor: accentColor }}
                       title={`Accent: ${accentColor}`}
                     />
-                    <span className="text-[10px] text-text-muted font-mono ml-1">
+                    <span className="text-[11px] text-text-muted font-mono ml-0.5 truncate">
                       {primaryColor}
                     </span>
                   </div>
                 </div>
 
                 {/* Typography */}
-                <div className="p-2.5 rounded-xl bg-surface/40 border border-border/60 flex items-center justify-between gap-2">
-                  <span className="text-text-muted font-medium flex items-center gap-1.5">
-                    <Type className="w-3.5 h-3.5 text-pink-400" />
-                    Typography
+                <div className="min-w-0 overflow-hidden p-2.5 sm:p-3 rounded-xl bg-surface/40 border border-border/60 flex flex-col justify-between gap-1.5">
+                  <span className="text-[11px] text-text-muted font-medium flex items-center gap-1.5 whitespace-nowrap">
+                    <Type className="w-3.5 h-3.5 text-pink-400 shrink-0" />
+                    <span>Typography</span>
                   </span>
-                  <span className="font-semibold text-white truncate max-w-[120px]">
+                  <span className="font-semibold text-white text-xs truncate block" title={fontName}>
                     {fontName}
                   </span>
                 </div>
 
                 {/* Tone / Voice */}
-                <div className="p-2.5 rounded-xl bg-surface/40 border border-border/60 flex items-center justify-between gap-2">
-                  <span className="text-text-muted font-medium flex items-center gap-1.5">
-                    <MessageSquare className="w-3.5 h-3.5 text-amber-400" />
-                    Brand Tone
+                <div className="min-w-0 overflow-hidden p-2.5 sm:p-3 rounded-xl bg-surface/40 border border-border/60 flex flex-col justify-between gap-1.5">
+                  <span className="text-[11px] text-text-muted font-medium flex items-center gap-1.5 whitespace-nowrap">
+                    <MessageSquare className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                    <span>Brand Tone</span>
                   </span>
-                  <span className="font-semibold text-white capitalize truncate max-w-[120px]">
+                  <span className="font-semibold text-white text-xs capitalize truncate block" title={toneName}>
                     {toneName}
                   </span>
                 </div>

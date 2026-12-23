@@ -263,7 +263,8 @@ export function SocialConnectivityModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="social-modal-title"
-      className="relative w-full max-w-4xl lg:max-w-5xl max-h-[92vh] overflow-x-hidden overflow-y-auto custom-scrollbar bg-[#0B0D1C]/95 backdrop-blur-2xl border border-white/15 rounded-3xl shadow-[0_24px_80px_rgba(0,0,0,0.75),0_0_60px_rgba(190,50,255,0.12)] p-4 sm:p-6 text-white flex flex-col justify-between animate-in fade-in zoom-in-95 duration-300"
+      data-lenis-prevent
+      className="relative w-full max-w-4xl lg:max-w-5xl max-h-[90vh] overflow-hidden bg-[#0B0D1C]/95 backdrop-blur-2xl border border-white/15 rounded-3xl shadow-[0_24px_80px_rgba(0,0,0,0.75),0_0_60px_rgba(190,50,255,0.12)] text-white flex flex-col animate-in fade-in zoom-in-95 duration-300"
     >
       {/* Clipped decorative glows so they never trigger horizontal/vertical scrollbars */}
       <div className="absolute inset-0 overflow-hidden rounded-3xl pointer-events-none">
@@ -273,8 +274,8 @@ export function SocialConnectivityModal({
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-48 bg-[#fc9a5d]/5 rounded-full blur-3xl" />
       </div>
 
-      {/* Top Header Bar */}
-      <div className="flex items-center justify-between pb-3.5 border-b border-white/10 relative z-10">
+      {/* Top Header Bar (Pinned, never scrolls out of view) */}
+      <div className="flex items-center justify-between px-4 sm:px-6 pt-4 pb-3 border-b border-white/10 relative z-10 shrink-0">
         <div className="flex items-center gap-3">
           <button
             onClick={onClose}
@@ -321,25 +322,29 @@ export function SocialConnectivityModal({
         </div>
       </div>
 
-      {/* Main Web Layout: Split 2-Column Desktop Grid */}
-      <div className="mt-4 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch relative z-10 flex-1">
+      {/* Scrollable Inner Body (cleanly inset from rounded corners) */}
+      <div
+        data-lenis-prevent
+        className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain custom-scrollbar px-4 sm:px-6 py-4 relative z-10"
+      >
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-stretch">
         {/* Left Column: Title, Benefits, Progress & Primary Actions */}
-        <div className="lg:col-span-5 flex flex-col justify-between space-y-3.5">
-          <div className="space-y-3.5">
+        <div className="lg:col-span-5 flex flex-col justify-between space-y-3">
+          <div className="space-y-3">
             <div>
-              <h2 id="social-modal-title" className="text-2xl sm:text-[28px] lg:text-[31px] font-normal tracking-tight text-white leading-[1.18]">
+              <h2 id="social-modal-title" className="text-2xl sm:text-[26px] lg:text-[28px] font-normal tracking-tight text-white leading-[1.15]">
                 Connect Your
-                <span className="block mt-1 font-normal bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] bg-clip-text text-transparent">
+                <span className="block mt-0.5 font-normal bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] bg-clip-text text-transparent">
                   Social Media Accounts
                 </span>
               </h2>
-              <p className="mt-2.5 text-xs sm:text-[13px] text-slate-300/80 leading-relaxed font-normal">
+              <p className="mt-2 text-xs sm:text-[13px] text-slate-300/80 leading-relaxed font-normal">
                 Link your business pages and creator channels to automate AI content generation, reel scheduling, and cross-platform publishing from a single workspace.
               </p>
             </div>
 
             {/* Dynamic Progress Indicator */}
-            <div className="p-3.5 sm:p-4 rounded-2xl bg-white/[0.035] backdrop-blur-md border border-white/10 space-y-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+            <div className="p-3 sm:p-3.5 rounded-2xl bg-white/[0.035] backdrop-blur-md border border-white/10 space-y-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
               <div className="flex items-center justify-between text-xs font-normal">
                 <span className="text-slate-200 flex items-center gap-1.5 font-normal">
                   <Sparkles className="w-3.5 h-3.5 text-[#f0449b]" /> Connection Progress
@@ -428,8 +433,8 @@ export function SocialConnectivityModal({
         </div>
 
         {/* Right Column: Platform Cards and Notifications */}
-        <div className="lg:col-span-7 flex flex-col justify-between space-y-3">
-          <div className="space-y-3">
+        <div className="lg:col-span-7 flex flex-col justify-between space-y-2.5">
+          <div className="space-y-2.5">
             {/* Guidance / Info Notice */}
             {infoNotice && (
               <div className="p-3 rounded-2xl bg-purple-950/60 border border-purple-500/40 flex items-start gap-2.5 text-xs font-normal text-purple-200 animate-in fade-in">
@@ -473,9 +478,9 @@ export function SocialConnectivityModal({
             )}
 
             {/* Platform Cards */}
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               {/* Card 1: Instagram */}
-              <div className={`group p-4 sm:p-4.5 rounded-2xl border backdrop-blur-md transition-all duration-300 ${
+              <div className={`group p-3.5 sm:p-4 rounded-2xl border backdrop-blur-md transition-all duration-300 ${
                 connectionState.instagram
                   ? "bg-gradient-to-r from-purple-950/40 via-pink-950/25 to-[#16102A]/90 border-pink-500/45 shadow-[0_8px_28px_rgba(240,68,155,0.12)]"
                   : "bg-white/[0.035] border-white/10 hover:border-pink-500/40 hover:bg-white/[0.06] hover:-translate-y-0.5 hover:shadow-[0_10px_28px_rgba(240,68,155,0.12)]"
@@ -547,7 +552,7 @@ export function SocialConnectivityModal({
               </div>
 
               {/* Card 2: Facebook */}
-              <div className={`group p-4 sm:p-4.5 rounded-2xl border backdrop-blur-md transition-all duration-300 ${
+              <div className={`group p-3.5 sm:p-4 rounded-2xl border backdrop-blur-md transition-all duration-300 ${
                 connectionState.facebook
                   ? "bg-gradient-to-r from-blue-950/40 via-indigo-950/25 to-[#16102A]/90 border-blue-500/45 shadow-[0_8px_28px_rgba(37,99,235,0.12)]"
                   : "bg-white/[0.035] border-white/10 hover:border-blue-500/40 hover:bg-white/[0.06] hover:-translate-y-0.5 hover:shadow-[0_10px_28px_rgba(37,99,235,0.12)]"
@@ -619,7 +624,7 @@ export function SocialConnectivityModal({
               </div>
 
               {/* Card 3: LinkedIn */}
-              <div className={`group p-4 sm:p-4.5 rounded-2xl border backdrop-blur-md transition-all duration-300 ${
+              <div className={`group p-3.5 sm:p-4 rounded-2xl border backdrop-blur-md transition-all duration-300 ${
                 connectionState.linkedin
                   ? "bg-gradient-to-r from-cyan-950/40 via-blue-950/25 to-[#16102A]/90 border-cyan-500/45 shadow-[0_8px_28px_rgba(6,182,212,0.12)]"
                   : "bg-white/[0.035] border-white/10 hover:border-cyan-500/40 hover:bg-white/[0.06] hover:-translate-y-0.5 hover:shadow-[0_10px_28px_rgba(6,182,212,0.12)]"
@@ -693,7 +698,7 @@ export function SocialConnectivityModal({
           </div>
 
           {/* Footnote / Trust info */}
-          <div className="px-4 py-2.5 rounded-2xl bg-white/[0.03] border border-white/[0.08] flex flex-wrap items-center justify-between gap-2 text-[11px] font-normal text-slate-400">
+          <div className="px-3.5 py-2 rounded-2xl bg-white/[0.03] border border-white/[0.08] flex flex-wrap items-center justify-between gap-2 text-[11px] font-normal text-slate-400">
             <span className="flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
               Official Meta &amp; LinkedIn OAuth 2.0. Passwords are never stored.
@@ -701,6 +706,7 @@ export function SocialConnectivityModal({
             <span className="text-slate-400/90">Enterprise Grade Security</span>
           </div>
         </div>
+      </div>
       </div>
     </div>
   );
@@ -710,7 +716,10 @@ export function SocialConnectivityModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md animate-in fade-in duration-300">
+    <div
+      data-lenis-prevent
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md animate-in fade-in duration-300"
+    >
       {content}
     </div>
   );

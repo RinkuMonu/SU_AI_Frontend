@@ -1704,17 +1704,17 @@ export function BrandKitRegistrationModal({
                       type="button"
                       onClick={() => handleAnalyzeWebsite(website, true)}
                       disabled={websiteAnalysisLoading || !website.trim()}
-                      className="w-full sm:w-auto justify-center h-11 sm:h-12 px-4 sm:px-5 rounded-xl bg-gradient-to-b from-[#2F1262] to-[#000000] hover:from-[#3a167d] hover:to-[#080312] border border-[#4c1d95]/70 text-xs font-semibold text-white transition-all flex items-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-40 shadow-[0_4px_16px_rgba(47,18,98,0.4)]"
+                      className="w-full sm:w-auto justify-center h-11 sm:h-12 px-5 sm:px-6 rounded-xl bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] via-[#be32ff] to-[#7d36fa] hover:opacity-95 text-xs sm:text-sm font-semibold text-white transition-all flex items-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed shadow-[0_4px_20px_rgba(240,68,155,0.35)] border-0"
                       title="Fetch business details from website"
                     >
                       {websiteAnalysisLoading ? (
                         <>
-                          <Loader2 className="w-3.5 h-3.5 animate-spin text-[#b18cf8]" />
+                          <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />
                           <span>Fetching...</span>
                         </>
                       ) : (
                         <>
-                          <Sparkles className="w-3.5 h-3.5 text-[#b18cf8]" />
+                          <Sparkles className="w-3.5 h-3.5 text-white" />
                           <span>Auto-fill</span>
                         </>
                       )}
@@ -3136,8 +3136,14 @@ export function BrandKitRegistrationModal({
   // If used as modal overlay
   if (isModal) {
     return (
-      <div className="fixed inset-0 z-50 overflow-y-auto bg-black/80 backdrop-blur-md flex items-start sm:items-center justify-center p-2.5 sm:p-6 animate-in fade-in duration-300">
-        <div className="relative w-full max-w-4xl max-h-[94dvh] sm:max-h-[92vh] overflow-y-auto rounded-2xl sm:rounded-3xl bg-[#090A15] border border-white/15 p-3.5 sm:p-8 shadow-2xl custom-scrollbar">
+      <div
+        data-lenis-prevent
+        className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-black/80 backdrop-blur-md flex items-start sm:items-center justify-center p-2.5 sm:p-6 animate-in fade-in duration-300"
+      >
+        <div
+          data-lenis-prevent
+          className="relative w-full max-w-4xl max-h-[94dvh] sm:max-h-[92vh] overflow-y-auto overscroll-contain rounded-2xl sm:rounded-3xl bg-[#090A15] border border-white/15 p-3.5 sm:p-8 shadow-2xl custom-scrollbar"
+        >
           {content}
         </div>
       </div>

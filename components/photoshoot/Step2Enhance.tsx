@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useSiteTheme } from "@/components/theme/SiteThemeToggle";
 import {
   Wand2,
   Sparkles,
@@ -68,6 +69,7 @@ export const Step2Enhance: React.FC<Step2EnhanceProps> = ({
   onBack,
   onNext,
 }) => {
+  const { siteDark } = useSiteTheme();
   const [activeComparisonId, setActiveComparisonId] = useState<string | null>(
     enhancedVariations[0]?.id || null
   );
@@ -91,11 +93,14 @@ export const Step2Enhance: React.FC<Step2EnhanceProps> = ({
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <span 
-              style={{ background: "linear-gradient(135deg, rgba(47, 18, 98, 0.5) 0%, rgba(20, 10, 45, 0.25) 100%)" }}
-              className="w-10 h-10 rounded-2xl border border-[#8b5cf6]/40 text-purple-200 flex items-center justify-center shrink-0 shadow-sm"
+            <span
+              className={`w-10 h-10 rounded-2xl border flex items-center justify-center shrink-0 shadow-sm ${
+                siteDark
+                  ? "bg-gradient-to-br from-[#2F1262]/60 to-[#140a2d]/40 border-[#8b5cf6]/40 text-[#c084fc]"
+                  : "bg-purple-100 border-purple-200 text-purple-700"
+              }`}
             >
-              <Wand2 className="w-5 h-5 text-[#c084fc] stroke-[1.8]" />
+              <Wand2 className="w-5 h-5 stroke-[1.8]" />
             </span>
             <div>
               <div className="flex items-center gap-3 flex-wrap">
@@ -105,7 +110,13 @@ export const Step2Enhance: React.FC<Step2EnhanceProps> = ({
                 >
                   Step 2 — AI Product Enhancement
                 </h2>
-                <span style={{ background: "rgba(47, 18, 98, 0.45)" }} className="text-xs px-3 py-1 rounded-full text-purple-200 border border-[#8b5cf6]/35 font-normal">
+                <span
+                  className={`text-xs px-3 py-1 rounded-full border font-normal ${
+                    siteDark
+                      ? "bg-[#2F1262]/50 text-purple-200 border-[#8b5cf6]/35"
+                      : "bg-purple-100 text-purple-700 border-purple-200"
+                  }`}
+                >
                   AI Vision Calibrated
                 </span>
               </div>
@@ -195,48 +206,42 @@ export const Step2Enhance: React.FC<Step2EnhanceProps> = ({
                   setActiveComparisonId(matching.id);
                 }
               }}
-              style={{
-                backgroundColor: isSelected ? "#101322" : "#081226",
-                backgroundImage: isSelected
-                  ? "linear-gradient(135deg, rgba(47, 18, 98, 0.45) 0%, rgba(13, 15, 27, 0.85) 100%)"
-                  : "none",
-                boxShadow: isSelected
-                  ? "0 0 12px rgba(139, 92, 246, 0.25)"
-                  : "none",
-                borderColor: isSelected ? "#8b5cf6" : undefined,
-              }}
               className={`relative text-left p-5 rounded-2xl border transition-all duration-200 cursor-pointer flex flex-col justify-between overflow-hidden group min-h-[160px] ${
                 isSelected
-                  ? "border-[#8b5cf6]"
-                  : "border-[#1e2a4a] hover:border-slate-400 hover:bg-[#0c1630]"
+                  ? siteDark
+                    ? "bg-gradient-to-br from-[#2F1262]/50 to-[#0d0f1b]/95 border-[#8b5cf6] shadow-[0_0_12px_rgba(139,92,246,0.25)]"
+                    : "bg-purple-50/90 border-purple-500 ring-1 ring-purple-400/40 shadow-md shadow-purple-500/10"
+                  : siteDark
+                  ? "bg-[#081226] border-[#1e2a4a] hover:border-slate-400 hover:bg-[#0c1630]"
+                  : "bg-white border-slate-200 hover:border-purple-400"
               }`}
             >
               {/* Top Row: Icon Placeholder + Badge & Radio Checkmark matching Image 1 */}
               <div className="flex items-center justify-between mb-3 w-full">
                 <div className="flex items-center gap-2.5">
                   <div
-                    style={{
-                      background: "linear-gradient(135deg, rgba(47, 18, 98, 0.5) 0%, rgba(20, 10, 45, 0.25) 100%)",
-                    }}
                     className={`w-10 h-10 rounded-xl border flex items-center justify-center transition-all ${
                       isSelected
-                        ? "border-[#8b5cf6] text-[#c084fc] shadow-[0_0_12px_rgba(139,92,246,0.35)]"
-                        : "border-[#8b5cf6]/25 text-purple-300 group-hover:text-white"
+                        ? siteDark
+                          ? "bg-gradient-to-br from-[#2F1262]/60 to-[#140a2d]/35 border-[#8b5cf6] text-[#c084fc] shadow-[0_0_12px_rgba(139,92,246,0.35)]"
+                          : "bg-purple-100 border-purple-300 text-purple-700 shadow-xs"
+                        : siteDark
+                        ? "bg-gradient-to-br from-[#2F1262]/45 to-[#140a2d]/25 border-[#8b5cf6]/25 text-purple-300 group-hover:text-white"
+                        : "bg-purple-50 border-purple-200 text-purple-600 group-hover:text-purple-800"
                     }`}
                   >
                     <StyleIcon className="w-5 h-5 text-inherit stroke-[1.8]" />
                   </div>
 
                   <span
-                    style={{
-                      background: isSelected
-                        ? "rgba(47, 18, 98, 0.55)"
-                        : "rgba(20, 26, 46, 0.5)",
-                    }}
-                    className={`text-[11px] font-normal px-2.5 py-0.5 rounded-full border ${
+                    className={`text-[11px] font-medium px-2.5 py-0.5 rounded-full border ${
                       isSelected
-                        ? "border-[#8b5cf6]/50 text-purple-100 shadow-sm"
-                        : "border-[#26314c] text-purple-300"
+                        ? siteDark
+                          ? "bg-[#2F1262]/60 border-[#8b5cf6]/50 text-purple-100"
+                          : "bg-purple-600 border-purple-600 text-white shadow-xs"
+                        : siteDark
+                        ? "bg-[#141a2e]/60 border-[#26314c] text-purple-300"
+                        : "bg-purple-50 border-purple-200 text-purple-700"
                     }`}
                   >
                     {st.badge}
@@ -244,15 +249,14 @@ export const Step2Enhance: React.FC<Step2EnhanceProps> = ({
                 </div>
 
                 <div
-                  style={{
-                    background: isSelected
-                      ? "linear-gradient(135deg, rgba(47, 18, 98, 0.6) 0%, rgba(20, 10, 45, 0.35) 100%)"
-                      : "rgba(0,0,0,0.4)",
-                  }}
                   className={`w-5 h-5 rounded-full border flex items-center justify-center transition-all ${
                     isSelected
-                      ? "border-[#8b5cf6] text-purple-100 shadow-[0_0_6px_rgba(139,92,246,0.25)]"
-                      : "border-white/30"
+                      ? siteDark
+                        ? "bg-[#2F1262]/70 border-[#8b5cf6] text-purple-100 shadow-[0_0_6px_rgba(139,92,246,0.25)]"
+                        : "bg-purple-600 border-purple-600 text-white"
+                      : siteDark
+                      ? "bg-black/40 border-white/30"
+                      : "bg-slate-100 border-slate-300"
                   }`}
                 >
                   {isSelected && <Check className="w-3 h-3 stroke-[3]" />}
@@ -286,8 +290,14 @@ export const Step2Enhance: React.FC<Step2EnhanceProps> = ({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <span style={{ background: "linear-gradient(135deg, rgba(47, 18, 98, 0.45) 0%, rgba(20, 10, 45, 0.25) 100%)" }} className="w-7 h-7 rounded-lg border border-[#8b5cf6]/35 text-purple-200 flex items-center justify-center shrink-0">
-                  <Sliders className="w-4 h-4 text-[#c084fc] stroke-[1.8]" />
+                <span
+                  className={`w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 ${
+                    siteDark
+                      ? "bg-gradient-to-br from-[#2F1262]/45 to-[#140a2d]/25 border-[#8b5cf6]/35 text-[#c084fc]"
+                      : "bg-purple-100 border-purple-200 text-purple-700"
+                  }`}
+                >
+                  <Sliders className="w-4 h-4 stroke-[1.8]" />
                 </span>
                 <span className="font-normal">Original vs. AI Enhanced Inspection</span>
                 <span className="text-xs text-purple-300 font-normal">
@@ -354,7 +364,13 @@ export const Step2Enhance: React.FC<Step2EnhanceProps> = ({
                   onError={(e) => handlePhotoshootImageError(e, primaryOriginal || PHOTOSHOOT_FALLBACK_ENHANCED)}
                 />
               ) : null}
-              <div style={{ background: "#2F1262" }} className="absolute top-3 right-3 px-2 py-0.5 rounded border border-[#8b5cf6]/40 text-purple-100 text-[10px] font-normal shadow">
+              <div
+                className={`absolute top-3 right-3 px-2.5 py-0.5 rounded-md border text-[10px] shadow ${
+                  siteDark
+                    ? "bg-[#2F1262] border-[#8b5cf6]/40 text-purple-100 font-normal"
+                    : "bg-purple-100 border-purple-300 text-purple-800 font-medium"
+                }`}
+              >
                 AI Enhanced ({activeVariation?.styleName || "Calibrated"})
               </div>
 
@@ -458,11 +474,23 @@ export const Step2Enhance: React.FC<Step2EnhanceProps> = ({
         <div className="flex items-center justify-between">
           <div>
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <span style={{ background: "linear-gradient(135deg, rgba(47, 18, 98, 0.45) 0%, rgba(20, 10, 45, 0.25) 100%)" }} className="w-7 h-7 rounded-lg border border-[#8b5cf6]/35 text-purple-200 flex items-center justify-center shrink-0">
-                <Sparkles className="w-4 h-4 text-[#c084fc] stroke-[1.8]" />
+              <span
+                className={`w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 ${
+                  siteDark
+                    ? "bg-gradient-to-br from-[#2F1262]/45 to-[#140a2d]/25 border-[#8b5cf6]/35 text-[#c084fc]"
+                    : "bg-purple-100 border-purple-200 text-purple-700"
+                }`}
+              >
+                <Sparkles className="w-4 h-4 stroke-[1.8]" />
               </span>
               <span className="font-normal">Select Enhanced Variations</span>
-              <span style={{ background: "#2F1262" }} className="text-xs px-2.5 py-0.5 rounded-full text-purple-200 font-normal border border-[#8b5cf6]/40">
+              <span
+                className={`text-xs px-2.5 py-0.5 rounded-full font-normal border ${
+                  siteDark
+                    ? "bg-[#2F1262] text-purple-200 border-[#8b5cf6]/40"
+                    : "bg-purple-100 text-purple-700 border-purple-200"
+                }`}
+              >
                 {selectedEnhancedIds.length} selected
               </span>
             </h3>
@@ -504,7 +532,13 @@ export const Step2Enhance: React.FC<Step2EnhanceProps> = ({
                   )}
 
                   {isSelected && (
-                    <div style={{ background: "linear-gradient(135deg, #2F1262 0%, #000000 100%)" }} className="absolute top-2 left-2 px-2.5 py-0.5 rounded-full border border-[#8b5cf6] text-purple-100 text-[10px] font-normal shadow-md flex items-center gap-1">
+                    <div
+                      className={`absolute top-2 left-2 px-2.5 py-0.5 rounded-full border text-[10px] font-medium shadow-md flex items-center gap-1 ${
+                        siteDark
+                          ? "bg-gradient-to-br from-[#2F1262] to-black border-[#8b5cf6] text-purple-100"
+                          : "bg-purple-600 border-purple-500 text-white"
+                      }`}
+                    >
                       <Check className="w-3 h-3 stroke-[3]" />
                       <span>Selected</span>
                     </div>
@@ -541,9 +575,11 @@ export const Step2Enhance: React.FC<Step2EnhanceProps> = ({
                       type="button"
                       disabled={variation.isRegenerating || isEnhancing}
                       onClick={() => onVariationToggle(variation.id)}
-                      style={{ background: isSelected ? "linear-gradient(135deg, #2F1262 0%, #000000 100%)" : undefined }} className={`py-1.5 px-2 rounded-lg text-xs font-normal transition-all flex items-center justify-center gap-1 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
+                      className={`py-1.5 px-2 rounded-lg text-xs font-medium transition-all flex items-center justify-center gap-1 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
                         isSelected
-                          ? "text-purple-100 border border-[#8b5cf6] shadow shadow-purple-900/40"
+                          ? siteDark
+                            ? "bg-gradient-to-br from-[#2F1262] to-black text-purple-100 border border-[#8b5cf6] shadow shadow-purple-900/40"
+                            : "bg-purple-600 text-white border border-purple-600 shadow-xs"
                           : "bg-white/5 hover:bg-white/10 text-neutral-300 hover:text-white border border-white/10"
                       }`}
                     >

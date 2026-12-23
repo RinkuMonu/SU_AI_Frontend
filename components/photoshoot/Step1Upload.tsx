@@ -360,7 +360,7 @@ export const Step1Upload: React.FC<Step1UploadProps> = ({
           {/* Header */}
           <div>
             <div className="flex items-center gap-2">
-              <span style={{ background: "linear-gradient(135deg, rgba(47, 18, 98, 0.5) 0%, rgba(20, 10, 45, 0.25) 100%)" }} className="w-8 h-8 rounded-xl border border-[#8b5cf6]/40 text-purple-200 flex items-center justify-center shrink-0 shadow-sm">
+              <span className="w-8 h-8 rounded-xl bg-purple-100 border border-purple-200 text-purple-700 dark:bg-purple-950/60 dark:border-[#8b5cf6]/40 dark:text-purple-200 flex items-center justify-center shrink-0 shadow-sm">
                 <ImageIcon className="w-4 h-4" />
               </span>
               <h2 
@@ -368,7 +368,7 @@ export const Step1Upload: React.FC<Step1UploadProps> = ({
                 className="font-normal text-white flex items-center gap-2.5 tracking-normal leading-tight"
               >
                 <span>Upload Product Images</span>
-                <span style={{ background: "rgba(47, 18, 98, 0.45)" }} className="text-xs px-3 py-1 rounded-full text-purple-200 border border-[#8b5cf6]/35 font-normal">
+                <span className="text-xs px-3 py-1 rounded-full bg-purple-100 text-purple-700 border border-purple-200 dark:bg-purple-950/60 dark:text-purple-200 dark:border-[#8b5cf6]/35 font-medium">
                   {uploadedImages.length} / {MAX_IMAGES}
                 </span>
               </h2>
@@ -494,25 +494,19 @@ export const Step1Upload: React.FC<Step1UploadProps> = ({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                style={{
-                  background: "linear-gradient(135deg, rgba(47, 18, 98, 0.45) 0%, rgba(20, 10, 45, 0.25) 100%)",
-                }}
-                className="px-5 py-2.5 rounded-full border border-[#8b5cf6]/35 hover:border-[#8b5cf6]/70 text-purple-100 hover:text-white text-xs font-normal flex items-center gap-2 transition-all duration-300 cursor-pointer shadow-md hover:scale-[1.04] hover:shadow-lg hover:shadow-purple-500/20 group"
+                className="px-5 py-2.5 rounded-full bg-purple-50 hover:bg-purple-100 border border-purple-200 hover:border-purple-400 text-purple-700 dark:bg-purple-950/60 dark:hover:bg-purple-900/70 dark:border-[#8b5cf6]/35 dark:hover:border-[#8b5cf6]/70 dark:text-purple-100 dark:hover:text-white text-xs font-medium flex items-center gap-2 transition-all duration-300 cursor-pointer shadow-sm hover:scale-[1.04] hover:shadow-lg hover:shadow-purple-500/20 group"
               >
-                <UploadCloud className="w-4 h-4 text-purple-300 transition-transform duration-300 group-hover:-translate-y-0.5" />
+                <UploadCloud className="w-4 h-4 text-purple-600 dark:text-purple-300 transition-transform duration-300 group-hover:-translate-y-0.5" />
                 <span>Upload Photo</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => handleStartCamera()}
-                style={{
-                  background: "linear-gradient(135deg, rgba(47, 18, 98, 0.55) 0%, rgba(20, 10, 45, 0.3) 100%)",
-                }}
-                className="px-6 py-2.5 rounded-full border border-[#8b5cf6]/50 hover:border-[#8b5cf6] text-purple-100 hover:text-white text-xs font-normal flex items-center gap-2 shadow-lg shadow-purple-950/40 transition-all duration-300 cursor-pointer hover:scale-[1.04] hover:shadow-xl hover:shadow-purple-500/25 group"
+                className="px-6 py-2.5 rounded-full bg-purple-600 hover:bg-purple-700 border border-purple-600 text-white dark:bg-purple-950/80 dark:hover:bg-purple-900/80 dark:border-[#8b5cf6]/50 dark:hover:border-[#8b5cf6] dark:text-purple-100 text-xs font-medium flex items-center gap-2 shadow-md shadow-purple-500/25 dark:shadow-purple-950/40 transition-all duration-300 cursor-pointer hover:scale-[1.04] hover:shadow-xl hover:shadow-purple-500/25 group"
               >
-                <Camera className="w-4 h-4 text-purple-200 transition-transform duration-300 group-hover:scale-110" />
-                <span className="text-purple-100">Take Photo</span>
+                <Camera className="w-4 h-4 text-white dark:text-purple-200 transition-transform duration-300 group-hover:scale-110" />
+                <span>Take Photo</span>
               </button>
             </div>
 
@@ -543,7 +537,7 @@ export const Step1Upload: React.FC<Step1UploadProps> = ({
           {/* Header */}
           <div>
             <div className="flex items-center gap-2">
-              <span style={{ background: "linear-gradient(135deg, rgba(47, 18, 98, 0.5) 0%, rgba(20, 10, 45, 0.25) 100%)" }} className="w-8 h-8 rounded-xl border border-[#8b5cf6]/40 text-purple-200 flex items-center justify-center shrink-0 shadow-sm">
+              <span className="w-8 h-8 rounded-xl bg-purple-100 border border-purple-200 text-purple-700 dark:bg-purple-950/60 dark:border-[#8b5cf6]/40 dark:text-purple-200 flex items-center justify-center shrink-0 shadow-sm">
                 <Layers className="w-4 h-4" />
               </span>
               <h2 
@@ -571,14 +565,6 @@ export const Step1Upload: React.FC<Step1UploadProps> = ({
                   type="button"
                   onClick={() => onCategoryChange(cat.id)}
                   style={{
-                    backgroundColor: isSelected ? "#101322" : "#0c1630",
-                    backgroundImage: isSelected
-                      ? "linear-gradient(135deg, rgba(47, 18, 98, 0.45) 0%, rgba(13, 15, 27, 0.85) 100%)"
-                      : "none",
-                    boxShadow: isSelected
-                      ? "0 0 18px rgba(139, 92, 246, 0.35), 0 0 6px rgba(139, 92, 246, 0.2) inset"
-                      : "none",
-                    borderColor: isSelected ? "#8b5cf6" : undefined,
                     animationDelay: `${idx * 60}ms`,
                   }}
                   className={`p-3 rounded-2xl border text-left transition-all duration-300 cursor-pointer flex items-center justify-between
@@ -586,8 +572,8 @@ export const Step1Upload: React.FC<Step1UploadProps> = ({
                     hover:scale-[1.04] hover:-translate-y-0.5 active:scale-[0.97] active:translate-y-0
                     group relative overflow-hidden
                     ${isSelected
-                      ? "border-[#8b5cf6] text-purple-100 shadow-[0_0_18px_rgba(139,92,246,0.35)] hover:shadow-[0_0_24px_rgba(139,92,246,0.5)]"
-                      : "border-[#26314c] hover:border-purple-500/50 text-slate-300 hover:text-white hover:shadow-[0_4px_20px_rgba(139,92,246,0.15)]"
+                      ? "bg-purple-50 border-purple-500 text-purple-900 shadow-sm ring-1 ring-purple-500/30 dark:bg-purple-950/60 dark:border-[#8b5cf6] dark:text-purple-100 dark:shadow-[0_0_18px_rgba(139,92,246,0.35)] dark:hover:shadow-[0_0_24px_rgba(139,92,246,0.5)]"
+                      : "bg-slate-50 border-slate-200 hover:border-purple-300 text-slate-700 hover:text-slate-900 dark:bg-indigo-950/40 dark:border-[#26314c] dark:hover:border-purple-500/50 dark:text-slate-300 dark:hover:text-white dark:hover:shadow-[0_4px_20px_rgba(139,92,246,0.15)]"
                     }`}
                 >
                   {/* Shimmer sweep on hover */}
@@ -595,19 +581,16 @@ export const Step1Upload: React.FC<Step1UploadProps> = ({
 
                   <div className="flex items-center gap-2.5 min-w-0 relative z-10">
                     <div
-                      style={{
-                        background: "linear-gradient(135deg, rgba(47, 18, 98, 0.5) 0%, rgba(20, 10, 45, 0.25) 100%)",
-                      }}
                       className={`p-2 rounded-xl shrink-0 border transition-all duration-300
-                        group-hover:scale-110 group-hover:shadow-[0_0_10px_rgba(139,92,246,0.4)]
+                        group-hover:scale-110 group-hover:shadow-[0_0_10px_rgba(139,92,246,0.25)]
                         ${isSelected
-                          ? "border-[#8b5cf6] text-purple-200 scale-105 shadow-[0_0_8px_rgba(139,92,246,0.3)]"
-                          : "border-[#8b5cf6]/20 text-purple-300"
+                          ? "bg-purple-100 border-purple-300 text-purple-700 dark:bg-purple-900/60 dark:border-[#8b5cf6] dark:text-purple-200 scale-105"
+                          : "bg-white border-slate-200 text-purple-600 dark:bg-purple-950/40 dark:border-[#8b5cf6]/20 dark:text-purple-300"
                         }`}
                     >
-                      <IconComp className={`w-4 h-4 text-[#c084fc] stroke-[1.8] transition-transform duration-300 ${isSelected ? "scale-110" : "group-hover:rotate-6"}`} />
+                      <IconComp className={`w-4 h-4 text-purple-600 dark:text-[#c084fc] stroke-[1.8] transition-transform duration-300 ${isSelected ? "scale-110" : "group-hover:rotate-6"}`} />
                     </div>
-                    <span className="text-[11px] sm:text-xs font-normal truncate leading-tight transition-colors duration-200 group-hover:text-white">
+                    <span className="text-[11px] sm:text-xs font-normal truncate leading-tight transition-colors duration-200">
                       {cat.label}
                     </span>
                   </div>
@@ -615,11 +598,7 @@ export const Step1Upload: React.FC<Step1UploadProps> = ({
                   {/* Circle Checkmark Badge — pops in when selected */}
                   {isSelected && (
                     <span
-                      style={{
-                        background: "linear-gradient(135deg, rgba(47, 18, 98, 0.6) 0%, rgba(20, 10, 45, 0.35) 100%)",
-                        boxShadow: "0 0 8px rgba(139, 92, 246, 0.4)",
-                      }}
-                      className="w-5 h-5 rounded-full border border-[#8b5cf6] text-purple-100 flex items-center justify-center shrink-0 ml-1.5 relative z-10 animate-in zoom-in-50 duration-300"
+                      className="w-5 h-5 rounded-full bg-purple-600 text-white border border-purple-500 shadow-sm dark:bg-purple-900/80 dark:border-[#8b5cf6] dark:text-purple-100 flex items-center justify-center shrink-0 ml-1.5 relative z-10 animate-in zoom-in-50 duration-300"
                     >
                       <Check className="w-3 h-3 stroke-[3]" />
                     </span>

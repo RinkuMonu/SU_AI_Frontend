@@ -311,8 +311,8 @@ export default function SocialPlatformsOverviewPage() {
 
                     {/* Status badge matching Image 4 */}
                     {p.connected ? (
-                      <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-normal bg-[#3b1154] border border-[#7c25b0]/60 text-purple-200">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-purple-300" />
+                      <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-normal bg-purple-100 border border-purple-300 text-purple-700 dark:bg-[#3b1154] dark:border-[#7c25b0]/60 dark:text-purple-200">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-purple-600 dark:text-purple-300" />
                         Connected
                       </span>
                     ) : (

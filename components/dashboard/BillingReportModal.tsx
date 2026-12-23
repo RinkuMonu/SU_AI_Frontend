@@ -132,7 +132,10 @@ export function BillingReportModal({ isOpen, onClose }: BillingReportModalProps)
         </div>
 
         {/* Modal Body */}
-        <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-6 custom-scrollbar">
+        <div
+          data-lenis-prevent
+          className="flex-1 overflow-y-auto overscroll-contain p-5 sm:p-6 space-y-6 custom-scrollbar"
+        >
           {loading && (
             <div className="py-16 flex flex-col items-center justify-center text-center space-y-3">
               <Loader2 className="w-8 h-8 text-fuchsia-400 animate-spin" />
@@ -242,7 +245,10 @@ export function BillingReportModal({ isOpen, onClose }: BillingReportModalProps)
                     </p>
                   </div>
                 ) : (
-                  <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+                  <div
+                    data-lenis-prevent
+                    className="space-y-2 max-h-60 overflow-y-auto overscroll-contain pr-1 custom-scrollbar"
+                  >
                     {transactions.map((tx: any, idx: number) => {
                       const isSuccess = tx.status === "success";
                       const isPending = tx.status === "pending" || tx.status === "initiated";

@@ -86,15 +86,15 @@ export const Step5Results: React.FC<Step5ResultsProps> = ({
     <div className="space-y-5 animate-in fade-in duration-300">
       {/* Header Card - Option 3 Visual Match: Bold hataya, 22px Roboto & 4-color gradient button */}
       <div style={{ backgroundColor: "#081226", fontFamily: "'Roboto', sans-serif" }} className="border border-[#1e2a4a] rounded-3xl p-5 sm:p-6 shadow-xl">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
             <span 
               style={{ background: "linear-gradient(135deg, rgba(47, 18, 98, 0.5) 0%, rgba(20, 10, 45, 0.25) 100%)" }}
               className="w-8 h-8 rounded-xl border border-[#8b5cf6]/40 text-purple-200 flex items-center justify-center shrink-0 shadow-sm"
             >
               <Check className="w-4 h-4 text-[#c084fc] stroke-[2.2]" />
             </span>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2.5 flex-wrap">
                 <h2 
                   style={{ fontSize: "22px", fontFamily: "'Roboto', sans-serif" }}
@@ -104,7 +104,7 @@ export const Step5Results: React.FC<Step5ResultsProps> = ({
                 </h2>
                 <span 
                   style={{ background: "rgba(47, 18, 98, 0.45)" }}
-                  className="text-xs px-3 py-1 rounded-full text-purple-200 border border-[#8b5cf6]/35 font-normal"
+                  className="text-xs px-3 py-1 rounded-full text-purple-200 border border-[#8b5cf6]/35 font-normal shrink-0"
                 >
                   Production Ready
                 </span>
@@ -115,13 +115,13 @@ export const Step5Results: React.FC<Step5ResultsProps> = ({
             </div>      
           </div>
 
-          <div className="flex items-center gap-2.5 self-start sm:self-auto">
+          <div className="flex flex-nowrap items-center gap-2.5 self-start lg:self-auto shrink-0 max-w-full overflow-x-auto no-scrollbar">
             <button
               type="button"
               onClick={onBackToEdit}
-              className="px-5 py-2.5 rounded-full bg-[#0c1630] hover:bg-[#152347] border border-[#26314c] text-slate-300 hover:text-white text-xs sm:text-sm font-normal flex items-center gap-2 transition-all cursor-pointer shadow-sm"
+              className="px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-[#0c1630] hover:bg-[#152347] border border-[#26314c] text-slate-300 hover:text-white text-xs sm:text-sm font-normal flex items-center gap-2 transition-all cursor-pointer shadow-sm whitespace-nowrap shrink-0"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
+              <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
               <span>Edit Instructions</span>
             </button>
 
@@ -131,9 +131,9 @@ export const Step5Results: React.FC<Step5ResultsProps> = ({
               style={{
                 background: "linear-gradient(95deg, #7d36fa 0%, #9534fd 18%, #b233fe 36%, #c835ef 52%, #df3dbb 68%, #ee4795 82%, #f76f7b 92%, #fc9a5d 100%)",
               }}
-              className="px-6 py-2.5 rounded-full text-white font-medium text-sm shadow-lg shadow-purple-600/35 hover:opacity-95 flex items-center justify-center gap-2 transition-all cursor-pointer whitespace-nowrap shrink-0"
+              className="px-4 sm:px-6 py-2 sm:py-2.5 rounded-full text-white font-medium text-xs sm:text-sm shadow-lg shadow-purple-600/35 hover:opacity-95 flex items-center justify-center gap-2 transition-all cursor-pointer whitespace-nowrap shrink-0"
             >
-              <Camera className="w-4 h-4 text-white stroke-[2.2]" />
+              <Camera className="w-4 h-4 text-white stroke-[2.2] shrink-0" />
               <span className="text-white font-medium">New Photoshoot</span>
             </button>
           </div>

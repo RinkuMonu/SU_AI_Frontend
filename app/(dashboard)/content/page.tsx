@@ -164,29 +164,29 @@ function ContentStudioContent() {
             </div>
           ) : (
             /* Live Preview Placeholder Outline */
-            <div className="rounded-2xl bg-surface/60 border border-border border-dashed p-6 sm:p-8 text-center text-text-muted min-h-[460px] flex flex-col justify-center items-center shadow-sm">
-              <div className="w-12 h-12 rounded-2xl bg-brand-purple/10 border border-brand-purple/20 flex items-center justify-center text-brand-purple mb-3">
+            <div className="rounded-2xl bg-white dark:bg-surface/60 border border-slate-300 dark:border-border border-dashed p-6 sm:p-8 text-center text-slate-600 dark:text-text-muted min-h-[460px] flex flex-col justify-center items-center shadow-sm">
+              <div className="w-12 h-12 rounded-2xl bg-purple-100 dark:bg-brand-purple/10 border border-purple-200 dark:border-brand-purple/20 flex items-center justify-center text-brand-purple mb-3">
                 <Sparkles className="w-6 h-6" />
               </div>
-              <h3 className="text-base font-bold text-white mb-1">
+              <h3 className="text-base font-bold text-slate-900 dark:text-white mb-1">
                 Live Content Preview
               </h3>
-              <p className="text-xs text-text-muted max-w-xs leading-relaxed mb-6">
+              <p className="text-xs text-slate-500 dark:text-text-muted max-w-xs leading-relaxed mb-6">
                 Your generated post, captions, hashtags, and visual mockup will appear here ready to edit, save, copy, and download.
               </p>
 
               {/* Sample Card Outline */}
-              <div className="w-full max-w-xs rounded-xl bg-[#091226] [.light-theme_&]:bg-slate-50 border border-border/80 p-3.5 text-left space-y-2.5 opacity-60 [.light-theme_&]:opacity-100">
+              <div className="w-full max-w-xs rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-border/80 p-3.5 text-left space-y-2.5 dark:opacity-75">
                 <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-full bg-slate-700 [.light-theme_&]:bg-slate-300" />
-                  <div className="h-3 w-28 bg-slate-700 [.light-theme_&]:bg-slate-300 rounded" />
+                  <div className="w-6 h-6 rounded-full bg-slate-300 dark:bg-slate-700" />
+                  <div className="h-3 w-28 bg-slate-300 dark:bg-slate-700 rounded" />
                 </div>
-                <div className="h-2 w-full bg-slate-800 [.light-theme_&]:!bg-slate-300 rounded" />
-                <div className="h-2 w-4/5 bg-slate-800 [.light-theme_&]:!bg-slate-300 rounded" />
-                <div className="h-2 w-2/3 bg-slate-800 [.light-theme_&]:!bg-slate-300 rounded" />
+                <div className="h-2.5 w-full bg-slate-200 dark:bg-slate-700/80 rounded" />
+                <div className="h-2.5 w-4/5 bg-slate-200 dark:bg-slate-700/80 rounded" />
+                <div className="h-2.5 w-2/3 bg-slate-200 dark:bg-slate-700/80 rounded" />
                 <div className="pt-2 flex gap-1.5">
-                  <div className="h-4 w-12 bg-brand-purple/20 [.light-theme_&]:bg-purple-200 rounded" />
-                  <div className="h-4 w-12 bg-brand-purple/20 [.light-theme_&]:bg-purple-200 rounded" />
+                  <div className="h-4 w-12 bg-purple-200/80 dark:bg-brand-purple/25 rounded" />
+                  <div className="h-4 w-12 bg-purple-200/80 dark:bg-brand-purple/25 rounded" />
                 </div>
               </div>
             </div>
