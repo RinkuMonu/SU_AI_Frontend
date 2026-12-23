@@ -33,7 +33,6 @@ export const PhotoshootStepper: React.FC<PhotoshootStepperProps> = ({
 
   return (
     <div 
-      style={{ fontFamily: "'Roboto', sans-serif" }}
       className="w-full bg-white dark:bg-[#071023] border border-slate-200 dark:border-[#232738] rounded-3xl px-5 sm:px-10 py-5 shadow-xl mb-6 relative animate-in fade-in slide-in-from-top-2 duration-500 hover:border-purple-300 dark:hover:border-[#2e3450] hover:shadow-[0_0_30px_rgba(139,92,246,0.08)] transition-all duration-500"
     >
       <div className="relative max-w-4xl mx-auto">

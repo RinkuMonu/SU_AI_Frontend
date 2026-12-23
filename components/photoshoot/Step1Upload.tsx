@@ -354,7 +354,7 @@ export const Step1Upload: React.FC<Step1UploadProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Column: Product Images (7 cols) */}
         <section
-          style={{ backgroundColor: "#081226", fontFamily: "'Roboto', sans-serif", animationDelay: "100ms" }}
+          style={{ backgroundColor: "#081226", animationDelay: "100ms" }}
           className="lg:col-span-7 border border-[#1e2a4a] rounded-3xl p-5 sm:p-6 shadow-xl space-y-4 animate-in fade-in slide-in-from-left-4 duration-500"
         >
           {/* Header */}
@@ -364,7 +364,7 @@ export const Step1Upload: React.FC<Step1UploadProps> = ({
                 <ImageIcon className="w-4 h-4" />
               </span>
               <h2 
-                style={{ fontSize: "22px", fontFamily: "'Roboto', sans-serif" }}
+                style={{ fontSize: "22px" }}
                 className="font-normal text-white flex items-center gap-2.5 tracking-normal leading-tight"
               >
                 <span>Upload Product Images</span>
@@ -531,7 +531,7 @@ export const Step1Upload: React.FC<Step1UploadProps> = ({
 
         {/* Right Column: Product Category (5 cols) - Option 3 Pixel Match */}
         <section
-          style={{ backgroundColor: "#081226", fontFamily: "'Roboto', sans-serif", animationDelay: "200ms" }}
+          style={{ backgroundColor: "#081226", animationDelay: "200ms" }}
           className="lg:col-span-5 border border-[#1e2a4a] rounded-3xl p-5 sm:p-6 shadow-xl space-y-4 animate-in fade-in slide-in-from-right-4 duration-500"
         >
           {/* Header */}
@@ -541,7 +541,7 @@ export const Step1Upload: React.FC<Step1UploadProps> = ({
                 <Layers className="w-4 h-4" />
               </span>
               <h2 
-                style={{ fontSize: "22px", fontFamily: "'Roboto', sans-serif" }}
+                style={{ fontSize: "22px" }}
                 className="font-normal text-white flex items-center tracking-normal leading-tight"
               >
                 <span>Product Category</span>

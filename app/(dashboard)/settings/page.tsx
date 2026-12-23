@@ -483,7 +483,7 @@ export default function SettingsPage() {
   const businessInitial = (businessName?.charAt(0) || "B").toUpperCase();
 
   return (
-    <div style={{ fontFamily: "var(--font-roboto), 'Roboto', sans-serif" }} className="w-full max-w-6xl mx-auto space-y-8 animate-in fade-in duration-500 pb-12 font-roboto">
+    <div className="w-full max-w-6xl mx-auto space-y-8 animate-in fade-in duration-500 pb-12 font-sans">
       {/* Page Header */}
       <div>
         <div className="flex items-center gap-3">

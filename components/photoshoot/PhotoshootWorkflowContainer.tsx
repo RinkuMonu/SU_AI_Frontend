@@ -1215,7 +1215,6 @@ export const PhotoshootWorkflowContainer: React.FC<PhotoshootWorkflowContainerPr
     <div className="space-y-5 pb-16 max-w-7xl mx-auto px-3 sm:px-6 animate-in fade-in duration-500">
       {/* Top Header Row with Navigation & Reset - Option 3 Visual Reference */}
       <div 
-        style={{ fontFamily: "'Roboto', sans-serif" }}
         className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 animate-in fade-in slide-in-from-top-4 duration-500"
       >
         <div className="animate-in fade-in slide-in-from-left-4 duration-600">

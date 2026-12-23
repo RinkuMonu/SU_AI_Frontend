@@ -1,8 +1,13 @@
-@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@300;400;500;600;700;800&family=Sora:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
-@theme {
+@theme inline {
+  --font-sans: var(--font-nunito-sans), "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-sora), "Sora", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-sora), "Sora", ui-sans-serif, system-ui, sans-serif;
+  --font-sora: var(--font-sora), "Sora", sans-serif;
+  --font-nunito: var(--font-nunito-sans), "Nunito Sans", sans-serif;
   --color-primary-50: #fae8ff;
   --color-primary-100: #f3cbf8;
   --color-primary-200: #ecabf1;
@@ -57,7 +62,8 @@
 :root,
 html.light {
   color-scheme: light;
-  --font-roboto: 'Roboto', sans-serif;
+  --font-roboto: var(--font-nunito-sans), "Nunito Sans", system-ui, sans-serif;
+  --font-inter: var(--font-nunito-sans), "Nunito Sans", system-ui, sans-serif;
   --background: #f8fafc;
   --foreground: #0f172a;
   
@@ -82,7 +88,8 @@ html.light {
 
 html.dark {
   color-scheme: dark;
-  --font-roboto: 'Roboto', sans-serif;
+  --font-roboto: var(--font-nunito-sans), "Nunito Sans", system-ui, sans-serif;
+  --font-inter: var(--font-nunito-sans), "Nunito Sans", system-ui, sans-serif;
   --background: #221242;
   --foreground: #FFFFFF;
   
@@ -171,10 +178,22 @@ html.lenis body {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans, system-ui, sans-serif);
+  font-family: var(--font-nunito-sans), "Nunito Sans", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
   overflow-x: clip;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-sora), "Sora", system-ui, sans-serif;
+}
+
+.font-sora, .font-heading {
+  font-family: var(--font-sora), "Sora", system-ui, sans-serif;
+}
+
+.font-nunito {
+  font-family: var(--font-nunito-sans), "Nunito Sans", system-ui, sans-serif;
 }
 
 main {
@@ -550,7 +569,7 @@ html.light .dashboard-dark-scope select option {
 
 
 .font-roboto, [data-font="roboto"] {
-  font-family: var(--font-roboto), 'Roboto', sans-serif !important;
+  font-family: var(--font-nunito-sans), "Nunito Sans", system-ui, sans-serif !important;
 }
 
 .font-roboto * {
@@ -1506,7 +1525,7 @@ html[data-site-theme="light"] .portal-shell :is(
   .portal-influencer div[class*="from-[#7d36fa]" i],
   .portal-influencer div[class*="from-[#6b1cb0]" i],
   .portal-influencer span[class*="from-[#f0449b]" i]
-) :is(.text-white, [class*="text-white/"], [class*="text-purple-"], [class*="text-slate-"], [class*="text-neutral-"], span:not(.bg-clip-text):not(.text-transparent):not([class*="bg-[#"]), div:not([class*="bg-[#"]), h3, h4, svg, p),
+) :is(.text-white, [class*="text-white/"], [class*="text-purple-"], [class*="text-slate-"], [class*="text-neutral-"], span:not(.bg-clip-text):not(.text-transparent):not([class*="bg-[#"]), div:not([class*="bg-[#"]), h3, h4, svg, p):not(.bg-white):not(:is(button, a).bg-white *),
 html[data-site-theme="light"] .portal-shell :is(
   :is(button, a)[style*="linear-gradient"],
   :is(button, a)[class*="from-[#BE32FF]"]:not(.bg-clip-text):not(.text-transparent),
@@ -1559,9 +1578,11 @@ html[data-site-theme="light"] .portal-shell button.sub-export-btn svg {
 
 /* Always keep dark text/icons on solid white buttons/links even inside vibrant gradient cards (e.g. Connect Now CTA) */
 html[data-site-theme="light"] body .portal-shell :is(button, a).bg-white,
+html[data-site-theme="light"] body .portal-shell :is(button, a).bg-white:hover,
 html[data-site-theme="light"] body .portal-shell :is(button, a).bg-white :is(span, svg, p, div),
-html[data-site-theme="light"] body .portal-shell:is(.portal-influencer, .portal-business) :is(button, a).bg-white,
-html[data-site-theme="light"] body .portal-shell:is(.portal-influencer, .portal-business) :is(button, a).bg-white :is(span, svg, p, div) {
+html[data-site-theme="light"] body .portal-shell:is(.portal-influencer, .portal-business) div :is(button, a).bg-white,
+html[data-site-theme="light"] body .portal-shell:is(.portal-influencer, .portal-business) div :is(button, a).bg-white:hover,
+html[data-site-theme="light"] body .portal-shell:is(.portal-influencer, .portal-business) div :is(button, a).bg-white :is(span, svg, p, div) {
   color: #0f172a !important;
 }
 

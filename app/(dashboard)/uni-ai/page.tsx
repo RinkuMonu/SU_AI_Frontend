@@ -593,8 +593,8 @@ export default function UniAIPage() {
 
   return (
     <div
-      style={{ backgroundColor: "#081226", fontFamily: "'Roboto', sans-serif" }}
-      className="w-full max-w-none h-[calc(100vh-11rem)] min-h-[560px] rounded-2xl border border-white/10 flex relative overflow-hidden"
+      style={{ backgroundColor: "#081226" }}
+      className="w-full max-w-none h-[calc(100vh-11rem)] min-h-[560px] rounded-2xl border border-white/10 flex relative overflow-hidden font-sans"
     >
       {/* ── Sidebar: Image 1 UI with Image 3 #081226 Color Code ── */}
       <div

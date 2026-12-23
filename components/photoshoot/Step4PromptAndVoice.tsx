@@ -118,7 +118,7 @@ export const Step4PromptAndVoice: React.FC<Step4PromptAndVoiceProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Left Column: Prompt Input with Voice Dictation (7 cols) */}
         <div className="lg:col-span-7 space-y-4">
-          <div style={{ backgroundColor: "#081226", fontFamily: "'Roboto', sans-serif" }} className="border border-[#1e2a4a] rounded-3xl p-5 sm:p-6 space-y-4 shadow-xl">
+          <div style={{ backgroundColor: "#081226" }} className="border border-[#1e2a4a] rounded-3xl p-5 sm:p-6 space-y-4 shadow-xl">
             {/* Header matching Image 1: Bold hataya & 22px Roboto */}
             <div className="pb-3 border-b border-[#1e2a4a]">
               <div className="flex items-center gap-3">
@@ -130,7 +130,7 @@ export const Step4PromptAndVoice: React.FC<Step4PromptAndVoiceProps> = ({
                 </span>
                 <div className="flex items-center gap-2.5 flex-wrap">
                   <h2 
-                    style={{ fontSize: "22px", fontFamily: "'Roboto', sans-serif" }}
+                    style={{ fontSize: "22px" }}
                     className="font-normal text-white tracking-normal leading-tight"
                   >
                     Step 4 — Give your instructions
@@ -235,7 +235,7 @@ export const Step4PromptAndVoice: React.FC<Step4PromptAndVoiceProps> = ({
 
         {/* Right Column: "Your current setup" Summary Card - Image 3: Bold hataya & size baada kiya */}
         <div className="lg:col-span-5 space-y-4">
-          <div style={{ backgroundColor: "#081226", fontFamily: "'Roboto', sans-serif" }} className="border border-[#1e2a4a] rounded-3xl p-5 sm:p-6 space-y-4 shadow-xl">
+          <div style={{ backgroundColor: "#081226" }} className="border border-[#1e2a4a] rounded-3xl p-5 sm:p-6 space-y-4 shadow-xl">
             <div className="flex items-center gap-3 pb-3 border-b border-[#1e2a4a]">
               <span 
                 style={{ background: "linear-gradient(135deg, rgba(47, 18, 98, 0.5) 0%, rgba(20, 10, 45, 0.25) 100%)" }}
@@ -244,7 +244,7 @@ export const Step4PromptAndVoice: React.FC<Step4PromptAndVoiceProps> = ({
                 <Sparkles className="w-4 h-4 text-[#c084fc] stroke-[1.8]" />
               </span>
               <h2 
-                style={{ fontSize: "20px", fontFamily: "'Roboto', sans-serif" }}
+                style={{ fontSize: "20px" }}
                 className="font-normal text-white tracking-normal leading-tight"
               >
                 Your current setup

@@ -140,6 +140,7 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
     pathname.startsWith('/pricing') ||
     pathname.startsWith('/blog') ||
     pathname.startsWith('/features') ||
+    pathname.startsWith('/help') ||
     pathname === '/download'
   ));
 
@@ -503,7 +504,7 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
       {isMobileMenuOpen && (
         <div
           data-lenis-prevent
-          className="lg:hidden absolute top-full left-3 right-3 sm:left-4 sm:right-4 md:left-6 md:right-6 mt-1.5 bg-gradient-to-b from-[#2a1059]/98 via-[#190c38]/98 to-[#0B1630]/98 backdrop-blur-2xl border border-white/15 rounded-2xl sm:rounded-3xl p-4 sm:p-5 md:p-6 shadow-[0_24px_64px_rgba(7,3,20,0.75)] flex flex-col gap-1 max-h-[calc(100dvh-76px)] overflow-y-auto overscroll-contain font-[family-name:var(--font-inter),var(--font-roboto),system-ui,sans-serif] [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.22)_transparent]"
+          className="lg:hidden absolute top-full left-3 right-3 sm:left-4 sm:right-4 md:left-6 md:right-6 mt-1.5 bg-gradient-to-b from-[#2a1059]/98 via-[#190c38]/98 to-[#0B1630]/98 backdrop-blur-2xl border border-white/15 rounded-2xl sm:rounded-3xl p-4 sm:p-5 md:p-6 shadow-[0_24px_64px_rgba(7,3,20,0.75)] flex flex-col gap-1 max-h-[calc(100dvh-76px)] overflow-y-auto overscroll-contain font-sans [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.22)_transparent]"
         >
           {/* Features */}
           <div className="flex flex-col gap-3 pb-3">

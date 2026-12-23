@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Roboto } from "next/font/google";
+import { Sora, Nunito_Sans } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 import { AuthProvider } from "@/components/auth/AuthProvider";
@@ -10,14 +10,15 @@ import { BackToTop } from "@/components/ui/BackToTop";
 import { CookieConsent } from "@/components/CookieConsent";
 import { MaintenanceScreen } from "@/components/layout/MaintenanceScreen";
 
-const inter = Inter({
-  variable: "--font-inter",
+const sora = Sora({
+  variable: "--font-sora",
+  weight: ["400", "500", "600", "700", "800"],
   subsets: ["latin"],
 });
 
-const roboto = Roboto({
-  variable: "--font-roboto",
-  weight: ["300", "400", "500", "700"],
+const nunitoSans = Nunito_Sans({
+  variable: "--font-nunito-sans",
+  weight: ["300", "400", "500", "600", "700", "800"],
   subsets: ["latin"],
 });
 
@@ -50,7 +51,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="light" data-site-theme="light" suppressHydrationWarning>
+    <html lang="en" className={`light ${sora.variable} ${nunitoSans.variable}`} data-site-theme="light" suppressHydrationWarning>
       <head>
         <script
           id="dhandagrow-theme-init"
@@ -131,7 +132,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`${inter.variable} ${roboto.variable} font-sans antialiased bg-background text-foreground min-h-screen`} suppressHydrationWarning>
+      <body className="font-sans antialiased bg-background text-foreground min-h-screen" suppressHydrationWarning>
         <Script
           id="anti-screenshare-early"
           strategy="afterInteractive"

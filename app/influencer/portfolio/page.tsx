@@ -1056,10 +1056,10 @@ export default function InfluencerPortfolioPage() {
 
             <Link
               href="/influencer/chats"
-              className="w-full py-2.5 px-4 rounded-full bg-white hover:bg-neutral-100 text-neutral-900 text-xs font-medium text-center flex items-center justify-center gap-1.5 shadow-lg transition-transform active:scale-95 cursor-pointer"
+              className="w-full py-2.5 px-4 rounded-full bg-white hover:bg-neutral-100 !text-neutral-900 hover:!text-neutral-900 text-xs font-semibold text-center flex items-center justify-center gap-1.5 shadow-lg transition-transform active:scale-95 cursor-pointer"
             >
-              <span>Connect Now</span>
-              <span>&rarr;</span>
+              <span className="!text-neutral-900">Connect Now</span>
+              <span className="!text-neutral-900">&rarr;</span>
             </Link>
           </div>
 

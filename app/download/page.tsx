@@ -4,6 +4,7 @@ import { PhoneModel } from '@/components/PhoneModel';
 import { Footer } from '@/components/Footer';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
+import Link from 'next/link';
 import { ShieldCheck, Layers, RefreshCw, MessageSquare, Image as ImageIcon, Video, Code, FileText, Mic, CheckCircle2, Download, Search, Play, ChevronLeft, ChevronRight, Star, Plus, ArrowRight, Zap, TrendingUp, Presentation } from 'lucide-react';
 import Image from 'next/image';
 
@@ -497,7 +498,9 @@ export default function DownloadPage() {
                 Everything you need to know about the DhandaGrow app.
               </p>
             </div>
-            <Button variant="default" className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full shrink-0">View All FAQs</Button>
+            <Button asChild variant="default" className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full shrink-0">
+              <Link href="/help#faqs">View All FAQs</Link>
+            </Button>
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">

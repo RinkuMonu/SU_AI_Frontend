@@ -176,8 +176,8 @@ export default function SocialPlatformsOverviewPage() {
 
   return (
     <div 
-      style={{ backgroundColor: "#081226", fontFamily: "'Roboto', sans-serif" }} 
-      className="mt-2 mb-4 -mx-4 sm:-mx-6 md:-mx-8 px-4 sm:px-6 py-4 min-h-[calc(100vh-64px)] flex flex-col justify-start animate-in fade-in duration-300"
+      style={{ backgroundColor: "#081226" }} 
+      className="mt-2 mb-4 -mx-4 sm:-mx-6 md:-mx-8 px-4 sm:px-6 py-4 min-h-[calc(100vh-64px)] flex flex-col justify-start animate-in fade-in duration-300 font-sans"
     >
       <div className="max-w-6xl mx-auto w-full space-y-3.5 flex-1 flex flex-col justify-start">
         {/* Page Header */}

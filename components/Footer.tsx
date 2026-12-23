@@ -33,11 +33,12 @@ const AppStoreIcon = () => (
 
 export function Footer() {
   const handleAnchorClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (e.defaultPrevented) return;
     if (href.startsWith('/#') || href.startsWith('#')) {
       const targetId = href.replace('/#', '').replace('#', '');
       if (typeof window !== 'undefined' && window.location.pathname === '/') {
         e.preventDefault();
-        smoothScrollTo(targetId);
+        smoothScrollTo(targetId, 1200, 85, '/');
       }
       return;
     }
@@ -48,11 +49,7 @@ export function Footer() {
       const targetId = href.slice(hashIndex + 1);
       if (window.location.pathname === pathPart) {
         e.preventDefault();
-        const el = document.getElementById(targetId);
-        if (el) {
-          el.scrollIntoView({ behavior: 'instant', block: 'start' });
-          window.history.replaceState(null, '', href);
-        }
+        smoothScrollTo(targetId, 1200, 85, pathPart);
       }
     }
   };
@@ -133,11 +130,11 @@ export function Footer() {
               <h4 className="text-[#D95A2B] font-bold text-[16px] mb-4">Products</h4>
               <ul className="flex flex-col gap-3">
                 {[
-                  { title: 'AI Reel Maker', desc: 'Create engaging vertical reels & videos', href: '/#ai-reels' },
-                  { title: 'AI Post Maker', desc: 'Create stunning social media posts', href: '/#ai-posts' },
-                  { title: 'AI Photoshoot', desc: 'Turn product photos into 8K creatives', href: '/#ai-photoshoot' },
-                  { title: 'AI Talking Avatar', desc: 'Create digital human spokesperson videos', href: '/#ai-avatar' },
-                  { title: 'Social Media Scheduler', desc: 'Schedule & automate your content', href: '/#automation' },
+                  { title: 'AI Reel Maker', desc: 'Create engaging vertical reels & videos', href: '/features/ai-reel-maker' },
+                  { title: 'AI Post Maker', desc: 'Create stunning social media posts', href: '/features/ai-post-maker' },
+                  { title: 'AI Photoshoot', desc: 'Turn product photos into 8K creatives', href: '/features/ai-photoshoot' },
+                  { title: 'AI Talking Avatar', desc: 'Create digital human spokesperson videos', href: '/features/ai-avatar' },
+                  { title: 'Social Media Scheduler', desc: 'Schedule & automate your content', href: '/features/social-calendar' },
                   { title: 'AI Ad Creatives & Copy', desc: 'High-converting ad copy & visuals', href: '/features/ai-ads' },
                   { title: 'Lead Management & CRM', desc: 'Manage and track customer leads', href: '/features/crm' },
                   { title: 'Indian Festival Engine', desc: 'Ready-to-use festival campaigns', href: '/features/festival-engine' },
@@ -160,8 +157,8 @@ export function Footer() {
                   { title: 'About Us', desc: 'Our mission and story', href: '/about' },
                   { title: 'Mission & Vision', desc: 'Digitally empowered India', href: '/about#mission' },
                   { title: 'Features', desc: 'Explore all features', href: '/#features' },
-                  { title: 'Pricing Plans', desc: 'Simple and affordable plans', href: '/#pricing' },
-                  { title: 'Blog & Articles', desc: 'Latest news and insights', href: '/#blog' },
+                  { title: 'Pricing Plans', desc: 'Simple and affordable plans', href: '/pricing' },
+                  { title: 'Blog & Articles', desc: 'Latest news and insights', href: '/blog' },
                   { title: 'Careers', desc: 'Join our team', href: '/careers' },
                   { title: 'Contact Us', desc: 'Get in touch with support', href: '/contact' },
                 ].map((item, i) => (
@@ -297,7 +294,7 @@ export function Footer() {
             </span>
           </div>
           <div className="flex items-center">
-            <LanguageSelector align="right" variant="dark" />
+            <LanguageSelector align="right" direction="up" variant="dark" />
           </div>
         </div>
       </div>

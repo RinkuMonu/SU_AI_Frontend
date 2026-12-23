@@ -88,7 +88,7 @@ export const Step2Enhance: React.FC<Step2EnhanceProps> = ({
     <div className="space-y-6 animate-in fade-in duration-300">
       {/* Step Header Card matching Image 3 with #081226 and 30px Roboto */}
       <div 
-        style={{ backgroundColor: "#081226", fontFamily: "'Roboto', sans-serif" }}
+        style={{ backgroundColor: "#081226" }}
         className="border border-[#1e2a4a] rounded-3xl p-5 sm:p-6 shadow-xl"
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -105,7 +105,7 @@ export const Step2Enhance: React.FC<Step2EnhanceProps> = ({
             <div>
               <div className="flex items-center gap-3 flex-wrap">
                 <h2 
-                  style={{ fontSize: "22px", fontFamily: "'Roboto', sans-serif" }}
+                  style={{ fontSize: "22px" }}
                   className="font-normal text-white tracking-normal leading-tight"
                 >
                   Step 2 — AI Product Enhancement
@@ -188,7 +188,6 @@ export const Step2Enhance: React.FC<Step2EnhanceProps> = ({
 
       {/* 3 Enhancement Style Selector Cards with Image 1 Glow & Dark Purple Low Opacity Placeholders */}
       <div 
-        style={{ fontFamily: "'Roboto', sans-serif" }}
         className="grid grid-cols-1 md:grid-cols-3 gap-3.5"
       >
         {ENHANCEMENT_STYLES.map((st) => {
@@ -286,7 +285,7 @@ export const Step2Enhance: React.FC<Step2EnhanceProps> = ({
 
       {/* Interactive Before & After Comparison */}
       {activeVariation && (
-        <div style={{ backgroundColor: "#081226", fontFamily: "'Roboto', sans-serif" }} className="border border-[#1e2a4a] rounded-3xl p-5 sm:p-6 space-y-4 shadow-xl">
+        <div style={{ backgroundColor: "#081226" }} className="border border-[#1e2a4a] rounded-3xl p-5 sm:p-6 space-y-4 shadow-xl">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
@@ -470,7 +469,7 @@ export const Step2Enhance: React.FC<Step2EnhanceProps> = ({
       )}
 
       {/* Enhancement Variations Grid */}
-      <div style={{ backgroundColor: "#081226", fontFamily: "'Roboto', sans-serif" }} className="border border-[#1e2a4a] rounded-3xl p-5 sm:p-6 space-y-4 shadow-xl">
+      <div style={{ backgroundColor: "#081226" }} className="border border-[#1e2a4a] rounded-3xl p-5 sm:p-6 space-y-4 shadow-xl">
         <div className="flex items-center justify-between">
           <div>
             <h3 className="text-sm font-bold text-white flex items-center gap-2">

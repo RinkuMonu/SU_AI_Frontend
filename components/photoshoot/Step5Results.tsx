@@ -85,7 +85,7 @@ export const Step5Results: React.FC<Step5ResultsProps> = ({
   return (
     <div className="space-y-5 animate-in fade-in duration-300">
       {/* Header Card - Option 3 Visual Match: Bold hataya, 22px Roboto & 4-color gradient button */}
-      <div style={{ backgroundColor: "#081226", fontFamily: "'Roboto', sans-serif" }} className="border border-[#1e2a4a] rounded-3xl p-5 sm:p-6 shadow-xl">
+      <div style={{ backgroundColor: "#081226" }} className="border border-[#1e2a4a] rounded-3xl p-5 sm:p-6 shadow-xl">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
             <span 
@@ -97,7 +97,7 @@ export const Step5Results: React.FC<Step5ResultsProps> = ({
             <div className="min-w-0">
               <div className="flex items-center gap-2.5 flex-wrap">
                 <h2 
-                  style={{ fontSize: "22px", fontFamily: "'Roboto', sans-serif" }}
+                  style={{ fontSize: "22px" }}
                   className="font-normal text-white tracking-normal leading-tight"
                 >
                   Commercial Photoshoot Results
@@ -230,7 +230,7 @@ export const Step5Results: React.FC<Step5ResultsProps> = ({
 
       {/* Batch Action Toolbar: Size baada kiya & color Image 2 ke anusaar */}
       {results.length > 0 && (
-        <div style={{ backgroundColor: "#081226", fontFamily: "'Roboto', sans-serif" }} className="p-4 sm:p-5 rounded-3xl border border-[#1e2a4a] flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xl">
+        <div style={{ backgroundColor: "#081226" }} className="p-4 sm:p-5 rounded-3xl border border-[#1e2a4a] flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xl">
           {/* Left: Select Controls */}
           <div className="flex items-center gap-3 w-full sm:w-auto">
             <button
