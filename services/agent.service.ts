@@ -1,16 +1,107 @@
-﻿import api from "@/lib/api";
+﻿import api, { getBaseUrl, sanitizeToken } from "@/lib/api";
 
 export interface AgentCommandResponse {
   success: boolean;
   action: string;
   message?: string;
   data?: any;
+  navigate_to?: string;
+  action_label?: string;
+}
+
+export interface AgentStreamDoneMeta {
+  navigate_to?: string;
+  action_label?: string;
+  session_id?: string;
+}
+
+function getAuthHeaderToken(): string | null {
+  if (typeof window === "undefined") return null;
+  let raw = localStorage.getItem("access_token") || localStorage.getItem("token");
+  if (!raw && typeof document !== "undefined") {
+    const match = document.cookie.match(/(?:^|;\s*)(?:access_token|token)=([^;]*)/);
+    if (match) raw = match[1];
+  }
+  return sanitizeToken(raw);
 }
 
 const agentService = {
   async sendCommand(command: string): Promise<AgentCommandResponse> {
     const res = await api.post("/api/v1/agent/command", { command });
     return res.data;
+  },
+
+  async getSessions(): Promise<any[]> {
+    const res = await api.get("/api/v1/agent/sessions");
+    return Array.isArray(res.data?.sessions) ? res.data.sessions : [];
+  },
+
+  async deleteSession(sessionId: string): Promise<boolean> {
+    const res = await api.delete(`/api/v1/agent/sessions/${encodeURIComponent(sessionId)}`);
+    return Boolean(res.data?.success);
+  },
+
+  async sendCommandStream(
+    command: string,
+    handlers: {
+      sessionId?: string;
+      signal?: AbortSignal;
+      onChunk: (text: string) => void;
+      onDone?: (meta: AgentStreamDoneMeta) => void;
+    }
+  ): Promise<void> {
+    const token = getAuthHeaderToken();
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+      "ngrok-skip-browser-warning": "true",
+    };
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
+
+    const res = await fetch("/api/agent-stream", {
+      method: "POST",
+      credentials: "include",
+      headers,
+      signal: handlers.signal,
+      body: JSON.stringify({ command, session_id: handlers.sessionId }),
+    });
+
+    if (!res.ok || !res.body) {
+      const err: any = new Error(`Stream request failed (${res.status})`);
+      err.response = { status: res.status };
+      throw err;
+    }
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder("utf-8");
+    let buffer = "";
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+
+      const parts = buffer.split("\n\n");
+      buffer = parts.pop() || "";
+
+      for (const part of parts) {
+        const line = part
+          .split("\n")
+          .find((l) => l.startsWith("data: "));
+        if (!line) continue;
+        try {
+          const ev = JSON.parse(line.slice(6));
+          if (ev?.type === "chunk" && typeof ev.text === "string") {
+            handlers.onChunk(ev.text);
+          } else if (ev?.type === "done" && handlers.onDone) {
+            handlers.onDone(ev);
+          }
+        } catch {
+          // ignore malformed SSE chunk
+        }
+      }
+    }
   },
 };
 
