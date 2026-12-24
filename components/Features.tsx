@@ -21,6 +21,7 @@ interface ReelPreset {
   label: string;
   prompt: string;
   videoUrl: string;
+  posterImage: string;
   tag: string;
   category: string;
   likes: string;
@@ -41,6 +42,7 @@ const PRESET_REELS: ReelPreset[] = [
     label: '👗 Luxury Fashion Runway',
     prompt: 'A high-fashion runway model showcasing an exclusive metallic couture designer collection under cinematic studio runway lighting.',
     videoUrl: '/reels/fashion_runway_reel.mp4',
+    posterImage: '/images/fashion-photoshoot-hero.jpg',
     tag: '#FashionAI',
     category: 'Clothing & Fashion Brands',
     likes: '194.2K',
@@ -54,6 +56,7 @@ const PRESET_REELS: ReelPreset[] = [
     label: '👔 Businessman & Keynote',
     prompt: 'A confident corporate entrepreneur in a formal tailored suit delivering a high-impact keynote on 10x business scaling, revenue growth, and leadership.',
     videoUrl: '/reels/businessman_founder_speech.mp4',
+    posterImage: '/images/mens-luxury-photoshoot.jpg',
     tag: '#FounderKeynote',
     category: 'Business & Leadership',
     likes: '312.8K',
@@ -67,6 +70,7 @@ const PRESET_REELS: ReelPreset[] = [
     label: '📱 Fashion Creator Reel',
     prompt: 'Viral Instagram fashion creator doing an aesthetic lifestyle reel showcasing chic casual summer outfits with dynamic beat-synced motion.',
     videoUrl: '/reels/influencer_outfit_reel.mp4',
+    posterImage: '/images/influencer-ootd-post.jpg',
     tag: '#OOTDReel',
     category: 'Influencers & Creators',
     likes: '248.5K',
@@ -80,6 +84,7 @@ const PRESET_REELS: ReelPreset[] = [
     label: '🧢 Urban Streetwear Launch',
     prompt: 'High-energy urban streetwear clothing launch reel for Instagram & TikTok featuring dynamic beat cuts and modern neon aesthetic.',
     videoUrl: '/reels/streetwear_creator_reel.mp4',
+    posterImage: '/images/streetwear-drop-banner.jpg',
     tag: '#StreetwearBrand',
     category: 'D2C Apparel Brands',
     likes: '185.6K',
@@ -147,9 +152,14 @@ export function Features() {
   const [publishingProgress, setPublishingProgress] = useState<number>(0);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [videoAvailable, setVideoAvailable] = useState<boolean>(true);
 
   const activePreset = PRESET_REELS[activePresetIndex];
   const currentVideoUrl = activePreset.videoUrl;
+
+  useEffect(() => {
+    setVideoAvailable(true);
+  }, [currentVideoUrl]);
 
   // Self-running Autonomous Showcase Loop with bulletproof timer tracking
   useEffect(() => {
@@ -300,17 +310,17 @@ export function Features() {
   }, [currentVideoUrl, phase]);
 
   return (
-    <section id="features" className="w-full max-w-full pt-5 sm:pt-8 lg:pt-8 pb-6 sm:pb-12 lg:pb-14 bg-gradient-to-b from-[#f9faff] via-white to-[#f8f9fe] dark:from-background dark:via-background dark:to-background border-y border-slate-100 dark:border-white/10 relative overflow-hidden select-none scroll-mt-20">
+    <section id="features" className="w-full max-w-full pt-4 sm:pt-6 lg:pt-6 pb-6 sm:pb-8 lg:pb-10 bg-gradient-to-b from-[#f9faff] via-white to-[#f8f9fe] dark:from-background dark:via-background dark:to-background border-y border-slate-100 dark:border-white/10 relative overflow-hidden select-none scroll-mt-16">
       <div id="ai-reels" className="absolute -top-24 left-0" />
 
       {/* Soft Ambient Glow in White Theme */}
       <div className="absolute top-0 left-1/4 w-[500px] h-[300px] bg-orange-100/35 blur-[130px] rounded-full pointer-events-none" />
       <div className="absolute bottom-0 right-1/4 w-[550px] h-[350px] bg-purple-100/40 blur-[130px] rounded-full pointer-events-none" />
 
-      <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 
         {/* Main 2-Column Showcase */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-10 lg:gap-12 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 xl:gap-10 items-center">
 
           {/* ============================================================
               LEFT COLUMN: Pure White Theme Studio with Auto-Typing
@@ -321,147 +331,131 @@ export function Features() {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: false, amount: 0.18 }}
             transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-7 w-full min-w-0  flex flex-col items-start z-10 pointer-events-none select-none cursor-default pt-0 sm:pt-2"
+            className="lg:col-span-7 w-full min-w-0 flex flex-col justify-center items-start z-10 pointer-events-none select-none cursor-default"
           >
-
-            {/* Top Badge */}
-            <div className="inline-flex flex-wrap items-center gap-2 max-w-full px-2.5 sm:px-3.5  py-1.5 rounded-full bg-white dark:bg-white/10 border border-slate-200/90 dark:border-white/15 shadow-2xs mb-3 sm:mb-4">
-              <Sparkles className="w-4 h-4 text-[#FF6B00]" />
-              <span className="text-xs sm:text-[13px] font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#FF6B00] via-[#E11D48] to-[#7C3AED]">
-                AI Reel Generator & Multi-Channel Publisher
-              </span>
-            </div>
-            {/* High-Contrast White Theme Headline */}
-            <h2 className=" text-[24px] min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-5xl font-black text-slate-900 dark:text-white leading-tight mb-3 tracking-tight break-words">
-              Create & Auto-Publish <br className="hidden sm:inline" />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FF6B00] via-[#E11D48] to-[#7C3AED]">
-                High-Converting AI Reels
-              </span>
-            </h2>
-
-            {/* Subtitle */}
-            <p className="text-[13px] min-[375px]:text-sm  md:text-base text-slate-600 dark:text-white mb-5 sm:mb-7  leading-relaxed font-medium w-full max-w-xl">
-              From clothing brands and business founders to top influencers — watch our AI turn creative prompts into 9:16 vertical reels and auto-publish them across Instagram, Facebook, and LinkedIn.
-            </p>
-
-            {/* Studio Card (Purely animated autonomous display) */}
-            <div className="w-full min-w-0 max-w-xl bg-white dark:bg-surface border border-slate-200/90 dark:border-white/15 rounded-xl min-[375px]:rounded-2xl sm:rounded-3xl p-2.5 min-[375px]:p-3  sm:p-5 lg:p-6 shadow-[0_12px_40px_rgba(124,58,237,0.06),0_2px_8px_rgba(0,0,0,0.02)] transition-all">
-
-              {/* Studio Card Header */}
-              <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center  sm:justify-between mb-3">
-
-                <label className="text-xs font-bold text-slate-700 dark:text-white uppercase tracking-wider flex items-center gap-1.5">
-                  <Wand2 className="w-3.5 h-3.5 text-[#7C3AED]" />
-                  Creative Video Prompt
-                </label>
-
-                {/* Active Category Chip */}
-                <span className="text-[10px] sm:text-[11px] font-bold px-2.5 py-1 rounded-full bg-purple-50 dark:bg-purple-500/20 text-[#7C3AED] dark:text-purple-200 border border-purple-200/70 dark:border-purple-400/30 max-w-full break-words">
-                  {activePreset.category}
+            <div className="w-full max-w-[530px]">
+              {/* Top Badge */}
+              <div className="inline-flex flex-wrap items-center gap-2 max-w-full px-3 py-1 rounded-full bg-white dark:bg-white/10 border border-slate-200/90 dark:border-white/15 shadow-2xs mb-2.5">
+                <Sparkles className="w-3.5 h-3.5 text-[#FF6B00]" />
+                <span className="text-[11px] sm:text-xs font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#FF6B00] via-[#E11D48] to-[#7C3AED]">
+                  AI Reel Generator & Multi-Channel Publisher
                 </span>
               </div>
+              {/* High-Contrast White Theme Headline */}
+              <h2 className="text-[24px] min-[375px]:text-[26px] sm:text-3xl lg:text-[36px] xl:text-[40px] font-black text-slate-900 dark:text-white leading-[1.12] mb-2.5 tracking-tight break-words">
+                Create & Auto-Publish <br className="hidden sm:inline" />
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FF6B00] via-[#E11D48] to-[#7C3AED]">
+                  High-Converting AI Reels
+                </span>
+              </h2>
 
-              {/* Auto-Typing Textarea Mockup */}
-              <div className="relative mb-4">
-                <div className="w-full min-h-[96px] p-3 sm:p-4 bg-slate-50/80 dark:bg-white/5 border border-slate-200 dark:border-white/15 rounded-xl sm:rounded-2xl text-slate-900 dark:text-white text-sm font-medium leading-relaxed shadow-inner break-words [overflow-wrap:anywhere]">
-                  <span>{displayedText}</span>
-                  {phase === 'typing' && (
-                    <span className="inline-block w-1.5 h-4 ml-1 bg-[#7C3AED] animate-pulse align-middle" />
+              {/* Subtitle */}
+              <p className="text-xs sm:text-[13.5px] text-slate-600 dark:text-slate-300 mb-4 leading-relaxed font-medium w-full">
+                From clothing brands and business founders to top influencers — watch our AI turn creative prompts into 9:16 vertical reels and auto-publish them across Instagram, Facebook, and LinkedIn.
+              </p>
+
+              {/* Studio Card (Purely animated autonomous display) */}
+              <div className="w-full min-w-0 bg-white dark:bg-surface border border-slate-200/90 dark:border-white/15 rounded-2xl p-4 sm:p-5 shadow-[0_12px_40px_rgba(124,58,237,0.06),0_2px_8px_rgba(0,0,0,0.02)] transition-all">
+
+                {/* Studio Card Header */}
+                <div className="flex flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:justify-between mb-2.5">
+
+                  <label className="text-[11px] font-bold text-slate-700 dark:text-white uppercase tracking-wider flex items-center gap-1.5">
+                    <Wand2 className="w-3.5 h-3.5 text-[#7C3AED]" />
+                    Creative Video Prompt
+                  </label>
+
+                  {/* Active Category Chip */}
+                  <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-purple-50 dark:bg-purple-500/20 text-[#7C3AED] dark:text-purple-200 border border-purple-200/70 dark:border-purple-400/30 max-w-full break-words">
+                    {activePreset.category}
+                  </span>
+                </div>
+
+                {/* Auto-Typing Textarea Mockup */}
+                <div className="relative mb-3">
+                  <div className="w-full min-h-[88px] sm:min-h-[96px] p-3 sm:p-3.5 bg-slate-50/80 dark:bg-white/5 border border-slate-200 dark:border-white/15 rounded-xl text-slate-900 dark:text-white text-xs sm:text-[13px] font-medium leading-relaxed shadow-inner break-words [overflow-wrap:anywhere]">
+                    <span>{displayedText}</span>
+                    {phase === 'typing' && (
+                      <span className="inline-block w-1.5 h-3.5 ml-1 bg-[#7C3AED] animate-pulse align-middle" />
+                    )}
+                  </div>
+                </div>
+
+                {/* Preset Selector Chips */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3 w-full">
+                  {PRESET_REELS.map((preset, index) => {
+                    const isActive = index === activePresetIndex;
+                    return (
+                      <div
+                        key={preset.id}
+                        className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all flex items-center gap-1.5 truncate ${isActive
+                          ? 'bg-gradient-to-r from-[#FF7E38] via-[#FF2E93] to-[#C438FF] text-white shadow-sm shadow-pink-500/20'
+                          : 'bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-white border border-slate-200/60 dark:border-white/15'
+                          }`}
+                      >
+                        <span className="truncate">{preset.label}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Auto-Tapping Generate Button */}
+                <div
+                  className={`w-full min-h-[42px] py-2.5 px-3 sm:px-5 rounded-xl font-black text-xs sm:text-[13px] flex items-center justify-center gap-2 text-center leading-snug transition-all duration-300 shadow-md ${phase === 'tap_button'
+                    ? 'scale-[0.98] ring-4 ring-orange-300 bg-gradient-to-r from-[#FF6B00] via-[#E11D48] to-[#7C3AED] text-white'
+                    : phase === 'generating'
+                      ? 'bg-slate-900 text-white shadow-slate-900/10'
+                      : phase === 'publishing'
+                        ? 'bg-blue-600 text-white shadow-blue-500/20'
+                        : phase === 'published_popup'
+                          ? 'bg-emerald-600 text-white shadow-emerald-500/20'
+                          : 'bg-gradient-to-r from-[#FF6B00] via-[#E11D48] to-[#7C3AED] text-white'
+                    }`}
+                >
+                  {phase === 'generating' ? (
+                    <>
+                      <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                      <span>Rendering AI Reel ({generatingProgress}%)...</span>
+                    </>
+                  ) : phase === 'publishing' ? (
+                    <>
+                      <Send className="w-4 h-4 animate-bounce" />
+                      <span>Auto-Publishing Across Channels ({publishingProgress}%)...</span>
+                    </>
+                  ) : phase === 'published_popup' ? (
+                    <>
+                      <PartyPopper className="w-4 h-4 text-emerald-200 animate-pulse" />
+                      <span>Published Successfully to All Channels!</span>
+                    </>
+                  ) : phase === 'playing' ? (
+                    <>
+                      <Radio className="w-4 h-4 text-rose-300 animate-pulse" />
+                      <span>Playing AI Reel Preview...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="w-4 h-4" />
+                      <span>Generate AI Reel</span>
+                    </>
                   )}
                 </div>
-              </div>
 
-              {/* Preset Selector Chips */}
-              <div className="flex flex-wrap items-center gap-2 mb-4 sm:mb-5 w-full">
-                {PRESET_REELS.map((preset, index) => {
-                  const isActive = index === activePresetIndex;
-                  return (
-                    <div
-                      key={preset.id}
-                      className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${isActive
-                        ? 'bg-purple-600 text-white shadow-sm shadow-purple-500/20'
-                        : 'bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-white border border-slate-200/60 dark:border-white/15'
-                        }`}
-                    >
-                      <span>{preset.label}</span>
-                    </div>
-                  );
-                })}
-              </div>
+                {/* Live Distribution Status Indicators */}
+                <div className="mt-3 pt-3 border-t border-slate-100 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between text-[11px] font-semibold text-slate-500 min-w-0">
 
-              {/* Auto-Tapping Generate Button */}
-              <div
-                className={`w-full min-h-[48px]  py-3 px-3 sm:px-6 rounded-xl sm:rounded-2xl font-black text-xs sm:text-sm flex items-center justify-center gap-2 text-center leading-snug transition-all duration-300 shadow-md ${phase === 'tap_button'
-                  ? 'scale-[0.98] ring-4 ring-orange-300 bg-gradient-to-r from-[#FF6B00] via-[#E11D48] to-[#7C3AED] text-white'
-                  : phase === 'generating'
-                    ? 'bg-slate-900 text-white shadow-slate-900/10'
-                    : phase === 'publishing'
-                      ? 'bg-blue-600 text-white shadow-blue-500/20'
-                      : phase === 'published_popup'
-                        ? 'bg-emerald-600 text-white shadow-emerald-500/20'
-                        : 'bg-gradient-to-r from-[#FF6B00] via-[#E11D48] to-[#7C3AED] text-white'
-                  }`}
-              >
-                {phase === 'generating' ? (
-                  <>
-                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    <span>Rendering AI Reel ({generatingProgress}%)...</span>
-                  </>
-                ) : phase === 'publishing' ? (
-                  <>
-                    <Send className="w-4 h-4 animate-bounce" />
-                    <span>Auto-Publishing Across Channels ({publishingProgress}%)...</span>
-                  </>
-                ) : phase === 'published_popup' ? (
-                  <>
-                    <PartyPopper className="w-4 h-4 text-emerald-200 animate-pulse" />
-                    <span>Published Successfully to All Channels!</span>
-                  </>
-                ) : phase === 'playing' ? (
-                  <>
-                    <Radio className="w-4 h-4 text-rose-300 animate-pulse" />
-                    <span>Playing AI Reel Preview...</span>
-                  </>
-                ) : (
-                  <>
-                    <Sparkles className="w-4 h-4" />
-                    <span>Generate AI Reel</span>
-                  </>
-                )}
-              </div>
+                  <span className="flex items-center gap-1.5">
+                    <span className={`w-2 h-2 rounded-full ${phase === 'published_popup' ? 'bg-emerald-500' : phase === 'publishing' ? 'bg-blue-500 animate-ping' : 'bg-emerald-500 animate-pulse'}`} />
+                    {phase === 'publishing' ? '1-Click Multi-Channel Distribution' : phase === 'published_popup' ? 'Live on 4 Major Platforms' : 'Target: ' + activePreset.targetAudience}
+                  </span>
 
-              {/* Live Distribution Status Indicators */}
-              <div className="mt-4 pt-4 border-t border-slate-100 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between text-xs font-semibold text-slate-500 min-w-0">
-
-                <span className="flex items-center gap-1.5">
-                  <span className={`w-2 h-2 rounded-full ${phase === 'published_popup' ? 'bg-emerald-500' : phase === 'publishing' ? 'bg-blue-500 animate-ping' : 'bg-emerald-500 animate-pulse'}`} />
-                  {phase === 'publishing' ? '1-Click Multi-Channel Distribution' : phase === 'published_popup' ? 'Live on 4 Major Platforms' : 'Target: ' + activePreset.targetAudience}
-                </span>
-
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">IG</span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">FB</span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">LinkedIn</span>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">Shorts</span>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">IG</span>
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">FB</span>
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">LinkedIn</span>
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">Shorts</span>
+                  </div>
                 </div>
-              </div>
 
-            </div>
-
-            {/* Feature Trust Badges */}
-            <div className="grid grid-cols-1 min-[480px]:grid-cols-3 gap-2 sm:gap-3 w-full max-w-xl mt-5">
-
-              <div className="bg-white border border-slate-200/80 rounded-2xl p-2 sm:p-3 text-center shadow-xs">
-                <p className="text-sm sm:text-base lg:text-lg font-black text-slate-900">1080p</p>
-                <p className="text-[10px] sm:text-[11px] font-semibold text-slate-500">60 FPS 9:16 Video</p>
-              </div>
-              <div className="bg-white border border-slate-200/80 rounded-2xl p-2 sm:p-3 text-center shadow-xs">
-                <p className="text-sm sm:text-base lg:text-lg font-black text-slate-900">Virtual Model</p>
-                <p className="text-[11px] font-semibold text-slate-500">Fashion & Founders</p>
-              </div>
-              <div className="bg-white border border-slate-200/80 rounded-2xl p-2 sm:p-3 text-center shadow-xs">
-                <p className="text-sm sm:text-base lg:text-lg font-black text-slate-900">1-Click</p>
-                <p className="text-[10px] sm:text-[11px] font-semibold text-slate-500">Auto-Publish</p>
               </div>
             </div>
 
@@ -476,29 +470,45 @@ export function Features() {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: false, amount: 0.18 }}
             transition={{ duration: 0.65, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-5 w-full min-w-0 flex flex-col items-center justify-center"
+            className="lg:col-span-5 w-full min-w-0 flex flex-col items-center justify-center lg:items-end"
           >
 
             {/* Realistic Smartphone Chassis */}
-            <div className="relative w-full max-w-[240px] min-[375px]:max-w-[260px] sm:max-w-[300px] lg:max-w-[300px] xl:max-w-[320px] mx-auto bg-slate-900 rounded-[32px] sm:rounded-[48px] p-2 sm:p-2.5 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.35),0_0_0_1px_rgba(255,255,255,0.15)] ring-1 ring-slate-800">
+            <div className="relative w-full max-w-[230px] min-[375px]:max-w-[250px] sm:max-w-[265px] lg:max-w-[270px] xl:max-w-[285px] mx-auto lg:mx-0 bg-slate-900 rounded-[30px] sm:rounded-[42px] p-2 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.35),0_0_0_1px_rgba(255,255,255,0.15)] ring-1 ring-slate-800">
 
               {/* Outer Phone Bezel Highlights */}
-              <div className="absolute inset-0 rounded-[32px] sm:rounded-[48px] border-2 border-white/20 pointer-events-none" />
+              <div className="absolute inset-0 rounded-[30px] sm:rounded-[42px] border-2 border-white/20 pointer-events-none" />
 
               {/* Inner Smartphone Screen */}
-              <div className="relative w-full aspect-[9/18] rounded-[26px] sm:rounded-[40px] overflow-hidden bg-black flex flex-col justify-between">
+              <div className="relative w-full aspect-[9/16] rounded-[24px] sm:rounded-[34px] overflow-hidden bg-slate-950 flex flex-col justify-between">
+
+                {/* Fallback High-Res Reel Poster (visible while typing or if mp4 is unavailable) */}
+                <img
+                  src={activePreset.posterImage}
+                  alt={activePreset.label}
+                  className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ${
+                    phase === 'generating'
+                      ? 'opacity-25 scale-105 blur-[4px]'
+                      : phase === 'playing'
+                        ? 'opacity-100 scale-105'
+                        : 'opacity-85 scale-100'
+                  }`}
+                />
 
                 {/* 1. Pure 9:16 Vertical Video Element (No split screens, no GIFs) */}
-                <video
-                  ref={videoRef}
-                  src={currentVideoUrl}
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  className={`w-full h-full object-cover transition-all duration-500 ${phase === 'generating' ? 'opacity-20 filter blur-[4px]' : 'opacity-100'
-                    }`}
-                />
+                {videoAvailable && (
+                  <video
+                    ref={videoRef}
+                    src={currentVideoUrl}
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    onError={() => setVideoAvailable(false)}
+                    className={`relative z-10 w-full h-full object-cover transition-all duration-500 ${phase === 'generating' ? 'opacity-20 filter blur-[4px]' : 'opacity-100'
+                      }`}
+                  />
+                )}
 
                 {/* 2. Top Screen Bar with Dynamic Island */}
                 <div className="absolute top-0 inset-x-0 pt-3 px-4 flex items-center justify-between z-30 pointer-events-none">

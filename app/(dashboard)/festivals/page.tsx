@@ -676,7 +676,6 @@ export default function FestivalsPage() {
         minHeight: "100vh",
         background: "#0f0f1a",
         padding: "28px 24px",
-        fontFamily: "'Inter', sans-serif",
       }}
     >
       {/* Toast */}

@@ -259,14 +259,14 @@ function CardVisualMockup({
 
         <div className="grid grid-cols-2 gap-3">
           <div className="rounded-xl border border-dashed border-slate-300 bg-white p-4 flex flex-col justify-between min-h-[132px]">
-            <span className="text-[10px] font-mono uppercase text-slate-400">Raw Upload</span>
-            <div className="my-2 min-h-[3.5rem] px-3 py-2 rounded-lg bg-slate-100 flex items-center justify-center text-center text-xs font-mono text-slate-500">
+            <span className="text-[10px] font-mono uppercase text-[#94a3b8] dark:text-white/90">Raw Upload</span>
+            <div className="my-2 min-h-[3.5rem] px-3 py-2 rounded-lg bg-slate-100 flex items-center justify-center text-center text-xs font-mono text-[#64748b] dark:text-white">
               IMG_2041.JPG
             </div>
-            <span className="text-[11px] text-slate-500">Desk snapshot</span>
+            <span className="text-[11px] text-[#64748b] dark:text-white">Desk snapshot</span>
           </div>
 
-          <div className="rounded-xl border border-purple-200 bg-gradient-to-br from-[#321367] to-[#4f219e] p-4 text-white flex flex-col justify-between min-h-[132px]">
+          <div className="rounded-xl border border-purple-200 dark:border-white/15 bg-gradient-to-br from-[#321367] to-[#4f219e] dark:from-[#161f33] dark:to-[#1e293b] p-4 text-white flex flex-col justify-between min-h-[132px]">
             <span className="text-[10px] font-mono uppercase text-purple-200">AI Studio Render</span>
             <div className="my-2 min-h-[3.5rem] px-3 py-2 rounded-lg bg-white/10 border border-white/15 flex items-center justify-center text-center text-xs font-semibold">
               Warm Marble + Sunlight
@@ -502,7 +502,9 @@ export function ScrollStackShowcase() {
             </span>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-slate-900 leading-[1.1]">
               Four Growth Engines.{' '}
-              <span className="text-[#321367]">Stacked in One Flow.</span>
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FF6B00] via-[#E11D48] to-[#7C3AED]">
+                Stacked in One Flow.
+              </span>
             </h2>
           </div>
           <p className="text-sm text-slate-600 max-w-sm leading-relaxed">

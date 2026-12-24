@@ -255,7 +255,9 @@ export function HorizontalScrollShowcase() {
             </div>
             <h2 className="text-2xl sm:text-3xl lg:text-[40px] font-bold tracking-tight text-slate-900 leading-[1.12]">
               Every Tool You Need,{' '}
-              <span className="text-[#321367]">One Tap to Explore</span>
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FF6B00] via-[#E11D48] to-[#7C3AED]">
+                One Tap to Explore
+              </span>
             </h2>
           </div>
 
@@ -295,7 +297,7 @@ export function HorizontalScrollShowcase() {
                     </div>
 
                     <div className="space-y-1.5">
-                      <h3 className="text-base sm:text-xl font-bold tracking-tight leading-snug text-slate-900 group-hover:text-[#321367] transition-colors">
+                      <h3 className="text-base sm:text-xl font-bold tracking-tight leading-snug text-slate-900 group-hover:text-[#321367] dark:group-hover:text-[#f472b6] transition-colors">
                         {item.title}
                       </h3>
                       <p className="text-xs sm:text-sm leading-relaxed text-slate-600">{item.description}</p>
@@ -333,7 +335,7 @@ export function HorizontalScrollShowcase() {
                   Keep scrolling down to explore our stacked Social Growth Channels (Facebook, Instagram, Twitter/X, YouTube) below.
                 </p>
               </div>
-              <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold text-[#321367]">
+              <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold text-[#321367] dark:text-[#c4b5fd]">
                 <ArrowDown className="w-4 h-4 animate-bounce" />
                 CONTINUING TO PLATFORM UI
               </div>

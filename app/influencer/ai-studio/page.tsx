@@ -197,12 +197,11 @@ export default function InfluencerAIStudioPage() {
     <div className="space-y-6 max-w-7xl mx-auto pb-4 font-sans antialiased text-white">
       
       {/* ========================================================
-          CUSTOM STYLES (Caveat handwriting font + glowing animations)
+          CUSTOM STYLES (Glowing animations)
          ======================================================== */}
       <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap');
         .font-script {
-          font-family: 'Caveat', cursive, sans-serif;
+          font-family: var(--font-sora), 'Sora', sans-serif;
         }
         @keyframes subtlePulseGlow {
           0%, 100% {

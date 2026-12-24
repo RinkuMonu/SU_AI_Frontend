@@ -1484,13 +1484,16 @@ function buildTrajectoryGeometry(series: number[]) {
   return { linePath, areaPath, points };
 }
 
+const BRAND_THEME_COLOR = '#FF2E93';
+const BRAND_THEME_GRADIENT = 'linear-gradient(90deg, #FF7E38 0%, #FF2E93 50%, #C438FF 100%)';
+const BRAND_VERTICAL_GRADIENT = 'linear-gradient(180deg, #C438FF 0%, #FF2E93 55%, #FF7E38 100%)';
+
 function SocialCardVisualization({
-  themeColor,
   subId,
   subIdx,
   platformLabel,
 }: {
-  themeColor: string;
+  themeColor?: string;
   subId: string;
   subIdx: number;
   platformLabel: string;
@@ -1510,97 +1513,108 @@ function SocialCardVisualization({
   const { linePath, areaPath, points } = buildTrajectoryGeometry(metrics.series);
   const safeId = subId.replace(/[^a-z0-9-]/gi, '');
   const gradId = `chart-grad-${safeId}`;
+  const lineGradId = `chart-line-grad-${safeId}`;
   const clipId = `chart-clip-${safeId}`;
   const lastPoint = points[points.length - 1] ?? { x: 220, y: 8 };
   const days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-12 gap-3 mb-3.5">
+    <div className="grid grid-cols-1 md:grid-cols-12 gap-2.5 mb-2.5">
       {/* Left: Unique Animated SVG Trajectory Graph */}
-      <div className="md:col-span-6 rounded-xl border border-slate-200/80 bg-white p-3 flex flex-col justify-between">
-        <div className="flex items-center justify-between gap-2 mb-1.5">
-          <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500">
+      <div className="md:col-span-6 rounded-xl border border-slate-200/80 bg-white p-2.5 flex flex-col justify-between">
+        <div className="flex items-center justify-between gap-2 mb-1">
+          <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#64748b] dark:text-white">
             {metrics.trajectoryLabel}
           </span>
           <span
-            className="text-[10.5px] font-mono font-bold px-2 py-0.5 rounded-full whitespace-nowrap"
-            style={{ backgroundColor: `${themeColor}14`, color: themeColor }}
+            className="text-[10.5px] font-mono font-bold px-2 py-0.5 rounded-full whitespace-nowrap text-[#FF2E93] dark:text-white"
+            style={{
+              background: 'linear-gradient(90deg, rgba(255,126,56,0.16) 0%, rgba(255,46,147,0.16) 50%, rgba(196,56,255,0.16) 100%)',
+            }}
           >
             {metrics.growthBadge}
           </span>
         </div>
 
-        <svg
-          viewBox="0 0 220 60"
-          className="w-full h-16 overflow-visible"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          <defs>
-            <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={themeColor} stopOpacity="0.28" />
-              <stop offset="100%" stopColor={themeColor} stopOpacity="0.01" />
-            </linearGradient>
-            <clipPath id={clipId}>
-              <motion.rect
-                x="-8"
-                y="-8"
-                height="76"
-                initial={{ width: 0 }}
-                whileInView={{ width: 236 }}
-                viewport={{ once: true, amount: 0.1 }}
-                transition={{ duration: 1.05, ease: [0.22, 1, 0.36, 1] }}
-              />
-            </clipPath>
-          </defs>
+        <div className="relative w-full h-12">
+          <svg
+            viewBox="0 0 220 60"
+            className="w-full h-full overflow-visible"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id={lineGradId} x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stopColor="#FF7E38" />
+                <stop offset="50%" stopColor="#FF2E93" />
+                <stop offset="100%" stopColor="#C438FF" />
+              </linearGradient>
+              <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#FF2E93" stopOpacity="0.24" />
+                <stop offset="65%" stopColor="#C438FF" stopOpacity="0.08" />
+                <stop offset="100%" stopColor="#FF7E38" stopOpacity="0.01" />
+              </linearGradient>
+              <clipPath id={clipId}>
+                <motion.rect
+                  x="-8"
+                  y="-8"
+                  height="76"
+                  initial={{ width: 0 }}
+                  whileInView={{ width: 236 }}
+                  viewport={{ once: true, amount: 0.1 }}
+                  transition={{ duration: 1.05, ease: [0.22, 1, 0.36, 1] }}
+                />
+              </clipPath>
+            </defs>
 
-          {/* Subtle baseline mid-guide */}
-          <line
-            x1="0"
-            y1="30"
-            x2="220"
-            y2="30"
-            stroke="currentColor"
-            className="text-slate-200/80"
-            strokeWidth="1"
-            strokeDasharray="3 4"
-            vectorEffect="non-scaling-stroke"
-          />
-
-          <motion.path
-            d={areaPath}
-            fill={`url(#${gradId})`}
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true, amount: 0.1 }}
-            transition={{ duration: 0.75, delay: 0.2, ease: 'easeOut' }}
-          />
-          <motion.path
-            d={linePath}
-            clipPath={`url(#${clipId})`}
-            fill="none"
-            stroke={themeColor}
-            strokeWidth="2.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            vectorEffect="non-scaling-stroke"
-            initial={{ opacity: 0.45 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true, amount: 0.1 }}
-            transition={{ duration: 0.6, ease: 'easeOut' }}
-          />
-
-          {/* Key data point markers popping in cleanly along the curve */}
-          {points.slice(1, -1).map((pt, idx) => (
-            <motion.circle
-              key={idx}
-              cx={pt.x}
-              cy={pt.y}
-              r="2.4"
-              fill="#ffffff"
-              stroke={themeColor}
-              strokeWidth="1.6"
+            {/* Subtle baseline mid-guide */}
+            <line
+              x1="0"
+              y1="30"
+              x2="220"
+              y2="30"
+              stroke="currentColor"
+              className="text-slate-200/80"
+              strokeWidth="1"
+              strokeDasharray="3 4"
               vectorEffect="non-scaling-stroke"
+            />
+
+            <motion.path
+              d={areaPath}
+              fill={`url(#${gradId})`}
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true, amount: 0.1 }}
+              transition={{ duration: 0.75, delay: 0.2, ease: 'easeOut' }}
+            />
+            <motion.path
+              d={linePath}
+              clipPath={`url(#${clipId})`}
+              fill="none"
+              stroke={`url(#${lineGradId})`}
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              vectorEffect="non-scaling-stroke"
+              initial={{ opacity: 0.45 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true, amount: 0.1 }}
+              transition={{ duration: 0.6, ease: 'easeOut' }}
+            />
+          </svg>
+
+          {/* Perfectly circular data point markers positioned over the curve */}
+          {points.slice(1, -1).map((pt, idx) => (
+            <motion.span
+              key={idx}
+              className="absolute w-1.5 h-1.5 rounded-full -translate-x-1/2 -translate-y-1/2 pointer-events-none"
+              style={{
+                left: `${(pt.x / 220) * 100}%`,
+                top: `${(pt.y / 60) * 100}%`,
+                backgroundColor: '#ffffff',
+                border: `1.5px solid ${BRAND_THEME_COLOR}`,
+              }}
               initial={{ scale: 0, opacity: 0 }}
               whileInView={{ scale: 1, opacity: 1 }}
               viewport={{ once: true, amount: 0.1 }}
@@ -1608,46 +1622,50 @@ function SocialCardVisualization({
             />
           ))}
 
-          <motion.circle
-            cx={lastPoint.x}
-            cy={lastPoint.y}
-            r="3.5"
-            fill={themeColor}
+          <motion.span
+            className="absolute w-3.5 h-3.5 rounded-full -translate-x-1/2 -translate-y-1/2 pointer-events-none"
+            style={{
+              left: `${(lastPoint.x / 220) * 100}%`,
+              top: `${(lastPoint.y / 60) * 100}%`,
+              backgroundColor: '#FF2E93',
+            }}
+            initial={{ scale: 0.5, opacity: 0 }}
+            whileInView={{ scale: [0.85, 1.3, 0.85], opacity: [0.16, 0.32, 0.16] }}
+            viewport={{ once: true, amount: 0.1 }}
+            transition={{ delay: 0.9, duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+          />
+          <motion.span
+            className="absolute w-2 h-2 rounded-full -translate-x-1/2 -translate-y-1/2 pointer-events-none"
+            style={{
+              left: `${(lastPoint.x / 220) * 100}%`,
+              top: `${(lastPoint.y / 60) * 100}%`,
+              backgroundColor: '#C438FF',
+            }}
             initial={{ scale: 0, opacity: 0 }}
             whileInView={{ scale: 1, opacity: 1 }}
             viewport={{ once: true, amount: 0.1 }}
             transition={{ delay: 0.85, duration: 0.3 }}
           />
-          <motion.circle
-            cx={lastPoint.x}
-            cy={lastPoint.y}
-            r="7"
-            fill={themeColor}
-            initial={{ scale: 0.5, opacity: 0 }}
-            whileInView={{ scale: [0.85, 1.4, 0.85], opacity: [0.16, 0.36, 0.16] }}
-            viewport={{ once: true, amount: 0.1 }}
-            transition={{ delay: 0.9, duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
-          />
-        </svg>
+        </div>
 
-        <div className="flex items-center justify-between text-[10px] font-mono text-slate-400 pt-1 border-t border-slate-100">
+        <div className="flex items-center justify-between text-[10px] font-mono text-[#94a3b8] dark:text-white/90 pt-1 border-t border-slate-100">
           <span>{metrics.leftFooter}</span>
           <span>{metrics.rightFooter}</span>
         </div>
       </div>
 
       {/* Right: Animated 7-Day Activity Histogram + Live AI Score */}
-      <div className="md:col-span-6 rounded-xl border border-slate-200/80 bg-white p-3 flex flex-col justify-between">
-        <div className="flex items-center justify-between gap-2 mb-2">
-          <span className="text-[10.5px] font-bold uppercase tracking-wider text-slate-500">
+      <div className="md:col-span-6 rounded-xl border border-slate-200/80 bg-white p-2.5 flex flex-col justify-between">
+        <div className="flex items-center justify-between gap-2 mb-1.5">
+          <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#64748b] dark:text-white">
             {metrics.velocityTitle}
           </span>
-          <span className="text-[11px] font-mono font-bold text-slate-900 whitespace-nowrap">
+          <span className="text-[11px] font-mono font-bold text-slate-900 dark:text-white whitespace-nowrap">
             {metrics.scoreBadge}
           </span>
         </div>
 
-        <div className="grid grid-cols-7 gap-1.5 items-end h-14 px-1">
+        <div className="grid grid-cols-7 gap-1.5 items-end h-12 px-1">
           {metrics.bars.map((pct, i) => (
             <div key={i} className="flex flex-col items-center gap-1 h-full justify-end">
               <motion.div
@@ -1655,7 +1673,7 @@ function SocialCardVisualization({
                 style={{
                   height: `${pct}%`,
                   transformOrigin: 'bottom',
-                  backgroundColor: themeColor,
+                  background: BRAND_VERTICAL_GRADIENT,
                 }}
                 initial={{ scaleY: 0.08, opacity: 0.2 }}
                 whileInView={{
@@ -1673,7 +1691,7 @@ function SocialCardVisualization({
           ))}
         </div>
 
-        <div className="grid grid-cols-7 gap-1.5 text-center text-[9.5px] font-mono text-slate-400 pt-1 border-t border-slate-100">
+        <div className="grid grid-cols-7 gap-1.5 text-center text-[9.5px] font-mono text-[#94a3b8] dark:text-white/90 pt-1 border-t border-slate-100">
           {days.map((d, idx) => (
             <span key={idx}>{d}</span>
           ))}
@@ -1687,42 +1705,32 @@ function SocialPlatformCard({
   category,
   sub,
   subIdx,
-  totalSubs,
 }: {
   category: SectionCategory;
   sub: SubItem;
   subIdx: number;
-  totalSubs: number;
 }) {
   return (
     <div
-      className={`sticky w-full ${subIdx === 0 ? '' : 'mt-8 sm:mt-10'}`}
+      data-stack-card={sub.id}
+      className={`sticky w-full ${subIdx === 0 ? '' : 'mt-6 sm:mt-8'}`}
       style={{
-        top: `${128 + subIdx * 16}px`,
+        top: `${132 + subIdx * 12}px`,
         zIndex: 10 + subIdx,
       }}
     >
       <div
-        className="w-full bg-white rounded-[22px] sm:rounded-[24px] border border-slate-200/95 shadow-[0_14px_38px_-12px_rgba(15,23,42,0.12)] hover:shadow-[0_18px_46px_-12px_rgba(15,23,42,0.16)] transition-shadow duration-200 p-4 sm:p-5 relative overflow-hidden"
+        className="w-full bg-white rounded-[22px] sm:rounded-[24px] border border-slate-200/95 shadow-[0_14px_38px_-12px_rgba(15,23,42,0.12)] hover:shadow-[0_18px_46px_-12px_rgba(15,23,42,0.16)] transition-shadow duration-200 p-3.5 sm:p-4 relative overflow-hidden"
       >
       {/* Compact Card Heading */}
-      <div className="flex items-center justify-between gap-2 mb-3">
-        <h4 className="font-serif text-base sm:text-lg lg:text-xl font-bold text-slate-900 tracking-tight leading-snug break-words">
+      <div className="flex items-center justify-between gap-2 mb-2.5">
+        <h4 className="font-serif text-base sm:text-lg lg:text-[19px] font-bold text-slate-900 tracking-tight leading-snug break-words">
           {sub.heading}
         </h4>
-        <span
-          className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full shrink-0"
-          style={{
-            backgroundColor: `${category.themeColor}14`,
-            color: category.themeColor,
-          }}
-        >
-          0{subIdx + 1} / 0{totalSubs}
-        </span>
       </div>
 
       {/* Compact Interactive Diagram Canvas */}
-      <div className="w-full relative rounded-xl bg-slate-50/75 border border-slate-200/80 p-3 sm:p-4 mb-3.5 overflow-hidden">
+      <div className="w-full relative rounded-xl bg-slate-50/75 border border-slate-200/80 p-2.5 sm:p-3 mb-2.5 overflow-hidden">
         <div
           className="absolute inset-0 pointer-events-none opacity-30"
           style={{
@@ -1731,28 +1739,26 @@ function SocialPlatformCard({
           }}
         />
 
-        <div className="w-full relative z-10 flex flex-col lg:flex-row items-center justify-between gap-3 lg:gap-4">
+        <div className="w-full relative z-10 flex flex-col lg:flex-row items-center justify-between gap-2.5 lg:gap-3">
           {/* 1. Left Input Card */}
-          <div className="w-full lg:w-[205px] xl:w-[235px] shrink-0 bg-white rounded-xl p-3 border border-slate-200/90 shadow-xs">
+          <div className="w-full lg:w-[225px] xl:w-[252px] shrink-0 bg-white rounded-xl p-2.5 sm:p-3 border border-slate-200/90 shadow-xs">
             <div className="flex items-center justify-between gap-1.5 mb-1.5">
               <span
-                className="text-[10px] sm:text-[11px] font-semibold leading-snug truncate"
-                style={{ color: category.themeColor }}
+                className="text-[10px] sm:text-[11px] font-semibold leading-snug truncate text-[#FF2E93] dark:text-white"
               >
                 {sub.inputCard.label}
               </span>
               <span
-                className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full shrink-0"
+                className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full shrink-0 text-[#FF2E93] dark:text-white"
                 style={{
-                  backgroundColor: `${category.themeColor}15`,
-                  color: category.themeColor,
+                  background: 'linear-gradient(90deg, rgba(255,126,56,0.16) 0%, rgba(255,46,147,0.16) 50%, rgba(196,56,255,0.16) 100%)',
                 }}
               >
                 {sub.inputCard.badge}
               </span>
             </div>
 
-            <div className="flex items-center gap-2 min-w-0 bg-slate-50 border border-slate-100 rounded-lg px-2.5 py-2 mt-1.5">
+            <div className="flex items-center gap-2 min-w-0 bg-slate-50 border border-slate-100 rounded-lg px-2.5 py-1.5 mt-1">
               <div
                 className="w-6 h-6 rounded-md flex items-center justify-center shrink-0 border"
                 style={{
@@ -1763,14 +1769,14 @@ function SocialPlatformCard({
               >
                 <category.icon className="w-3.5 h-3.5 shrink-0" />
               </div>
-              <span className="min-w-0 text-[11px] sm:text-xs font-bold text-slate-800 font-mono truncate">
+              <span className="min-w-0 text-[11px] font-bold text-slate-800 font-mono truncate">
                 {sub.inputCard.value}
               </span>
             </div>
           </div>
 
           {/* 2. Center Connector & Glowing Hub */}
-          <div className="relative flex items-center justify-center shrink-0 w-full lg:w-[76px] xl:w-[96px] px-1">
+          <div className="relative flex items-center justify-center shrink-0 w-full lg:w-[64px] xl:w-[78px] px-0.5">
             <div className="hidden lg:flex items-center flex-1 h-[2px] bg-gradient-to-r from-slate-200 via-slate-300 to-indigo-200 relative min-w-[8px]" />
 
             <div
@@ -1791,13 +1797,13 @@ function SocialPlatformCard({
               <div
                 className="w-full h-full rounded-full"
                 style={{
-                  background: `linear-gradient(90deg, ${category.themeColor}, #f0449b)`,
+                  background: BRAND_THEME_GRADIENT,
                 }}
               />
               <div className="absolute right-0 top-1/2 -translate-y-1/2 flex items-center">
                 <svg
                   className="w-3 h-3 fill-current translate-x-0.5"
-                  style={{ color: category.themeColor }}
+                  style={{ color: '#C438FF' }}
                   viewBox="0 0 24 24"
                 >
                   <path d="M5 3l14 9-14 9V3z" />
@@ -1807,8 +1813,8 @@ function SocialPlatformCard({
           </div>
 
           {/* 3. Right Output Card */}
-          <div className="w-full lg:flex-1 min-w-0 bg-white rounded-xl p-3 border border-slate-200/90 shadow-xs">
-            <div className="flex items-center justify-between mb-2 gap-2">
+          <div className="w-full lg:flex-1 min-w-0 bg-white rounded-xl p-2.5 sm:p-3 border border-slate-200/90 shadow-xs">
+            <div className="flex items-center justify-between mb-1.5 gap-2">
               <div className="flex items-center gap-1.5 min-w-0 flex-1">
                 <div
                   className="w-4 h-4 rounded flex items-center justify-center shrink-0"
@@ -1824,36 +1830,35 @@ function SocialPlatformCard({
                 </span>
               </div>
               <span
-                className="text-[9.5px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap shrink-0"
+                className="text-[9.5px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap shrink-0 text-[#FF2E93] dark:text-white"
                 style={{
-                  backgroundColor: `${category.themeColor}15`,
-                  color: category.themeColor,
+                  background: 'linear-gradient(90deg, rgba(255,126,56,0.16) 0%, rgba(255,46,147,0.16) 50%, rgba(196,56,255,0.16) 100%)',
                 }}
               >
                 {sub.outputCard.progressText}
               </span>
             </div>
 
-            <div className="w-full h-1 bg-slate-100 rounded-full overflow-hidden mb-2.5">
+            <div className="w-full h-1 bg-slate-100 rounded-full overflow-hidden mb-2">
               <div
                 className="h-full rounded-full w-[86%]"
                 style={{
-                  background: `linear-gradient(90deg, ${category.themeColor}, #FE8036)`,
+                  background: BRAND_THEME_GRADIENT,
                 }}
               />
             </div>
 
-            <div className="space-y-1.5">
+            <div className="space-y-1">
               {sub.outputCard.items.map((item, idx) => (
                 <div
                   key={idx}
-                  className="flex items-center justify-between text-[11px] sm:text-xs border-b border-slate-100 pb-1 last:border-none last:pb-0 gap-2 min-w-0"
+                  className="flex items-center justify-between text-[11px] border-b border-slate-100 pb-1 last:border-none last:pb-0 gap-2 min-w-0"
                 >
-                  <div className="flex items-center gap-1.5 text-slate-600 font-medium min-w-0 truncate">
-                    <span className="shrink-0">{item.icon}</span>
+                  <div className="flex items-center gap-1.5 text-[#475569] dark:text-white font-medium min-w-0 truncate">
+                    <span className="shrink-0 [&_svg]:!text-[#FF2E93] dark:[&_svg]:!text-white">{item.icon}</span>
                     <span className="truncate">{item.label}</span>
                   </div>
-                  <span className="font-semibold text-slate-900 text-right text-[11px] truncate shrink-0 max-w-[50%]">
+                  <span className="font-semibold text-slate-900 text-right text-[11px] truncate shrink-0 max-w-[56%]">
                     {item.value}
                   </span>
                 </div>
@@ -1865,30 +1870,29 @@ function SocialPlatformCard({
 
       {/* Rich Data Visualization Strip (Growth Curve + 7-Day Velocity Histogram) */}
       <SocialCardVisualization
-        themeColor={category.themeColor}
         subId={sub.id}
         subIdx={subIdx}
         platformLabel={category.label}
       />
 
       {/* Compact Bottom 3 Benefit Badges */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 pt-2.5 border-t border-slate-100">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3 pt-2 border-t border-slate-100">
         {sub.benefits.map((benefit, idx) => (
           <div key={idx} className="flex items-start gap-2 min-w-0 group">
             <div
-              className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border"
+              className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border [&_svg]:!text-[#FF2E93] dark:[&_svg]:!text-white"
               style={{
-                backgroundColor: `${category.themeColor}12`,
-                borderColor: `${category.themeColor}25`,
+                background: 'linear-gradient(135deg, rgba(255,126,56,0.14) 0%, rgba(255,46,147,0.14) 50%, rgba(196,56,255,0.14) 100%)',
+                borderColor: 'rgba(255, 46, 147, 0.28)',
               }}
             >
               {benefit.icon}
             </div>
             <div className="min-w-0">
-              <h5 className="text-[11px] sm:text-xs font-bold text-slate-900 leading-snug break-words">
+              <h5 className="text-[11px] sm:text-xs font-bold text-slate-900 dark:text-white leading-snug break-words">
                 {benefit.title}
               </h5>
-              <p className="text-[10.5px] sm:text-[11px] text-slate-500 leading-snug line-clamp-2">
+              <p className="text-[10.5px] sm:text-[11px] text-[#64748b] dark:text-white/90 leading-snug line-clamp-2">
                 {benefit.desc}
               </p>
             </div>
@@ -1912,11 +1916,11 @@ function CategoryStackedRow({
   return (
     <div
       id={`section-${category.id}`}
-      className="scroll-mt-28 sm:scroll-mt-32"
+      className="scroll-mt-32 sm:scroll-mt-36"
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 lg:gap-8 items-start min-w-0">
         {/* Left Sticky Column: Pinned during both cards of this platform, then scrolls up to next platform */}
-        <div className="w-full min-w-0 lg:col-span-3 lg:sticky lg:top-36 xl:top-40 space-y-3.5 sm:space-y-4 self-start bg-white lg:bg-transparent rounded-2xl p-4 lg:p-0 border border-slate-200/70 lg:border-none">
+        <div className="w-full min-w-0 lg:col-span-3 lg:sticky lg:top-[136px] space-y-4 self-start bg-white lg:bg-transparent rounded-2xl p-4 sm:p-5 lg:p-5 xl:p-6 border border-slate-200/70 lg:border-none">
           <div
             className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider shadow-xs border"
             style={{
@@ -1937,7 +1941,7 @@ function CategoryStackedRow({
             {category.description}
           </p>
 
-          <div className="space-y-1.5 border-l-2 border-slate-200/80 pl-3 pt-1">
+          <div className="space-y-2 border-l-2 border-slate-200/80 pl-3.5 pt-1.5">
             {category.subItems.map((sub) => {
               const isSubSelected = activeCardId === sub.id;
               return (
@@ -1945,7 +1949,7 @@ function CategoryStackedRow({
                   key={sub.id}
                   type="button"
                   onClick={() => onSelectCard(sub.id)}
-                  className={`w-full min-w-0 text-left flex items-start gap-2.5 group transition-all cursor-pointer py-1.5 px-2.5 rounded-lg ${
+                  className={`w-full min-w-0 text-left flex items-start gap-2.5 group transition-all cursor-pointer py-2 px-3 rounded-lg ${
                     isSubSelected ? 'bg-white shadow-xs border border-slate-200/80' : 'hover:bg-white/60'
                   }`}
                 >
@@ -1954,8 +1958,8 @@ function CategoryStackedRow({
                       <span
                         className="w-2.5 h-2.5 rounded-full transition-transform scale-110"
                         style={{
-                          backgroundColor: category.themeColor,
-                          boxShadow: `0 0 0 4px ${category.themeColor}26, 0 0 10px ${category.themeColor}90`,
+                          background: BRAND_THEME_GRADIENT,
+                          boxShadow: '0 0 0 4px rgba(255, 46, 147, 0.22), 0 0 10px rgba(196, 56, 255, 0.75)',
                         }}
                       />
                     ) : (
@@ -1990,7 +1994,6 @@ function CategoryStackedRow({
                 category={category}
                 sub={sub}
                 subIdx={subIdx}
-                totalSubs={category.subItems.length}
               />
             </React.Fragment>
           ))}
@@ -2016,8 +2019,10 @@ export function PaymentsStackSection() {
     youtube: 'यूट्यूब',
   };
   const [activeCardId, setActiveCardId] = useState<string>('facebook-ads');
+  const [hideStickyBar, setHideStickyBar] = useState<boolean>(false);
   const isClickScrollingRef = useRef(false);
   const scrollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const sectionRef = useRef<HTMLElement>(null);
   const pillBarRef = useRef<HTMLDivElement>(null);
 
   // Auto-scroll the pill bar horizontally so the active tab is always centered and visible
@@ -2054,6 +2059,15 @@ export function PaymentsStackSection() {
       if (!ticking) {
         window.requestAnimationFrame(() => {
           const pageY = window.pageYOffset || document.documentElement.scrollTop;
+
+          // Hide sticky pill bar once the last card starts scrolling out past the sticky zone
+          const lastCardEl = sectionRef.current?.querySelector<HTMLElement>('[data-stack-card="youtube-seo"]');
+          const sectionRect = sectionRef.current?.getBoundingClientRect();
+          const lastCardTop = lastCardEl ? lastCardEl.getBoundingClientRect().top : Infinity;
+          const shouldHideBar =
+            lastCardTop < 136 ||
+            (sectionRect ? sectionRect.bottom <= 520 : false);
+          setHideStickyBar(shouldHideBar);
 
           const tabs: TabType[] = ['facebook', 'instagram', 'linkedin', 'threads', 'snapchat', 'pinterest', 'twitter', 'telegram', 'youtube'];
 
@@ -2129,6 +2143,7 @@ export function PaymentsStackSection() {
 
   const scrollToTarget = (elementId: string, onSelect: () => void) => {
     onSelect();
+    setHideStickyBar(false);
     isClickScrollingRef.current = true;
     if (scrollTimeoutRef.current) clearTimeout(scrollTimeoutRef.current);
     scrollTimeoutRef.current = setTimeout(() => {
@@ -2138,7 +2153,7 @@ export function PaymentsStackSection() {
     const targetEl = document.getElementById(elementId);
     if (!targetEl) return;
 
-    const offset = window.innerWidth < 640 ? 112 : 128;
+    const offset = window.innerWidth < 640 ? 116 : 136;
     const win = window as unknown as {
       __lenis?: { scrollTo: (el: HTMLElement, opts: Record<string, unknown>) => void };
       lenis?: { scrollTo: (el: HTMLElement, opts: Record<string, unknown>) => void };
@@ -2173,14 +2188,20 @@ export function PaymentsStackSection() {
   };
 
   return (
-    <section className="pt-3 sm:pt-4 pb-3 sm:pb-4 bg-[#faf9f6] relative z-10 w-full transition-colors duration-200">
+    <section ref={sectionRef} className="pt-3 sm:pt-4 pb-3 sm:pb-4 bg-[#faf9f6] relative z-10 w-full transition-colors duration-200">
       <div className="w-full max-w-[1520px] 2xl:max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 
         {/* Sticky Top Floating Navigation Pill Bar */}
-        <div className="sticky top-16 sm:top-20 md:top-24 z-40 pointer-events-none flex justify-center w-full min-w-0 mb-4 sm:mb-5 py-1 px-2 sm:px-2">
+        <div
+          className={`sticky top-[60px] sm:top-[64px] md:top-[68px] z-40 pointer-events-none flex justify-center w-full min-w-0 mb-4 sm:mb-5 py-1 px-2 sm:px-2 transition-all duration-300 ${
+            hideStickyBar ? 'opacity-0 -translate-y-4' : 'opacity-100 translate-y-0'
+          }`}
+        >
           <div
             ref={pillBarRef}
-            className="pointer-events-auto flex items-center w-fit max-w-full min-w-0 p-1 sm:p-1.5 rounded-full bg-white/95 backdrop-blur-md shadow-[0_8px_30px_rgba(0,0,0,0.12)] border border-slate-200/90 gap-0.5 sm:gap-1  overflow-x-auto overflow-y-hidden scrollbar-hide scroll-smooth"
+            className={`${
+              hideStickyBar ? 'pointer-events-none' : 'pointer-events-auto'
+            } flex items-center w-fit max-w-full min-w-0 p-1 sm:p-1.5 rounded-full bg-white/95 backdrop-blur-md shadow-[0_8px_30px_rgba(0,0,0,0.12)] border border-slate-200/90 gap-0.5 sm:gap-1 overflow-x-auto overflow-y-hidden scrollbar-none scroll-smooth`}
           >
 
             {sectionsData.map((category, idx) => {
@@ -2196,7 +2217,7 @@ export function PaymentsStackSection() {
                         className="h-full rounded-full transition-all duration-300 ease-out"
                         style={{
                           width: isPast ? '100%' : '0%',
-                          backgroundColor: category.themeColor
+                          background: BRAND_THEME_GRADIENT
                         }}
                       />
                     </div>
@@ -2208,25 +2229,45 @@ export function PaymentsStackSection() {
                     data-tab={category.id}
                     onClick={() => scrollToSection(category.id)}
                     className={`relative flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-2 sm:py-1.5 rounded-full text-[11px] sm:text-[13px] font-semibold transition-all duration-300 cursor-pointer whitespace-nowrap shrink-0 touch-manipulation ${isCurrent
-                      ? 'font-bold shadow-xs'
+                      ? 'font-bold text-white shadow-xs'
                       : 'text-slate-500 hover:text-slate-900'
                       }`}
-                    style={{
-                      color: isCurrent ? category.themeColor : undefined
-                    }}
                   >
                     {isCurrent && (
                       <motion.div
                         layoutId="activeStickyPill"
-                        className="absolute inset-0 rounded-full border shadow-xs pointer-events-none"
+                        className="absolute inset-0 rounded-full border border-white/20 shadow-[0_4px_16px_rgba(255,46,147,0.35)] pointer-events-none"
                         style={{
-                          backgroundColor: `${category.themeColor}12`,
-                          borderColor: `${category.themeColor}35`
+                          background: BRAND_THEME_GRADIENT,
                         }}
                         transition={{ type: 'spring', stiffness: 450, damping: 32 }}
                       />
                     )}
-                    <category.icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 relative z-10 shrink-0 pointer-events-none" />
+                    <span
+                      className="relative z-10 shrink-0 pointer-events-none flex items-center justify-center rounded-full"
+                      style={
+                        isCurrent
+                          ? {
+                              width: '20px',
+                              height: '20px',
+                              backgroundColor: '#ffffff',
+                              color:
+                                category.id === 'twitter' || category.id === 'threads'
+                                  ? '#0F1419'
+                                  : category.themeColor,
+                              boxShadow: '0 1px 3px rgba(0,0,0,0.14)',
+                            }
+                          : {
+                              color: category.themeColor,
+                            }
+                      }
+                    >
+                      {category.id === 'snapchat' && isCurrent ? (
+                        <SnapchatIcon className="w-3.5 h-3.5 shrink-0" outlined />
+                      ) : (
+                        <category.icon className={isCurrent ? 'w-3 h-3 shrink-0' : 'w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0'} />
+                      )}
+                    </span>
                     <span className="relative z-10 pointer-events-none">
                       {language === 'hi' ? hindiChannelLabels[category.id] : category.label}
                     </span>

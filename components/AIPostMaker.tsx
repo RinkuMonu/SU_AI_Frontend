@@ -320,7 +320,7 @@ export function AIPostMaker() {
     }, [activePresetIndex]);
 
     return (
-        <section id="ai-posts" className="pt-6 sm:pt-8 lg:pt-10 pb-12 sm:pb-16 bg-gradient-to-b from-[#f8f9fe] via-white to-[#f9faff] border-b border-slate-100 relative overflow-hidden select-none scroll-mt-20">
+        <section id="ai-posts" className="pt-5 sm:pt-7 pb-8 sm:pb-10 bg-gradient-to-b from-[#f8f9fe] via-white to-[#f9faff] border-b border-slate-100 relative overflow-hidden select-none scroll-mt-16">
 
             {/* Ambient Radial Glows with breathing motion */}
             <motion.div
@@ -334,10 +334,10 @@ export function AIPostMaker() {
                 className="absolute bottom-10 right-1/4 w-[520px] h-[360px] bg-indigo-100/50 blur-[130px] rounded-full pointer-events-none"
             />
 
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 
-                {/* Main 2-Column Showcase: Left = Device Preview, Right = Content Studio Panel */}
-                <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 xl:gap-12 items-center">
+                {/* Main 2-Column Showcase: Left = Content Studio Panel, Right = Device Preview */}
+                <div className="grid lg:grid-cols-12 gap-6 lg:gap-8 xl:gap-10 items-center">
 
                     {/* ============================================================
               LEFT COLUMN: Device Mockup with Virtual Keyboard & Backlight Glow
@@ -348,21 +348,21 @@ export function AIPostMaker() {
                         whileInView={{ opacity: 1, x: 0 }}
                         viewport={{ once: false, amount: 0.18 }}
                         transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-                        className="lg:col-span-6 flex flex-col items-center justify-start w-full order-2 lg:order-2 relative group min-w-0"
+                        className="lg:col-span-5 flex flex-col items-center justify-center w-full order-2 lg:order-2 relative group min-w-0"
                     >
 
                         {/* Ambient Backlight Glow behind device */}
                         <motion.div
                             animate={{ scale: [1, 1.04, 1], opacity: [0.65, 0.9, 0.65] }}
                             transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-                            className="absolute -inset-4 bg-gradient-to-tr from-cyan-500/20 via-blue-500/10 to-indigo-500/20 rounded-[50px] blur-2xl -z-10 group-hover:opacity-100 transition-opacity duration-700"
+                            className="absolute inset-4 bg-gradient-to-tr from-cyan-500/20 via-blue-500/10 to-indigo-500/20 rounded-[44px] blur-2xl -z-10 group-hover:opacity-100 transition-opacity duration-700"
                         />
 
                         {/* Floating Theme-Matched 3D Badges around Device */}
                         <motion.div
                             animate={{ y: [0, -10, 0], rotate: [-4, 2, -4] }}
                             transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
-                            className="hidden sm:flex absolute -top-4 -left-2 xl:-left-6 z-20 items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-white/95 backdrop-blur-md border border-cyan-200/80 shadow-[0_10px_25px_rgba(6,182,212,0.18)]"
+                            className="hidden sm:flex absolute -top-3 left-2 lg:left-0 xl:left-2 z-20 items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-white/95 backdrop-blur-md border border-cyan-200/80 shadow-[0_10px_25px_rgba(6,182,212,0.18)]"
                         >
                             <div className="w-6 h-6 rounded-lg bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center">
                                 <Sparkles className="w-3.5 h-3.5 text-white" />
@@ -373,7 +373,7 @@ export function AIPostMaker() {
                         <motion.div
                             animate={{ y: [0, 9, 0], rotate: [3, -2, 3] }}
                             transition={{ duration: 5.2, repeat: Infinity, ease: "easeInOut", delay: 0.8 }}
-                            className="hidden sm:flex absolute top-14 -right-2 xl:-right-6 z-20 items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-white/95 backdrop-blur-md border border-indigo-200/80 shadow-[0_10px_25px_rgba(79,70,229,0.16)]"
+                            className="hidden sm:flex absolute top-14 right-0 lg:-right-2 xl:right-0 z-20 items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-white/95 backdrop-blur-md border border-indigo-200/80 shadow-[0_10px_25px_rgba(79,70,229,0.16)]"
                         >
                             <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                             <span className="text-[11px] font-extrabold text-slate-800">1-Click Publish</span>
@@ -382,24 +382,24 @@ export function AIPostMaker() {
                         <motion.div
                             animate={{ y: [0, -8, 0], x: [0, 4, 0] }}
                             transition={{ duration: 4.8, repeat: Infinity, ease: "easeInOut", delay: 1.4 }}
-                            className="hidden sm:flex absolute bottom-12 -left-2 xl:-left-5 z-20 items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-slate-900/95 backdrop-blur-md border border-cyan-400/30 shadow-[0_10px_25px_rgba(15,23,42,0.25)]"
+                            className="hidden sm:flex absolute bottom-12 left-2 lg:left-0 xl:left-2 z-20 items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-slate-900/95 backdrop-blur-md border border-cyan-400/30 shadow-[0_10px_25px_rgba(15,23,42,0.25)]"
                         >
                             <Layers className="w-3.5 h-3.5 text-cyan-400" />
                             <span className="text-[11px] font-bold text-white">4K Studio</span>
                         </motion.div>
 
-                        {/* Tablet Chassis with continuous gentle float */}
+                        {/* Smartphone Chassis with continuous gentle float */}
                         <motion.div
                             animate={{ y: [0, -6, 0] }}
                             transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-                            className="relative w-full max-w-[380px] sm:max-w-[430px] lg:max-w-[420px] xl:max-w-[450px] bg-slate-900 rounded-[36px] sm:rounded-[40px] p-2.5 sm:p-3 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.35),0_0_0_1px_rgba(255,255,255,0.15)] ring-1 ring-slate-800 transform transition-transform duration-700 hover:scale-[1.01]"
+                            className="relative w-full max-w-[260px] sm:max-w-[285px] lg:max-w-[285px] xl:max-w-[300px] bg-slate-900 rounded-[34px] sm:rounded-[40px] p-2 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.35),0_0_0_1px_rgba(255,255,255,0.15)] ring-1 ring-slate-800 transform transition-transform duration-700 hover:scale-[1.01]"
                         >
 
                             {/* Outer Bezel */}
-                            <div className="absolute inset-0 rounded-[36px] sm:rounded-[40px] border-2 border-white/20 pointer-events-none" />
+                            <div className="absolute inset-0 rounded-[34px] sm:rounded-[40px] border-2 border-white/20 pointer-events-none" />
 
-                            {/* Inner Tablet Display */}
-                            <div className="relative w-full min-h-[450px] sm:min-h-0 sm:aspect-[4/5] rounded-[28px] sm:rounded-[32px] overflow-hidden bg-slate-950 flex flex-col justify-between">
+                            {/* Inner Mobile Display */}
+                            <div className="relative w-full aspect-[9/16] rounded-[28px] sm:rounded-[32px] overflow-hidden bg-slate-950 flex flex-col justify-between">
 
                                 {/* 1. Tablet Top Status Bar */}
                                 <div className="pt-2 px-4 flex items-center justify-between z-30 pointer-events-none text-white/80">
@@ -434,7 +434,7 @@ export function AIPostMaker() {
                                             </div>
 
                                             {/* Creative Draft Wireframe Blueprint */}
-                                            <div className="w-full flex-1 max-h-[160px] sm:max-h-[180px] rounded-2xl border-2 border-dashed border-cyan-500/40 bg-cyan-950/20 p-4 flex flex-col items-center justify-center relative overflow-hidden">
+                                            <div className="w-full flex-1 max-h-[120px] sm:max-h-[135px] rounded-2xl border-2 border-dashed border-cyan-500/40 bg-cyan-950/20 p-3 flex flex-col items-center justify-center relative overflow-hidden">
                                                 <div className="absolute inset-0 bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:16px_16px] opacity-20" />
 
                                                 <div className="relative z-10 flex flex-col items-center">
@@ -480,7 +480,7 @@ export function AIPostMaker() {
                                             </div>
 
                                             {/* Post Creative Image */}
-                                            <div className="relative w-full aspect-square max-h-[240px] sm:max-h-[265px] lg:max-h-[245px] xl:max-h-[275px] bg-slate-100 overflow-hidden">
+                                            <div className="relative w-full aspect-square max-h-[210px] sm:max-h-[230px] bg-slate-100 overflow-hidden">
                                                 <Image
                                                     src={activePreset.imageUrl}
                                                     alt={activePreset.label}
@@ -527,18 +527,18 @@ export function AIPostMaker() {
                     "make it with preview devices keyyboard and type prompt and keybord bnd ho jayegaa"
                    ============================================================ */}
                                 <div
-                                    className={`absolute inset-x-0 bottom-0 bg-slate-900/98 backdrop-blur-2xl border-t border-white/15 p-2.5 pb-4 transition-transform duration-500 ease-in-out z-40 ${phase === 'typing' || phase === 'tap_button'
+                                    className={`absolute inset-x-0 bottom-0 bg-slate-900/98 backdrop-blur-2xl border-t border-white/15 p-2 pb-2.5 transition-transform duration-500 ease-in-out z-40 ${phase === 'typing' || phase === 'tap_button'
                                         ? 'translate-y-0 opacity-100'
                                         : 'translate-y-full opacity-0 pointer-events-none'
                                         }`}
                                 >
 
                                     {/* Prompt Text Bar above keyboard - FULL PROMPT DISPLAYED WITH ZERO TRUNCATE */}
-                                    <div className="mb-2.5 px-3 py-2 bg-slate-800/95 rounded-xl border border-white/20 text-left shadow-inner flex flex-col justify-between">
+                                    <div className="mb-2 px-2.5 py-1.5 bg-slate-800/95 rounded-xl border border-white/20 text-left shadow-inner flex flex-col justify-between">
                                         <div className="flex items-center justify-between mb-1">
                                             <div className="flex items-center gap-1.5">
                                                 <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse" />
-                                                <span className="text-[10px] font-extrabold text-cyan-300 uppercase tracking-wider">
+                                                <span className="text-[9.5px] font-extrabold text-cyan-300 uppercase tracking-wider">
                                                     AI Post Prompt
                                                 </span>
                                             </div>
@@ -548,25 +548,25 @@ export function AIPostMaker() {
                                         </div>
 
                                         {/* FULL PROMPT DISPLAY */}
-                                        <p className="text-[11px] sm:text-xs text-white/95 font-mono leading-snug break-words min-h-[38px]">
+                                        <p className="text-[10.5px] sm:text-[11px] text-white/95 font-mono leading-snug break-words min-h-[32px]">
                                             {displayedText}
                                             {phase === 'typing' && (
-                                                <span className="inline-block w-1.5 h-3.5 ml-0.5 bg-cyan-400 animate-pulse align-middle" />
+                                                <span className="inline-block w-1.5 h-3 ml-0.5 bg-cyan-400 animate-pulse align-middle" />
                                             )}
                                         </p>
                                     </div>
 
                                     {/* Virtual Keyboard Keys */}
-                                    <div className="space-y-1.5 w-full">
+                                    <div className="space-y-1 w-full">
                                         {KEYBOARD_ROWS.map((row, rowIdx) => (
-                                            <div key={rowIdx} className="flex justify-center gap-1 sm:gap-1.5 w-full">
+                                            <div key={rowIdx} className="flex justify-center gap-0.5 sm:gap-1 w-full">
                                                 {row.map((key) => {
                                                     const isPressed = activeKey === key || (key === 'space' && activeKey === 'space');
                                                     const isWide = key === 'space' || key === 'Return' || key === '123' || key === '⇧' || key === '⌫';
                                                     return (
                                                         <div
                                                             key={key}
-                                                            className={`h-7 sm:h-8 flex items-center justify-center rounded-md text-[10px] sm:text-xs font-bold transition-all duration-100 min-w-0 ${isWide
+                                                            className={`h-6 flex items-center justify-center rounded-md text-[9.5px] sm:text-[10px] font-bold transition-all duration-100 min-w-0 ${isWide
                                                                 ? key === 'space'
                                                                     ? 'flex-[3.5] bg-slate-700/80 text-white/80'
                                                                     : key === 'Return'
@@ -789,13 +789,13 @@ export function AIPostMaker() {
 
                                             {/* Metrics Highlight */}
                                             <div className="bg-emerald-950/40 border border-emerald-500/30 rounded-xl p-2 mb-2.5 text-left">
-                                                <div className="flex items-center justify-between text-[9px] text-emerald-200/90 font-medium">
+                                                <div className="flex items-center justify-between gap-1 text-[8.5px] text-emerald-200/90 font-medium">
                                                     <span>⚡ Auto-Scheduled</span>
-                                                    <span className="font-bold text-emerald-300">Prime Engagement Slot</span>
+                                                    <span className="font-bold text-emerald-300 shrink-0">Prime Slot</span>
                                                 </div>
-                                                <div className="flex items-center justify-between text-[10px] font-extrabold text-white mt-0.5">
-                                                    <span>Est. Multi-Platform Impressions</span>
-                                                    <span className="text-emerald-400 font-mono">~35K-60K Views</span>
+                                                <div className="flex items-center justify-between gap-1 text-[9.5px] font-extrabold text-white mt-0.5">
+                                                    <span className="truncate">Est. Impressions</span>
+                                                    <span className="text-emerald-400 font-mono shrink-0">~35K-60K Views</span>
                                                 </div>
                                             </div>
 
@@ -812,23 +812,22 @@ export function AIPostMaker() {
 
                             </div>
 
-                            {/* Tablet Bottom Home Indicator */}
-                            <div className="w-32 h-1 bg-white/20 rounded-full mx-auto mt-2" />
+                            {/* Phone Bottom Home Indicator */}
+                            <div className="w-24 h-1 bg-white/20 rounded-full mx-auto mt-1.5" />
 
                         </motion.div>
 
                     </motion.div>
 
                     {/* ============================================================
-              RIGHT COLUMN: Studio Content & Auto-Typing Prompt Panel
-              "and conetntent right side m with animation ke sath"
+              LEFT COLUMN: Studio Content & Auto-Typing Prompt Panel
              ============================================================ */}
                     <motion.div
                         initial={{ opacity: 0, x: 72 }}
                         whileInView={{ opacity: 1, x: 0 }}
                         viewport={{ once: false, amount: 0.18 }}
                         transition={{ duration: 0.65, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
-                        className="lg:col-span-6 flex flex-col items-start z-10 pt-1 sm:pt-2 order-1 lg:order-1 min-w-0 w-full"
+                        className="lg:col-span-7 flex flex-col items-start z-10 pt-1 sm:pt-2 order-1 lg:order-1 min-w-0 w-full"
                     >
 
                         {/* Top Badge */}
@@ -837,11 +836,11 @@ export function AIPostMaker() {
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: false, amount: 0.2 }}
                             transition={{ duration: 0.45, ease: "easeOut" }}
-                            className="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-orange-200/80 shadow-xs mb-4 max-w-full"
+                            className="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-white border border-orange-200/80 shadow-xs mb-2.5 max-w-full"
                         >
                             <span className="w-2 h-2 rounded-full bg-emerald-500" />
                             <Sparkles className="w-3.5 h-3.5 text-orange-500 shrink-0" />
-                            <span className="text-xs font-semibold text-orange-600">
+                            <span className="text-[11px] sm:text-xs font-semibold text-orange-600">
                                 AI-Powered Creative Studio for Bharat
                             </span>
                             <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-100 text-orange-700 uppercase tracking-wider">
@@ -855,7 +854,7 @@ export function AIPostMaker() {
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: false, amount: 0.2 }}
                             transition={{ duration: 0.5, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-                            className="text-3xl sm:text-4xl lg:text-[44px] xl:text-[48px] font-black text-slate-900 leading-[1.12] mb-4 tracking-tight"
+                            className="text-2xl sm:text-3xl lg:text-[34px] xl:text-[38px] font-black text-slate-900 leading-[1.12] mb-2 tracking-tight max-w-[520px]"
                         >
                             AI Postmaker for <br />
                             <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-600 via-fuchsia-500 to-orange-500">
@@ -869,61 +868,10 @@ export function AIPostMaker() {
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: false, amount: 0.2 }}
                             transition={{ duration: 0.5, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
-                            className="text-sm sm:text-base text-slate-600 mb-6 leading-relaxed font-normal max-w-xl"
+                            className="text-xs sm:text-[13.5px] text-slate-600 mb-4 leading-snug font-normal max-w-[520px]"
                         >
                             Generate studio-grade festive posters, flash sale flyers, and engaging social posts in seconds. Zero design skills required — automatic brand logo sync, regional Hinglish copywriting, and 1-click Social &amp; Instagram publishing.
                         </motion.p>
-
-                        {/* 2-Column Feature Checklist */}
-                        <motion.div
-                            initial={{ opacity: 0, y: 16 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: false, amount: 0.2 }}
-                            transition={{ duration: 0.5, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
-                            className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 mb-7 w-full max-w-xl"
-                        >
-                            {[
-                                '10,000+ High-Converting Brand Templates',
-                                'Hinglish & Regional Captions',
-                                'Auto-Logo & Brand Color Sync',
-                                'Instant Instagram & Facebook Export',
-                                'AI Vision Reference Matching',
-                                '8K Ultra-Realistic Commercial Graphics',
-                            ].map((item) => (
-                                <div key={item} className="flex items-start gap-2.5">
-                                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                                    <span className="text-xs sm:text-[13px] font-medium text-slate-700 leading-snug">{item}</span>
-                                </div>
-                            ))}
-                        </motion.div>
-
-                        {/* Action Buttons */}
-                        <motion.div
-                            initial={{ opacity: 0, y: 16 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: false, amount: 0.2 }}
-                            transition={{ duration: 0.5, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                            className="flex flex-wrap items-center gap-3 mb-7"
-                        >
-                            <a
-                                href="/login/user"
-                                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-orange-500 via-pink-500 to-violet-600 text-white text-sm font-semibold shadow-lg shadow-pink-500/25 hover:opacity-95 transition-all"
-                            >
-                                Try Live Interactive Studio →
-                            </a>
-                            <a
-                                href="/features/postmaker"
-                                className="inline-flex items-center px-5 py-3 rounded-full bg-white border border-slate-200 text-slate-800 text-sm font-semibold hover:bg-slate-50 transition-all shadow-2xs"
-                            >
-                                Post Maker Studio
-                            </a>
-                            <a
-                                href="/features/postmaker#templates"
-                                className="inline-flex items-center px-5 py-3 rounded-full bg-white border border-slate-200 text-slate-800 text-sm font-semibold hover:bg-slate-50 transition-all shadow-2xs"
-                            >
-                                View Templates
-                            </a>
-                        </motion.div>
 
                         {/* Studio Card */}
                         <motion.div
@@ -931,49 +879,49 @@ export function AIPostMaker() {
                             whileInView={{ opacity: 1, y: 0, scale: 1 }}
                             viewport={{ once: false, amount: 0.15 }}
                             transition={{ duration: 0.55, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                            className="w-full max-w-xl bg-white border border-slate-200/90 rounded-3xl p-4 sm:p-5 lg:p-6 shadow-[0_12px_40px_rgba(14,165,233,0.06),0_2px_8px_rgba(0,0,0,0.02)] transition-all"
+                            className="w-full max-w-[520px] bg-white border border-slate-200/90 rounded-2xl p-3.5 sm:p-4 shadow-[0_12px_40px_rgba(14,165,233,0.06),0_2px_8px_rgba(0,0,0,0.02)] transition-all"
                         >
 
                             {/* Studio Card Header */}
-                            <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-                                <label className="text-[11px] sm:text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
                                     <Wand2 className="w-3.5 h-3.5 text-blue-600 shrink-0" />
                                     <span>Campaign Post Prompt</span>
                                 </label>
 
                                 {/* Category Chip */}
-                                <span className="text-[10px] sm:text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-cyan-50 text-cyan-700 border border-cyan-200/70">
+                                <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-cyan-50 text-cyan-700 border border-cyan-200/70">
                                     {activePreset.category}
                                 </span>
                             </div>
 
                             {/* Textarea Mockup showing FULL Prompt */}
-                            <div className="relative mb-4">
-                                <div className="w-full min-h-[88px] sm:min-h-[96px] p-3.5 sm:p-4 bg-slate-50/80 border border-slate-200 rounded-2xl text-slate-900 text-[13px] sm:text-sm font-medium leading-relaxed shadow-inner">
+                            <div className="relative mb-2.5">
+                                <div className="w-full min-h-[70px] sm:min-h-[76px] p-3 bg-slate-50/80 border border-slate-200 rounded-xl text-slate-900 text-xs sm:text-[13px] font-medium leading-relaxed shadow-inner">
                                     <p className="break-words">
                                         {displayedText}
                                         {phase === 'typing' && (
-                                            <span className="inline-block w-1.5 h-4 ml-1 bg-cyan-600 animate-pulse align-middle" />
+                                            <span className="inline-block w-1.5 h-3.5 ml-1 bg-cyan-600 animate-pulse align-middle" />
                                         )}
                                     </p>
                                 </div>
                             </div>
 
                             {/* Preset Selector Chips */}
-                            <div className="flex flex-wrap items-center gap-2 mb-5">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mb-3">
                                 {POST_PRESETS.map((preset, index) => {
                                     const isActive = index === activePresetIndex;
                                     return (
                                         <motion.div
                                             key={preset.id}
-                                            animate={{ scale: isActive ? 1.04 : 1 }}
+                                            animate={{ scale: isActive ? 1.02 : 1 }}
                                             transition={{ type: "spring", stiffness: 350, damping: 24 }}
-                                            className={`px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${isActive
+                                            className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all flex items-center gap-1.5 truncate ${isActive
                                                 ? 'bg-blue-600 text-white shadow-sm shadow-blue-500/20'
                                                 : 'bg-slate-100 text-slate-600 border border-slate-200/60'
                                                 }`}
                                         >
-                                            <span>{preset.label}</span>
+                                            <span className="truncate">{preset.label}</span>
                                         </motion.div>
                                     );
                                 })}
@@ -981,7 +929,7 @@ export function AIPostMaker() {
 
                             {/* Auto-Tapping Generate Button */}
                             <div
-                                className={`w-full py-3 sm:py-3.5 px-4 sm:px-6 rounded-2xl font-black text-[13px] sm:text-sm flex items-center justify-center gap-2 sm:gap-2.5 text-center transition-all duration-300 shadow-md ${phase === 'tap_button'
+                                className={`w-full py-2.5 px-4 rounded-xl font-black text-xs sm:text-[13px] flex items-center justify-center gap-2 text-center transition-all duration-300 shadow-md ${phase === 'tap_button'
                                     ? 'scale-[0.98] ring-4 ring-cyan-300 bg-gradient-to-r from-cyan-600 via-blue-600 to-indigo-600 text-white shadow-cyan-500/30'
                                     : phase === 'generating'
                                         ? 'bg-slate-900 text-white shadow-slate-900/10'
@@ -1026,7 +974,7 @@ export function AIPostMaker() {
                             </div>
 
                             {/* Status Footer */}
-                            <div className="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2.5 text-[11px] sm:text-xs font-semibold text-slate-500">
+                            <div className="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-slate-500">
                                 <span className="flex items-center gap-1.5 min-w-0">
                                     <span className={`w-2 h-2 rounded-full shrink-0 ${phase === 'published_popup' ? 'bg-emerald-500' : phase === 'publishing' ? 'bg-blue-500 animate-ping' : 'bg-cyan-500 animate-pulse'}`} />
                                     <span className="truncate">
@@ -1043,28 +991,6 @@ export function AIPostMaker() {
                             </div>
 
                         </motion.div>
-
-                        {/* Feature Trust Badges */}
-                        <div className="grid grid-cols-3 gap-2 sm:gap-3 w-full max-w-xl mt-5">
-                            {[
-                                { title: '4K Square', subtitle: '1:1 Feed Post' },
-                                { title: 'Auto Badges', subtitle: 'Offers & Discounts' },
-                                { title: 'Instant Post', subtitle: 'Facebook & Insta' },
-                            ].map((badge, idx) => (
-                                <motion.div
-                                    key={badge.title}
-                                    initial={{ opacity: 0, y: 16 }}
-                                    whileInView={{ opacity: 1, y: 0 }}
-                                    viewport={{ once: false, amount: 0.2 }}
-                                    transition={{ duration: 0.45, delay: 0.22 + idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
-                                    whileHover={{ y: -3, scale: 1.02 }}
-                                    className="bg-white border border-slate-200/80 rounded-2xl p-2.5 sm:p-3 text-center shadow-xs min-w-0 transition-shadow hover:shadow-md"
-                                >
-                                    <p className="text-[13px] sm:text-base font-black text-slate-900 leading-tight">{badge.title}</p>
-                                    <p className="text-[10px] sm:text-[11px] font-semibold text-slate-500 mt-0.5">{badge.subtitle}</p>
-                                </motion.div>
-                            ))}
-                        </div>
 
                     </motion.div>
 

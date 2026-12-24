@@ -1,11 +1,13 @@
-@import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@300;400;500;600;700;800&family=Sora:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@300;400;500;600;700;800;900&family=Sora:wght@300;400;500;600;700;800&display=swap');
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --font-sans: var(--font-nunito-sans), "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-sora), "Sora", ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-sora), "Sora", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-sora), "Sora", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-nunito-sans), "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-nunito-sans), "Nunito Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-sora), "Sora", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-sora), "Sora", ui-sans-serif, system-ui, sans-serif;
   --font-sora: var(--font-sora), "Sora", sans-serif;
   --font-nunito: var(--font-nunito-sans), "Nunito Sans", sans-serif;
   --color-primary-50: #fae8ff;
@@ -62,8 +64,8 @@
 :root,
 html.light {
   color-scheme: light;
-  --font-roboto: var(--font-nunito-sans), "Nunito Sans", system-ui, sans-serif;
-  --font-inter: var(--font-nunito-sans), "Nunito Sans", system-ui, sans-serif;
+  --font-roboto: var(--font-sora), "Sora", system-ui, sans-serif;
+  --font-inter: var(--font-sora), "Sora", system-ui, sans-serif;
   --background: #f8fafc;
   --foreground: #0f172a;
   
@@ -86,30 +88,31 @@ html.light {
   --muted-foreground: #64748b;
 }
 
-html.dark {
+html.dark,
+html[data-site-theme="dark"] {
   color-scheme: dark;
-  --font-roboto: var(--font-nunito-sans), "Nunito Sans", system-ui, sans-serif;
-  --font-inter: var(--font-nunito-sans), "Nunito Sans", system-ui, sans-serif;
-  --background: #221242;
-  --foreground: #FFFFFF;
+  --font-roboto: var(--font-sora), "Sora", system-ui, sans-serif;
+  --font-inter: var(--font-sora), "Sora", system-ui, sans-serif;
+  --background: #0b1120;
+  --foreground: #f8fafc;
   
   --brand-purple: #BE32FF;
   --brand-pink: #F0449B;
   --brand-coral: #FC9A5D;
 
-  --surface: #2c1854;
-  --surface-secondary: #371f66;
-  --surface-elevated: #43277a;
+  --surface: #111827;
+  --surface-secondary: #161f33;
+  --surface-elevated: #1e293b;
 
-  --text-primary: #FFFFFF;
-  --text-secondary: #E2E8F0;
-  --text-muted: #CBD5E1;
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
 
-  --card: #21123d;
-  --card-foreground: #FFFFFF;
-  --border: rgba(255, 255, 255, 0.12);
-  --muted: #2a184d;
-  --muted-foreground: #CBD5E1;
+  --card: #111827;
+  --card-foreground: #f8fafc;
+  --border: rgba(255, 255, 255, 0.14);
+  --muted: #161f33;
+  --muted-foreground: #94a3b8;
 }
 
 html {
@@ -178,21 +181,26 @@ html.lenis body {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-nunito-sans), "Nunito Sans", system-ui, sans-serif;
+  font-family: var(--font-sora), "Sora", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
   overflow-x: clip;
 }
 
-h1, h2, h3, h4, h5, h6 {
+button, input, textarea, select, pre, code, kbd, samp {
   font-family: var(--font-sora), "Sora", system-ui, sans-serif;
 }
 
-.font-sora, .font-heading {
+h1, h2, h3, h4, h5, h6,
+h1 *, h2 *, h3 *, h4 *, h5 *, h6 * {
+  font-family: var(--font-nunito-sans), "Nunito Sans", system-ui, sans-serif;
+}
+
+.font-sora {
   font-family: var(--font-sora), "Sora", system-ui, sans-serif;
 }
 
-.font-nunito {
+.font-nunito, .font-heading, .font-display {
   font-family: var(--font-nunito-sans), "Nunito Sans", system-ui, sans-serif;
 }
 
@@ -361,6 +369,11 @@ html:not(.lenis):focus-within {
 ::-webkit-scrollbar-track {
   background: rgba(11, 22, 48, 0.3);
   border-radius: 9999px;
+}
+
+html[data-site-theme="dark"] ::-webkit-scrollbar-track,
+html.dark ::-webkit-scrollbar-track {
+  background: #0b1120;
 }
 
 ::-webkit-scrollbar-thumb {
@@ -569,10 +582,10 @@ html.light .dashboard-dark-scope select option {
 
 
 .font-roboto, [data-font="roboto"] {
-  font-family: var(--font-nunito-sans), "Nunito Sans", system-ui, sans-serif !important;
+  font-family: var(--font-sora), "Sora", system-ui, sans-serif !important;
 }
 
-.font-roboto * {
+.font-roboto :not(h1):not(h2):not(h3):not(h4):not(h5):not(h6) {
   font-family: inherit;
 }
 
@@ -670,6 +683,7 @@ html.light-theme nav a[href="/"] svg {
 
 .dhandagrow-driver-popover .driver-popover-title {
   color: #FFFFFF !important;
+  font-family: var(--font-nunito-sans), "Nunito Sans", system-ui, sans-serif !important;
   font-size: 16px !important;
   font-weight: 800 !important;
   display: flex !important;
@@ -939,7 +953,7 @@ body {
 
 /* ── Landing Page Dark / Light Mode Toggle (driven by Navbar Theme Slider) ── */
 html[data-site-theme="dark"] main {
-  background-color: #070b14;
+  background-color: #0b1120;
   color: #f8fafc;
 }
 
@@ -952,11 +966,26 @@ html[data-site-theme="dark"] main > section:first-of-type svg path.fill-white {
   fill: #0b1120 !important;
 }
 
-/* Remove harsh light-colored graph/grid overlays in dark mode */
+/* Remove harsh light-colored graph/grid overlays & milky pastel blur orbs in dark mode */
 html[data-site-theme="dark"] main > section:not(:first-of-type) [style*="#f4e8dc"],
 html[data-site-theme="dark"] main > section:not(:first-of-type) [style*="#e2e8f0"],
 html[data-site-theme="dark"] main > section:not(:first-of-type) [style*="rgba(148,163,184"] {
   background-image: none !important;
+}
+
+html[data-site-theme="dark"] main > section:not(:first-of-type) .pointer-events-none[class*="blur-["]:is(
+  [class*="bg-orange-100"],
+  [class*="bg-purple-100"],
+  [class*="bg-pink-100"],
+  [class*="bg-cyan-100"],
+  [class*="bg-indigo-100"],
+  [class*="bg-fuchsia-100"],
+  [class*="bg-violet-100"],
+  [class*="from-orange-100"],
+  [class*="from-purple-100"]
+) {
+  background-image: none !important;
+  background-color: rgba(190, 50, 255, 0.05) !important;
 }
 
 html[data-site-theme="dark"] main > section:not(:first-of-type),
@@ -970,11 +999,16 @@ html[data-site-theme="dark"] main > footer img[alt="DhandaGrow"] {
   filter: brightness(0) invert(1);
 }
 
+html[data-site-theme="dark"] main > footer .bg-\[\#1C1E32\] {
+  background-color: #070b14 !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
 html[data-site-theme="dark"] main > footer .lg\:divide-slate-200 > * {
   border-color: rgba(255, 255, 255, 0.1) !important;
 }
 
-html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-white,
+html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-white:not(.lg\:bg-transparent),
 html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-white\/95,
 html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-white\/90,
 html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-white\/85,
@@ -983,9 +1017,34 @@ html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-white\/75,
 html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-\[\#FFFFFF\],
 html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-\[\#ffffff\],
 html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-\[\#fffdfa\],
+html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-\[\#101626\]\/90,
 html[data-site-theme="dark"] main > footer .bg-white {
   background-color: #111827 !important;
-  border-color: rgba(255, 255, 255, 0.18) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+@media (max-width: 1023px) {
+  html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-white.lg\:bg-transparent {
+    background-color: #111827 !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+  }
+}
+
+html[data-site-theme="dark"] main > section:not(:first-of-type) :is(
+  .hover\:bg-white:hover,
+  .hover\:bg-white\/60:hover,
+  .hover\:bg-slate-50:hover,
+  .hover\:bg-slate-100\/60:hover
+) {
+  background-color: #1e293b !important;
+}
+
+html[data-site-theme="dark"] main > section:not(:first-of-type) :is(
+  .hover\:text-slate-900:hover,
+  .hover\:text-slate-950:hover,
+  .group:hover .group-hover\:text-slate-800
+) {
+  color: #f8fafc !important;
 }
 
 html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-slate-50,
@@ -994,23 +1053,54 @@ html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-slate-50\/75
 html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-slate-50\/70,
 html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-slate-50\/50,
 html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-slate-100,
+html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-slate-100\/60,
+html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-slate-200,
 html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-\[\#faf9f6\],
 html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-\[\#f8f9fc\],
 html[data-site-theme="dark"] main > footer .bg-slate-100,
 html[data-site-theme="dark"] main > footer .bg-purple-50\/50 {
   background-color: #161f33 !important;
-  border-color: rgba(255, 255, 255, 0.15) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
 }
 
-html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-gradient-to-br.from-pink-50\/40,
-html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-gradient-to-r.from-orange-50\/70 {
+html[data-site-theme="dark"] main > section:not(:first-of-type) :is(
+  [class*="from-pink-50"],
+  [class*="from-orange-50"],
+  [class*="from-purple-50"],
+  [class*="from-blue-50"],
+  [class*="from-indigo-50"],
+  [class*="from-emerald-50"],
+  [class*="from-rose-50"],
+  [class*="from-[#f9faff]"],
+  [class*="from-[#f8f9fe]"]
+):not(.bg-clip-text):not(.text-transparent):not(button):not(a) {
   background-image: none !important;
   background-color: #161f33 !important;
 }
 
-html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-pink-50,
-html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-pink-50\/70 {
+html[data-site-theme="dark"] main > section:not(:first-of-type) :is(.bg-purple-50, .bg-indigo-50) {
+  background-color: rgba(139, 92, 246, 0.15) !important;
+  border-color: rgba(167, 139, 250, 0.28) !important;
+}
+
+html[data-site-theme="dark"] main > section:not(:first-of-type) :is(.bg-pink-50, .bg-pink-50\/70, .bg-pink-100, .bg-rose-50) {
   background-color: rgba(240, 68, 155, 0.14) !important;
+  border-color: rgba(244, 114, 182, 0.28) !important;
+}
+
+html[data-site-theme="dark"] main > section:not(:first-of-type) :is(.bg-amber-50, .bg-orange-50) {
+  background-color: rgba(251, 146, 60, 0.14) !important;
+  border-color: rgba(251, 146, 60, 0.28) !important;
+}
+
+html[data-site-theme="dark"] main > section:not(:first-of-type) .bg-emerald-50 {
+  background-color: rgba(16, 185, 129, 0.14) !important;
+  border-color: rgba(52, 211, 153, 0.28) !important;
+}
+
+html[data-site-theme="dark"] main > section:not(:first-of-type) :is(.bg-blue-50, .bg-cyan-50) {
+  background-color: rgba(56, 189, 248, 0.14) !important;
+  border-color: rgba(56, 189, 248, 0.28) !important;
 }
 
 html[data-site-theme="dark"] main > section:not(:first-of-type) .text-slate-950,
@@ -1041,22 +1131,59 @@ html[data-site-theme="dark"] main > footer .text-slate-400 {
   color: #94a3b8 !important;
 }
 
-html[data-site-theme="dark"] main > section:not(:first-of-type) .border-slate-300,
-html[data-site-theme="dark"] main > section:not(:first-of-type) .border-slate-300\/90,
-html[data-site-theme="dark"] main > section:not(:first-of-type) .border-slate-200,
-html[data-site-theme="dark"] main > section:not(:first-of-type) .border-slate-200\/95,
-html[data-site-theme="dark"] main > section:not(:first-of-type) .border-slate-200\/90,
-html[data-site-theme="dark"] main > section:not(:first-of-type) .border-slate-200\/80,
-html[data-site-theme="dark"] main > section:not(:first-of-type) .border-slate-100,
-html[data-site-theme="dark"] main > section:not(:first-of-type) .border-slate-100\/80,
-html[data-site-theme="dark"] main > section:not(:first-of-type) .border-pink-200,
-html[data-site-theme="dark"] main > section:not(:first-of-type) .border-pink-200\/90,
-html[data-site-theme="dark"] main > section:not(:first-of-type) .border-pink-200\/80,
-html[data-site-theme="dark"] main > section:not(:first-of-type) .border-orange-100\/60,
+html[data-site-theme="dark"] main > section:not(:first-of-type) :is(.text-purple-700, .text-indigo-700, .text-indigo-900, .text-\[\#7C3AED\], .text-\[\#7d36fa\]) {
+  color: #c4b5fd !important;
+}
+
+html[data-site-theme="dark"] main > section:not(:first-of-type) :is(.text-pink-700, .text-rose-700, .text-rose-800, .text-\[\#E11D48\]) {
+  color: #f9a8d4 !important;
+}
+
+html[data-site-theme="dark"] main > section:not(:first-of-type) :is(.text-amber-700, .text-orange-700) {
+  color: #fdba74 !important;
+}
+
+html[data-site-theme="dark"] main > section:not(:first-of-type) :is(.text-emerald-700, .text-emerald-800) {
+  color: #6ee7b7 !important;
+}
+
+html[data-site-theme="dark"] main > section:not(:first-of-type) :is(.text-blue-600, .text-blue-700, .text-cyan-700) {
+  color: #7dd3fc !important;
+}
+
+html[data-site-theme="dark"] main > section:not(:first-of-type) :is(
+  .border-slate-300,
+  .border-slate-300\/90,
+  .border-slate-200,
+  .border-slate-200\/95,
+  .border-slate-200\/90,
+  .border-slate-200\/80,
+  .border-slate-100,
+  .border-slate-100\/80,
+  .border-pink-100,
+  .border-pink-200,
+  .border-pink-200\/90,
+  .border-pink-200\/80,
+  .border-pink-300,
+  .border-orange-100,
+  .border-orange-100\/60,
+  .border-orange-200,
+  .border-orange-200\/80,
+  .border-purple-100,
+  .border-purple-200,
+  .border-indigo-100,
+  .border-indigo-200,
+  .border-amber-100,
+  .border-amber-200,
+  .border-emerald-100,
+  .border-emerald-200,
+  .border-rose-200,
+  .border-blue-200
+),
 html[data-site-theme="dark"] main > footer .border-slate-200,
 html[data-site-theme="dark"] main > footer .border-slate-100,
 html[data-site-theme="dark"] main > footer .border-purple-100\/50 {
-  border-color: rgba(255, 255, 255, 0.18) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
 }
 
 html[data-site-theme="dark"] main > section:not(:first-of-type) input,

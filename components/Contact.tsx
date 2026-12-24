@@ -270,8 +270,8 @@ export function Contact() {
         {/* Full-Screen Top Card Banner Stage + Scroll-Driven Flying Form Card */}
         <div ref={bannerStageRef} className="relative mb-10 sm:mb-16">
           <div className="min-h-0 lg:min-h-[84vh] px-5 py-9 sm:p-10 lg:p-14 flex items-center relative">
-            {/* Clipped Purple Backdrop (kept separate so flying card is never cut off at edges) */}
-            <div className="absolute inset-0 rounded-[24px] sm:rounded-[32px] lg:rounded-[40px] bg-gradient-to-br from-[#321367] via-[#261052] to-[#120829] border border-purple-500/20 shadow-[0_28px_80px_-20px_rgba(50,19,103,0.45)] overflow-hidden pointer-events-none">
+            {/* Clipped Backdrop (kept separate so flying card is never cut off at edges) */}
+            <div className="absolute inset-0 rounded-[24px] sm:rounded-[32px] lg:rounded-[40px] bg-gradient-to-br from-[#321367] via-[#261052] to-[#120829] dark:from-[#111827] dark:via-[#0f172a] dark:to-[#161f33] border border-purple-500/20 dark:border-white/15 shadow-[0_28px_80px_-20px_rgba(50,19,103,0.45)] dark:shadow-[0_28px_80px_-20px_rgba(0,0,0,0.65)] overflow-hidden pointer-events-none">
               <div
                 className="absolute inset-0 opacity-15"
                 style={{
