@@ -38,31 +38,29 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
     }
     rafId = requestAnimationFrame(raf);
 
-    // Global capture-phase click listener: smooth scroll to ANY anchor link across the entire website
+    // Global capture-phase click listener: smooth scroll to same-page anchors & top links
     const handleGlobalClick = (e: MouseEvent) => {
-      if (e.defaultPrevented) return;
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const anchor = (e.target as Element | null)?.closest?.('a');
       if (!anchor) return;
+      if (anchor.getAttribute('target') === '_blank' || anchor.hasAttribute('download')) return;
 
       const href = anchor.getAttribute('href');
-      if (!href) return;
+      if (!href || href.startsWith('mailto:') || href.startsWith('tel:') || href.startsWith('javascript:')) return;
+
+      let url: URL;
+      try {
+        url = new URL(href, window.location.origin);
+      } catch {
+        return;
+      }
+      if (url.origin !== window.location.origin) return;
 
       const currentPath = window.location.pathname;
-      let targetId: string | null = null;
+      if (url.pathname !== currentPath) return;
 
-      if (href.startsWith('#') && href.length > 1) {
-        targetId = href.slice(1);
-      } else if (href.startsWith('/#') && (currentPath === '/' || currentPath === '')) {
-        targetId = href.slice(2);
-      } else if (href.includes('#') && (href.startsWith('/') || href.startsWith(window.location.origin))) {
-        const parts = href.split('#');
-        const targetPath = parts[0].replace(window.location.origin, '');
-        if (targetPath === '' || targetPath === '/' || targetPath === currentPath) {
-          targetId = parts[1];
-        }
-      }
-
-      if (targetId) {
+      if (url.hash.length > 1) {
+        const targetId = decodeURIComponent(url.hash.slice(1));
         const el = document.getElementById(targetId);
         if (el) {
           // Do not stopPropagation(): React onClick handlers (e.g. closing the mobile menu) still need to run.
@@ -74,33 +72,47 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
             easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
             onComplete: () => {
               try {
-                window.history.pushState(null, '', `/#${targetId}`);
+                const nextUrl = `${url.pathname}${url.search}#${targetId}`;
+                if (`${window.location.pathname}${window.location.search}${window.location.hash}` !== nextUrl) {
+                  window.history.pushState(null, '', nextUrl);
+                }
               } catch {}
             },
           });
         }
+        return;
+      }
+
+      if (url.search === window.location.search && !href.includes('#')) {
+        lenis.scrollTo(0, {
+          duration: 0.9,
+          easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        });
+      }
+    };
+
+    const handleHashChange = () => {
+      const hash = window.location.hash;
+      if (!hash || hash.length <= 1) return;
+      const targetId = decodeURIComponent(hash.slice(1));
+      const el = document.getElementById(targetId);
+      if (el) {
+        lenis.resize();
+        lenis.scrollTo(el, {
+          offset: -85,
+          duration: 1.1,
+          easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        });
       }
     };
 
     document.addEventListener('click', handleGlobalClick, { capture: true });
-
-    // Handle initial hash in URL (e.g. direct load at /#pricing or /#blog or /#contact)
-    if (window.location.hash) {
-      const hashId = window.location.hash.replace('#', '');
-      const el = document.getElementById(hashId);
-      if (el) {
-        setTimeout(() => {
-          lenis.scrollTo(el, {
-            offset: -85,
-            duration: 1.3,
-          });
-        }, 150);
-      }
-    }
+    window.addEventListener('hashchange', handleHashChange);
 
     return () => {
       cancelAnimationFrame(rafId);
       document.removeEventListener('click', handleGlobalClick, { capture: true });
+      window.removeEventListener('hashchange', handleHashChange);
       lenis.destroy();
       lenisRef.current = null;
       if (typeof window !== 'undefined') {
@@ -110,14 +122,64 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
     };
   }, []);
 
-  // Smooth scroll to top & recalculate page dimensions on route change
+  // Scroll to hash target (if present) or top on route change & recalculate page dimensions
   useEffect(() => {
     const lenis = lenisRef.current;
     if (!lenis) return;
 
     lenis.start();
-    lenis.scrollTo(0, { immediate: true, force: true });
     lenis.resize();
+
+    const hash = typeof window !== 'undefined' ? window.location.hash : '';
+    let hashTimer: number | undefined;
+    let settleTimer: number | undefined;
+    let userScrolled = false;
+
+    const markUserScrolled = () => {
+      userScrolled = true;
+    };
+
+    if (hash && hash.length > 1) {
+      const targetId = decodeURIComponent(hash.slice(1));
+      let attempts = 0;
+
+      window.addEventListener('wheel', markUserScrolled, { passive: true, once: true });
+      window.addEventListener('touchstart', markUserScrolled, { passive: true, once: true });
+
+      const scrollToTarget = () => {
+        if (userScrolled) return;
+        const el = document.getElementById(targetId);
+        if (el) {
+          lenis.resize();
+          lenis.scrollTo(el, {
+            offset: -85,
+            immediate: true,
+            force: true,
+          });
+          return;
+        }
+        if (attempts < 20) {
+          attempts += 1;
+          hashTimer = window.setTimeout(scrollToTarget, 50);
+        }
+      };
+
+      hashTimer = window.setTimeout(scrollToTarget, 30);
+      settleTimer = window.setTimeout(() => {
+        if (userScrolled) return;
+        const el = document.getElementById(targetId);
+        if (el) {
+          lenis.resize();
+          lenis.scrollTo(el, {
+            offset: -85,
+            immediate: true,
+            force: true,
+          });
+        }
+      }, 350);
+    } else {
+      lenis.scrollTo(0, { immediate: true, force: true });
+    }
 
     const rafId = requestAnimationFrame(() => lenis.resize());
     const t1 = setTimeout(() => lenis.resize(), 150);
@@ -133,6 +195,10 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
 
     return () => {
       cancelAnimationFrame(rafId);
+      if (hashTimer !== undefined) clearTimeout(hashTimer);
+      if (settleTimer !== undefined) clearTimeout(settleTimer);
+      window.removeEventListener('wheel', markUserScrolled);
+      window.removeEventListener('touchstart', markUserScrolled);
       clearTimeout(t1);
       clearTimeout(t2);
       resizeObserver?.disconnect();

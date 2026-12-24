@@ -33,6 +33,9 @@ import {
   Layers,
   Wand2,
   Circle,
+  Package,
+  ImagePlus,
+  Plus,
 } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { VoiceInputButton } from "@/components/ui/VoiceInput";
@@ -41,8 +44,12 @@ import {
   getBrandKit,
   createBrandKit,
   updateBrandKit,
+  submitBrandKit,
   uploadBrandLogo,
+  uploadBrandProductImage,
   generateBrandLogo,
+  generateBrandDescription,
+  generateBrandLogoPrompt,
 } from "@/services/brand.service";
 import { businessService } from "@/services/business.service";
 import { userService } from "@/services/user.service";
@@ -203,7 +210,7 @@ export const BRAND_TONES = [
   "Artisanal & Natural",
 ];
 
-type StepId = "basics" | "logo" | "identity" | "audience" | "review";
+type StepId = "basics" | "logo" | "identity" | "audience" | "products" | "review";
 
 export function BrandKitRegistrationModal({
   isOpen,
@@ -306,9 +313,18 @@ export function BrandKitRegistrationModal({
   const [selectedLocationFocus, setSelectedLocationFocus] = useState(LOCATION_FOCUS_OPTIONS[3]); // Pan-India
   const [showAdvancedBusiness, setShowAdvancedBusiness] = useState(false);
 
+  // SECTION E: Product Photos (Step 5)
+  const [productImages, setProductImages] = useState<string[]>([]);
+  const [productImgUploading, setProductImgUploading] = useState(false);
+  const productImgInputRef = useRef<HTMLInputElement>(null);
+
   // UI state
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDraftSaving, setIsDraftSaving] = useState(false);
+  const [descGenerating, setDescGenerating] = useState(false);
+  const lastAutoDescSigRef = useRef<string>("");
+  const [logoPromptGenerating, setLogoPromptGenerating] = useState(false);
+  const lastAutoLogoPromptSigRef = useRef<string>("");
   const [formError, setFormError] = useState<string | null>(null);
   const [formSuccess, setFormSuccess] = useState<string | null>(null);
   const [logoNotice, setLogoNotice] = useState<{ type: "success" | "error" | "info"; message: string } | null>(null);
@@ -339,6 +355,8 @@ export function BrandKitRegistrationModal({
         customer_type: selectedCustomerType,
         location_focus: selectedLocationFocus,
         business_model: businessModel,
+        product_images: productImages,
+        selected_photos: productImages,
       },
       existingBusiness
         ? {
@@ -360,6 +378,7 @@ export function BrandKitRegistrationModal({
     selectedCustomerType,
     selectedLocationFocus,
     businessModel,
+    productImages,
     existingBusiness,
   ]);
 
@@ -372,7 +391,9 @@ export function BrandKitRegistrationModal({
     async function loadData() {
       try {
         setInitialLoading(true);
-        if (forceNew) {
+        // Never pre-fill creation form with old database records or cached sessionStorage on refresh/login.
+        // Only populate form fields when explicitly editing a saved Brand Card (!forceNew && selectedBrandKit).
+        if (forceNew || !selectedBrandKit) {
           if (!isMounted) return;
           lastAnalyzedUrlRef.current = "";
           manuallyEditedFieldsRef.current.clear();
@@ -382,7 +403,11 @@ export function BrandKitRegistrationModal({
           setHasPreservedManualFields(false);
           setLogoNotice(null);
           setShowDeleteConfirm(false);
+          lastAutoDescSigRef.current = "";
+          lastAutoLogoPromptSigRef.current = "";
+          setAiPrompt("");
           setExistingBrand(null);
+          setExistingBusiness(null);
           setBusinessName("");
           setBusinessCategory("");
           setSubCategory("");
@@ -403,162 +428,54 @@ export function BrandKitRegistrationModal({
           setSelectedGender(GENDER_OPTIONS[0]);
           setSelectedCustomerType(CUSTOMER_TYPES[0]);
           setSelectedLocationFocus(LOCATION_FOCUS_OPTIONS[3]);
+          setProductImages([]);
           setCurrentStep("basics");
           setFormError(null);
           setFormSuccess(null);
           return;
         }
 
-        const [biz, brand] = await Promise.allSettled([
-          businessService.getMyBusiness(),
-          selectedBrandKit ? Promise.resolve(selectedBrandKit) : getBrandKit(),
-        ]);
-
         if (!isMounted) return;
 
-        if (biz.status === "fulfilled" && biz.value) {
-          const b = biz.value;
-          setExistingBusiness(b);
-          if (b.name && !isDummyName(b.name)) setBusinessName(b.name);
-          if (b.category) setBusinessCategory(b.category);
-          if (b.description && !isDummyDesc(b.description)) setBusinessDescription(b.description);
-          if (b.location) setSelectedLocationFocus(b.location);
+        const bk = selectedBrandKit;
+        setExistingBrand(bk);
+        if (bk.logo_url) {
+          setLogoUrl(bk.logo_url);
+          setLogoLoadFailed(false);
+        } else {
+          setLogoUrl("");
+          setLogoLoadFailed(false);
         }
-
-        if (brand.status === "fulfilled" && brand.value) {
-          const bk = brand.value;
-          setExistingBrand(bk);
-          if (bk.logo_url) {
-            setLogoUrl(bk.logo_url);
-            setLogoLoadFailed(false);
-          } else if (selectedBrandKit) {
-            setLogoUrl("");
-            setLogoLoadFailed(false);
-          }
-          if (bk.primary_color) {
-            setColors((prev) => ({
-              ...prev,
-              primary: bk.primary_color || prev.primary,
-              secondary: bk.secondary_color || prev.secondary,
-              accent: bk.accent_color || prev.accent,
-            }));
-          } else if (selectedBrandKit) {
-            setColors({ primary: "#BE32FF", secondary: "#F0449B", accent: "#FC9A5D" });
-          }
-          if (bk.font) setSelectedFont(bk.font);
-          else if (selectedBrandKit) setSelectedFont("Inter");
-
-          if (bk.tone) setSelectedTone(bk.tone);
-          else if (selectedBrandKit) setSelectedTone(BRAND_TONES[0]);
-
-          if (bk.tagline) setTagline(bk.tagline);
-          else if (selectedBrandKit) setTagline("");
-
-          if (bk.website && !isDummyWeb(bk.website)) setWebsite(bk.website);
-          else if (selectedBrandKit) setWebsite("");
-
-          if (bk.business_name && !isDummyName(bk.business_name)) setBusinessName(bk.business_name);
-          else if (selectedBrandKit) setBusinessName("");
-
-          if (bk.business_type) setBusinessType(bk.business_type);
-          if (bk.registration_number) setRegistrationNumber(bk.registration_number);
-          else if (selectedBrandKit) setRegistrationNumber("");
-
-          if (bk.business_model) setBusinessModel(bk.business_model);
-          if (bk.selling_model) setSellingModel(bk.selling_model);
-          if (bk.business_category) setBusinessCategory(bk.business_category);
-          else if (selectedBrandKit) setBusinessCategory("");
-
-          if (bk.sub_category) setSubCategory(bk.sub_category);
-          else if (selectedBrandKit) setSubCategory("");
-
-          const loadedDesc = bk.business_description || bk.brand_description;
-          if (loadedDesc && !isDummyDesc(loadedDesc) && (selectedBrandKit || !businessDescription)) {
-            setBusinessDescription(loadedDesc);
-          } else if (selectedBrandKit) {
-            setBusinessDescription("");
-          }
-
-          if (bk.age_group) setSelectedAgeGroup(bk.age_group);
-          if (bk.gender) setSelectedGender(bk.gender);
-          if (bk.customer_type) setSelectedCustomerType(bk.customer_type);
-          if (bk.location_focus) setSelectedLocationFocus(bk.location_focus);
+        if (bk.primary_color) {
+          setColors((prev) => ({
+            ...prev,
+            primary: bk.primary_color || prev.primary,
+            secondary: bk.secondary_color || prev.secondary,
+            accent: bk.accent_color || prev.accent,
+          }));
+        } else {
+          setColors({ primary: "#BE32FF", secondary: "#F0449B", accent: "#FC9A5D" });
         }
+        setSelectedFont(bk.font || "Inter");
+        setSelectedTone(bk.tone || BRAND_TONES[0]);
+        setTagline(bk.tagline || "");
+        setWebsite(bk.website && !isDummyWeb(bk.website) ? bk.website : "");
+        setBusinessName(bk.business_name && !isDummyName(bk.business_name) ? bk.business_name : "");
+        if (bk.business_type) setBusinessType(bk.business_type);
+        setRegistrationNumber(bk.registration_number || "");
+        if (bk.business_model) setBusinessModel(bk.business_model);
+        if (bk.selling_model) setSellingModel(bk.selling_model);
+        setBusinessCategory(bk.business_category || "");
+        setSubCategory(bk.sub_category || "");
 
-        // SECTION B: Prefill from cached onboarding session data across all 6 business flows
-        if (typeof window !== "undefined") {
-          try {
-            const cachedBizProfileStr = sessionStorage.getItem("business_profile");
-            const cachedBizProfile = cachedBizProfileStr ? JSON.parse(cachedBizProfileStr) : null;
-            const cachedName = sessionStorage.getItem("business_name");
-            const cachedWeb = sessionStorage.getItem("business_website_url");
-            const cachedCat = sessionStorage.getItem("business_category") || sessionStorage.getItem("google_maps_category");
-            const cachedSocialHandlesStr = sessionStorage.getItem("business_social_handles");
-            const cachedSocialHandles = cachedSocialHandlesStr ? JSON.parse(cachedSocialHandlesStr) : null;
-            const mapsPlaceStr = sessionStorage.getItem("google_maps_place_data");
-            const mapsPlace = mapsPlaceStr ? JSON.parse(mapsPlaceStr) : null;
-            const mapsWeb = sessionStorage.getItem("google_maps_website_url");
-            const mapsLogo = sessionStorage.getItem("google_maps_logo");
+        const loadedDesc = bk.business_description || bk.brand_description;
+        setBusinessDescription(loadedDesc && !isDummyDesc(loadedDesc) ? loadedDesc : "");
 
-            const bk = brand.status === "fulfilled" ? brand.value : null;
-            const b = biz.status === "fulfilled" ? biz.value : null;
-
-            // 1. Business Name
-            if (!bk?.business_name && !b?.name) {
-              const candidateName =
-                cachedName ||
-                cachedBizProfile?.business_name ||
-                mapsPlace?.name ||
-                (cachedSocialHandles?.instagram ? String(cachedSocialHandles.instagram).replace(/^@/, "") : null);
-              if (!isDummyName(candidateName)) {
-                setBusinessName(candidateName);
-              }
-            }
-
-            // 2. Industry / Category
-            if (!bk?.business_category && (!b?.category || b.category === "clothing")) {
-              const catRaw = cachedCat || cachedBizProfile?.business_category || cachedBizProfile?.category || mapsPlace?.types?.[0];
-              if (catRaw) {
-                const matched = BUSINESS_CATEGORIES.find(
-                  (c) => c.value.toLowerCase() === catRaw.toLowerCase() || c.label.toLowerCase().includes(catRaw.toLowerCase())
-                );
-                if (matched) setBusinessCategory(matched.value);
-              }
-            }
-
-            // 3. Website URL
-            if (!bk?.website && !b?.website) {
-              const candidateUrl = cachedWeb || cachedBizProfile?.website || mapsWeb || mapsPlace?.website;
-              if (!isDummyWeb(candidateUrl)) setWebsite(candidateUrl);
-            }
-
-            // 4. Description
-            if (!bk?.business_description && !bk?.brand_description) {
-              const candidateDesc = b?.description || cachedBizProfile?.description;
-              if (!isDummyDesc(candidateDesc)) setBusinessDescription(candidateDesc);
-            }
-
-            // 5. Address / Location
-            if (!bk?.location_focus && !b?.location) {
-              const candidateLoc = cachedBizProfile?.city || cachedBizProfile?.full_address || mapsPlace?.address;
-              if (candidateLoc) setSelectedLocationFocus(candidateLoc);
-            }
-
-            // 6. Logo / Image
-            if (!bk?.logo_url && !b?.logo_url) {
-              const candidateLogo = mapsLogo || cachedBizProfile?.logo_url || (mapsPlace?.photos && mapsPlace.photos[0]);
-              if (
-                typeof candidateLogo === "string" &&
-                (candidateLogo.startsWith("http://") || candidateLogo.startsWith("https://") || candidateLogo.startsWith("/") || candidateLogo.startsWith("data:"))
-              ) {
-                setLogoUrl(candidateLogo);
-                setLogoLoadFailed(false);
-              }
-            }
-          } catch (cacheErr) {
-            console.warn("Could not read cached business details", cacheErr);
-          }
-        }
+        if (bk.age_group) setSelectedAgeGroup(bk.age_group);
+        if (bk.gender) setSelectedGender(bk.gender);
+        if (bk.customer_type) setSelectedCustomerType(bk.customer_type);
+        if (bk.location_focus) setSelectedLocationFocus(bk.location_focus);
+        setProductImages((bk.product_images && bk.product_images.length > 0 ? bk.product_images : bk.selected_photos) || []);
       } catch (err) {
         console.warn("Brand kit loading non-blocking error", err);
       } finally {
@@ -574,6 +491,160 @@ export function BrandKitRegistrationModal({
       isMounted = false;
     };
   }, [isOpen, selectedBrandKit?.id, forceNew]);
+
+  const handleGenerateAiDescription = async (force = false) => {
+    const cleanName = businessName.trim();
+    if (cleanName.length < 2) {
+      if (force) {
+        setFormError("Please enter your Business Name first so AI can write a tailored description.");
+      }
+      return;
+    }
+
+    if (force) {
+      manuallyEditedFieldsRef.current.delete("businessDescription");
+      setFormError(null);
+    }
+
+    const catLabel =
+      BUSINESS_CATEGORIES.find((c) => c.value === businessCategory)?.label || businessCategory;
+
+    setDescGenerating(true);
+    try {
+      const aiDesc = await generateBrandDescription({
+        business_name: cleanName,
+        business_category: catLabel || undefined,
+        sub_category: subCategory || undefined,
+        business_type: businessType || undefined,
+        tagline: tagline.trim() || undefined,
+        website: website.trim() || undefined,
+      });
+      if (aiDesc && (force || !manuallyEditedFieldsRef.current.has("businessDescription"))) {
+        setBusinessDescription(aiDesc.slice(0, 1000));
+      }
+    } catch (err: any) {
+      if (force) {
+        setFormError(
+          err?.response?.data?.detail || err?.message || "Could not generate AI description."
+        );
+      }
+    } finally {
+      setDescGenerating(false);
+    }
+  };
+
+  // Auto-generate rich AI business description when top details are entered (unless user manually typed)
+  useEffect(() => {
+    if (!isOpen || initialLoading) return;
+    if (!forceNew && selectedBrandKit && businessDescription.trim()) return;
+    if (manuallyEditedFieldsRef.current.has("businessDescription")) return;
+
+    const cleanName = businessName.trim();
+    const cleanCat = businessCategory.trim();
+    if (cleanName.length < 2 || !cleanCat) return;
+
+    const sig = `${cleanName}|${cleanCat}|${subCategory}|${businessType}|${tagline.trim()}|${website.trim()}`;
+    if (sig === lastAutoDescSigRef.current) return;
+
+    const timer = setTimeout(() => {
+      if (manuallyEditedFieldsRef.current.has("businessDescription")) return;
+      lastAutoDescSigRef.current = sig;
+      handleGenerateAiDescription(false);
+    }, 850);
+
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    isOpen,
+    initialLoading,
+    forceNew,
+    selectedBrandKit,
+    businessName,
+    businessCategory,
+    subCategory,
+    businessType,
+    tagline,
+    website,
+  ]);
+
+  const handleGenerateAiLogoPrompt = async (force = false): Promise<string> => {
+    const cleanName = businessName.trim() || existingBusiness?.name || "";
+    if (cleanName.length < 2) {
+      if (force) {
+        setFormError("Please enter your Business Name in Step 1 so AI can craft a custom logo prompt.");
+      }
+      return "";
+    }
+
+    if (force) {
+      manuallyEditedFieldsRef.current.delete("aiPrompt");
+      setFormError(null);
+    }
+
+    const catLabel =
+      BUSINESS_CATEGORIES.find((c) => c.value === businessCategory)?.label || businessCategory;
+
+    setLogoPromptGenerating(true);
+    try {
+      const crafted = await generateBrandLogoPrompt({
+        business_name: cleanName,
+        business_category: catLabel || undefined,
+        sub_category: subCategory || undefined,
+        business_type: businessType || undefined,
+        tagline: tagline.trim() || undefined,
+        business_description: businessDescription.trim() || undefined,
+        style: selectedLogoStyle,
+        tone: selectedTone,
+        preferred_colors: [colors.primary, colors.secondary, colors.accent],
+      });
+      if (crafted && (force || !manuallyEditedFieldsRef.current.has("aiPrompt"))) {
+        setAiPrompt(crafted);
+      }
+      return crafted || "";
+    } catch (err: any) {
+      if (force) {
+        setFormError(
+          err?.response?.data?.detail || err?.message || "Could not generate AI logo prompt."
+        );
+      }
+      return "";
+    } finally {
+      setLogoPromptGenerating(false);
+    }
+  };
+
+  // Auto-populate Logo Studio prompt from entered business details & selected style
+  useEffect(() => {
+    if (!isOpen || initialLoading) return;
+    if (manuallyEditedFieldsRef.current.has("aiPrompt")) return;
+
+    const cleanName = businessName.trim();
+    const cleanCat = businessCategory.trim();
+    if (cleanName.length < 2 || !cleanCat) return;
+
+    const sig = `${cleanName}|${cleanCat}|${subCategory}|${businessType}|${tagline.trim()}|${selectedLogoStyle}`;
+    if (sig === lastAutoLogoPromptSigRef.current && aiPrompt.trim()) return;
+
+    const delay = currentStep === "logo" ? 300 : 950;
+    const timer = setTimeout(() => {
+      if (manuallyEditedFieldsRef.current.has("aiPrompt")) return;
+      lastAutoLogoPromptSigRef.current = sig;
+      handleGenerateAiLogoPrompt(false);
+    }, delay);
+
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    isOpen,
+    initialLoading,
+    currentStep,
+    businessName,
+    businessCategory,
+    subCategory,
+    businessType,
+    tagline,
+    selectedLogoStyle,
+  ]);
 
   /**
    * Automatically fetches available business details from website URL and auto-fills fields.
@@ -802,13 +873,19 @@ export function BrandKitRegistrationModal({
     setLogoNotice(null);
 
     try {
+      let promptToUse = aiPrompt.trim();
+      if (!promptToUse && effectiveName.length >= 2 && effectiveName !== "Brand") {
+        const autoCrafted = await handleGenerateAiLogoPrompt(false);
+        if (autoCrafted) promptToUse = autoCrafted;
+      }
+
       const res = await generateBrandLogo({
         business_name: effectiveName,
         brand_name: effectiveName,
         business_category: businessCategory,
         style: selectedLogoStyle,
         preferred_colors: [colors.primary, colors.secondary, colors.accent],
-        prompt: aiPrompt.trim() || undefined,
+        prompt: promptToUse || undefined,
         tagline: tagline.trim() || undefined,
         brand_voice: selectedTone,
         transparent_background: transparentBg,
@@ -902,6 +979,8 @@ export function BrandKitRegistrationModal({
         gender: selectedGender,
         customer_type: selectedCustomerType,
         location_focus: selectedLocationFocus,
+        selected_photos: productImages,
+        product_images: productImages,
         contact: {
           email: user?.email || "",
           phone: user?.phone || user?.phone_number || "",
@@ -977,6 +1056,8 @@ export function BrandKitRegistrationModal({
         gender: selectedGender,
         customer_type: selectedCustomerType,
         location_focus: selectedLocationFocus,
+        selected_photos: productImages,
+        product_images: productImages,
         contact: {
           email: user?.email || "",
           phone: user?.phone || user?.phone_number || "",
@@ -1015,54 +1096,128 @@ export function BrandKitRegistrationModal({
     }
   };
 
-  // Complete & Save Brand Kit (Flexible partial submission allowed)
+  const validateStep = (step: StepId): string | null => {
+    if (step === "basics") {
+      if (!businessName.trim() || businessName.trim().length < 2) {
+        return "Please enter your business name (minimum 2 characters).";
+      }
+      if (!businessCategory.trim()) {
+        return "Please select your business category.";
+      }
+      if (!businessDescription.trim() || businessDescription.trim().length < 5) {
+        return "Please enter a business description (minimum 5 characters).";
+      }
+    } else if (step === "logo") {
+      if (!logoUrl.trim()) {
+        return "Please upload or generate a brand logo before continuing.";
+      }
+    } else if (step === "identity") {
+      if (!selectedFont.trim()) return "Please choose a typography font.";
+      if (!colors.primary.trim() || !colors.secondary.trim() || !colors.accent.trim()) {
+        return "Please select all three brand colors (primary, secondary, and accent).";
+      }
+      if (!selectedTone.trim()) return "Please choose a brand tone/voice.";
+    } else if (step === "audience") {
+      if (!businessType.trim()) return "Please select a business type.";
+      if (!businessModel.trim()) return "Please select a business model.";
+      if (!sellingModel.trim()) return "Please select a selling model.";
+      if (!selectedAgeGroup.trim()) return "Please select a target age group.";
+      if (!selectedCustomerType.trim()) return "Please select a customer type.";
+      if (!selectedLocationFocus.trim()) return "Please enter your location focus.";
+    } else if (step === "products") {
+      if (productImages.length === 0) {
+        return "Please upload at least one product image before continuing.";
+      }
+    }
+    return null;
+  };
+
+  // Handle Multi-File Product Image Upload (Step 5 - unlimited images supported)
+  const handleProductImagesUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+
+    setProductImgUploading(true);
+    setFormError(null);
+
+    try {
+      const uploadedUrls: string[] = [];
+      for (const file of files) {
+        if (file.size > 5 * 1024 * 1024) {
+          setFormError(`"${file.name}" exceeds the 5MB size limit.`);
+          continue;
+        }
+        const url = await uploadBrandProductImage(file);
+        if (url) uploadedUrls.push(url);
+      }
+      if (uploadedUrls.length > 0) {
+        setProductImages((prev) => Array.from(new Set([...prev, ...uploadedUrls])));
+      }
+    } catch (err: any) {
+      setFormError(err?.response?.data?.detail || err?.message || "Failed to upload product image.");
+    } finally {
+      setProductImgUploading(false);
+      if (productImgInputRef.current) productImgInputRef.current.value = "";
+    }
+  };
+
+  const handleRemoveProductImage = (idx: number) => {
+    setProductImages((prev) => prev.filter((_, i) => i !== idx));
+  };
+
+  // Strict Brand Kit Creation & Submission (All steps required; zero redirect)
   const handleCompleteSubmission = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
 
-    const effectiveName = businessName.trim() || existingBusiness?.name || existingBrand?.business_name;
-    // Only genuinely essential field is business name
-    if (!effectiveName) {
-      setCurrentStep("basics");
-      setFormError("Please enter your business name.");
-      return;
+    for (const s of ["basics", "logo", "identity", "audience", "products"] as StepId[]) {
+      const stepErr = validateStep(s);
+      if (stepErr) {
+        setCurrentStep(s);
+        setFormError(stepErr);
+        return;
+      }
     }
+
+    const effectiveName = businessName.trim();
 
     setIsSubmitting(true);
     setFormError(null);
     setFormSuccess(null);
 
     try {
-      // 1. Save / Update business entity
-      const businessPayload = {
-        name: effectiveName,
-        category: businessCategory,
-        location: selectedLocationFocus,
-        description: businessDescription.trim() || undefined,
-        target_customer: `${selectedAgeGroup} | ${selectedGender} | ${selectedCustomerType}`,
-        preferred_language: "hinglish",
-        contact_email: user?.email || "",
-        contact_phone: user?.phone || user?.phone_number || "",
-      };
-
-      if (existingBusiness && !forceNew) {
-        await businessService.updateBusiness(businessPayload);
-      } else if (!existingBusiness) {
-        const createdBiz = await businessService.createBusiness(businessPayload);
-        if (createdBiz) setExistingBusiness(createdBiz);
+      // 1. Create business profile only when creating a brand without an existing business record.
+      // When editing an existing Brand Card (!forceNew && existingBrand), submitBrandKit handles everything safely on brand_id.
+      if (!existingBusiness && forceNew) {
+        try {
+          const businessPayload = {
+            name: effectiveName,
+            category: businessCategory,
+            location: selectedLocationFocus,
+            description: businessDescription.trim(),
+            target_customer: `${selectedAgeGroup} | ${selectedGender} | ${selectedCustomerType}`,
+            preferred_language: "hinglish",
+            contact_email: user?.email || "",
+            contact_phone: user?.phone || user?.phone_number || "",
+          };
+          const createdBiz = await businessService.createBusiness(businessPayload);
+          if (createdBiz) setExistingBusiness(createdBiz);
+        } catch (bizErr) {
+          console.warn("Non-blocking business sync notice:", bizErr);
+        }
       }
 
-      // 2. Prepare full Brand Kit payload (partial submission allowed)
+      // 2. Prepare complete validated Brand Kit payload
       const audienceSummary = `Age: ${selectedAgeGroup} | Gender: ${selectedGender} | Type: ${selectedCustomerType} | Focus: ${selectedLocationFocus}`;
 
       const brandPayload: BrandCreate = {
-        logo_url: logoUrl || undefined,
+        logo_url: logoUrl.trim(),
         primary_color: colors.primary,
         secondary_color: colors.secondary,
         accent_color: colors.accent,
         font: selectedFont,
         tone: selectedTone,
-        business_description: businessDescription.trim() || undefined,
-        brand_description: businessDescription.trim() || undefined,
+        business_description: businessDescription.trim(),
+        brand_description: businessDescription.trim(),
         target_audience: audienceSummary,
         website: website.trim() || undefined,
         social_style: `Theme: ${colors.primary}-${colors.secondary} | Model: ${businessModel}`,
@@ -1078,19 +1233,16 @@ export function BrandKitRegistrationModal({
         gender: selectedGender,
         customer_type: selectedCustomerType,
         location_focus: selectedLocationFocus,
+        selected_photos: productImages,
+        product_images: productImages,
         contact: {
           email: user?.email || "",
           phone: user?.phone || user?.phone_number || "",
         },
-        ...(forceNew ? { create_new: true } : existingBrand?.id ? { brand_id: existingBrand.id } : {}),
+        ...(forceNew ? { create_new: true } : existingBrand?.id ? { brand_id: existingBrand.id } : { create_new: true }),
       };
 
-      let savedBrandKit: BrandKit;
-      if (existingBrand && !forceNew) {
-        savedBrandKit = await updateBrandKit(brandPayload);
-      } else {
-        savedBrandKit = await createBrandKit(brandPayload);
-      }
+      const savedBrandKit = await submitBrandKit(brandPayload);
       setExistingBrand(savedBrandKit);
 
       // Dispatch dynamic updates for side notification and toggles
@@ -1099,20 +1251,39 @@ export function BrandKitRegistrationModal({
         window.dispatchEvent(new CustomEvent("brandkit:completed", { detail: savedBrandKit }));
       }
 
-      setFormSuccess("Brand Kit saved successfully!");
+      setFormSuccess("Brand Kit created successfully! Your Brand Card is ready above.");
 
-      setTimeout(() => {
-        if (onComplete) {
-          onComplete(savedBrandKit);
-        } else {
-          onClose();
-        }
-      }, 900);
+      if (onComplete) {
+        await onComplete(savedBrandKit);
+      } else if (isModal) {
+        onClose();
+      }
+
+      if (forceNew || !selectedBrandKit) {
+        setExistingBrand(null);
+        setBusinessName("");
+        setBusinessCategory("");
+        setSubCategory("");
+        setBusinessDescription("");
+        setWebsite("");
+        setTagline("");
+        setLogoUrl("");
+        setGeneratedVariations([]);
+        setRegistrationNumber("");
+        setProductImages([]);
+        setAiPrompt("");
+        lastAutoDescSigRef.current = "";
+        lastAutoLogoPromptSigRef.current = "";
+        manuallyEditedFieldsRef.current.clear();
+        setCurrentStep("basics");
+      }
     } catch (err: any) {
       const errDetail = err.response?.data?.detail;
       if (errDetail && errDetail.errors) {
         const firstKey = Object.keys(errDetail.errors)[0];
         setFormError(`${firstKey.replace("_", " ")}: ${errDetail.errors[firstKey]}`);
+      } else if (errDetail && typeof errDetail === "object" && errDetail.message) {
+        setFormError(errDetail.message);
       } else {
         setFormError(err.response?.data?.detail || err.message || "Failed to complete Brand Kit.");
       }
@@ -1123,12 +1294,13 @@ export function BrandKitRegistrationModal({
 
   if (!isOpen) return null;
 
-  // Step definitions
+  // Step definitions (6 steps including Product Photos)
   const steps: { id: StepId; label: string; icon: React.ReactNode }[] = [
     { id: "basics", label: "Basics", icon: <Store className="w-4 h-4" /> },
     { id: "logo", label: "Logo Studio", icon: <Sparkles className="w-4 h-4" /> },
     { id: "identity", label: "Brand Identity", icon: <Palette className="w-4 h-4" /> },
     { id: "audience", label: "Audience & Model", icon: <Users className="w-4 h-4" /> },
+    { id: "products", label: "Product Photos", icon: <Package className="w-4 h-4" /> },
     { id: "review", label: "Review & Save", icon: <ShieldCheck className="w-4 h-4" /> },
   ];
 
@@ -1179,54 +1351,57 @@ export function BrandKitRegistrationModal({
         </div>
       </div>
 
-        {/* Action Controls */}
+        {/* Action Controls (Only allow draft/skip in onboarding modal overlay, never on dedicated /brand page) */}
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={handleSaveDraft}
-            disabled={isDraftSaving || initialLoading}
-            className="hidden sm:flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition-colors disabled:opacity-50"
-            title="Save draft progress"
-          >
-            {isDraftSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin text-brand-pink" /> : <Save className="w-3.5 h-3.5" />}
-            <span>Save Draft</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleSkipToDashboard}
-            disabled={isDraftSaving}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-xs font-semibold text-white hover:border-white/30 transition-all cursor-pointer"
-            title="Skip for now and continue to dashboard"
-          >
-            <span>Skip for Now</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
-
           {isModal && (
-            <button
-              type="button"
-              onClick={onClose}
-              className="w-9 h-9 rounded-full bg-white/5 border border-white/10 hover:bg-white/15 flex items-center justify-center text-text-muted hover:text-white transition-colors"
-              title="Dismiss"
-              aria-label="Dismiss"
-            >
-              <X className="w-4 h-4" />
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={handleSaveDraft}
+                disabled={isDraftSaving || initialLoading}
+                className="hidden sm:flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition-colors disabled:opacity-50"
+                title="Save draft progress"
+              >
+                {isDraftSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin text-brand-pink" /> : <Save className="w-3.5 h-3.5" />}
+                <span>Save Draft</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleSkipToDashboard}
+                disabled={isDraftSaving}
+                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-xs font-semibold text-white hover:border-white/30 transition-all cursor-pointer"
+                title="Skip for now and continue to dashboard"
+              >
+                <span>Skip for Now</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+
+              <button
+                type="button"
+                onClick={onClose}
+                className="w-9 h-9 rounded-full bg-white/5 border border-white/10 hover:bg-white/15 flex items-center justify-center text-text-muted hover:text-white transition-colors"
+                title="Dismiss"
+                aria-label="Dismiss"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </>
           )}
         </div>
       </div>
 
-      {/* STEP TABS / STEPPER (Image 2 style) */}
-      <div className="grid grid-cols-5 gap-1.5 sm:gap-2 p-1.5 rounded-2xl bg-[#071023] border border-white/10 shrink-0">
+      {/* STEP TABS / STEPPER */}
+      <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5 sm:gap-2 p-1.5 rounded-2xl bg-[#071023] border border-white/10 shrink-0">
         {steps.map((st, idx) => {
           const isActive = currentStep === st.id;
           const isDone = idx < currentStepIndex;
           const isStepValid = [
-            Boolean(businessName.trim() && businessCategory.trim()),
+            Boolean(businessName.trim().length >= 2 && businessCategory.trim() && businessDescription.trim().length >= 5),
             Boolean(logoUrl.trim()),
-            Boolean(selectedFont && colors.primary && selectedTone),
-            Boolean(businessType && businessModel),
+            Boolean(selectedFont.trim() && colors.primary.trim() && colors.secondary.trim() && colors.accent.trim() && selectedTone.trim()),
+            Boolean(businessType.trim() && businessModel.trim() && sellingModel.trim() && selectedAgeGroup.trim() && selectedCustomerType.trim() && selectedLocationFocus.trim()),
+            Boolean(productImages.length > 0),
             true,
           ];
           const canAdvance = isStepValid[currentStepIndex];
@@ -1284,7 +1459,7 @@ export function BrandKitRegistrationModal({
           <div className="flex items-center gap-2 text-xs sm:text-sm">
             <span className="text-emerald-400 font-semibold flex items-center gap-1.5">
               <CheckCircle2 className="w-3.5 h-3.5" />
-              {currentProgress.completedSections.length} of 4 completed
+              {currentProgress.completedSections.length} of {currentProgress.sections.length} completed
             </span>
             {currentProgress.pendingSections.length > 0 && (
               <span className="text-slate-400">
@@ -1529,17 +1704,17 @@ export function BrandKitRegistrationModal({
                       type="button"
                       onClick={() => handleAnalyzeWebsite(website, true)}
                       disabled={websiteAnalysisLoading || !website.trim()}
-                      className="w-full sm:w-auto justify-center h-11 sm:h-12 px-4 sm:px-5 rounded-xl bg-gradient-to-b from-[#2F1262] to-[#000000] hover:from-[#3a167d] hover:to-[#080312] border border-[#4c1d95]/70 text-xs font-semibold text-white transition-all flex items-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-40 shadow-[0_4px_16px_rgba(47,18,98,0.4)]"
+                      className="w-full sm:w-auto justify-center h-11 sm:h-12 px-5 sm:px-6 rounded-xl bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] via-[#be32ff] to-[#7d36fa] hover:opacity-95 text-xs sm:text-sm font-semibold text-white transition-all flex items-center gap-1.5 shrink-0 cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed shadow-[0_4px_20px_rgba(240,68,155,0.35)] border-0"
                       title="Fetch business details from website"
                     >
                       {websiteAnalysisLoading ? (
                         <>
-                          <Loader2 className="w-3.5 h-3.5 animate-spin text-[#b18cf8]" />
+                          <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />
                           <span>Fetching...</span>
                         </>
                       ) : (
                         <>
-                          <Sparkles className="w-3.5 h-3.5 text-[#b18cf8]" />
+                          <Sparkles className="w-3.5 h-3.5 text-white" />
                           <span>Auto-fill</span>
                         </>
                       )}
@@ -1586,7 +1761,7 @@ export function BrandKitRegistrationModal({
 
                 {/* Business Description */}
                 <div className="space-y-2.5">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <label htmlFor="modal-desc" className="text-base sm:text-lg font-medium text-slate-200">
                       Business Description
                     </label>
@@ -1599,21 +1774,44 @@ export function BrandKitRegistrationModal({
                       size="sm"
                       tooltip="Speak business description (English/Hindi)"
                     />
+                    <button
+                      type="button"
+                      disabled={descGenerating || businessName.trim().length < 2}
+                      onClick={() => handleGenerateAiDescription(true)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/35 text-[11px] font-semibold text-purple-200 transition-all disabled:opacity-45 cursor-pointer"
+                      title="Generate or rewrite description using AI from your business details"
+                    >
+                      {descGenerating ? (
+                        <>
+                          <Loader2 className="w-3 h-3 animate-spin text-brand-pink" />
+                          <span>Writing with AI...</span>
+                        </>
+                      ) : (
+                        <>
+                          <Sparkles className="w-3 h-3 text-brand-pink" />
+                          <span>{businessDescription.trim() ? "Regenerate with AI" : "Generate with AI"}</span>
+                        </>
+                      )}
+                    </button>
                     <span className="text-[11px] text-text-muted ml-auto">
-                      {businessDescription.length}/500 chars (min 5)
+                      {businessDescription.length}/1000 chars (min 5)
                     </span>
                   </div>
                   <div className="relative">
                     <textarea
                       id="modal-desc"
-                      rows={4}
-                      maxLength={500}
+                      rows={5}
+                      maxLength={1000}
                       value={businessDescription}
                       onChange={(e) => {
                         setBusinessDescription(e.target.value);
                         manuallyEditedFieldsRef.current.add("businessDescription");
                       }}
-                      placeholder="Your business description"
+                      placeholder={
+                        descGenerating
+                          ? "AI is crafting your business description from your details above..."
+                          : "AI will auto-craft a description from your details above — or type your own"
+                      }
                       className="w-full p-3.5 sm:p-4 rounded-xl border border-white/15 bg-[#080B17] text-sm text-white placeholder:text-text-muted/60 focus:outline-none focus:ring-2 focus:ring-brand-purple leading-relaxed"
                     />
                     
@@ -1623,20 +1821,23 @@ export function BrandKitRegistrationModal({
 
               {/* Navigation button */}
               <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-                <button
-                  type="button"
-                  onClick={handleSkipToDashboard}
-                  className="w-full sm:w-auto px-6 h-12 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
-                >
-                  <span>Skip for Now &amp; Go to Dashboard</span>
-                </button>
+                {isModal ? (
+                  <button
+                    type="button"
+                    onClick={handleSkipToDashboard}
+                    className="w-full sm:w-auto px-6 h-12 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                  >
+                    <span>Skip for Now &amp; Go to Dashboard</span>
+                  </button>
+                ) : <div />}
 
                 <button
                   type="button"
                   onClick={() => {
-                    const effective = businessName.trim() || existingBusiness?.name || existingBrand?.business_name || "My Brand";
-                    if (!businessName.trim()) {
-                      setBusinessName(effective);
+                    const err = validateStep("basics");
+                    if (err) {
+                      setFormError(err);
+                      return;
                     }
                     setFormError(null);
                     setCurrentStep("logo");
@@ -1876,23 +2077,49 @@ export function BrandKitRegistrationModal({
                       </div>
                     </div>
 
-                    {/* 2. Visual Prompt & Guidance */}
+                    {/* 2. Visual Prompt & Guidance (Auto-crafted by AI + editable) */}
                     <div className="space-y-2">
-                      <div className="flex items-center gap-2.5">
+                      <div className="flex flex-wrap items-center gap-2.5">
                         <div className="w-8 h-8 rounded-xl bg-[#261720] border border-[#f0449b]/25 flex items-center justify-center shrink-0 shadow-sm">
                           <StoreGradientIcon className="w-4 h-4" />
                         </div>
                         <label htmlFor="ai-prompt-input" className="text-base sm:text-lg font-normal text-slate-200">
-                          Visual Theme or Symbol Preference <span className="text-xs sm:text-sm text-text-muted">(Optional)</span>
+                          Visual Theme or Symbol Preference <span className="text-xs sm:text-sm text-text-muted">(AI Auto / Editable)</span>
                         </label>
+                        <button
+                          type="button"
+                          disabled={logoPromptGenerating || businessName.trim().length < 2}
+                          onClick={() => handleGenerateAiLogoPrompt(true)}
+                          className="ml-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/15 hover:bg-purple-500/25 border border-purple-400/35 text-[11px] font-semibold text-purple-200 transition-all disabled:opacity-45 cursor-pointer"
+                          title="Auto-craft a visual logo prompt using AI from your business details"
+                        >
+                          {logoPromptGenerating ? (
+                            <>
+                              <Loader2 className="w-3 h-3 animate-spin text-brand-pink" />
+                              <span>Crafting Prompt...</span>
+                            </>
+                          ) : (
+                            <>
+                              <Sparkles className="w-3 h-3 text-brand-pink" />
+                              <span>{aiPrompt.trim() ? "Regenerate Prompt" : "Auto-Craft Prompt"}</span>
+                            </>
+                          )}
+                        </button>
                       </div>
-                      <input
+                      <textarea
                         id="ai-prompt-input"
-                        type="text"
+                        rows={3}
                         value={aiPrompt}
-                        onChange={(e) => setAiPrompt(e.target.value)}
-                        placeholder="e.g. Diamond crown emblem, falcon wing, interlocking golden monogram, sleek geometric polygon"
-                        className="w-full h-12 px-3.5 rounded-xl border border-white/15 bg-[#080B17] text-sm sm:text-base text-white placeholder:text-text-muted/60 focus:outline-none focus:ring-2 focus:ring-brand-purple"
+                        onChange={(e) => {
+                          setAiPrompt(e.target.value);
+                          manuallyEditedFieldsRef.current.add("aiPrompt");
+                        }}
+                        placeholder={
+                          logoPromptGenerating
+                            ? "AI is designing a tailored logo visual concept from your business details..."
+                            : "AI will craft a logo concept automatically from your brand details — or type your own idea"
+                        }
+                        className="w-full p-3.5 rounded-xl border border-white/15 bg-[#080B17] text-sm sm:text-base text-white placeholder:text-text-muted/60 focus:outline-none focus:ring-2 focus:ring-brand-purple leading-relaxed"
                       />
                     </div>
 
@@ -2043,17 +2270,24 @@ export function BrandKitRegistrationModal({
                 </button>
 
                 <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
-                  <button
-                    type="button"
-                    onClick={handleSkipToDashboard}
-                    className="flex-1 sm:flex-initial px-5 h-12 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
-                  >
-                    Skip for Now
-                  </button>
+                  {isModal && (
+                    <button
+                      type="button"
+                      onClick={handleSkipToDashboard}
+                      className="flex-1 sm:flex-initial px-5 h-12 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                    >
+                      Skip for Now
+                    </button>
+                  )}
 
                   <button
                     type="button"
                     onClick={() => {
+                      const err = validateStep("logo");
+                      if (err) {
+                        setFormError(err);
+                        return;
+                      }
                       setFormError(null);
                       setCurrentStep("identity");
                     }}
@@ -2195,17 +2429,24 @@ export function BrandKitRegistrationModal({
                 </button>
 
                 <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
-                  <button
-                    type="button"
-                    onClick={handleSkipToDashboard}
-                    className="flex-1 sm:flex-initial px-5 h-10 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
-                  >
-                    Skip for Now
-                  </button>
+                  {isModal && (
+                    <button
+                      type="button"
+                      onClick={handleSkipToDashboard}
+                      className="flex-1 sm:flex-initial px-5 h-10 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                    >
+                      Skip for Now
+                    </button>
+                  )}
 
                   <button
                     type="button"
                     onClick={() => {
+                      const err = validateStep("identity");
+                      if (err) {
+                        setFormError(err);
+                        return;
+                      }
                       setFormError(null);
                       setCurrentStep("audience");
                     }}
@@ -2450,19 +2691,26 @@ export function BrandKitRegistrationModal({
                 </button>
 
                 <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
-                  <button
-                    type="button"
-                    onClick={handleSkipToDashboard}
-                    className="flex-1 sm:flex-initial px-5 h-10 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
-                  >
-                    Skip for Now
-                  </button>
+                  {isModal && (
+                    <button
+                      type="button"
+                      onClick={handleSkipToDashboard}
+                      className="flex-1 sm:flex-initial px-5 h-10 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                    >
+                      Skip for Now
+                    </button>
+                  )}
 
                   <button
                     type="button"
                     onClick={() => {
+                      const err = validateStep("audience");
+                      if (err) {
+                        setFormError(err);
+                        return;
+                      }
                       setFormError(null);
-                      setCurrentStep("review");
+                      setCurrentStep("products");
                     }}
                     className="flex-1 sm:flex-initial px-6 h-10 rounded-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] via-[#be32ff] to-[#7d36fa] text-white font-medium text-xs sm:text-sm flex items-center justify-center gap-2 hover:opacity-95 shadow-[0_4px_20px_rgba(240,68,155,0.35)] transition-all cursor-pointer"
                   >
@@ -2475,7 +2723,154 @@ export function BrandKitRegistrationModal({
           )}
 
           {/* ========================================================================= */}
-          {/* STEP 5: REVIEW & SAVE                                                     */}
+          {/* STEP 5: PRODUCT PHOTOS                                                    */}
+          {/* ========================================================================= */}
+          {currentStep === "products" && (
+            <div className="space-y-5 animate-in fade-in duration-200">
+              <div className="p-4 sm:p-8 rounded-2xl sm:rounded-3xl bg-[#0E1122]/90 border border-white/10 shadow-xl space-y-6">
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/5">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#be32ff]/20 to-[#f0449b]/20 border border-[#be32ff]/30 flex items-center justify-center shrink-0">
+                      <Package className="w-5 h-5 text-[#be32ff]" />
+                    </div>
+                    <div>
+                      <h2 className="text-lg sm:text-xl font-semibold text-white">
+                        Upload Product Images <span className="text-brand-pink">*</span>
+                      </h2>
+                      <p className="text-xs text-slate-400">
+                        Add high-quality photos of your products (upload as many as you want). Used across AI Posts, Reels, and your Brand Card.
+                      </p>
+                    </div>
+                  </div>
+                  <span className="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs text-slate-300">
+                    {productImages.length} uploaded
+                  </span>
+                </div>
+
+                {/* Upload Dropzone */}
+                <input
+                  ref={productImgInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/jpg"
+                  multiple
+                  onChange={handleProductImagesUpload}
+                  className="hidden"
+                />
+
+                <div
+                  onClick={() => !productImgUploading && productImgInputRef.current?.click()}
+                  className="rounded-2xl border-2 border-dashed p-6 sm:p-8 text-center transition-all flex flex-col items-center justify-center gap-3 border-purple-500/40 bg-[#080B17]/80 hover:border-pink-400/70 hover:bg-purple-500/5 cursor-pointer"
+                >
+                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#be32ff]/25 to-[#f0449b]/25 border border-purple-400/30 flex items-center justify-center">
+                    {productImgUploading ? (
+                      <Loader2 className="w-6 h-6 text-brand-pink animate-spin" />
+                    ) : (
+                      <ImagePlus className="w-6 h-6 text-brand-pink" />
+                    )}
+                  </div>
+                  <div className="space-y-1">
+                    <p className="text-sm font-semibold text-white">
+                      {productImgUploading
+                        ? "Uploading product photos..."
+                        : "Click to upload product photos"}
+                    </p>
+                    <p className="text-xs text-slate-400">
+                      JPG, PNG, or WEBP up to 5MB each (you can select multiple images)
+                    </p>
+                  </div>
+                  {!productImgUploading && (
+                    <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white/10 text-xs font-medium text-white">
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Choose Product Images</span>
+                    </span>
+                  )}
+                </div>
+
+                {/* Uploaded Product Images Grid */}
+                {productImages.length > 0 && (
+                  <div className="space-y-2.5">
+                    <span className="text-xs font-semibold text-slate-300 block">
+                      Uploaded Product Gallery ({productImages.length})
+                    </span>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                      {productImages.map((imgUrl, idx) => (
+                        <div
+                          key={`${imgUrl}-${idx}`}
+                          className="group relative aspect-square rounded-2xl bg-[#070913] border border-white/15 overflow-hidden flex items-center justify-center p-1.5"
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={getDisplayLogoUrl(imgUrl)}
+                            alt={`Product ${idx + 1}`}
+                            className="w-full h-full object-cover rounded-xl"
+                          />
+                          <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/75 text-[10px] font-semibold text-white border border-white/15">
+                            #{idx + 1}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={(ev) => {
+                              ev.stopPropagation();
+                              handleRemoveProductImage(idx);
+                            }}
+                            aria-label={`Remove product image ${idx + 1}`}
+                            className="absolute top-2 right-2 w-7 h-7 rounded-full bg-red-600/90 hover:bg-red-500 text-white flex items-center justify-center shadow-md opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Navigation buttons */}
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={() => setCurrentStep("audience")}
+                  className="w-full sm:w-auto px-5 h-10 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  <span>Back to Audience</span>
+                </button>
+
+                <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
+                  {isModal && (
+                    <button
+                      type="button"
+                      onClick={handleSkipToDashboard}
+                      className="flex-1 sm:flex-initial px-5 h-10 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                    >
+                      Skip for Now
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    disabled={productImgUploading}
+                    onClick={() => {
+                      const err = validateStep("products");
+                      if (err) {
+                        setFormError(err);
+                        return;
+                      }
+                      setFormError(null);
+                      setCurrentStep("review");
+                    }}
+                    className="flex-1 sm:flex-initial px-6 h-10 rounded-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] via-[#be32ff] to-[#7d36fa] text-white font-medium text-xs sm:text-sm flex items-center justify-center gap-2 hover:opacity-95 shadow-[0_4px_20px_rgba(240,68,155,0.35)] transition-all disabled:opacity-50 cursor-pointer"
+                  >
+                    <span>Continue to Review</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ========================================================================= */}
+          {/* STEP 6: REVIEW & SAVE                                                     */}
           {/* ========================================================================= */}
           {currentStep === "review" && (
             <div className="space-y-5 animate-in fade-in duration-200">
@@ -2562,9 +2957,33 @@ export function BrandKitRegistrationModal({
                     Business Description
                   </span>
                   <p className="text-slate-300 text-xs sm:text-sm font-normal leading-relaxed">
-                    {businessDescription.trim() || "Lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat."}
+                    {businessDescription.trim() || "No description provided."}
                   </p>
                 </div>
+
+                {/* Product Photos Summary */}
+                {productImages.length > 0 && (
+                  <div className="pt-3 border-t border-white/5 space-y-2.5">
+                    <span className="text-xs sm:text-sm text-slate-400 font-normal block">
+                      Uploaded Product Photos ({productImages.length})
+                    </span>
+                    <div className="flex flex-wrap gap-2.5">
+                      {productImages.map((imgUrl, idx) => (
+                        <div
+                          key={`review-prod-${idx}`}
+                          className="w-16 h-16 rounded-xl bg-[#070913] border border-white/15 overflow-hidden shrink-0"
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={getDisplayLogoUrl(imgUrl)}
+                            alt={`Product ${idx + 1}`}
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
 
               {/* CARD 2: BRAND KIT COMPLETION (Image 2) */}
@@ -2579,13 +2998,14 @@ export function BrandKitRegistrationModal({
                   </span>
                 </div>
 
-                {/* 5 Milestones row with solid green filled icons (Image 1) */}
+                {/* 6 Milestones row with solid green filled icons */}
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                   {[
                     { id: "basics", name: "Basics" },
                     { id: "logo", name: "Logo Studio" },
                     { id: "identity", name: "Brand Identity" },
                     { id: "audience", name: "Audience & Model" },
+                    { id: "products", name: "Product Photos" },
                     { id: "review", name: "Review & Save" },
                   ].map((m) => (
                     <div key={m.id} className="flex items-center gap-2">
@@ -2615,21 +3035,23 @@ export function BrandKitRegistrationModal({
               <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
                 <button
                   type="button"
-                  onClick={() => setCurrentStep("audience")}
+                  onClick={() => setCurrentStep("products")}
                   className="w-full sm:w-auto px-6 h-11 sm:h-12 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs sm:text-sm font-normal flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
                   <ArrowLeft className="w-4 h-4" />
-                  <span>Back to basic</span>
+                  <span>Back to Product Photos</span>
                 </button>
 
                 <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
-                  <button
-                    type="button"
-                    onClick={handleSkipToDashboard}
-                    className="flex-1 sm:flex-initial px-6 h-11 sm:h-12 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs sm:text-sm font-normal transition-colors cursor-pointer"
-                  >
-                    Skip for Now
-                  </button>
+                  {isModal && (
+                    <button
+                      type="button"
+                      onClick={handleSkipToDashboard}
+                      className="flex-1 sm:flex-initial px-6 h-11 sm:h-12 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300 hover:text-white text-xs sm:text-sm font-normal transition-colors cursor-pointer"
+                    >
+                      Skip for Now
+                    </button>
+                  )}
 
                   <button
                     type="button"
@@ -2640,11 +3062,11 @@ export function BrandKitRegistrationModal({
                     {isSubmitting ? (
                       <>
                         <Loader2 className="w-4 h-4 animate-spin text-white" />
-                        <span>Saving...</span>
+                        <span>Creating Brand Card...</span>
                       </>
                     ) : (
                       <>
-                        <span>Continue</span>
+                        <span>{existingBrand && !forceNew ? "Save Changes" : "Create Brand Card"}</span>
                         <ArrowRight className="w-4 h-4" />
                       </>
                     )}
@@ -2714,8 +3136,14 @@ export function BrandKitRegistrationModal({
   // If used as modal overlay
   if (isModal) {
     return (
-      <div className="fixed inset-0 z-50 overflow-y-auto bg-black/80 backdrop-blur-md flex items-start sm:items-center justify-center p-2.5 sm:p-6 animate-in fade-in duration-300">
-        <div className="relative w-full max-w-4xl max-h-[94dvh] sm:max-h-[92vh] overflow-y-auto rounded-2xl sm:rounded-3xl bg-[#090A15] border border-white/15 p-3.5 sm:p-8 shadow-2xl custom-scrollbar">
+      <div
+        data-lenis-prevent
+        className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-black/80 backdrop-blur-md flex items-start sm:items-center justify-center p-2.5 sm:p-6 animate-in fade-in duration-300"
+      >
+        <div
+          data-lenis-prevent
+          className="relative w-full max-w-4xl max-h-[94dvh] sm:max-h-[92vh] overflow-y-auto overscroll-contain rounded-2xl sm:rounded-3xl bg-[#090A15] border border-white/15 p-3.5 sm:p-8 shadow-2xl custom-scrollbar"
+        >
           {content}
         </div>
       </div>

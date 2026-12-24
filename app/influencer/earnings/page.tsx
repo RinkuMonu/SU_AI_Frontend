@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import api from "@/lib/api";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { useSiteTheme } from "@/components/theme/SiteThemeToggle";
 
 interface EarningRow {
   id: string;
@@ -49,6 +50,7 @@ type Timeframe = "7D" | "30D" | "3M" | "1Y";
 
 export default function InfluencerEarningsPage() {
   const { user } = useAuth();
+  const { siteDark } = useSiteTheme();
   const [earnings, setEarnings] = useState<EarningRow[]>([]);
   const [cashfreeTxs, setCashfreeTxs] = useState<CashfreeTxRow[]>([]);
   const [summary, setSummary] = useState({
@@ -374,7 +376,7 @@ export default function InfluencerEarningsPage() {
                   y1={y}
                   x2="500"
                   y2={y}
-                  stroke="rgba(255,255,255,0.06)"
+                  stroke={siteDark ? "rgba(255,255,255,0.06)" : "rgba(15,23,42,0.08)"}
                   strokeDasharray="4 4"
                 />
               ))}
@@ -517,7 +519,7 @@ export default function InfluencerEarningsPage() {
               <div className="pt-1.5">
                 <Link
                   href="/influencer/opportunities"
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white text-[#2e1065] hover:bg-purple-50 text-xs font-bold shadow transition"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-purple-600 text-white hover:bg-purple-700 dark:bg-white dark:text-[#2e1065] dark:hover:bg-purple-50 text-xs font-bold shadow transition"
                 >
                   Explore Opportunities
                   <ArrowRight className="w-3.5 h-3.5" />

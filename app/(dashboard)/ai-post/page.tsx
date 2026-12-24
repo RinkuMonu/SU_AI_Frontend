@@ -1,6 +1,9 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
+import { generatePost } from '@/services/content.service';
+import { PromptImagePinPicker, PinnedPromptImage } from '@/components/ai/PromptImagePinPicker';
+import { resolveImageUrl } from '@/lib/imageUtils';
 import {
   Wand2,
   Sparkles,
@@ -18,6 +21,9 @@ import {
   X,
   Trash2,
   Loader2,
+  AlertCircle,
+  Copy,
+  Check,
 } from 'lucide-react';
 
 interface PostHistoryItem {
@@ -25,10 +31,14 @@ interface PostHistoryItem {
   prompt: string;
   aspectRatio: '1:1' | '9:16' | '16:9';
   imageUrl: string;
+  headline?: string;
+  caption?: string;
+  hashtags?: string[];
   createdAt: string;
 }
 
 const HISTORY_KEY = 'dhandagrow_ai_post_history';
+const LEGACY_MOCK_URL = 'photo-1523381210434-271e8be1f52b';
 
 const RATIOS = [
   { id: '1:1', label: 'Square', sub: '(1:1)', icon: Square },
@@ -40,8 +50,16 @@ export default function AiPostMakerPage() {
   const [prompt, setPrompt] = useState('');
   const [selectedStyle, setSelectedStyle] = useState<string>('Modern');
   const [aspectRatio, setAspectRatio] = useState<'1:1' | '9:16' | '16:9'>('1:1');
+  const [pinnedImages, setPinnedImages] = useState<PinnedPromptImage[]>([]);
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedPost, setGeneratedPost] = useState<string | null>(null);
+  const [generatedMeta, setGeneratedMeta] = useState<{
+    headline?: string;
+    caption?: string;
+    hashtags?: string[];
+  } | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [copiedCaption, setCopiedCaption] = useState(false);
   const [history, setHistory] = useState<PostHistoryItem[]>([]);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const promptRef = useRef<HTMLTextAreaElement>(null);
@@ -49,7 +67,18 @@ export default function AiPostMakerPage() {
   useEffect(() => {
     try {
       const saved = localStorage.getItem(HISTORY_KEY);
-      if (saved) setHistory(JSON.parse(saved));
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          const cleaned = parsed.filter(
+            (item: PostHistoryItem) => item?.imageUrl && !item.imageUrl.includes(LEGACY_MOCK_URL)
+          );
+          setHistory(cleaned);
+          if (cleaned.length !== parsed.length) {
+            localStorage.setItem(HISTORY_KEY, JSON.stringify(cleaned));
+          }
+        }
+      }
     } catch {}
   }, []);
 
@@ -59,43 +88,118 @@ export default function AiPostMakerPage() {
 
   const handleReset = () => {
     setPrompt('');
+    setPinnedImages([]);
     setSelectedStyle('Modern');
     setAspectRatio('1:1');
     setGeneratedPost(null);
+    setGeneratedMeta(null);
+    setErrorMsg(null);
   };
 
   const handleGenerate = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
+    const typedPrompt = prompt.trim();
     const activePrompt =
-      prompt.trim() || 'Create a stylish post for new summer collection with a 20% discount and modern typography.';
-    if (!prompt.trim()) {
-      setPrompt(activePrompt);
+      typedPrompt ||
+      (pinnedImages.length > 0
+        ? 'Create a high-converting luxury social media commercial post showcasing the pinned product image.'
+        : '');
+    if (!activePrompt) {
+      setErrorMsg('Please enter a prompt or pin an image describing the post you want to generate.');
+      promptRef.current?.focus();
+      return;
     }
+
     setIsGenerating(true);
-    setTimeout(() => {
-      const url = 'https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=900&q=80';
-      setGeneratedPost(url);
-      setIsGenerating(false);
+    setErrorMsg(null);
+
+    try {
+      const pinnedUrls = pinnedImages.map((p) => p.url).filter(Boolean);
+      const pinnedBrand = pinnedImages.find((p) => p.brandKitId);
+      const res = await generatePost({
+        product_id: '',
+        product_name: pinnedBrand?.brandName || undefined,
+        category: pinnedBrand?.brandCategory || undefined,
+        platform: 'instagram',
+        objective: 'brand_awareness',
+        content_type: 'post',
+        language: 'auto',
+        aspect_ratio: aspectRatio,
+        use_brand_kit: Boolean(pinnedBrand?.brandKitId),
+        brand_kit_id: pinnedBrand?.brandKitId || undefined,
+        brand_name: pinnedBrand?.brandName || undefined,
+        brand_colors: pinnedBrand?.brandColors || undefined,
+        brand_font: pinnedBrand?.brandFont || undefined,
+        brand_tone: pinnedBrand?.brandTone || undefined,
+        logo_url: pinnedBrand?.brandLogoUrl || undefined,
+        reference_images: pinnedUrls,
+        product_images: pinnedUrls,
+        additional_instruction:
+          pinnedBrand?.brandDescription && typedPrompt.length < 60
+            ? `${activePrompt} (Brand context: ${pinnedBrand.brandDescription})`
+            : activePrompt,
+      });
+
+      const resolvedUrl = resolveImageUrl(res?.image_url, activePrompt);
+      setGeneratedPost(resolvedUrl);
+      setGeneratedMeta({
+        headline: res?.headline,
+        caption: res?.caption,
+        hashtags: Array.isArray(res?.hashtags) ? res.hashtags : [],
+      });
+
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('credit-update'));
+      }
+
       const newItem: PostHistoryItem = {
-        id: Date.now().toString(),
+        id: res?.id || res?._id || Date.now().toString(),
         prompt: activePrompt,
         aspectRatio,
-        imageUrl: url,
+        imageUrl: resolvedUrl,
+        headline: res?.headline,
+        caption: res?.caption,
+        hashtags: Array.isArray(res?.hashtags) ? res.hashtags : [],
         createdAt: new Date().toLocaleString(),
       };
       setHistory((prev) => {
-        const updated = [newItem, ...prev].slice(0, 20);
+        const updated = [newItem, ...prev.filter((h) => h.id !== newItem.id)].slice(0, 20);
         try { localStorage.setItem(HISTORY_KEY, JSON.stringify(updated)); } catch {}
         return updated;
       });
-    }, 1000);
+    } catch (err: any) {
+      if (err?.response?.status === 402 && typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('insufficient-credits', { detail: { action: 'ai_post' } }));
+      }
+      const detail = err?.response?.data?.detail || err?.message || 'Failed to generate AI post. Please try again.';
+      setErrorMsg(typeof detail === 'string' ? detail : JSON.stringify(detail));
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  const handleCopyCaption = async () => {
+    if (!generatedMeta) return;
+    const tags = (generatedMeta.hashtags || []).join(' ');
+    const fullText = [generatedMeta.headline, generatedMeta.caption, tags].filter(Boolean).join('\n\n');
+    try {
+      await navigator.clipboard.writeText(fullText);
+      setCopiedCaption(true);
+      setTimeout(() => setCopiedCaption(false), 2000);
+    } catch {}
   };
 
   const handleDownload = async () => {
     if (!generatedPost) return;
     try {
       const response = await fetch(generatedPost);
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
       const blob = await response.blob();
+      if (blob.type && !blob.type.startsWith('image/')) {
+        throw new Error(`Invalid content type: ${blob.type}`);
+      }
       const blobUrl = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = blobUrl;
@@ -168,17 +272,30 @@ export default function AiPostMakerPage() {
                 <textarea
                   ref={promptRef}
                   value={prompt}
-                  onChange={(e) => setPrompt(e.target.value.slice(0, 500))}
+                  onChange={(e) => {
+                    setPrompt(e.target.value.slice(0, 2000));
+                    if (errorMsg) setErrorMsg(null);
+                  }}
                   rows={5}
-                  placeholder="e.g. Create a stylish post for new summer collection with a 20% discount..."
+                  maxLength={2000}
+                  placeholder="Pin a Brand photo or upload below, then write your prompt in Hindi, Hinglish, or English..."
                   className="w-full bg-transparent text-xs sm:text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:outline-none resize-none"
                 />
+                <div className="pt-2 border-t border-slate-200/70 dark:border-white/10">
+                  <PromptImagePinPicker
+                    pinnedImages={pinnedImages}
+                    onChange={setPinnedImages}
+                    maxImages={5}
+                    disabled={isGenerating}
+                    helperText="Pin up to 5 Brand or uploaded photos • Hindi/Hinglish/English"
+                  />
+                </div>
                 <div className="flex items-center justify-between text-[11px] text-slate-400 pt-1">
                   <span className="flex items-center gap-1.5">
                     <Lightbulb className="w-3.5 h-3.5 text-amber-500" />
                     Get creative with product, offers or festival themes!
                   </span>
-                  <span>{prompt.length} / 500</span>
+                  <span>{prompt.length} / 2000</span>
                 </div>
               </div>
             </div>
@@ -216,6 +333,13 @@ export default function AiPostMakerPage() {
               </div>
             </div>
           </div>
+
+          {errorMsg && (
+            <div className="rounded-2xl bg-red-500/10 border border-red-500/30 px-4 py-3 text-xs sm:text-sm text-red-600 dark:text-red-300 flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{errorMsg}</span>
+            </div>
+          )}
 
           {/* Bottom CTA Row */}
           <div className="flex flex-wrap items-center gap-3">
@@ -267,8 +391,16 @@ export default function AiPostMakerPage() {
             </button>
           </div>
 
-          {/* Preview Canvas */}
-          <div className="relative aspect-square rounded-2xl overflow-hidden bg-gradient-to-br from-purple-100 via-white to-indigo-100 dark:from-slate-900 dark:via-purple-950/50 dark:to-slate-900 border border-purple-200/50 dark:border-white/10 flex items-center justify-center">
+          {/* Preview Canvas matching exact selected Aspect Ratio */}
+          <div
+            className={`relative rounded-2xl overflow-hidden bg-gradient-to-br from-purple-100 via-white to-indigo-100 dark:from-slate-900 dark:via-purple-950/50 dark:to-slate-900 border border-purple-200/50 dark:border-white/10 flex items-center justify-center ${
+              aspectRatio === '9:16'
+                ? 'aspect-[9/16] max-w-[300px] mx-auto'
+                : aspectRatio === '16:9'
+                ? 'aspect-video w-full'
+                : 'aspect-square w-full'
+            }`}
+          >
             {isGenerating ? (
               <div className="text-center space-y-2">
                 <Loader2 className="w-8 h-8 text-purple-500 animate-spin mx-auto" />
@@ -287,6 +419,35 @@ export default function AiPostMakerPage() {
               </div>
             )}
           </div>
+
+          {/* Generated Copy Preview */}
+          {(generatedMeta?.headline || generatedMeta?.caption) && !isGenerating && (
+            <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.03] p-3.5 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-slate-900 dark:text-white line-clamp-1">
+                  {generatedMeta.headline || 'Generated Post Copy'}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleCopyCaption}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-purple-50 dark:bg-purple-500/15 text-purple-700 dark:text-purple-200 text-[11px] font-medium cursor-pointer shrink-0"
+                >
+                  {copiedCaption ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                  <span>{copiedCaption ? 'Copied' : 'Copy Text'}</span>
+                </button>
+              </div>
+              {generatedMeta.caption && (
+                <p className="text-xs text-slate-600 dark:text-slate-300 whitespace-pre-line line-clamp-4">
+                  {generatedMeta.caption}
+                </p>
+              )}
+              {generatedMeta.hashtags && generatedMeta.hashtags.length > 0 && (
+                <p className="text-[11px] text-purple-600 dark:text-purple-300 line-clamp-2">
+                  {generatedMeta.hashtags.join(' ')}
+                </p>
+              )}
+            </div>
+          )}
 
           {/* Regenerate & Download */}
           <div className="grid grid-cols-2 gap-3">
@@ -330,7 +491,10 @@ export default function AiPostMakerPage() {
               </button>
             </div>
 
-            <div className="overflow-y-auto space-y-3 pr-1 flex-1">
+            <div
+              data-lenis-prevent
+              className="overflow-y-auto overscroll-contain space-y-3 pr-1 flex-1 custom-scrollbar"
+            >
               {history.length === 0 ? (
                 <div className="text-center py-10 text-xs sm:text-sm text-slate-400">
                   No posts generated yet. Create your first post to see it here!
@@ -361,6 +525,11 @@ export default function AiPostMakerPage() {
                           setPrompt(item.prompt);
                           setAspectRatio(item.aspectRatio);
                           setGeneratedPost(item.imageUrl);
+                          setGeneratedMeta({
+                            headline: item.headline,
+                            caption: item.caption,
+                            hashtags: item.hashtags,
+                          });
                           setIsHistoryOpen(false);
                         }}
                         className="px-3 py-1.5 rounded-full bg-purple-600 hover:bg-purple-500 text-white text-[11px] font-semibold cursor-pointer"

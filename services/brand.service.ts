@@ -83,6 +83,25 @@ export const uploadBrandLogo = async (file: File): Promise<string> => {
   );
 };
 
+export const uploadBrandProductImage = async (file: File): Promise<string> => {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const response = await api.post<any>("/api/v1/brands/upload-product-image", formData, {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  });
+
+  return (
+    response.data?.data?.image_url ||
+    response.data?.image_url ||
+    response.data?.data?.url ||
+    response.data?.url ||
+    ""
+  );
+};
+
 export const generateBrandLogo = async (
   data: AILogoGenerateRequest
 ): Promise<AILogoGenerateResponse> => {
@@ -91,5 +110,46 @@ export const generateBrandLogo = async (
     data
   );
   return response.data?.data || (response.data as any);
+};
+
+export interface AIDescriptionRequest {
+  business_name: string;
+  business_category?: string;
+  sub_category?: string;
+  business_type?: string;
+  tagline?: string;
+  website?: string;
+}
+
+export const generateBrandDescription = async (
+  data: AIDescriptionRequest
+): Promise<string> => {
+  const response = await api.post<ApiResponse<{ description?: string }>>(
+    "/api/v1/brands/generate-description",
+    data
+  );
+  return response.data?.data?.description || "";
+};
+
+export interface AILogoPromptRequest {
+  business_name: string;
+  business_category?: string;
+  sub_category?: string;
+  business_type?: string;
+  tagline?: string;
+  business_description?: string;
+  style?: string;
+  tone?: string;
+  preferred_colors?: string[];
+}
+
+export const generateBrandLogoPrompt = async (
+  data: AILogoPromptRequest
+): Promise<string> => {
+  const response = await api.post<ApiResponse<{ prompt?: string }>>(
+    "/api/v1/brands/generate-logo-prompt",
+    data
+  );
+  return response.data?.data?.prompt || "";
 };
 

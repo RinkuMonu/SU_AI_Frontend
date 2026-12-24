@@ -933,7 +933,7 @@ export default function InfluencerOpportunitiesPage() {
       >
         <DialogContent
           data-lenis-prevent
-          className="bg-[#0e0f17] border border-white/10 text-white max-w-lg max-h-[90vh] overflow-y-auto custom-scrollbar"
+          className="bg-[#0e0f17] border border-white/10 text-white max-w-lg max-h-[90vh] overflow-y-auto overscroll-contain custom-scrollbar"
         >
           {selectedBusiness && (
             <>
@@ -1050,7 +1050,7 @@ export default function InfluencerOpportunitiesPage() {
       >
         <DialogContent
           data-lenis-prevent
-          className="bg-[#0e0f17] border border-white/10 text-white max-w-lg max-h-[90vh] overflow-y-auto custom-scrollbar"
+          className="bg-[#0e0f17] border border-white/10 text-white max-w-lg max-h-[90vh] overflow-y-auto overscroll-contain custom-scrollbar"
         >
           {detailRequest && (
             <>
@@ -1157,7 +1157,7 @@ export default function InfluencerOpportunitiesPage() {
       >
         <DialogContent
           data-lenis-prevent
-          className="bg-[#0e0f17] border border-white/10 text-white max-w-md max-h-[90vh] overflow-y-auto custom-scrollbar"
+          className="bg-[#0e0f17] border border-white/10 text-white max-w-md max-h-[90vh] overflow-y-auto overscroll-contain custom-scrollbar"
         >
           <DialogHeader>
             <DialogTitle className="text-base font-bold text-white capitalize">
@@ -1261,7 +1261,7 @@ export default function InfluencerOpportunitiesPage() {
       >
         <DialogContent
           data-lenis-prevent
-          className="bg-[#0e0f17] border border-white/10 text-white max-w-lg max-h-[90vh] overflow-y-auto custom-scrollbar"
+          className="bg-[#0e0f17] border border-white/10 text-white max-w-lg max-h-[90vh] overflow-y-auto overscroll-contain custom-scrollbar"
         >
           {sendBizTarget && (
             <>

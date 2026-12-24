@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { BrandKitRegistrationModal } from "@/components/brand/BrandKitRegistrationModal";
+import { SiteThemeToggle } from "@/components/theme/SiteThemeToggle";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -4859,33 +4860,16 @@ export default function OnboardingPage() {
             "website_connect",
             "website_url",
           ].includes(currentStepObj.id)
-        ? "h-screen h-[100dvh] max-h-screen overflow-y-auto md:overflow-hidden py-1.5 sm:py-2 px-3 sm:px-6 select-none"
+        ? "h-screen h-[100dvh] max-h-screen overflow-y-auto overflow-x-hidden md:overflow-hidden py-1.5 sm:py-2 px-3 sm:px-6 select-none"
         : ["website_photos", "maps_photos", "photos"].includes(currentStepObj.id)
         ? "min-h-screen py-4 sm:py-6 px-3 sm:px-6 overflow-y-auto overflow-x-hidden"
         : "min-h-screen py-2 sm:py-3 lg:py-2.5 px-3 sm:px-6 overflow-y-auto overflow-x-hidden"
-    } bg-[#081226] text-[#ededf2] flex flex-col justify-between relative selection:bg-[#be32ff]/30 ${
+    } portal-shell portal-onboarding bg-[#081226] text-[#ededf2] flex flex-col justify-between relative overflow-x-hidden selection:bg-[#be32ff]/30 ${
       ["website_photos", "maps_photos", "photos"].includes(currentStepObj.id) ? "overflow-y-auto" : "overflow-y-auto md:overflow-hidden"
     }`}>
       {/* Top right Theme Toggle + Logout / Exit to Login button */}
       <div className="absolute top-3 right-3 sm:top-4 sm:right-6 z-50 flex items-center gap-2">
-        <button
-          type="button"
-          role="switch"
-          onClick={() => {
-            const isLight = document.documentElement.classList.toggle("light-theme");
-            try {
-              localStorage.setItem("dhandagrow_theme", isLight ? "light" : "dark");
-            } catch {}
-          }}
-          aria-label="Toggle Dark / Light Theme"
-          title="Toggle Dark / Light Theme"
-          className="relative w-12 h-6 rounded-full p-0.5 flex items-center bg-white/10 [.light-theme_&]:bg-slate-800 border border-white/20 [.light-theme_&]:border-purple-400/50 transition-all duration-300 cursor-pointer shrink-0"
-        >
-          <span className="w-5 h-5 rounded-full flex items-center justify-center shadow-md transition-transform duration-300 translate-x-0 [.light-theme_&]:translate-x-6 bg-amber-400 [.light-theme_&]:bg-purple-600 text-slate-950 [.light-theme_&]:text-white">
-            <Sun className="w-3 h-3 block [.light-theme_&]:hidden" />
-            <Moon className="w-3 h-3 hidden [.light-theme_&]:block" />
-          </span>
-        </button>
+        <SiteThemeToggle />
         <button
           type="button"
           onClick={logout}
@@ -4899,11 +4883,11 @@ export default function OnboardingPage() {
 
       {/* Background ambient lighting matching DhandaGrow dark navy & gradient accent theme (hidden on get_started & business_services for exact #081226 background) */}
       {!["get_started", "business_services", "presence", "website_url", "analyzing_site", "photos", "website_photos", "first_thing", "post_maker_pick", "post_maker_ready", "none_details", "none_brand_kit"].includes(currentStepObj.id) && (
-        <>
-          <div className="absolute -top-32 -left-32 w-[28rem] h-[28rem] bg-gradient-to-br from-[#fc9a5d]/20 via-[#f0449b]/15 to-transparent rounded-full blur-[140px] pointer-events-none" />
-          <div className="absolute top-1/3 -right-32 w-[32rem] h-[32rem] bg-gradient-to-bl from-[#be32ff]/20 via-[#7d36fa]/10 to-transparent rounded-full blur-[160px] pointer-events-none" />
-          <div className="absolute -bottom-32 left-1/4 w-[30rem] h-[30rem] bg-gradient-to-tr from-[#f0449b]/15 via-[#be32ff]/10 to-transparent rounded-full blur-[150px] pointer-events-none" />
-        </>
+        <div className="pointer-events-none fixed inset-0 overflow-hidden z-0">
+          <div className="absolute -top-32 -left-32 w-[28rem] h-[28rem] bg-gradient-to-br from-[#fc9a5d]/20 via-[#f0449b]/15 to-transparent rounded-full blur-[140px]" />
+          <div className="absolute top-1/3 -right-32 w-[32rem] h-[32rem] bg-gradient-to-bl from-[#be32ff]/20 via-[#7d36fa]/10 to-transparent rounded-full blur-[160px]" />
+          <div className="absolute -bottom-32 left-1/4 w-[30rem] h-[30rem] bg-gradient-to-tr from-[#f0449b]/15 via-[#be32ff]/10 to-transparent rounded-full blur-[150px]" />
+        </div>
       )}
 
       {/* Bottom Waves matching Designer Screen 1 */}
@@ -5049,7 +5033,7 @@ export default function OnboardingPage() {
         <div className="w-full max-w-5xl mx-auto py-3 sm:py-6 pb-8 flex flex-col justify-between min-h-[540px] sm:min-h-[580px] animate-in fade-in duration-400 relative z-10 px-3 sm:px-6">
           <div>
             {/* Top Bar: Back button + Long Gradient Progress Bar (Image 4) */}
-            <div className="flex items-center w-full mb-4 sm:mb-6">
+            <div className="flex items-center gap-3 sm:gap-4 w-full mb-4 sm:mb-6 pr-28 sm:pr-40">
               <button
                 type="button"
                 onClick={handleServicesBack}
@@ -5058,7 +5042,7 @@ export default function OnboardingPage() {
               >
                 <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
               </button>
-              <div className="flex-1 h-1.5 sm:h-2 bg-slate-800 rounded-full overflow-hidden ml-4 sm:ml-6 mr-12 sm:mr-14">
+              <div className="flex-1 h-1.5 sm:h-2 bg-slate-800 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] via-[#be32ff] to-[#7d36fa] rounded-full transition-all duration-500 shadow-[0_0_10px_rgba(240,68,155,0.5)]"
                   style={{ width: "25%" }}
@@ -5213,10 +5197,10 @@ export default function OnboardingPage() {
           SCREEN 3: WHERE DOES YOUR BUSINESS LIVE ONLINE? (Designer Screenshot 2)
       ══════════════════════════════════════════════════════════════════════ */}
       {currentStepObj.id === "presence" && (
-        <div className="w-full max-w-5xl lg:max-w-6xl mx-auto pt-2 sm:pt-4 pb-20 sm:pb-8 flex flex-col justify-start animate-in fade-in duration-400 relative z-10 px-4 sm:px-6">
+        <div className="w-full max-w-5xl lg:max-w-6xl mx-auto pt-2 sm:pt-4 pb-6 sm:pb-8 flex flex-col justify-start animate-in fade-in duration-400 relative z-10 px-1 sm:px-6">
           <div>
             {/* Top Bar: Back button + Long Gradient Progress Bar (Image 5) */}
-            <div className="flex items-center w-full mb-3 sm:mb-4">
+            <div className="flex items-center gap-3 sm:gap-4 w-full mb-3 sm:mb-4 pr-28 sm:pr-40">
               <button
                 type="button"
                 onClick={handlePresenceBack}
@@ -5225,7 +5209,7 @@ export default function OnboardingPage() {
               >
                 <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
               </button>
-              <div className="flex-1 h-1.5 sm:h-2 bg-slate-800 rounded-full overflow-hidden ml-4 sm:ml-6 mr-12 sm:mr-14">
+              <div className="flex-1 h-1.5 sm:h-2 bg-slate-800 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] via-[#be32ff] to-[#7d36fa] rounded-full transition-all duration-500 shadow-[0_0_10px_rgba(240,68,155,0.5)]"
                   style={{ width: "50%" }}
@@ -5367,7 +5351,7 @@ export default function OnboardingPage() {
         <div className="w-full max-w-4xl lg:max-w-5xl mx-auto my-auto py-2 sm:py-4 flex flex-col justify-center animate-in fade-in duration-400 relative z-10 px-4 sm:px-8">
           <div>
             {/* Top Bar: Back button + Full-width Thin Gradient Progress Bar (~35%) */}
-            <div className="flex items-center gap-3 w-full mb-4 sm:mb-6">
+            <div className="flex items-center gap-3 w-full mb-4 sm:mb-6 pr-28 sm:pr-40">
               <button
                 type="button"
                 onClick={handleSocialPlatformsBack}
@@ -5943,7 +5927,7 @@ export default function OnboardingPage() {
         <div className="w-full max-w-6xl xl:max-w-7xl mx-auto pt-1 sm:pt-2 pb-2 flex flex-col justify-start animate-in fade-in duration-400 relative z-10 px-4 sm:px-8">
           <div>
             {/* Top Bar: Back button + Thin Gradient Progress Bar (~30%) */}
-            <div className="flex items-center gap-3 w-full mb-3 sm:mb-5 pr-36 sm:pr-44">
+            <div className="flex items-center gap-3 w-full mb-3 sm:mb-5 pr-28 sm:pr-40">
               <button
                 type="button"
                 onClick={handleWebsiteUrlBack}
@@ -5997,14 +5981,14 @@ export default function OnboardingPage() {
                       }}
                       placeholder="yourwebsite.com"
                       autoComplete="url"
-                      className="w-full bg-transparent [.light-theme_&]:!bg-transparent border-none text-xs sm:text-sm focus:outline-none tracking-normal font-normal [transition:background-color_5000s_ease-in-out_0s]"
+                      className="w-full !bg-transparent border-none text-xs sm:text-sm focus:outline-none tracking-normal font-normal [transition:background-color_5000s_ease-in-out_0s]"
                       autoFocus
                     />
                     {websiteUrl && (
                       <button
                         type="button"
                         onClick={() => setWebsiteUrl("")}
-                        className="text-slate-400 hover:text-white [.light-theme_&]:text-slate-500 [.light-theme_&]:hover:text-slate-900 transition-colors p-1"
+                        className="text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors p-1"
                         aria-label="Clear input"
                       >
                         <X className="w-4 h-4" />
@@ -6040,26 +6024,26 @@ export default function OnboardingPage() {
                 </div>
 
                 {/* 3 Value Pillars with Icons (AI-Powered | Secure | Grow Faster) */}
-                <div className="grid grid-cols-3 divide-x divide-purple-900/40 pt-2.5 pb-1.5 text-left">
+                <div className="grid grid-cols-3 divide-x divide-slate-200 dark:divide-purple-900/40 pt-2.5 pb-1.5 text-left">
                   <div className="flex items-center gap-2 pr-2.5 min-w-0">
-                    <Zap className="w-4 h-4 text-[#C084FC] shrink-0" />
+                    <Zap className="w-4 h-4 text-purple-600 dark:text-[#C084FC] shrink-0" />
                     <div className="space-y-0.5 min-w-0">
-                      <p className="text-xs font-medium text-[#E9D5FF]">AI-Powered</p>
-                      <p className="text-[10px] sm:text-[11px] text-[#C084FC]/80 font-normal truncate">Fast &amp; Smart</p>
+                      <p className="text-xs font-medium text-slate-800 dark:text-[#E9D5FF]">AI-Powered</p>
+                      <p className="text-[10px] sm:text-[11px] text-purple-600 dark:text-[#C084FC]/80 font-normal truncate">Fast &amp; Smart</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2 px-2.5 min-w-0">
-                    <Shield className="w-4 h-4 text-[#C084FC] shrink-0" />
+                    <Shield className="w-4 h-4 text-purple-600 dark:text-[#C084FC] shrink-0" />
                     <div className="space-y-0.5 min-w-0">
-                      <p className="text-xs font-medium text-[#E9D5FF]">Secure</p>
-                      <p className="text-[10px] sm:text-[11px] text-[#C084FC]/80 font-normal truncate">Your data is safe</p>
+                      <p className="text-xs font-medium text-slate-800 dark:text-[#E9D5FF]">Secure</p>
+                      <p className="text-[10px] sm:text-[11px] text-purple-600 dark:text-[#C084FC]/80 font-normal truncate">Your data is safe</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2 pl-2.5 min-w-0">
-                    <TrendingUp className="w-4 h-4 text-[#C084FC] shrink-0" />
+                    <TrendingUp className="w-4 h-4 text-purple-600 dark:text-[#C084FC] shrink-0" />
                     <div className="space-y-0.5 min-w-0">
-                      <p className="text-xs font-medium text-[#E9D5FF]">Grow Faster</p>
-                      <p className="text-[10px] sm:text-[11px] text-[#C084FC]/80 font-normal truncate">With AI insights</p>
+                      <p className="text-xs font-medium text-slate-800 dark:text-[#E9D5FF]">Grow Faster</p>
+                      <p className="text-[10px] sm:text-[11px] text-purple-600 dark:text-[#C084FC]/80 font-normal truncate">With AI insights</p>
                     </div>
                   </div>
                 </div>
@@ -6080,7 +6064,7 @@ export default function OnboardingPage() {
                     disabled={!isValidWebsiteUrl(websiteUrl) || isSavingWebsite}
                     className={`w-full h-[48px] sm:h-[50px] rounded-full font-normal text-sm sm:text-base flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer shadow-lg shadow-[#be32ff]/25 ${isValidWebsiteUrl(websiteUrl) && !isSavingWebsite
                         ? "bg-gradient-to-r from-[#7d36fa] via-[#be32ff] via-[#f0449b] to-[#fc9a5d] text-white hover:brightness-110 active:scale-[0.98]"
-                        : "bg-white/15 text-white/80 border border-white/15 opacity-90 [.light-theme_&]:bg-slate-200 [.light-theme_&]:text-slate-700 [.light-theme_&]:border-slate-300 [.light-theme_&]:opacity-100 cursor-not-allowed pointer-events-none"
+                        : "bg-slate-200 text-slate-700 border border-slate-300 dark:bg-white/15 dark:text-white/80 dark:border-white/15 cursor-not-allowed pointer-events-none"
                       }`}
                   >
                     {isSavingWebsite ? (
@@ -6104,12 +6088,12 @@ export default function OnboardingPage() {
                   <img
                     src="/images/website-reading-artwork.png"
                     alt="What's your website?"
-                    className="w-full h-auto object-contain select-none pointer-events-none drop-shadow-[0_0_40px_rgba(153,54,241,0.25)] animate-in fade-in duration-500 [.light-theme_&]:hidden"
+                    className="hidden dark:block w-full h-auto object-contain select-none pointer-events-none drop-shadow-[0_0_40px_rgba(153,54,241,0.25)] animate-in fade-in duration-500"
                   />
                   <img
                     src="/images/website-reading-artwork-light.jpg"
                     alt="What's your website?"
-                    className="hidden [.light-theme_&]:block w-full h-auto object-contain mix-blend-multiply [mask-image:radial-gradient(closest-side,black_75%,transparent_100%)] select-none pointer-events-none animate-in fade-in duration-500"
+                    className="block dark:hidden w-full h-auto object-contain [mask-image:radial-gradient(closest-side,black_76%,transparent_100%)] select-none pointer-events-none animate-in fade-in duration-500"
                   />
                 </div>
               </div>
@@ -6269,17 +6253,17 @@ export default function OnboardingPage() {
           SCREEN: IS THIS YOUR BUSINESS? (Exact Reference Image 2)
       ══════════════════════════════════════════════════════════════════════ */}
       {currentStepObj.id === "business_details" && (
-        <div className="w-full max-w-6xl lg:max-w-7xl xl:max-w-[1400px] mx-auto h-full flex flex-col justify-between animate-in fade-in duration-400 relative z-10 px-4 sm:px-8 lg:px-12 xl:px-16 py-1 overflow-hidden select-none">
-          <div className="space-y-3 sm:space-y-3.5">
+        <div className="w-full max-w-6xl lg:max-w-7xl xl:max-w-[1400px] mx-auto min-h-0 flex-1 md:h-full flex flex-col justify-between animate-in fade-in duration-400 relative z-10 px-1 sm:px-8 lg:px-12 xl:px-16 py-0.5 sm:py-1 md:overflow-hidden select-none">
+          <div className="space-y-2 sm:space-y-3">
             {/* Top Header: Back button + Progress bar (~50%) */}
-            <div className="flex items-center gap-3 w-full mb-1 sm:mb-1.5">
+            <div className="flex items-center gap-2.5 sm:gap-3 w-full mb-0.5 sm:mb-1.5 pr-28 sm:pr-40">
               <button
                 type="button"
                 onClick={handleBusinessDetailsBack}
                 aria-label="Go back"
-                className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/10 hover:bg-white/15 active:scale-95 flex items-center justify-center text-white transition-all cursor-pointer shrink-0 border border-white/5"
+                className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-white/10 hover:bg-white/15 active:scale-95 flex items-center justify-center text-white transition-all cursor-pointer shrink-0 border border-white/5"
               >
-                <ArrowLeft className="w-5 h-5 text-white" />
+                <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
               </button>
               <div className="flex-1 h-2 sm:h-2.5 bg-white/10 rounded-full overflow-hidden">
                 <div
@@ -6291,32 +6275,32 @@ export default function OnboardingPage() {
 
             {/* Heading */}
             <div>
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-normal text-white tracking-tight">
+              <h1 className="text-xl sm:text-3xl lg:text-4xl font-normal text-white tracking-tight">
                 Is this your <span className="bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] bg-clip-text text-transparent font-normal">business?</span>
               </h1>
             </div>
 
             {/* Subtitle / Status Message */}
-            <div className="flex items-center gap-2 text-xs sm:text-sm text-[#be32ff] font-medium py-0.5">
-              <RotateCw className="w-4 h-4 text-[#be32ff] animate-spin shrink-0" />
+            <div className="flex items-center gap-2 text-xs sm:text-sm text-[#be32ff] font-medium">
+              <RotateCw className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#be32ff] animate-spin shrink-0" />
               <span>Still reading your website, more details filling in</span>
             </div>
 
             {/* Section Header: Business Details Badge */}
-            <div className="flex items-center gap-2.5 pt-0.5 pb-0.5">
-              <div className="w-8 h-8 rounded-lg bg-[#3a1d28] border border-[#f0449b]/30 flex items-center justify-center text-[#fc9a5d] shadow-sm">
-                <Store className="w-4 h-4 text-[#fc9a5d]" />
+            <div className="flex items-center gap-2 sm:gap-2.5 pt-0.5">
+              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-pink-50 dark:bg-[#3a1d28] border border-pink-200 dark:border-[#f0449b]/30 flex items-center justify-center text-[#f0449b] dark:text-[#fc9a5d] shadow-sm">
+                <Store className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#f0449b] dark:text-[#fc9a5d]" />
               </div>
-              <span className="text-base sm:text-lg font-bold text-white tracking-tight">
+              <span className="text-sm sm:text-lg font-bold text-white tracking-tight">
                 Business Details
               </span>
             </div>
 
-            {/* Form Fields: Broad & Clear across the page */}
-            <div className="space-y-3 sm:space-y-3.5">
+            {/* Form Fields: Broad & Clear across the page, compact on mobile */}
+            <div className="space-y-2 sm:space-y-3">
               {/* Field 1: Business Name */}
-              <div className="space-y-1.5">
-                <label htmlFor="b-name" className="text-sm sm:text-base font-medium text-neutral-200 block">
+              <div className="space-y-1 sm:space-y-1.5">
+                <label htmlFor="b-name" className="text-xs sm:text-base font-medium text-neutral-200 block">
                   Business Name
                 </label>
                 <input
@@ -6327,13 +6311,13 @@ export default function OnboardingPage() {
                     setBusinessDetails({ ...businessDetails, business_name: e.target.value })
                   }
                   placeholder="Your business name"
-                  className="w-full h-11 sm:h-12 px-4.5 rounded-xl bg-[#13192b] border border-white/10 text-white placeholder:text-neutral-500 focus:outline-none focus:border-[#be32ff] text-sm sm:text-base transition-colors"
+                  className="w-full h-10 sm:h-12 px-3.5 sm:px-4.5 rounded-xl bg-[#13192b] border border-white/10 text-white placeholder:text-neutral-500 focus:outline-none focus:border-[#be32ff] text-xs sm:text-base transition-colors"
                 />
               </div>
 
               {/* Field 2: Business Category */}
-              <div className="space-y-1.5">
-                <label htmlFor="b-category" className="text-sm sm:text-base font-medium text-neutral-200 block">
+              <div className="space-y-1 sm:space-y-1.5">
+                <label htmlFor="b-category" className="text-xs sm:text-base font-medium text-neutral-200 block">
                   Business Category
                 </label>
                 <div className="relative">
@@ -6343,7 +6327,7 @@ export default function OnboardingPage() {
                     onChange={(e) =>
                       setBusinessDetails({ ...businessDetails, category: e.target.value })
                     }
-                    className="w-full h-11 sm:h-12 px-4.5 pr-10 rounded-xl bg-[#13192b] border border-white/10 text-white focus:outline-none focus:border-[#be32ff] text-sm sm:text-base transition-colors appearance-none cursor-pointer"
+                    className="w-full h-10 sm:h-12 px-3.5 sm:px-4.5 pr-9 sm:pr-10 rounded-xl bg-[#13192b] border border-white/10 text-white focus:outline-none focus:border-[#be32ff] text-xs sm:text-base transition-colors appearance-none cursor-pointer"
                   >
                     <option value="" disabled className="bg-[#13192b] text-neutral-500">
                       Your category
@@ -6367,10 +6351,10 @@ export default function OnboardingPage() {
               </div>
 
               {/* Grid 2 Columns: Business Type + Sub - Category */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-6">
                 {/* Business Type */}
-                <div className="space-y-1.5">
-                  <label htmlFor="b-type" className="text-sm sm:text-base font-medium text-neutral-200 block">
+                <div className="space-y-1 sm:space-y-1.5">
+                  <label htmlFor="b-type" className="text-xs sm:text-base font-medium text-neutral-200 block">
                     Business Type
                   </label>
                   <div className="relative">
@@ -6385,7 +6369,7 @@ export default function OnboardingPage() {
                           business_types: val ? [val] : [],
                         });
                       }}
-                      className="w-full h-11 sm:h-12 px-4.5 pr-10 rounded-xl bg-[#13192b] border border-white/10 text-white focus:outline-none focus:border-[#be32ff] text-sm sm:text-base transition-colors appearance-none cursor-pointer"
+                      className="w-full h-10 sm:h-12 px-3.5 sm:px-4.5 pr-9 sm:pr-10 rounded-xl bg-[#13192b] border border-white/10 text-white focus:outline-none focus:border-[#be32ff] text-xs sm:text-base transition-colors appearance-none cursor-pointer"
                     >
                       <option value="" disabled className="bg-[#13192b] text-neutral-500">
                         Your business type
@@ -6411,8 +6395,8 @@ export default function OnboardingPage() {
                 </div>
 
                 {/* Sub - Category */}
-                <div className="space-y-1.5">
-                  <label htmlFor="b-subcat" className="text-sm sm:text-base font-medium text-neutral-200 block">
+                <div className="space-y-1 sm:space-y-1.5">
+                  <label htmlFor="b-subcat" className="text-xs sm:text-base font-medium text-neutral-200 block">
                     Sub - Category
                   </label>
                   <div className="relative">
@@ -6422,7 +6406,7 @@ export default function OnboardingPage() {
                       onChange={(e) =>
                         setBusinessDetails({ ...businessDetails, sub_category: e.target.value })
                       }
-                      className="w-full h-11 sm:h-12 px-4.5 pr-10 rounded-xl bg-[#13192b] border border-white/10 text-white focus:outline-none focus:border-[#be32ff] text-sm sm:text-base transition-colors appearance-none cursor-pointer"
+                      className="w-full h-10 sm:h-12 px-3.5 sm:px-4.5 pr-9 sm:pr-10 rounded-xl bg-[#13192b] border border-white/10 text-white focus:outline-none focus:border-[#be32ff] text-xs sm:text-base transition-colors appearance-none cursor-pointer"
                     >
                       <option value="" disabled className="bg-[#13192b] text-neutral-500">
                         Your sub - category
@@ -6462,8 +6446,8 @@ export default function OnboardingPage() {
               </div>
 
               {/* Field 5: City */}
-              <div className="space-y-1.5">
-                <label htmlFor="b-city" className="text-sm sm:text-base font-medium text-neutral-200 block">
+              <div className="space-y-1 sm:space-y-1.5">
+                <label htmlFor="b-city" className="text-xs sm:text-base font-medium text-neutral-200 block">
                   City
                 </label>
                 <input
@@ -6474,20 +6458,20 @@ export default function OnboardingPage() {
                     setBusinessDetails({ ...businessDetails, city: e.target.value })
                   }
                   placeholder="Your city"
-                  className="w-full h-11 sm:h-12 px-4.5 rounded-xl bg-[#13192b] border border-white/10 text-white placeholder:text-neutral-500 focus:outline-none focus:border-[#be32ff] text-sm sm:text-base transition-colors"
+                  className="w-full h-10 sm:h-12 px-3.5 sm:px-4.5 rounded-xl bg-[#13192b] border border-white/10 text-white placeholder:text-neutral-500 focus:outline-none focus:border-[#be32ff] text-xs sm:text-base transition-colors"
                 />
               </div>
             </div>
           </div>
 
           {/* Bottom Action: Centered Next Button */}
-          <div className="flex justify-center pt-4 pb-1">
+          <div className="flex justify-center pt-2.5 sm:pt-4 pb-1">
             <button
               type="button"
               id="details-continue-btn"
               onClick={handleBusinessDetailsContinue}
               disabled={isSavingBusinessDetails}
-              className="w-full max-w-sm sm:max-w-md h-11 sm:h-12 rounded-full bg-gradient-to-r from-[#7d36fa] via-[#be32ff] via-[#f0449b] to-[#fc9a5d] hover:brightness-110 active:scale-[0.98] text-white font-semibold text-sm sm:text-base flex items-center justify-center gap-2 shadow-lg shadow-[#be32ff]/25 transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+              className="w-full max-w-sm sm:max-w-md h-10.5 sm:h-12 rounded-full bg-gradient-to-r from-[#7d36fa] via-[#be32ff] via-[#f0449b] to-[#fc9a5d] hover:brightness-110 active:scale-[0.98] text-white font-semibold text-sm sm:text-base flex items-center justify-center gap-2 shadow-lg shadow-[#be32ff]/25 transition-all cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
               style={{ background: "linear-gradient(90deg, #7d36fa 0%, #be32ff 33%, #f0449b 67%, #fc9a5d 100%)" }}
             >
               {isSavingBusinessDetails ? (
@@ -6510,10 +6494,10 @@ export default function OnboardingPage() {
           SCREEN: IS THIS YOUR BUSINESS? (Part 2 - Exact Reference Image 2)
       ══════════════════════════════════════════════════════════════════════ */}
       {currentStepObj.id === "business_details_2" && (
-        <div className="w-full max-w-6xl lg:max-w-7xl xl:max-w-[1400px] mx-auto min-h-full md:h-full flex flex-col justify-between animate-in fade-in duration-400 relative z-10 px-4 sm:px-8 lg:px-12 xl:px-16 pt-1 pb-24 md:py-1 md:overflow-hidden select-none">
+        <div className="w-full max-w-6xl lg:max-w-7xl xl:max-w-[1400px] mx-auto min-h-0 flex-1 md:h-full flex flex-col justify-between animate-in fade-in duration-400 relative z-10 px-1 sm:px-8 lg:px-12 xl:px-16 pt-1 pb-4 sm:pb-6 md:py-1 md:overflow-hidden select-none">
           <div className="space-y-3 sm:space-y-3.5">
             {/* Top Header: Back button + Progress bar (~58%) */}
-            <div className="flex items-center gap-3 w-full mb-1 sm:mb-1.5">
+            <div className="flex items-center gap-3 w-full mb-1 sm:mb-1.5 pr-28 sm:pr-40">
               <button
                 type="button"
                 onClick={handleBusinessDetails2Back}
@@ -6777,10 +6761,10 @@ export default function OnboardingPage() {
           SCREEN: WHAT'S YOUR BUSINESS LIKE? (Exact Reference Image 1)
       ══════════════════════════════════════════════════════════════════════ */}
       {currentStepObj.id === "brand_preferences" && (
-        <div className="w-full max-w-6xl lg:max-w-7xl xl:max-w-[1400px] mx-auto min-h-full md:h-full flex flex-col justify-between animate-in fade-in duration-400 relative z-10 px-4 sm:px-8 lg:px-12 xl:px-16 pt-1 pb-24 md:py-1 md:overflow-hidden select-none">
-          <div className="space-y-3 sm:space-y-3.5">
+        <div className="w-full max-w-6xl lg:max-w-7xl xl:max-w-[1400px] mx-auto min-h-0 flex-1 md:h-full flex flex-col justify-between animate-in fade-in duration-400 relative z-10 px-1 sm:px-8 lg:px-12 xl:px-16 pt-1 pb-4 sm:pb-6 md:py-1 md:overflow-hidden select-none">
+          <div className="space-y-2 sm:space-y-3.5">
             {/* Top Header: Back button + Progress bar (~70%) */}
-            <div className="flex items-center gap-3 w-full mb-1 sm:mb-1.5">
+            <div className="flex items-center gap-3 w-full mb-1 sm:mb-1.5 pr-28 sm:pr-40">
               <button
                 type="button"
                 onClick={handleBrandPreferencesBack}
@@ -6823,10 +6807,10 @@ export default function OnboardingPage() {
             </div>
 
             {/* Section 1: Business Color */}
-            <div className="space-y-2 pt-0.5">
+            <div className="space-y-1.5 sm:space-y-2 pt-0.5">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-[#3a1d28] border border-[#f0449b]/30 flex items-center justify-center text-[#fc9a5d] shadow-sm">
-                  <Palette className="w-4 h-4 text-[#fc9a5d]" />
+                <div className="w-8 h-8 rounded-lg bg-pink-50 dark:bg-[#3a1d28] border border-pink-200 dark:border-[#f0449b]/30 flex items-center justify-center text-[#f0449b] dark:text-[#fc9a5d] shadow-sm">
+                  <Palette className="w-4 h-4 text-[#f0449b] dark:text-[#fc9a5d]" />
                 </div>
                 <span className="text-base sm:text-lg font-bold text-white tracking-tight">
                   Business Color
@@ -6836,12 +6820,12 @@ export default function OnboardingPage() {
                 We&apos;ll use these colors in your design
               </p>
 
-              {/* Color Circles Row with Hex Labels - Broad & Expanded */}
-              <div className="flex items-center gap-4 sm:gap-6 pt-1 overflow-x-auto pb-1">
+              {/* Color Circles Row with Hex Labels - Compact on mobile so all 5 fit cleanly */}
+              <div className="flex items-center gap-3 sm:gap-6 pt-1 overflow-x-auto pb-1 no-scrollbar">
                 {brandPreferences.palette.slice(0, 5).map((color, idx) => (
-                  <div key={idx} className="flex flex-col items-center gap-1.5 shrink-0">
+                  <div key={idx} className="flex flex-col items-center gap-1 sm:gap-1.5 shrink-0">
                     <label
-                      className={`w-12 h-12 sm:w-14 sm:h-14 rounded-full relative shadow-md cursor-pointer transition-transform hover:scale-105 active:scale-95 block border-2 ${
+                      className={`w-10 h-10 sm:w-14 sm:h-14 rounded-full relative shadow-md cursor-pointer transition-transform hover:scale-105 active:scale-95 block border-2 ${
                         idx === 0
                           ? "border-[#be32ff] ring-2 ring-[#be32ff]/50 shadow-[0_0_12px_rgba(190,50,255,0.4)]"
                           : "border-white/20 hover:border-[#be32ff]/60"
@@ -6855,7 +6839,7 @@ export default function OnboardingPage() {
                         className="opacity-0 absolute inset-0 w-full h-full cursor-pointer"
                       />
                     </label>
-                    <span className="text-xs text-neutral-400 font-mono tracking-tight lowercase">
+                    <span className="text-[11px] sm:text-xs text-neutral-400 font-mono tracking-tight lowercase">
                       {color.toLowerCase()}
                     </span>
                   </div>
@@ -6863,12 +6847,12 @@ export default function OnboardingPage() {
               </div>
             </div>
 
-            {/* Section 2: Pick your tone (as many as fit) - Broad pills with GT highlight color border */}
-            <div className="space-y-2 pt-0.5">
-              <label className="text-sm sm:text-base font-medium text-neutral-200 block">
+            {/* Section 2: Pick your tone (as many as fit) - Responsive compact pills */}
+            <div className="space-y-1.5 sm:space-y-2 pt-0.5">
+              <label className="text-xs sm:text-base font-medium text-neutral-200 block">
                 Pick your tone (as many as fit)
               </label>
-              <div className="flex flex-wrap gap-2.5 sm:gap-3">
+              <div className="flex flex-wrap gap-2 sm:gap-3">
                 {[
                   "Modern", "Fun", "Professional", "Elegant",
                   "Trendy", "Warm", "Festive", "Youthful", "Bold",
@@ -6882,7 +6866,7 @@ export default function OnboardingPage() {
                         key={tone}
                         type="button"
                         onClick={() => handleToggleTone(tone)}
-                        className={`py-2 px-4.5 sm:px-5.5 rounded-full text-sm sm:text-base font-normal transition-all duration-200 cursor-pointer ${
+                        className={`py-1.5 px-3.5 sm:py-2 sm:px-5.5 rounded-full text-xs sm:text-base font-normal transition-all duration-200 cursor-pointer ${
                           isSelected
                             ? "bg-[#1f152b] border-2 border-[#be32ff] text-white shadow-[0_0_15px_rgba(190,50,255,0.4)] ring-1 ring-[#be32ff]/60"
                             : "bg-[#13192b] border border-white/10 text-neutral-300 hover:border-white/20 hover:text-white"
@@ -6895,19 +6879,19 @@ export default function OnboardingPage() {
                 <button
                   type="button"
                   onClick={() => setShowAllTones(!showAllTones)}
-                  className="py-2 px-3 text-sm sm:text-base text-[#be32ff] hover:text-[#d946ef] font-medium transition-colors cursor-pointer"
+                  className="py-1.5 px-2.5 sm:py-2 sm:px-3 text-xs sm:text-base text-[#be32ff] hover:text-[#d946ef] font-medium transition-colors cursor-pointer"
                 >
                   {showAllTones ? "Show less" : "See all"}
                 </button>
               </div>
             </div>
 
-            {/* Section 3: What language should we post in? - Broad pills with GT highlight color border */}
-            <div className="space-y-2 pt-0.5">
-              <label className="text-sm sm:text-base font-medium text-neutral-200 block">
+            {/* Section 3: What language should we post in? - Responsive pills */}
+            <div className="space-y-1.5 sm:space-y-2 pt-0.5">
+              <label className="text-xs sm:text-base font-medium text-neutral-200 block">
                 What language should we post in?
               </label>
-              <div className="flex flex-wrap gap-2.5 sm:gap-3">
+              <div className="flex flex-wrap gap-2 sm:gap-3">
                 {[
                   { id: "hi", name: "Hindi" },
                   { id: "en", name: "English" },
@@ -6924,7 +6908,7 @@ export default function OnboardingPage() {
                           language: lang.id,
                         })
                       }
-                      className={`h-10.5 sm:h-11 px-5 rounded-xl text-sm sm:text-base font-normal transition-all duration-200 cursor-pointer ${
+                      className={`h-9.5 sm:h-11 px-4 sm:px-5 rounded-xl text-xs sm:text-base font-normal transition-all duration-200 cursor-pointer ${
                         isSelected
                           ? "bg-[#1f152b] border-2 border-[#be32ff] text-white shadow-[0_0_15px_rgba(190,50,255,0.4)] ring-1 ring-[#be32ff]/60"
                           : "bg-[#13192b] border border-white/10 text-neutral-300 hover:border-white/20 hover:text-white"
@@ -6968,10 +6952,10 @@ export default function OnboardingPage() {
           SCREEN: BRAND SERVICES & AUDIENCE (Expanded Broad Layout, Fits 100vh with Zero Scroll)
       ══════════════════════════════════════════════════════════════════════ */}
       {currentStepObj.id === "brand_services" && (
-        <div className="w-full max-w-6xl lg:max-w-7xl xl:max-w-[1400px] mx-auto min-h-full md:h-full flex flex-col justify-between animate-in fade-in duration-400 relative z-10 px-4 sm:px-8 lg:px-12 xl:px-16 pt-1 pb-24 md:py-1 md:overflow-hidden select-none">
+        <div className="w-full max-w-6xl lg:max-w-7xl xl:max-w-[1400px] mx-auto min-h-0 flex-1 md:h-full flex flex-col justify-between animate-in fade-in duration-400 relative z-10 px-1 sm:px-8 lg:px-12 xl:px-16 pt-1 pb-4 sm:pb-6 md:py-1 md:overflow-hidden select-none">
           <div className="space-y-3 sm:space-y-3.5">
             {/* Top Header: Back button + Progress bar (~78%) */}
-            <div className="flex items-center gap-3 w-full mb-1 sm:mb-1.5">
+            <div className="flex items-center gap-3 w-full mb-1 sm:mb-1.5 pr-28 sm:pr-40">
               <button
                 type="button"
                 onClick={handleBrandServicesBack}
@@ -7154,7 +7138,7 @@ export default function OnboardingPage() {
         <div className="w-full max-w-5xl lg:max-w-6xl xl:max-w-7xl mx-auto pt-2 pb-14 flex flex-col justify-start relative z-10 px-4 sm:px-8">
           <div className="space-y-6">
             {/* Top Header: Back button + Progress bar (~85%) */}
-            <div className="flex items-center gap-3 w-full mb-2">
+            <div className="flex items-center gap-3 w-full mb-2 pr-28 sm:pr-40">
               <button
                 type="button"
                 onClick={handleWebsitePhotosBack}
@@ -7293,7 +7277,7 @@ export default function OnboardingPage() {
         <div className="w-full max-w-4xl lg:max-w-5xl xl:max-w-6xl mx-auto pt-2 sm:pt-3 md:pt-4 pb-2 flex flex-col animate-in fade-in duration-400 relative z-10 px-4 sm:px-8 lg:px-12">
           <div className="space-y-4 sm:space-y-5">
             {/* Top Header: Back button + Progress bar (~20%) */}
-            <div className="flex items-center gap-3 w-full mb-1 sm:mb-1.5">
+            <div className="flex items-center gap-3 w-full mb-1 sm:mb-1.5 pr-28 sm:pr-40">
               <button
                 type="button"
                 onClick={handleMapsSearchBack}
@@ -7523,7 +7507,7 @@ export default function OnboardingPage() {
         <div className="w-full max-w-4xl lg:max-w-5xl xl:max-w-6xl mx-auto pt-4 sm:pt-6 md:pt-8 pb-4 flex flex-col animate-in fade-in duration-400 relative z-10 px-4 sm:px-8 lg:px-12">
           <div className="space-y-4 sm:space-y-6">
             {/* Top Header: Back button + Progress bar (~40%) */}
-            <div className="flex items-center gap-3.5 w-full mb-1 sm:mb-2">
+            <div className="flex items-center gap-3.5 w-full mb-1 sm:mb-2 pr-28 sm:pr-40">
               <button
                 type="button"
                 onClick={handleMapsWebsiteBack}
@@ -7617,7 +7601,7 @@ export default function OnboardingPage() {
         <div className="w-full max-w-4xl lg:max-w-5xl xl:max-w-6xl mx-auto pt-4 sm:pt-6 md:pt-8 pb-4 flex flex-col animate-in fade-in duration-400 relative z-10 px-4 sm:px-8 lg:px-12">
           <div className="space-y-6 sm:space-y-8">
             {/* Top Header: Back button + Progress bar (~55%) */}
-            <div className="flex items-center gap-3.5 w-full mb-2 sm:mb-3">
+            <div className="flex items-center gap-3.5 w-full mb-2 sm:mb-3 pr-28 sm:pr-40">
               <button
                 type="button"
                 onClick={handleMapsCategoryBack}
@@ -7706,7 +7690,7 @@ export default function OnboardingPage() {
         <div className="w-full max-w-4xl lg:max-w-5xl xl:max-w-6xl mx-auto pt-1 sm:pt-2 pb-2 flex flex-col justify-start animate-in fade-in duration-400 relative z-10 px-4 sm:px-8 lg:px-12">
           <div className="space-y-2.5 sm:space-y-3">
             {/* Top Header: Back button + Progress bar (~70%) */}
-            <div className="flex items-center gap-3 w-full mb-1">
+            <div className="flex items-center gap-3 w-full mb-1 pr-28 sm:pr-40">
               <button
                 type="button"
                 onClick={handleMapsDetailsBack}
@@ -7869,7 +7853,7 @@ export default function OnboardingPage() {
         <div className="w-full max-w-5xl lg:max-w-6xl xl:max-w-7xl mx-auto pt-2 pb-14 flex flex-col justify-start relative z-10 px-4 sm:px-8">
           <div className="space-y-2.5 sm:space-y-3">
             {/* Top Header: Back button + Progress bar (~85%) */}
-            <div className="flex items-center gap-3 w-full mb-0.5 sm:mb-1">
+            <div className="flex items-center gap-3 w-full mb-0.5 sm:mb-1 pr-28 sm:pr-40">
               <button
                 type="button"
                 onClick={handleMapsPhotosBack}
@@ -8022,7 +8006,7 @@ export default function OnboardingPage() {
         <div className="w-full max-w-4xl lg:max-w-5xl mx-auto my-auto py-1 sm:py-2 flex flex-col justify-center animate-in fade-in duration-400 relative z-10 px-4 sm:px-6">
           <div>
             {/* Top Header: Back button + Long Gradient Progress Bar */}
-            <div className="flex items-center w-full mb-3 sm:mb-4">
+            <div className="flex items-center gap-3 sm:gap-4 w-full mb-3 sm:mb-4 pr-28 sm:pr-40">
               <button
                 type="button"
                 onClick={handleMarketplacePlatformsBack}
@@ -8031,7 +8015,7 @@ export default function OnboardingPage() {
               >
                 <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
               </button>
-              <div className="flex-1 h-1.5 sm:h-2 bg-slate-800 rounded-full overflow-hidden ml-4 sm:ml-6 mr-12 sm:mr-14">
+              <div className="flex-1 h-1.5 sm:h-2 bg-slate-800 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] via-[#be32ff] to-[#7d36fa] rounded-full transition-all duration-500 shadow-[0_0_10px_rgba(240,68,155,0.5)]"
                   style={{ width: "35%" }}
@@ -8132,7 +8116,7 @@ export default function OnboardingPage() {
         <div className="w-full max-w-md sm:max-w-lg mx-auto my-auto py-2 flex flex-col justify-between min-h-[580px] sm:min-h-[660px] animate-in fade-in duration-400 relative z-10 px-3 sm:px-4">
           <div>
             {/* Top Header: Back button + Progress bar (~45%) */}
-            <div className="flex items-center gap-3 w-full mb-6">
+            <div className="flex items-center gap-3 w-full mb-6 pr-28 sm:pr-40">
               <button
                 type="button"
                 onClick={handleMarketplaceListingsBack}
@@ -8264,7 +8248,7 @@ export default function OnboardingPage() {
         <div className="w-full max-w-5xl xl:max-w-6xl mx-auto my-auto py-1 sm:py-2 flex flex-col justify-center animate-in fade-in duration-400 relative z-10 px-4 sm:px-6">
           <div>
             {/* Top Bar: Back button + Full-width Thin Gradient Progress Bar (~40%) */}
-            <div className="flex items-center gap-3 w-full mb-3 sm:mb-4 lg:mb-4">
+            <div className="flex items-center gap-3 w-full mb-3 sm:mb-4 lg:mb-4 pr-28 sm:pr-40">
               <button
                 type="button"
                 onClick={handleMarketplaceWebsiteBack}
@@ -8318,14 +8302,14 @@ export default function OnboardingPage() {
                       }}
                       placeholder="yourwebsite.com"
                       autoComplete="url"
-                      className="w-full bg-transparent [.light-theme_&]:!bg-transparent border-none text-xs sm:text-sm focus:outline-none tracking-normal font-normal [transition:background-color_5000s_ease-in-out_0s]"
+                      className="w-full !bg-transparent border-none text-xs sm:text-sm focus:outline-none tracking-normal font-normal [transition:background-color_5000s_ease-in-out_0s]"
                       autoFocus
                     />
                     {websiteUrl && (
                       <button
                         type="button"
                         onClick={() => setWebsiteUrl("")}
-                        className="text-slate-400 hover:text-white [.light-theme_&]:text-slate-500 [.light-theme_&]:hover:text-slate-900 transition-colors p-1"
+                        className="text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors p-1"
                         aria-label="Clear input"
                       >
                         <X className="w-4 h-4" />
@@ -8361,26 +8345,26 @@ export default function OnboardingPage() {
                 </div>
 
                 {/* 3 Value Pillars with Icons (AI-Powered | Secure | Grow Faster) */}
-                <div className="grid grid-cols-3 divide-x divide-purple-900/40 pt-2 pb-1 text-left">
+                <div className="grid grid-cols-3 divide-x divide-slate-200 dark:divide-purple-900/40 pt-2 pb-1 text-left">
                   <div className="flex items-center gap-2 pr-2.5 min-w-0">
-                    <Zap className="w-4 h-4 text-[#C084FC] shrink-0" />
+                    <Zap className="w-4 h-4 text-purple-600 dark:text-[#C084FC] shrink-0" />
                     <div className="space-y-0.5 min-w-0">
-                      <p className="text-xs font-medium text-[#E9D5FF]">AI-Powered</p>
-                      <p className="text-[10px] sm:text-[11px] text-[#C084FC]/80 font-normal truncate">Fast &amp; Smart</p>
+                      <p className="text-xs font-medium text-slate-800 dark:text-[#E9D5FF]">AI-Powered</p>
+                      <p className="text-[10px] sm:text-[11px] text-purple-600 dark:text-[#C084FC]/80 font-normal truncate">Fast &amp; Smart</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2 px-2.5 min-w-0">
-                    <Shield className="w-4 h-4 text-[#C084FC] shrink-0" />
+                    <Shield className="w-4 h-4 text-purple-600 dark:text-[#C084FC] shrink-0" />
                     <div className="space-y-0.5 min-w-0">
-                      <p className="text-xs font-medium text-[#E9D5FF]">Secure</p>
-                      <p className="text-[10px] sm:text-[11px] text-[#C084FC]/80 font-normal truncate">Your data is safe</p>
+                      <p className="text-xs font-medium text-slate-800 dark:text-[#E9D5FF]">Secure</p>
+                      <p className="text-[10px] sm:text-[11px] text-purple-600 dark:text-[#C084FC]/80 font-normal truncate">Your data is safe</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2 pl-2.5 min-w-0">
-                    <TrendingUp className="w-4 h-4 text-[#C084FC] shrink-0" />
+                    <TrendingUp className="w-4 h-4 text-purple-600 dark:text-[#C084FC] shrink-0" />
                     <div className="space-y-0.5 min-w-0">
-                      <p className="text-xs font-medium text-[#E9D5FF]">Grow Faster</p>
-                      <p className="text-[10px] sm:text-[11px] text-[#C084FC]/80 font-normal truncate">With AI insights</p>
+                      <p className="text-xs font-medium text-slate-800 dark:text-[#E9D5FF]">Grow Faster</p>
+                      <p className="text-[10px] sm:text-[11px] text-purple-600 dark:text-[#C084FC]/80 font-normal truncate">With AI insights</p>
                     </div>
                   </div>
                 </div>
@@ -8401,7 +8385,7 @@ export default function OnboardingPage() {
                     disabled={!isValidWebsiteUrl(websiteUrl) || isSavingMarketplace}
                     className={`w-full max-w-md sm:max-w-lg h-[46px] sm:h-[48px] rounded-full font-normal text-sm sm:text-base flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer shadow-lg shadow-[#be32ff]/25 ${isValidWebsiteUrl(websiteUrl) && !isSavingMarketplace
                         ? "bg-gradient-to-r from-[#7d36fa] via-[#be32ff] via-[#f0449b] to-[#fc9a5d] text-white hover:brightness-110 active:scale-[0.98]"
-                        : "bg-white/15 text-white/80 border border-white/15 opacity-90 [.light-theme_&]:bg-slate-200 [.light-theme_&]:text-slate-700 [.light-theme_&]:border-slate-300 [.light-theme_&]:opacity-100 cursor-not-allowed pointer-events-none"
+                        : "bg-slate-200 text-slate-700 border border-slate-300 dark:bg-white/15 dark:text-white/80 dark:border-white/15 cursor-not-allowed pointer-events-none"
                       }`}
                   >
                     {isSavingMarketplace ? (
@@ -8425,7 +8409,12 @@ export default function OnboardingPage() {
                   <img
                     src="/images/website-reading-artwork.png"
                     alt="What your website?"
-                    className="w-full h-auto object-contain select-none pointer-events-none drop-shadow-[0_0_40px_rgba(153,54,241,0.25)] animate-in fade-in duration-500"
+                    className="hidden dark:block w-full h-auto object-contain select-none pointer-events-none drop-shadow-[0_0_40px_rgba(153,54,241,0.25)] animate-in fade-in duration-500"
+                  />
+                  <img
+                    src="/images/website-reading-artwork-light.jpg"
+                    alt="What your website?"
+                    className="block dark:hidden w-full h-auto object-contain [mask-image:radial-gradient(closest-side,black_76%,transparent_100%)] select-none pointer-events-none animate-in fade-in duration-500"
                   />
                 </div>
               </div>
@@ -8442,7 +8431,7 @@ export default function OnboardingPage() {
         <div className="w-full max-w-4xl lg:max-w-5xl mx-auto my-auto py-1 sm:py-2 flex flex-col justify-center animate-in fade-in duration-400 relative z-10 px-4 sm:px-6">
           <div>
             {/* Top Header: Back button + Long Gradient Progress Bar */}
-            <div className="flex items-center w-full mb-3 sm:mb-4">
+            <div className="flex items-center gap-3 sm:gap-4 w-full mb-3 sm:mb-4 pr-28 sm:pr-40">
               <button
                 type="button"
                 onClick={handleB2bPlatformsBack}
@@ -8451,7 +8440,7 @@ export default function OnboardingPage() {
               >
                 <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
               </button>
-              <div className="flex-1 h-1.5 sm:h-2 bg-slate-800 rounded-full overflow-hidden ml-4 sm:ml-6 mr-12 sm:mr-14">
+              <div className="flex-1 h-1.5 sm:h-2 bg-slate-800 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] via-[#be32ff] to-[#7d36fa] rounded-full transition-all duration-500 shadow-[0_0_10px_rgba(240,68,155,0.5)]"
                   style={{ width: "35%" }}
@@ -8549,7 +8538,7 @@ export default function OnboardingPage() {
         <div className="w-full max-w-md sm:max-w-lg mx-auto my-auto py-2 flex flex-col justify-between min-h-[580px] sm:min-h-[660px] animate-in fade-in duration-400 relative z-10 px-3 sm:px-4">
           <div>
             {/* Top Header: Back button + Progress bar (~45%) */}
-            <div className="flex items-center gap-3 w-full mb-6">
+            <div className="flex items-center gap-3 w-full mb-6 pr-28 sm:pr-40">
               <button
                 type="button"
                 onClick={handleB2bListingsBack}
@@ -8681,7 +8670,7 @@ export default function OnboardingPage() {
         <div className="w-full max-w-5xl xl:max-w-6xl mx-auto my-auto py-1 sm:py-2 flex flex-col justify-center animate-in fade-in duration-400 relative z-10 px-4 sm:px-6">
           <div>
             {/* Top Bar: Back button + Full-width Thin Gradient Progress Bar (~40%) */}
-            <div className="flex items-center gap-3 w-full mb-3 sm:mb-4 lg:mb-4">
+            <div className="flex items-center gap-3 w-full mb-3 sm:mb-4 lg:mb-4 pr-28 sm:pr-40">
               <button
                 type="button"
                 onClick={handleB2bWebsiteBack}
@@ -8735,14 +8724,14 @@ export default function OnboardingPage() {
                       }}
                       placeholder="yourwebsite.com"
                       autoComplete="url"
-                      className="w-full bg-transparent [.light-theme_&]:!bg-transparent border-none text-xs sm:text-sm focus:outline-none tracking-normal font-normal [transition:background-color_5000s_ease-in-out_0s]"
+                      className="w-full !bg-transparent border-none text-xs sm:text-sm focus:outline-none tracking-normal font-normal [transition:background-color_5000s_ease-in-out_0s]"
                       autoFocus
                     />
                     {websiteUrl && (
                       <button
                         type="button"
                         onClick={() => setWebsiteUrl("")}
-                        className="text-slate-400 hover:text-white [.light-theme_&]:text-slate-500 [.light-theme_&]:hover:text-slate-900 transition-colors p-1"
+                        className="text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition-colors p-1"
                         aria-label="Clear input"
                       >
                         <X className="w-4 h-4" />
@@ -8778,26 +8767,26 @@ export default function OnboardingPage() {
                 </div>
 
                 {/* 3 Value Pillars with Icons (AI-Powered | Secure | Grow Faster) */}
-                <div className="grid grid-cols-3 divide-x divide-purple-900/40 pt-2 pb-1 text-left">
+                <div className="grid grid-cols-3 divide-x divide-slate-200 dark:divide-purple-900/40 pt-2 pb-1 text-left">
                   <div className="flex items-center gap-2 pr-2.5 min-w-0">
-                    <Zap className="w-4 h-4 text-[#C084FC] shrink-0" />
+                    <Zap className="w-4 h-4 text-purple-600 dark:text-[#C084FC] shrink-0" />
                     <div className="space-y-0.5 min-w-0">
-                      <p className="text-xs font-medium text-[#E9D5FF]">AI-Powered</p>
-                      <p className="text-[10px] sm:text-[11px] text-[#C084FC]/80 font-normal truncate">Fast &amp; Smart</p>
+                      <p className="text-xs font-medium text-slate-800 dark:text-[#E9D5FF]">AI-Powered</p>
+                      <p className="text-[10px] sm:text-[11px] text-purple-600 dark:text-[#C084FC]/80 font-normal truncate">Fast &amp; Smart</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2 px-2.5 min-w-0">
-                    <Shield className="w-4 h-4 text-[#C084FC] shrink-0" />
+                    <Shield className="w-4 h-4 text-purple-600 dark:text-[#C084FC] shrink-0" />
                     <div className="space-y-0.5 min-w-0">
-                      <p className="text-xs font-medium text-[#E9D5FF]">Secure</p>
-                      <p className="text-[10px] sm:text-[11px] text-[#C084FC]/80 font-normal truncate">Your data is safe</p>
+                      <p className="text-xs font-medium text-slate-800 dark:text-[#E9D5FF]">Secure</p>
+                      <p className="text-[10px] sm:text-[11px] text-purple-600 dark:text-[#C084FC]/80 font-normal truncate">Your data is safe</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2 pl-2.5 min-w-0">
-                    <TrendingUp className="w-4 h-4 text-[#C084FC] shrink-0" />
+                    <TrendingUp className="w-4 h-4 text-purple-600 dark:text-[#C084FC] shrink-0" />
                     <div className="space-y-0.5 min-w-0">
-                      <p className="text-xs font-medium text-[#E9D5FF]">Grow Faster</p>
-                      <p className="text-[10px] sm:text-[11px] text-[#C084FC]/80 font-normal truncate">With AI insights</p>
+                      <p className="text-xs font-medium text-slate-800 dark:text-[#E9D5FF]">Grow Faster</p>
+                      <p className="text-[10px] sm:text-[11px] text-purple-600 dark:text-[#C084FC]/80 font-normal truncate">With AI insights</p>
                     </div>
                   </div>
                 </div>
@@ -8818,7 +8807,7 @@ export default function OnboardingPage() {
                     disabled={!isValidWebsiteUrl(websiteUrl) || isSavingB2b}
                     className={`w-full max-w-md sm:max-w-lg h-[46px] sm:h-[48px] rounded-full font-normal text-sm sm:text-base flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer shadow-lg shadow-[#be32ff]/25 ${isValidWebsiteUrl(websiteUrl) && !isSavingB2b
                         ? "bg-gradient-to-r from-[#7d36fa] via-[#be32ff] via-[#f0449b] to-[#fc9a5d] text-white hover:brightness-110 active:scale-[0.98]"
-                        : "bg-white/15 text-white/80 border border-white/15 opacity-90 [.light-theme_&]:bg-slate-200 [.light-theme_&]:text-slate-700 [.light-theme_&]:border-slate-300 [.light-theme_&]:opacity-100 cursor-not-allowed pointer-events-none"
+                        : "bg-slate-200 text-slate-700 border border-slate-300 dark:bg-white/15 dark:text-white/80 dark:border-white/15 cursor-not-allowed pointer-events-none"
                       }`}
                   >
                     {isSavingB2b ? (
@@ -8842,7 +8831,12 @@ export default function OnboardingPage() {
                   <img
                     src="/images/website-reading-artwork.png"
                     alt="What your website?"
-                    className="w-full h-auto object-contain select-none pointer-events-none drop-shadow-[0_0_40px_rgba(153,54,241,0.25)] animate-in fade-in duration-500"
+                    className="hidden dark:block w-full h-auto object-contain select-none pointer-events-none drop-shadow-[0_0_40px_rgba(153,54,241,0.25)] animate-in fade-in duration-500"
+                  />
+                  <img
+                    src="/images/website-reading-artwork-light.jpg"
+                    alt="What your website?"
+                    className="block dark:hidden w-full h-auto object-contain [mask-image:radial-gradient(closest-side,black_76%,transparent_100%)] select-none pointer-events-none animate-in fade-in duration-500"
                   />
                 </div>
               </div>
@@ -8896,7 +8890,7 @@ export default function OnboardingPage() {
         <div className="w-full max-w-4xl mx-auto my-auto py-2 sm:py-4 flex flex-col justify-between min-h-[580px] sm:min-h-[660px] animate-in fade-in duration-400 relative z-10 px-3 sm:px-6">
           <div>
             {/* Top Header: Back button + Progress Indicator (~75%) */}
-            <div className="flex items-center gap-3 sm:gap-4 w-full mb-6 sm:mb-8">
+            <div className="flex items-center gap-3 sm:gap-4 w-full mb-6 sm:mb-8 pr-28 sm:pr-40">
               <button
                 type="button"
                 onClick={handleFirstThingBack}
@@ -9218,7 +9212,7 @@ export default function OnboardingPage() {
             ══════════════════════════════════════════════════════════════════════ */
             <>
               <div>
-                <div className="flex items-center gap-3 sm:gap-4 w-full mb-2 sm:mb-3">
+                <div className="flex items-center gap-3 sm:gap-4 w-full mb-2 sm:mb-3 pr-28 sm:pr-40">
                   <button
                     type="button"
                     onClick={handlePostMakerPickBack}
@@ -9454,7 +9448,10 @@ export default function OnboardingPage() {
               </button>
             </div>
 
-            <div className="py-4 overflow-y-auto space-y-4">
+            <div
+              data-lenis-prevent
+              className="py-4 overflow-y-auto overscroll-contain space-y-4 custom-scrollbar"
+            >
               <div>
                 <Label className="text-xs text-neutral-400 mb-2 block">Upload from device</Label>
                 <label className="flex items-center justify-center gap-2 w-full h-12 rounded-xl border border-dashed border-white/20 hover:border-emerald-500/50 bg-white/[0.02] hover:bg-white/[0.05] cursor-pointer text-xs text-neutral-300 transition-all">
@@ -9520,7 +9517,7 @@ export default function OnboardingPage() {
       {isFormCardStep && (
         <div className="w-full max-w-5xl mx-auto my-auto py-2 z-10 relative">
           {/* Top Progress Bar matching Designer Header */}
-          <div className="flex items-center gap-3 w-full mb-6">
+          <div className="flex items-center gap-3 w-full mb-6 pr-28 sm:pr-40">
             <button
               type="button"
               onClick={handleBack}

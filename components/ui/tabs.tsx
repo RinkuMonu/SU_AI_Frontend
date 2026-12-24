@@ -1,9 +1,34 @@
+"use client";
+
 import React, { createContext, useContext, useState } from "react";
 
-const TabsContext = createContext<any>(null);
+interface TabsContextValue {
+  activeTab: string | undefined;
+  setActiveTab: (value: string) => void;
+}
 
-export function Tabs({ defaultValue, children, className }: any) {
-  const [activeTab, setActiveTab] = useState(defaultValue);
+const TabsContext = createContext<TabsContextValue | null>(null);
+
+interface TabsProps {
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
+  children: React.ReactNode;
+  className?: string;
+}
+
+export function Tabs({ value, defaultValue, onValueChange, children, className }: TabsProps) {
+  const [internalTab, setInternalTab] = useState<string | undefined>(value ?? defaultValue);
+  const isControlled = value !== undefined;
+  const activeTab = isControlled ? value : internalTab;
+
+  const setActiveTab = (next: string) => {
+    if (!isControlled) {
+      setInternalTab(next);
+    }
+    onValueChange?.(next);
+  };
+
   return (
     <TabsContext.Provider value={{ activeTab, setActiveTab }}>
       <div className={className}>{children}</div>
@@ -11,17 +36,18 @@ export function Tabs({ defaultValue, children, className }: any) {
   );
 }
 
-export function TabsList({ children, className }: any) {
+export function TabsList({ children, className }: { children: React.ReactNode; className?: string }) {
   return <div className={`flex items-center ${className || ''}`}>{children}</div>;
 }
 
-export function TabsTrigger({ value, children, className }: any) {
-  const { activeTab, setActiveTab } = useContext(TabsContext);
-  const isActive = activeTab === value;
+export function TabsTrigger({ value, children, className }: { value: string; children: React.ReactNode; className?: string }) {
+  const context = useContext(TabsContext);
+  const isActive = context?.activeTab === value;
   
   return (
     <button
-      onClick={() => setActiveTab(value)}
+      type="button"
+      onClick={() => context?.setActiveTab(value)}
       className={`${className || ''} ${isActive ? 'bg-brand-purple text-white' : 'text-white/60 hover:text-white'}`}
       data-state={isActive ? 'active' : 'inactive'}
     >
@@ -30,8 +56,8 @@ export function TabsTrigger({ value, children, className }: any) {
   );
 }
 
-export function TabsContent({ value, children, className }: any) {
-  const { activeTab } = useContext(TabsContext);
-  if (activeTab !== value) return null;
+export function TabsContent({ value, children, className }: { value: string; children: React.ReactNode; className?: string }) {
+  const context = useContext(TabsContext);
+  if (context?.activeTab !== value) return null;
   return <div className={className}>{children}</div>;
 }

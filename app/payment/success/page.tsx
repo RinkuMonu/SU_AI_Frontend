@@ -400,7 +400,7 @@ function PaymentSuccessContent() {
 
 export default function PaymentSuccessPage() {
   return (
-    <div className="dashboard-dark-scope min-h-screen bg-[#071023] text-white py-12 px-4 animate-in fade-in duration-500 flex items-center justify-center">
+    <div className="portal-shell portal-auth min-h-screen bg-[#071023] text-white py-12 px-4 animate-in fade-in duration-500 flex items-center justify-center">
       <div className="w-full max-w-xl bg-surface border border-border rounded-3xl p-8 sm:p-10 shadow-2xl">
         <Suspense
           fallback={

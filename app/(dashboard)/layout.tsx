@@ -52,12 +52,15 @@ export default function DashboardLayout({
 
   return (
     <SidebarProvider>
-      <div className="portal-shell portal-business h-screen flex overflow-hidden bg-[#071023]">
+      <div className="portal-shell portal-business h-[100dvh] flex overflow-hidden bg-[#071023]">
         <Sidebar />
         <div className="flex flex-col flex-1 w-0 min-w-0 overflow-hidden">
           <Navbar />
-          <main className="flex-1 relative overflow-y-auto overflow-x-hidden focus:outline-none custom-scrollbar scroll-smooth">
-            <div className="py-6 px-4 sm:px-6 md:px-8 max-w-[1600px] 2xl:max-w-[1720px] mx-auto w-full">
+          <main
+            data-lenis-prevent
+            className="flex-1 relative overflow-y-auto overflow-x-hidden focus:outline-none custom-scrollbar overscroll-contain scroll-smooth"
+          >
+            <div className="py-5 sm:py-6 pb-10 px-4 sm:px-6 md:px-8 max-w-[1600px] 2xl:max-w-[1720px] mx-auto w-full">
               <OnboardingProvider>
                 <DashboardPageBanner />
                 {children}

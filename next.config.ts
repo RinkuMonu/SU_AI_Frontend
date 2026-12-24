@@ -24,6 +24,9 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: __dirname,
   },
+  experimental: {
+    proxyTimeout: 300000,
+  },
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
   images: {

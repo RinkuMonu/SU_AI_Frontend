@@ -16,7 +16,13 @@ export function ScrollToHash() {
       const tryScroll = () => {
         const el = document.getElementById(id);
         if (el) {
-          el.scrollIntoView({ behavior: 'instant', block: 'start' });
+          const lenis = (window as unknown as { __lenis?: { scrollTo: Function; resize?: Function } }).__lenis;
+          if (lenis && typeof lenis.scrollTo === 'function') {
+            lenis.resize?.();
+            lenis.scrollTo(el, { offset: -85, immediate: true, force: true });
+          } else {
+            el.scrollIntoView({ behavior: 'instant', block: 'start' });
+          }
           return;
         }
         if (attempts < 15) {

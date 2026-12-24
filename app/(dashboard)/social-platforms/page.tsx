@@ -176,8 +176,8 @@ export default function SocialPlatformsOverviewPage() {
 
   return (
     <div 
-      style={{ backgroundColor: "#081226", fontFamily: "'Roboto', sans-serif" }} 
-      className="mt-2 mb-4 -mx-4 sm:-mx-6 md:-mx-8 px-4 sm:px-6 py-4 min-h-[calc(100vh-64px)] flex flex-col justify-start animate-in fade-in duration-300"
+      style={{ backgroundColor: "#081226" }} 
+      className="mt-2 mb-4 -mx-4 sm:-mx-6 md:-mx-8 px-4 sm:px-6 py-4 min-h-[calc(100vh-64px)] flex flex-col justify-start animate-in fade-in duration-300 font-sans"
     >
       <div className="max-w-6xl mx-auto w-full space-y-3.5 flex-1 flex flex-col justify-start">
         {/* Page Header */}
@@ -311,8 +311,8 @@ export default function SocialPlatformsOverviewPage() {
 
                     {/* Status badge matching Image 4 */}
                     {p.connected ? (
-                      <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-normal bg-[#3b1154] border border-[#7c25b0]/60 text-purple-200">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-purple-300" />
+                      <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-normal bg-purple-100 border border-purple-300 text-purple-700 dark:bg-[#3b1154] dark:border-[#7c25b0]/60 dark:text-purple-200">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-purple-600 dark:text-purple-300" />
                         Connected
                       </span>
                     ) : (

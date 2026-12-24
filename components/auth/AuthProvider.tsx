@@ -223,7 +223,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             router.replace('/select-role');
           }
         } else {
-          router.replace(getDashboardRouteForRole(role));
+          let nextTarget = getDashboardRouteForRole(role);
+          if (typeof window !== 'undefined') {
+            const savedRedirect = sessionStorage.getItem('auth_redirect_after');
+            if (savedRedirect && savedRedirect.startsWith('/') && !savedRedirect.startsWith('/login')) {
+              nextTarget = savedRedirect;
+              sessionStorage.removeItem('auth_redirect_after');
+            }
+          }
+          router.replace(nextTarget);
         }
         return;
       }
@@ -233,7 +241,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (!isOnboardingComplete && role !== 'admin') {
           router.replace('/select-role');
         } else {
-          router.replace(getDashboardRouteForRole(role));
+          let nextTarget = getDashboardRouteForRole(role);
+          if (typeof window !== 'undefined') {
+            const savedRedirect = sessionStorage.getItem('auth_redirect_after');
+            if (savedRedirect && savedRedirect.startsWith('/') && !savedRedirect.startsWith('/login')) {
+              nextTarget = savedRedirect;
+              sessionStorage.removeItem('auth_redirect_after');
+            }
+          }
+          router.replace(nextTarget);
         }
         return;
       }

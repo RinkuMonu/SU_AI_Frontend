@@ -4,6 +4,7 @@ import { PhoneModel } from '@/components/PhoneModel';
 import { Footer } from '@/components/Footer';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
+import Link from 'next/link';
 import { ShieldCheck, Layers, RefreshCw, MessageSquare, Image as ImageIcon, Video, Code, FileText, Mic, CheckCircle2, Download, Search, Play, ChevronLeft, ChevronRight, Star, Plus, ArrowRight, Zap, TrendingUp, Presentation } from 'lucide-react';
 import Image from 'next/image';
 
@@ -29,13 +30,13 @@ export default function DownloadPage() {
   ];
 
   return (
-    <main className="min-h-screen bg-[#f8f9fc] selection:bg-primary/30 selection:text-white pb-0 overflow-x-clip">
+    <main className="min-h-screen bg-[#f8f9fc] dark:bg-[#070B14] text-slate-900 dark:text-white selection:bg-primary/30 selection:text-white pb-0 overflow-x-clip">
       <Navbar />
       
       {/* Hero Section */}
       <section className="pt-24 pb-12 sm:pt-28 sm:pb-16 lg:pt-28 lg:pb-20 overflow-hidden relative">
-        <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-gradient-to-br from-indigo-100/50 via-purple-50/50 to-transparent blur-3xl rounded-full pointer-events-none -translate-y-1/4 translate-x-1/4" />
-        <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-gradient-to-tr from-blue-50/50 via-transparent to-transparent blur-3xl rounded-full pointer-events-none translate-y-1/4 -translate-x-1/4" />
+        <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-gradient-to-br from-indigo-100/50 via-purple-50/50 to-transparent dark:from-indigo-600/15 dark:via-purple-600/10 dark:to-transparent blur-3xl rounded-full pointer-events-none -translate-y-1/4 translate-x-1/4" />
+        <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-gradient-to-tr from-blue-50/50 via-transparent to-transparent dark:from-blue-600/15 dark:via-transparent dark:to-transparent blur-3xl rounded-full pointer-events-none translate-y-1/4 -translate-x-1/4" />
         
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="flex flex-col lg:flex-row items-center justify-between gap-10 lg:gap-8">
@@ -43,40 +44,40 @@ export default function DownloadPage() {
             {/* Left Content */}
             <div className="w-full lg:w-[45%] flex flex-col items-start pt-0 min-w-0">
               <div className="flex flex-wrap items-center gap-2 sm:gap-3 mb-5 sm:mb-6">
-                <div className="inline-flex items-center px-3 sm:px-4 py-1.5 rounded-full bg-white shadow-sm border border-slate-100">
-                  <span className="text-[11px] sm:text-xs font-bold text-slate-700">DhandaGrow Mobile App</span>
+                <div className="inline-flex items-center px-3 sm:px-4 py-1.5 rounded-full bg-white dark:bg-white/10 shadow-sm border border-slate-100 dark:border-white/15 backdrop-blur-md">
+                  <span className="text-[11px] sm:text-xs font-bold text-slate-700 dark:text-slate-100">DhandaGrow Mobile App</span>
                 </div>
-                <div className="inline-flex items-center px-3 sm:px-4 py-1.5 rounded-full bg-white shadow-sm border border-slate-100">
-                  <span className="text-[11px] sm:text-xs font-bold text-slate-700">+ All AI Tools in Your Pocket</span>
+                <div className="inline-flex items-center px-3 sm:px-4 py-1.5 rounded-full bg-white dark:bg-white/10 shadow-sm border border-slate-100 dark:border-white/15 backdrop-blur-md">
+                  <span className="text-[11px] sm:text-xs font-bold text-slate-700 dark:text-slate-100">+ All AI Tools in Your Pocket</span>
                 </div>
               </div>
               
-              <h1 className="text-[34px] sm:text-5xl md:text-6xl lg:text-[72px] font-bold text-slate-900 mb-4 sm:mb-6 tracking-tight leading-[1.12] sm:leading-[1.1]">
-                Get the Power of AI On <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">Your Mobile</span>
+              <h1 className="text-[34px] sm:text-5xl md:text-6xl lg:text-[72px] font-bold text-slate-900 dark:text-white mb-4 sm:mb-6 tracking-tight leading-[1.12] sm:leading-[1.1]">
+                Get the Power of AI On <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400">Your Mobile</span>
               </h1>
               
-              <p className="text-base sm:text-lg md:text-xl text-slate-600 leading-relaxed max-w-lg mb-6 sm:mb-8">
+              <p className="text-base sm:text-lg md:text-xl text-slate-600 dark:text-slate-300 leading-relaxed max-w-lg mb-6 sm:mb-8">
                 Chat, create, design, write, code and so much more — anytime, anywhere. Download the DhandaGrow app and unlock endless possibilities on your smartphone.
               </p>
 
               <div className="flex flex-wrap items-center gap-x-5 gap-y-3 sm:gap-6 mb-8 sm:mb-10">
                 <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-full bg-blue-100 flex items-center justify-center shrink-0">
-                    <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />
+                  <div className="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-500/20 flex items-center justify-center shrink-0">
+                    <ShieldCheck className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                   </div>
-                  <span className="text-xs sm:text-sm font-semibold text-slate-700">Fast & Secure</span>
+                  <span className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200">Fast & Secure</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-full bg-purple-100 flex items-center justify-center shrink-0">
-                    <Layers className="w-3.5 h-3.5 text-purple-600" />
+                  <div className="w-6 h-6 rounded-full bg-purple-100 dark:bg-purple-500/20 flex items-center justify-center shrink-0">
+                    <Layers className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
                   </div>
-                  <span className="text-xs sm:text-sm font-semibold text-slate-700">All AI Tools in One App</span>
+                  <span className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200">All AI Tools in One App</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-full bg-indigo-100 flex items-center justify-center shrink-0">
-                    <RefreshCw className="w-3.5 h-3.5 text-indigo-600" />
+                  <div className="w-6 h-6 rounded-full bg-indigo-100 dark:bg-indigo-500/20 flex items-center justify-center shrink-0">
+                    <RefreshCw className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
                   </div>
-                  <span className="text-xs sm:text-sm font-semibold text-slate-700">Sync Across Devices</span>
+                  <span className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200">Sync Across Devices</span>
                 </div>
               </div>
               
@@ -85,7 +86,7 @@ export default function DownloadPage() {
                   href="https://play.google.com/store/apps/details?id=com.dhandagrow"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="h-[54px] sm:h-[60px] bg-black rounded-xl px-5 sm:px-6 flex items-center gap-3 hover:scale-105 transition-transform w-full sm:w-auto justify-center"
+                  className="h-[54px] sm:h-[60px] bg-black dark:bg-slate-900 dark:border dark:border-white/15 rounded-xl px-5 sm:px-6 flex items-center gap-3 hover:scale-105 transition-transform w-full sm:w-auto justify-center shadow-lg"
                 >
                   <svg viewBox="0 0 24 24" className="w-7 h-7 sm:w-8 sm:h-8 shrink-0" xmlns="http://www.w3.org/2000/svg">
                     <path d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .609-.92z" fill="#00D2FF" />
@@ -102,7 +103,7 @@ export default function DownloadPage() {
                   href="https://apps.apple.com/app/idcom.dhandagrow"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="h-[54px] sm:h-[60px] bg-black rounded-xl px-5 sm:px-6 flex items-center gap-3 hover:scale-105 transition-transform w-full sm:w-auto justify-center"
+                  className="h-[54px] sm:h-[60px] bg-black dark:bg-slate-900 dark:border dark:border-white/15 rounded-xl px-5 sm:px-6 flex items-center gap-3 hover:scale-105 transition-transform w-full sm:w-auto justify-center shadow-lg"
                 >
                   <svg viewBox="0 0 24 24" className="w-7 h-7 sm:w-8 sm:h-8 text-white fill-current shrink-0" xmlns="http://www.w3.org/2000/svg">
                     <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.19 2.31-.88 3.5-.8 1.56.03 2.88.54 3.92 1.44-2.58 1.63-2.12 4.79.52 5.86-1.01 2.36-2.1 4.54-3.02 5.67zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/>
@@ -139,35 +140,35 @@ export default function DownloadPage() {
       </section>
 
       {/* Tools Marquee (Horizontally Moving) */}
-      <section className="py-6 bg-white relative z-20 border-b border-slate-100 shadow-xs overflow-hidden">
-        <div className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-28 bg-gradient-to-r from-white to-transparent z-10" />
-        <div className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-28 bg-gradient-to-l from-white to-transparent z-10" />
+      <section className="py-6 bg-white dark:bg-[#0B0F19] relative z-20 border-b border-slate-100 dark:border-white/10 shadow-xs overflow-hidden">
+        <div className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-28 bg-gradient-to-r from-white dark:from-[#0B0F19] to-transparent z-10" />
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-28 bg-gradient-to-l from-white dark:from-[#0B0F19] to-transparent z-10" />
         <div className="feature-marquee-track py-2">
           {[
-            { icon: MessageSquare, color: "bg-blue-100 text-blue-600", title: "AI Chat", desc: "Get instant answers to any question" },
-            { icon: ImageIcon, color: "bg-purple-100 text-purple-600", title: "Image Generation", desc: "Create stunning images with AI" },
-            { icon: Presentation, color: "bg-amber-100 text-amber-600", title: "Google PPT", desc: "Generate & export AI presentations" },
-            { icon: Video, color: "bg-pink-100 text-pink-600", title: "Video Creation", desc: "Generate videos in seconds" },
-            { icon: Code, color: "bg-emerald-100 text-emerald-600", title: "Code Assistant", desc: "Write, debug and learn code" },
-            { icon: FileText, color: "bg-orange-100 text-orange-600", title: "Document Tools", desc: "Summarize, rewrite and analyze files" },
-            { icon: Mic, color: "bg-indigo-100 text-indigo-600", title: "Voice & More", desc: "Speak, transcribe and explore more" },
-            { icon: MessageSquare, color: "bg-blue-100 text-blue-600", title: "AI Chat", desc: "Get instant answers to any question" },
-            { icon: ImageIcon, color: "bg-purple-100 text-purple-600", title: "Image Generation", desc: "Create stunning images with AI" },
-            { icon: Presentation, color: "bg-amber-100 text-amber-600", title: "Google PPT", desc: "Generate & export AI presentations" },
-            { icon: Video, color: "bg-pink-100 text-pink-600", title: "Video Creation", desc: "Generate videos in seconds" },
-            { icon: Code, color: "bg-emerald-100 text-emerald-600", title: "Code Assistant", desc: "Write, debug and learn code" },
-            { icon: FileText, color: "bg-orange-100 text-orange-600", title: "Document Tools", desc: "Summarize, rewrite and analyze files" },
-            { icon: Mic, color: "bg-indigo-100 text-indigo-600", title: "Voice & More", desc: "Speak, transcribe and explore more" }
+            { icon: MessageSquare, color: "bg-blue-100 text-blue-600 dark:bg-blue-500/20 dark:text-blue-400", title: "AI Chat", desc: "Get instant answers to any question" },
+            { icon: ImageIcon, color: "bg-purple-100 text-purple-600 dark:bg-purple-500/20 dark:text-purple-400", title: "Image Generation", desc: "Create stunning images with AI" },
+            { icon: Presentation, color: "bg-amber-100 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400", title: "Google PPT", desc: "Generate & export AI presentations" },
+            { icon: Video, color: "bg-pink-100 text-pink-600 dark:bg-pink-500/20 dark:text-pink-400", title: "Video Creation", desc: "Generate videos in seconds" },
+            { icon: Code, color: "bg-emerald-100 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400", title: "Code Assistant", desc: "Write, debug and learn code" },
+            { icon: FileText, color: "bg-orange-100 text-orange-600 dark:bg-orange-500/20 dark:text-orange-400", title: "Document Tools", desc: "Summarize, rewrite and analyze files" },
+            { icon: Mic, color: "bg-indigo-100 text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-400", title: "Voice & More", desc: "Speak, transcribe and explore more" },
+            { icon: MessageSquare, color: "bg-blue-100 text-blue-600 dark:bg-blue-500/20 dark:text-blue-400", title: "AI Chat", desc: "Get instant answers to any question" },
+            { icon: ImageIcon, color: "bg-purple-100 text-purple-600 dark:bg-purple-500/20 dark:text-purple-400", title: "Image Generation", desc: "Create stunning images with AI" },
+            { icon: Presentation, color: "bg-amber-100 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400", title: "Google PPT", desc: "Generate & export AI presentations" },
+            { icon: Video, color: "bg-pink-100 text-pink-600 dark:bg-pink-500/20 dark:text-pink-400", title: "Video Creation", desc: "Generate videos in seconds" },
+            { icon: Code, color: "bg-emerald-100 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400", title: "Code Assistant", desc: "Write, debug and learn code" },
+            { icon: FileText, color: "bg-orange-100 text-orange-600 dark:bg-orange-500/20 dark:text-orange-400", title: "Document Tools", desc: "Summarize, rewrite and analyze files" },
+            { icon: Mic, color: "bg-indigo-100 text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-400", title: "Voice & More", desc: "Speak, transcribe and explore more" }
           ].map((tool, idx) => (
             <div
               key={idx}
-              className="flex flex-col items-center justify-center text-center bg-white p-4 sm:p-5 rounded-2xl hover:shadow-xl transition-all border border-slate-100 hover:border-slate-200 shrink-0 mx-2 sm:mx-3 w-[165px] sm:w-[190px] group cursor-pointer"
+              className="flex flex-col items-center justify-center text-center bg-white dark:bg-white/5 p-4 sm:p-5 rounded-2xl hover:shadow-xl transition-all border border-slate-100 dark:border-white/10 hover:border-slate-200 dark:hover:border-white/20 shrink-0 mx-2 sm:mx-3 w-[165px] sm:w-[190px] group cursor-pointer"
             >
               <div className={`w-12 h-12 rounded-2xl ${tool.color} flex items-center justify-center mb-3 group-hover:scale-110 transition-transform`}>
                 <tool.icon className="w-5 h-5" />
               </div>
-              <h3 className="font-bold text-slate-900 mb-1.5 text-sm whitespace-nowrap">{tool.title}</h3>
-              <p className="text-[11px] text-slate-500 leading-snug font-medium line-clamp-2">{tool.desc}</p>
+              <h3 className="font-bold text-slate-900 dark:text-white mb-1.5 text-sm whitespace-nowrap">{tool.title}</h3>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug font-medium line-clamp-2">{tool.desc}</p>
             </div>
           ))}
         </div>
@@ -216,62 +217,62 @@ export default function DownloadPage() {
       </section>
 
       {/* How to Get the App */}
-      <section className="pt-10 pb-12 lg:pt-14 lg:pb-16 bg-white relative overflow-hidden">
+      <section className="pt-10 pb-12 lg:pt-14 lg:pb-16 bg-white dark:bg-[#070B14] relative overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col lg:flex-row items-center justify-between gap-10 lg:gap-16">
             
             <div className="w-full lg:w-3/5 text-center lg:text-left">
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-slate-900 mb-3 sm:mb-4 tracking-tight">
-                How to <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-pink-500">Get the App</span>
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-slate-900 dark:text-white mb-3 sm:mb-4 tracking-tight">
+                How to <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-pink-500 dark:from-purple-400 dark:to-pink-400">Get the App</span>
               </h2>
-              <p className="text-base sm:text-lg text-slate-500 mb-8 font-medium">
+              <p className="text-base sm:text-lg text-slate-500 dark:text-slate-400 mb-8 font-medium">
                 Download and start using DhandaGrow in just a few simple steps.
               </p>
               
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-7 sm:gap-4 lg:gap-6 justify-between relative pt-3 sm:pt-0">
                 {/* Step 1 */}
-                <div className="bg-white border border-slate-100 rounded-3xl p-6 shadow-xl shadow-slate-200/40 flex-1 relative w-full sm:w-auto z-10 text-center">
+                <div className="bg-white dark:bg-[#0E131F] border border-slate-100 dark:border-white/10 rounded-3xl p-6 shadow-xl shadow-slate-200/40 dark:shadow-none flex-1 relative w-full sm:w-auto z-10 text-center">
                   <div className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold absolute -top-3.5 left-4 sm:-top-4 sm:-left-4 shadow-lg">1</div>
                   <div className="flex items-center justify-center gap-2 mb-4">
-                    <Play className="w-8 h-8 text-slate-700" />
-                    <svg viewBox="0 0 24 24" className="w-8 h-8 text-slate-700 fill-current" xmlns="http://www.w3.org/2000/svg">
+                    <Play className="w-8 h-8 text-slate-700 dark:text-slate-200" />
+                    <svg viewBox="0 0 24 24" className="w-8 h-8 text-slate-700 dark:text-slate-200 fill-current" xmlns="http://www.w3.org/2000/svg">
                       <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35-1.09-.46-2.09-.48-3.24 0-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8 1.18-.19 2.31-.88 3.5-.8 1.56.03 2.88.54 3.92 1.44-2.58 1.63-2.12 4.79.52 5.86-1.01 2.36-2.1 4.54-3.02 5.67zM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25z"/>
                     </svg>
                   </div>
-                  <h4 className="font-bold text-slate-900 mb-2">Open App Store</h4>
-                  <p className="text-xs text-slate-500">Go to Google Play Store or Apple App Store on your mobile device.</p>
+                  <h4 className="font-bold text-slate-900 dark:text-white mb-2">Open App Store</h4>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">Go to Google Play Store or Apple App Store on your mobile device.</p>
                 </div>
                 
-                <ArrowRight className="hidden sm:block w-6 h-6 text-slate-300 shrink-0" />
+                <ArrowRight className="hidden sm:block w-6 h-6 text-slate-300 dark:text-slate-600 shrink-0" />
                 
                 {/* Step 2 */}
-                <div className="bg-white border border-slate-100 rounded-3xl p-6 shadow-xl shadow-slate-200/40 flex-1 relative w-full sm:w-auto z-10 text-center">
+                <div className="bg-white dark:bg-[#0E131F] border border-slate-100 dark:border-white/10 rounded-3xl p-6 shadow-xl shadow-slate-200/40 dark:shadow-none flex-1 relative w-full sm:w-auto z-10 text-center">
                   <div className="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold absolute -top-3.5 left-4 sm:-top-4 sm:-left-4 shadow-lg">2</div>
-                  <Download className="w-8 h-8 text-slate-700 mx-auto mb-4" />
-                  <h4 className="font-bold text-slate-900 mb-2">Search & Install</h4>
-                  <p className="text-xs text-slate-500">Search for <strong>&quot;DhandaGrow&quot;</strong> and tap Install.</p>
+                  <Download className="w-8 h-8 text-slate-700 dark:text-slate-200 mx-auto mb-4" />
+                  <h4 className="font-bold text-slate-900 dark:text-white mb-2">Search & Install</h4>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">Search for <strong className="dark:text-slate-200">&quot;DhandaGrow&quot;</strong> and tap Install.</p>
                 </div>
 
-                <ArrowRight className="hidden sm:block w-6 h-6 text-slate-300 shrink-0" />
+                <ArrowRight className="hidden sm:block w-6 h-6 text-slate-300 dark:text-slate-600 shrink-0" />
 
                 {/* Step 3 */}
-                <div className="bg-white border border-slate-100 rounded-3xl p-6 shadow-xl shadow-slate-200/40 flex-1 relative w-full sm:w-auto z-10 text-center">
+                <div className="bg-white dark:bg-[#0E131F] border border-slate-100 dark:border-white/10 rounded-3xl p-6 shadow-xl shadow-slate-200/40 dark:shadow-none flex-1 relative w-full sm:w-auto z-10 text-center">
                   <div className="w-8 h-8 rounded-full bg-purple-600 text-white flex items-center justify-center font-bold absolute -top-3.5 left-4 sm:-top-4 sm:-left-4 shadow-lg">3</div>
-                  <Zap className="w-8 h-8 text-slate-700 mx-auto mb-4" />
-                  <h4 className="font-bold text-slate-900 mb-2">Start Creating</h4>
-                  <p className="text-xs text-slate-500">Open the app and explore powerful AI tools.</p>
+                  <Zap className="w-8 h-8 text-slate-700 dark:text-slate-200 mx-auto mb-4" />
+                  <h4 className="font-bold text-slate-900 dark:text-white mb-2">Start Creating</h4>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">Open the app and explore powerful AI tools.</p>
                 </div>
               </div>
             </div>
 
             {/* Right QR Box */}
             <div className="w-full lg:w-2/5">
-               <div className="bg-[#f8f9fc] rounded-3xl sm:rounded-[40px] p-6 lg:p-8 flex flex-col items-center justify-center text-center border border-slate-100 shadow-sm relative overflow-hidden">
-                  <div className="absolute top-0 right-0 w-32 h-32 bg-blue-200/40 blur-[50px] rounded-full pointer-events-none" />
-                  <div className="absolute bottom-0 left-0 w-32 h-32 bg-purple-200/40 blur-[50px] rounded-full pointer-events-none" />
+               <div className="bg-[#f8f9fc] dark:bg-[#0E131F] rounded-3xl sm:rounded-[40px] p-6 lg:p-8 flex flex-col items-center justify-center text-center border border-slate-100 dark:border-white/10 shadow-sm relative overflow-hidden">
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-blue-200/40 dark:bg-blue-500/15 blur-[50px] rounded-full pointer-events-none" />
+                  <div className="absolute bottom-0 left-0 w-32 h-32 bg-purple-200/40 dark:bg-purple-500/15 blur-[50px] rounded-full pointer-events-none" />
                   
-                  <h3 className="text-2xl font-bold text-slate-900 mb-2 relative z-10">Download Now</h3>
-                  <p className="text-sm text-slate-500 mb-6 relative z-10">Scan the QR code or click below to get the app on your device.</p>
+                  <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-2 relative z-10">Download Now</h3>
+                  <p className="text-sm text-slate-500 dark:text-slate-400 mb-6 relative z-10">Scan the QR code or click below to get the app on your device.</p>
                   
                   <div className="bg-white p-4 rounded-3xl shadow-sm border border-slate-100 mb-6 relative z-10">
                      <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://su-ai.com/download" alt="QR Code" className="w-32 h-32" />
@@ -317,13 +318,13 @@ export default function DownloadPage() {
       </section>
 
       {/* A Glimpse Inside the App */}
-      <section className="pt-10 pb-12 lg:pt-14 lg:pb-16 bg-[#f8f9fc] relative overflow-hidden">
+      <section className="pt-10 pb-12 lg:pt-14 lg:pb-16 bg-[#f8f9fc] dark:bg-[#0B0F19] relative overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-8 lg:mb-10">
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-slate-900 tracking-tight mb-3 sm:mb-4">
-              A Glimpse <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-indigo-600">Inside</span> the App
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-slate-900 dark:text-white tracking-tight mb-3 sm:mb-4">
+              A Glimpse <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-indigo-600 dark:from-purple-400 dark:to-indigo-400">Inside</span> the App
             </h2>
-            <p className="text-base sm:text-lg text-slate-500 font-medium">
+            <p className="text-base sm:text-lg text-slate-500 dark:text-slate-400 font-medium">
               Clean, simple and powerful interface designed for everyone.
             </p>
           </div>
@@ -370,8 +371,8 @@ export default function DownloadPage() {
                       </div>
                     </div>
                   </div>
-                  <h4 className="font-bold text-slate-900 text-sm">{item.title}</h4>
-                  <p className="text-[11px] text-slate-500 text-center max-w-[180px]">{item.desc}</p>
+                  <h4 className="font-bold text-slate-900 dark:text-white text-sm">{item.title}</h4>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 text-center max-w-[180px]">{item.desc}</p>
                 </div>
               );
 
@@ -403,9 +404,9 @@ export default function DownloadPage() {
                 type="button"
                 aria-label="Previous screen"
                 onClick={() => setActiveSlide((prev) => (prev - 1 + appScreens.length) % appScreens.length)}
-                className="w-10 h-10 bg-white rounded-full shadow-md border border-slate-100 flex items-center justify-center active:scale-95 transition-transform"
+                className="w-10 h-10 bg-white dark:bg-slate-800 rounded-full shadow-md border border-slate-100 dark:border-white/10 flex items-center justify-center active:scale-95 transition-transform"
               >
-                <ChevronLeft className="w-5 h-5 text-slate-700" />
+                <ChevronLeft className="w-5 h-5 text-slate-700 dark:text-slate-200" />
               </button>
               <div className="flex items-center gap-2">
                 {appScreens.map((screen, idx) => (
@@ -414,7 +415,7 @@ export default function DownloadPage() {
                     type="button"
                     aria-label={`Show ${screen.title}`}
                     onClick={() => setActiveSlide(idx)}
-                    className={`h-2 rounded-full transition-all ${idx === activeSlide ? 'w-6 bg-indigo-600' : 'w-2 bg-slate-300'}`}
+                    className={`h-2 rounded-full transition-all ${idx === activeSlide ? 'w-6 bg-indigo-600 dark:bg-indigo-400' : 'w-2 bg-slate-300 dark:bg-slate-700'}`}
                   />
                 ))}
               </div>
@@ -422,9 +423,9 @@ export default function DownloadPage() {
                 type="button"
                 aria-label="Next screen"
                 onClick={() => setActiveSlide((prev) => (prev + 1) % appScreens.length)}
-                className="w-10 h-10 bg-white rounded-full shadow-md border border-slate-100 flex items-center justify-center active:scale-95 transition-transform"
+                className="w-10 h-10 bg-white dark:bg-slate-800 rounded-full shadow-md border border-slate-100 dark:border-white/10 flex items-center justify-center active:scale-95 transition-transform"
               >
-                <ChevronRight className="w-5 h-5 text-slate-700" />
+                <ChevronRight className="w-5 h-5 text-slate-700 dark:text-slate-200" />
               </button>
             </div>
             
@@ -433,30 +434,30 @@ export default function DownloadPage() {
               type="button"
               aria-label="Previous screen"
               onClick={() => setActiveSlide((prev) => (prev - 1 + appScreens.length) % appScreens.length)}
-              className="absolute left-0 top-[40%] -translate-y-1/2 w-10 h-10 bg-white rounded-full shadow-lg flex items-center justify-center hover:scale-110 transition-transform z-20 hidden md:flex lg:hidden"
+              className="absolute left-0 top-[40%] -translate-y-1/2 w-10 h-10 bg-white dark:bg-slate-800 rounded-full shadow-lg border border-transparent dark:border-white/10 flex items-center justify-center hover:scale-110 transition-transform z-20 hidden md:flex lg:hidden"
             >
-              <ChevronLeft className="w-5 h-5 text-slate-700" />
+              <ChevronLeft className="w-5 h-5 text-slate-700 dark:text-slate-200" />
             </button>
             <button
               type="button"
               aria-label="Next screen"
               onClick={() => setActiveSlide((prev) => (prev + 1) % appScreens.length)}
-              className="absolute right-0 top-[40%] -translate-y-1/2 w-10 h-10 bg-white rounded-full shadow-lg flex items-center justify-center hover:scale-110 transition-transform z-20 hidden md:flex lg:hidden"
+              className="absolute right-0 top-[40%] -translate-y-1/2 w-10 h-10 bg-white dark:bg-slate-800 rounded-full shadow-lg border border-transparent dark:border-white/10 flex items-center justify-center hover:scale-110 transition-transform z-20 hidden md:flex lg:hidden"
             >
-              <ChevronRight className="w-5 h-5 text-slate-700" />
+              <ChevronRight className="w-5 h-5 text-slate-700 dark:text-slate-200" />
             </button>
           </div>
         </div>
       </section>
 
       {/* Testimonials */}
-      <section className="py-12 lg:py-16 bg-white relative border-b border-slate-100">
+      <section className="py-12 lg:py-16 bg-white dark:bg-[#070B14] relative border-b border-slate-100 dark:border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-8 sm:mb-10">
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-slate-900 tracking-tight mb-3 sm:mb-4">
-              Loved by <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-indigo-600">Users</span> Worldwide
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-slate-900 dark:text-white tracking-tight mb-3 sm:mb-4">
+              Loved by <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-indigo-600 dark:from-purple-400 dark:to-indigo-400">Users</span> Worldwide
             </h2>
-            <p className="text-base sm:text-lg text-slate-500 font-medium">
+            <p className="text-base sm:text-lg text-slate-500 dark:text-slate-400 font-medium">
               Join millions who are already creating, learning and growing with DhandaGrow.
             </p>
           </div>
@@ -467,18 +468,18 @@ export default function DownloadPage() {
               { name: "Rahul Mehta", role: "Content Creator", text: '"The image and video generation tools are incredible. Everything I need is in one app!"' },
               { name: "Aman Verma", role: "Developer", text: '"The code assistant saves me hours. Best AI app I have ever used."' }
             ].map((t, i) => (
-              <div key={i} className="bg-white border border-slate-100 p-6 sm:p-8 rounded-3xl shadow-xl shadow-slate-200/40 relative">
+              <div key={i} className="bg-white dark:bg-[#0E131F] border border-slate-100 dark:border-white/10 p-6 sm:p-8 rounded-3xl shadow-xl shadow-slate-200/40 dark:shadow-none relative">
                 <div className="flex items-center gap-4 mb-5 sm:mb-6">
-                  <img src={`https://i.pravatar.cc/150?img=${i+4}`} alt={t.name} className="w-14 h-14 rounded-full bg-slate-100 object-cover shrink-0" />
+                  <img src={`https://i.pravatar.cc/150?img=${i+4}`} alt={t.name} className="w-14 h-14 rounded-full bg-slate-100 dark:bg-slate-800 object-cover shrink-0" />
                   <div>
-                    <h4 className="font-bold text-slate-900">{t.name}</h4>
-                    <p className="text-xs text-slate-500">{t.role}</p>
+                    <h4 className="font-bold text-slate-900 dark:text-white">{t.name}</h4>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">{t.role}</p>
                     <div className="flex text-yellow-400 mt-1">
                       {[1,2,3,4,5].map(s => <Star key={s} className="w-3 h-3 fill-current" />)}
                     </div>
                   </div>
                 </div>
-                <p className="text-slate-600 font-medium text-sm leading-relaxed">{t.text}</p>
+                <p className="text-slate-600 dark:text-slate-300 font-medium text-sm leading-relaxed">{t.text}</p>
               </div>
             ))}
           </div>
@@ -486,32 +487,34 @@ export default function DownloadPage() {
       </section>
 
       {/* FAQ Section */}
-      <section className="py-12 lg:py-16 bg-[#f8f9fc] relative">
+      <section className="py-12 lg:py-16 bg-[#f8f9fc] dark:bg-[#0B0F19] relative">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row items-start md:items-end justify-between mb-8 gap-4 md:gap-6">
             <div>
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-slate-900 tracking-tight mb-3 sm:mb-4">
-                Frequently Asked <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600">Questions</span>
+              <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-slate-900 dark:text-white tracking-tight mb-3 sm:mb-4">
+                Frequently Asked <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600 dark:from-blue-400 dark:to-indigo-400">Questions</span>
               </h2>
-              <p className="text-base sm:text-lg text-slate-500 font-medium">
+              <p className="text-base sm:text-lg text-slate-500 dark:text-slate-400 font-medium">
                 Everything you need to know about the DhandaGrow app.
               </p>
             </div>
-            <Button variant="default" className="bg-indigo-600 hover:bg-indigo-700 rounded-full shrink-0">View All FAQs</Button>
+            <Button asChild variant="default" className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-full shrink-0">
+              <Link href="/help#faqs">View All FAQs</Link>
+            </Button>
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4">
             {faqs.map((faq, idx) => (
-              <div key={idx} className="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm">
+              <div key={idx} className="bg-white dark:bg-[#0E131F] rounded-2xl border border-slate-100 dark:border-white/10 overflow-hidden shadow-sm">
                 <button 
                   onClick={() => setActiveFaq(activeFaq === idx ? null : idx)}
-                  className="w-full text-left p-4 sm:p-6 flex items-center justify-between font-semibold text-slate-900 text-sm sm:text-base"
+                  className="w-full text-left p-4 sm:p-6 flex items-center justify-between font-semibold text-slate-900 dark:text-white text-sm sm:text-base"
                 >
                   <span className="pr-4">{faq.question}</span>
                   <Plus className={`w-5 h-5 text-slate-400 shrink-0 transition-transform ${activeFaq === idx ? 'rotate-45' : ''}`} />
                 </button>
                 {activeFaq === idx && (
-                  <div className="px-4 pb-4 sm:px-6 sm:pb-6 text-slate-500 text-sm font-medium leading-relaxed">
+                  <div className="px-4 pb-4 sm:px-6 sm:pb-6 text-slate-500 dark:text-slate-300 text-sm font-medium leading-relaxed">
                     {faq.answer}
                   </div>
                 )}

@@ -21,8 +21,13 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    // Read existing theme from either key so ThemeProvider and SiteThemeToggle stay synced
+    // 1. Read existing theme from localStorage, defaulting cleanly to light mode
     try {
+      if (localStorage.getItem('dhandagrow_default_light_v1') !== '1') {
+        localStorage.setItem('dhandagrow_theme', 'light');
+        localStorage.setItem('dhandagrow_site_theme', 'light');
+        localStorage.setItem('dhandagrow_default_light_v1', '1');
+      }
       const siteTheme = localStorage.getItem('dhandagrow_site_theme') as Theme | null;
       const savedTheme = localStorage.getItem('dhandagrow_theme') as Theme | null;
       const resolved =
@@ -57,6 +62,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     try {
       localStorage.setItem('dhandagrow_theme', newTheme);
       localStorage.setItem('dhandagrow_site_theme', newTheme);
+      document.documentElement.dataset.siteTheme = newTheme;
       window.dispatchEvent(new Event('dg-site-theme-change'));
     } catch {}
   };

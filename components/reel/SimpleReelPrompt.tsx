@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { GenerateReelRequest } from "@/types/reel";
+import { PromptImagePinPicker, PinnedPromptImage } from "@/components/ai/PromptImagePinPicker";
 import { Sparkles, Loader2, Clock, Volume2, VolumeX, Smartphone, Square, Monitor } from "lucide-react";
 
 export type AspectRatioOption = "9:16" | "1:1" | "16:9";
@@ -32,30 +33,58 @@ export function SimpleReelPrompt({
 }: SimpleReelPromptProps) {
   const [duration, setDuration] = useState<number>(15);
   const [withVoice, setWithVoice] = useState(true);
+  const [pinnedImages, setPinnedImages] = useState<PinnedPromptImage[]>([]);
 
-  const canSubmit = prompt.trim().length >= 3 && !isLoading;
+  const canSubmit = (prompt.trim().length >= 2 || pinnedImages.length > 0) && !isLoading;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const cleanPrompt = prompt.trim();
+    const typedPrompt = prompt.trim();
+    const pinnedPrimary = pinnedImages[0];
+    const pinnedBrand = pinnedImages.find((p) => p.brandKitId);
+    const cleanPrompt =
+      typedPrompt ||
+      (pinnedBrand?.brandName
+        ? `Create a high-energy commercial showcase reel for ${pinnedBrand.brandName}`
+        : pinnedPrimary
+          ? "Create a high-energy commercial showcase reel featuring this product"
+          : "");
     if (!cleanPrompt || isLoading) return;
 
+    const enrichedDesc =
+      pinnedBrand?.brandDescription && typedPrompt.length < 60
+        ? `${cleanPrompt}. Brand identity: ${pinnedBrand.brandDescription}`
+        : cleanPrompt;
+
     const payload: GenerateReelRequest & Record<string, unknown> = {
-      creation_mode: "text_prompt",
+      creation_mode: pinnedPrimary ? "product_image" : "text_prompt",
       generation_mode: "creative",
       prompt: cleanPrompt,
       custom_prompt: cleanPrompt,
-      product_name: cleanPrompt.slice(0, 60),
-      product_description: cleanPrompt,
+      product_name: pinnedBrand?.brandName
+        ? `${pinnedBrand.brandName} Showcase`
+        : cleanPrompt.slice(0, 60),
+      product_category: pinnedBrand?.brandCategory || undefined,
+      product_description: enrichedDesc,
+      image_url: pinnedPrimary?.url || undefined,
+      product_image_url: pinnedPrimary?.url || undefined,
+      product_images: pinnedPrimary ? pinnedImages.map((p) => p.url) : undefined,
+      reference_images: pinnedPrimary ? pinnedImages.map((p) => p.url) : undefined,
       objective: "engagement",
       platform: "instagram_reels",
-      language: "English",
+      language: "auto",
       duration,
       aspect_ratio: aspectRatio,
       voiceover_type: withVoice ? "ai" : "none",
       voiceover_mode: withVoice ? "ai" : "none",
       captions_enabled: true,
-      use_brand_kit: false,
+      use_brand_kit: Boolean(pinnedBrand?.brandKitId),
+      brand_kit_id: pinnedBrand?.brandKitId || undefined,
+      brand_name: pinnedBrand?.brandName || undefined,
+      brand_colors: pinnedBrand?.brandColors || undefined,
+      brand_font: pinnedBrand?.brandFont || undefined,
+      brand_tone: pinnedBrand?.brandTone || undefined,
+      logo_url: pinnedBrand?.brandLogoUrl || undefined,
     };
 
     await onGenerate(payload);
@@ -75,21 +104,27 @@ export function SimpleReelPrompt({
             Describe your reel
           </label>
           <span className="text-[11px] text-slate-400">
-            {prompt.length}/500
+            {prompt.length}/2000
           </span>
         </div>
 
         <textarea
           id="reel-prompt-input"
           rows={6}
-          maxLength={500}
+          maxLength={2000}
           value={prompt}
           onChange={(e) => onPromptChange(e.target.value)}
-          placeholder="Describe the reel you want to create... e.g. Cinematic showcase of our new summer sneaker collection with energetic transitions and upbeat music"
+          placeholder="Describe the reel you want to create (Hindi, Hinglish, or English)... e.g. Pin a Brand photo and write 'Diwali luxury offer reel'"
           className="w-full resize-none rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#070b18] px-4 py-3.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-purple-500/40 focus:border-purple-500 transition-all"
         />
+        <PromptImagePinPicker
+          pinnedImages={pinnedImages}
+          onChange={setPinnedImages}
+          maxImages={5}
+          disabled={isLoading}
+          helperText="Pin up to 5 Brand or uploaded photos • Hindi/Hinglish/English"
+        />
       </div>
-
       {/* Compact Optional Controls */}
       <div className="flex flex-wrap items-center gap-2 pt-1">
         <div className="inline-flex items-center gap-1 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.03] p-1">
@@ -131,7 +166,6 @@ export function SimpleReelPrompt({
             </button>
           ))}
         </div>
-
         <button
           type="button"
           onClick={() => setWithVoice((prev) => !prev)}

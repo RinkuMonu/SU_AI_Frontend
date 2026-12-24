@@ -65,6 +65,9 @@ export interface GenerateContentRequest {
 export interface GeneratePostRequest {
   product_id: string;
   product_ids?: string[];
+  product_name?: string;
+  category?: string;
+  product_images?: string[];
   platform: string;
   objective: string;
   language: string;
@@ -87,6 +90,7 @@ export interface GeneratePostRequest {
 
   // Additional options & content type
   content_type?: string;
+  aspect_ratio?: string;
   include_text_on_image?: boolean;
   include_offer?: boolean;
   offer_text?: string;
@@ -96,6 +100,7 @@ export interface GeneratePostRequest {
 
 export interface GeneratedPost {
   id?: string;
+  _id?: string;
   product_id: string;
   platform: string;
   objective: string;

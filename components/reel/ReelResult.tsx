@@ -432,11 +432,11 @@ export function ReelResult({ result, onReset }: ReelResultProps) {
                 <span className="font-extrabold text-white text-sm">🎉 AI Video Reel Generated Successfully!</span>
                 <span className="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 flex items-center gap-1">
                   <Zap className="w-3 h-3 text-rose-400 fill-rose-400" />
-                  -10 Credits Deducted
+                  -40 Credits Deducted
                 </span>
               </div>
               <p className="text-xs text-text-muted mt-0.5">
-                Generated 1 AI Video Reel • 10 Credits deducted and recorded in your Credit History.
+                Generated 1 AI Video Reel • 40 Credits deducted and recorded in your Credit History.
               </p>
             </div>
           </div>
@@ -885,7 +885,10 @@ export function ReelResult({ result, onReset }: ReelResultProps) {
                       </div>
 
                       {/* Mock Verified Buyer Comments */}
-                      <div className="mt-3 space-y-3 overflow-y-auto max-h-[160px] pr-1">
+                      <div
+                        data-lenis-prevent
+                        className="mt-3 space-y-3 overflow-y-auto overscroll-contain max-h-[160px] pr-1 custom-scrollbar"
+                      >
                         <div className="flex items-start gap-2.5 text-xs text-white">
                           <div className="w-6 h-6 rounded-full bg-purple-500 flex-shrink-0 flex items-center justify-center text-[10px] font-bold">
                             R

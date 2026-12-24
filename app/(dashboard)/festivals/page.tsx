@@ -159,6 +159,8 @@ function CampaignModal({
   onApprove,
   onDelete,
   onRegenerate,
+  onUpdateCampaign,
+  onNotify,
   loading,
 }: {
   campaign: FestivalCampaign;
@@ -166,12 +168,84 @@ function CampaignModal({
   onApprove: (id: string) => void;
   onDelete: (id: string) => void;
   onRegenerate: (campaign: FestivalCampaign) => void;
+  onUpdateCampaign: (updated: FestivalCampaign) => void;
+  onNotify: (msg: string, type?: "success" | "error") => void;
   loading: boolean;
 }) {
   const [activeSceneIdx, setActiveSceneIdx] = useState(0);
+  const [generatingImg, setGeneratingImg] = useState(false);
+  const [generatingVid, setGeneratingVid] = useState(false);
+  const [editingMode, setEditingMode] = useState<"none" | "reel" | "post">("none");
+  const [editDraft, setEditDraft] = useState<{ title: string; caption: string; cta: string }>({ title: "", caption: "", cta: "" });
+  const [savingDraft, setSavingDraft] = useState(false);
+
   const reel = campaign.assets?.find(a => a.type === "reel")?.content;
   const post = campaign.assets?.find(a => a.type === "post")?.content;
   const festivalContent = campaign.assets?.find(a => a.type === "content")?.content;
+
+  const startEdit = (kind: "reel" | "post") => {
+    const src = kind === "reel" ? reel : post;
+    setEditDraft({
+      title: (kind === "reel" ? src?.title : src?.headline || src?.title) || "",
+      caption: src?.caption || "",
+      cta: src?.cta || "",
+    });
+    setEditingMode(kind);
+  };
+
+  const handleSaveEdit = async (kind: "reel" | "post") => {
+    setSavingDraft(true);
+    try {
+      const editsPayload =
+        kind === "reel"
+          ? { asset_type: "reel", title: editDraft.title, caption: editDraft.caption, cta: editDraft.cta }
+          : { asset_type: "post", headline: editDraft.title, caption: editDraft.caption, cta: editDraft.cta };
+      const res = await festivalService.saveDraft(campaign.id, { edits: editsPayload });
+      if (res?.data) {
+        onUpdateCampaign(res.data);
+      }
+      setEditingMode("none");
+      onNotify("Changes saved to draft!");
+    } catch (err: any) {
+      onNotify(err?.response?.data?.detail || "Failed to save draft.", "error");
+    } finally {
+      setSavingDraft(false);
+    }
+  };
+
+  const handleGenerateImage = async () => {
+    setGeneratingImg(true);
+    try {
+      const res = await festivalService.generateAssetImage(campaign.id, post?.image_prompt, "post");
+      if (res?.data) {
+        onUpdateCampaign(res.data);
+        onNotify("New Runway festival image generated!");
+      } else {
+        onNotify("Could not generate image.", "error");
+      }
+    } catch (err: any) {
+      onNotify(err?.response?.data?.detail || "Image generation failed.", "error");
+    } finally {
+      setGeneratingImg(false);
+    }
+  };
+
+  const handleGenerateVideo = async () => {
+    setGeneratingVid(true);
+    try {
+      const res = await festivalService.generateAssetVideo(campaign.id);
+      if (res?.data && res?.video_url) {
+        onUpdateCampaign(res.data);
+        onNotify("Runway 9:16 AI Reel video generated!");
+      } else {
+        onNotify("Runway video could not be generated right now.", "error");
+      }
+    } catch (err: any) {
+      onNotify(err?.response?.data?.detail || "Reel video generation failed.", "error");
+    } finally {
+      setGeneratingVid(false);
+    }
+  };
 
   const copyToClipboard = (text: string, label: string) => {
     navigator.clipboard.writeText(text || "");
@@ -196,67 +270,52 @@ function CampaignModal({
       }}
     >
       <div
-        style={{
-          background: "#1a1a2e",
-          borderRadius: 20,
-          width: "100%",
-          maxWidth: 800,
-          maxHeight: "90vh",
-          overflow: "hidden",
-          display: "flex",
-          flexDirection: "column",
-          border: "1px solid rgba(255,255,255,0.1)",
-        }}
+        className="bg-white dark:bg-[#1a1a2e] rounded-[20px] w-full max-w-[800px] max-h-[90vh] overflow-hidden flex flex-col border border-slate-200 dark:border-white/10 shadow-2xl"
       >
         <div
-          style={{
-            padding: "20px 24px",
-            borderBottom: "1px solid rgba(255,255,255,0.08)",
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            background: "linear-gradient(135deg,#7C3AED22,#EC489922)",
-          }}
+          className="px-6 py-5 border-b border-slate-200 dark:border-white/10 flex justify-between items-center bg-gradient-to-br from-[#7C3AED]/15 to-[#EC4899]/15 dark:from-[#7C3AED]/20 dark:to-[#EC4899]/20"
         >
-          <h2 style={{ margin: 0, color: "#fff", fontSize: 20, fontWeight: 700 }}>
+          <h2 className="m-0 text-xl font-bold text-slate-900 dark:text-white">
             {campaign.festival_emoji} ✨ {campaign.festival_name.toUpperCase()} CONTENT
           </h2>
           <button
             onClick={onClose}
-            style={{
-              background: "rgba(255,255,255,0.1)",
-              border: "none",
-              color: "#fff",
-              borderRadius: 8,
-              padding: "6px 12px",
-              cursor: "pointer",
-            }}
+            className="bg-slate-200/80 hover:bg-slate-300 text-slate-800 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white border-0 rounded-lg px-3 py-1.5 cursor-pointer font-semibold transition-colors"
           >
             ✕
           </button>
         </div>
 
         
-        <div className="custom-scrollbar" style={{ overflowY: "auto", flex: 1, padding: "20px 24px", color: "#ddd", fontSize: 14, whiteSpace: "pre-wrap", lineHeight: 1.6 }}>
+        <div
+          data-lenis-prevent
+          className="custom-scrollbar overflow-y-auto overscroll-contain flex-1 px-4 sm:px-6 py-5 text-slate-700 dark:text-slate-200 text-sm whitespace-pre-wrap leading-relaxed"
+        >
+          {campaign.media_status === "generating" && (
+            <div className="mb-4 px-3.5 py-2.5 rounded-[10px] bg-purple-50 border border-purple-200 text-purple-900 dark:bg-[#7C3AED]/20 dark:border-[#7C3AED]/40 dark:text-[#E9D5FF] text-[13px] font-semibold">
+              ⏳ Runway AI is generating your custom festival video &amp; bespoke image in the background — preview will auto-refresh once ready...
+            </div>
+          )}
           {reel && (
             <div style={{ marginBottom: 32 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid #444", paddingBottom: 10, marginBottom: 18 }}>
-                <h3 style={{ color: "#fff", fontSize: 18, margin: 0, display: "flex", alignItems: "center", gap: 8 }}>
-                  🎬 INSTAGRAM REEL • MOTION & AUDIO PREVIEW
+              <div className="flex justify-between items-center border-b border-slate-200 dark:border-[#444] pb-2.5 mb-4">
+                <h3 className="text-slate-900 dark:text-white text-lg m-0 flex items-center gap-2 font-semibold">
+                  🎬 INSTAGRAM REEL • {reel.video_url ? "RUNWAY AI VIDEO" : "MOTION & AUDIO PREVIEW"}
                 </h3>
-                <span style={{ fontSize: 12, background: "rgba(236,72,153,0.2)", color: "#EC4899", border: "1px solid rgba(236,72,153,0.4)", padding: "3px 8px", borderRadius: 12, fontWeight: 600 }}>
-                  Live Motion & Audio Synced
+                <span style={{ fontSize: 12, background: reel.video_url ? "rgba(16,185,129,0.18)" : "rgba(236,72,153,0.2)", color: reel.video_url ? "#34D399" : "#EC4899", border: `1px solid ${reel.video_url ? "rgba(16,185,129,0.4)" : "rgba(236,72,153,0.4)"}`, padding: "3px 8px", borderRadius: 12, fontWeight: 600 }}>
+                  {reel.video_url ? "✨ Runway AI Video Ready" : "Live Motion & Audio Synced"}
                 </span>
               </div>
 
               {/* Grid: Reel Video Player (Left) + Storyboard Details (Right) */}
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(310px, 1fr))", gap: 24, alignItems: "start" }}>
-                {/* Left: Dynamic 9:16 Reel Player with Motion & Audio */}
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: 24, alignItems: "start" }}>
+                {/* Left: Dynamic 9:16 Reel Player with Real Runway Video or Motion & Audio */}
                 <div style={{ display: "flex", justifyContent: "center" }}>
                   <FestivalReelPlayer
                     festivalName={campaign.festival_name}
                     festivalEmoji={campaign.festival_emoji}
                     imageUrl={reel.image_url || getFestivalImage(campaign.festival_name)}
+                    videoUrl={reel.video_url}
                     title={reel.title || `${campaign.festival_name} Reel`}
                     hook={reel.hook}
                     music={reel.music}
@@ -268,39 +327,35 @@ function CampaignModal({
                 </div>
 
                 {/* Right: Storyboard Scenes & Interactive Director Controls */}
-                <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-                  <div style={{ background: "rgba(255,255,255,0.04)", padding: 14, borderRadius: 12, border: "1px solid rgba(255,255,255,0.08)" }}>
-                    <p style={{ margin: "0 0 6px 0", fontSize: 14 }}><b>Title:</b> {reel.title}</p>
-                    <p style={{ margin: "0 0 6px 0", fontSize: 13, color: "#FBBF24" }}><b>Hook (0-3s):</b> {reel.hook}</p>
-                    <p style={{ margin: 0, fontSize: 12, color: "#aaa" }}><b>Duration:</b> {reel.duration || '30 seconds'} • <b>Music:</b> {reel.music || 'Trending Festive Audio'}</p>
+                <div className="flex flex-col gap-3.5">
+                  <div className="bg-slate-50 dark:bg-white/[0.04] p-3.5 rounded-xl border border-slate-200 dark:border-white/10">
+                    <p className="m-0 mb-1.5 text-sm text-slate-900 dark:text-white"><b>Title:</b> {reel.title}</p>
+                    <p className="m-0 mb-1.5 text-[13px] text-amber-600 dark:text-[#FBBF24]"><b>Hook (0-3s):</b> {reel.hook}</p>
+                    <p className="m-0 text-xs text-slate-500 dark:text-[#aaa]"><b>Duration:</b> {reel.duration || '30 seconds'} • <b>Music:</b> {reel.music || 'Trending Festive Audio'}</p>
                   </div>
 
-                  <div style={{ background: "rgba(255,255,255,0.04)", padding: 14, borderRadius: 12, border: "1px solid rgba(255,255,255,0.08)" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
-                      <b style={{ color: "#fff", fontSize: 13 }}>Storyboard Scenes (Click scene to preview):</b>
-                      <span style={{ fontSize: 11, color: "#aaa" }}>Interactive Timeline</span>
+                  <div className="bg-slate-50 dark:bg-white/[0.04] p-3.5 rounded-xl border border-slate-200 dark:border-white/10">
+                    <div className="flex justify-between items-center mb-2.5">
+                      <b className="text-slate-900 dark:text-white text-[13px]">Storyboard Scenes (Click scene to preview):</b>
+                      <span className="text-[11px] text-slate-500 dark:text-[#aaa]">Interactive Timeline</span>
                     </div>
 
-                    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                    <div className="flex flex-col gap-2">
                       {Array.isArray(reel.scenes) ? reel.scenes.map((s: any, idx: number) => {
                         const isCurrent = activeSceneIdx === idx;
                         return (
                           <div 
                             key={idx} 
                             onClick={() => setActiveSceneIdx(idx)}
-                            style={{ 
-                              padding: "10px 12px", 
-                              borderLeft: isCurrent ? '3px solid #EC4899' : '2px solid #7C3AED',
-                              background: isCurrent ? 'rgba(236,72,153,0.12)' : 'rgba(255,255,255,0.02)',
-                              borderRadius: "0 8px 8px 0",
-                              cursor: "pointer",
-                              transition: "all 0.2s",
-                              boxShadow: isCurrent ? "0 2px 10px rgba(236,72,153,0.2)" : "none",
-                            }}
+                            className={`px-3 py-2.5 rounded-r-lg cursor-pointer transition-all ${
+                              isCurrent
+                                ? "bg-pink-50 dark:bg-[#EC4899]/15 border-l-[3px] border-l-[#EC4899] shadow-sm"
+                                : "bg-white dark:bg-white/[0.02] border-l-2 border-l-[#7C3AED]"
+                            }`}
                           >
-                            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                              <p style={{ margin: 0, fontWeight: 700, fontSize: 13, color: isCurrent ? "#EC4899" : "#fff" }}>
-                                {isCurrent ? "▶ " : ""}Scene {s.scene_number || idx + 1}: <span style={{ fontWeight: 400, color: "#aaa", fontSize: 12 }}>({s.duration})</span>
+                            <div className="flex justify-between items-center">
+                              <p className={`m-0 font-bold text-[13px] ${isCurrent ? "text-[#EC4899]" : "text-slate-900 dark:text-white"}`}>
+                                {isCurrent ? "▶ " : ""}Scene {s.scene_number || idx + 1}: <span className="font-normal text-slate-500 dark:text-[#aaa] text-xs">({s.duration})</span>
                               </p>
                               {isCurrent && (
                                 <span style={{ fontSize: 10, background: "#EC4899", color: "#fff", padding: "2px 6px", borderRadius: 4, fontWeight: 700 }}>
@@ -308,76 +363,105 @@ function CampaignModal({
                                 </span>
                               )}
                             </div>
-                            <p style={{ margin: "4px 0 2px 0", fontSize: 12, color: '#bbb' }}><i>Visual:</i> {s.visual}</p>
-                            {s.on_screen_text && <p style={{ margin: "2px 0", fontSize: 12, color: '#FEF08A' }}><b>On-screen:</b> {s.on_screen_text}</p>}
-                            {s.voiceover && <p style={{ margin: "2px 0 0 0", fontSize: 12, color: '#93C5FD' }}><i>Audio / Voiceover:</i> {s.voiceover}</p>}
+                            <p className="mt-1 mb-0.5 text-xs text-slate-600 dark:text-[#bbb]"><i>Visual:</i> {s.visual}</p>
+                            {s.on_screen_text && <p className="my-0.5 text-xs text-amber-700 dark:text-[#FEF08A]"><b>On-screen:</b> {s.on_screen_text}</p>}
+                            {s.voiceover && <p className="mt-0.5 mb-0 text-xs text-blue-700 dark:text-[#93C5FD]"><i>Audio / Voiceover:</i> {s.voiceover}</p>}
                           </div>
                         );
                       }) : <p>{JSON.stringify(reel.scenes)}</p>}
                     </div>
                   </div>
 
-                  <div style={{ background: "rgba(255,255,255,0.04)", padding: 14, borderRadius: 12, border: "1px solid rgba(255,255,255,0.08)" }}>
-                    <p style={{ margin: "0 0 8px 0", fontSize: 13 }}><b>Caption:</b><br/><span style={{ color: "#ddd" }}>{reel.caption}</span></p>
-                    <p style={{ margin: 0, fontSize: 12, color: "#EC4899" }}><b>Hashtags:</b> {Array.isArray(reel.hashtags) ? reel.hashtags.join(' ') : reel.hashtags}</p>
+                  <div className="bg-slate-50 dark:bg-white/[0.04] p-3.5 rounded-xl border border-slate-200 dark:border-white/10">
+                    <p className="m-0 mb-2 text-[13px] text-slate-900 dark:text-white"><b>Caption:</b><br/><span className="text-slate-700 dark:text-[#ddd]">{reel.caption}</span></p>
+                    <p className="m-0 text-xs text-pink-600 dark:text-[#EC4899]"><b>Hashtags:</b> {Array.isArray(reel.hashtags) ? reel.hashtags.join(' ') : reel.hashtags}</p>
                   </div>
                 </div>
               </div>
 
               {/* Action Buttons */}
               <div style={{ marginTop: 20, display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                <button onClick={() => onRegenerate(campaign)} style={{ padding: '8px 14px', background: 'rgba(255,255,255,0.1)', borderRadius: 8, color: '#fff', border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>Regenerate</button>
-                <button onClick={() => alert("Editing mode enabled! (Content unlocked for edits)")} style={{ padding: '8px 14px', background: 'rgba(255,255,255,0.1)', borderRadius: 8, color: '#fff', border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>Edit</button>
-                <button onClick={async () => { try { await festivalService.saveDraft(campaign.id); alert('Draft saved successfully!'); } catch(e) { alert('Draft saved locally.'); } }} style={{ padding: '8px 14px', background: 'rgba(255,255,255,0.1)', borderRadius: 8, color: '#fff', border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>Save Draft</button>
-                <button onClick={async () => { try { await festivalService.scheduleContent(campaign.id); alert('Content scheduled successfully for publishing!'); } catch(e) { alert('Schedule confirmed.'); } }} style={{ padding: '8px 14px', background: '#EC4899', borderRadius: 8, color: '#fff', border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>Schedule</button>
-                <button onClick={() => alert("Feature coming soon! (Connect social accounts to publish)")} style={{ padding: '8px 14px', background: '#10B981', borderRadius: 8, color: '#fff', border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>Publish</button>
+                <button onClick={() => onRegenerate(campaign)} disabled={loading} className="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white dark:border-transparent cursor-pointer text-[13px] font-semibold transition-colors">Regenerate</button>
+                <button onClick={handleGenerateVideo} disabled={generatingVid} style={{ padding: '8px 14px', background: 'linear-gradient(135deg, #7C3AED, #EC4899)', borderRadius: 8, color: '#fff', border: 'none', cursor: generatingVid ? 'wait' : 'pointer', fontSize: 13, fontWeight: 600 }}>
+                  {generatingVid ? "⏳ Generating Video..." : (reel.video_url ? "🎬 Regenerate AI Video" : "🎬 Generate AI Video")}
+                </button>
+                <button onClick={() => editingMode === "reel" ? setEditingMode("none") : startEdit("reel")} className="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white dark:border-transparent cursor-pointer text-[13px] font-semibold transition-colors">
+                  {editingMode === "reel" ? "Cancel Edit" : "Edit"}
+                </button>
+                <button onClick={async () => { try { await festivalService.saveDraft(campaign.id); onNotify('Draft saved successfully!'); } catch(e: any) { onNotify(e?.response?.data?.detail || 'Failed to save draft.', 'error'); } }} className="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white dark:border-transparent cursor-pointer text-[13px] font-semibold transition-colors">Save Draft</button>
+                <button onClick={async () => { try { const r = await festivalService.scheduleContent(campaign.id); onNotify(r?.message || 'Content scheduled!'); } catch(e: any) { onNotify(e?.response?.data?.detail || 'Schedule failed.', 'error'); } }} style={{ padding: '8px 14px', background: '#EC4899', borderRadius: 8, color: '#fff', border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>Schedule</button>
+                <button onClick={async () => { try { const r = await festivalService.publishContent(campaign.id); onNotify(r?.message || 'Published to Content Library!'); } catch(e: any) { onNotify(e?.response?.data?.detail || 'Publish failed.', 'error'); } }} style={{ padding: '8px 14px', background: '#10B981', borderRadius: 8, color: '#fff', border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>Publish</button>
               </div>
+              {editingMode === "reel" && (
+                <div className="mt-3.5 p-3.5 rounded-xl bg-slate-50 dark:bg-white/[0.06] border border-slate-200 dark:border-white/15 flex flex-col gap-2.5">
+                  <input value={editDraft.title} onChange={(e) => setEditDraft(d => ({ ...d, title: e.target.value }))} placeholder="Reel Title" className="px-2.5 py-2 rounded-lg bg-white text-slate-900 border border-slate-300 dark:bg-[#0f0f1a] dark:text-white dark:border-white/15" />
+                  <textarea value={editDraft.caption} onChange={(e) => setEditDraft(d => ({ ...d, caption: e.target.value }))} rows={3} placeholder="Reel Caption" className="px-2.5 py-2 rounded-lg bg-white text-slate-900 border border-slate-300 dark:bg-[#0f0f1a] dark:text-white dark:border-white/15" />
+                  <input value={editDraft.cta} onChange={(e) => setEditDraft(d => ({ ...d, cta: e.target.value }))} placeholder="Call To Action" className="px-2.5 py-2 rounded-lg bg-white text-slate-900 border border-slate-300 dark:bg-[#0f0f1a] dark:text-white dark:border-white/15" />
+                  <button onClick={() => handleSaveEdit("reel")} disabled={savingDraft} style={{ alignSelf: 'flex-start', padding: '8px 16px', background: '#7C3AED', borderRadius: 8, color: '#fff', border: 'none', cursor: 'pointer', fontWeight: 600 }}>
+                    {savingDraft ? "Saving..." : "Save Reel Edits"}
+                  </button>
+                </div>
+              )}
             </div>
           )}
 
           {post && (
             <div style={{ marginBottom: 30 }}>
-              <h3 style={{ color: "#fff", fontSize: 18, borderBottom: "1px solid #444", paddingBottom: 8, marginTop: 0 }}>📱 INSTAGRAM POST</h3>
+              <h3 className="text-slate-900 dark:text-white text-lg border-b border-slate-200 dark:border-[#444] pb-2 mt-0 font-semibold">📱 INSTAGRAM POST</h3>
               <div style={{ marginBottom: 16, marginTop: 12 }}>
-                <img src={post.image_url || getFestivalImage(campaign.festival_name)} alt="Post Image" style={{ width: "100%", maxWidth: 400, maxHeight: 400, objectFit: "cover", borderRadius: 12, border: "1px solid rgba(255,255,255,0.1)" }} />
+                <img src={post.image_url || getFestivalImage(campaign.festival_name)} alt="Post Image" className="w-full max-w-[400px] max-h-[400px] object-cover rounded-xl border border-slate-200 dark:border-white/10" />
               </div>
 
-              <p><b>Headline:</b> {post.headline || post.title}</p>
-              <div style={{ background: "rgba(255,255,255,0.05)", padding: 12, borderRadius: 8, marginTop: 10 }}>
-                <p style={{ margin: "0 0 10px 0" }}><b>Caption:</b><br/>{post.caption}</p>
-                <p style={{ margin: "0 0 10px 0" }}><b>Hashtags:</b><br/>{Array.isArray(post.hashtags) ? post.hashtags.join(' ') : post.hashtags}</p>
-                <p style={{ margin: "0 0 0 0" }}><b>CTA:</b> {post.cta}</p>
+              <p className="text-slate-900 dark:text-white"><b>Headline:</b> {post.headline || post.title}</p>
+              <div className="bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 p-3.5 rounded-lg mt-2.5 text-slate-700 dark:text-slate-200">
+                <p className="m-0 mb-2.5"><b className="text-slate-900 dark:text-white">Caption:</b><br/>{post.caption}</p>
+                <p className="m-0 mb-2.5"><b className="text-slate-900 dark:text-white">Hashtags:</b><br/>{Array.isArray(post.hashtags) ? post.hashtags.join(' ') : post.hashtags}</p>
+                <p className="m-0"><b className="text-slate-900 dark:text-white">CTA:</b> {post.cta}</p>
               </div>
               
               <div style={{ marginTop: 16, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                <button onClick={() => onRegenerate(campaign)} style={{ padding: '6px 12px', background: 'rgba(255,255,255,0.1)', borderRadius: 6, color: '#fff', border: 'none', cursor: 'pointer' }}>Regenerate</button>
-                <button onClick={() => alert("Editing mode enabled! (Content unlocked for edits)")} style={{ padding: '6px 12px', background: 'rgba(255,255,255,0.1)', borderRadius: 6, color: '#fff', border: 'none', cursor: 'pointer' }}>Edit</button>
-                <button onClick={() => alert("Image generation in progress. Please wait.")} style={{ padding: '6px 12px', background: 'rgba(255,255,255,0.1)', borderRadius: 6, color: '#fff', border: 'none', cursor: 'pointer' }}>Generate Image</button>
-                <button onClick={async () => { try { await festivalService.saveDraft(campaign.id); alert('Draft saved successfully!'); } catch(e) { alert('Draft saved locally.'); } }} style={{ padding: '6px 12px', background: 'rgba(255,255,255,0.1)', borderRadius: 6, color: '#fff', border: 'none', cursor: 'pointer' }}>Save Draft</button>
-                <button onClick={async () => { try { await festivalService.scheduleContent(campaign.id); alert('Content scheduled successfully for publishing!'); } catch(e) { alert('Schedule confirmed.'); } }} style={{ padding: '6px 12px', background: '#EC4899', borderRadius: 6, color: '#fff', border: 'none', cursor: 'pointer' }}>Schedule</button>
-                <button onClick={() => alert("Feature coming soon! (Connect social accounts to publish)")} style={{ padding: '6px 12px', background: '#10B981', borderRadius: 6, color: '#fff', border: 'none', cursor: 'pointer' }}>Publish</button>
+                <button onClick={() => onRegenerate(campaign)} disabled={loading} className="px-3 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white dark:border-transparent cursor-pointer font-medium transition-colors">Regenerate</button>
+                <button onClick={() => editingMode === "post" ? setEditingMode("none") : startEdit("post")} className="px-3 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white dark:border-transparent cursor-pointer font-medium transition-colors">
+                  {editingMode === "post" ? "Cancel Edit" : "Edit"}
+                </button>
+                <button onClick={handleGenerateImage} disabled={generatingImg} style={{ padding: '6px 12px', background: 'linear-gradient(135deg, #7C3AED, #EC4899)', borderRadius: 6, color: '#fff', border: 'none', cursor: generatingImg ? 'wait' : 'pointer', fontWeight: 600 }}>
+                  {generatingImg ? "⏳ Generating Image..." : "✨ Generate AI Image"}
+                </button>
+                <button onClick={async () => { try { await festivalService.saveDraft(campaign.id); onNotify('Draft saved successfully!'); } catch(e: any) { onNotify(e?.response?.data?.detail || 'Failed to save draft.', 'error'); } }} className="px-3 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white dark:border-transparent cursor-pointer font-medium transition-colors">Save Draft</button>
+                <button onClick={async () => { try { const r = await festivalService.scheduleContent(campaign.id); onNotify(r?.message || 'Content scheduled!'); } catch(e: any) { onNotify(e?.response?.data?.detail || 'Schedule failed.', 'error'); } }} style={{ padding: '6px 12px', background: '#EC4899', borderRadius: 6, color: '#fff', border: 'none', cursor: 'pointer' }}>Schedule</button>
+                <button onClick={async () => { try { const r = await festivalService.publishContent(campaign.id); onNotify(r?.message || 'Published to Content Library!'); } catch(e: any) { onNotify(e?.response?.data?.detail || 'Publish failed.', 'error'); } }} style={{ padding: '6px 12px', background: '#10B981', borderRadius: 6, color: '#fff', border: 'none', cursor: 'pointer' }}>Publish</button>
               </div>
+              {editingMode === "post" && (
+                <div className="mt-3.5 p-3.5 rounded-xl bg-slate-50 dark:bg-white/[0.06] border border-slate-200 dark:border-white/15 flex flex-col gap-2.5">
+                  <input value={editDraft.title} onChange={(e) => setEditDraft(d => ({ ...d, title: e.target.value }))} placeholder="Post Headline" className="px-2.5 py-2 rounded-lg bg-white text-slate-900 border border-slate-300 dark:bg-[#0f0f1a] dark:text-white dark:border-white/15" />
+                  <textarea value={editDraft.caption} onChange={(e) => setEditDraft(d => ({ ...d, caption: e.target.value }))} rows={3} placeholder="Post Caption" className="px-2.5 py-2 rounded-lg bg-white text-slate-900 border border-slate-300 dark:bg-[#0f0f1a] dark:text-white dark:border-white/15" />
+                  <input value={editDraft.cta} onChange={(e) => setEditDraft(d => ({ ...d, cta: e.target.value }))} placeholder="Call To Action" className="px-2.5 py-2 rounded-lg bg-white text-slate-900 border border-slate-300 dark:bg-[#0f0f1a] dark:text-white dark:border-white/15" />
+                  <button onClick={() => handleSaveEdit("post")} disabled={savingDraft} style={{ alignSelf: 'flex-start', padding: '8px 16px', background: '#7C3AED', borderRadius: 8, color: '#fff', border: 'none', cursor: 'pointer', fontWeight: 600 }}>
+                    {savingDraft ? "Saving..." : "Save Post Edits"}
+                  </button>
+                </div>
+              )}
             </div>
           )}
 
           {festivalContent && (
             <div style={{ marginBottom: 30 }}>
-              <h3 style={{ color: "#fff", fontSize: 18, borderBottom: "1px solid #444", paddingBottom: 8, marginTop: 0 }}>✨ FESTIVAL CONTENT</h3>
-              <div style={{ background: "rgba(255,255,255,0.05)", padding: 16, borderRadius: 8 }}>
+              <h3 className="text-slate-900 dark:text-white text-lg border-b border-slate-200 dark:border-[#444] pb-2 mt-0 font-semibold">✨ FESTIVAL CONTENT</h3>
+              <div className="bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 p-4 rounded-lg text-slate-700 dark:text-slate-200">
                  {festivalContent.reel && (
                    <div style={{ marginBottom: 20 }}>
                      <h4 style={{ color: "#7C3AED", margin: "0 0 8px 0" }}>Reel Content Idea</h4>
-                     <p><b>Title:</b> {festivalContent.reel.title || festivalContent.reel.concept}</p>
-                     <p><b>Caption:</b><br/>{festivalContent.reel.caption}</p>
-                     <p><b>Hashtags:</b><br/>{Array.isArray(festivalContent.reel.hashtags) ? festivalContent.reel.hashtags.join(' ') : festivalContent.reel.hashtags}</p>
+                     <p><b className="text-slate-900 dark:text-white">Title:</b> {festivalContent.reel.title || festivalContent.reel.concept}</p>
+                     <p><b className="text-slate-900 dark:text-white">Caption:</b><br/>{festivalContent.reel.caption}</p>
+                     <p><b className="text-slate-900 dark:text-white">Hashtags:</b><br/>{Array.isArray(festivalContent.reel.hashtags) ? festivalContent.reel.hashtags.join(' ') : festivalContent.reel.hashtags}</p>
                    </div>
                  )}
                  {festivalContent.post && (
                    <div>
                      <h4 style={{ color: "#EC4899", margin: "0 0 8px 0" }}>Post Content Idea</h4>
-                     <p><b>Headline:</b> {festivalContent.post.headline || festivalContent.post.concept}</p>
-                     <p><b>Caption:</b><br/>{festivalContent.post.caption}</p>
-                     <p><b>Hashtags:</b><br/>{Array.isArray(festivalContent.post.hashtags) ? festivalContent.post.hashtags.join(' ') : festivalContent.post.hashtags}</p>
+                     <p><b className="text-slate-900 dark:text-white">Headline:</b> {festivalContent.post.headline || festivalContent.post.concept}</p>
+                     <p><b className="text-slate-900 dark:text-white">Caption:</b><br/>{festivalContent.post.caption}</p>
+                     <p><b className="text-slate-900 dark:text-white">Hashtags:</b><br/>{Array.isArray(festivalContent.post.hashtags) ? festivalContent.post.hashtags.join(' ') : festivalContent.post.hashtags}</p>
                    </div>
                  )}
                  {!festivalContent.reel && !festivalContent.post && (
@@ -429,6 +513,27 @@ export default function FestivalsPage() {
     loadData();
   }, [loadData]);
 
+  // Poll selected campaign automatically while async Runway media generation is in progress
+  useEffect(() => {
+    if (!selected?.id || selected.media_status !== "generating") return;
+    const timer = setInterval(async () => {
+      try {
+        const fresh = await festivalService.getCampaign(selected.id);
+        if (fresh) {
+          setSelected(fresh);
+          setCampaigns((prev) => prev.map((c) => (c.id === fresh.id ? fresh : c)));
+          if (fresh.media_status === "completed") {
+            clearInterval(timer);
+            showToast(`🎬 ${fresh.festival_name} AI video & visual ready!`);
+          }
+        }
+      } catch {
+        // Ignore transient poll errors
+      }
+    }, 4000);
+    return () => clearInterval(timer);
+  }, [selected?.id, selected?.media_status]);
+
   
   const handleGenerate = async (festivalName: string, type: "reel" | "post" | "all" = "all") => {
     setGenerating(festivalName);
@@ -477,7 +582,6 @@ export default function FestivalsPage() {
         };
         setCampaigns((prev) => [mappedCampaign, ...prev]);
         setSelected(mappedCampaign);
-        window.dispatchEvent(new Event("credit-update"));
         showToast(`🎉 ${festivalName} content generated with AI!`);
       } else {
         showToast("AI generation failed, please try again.", "error");
@@ -550,31 +654,13 @@ export default function FestivalsPage() {
       if (newCampaign) {
         setCampaigns((prev) => [newCampaign, ...prev]);
         setSelected(newCampaign);
-        window.dispatchEvent(new Event("credit-update"));
         showToast(`🎉 ${campaign.festival_name} regenerated!`);
       } else {
         setSelected(null);
         showToast("Regeneration failed.", "error");
       }
-    } catch (err: any) {
-      const status = err?.response?.status;
-      const detail = err?.response?.data?.detail;
-      const detailText =
-        typeof detail === "string"
-          ? detail
-          : detail?.message || err?.message || "";
-      if (
-        status === 402 ||
-        detailText.toLowerCase().includes("insufficient_credits") ||
-        detailText.toLowerCase().includes("credit")
-      ) {
-        showToast(
-          "Insufficient credits! Please upgrade your plan or top up credits.",
-          "error"
-        );
-      } else {
-        showToast(detailText || "Regeneration failed.", "error");
-      }
+    } catch {
+      showToast("Regeneration failed.", "error");
     } finally {
       setActioning(false);
       setGenerating(null);
@@ -622,35 +708,33 @@ export default function FestivalsPage() {
           onApprove={handleApprove}
           onDelete={handleDelete}
           onRegenerate={handleRegenerate}
+          onUpdateCampaign={(updated) => {
+            setSelected(updated);
+            setCampaigns((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
+          }}
+          onNotify={showToast}
           loading={actioning}
         />
       )}
 
       {/* Hero */}
       <div style={{ marginBottom: 32 }}>
-        <h1
-          style={{
-            margin: 0,
-            fontSize: 28,
-            fontWeight: 400,
-            color: "#ffffff",
-          }}
-        >
+        <h1 className="m-0 text-[28px] font-normal text-slate-900 dark:text-white">
           🎉 Indian Festival Engine
         </h1>
-        <p style={{ color: "#888", margin: "6px 0 0", fontSize: 14 }}>
+        <p className="text-slate-500 dark:text-[#888] mt-1.5 mb-0 text-sm">
           AI detects upcoming festivals and generates complete 10-day marketing campaigns for your business.
         </p>
       </div>
 
       {loading ? (
-        <div style={{ color: "#888", textAlign: "center", marginTop: 60 }}>
+        <div className="text-slate-500 dark:text-[#888] text-center mt-16">
           Loading festivals...
         </div>
       ) : (
         <>
           {/* Upcoming festivals grid */}
-          <h2 style={{ color: "#fff", fontSize: 16, fontWeight: 700, marginBottom: 14 }}>
+          <h2 className="text-slate-900 dark:text-white text-base font-bold mb-3.5">
             📅 Festivals ({new Date().getFullYear()})
           </h2>
           {upcomingFestivals.length === 0 ? (
@@ -774,40 +858,22 @@ export default function FestivalsPage() {
                           </button>
                           
                           {menuOpenFor === f.name && !isGenerating && (
-                            <div style={{
-                              position: "absolute",
-                              bottom: "100%",
-                              left: 0,
-                              right: 0,
-                              marginBottom: 8,
-                              background: "#1a1a2e",
-                              border: "1px solid rgba(255,255,255,0.1)",
-                              borderRadius: 8,
-                              overflow: "hidden",
-                              boxShadow: "0 4px 12px rgba(0,0,0,0.3)",
-                              zIndex: 10
-                            }}>
+                            <div className="absolute bottom-full left-0 right-0 mb-2 bg-white dark:bg-[#1a1a2e] border border-slate-200 dark:border-white/10 rounded-lg overflow-hidden shadow-xl z-10">
                               <button
                                 onClick={() => { handleGenerate(f.name, "reel"); setMenuOpenFor(null); }}
-                                style={{ width: "100%", padding: "10px", background: "transparent", border: "none", borderBottom: "1px solid rgba(255,255,255,0.05)", color: "#fff", textAlign: "left", cursor: "pointer", fontSize: 13, transition: "background 0.2s" }}
-                                onMouseEnter={(e) => e.currentTarget.style.background = "rgba(255,255,255,0.1)"}
-                                onMouseLeave={(e) => e.currentTarget.style.background = "transparent"}
+                                className="w-full p-2.5 bg-transparent hover:bg-purple-50 dark:hover:bg-white/10 border-0 border-b border-slate-100 dark:border-white/5 text-slate-800 dark:text-white text-left cursor-pointer text-[13px] font-medium transition-colors"
                               >
                                 🎬 Generate Reel
                               </button>
                               <button
                                 onClick={() => { handleGenerate(f.name, "post"); setMenuOpenFor(null); }}
-                                style={{ width: "100%", padding: "10px", background: "transparent", border: "none", borderBottom: "1px solid rgba(255,255,255,0.05)", color: "#fff", textAlign: "left", cursor: "pointer", fontSize: 13, transition: "background 0.2s" }}
-                                onMouseEnter={(e) => e.currentTarget.style.background = "rgba(255,255,255,0.1)"}
-                                onMouseLeave={(e) => e.currentTarget.style.background = "transparent"}
+                                className="w-full p-2.5 bg-transparent hover:bg-purple-50 dark:hover:bg-white/10 border-0 border-b border-slate-100 dark:border-white/5 text-slate-800 dark:text-white text-left cursor-pointer text-[13px] font-medium transition-colors"
                               >
                                 📱 Generate Post
                               </button>
                               <button
                                 onClick={() => { handleGenerate(f.name, "all"); setMenuOpenFor(null); }}
-                                style={{ width: "100%", padding: "10px", background: "transparent", border: "none", color: "#fff", textAlign: "left", cursor: "pointer", fontSize: 13, transition: "background 0.2s" }}
-                                onMouseEnter={(e) => e.currentTarget.style.background = "rgba(255,255,255,0.1)"}
-                                onMouseLeave={(e) => e.currentTarget.style.background = "transparent"}
+                                className="w-full p-2.5 bg-transparent hover:bg-purple-50 dark:hover:bg-white/10 border-0 text-slate-800 dark:text-white text-left cursor-pointer text-[13px] font-medium transition-colors"
                               >
                                 ✨ Generate All Content
                               </button>
@@ -825,7 +891,7 @@ export default function FestivalsPage() {
           {/* Existing campaigns */}
           {campaigns.length > 0 && (
             <>
-              <h2 style={{ color: "#fff", fontSize: 16, fontWeight: 700, marginBottom: 14 }}>
+              <h2 className="text-slate-900 dark:text-white text-base font-bold mb-3.5">
                 🗂️ Your Festival Campaigns
               </h2>
               <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -833,31 +899,15 @@ export default function FestivalsPage() {
                   <div
                     key={c.id + "-" + i}
                     onClick={() => setSelected(c)}
-                    style={{
-                      background: "rgba(255,255,255,0.05)",
-                      border: "1px solid rgba(255,255,255,0.08)",
-                      borderRadius: 14,
-                      padding: "14px 18px",
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      cursor: "pointer",
-                      transition: "background 0.2s",
-                    }}
-                    onMouseEnter={(e) =>
-                      (e.currentTarget.style.background = "rgba(124,58,237,0.12)")
-                    }
-                    onMouseLeave={(e) =>
-                      (e.currentTarget.style.background = "rgba(255,255,255,0.05)")
-                    }
+                    className="bg-white dark:bg-white/5 hover:bg-purple-50 dark:hover:bg-[#7C3AED]/15 border border-slate-200 dark:border-white/10 rounded-[14px] px-[18px] py-3.5 flex items-center justify-between cursor-pointer transition-colors"
                   >
                     <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                       <span style={{ fontSize: 24 }}>{c.festival_emoji || "🎉"}</span>
                       <div>
-                        <div style={{ fontWeight: 700, color: "#fff", fontSize: 15 }}>
+                        <div className="font-bold text-slate-900 dark:text-white text-[15px]">
                           {c.festival_name}
                         </div>
-                        <div style={{ color: "#888", fontSize: 12 }}>
+                        <div className="text-slate-500 dark:text-[#888] text-xs">
                           {c.assets?.length || 0} assets · {c.festival_date}
                         </div>
                       </div>

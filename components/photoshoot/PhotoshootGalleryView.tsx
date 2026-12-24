@@ -123,7 +123,7 @@ export const PhotoshootGalleryView: React.FC<PhotoshootGalleryViewProps> = ({
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
       {/* Gallery Header: Bold hataya & 22px Roboto */}
-      <div style={{ backgroundColor: "#081226", fontFamily: "'Roboto', sans-serif" }} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-[#1e2a4a] rounded-3xl p-5 shadow-xl">
+      <div style={{ backgroundColor: "#081226" }} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-[#1e2a4a] rounded-3xl p-5 shadow-xl">
         <div>
           <div className="flex items-center gap-3">
             <span 
@@ -134,7 +134,7 @@ export const PhotoshootGalleryView: React.FC<PhotoshootGalleryViewProps> = ({
             </span>
             <div className="flex items-center gap-2.5 flex-wrap">
               <h2 
-                style={{ fontSize: "22px", fontFamily: "'Roboto', sans-serif" }}
+                style={{ fontSize: "22px" }}
                 className="font-normal text-white tracking-normal leading-tight"
               >
                 My Photoshoot Library
@@ -178,7 +178,7 @@ export const PhotoshootGalleryView: React.FC<PhotoshootGalleryViewProps> = ({
       </div>
 
       {/* Category Filter Bar: Full width horizontal scroll, no overlap */}
-      <div style={{ backgroundColor: "#081226", fontFamily: "'Roboto', sans-serif" }} className="border border-[#1e2a4a] rounded-3xl p-3.5 sm:p-4 shadow-lg">
+      <div style={{ backgroundColor: "#081226" }} className="border border-[#1e2a4a] rounded-3xl p-3.5 sm:p-4 shadow-lg">
         <div className="flex items-center gap-2 overflow-x-auto w-full pb-1 scrollbar-none">
           {[
             { id: "all", label: "All" },
@@ -210,7 +210,7 @@ export const PhotoshootGalleryView: React.FC<PhotoshootGalleryViewProps> = ({
       </div>
 
       {/* Mode & Sort Toolbar: Placed right above the images cards */}
-      <div style={{ backgroundColor: "#081226", fontFamily: "'Roboto', sans-serif" }} className="border border-[#1e2a4a] rounded-2xl p-2.5 sm:px-4 sm:py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-lg">
+      <div style={{ backgroundColor: "#081226" }} className="border border-[#1e2a4a] rounded-2xl p-2.5 sm:px-4 sm:py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-lg">
         {/* Mode Selector (All, Model, Product) */}
         <div className="inline-flex rounded-full bg-[#0c1630] p-1 border border-[#26314c] text-xs sm:text-sm font-normal">
           <button

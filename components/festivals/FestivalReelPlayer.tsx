@@ -14,8 +14,10 @@ import {
   Send, 
   Bookmark, 
   Disc,
-  Film
+  Film,
+  Download
 } from "lucide-react";
+import { getBaseUrl } from "@/lib/api";
 
 export interface ReelSceneItem {
   scene_number?: number;
@@ -30,6 +32,7 @@ export interface FestivalReelPlayerProps {
   festivalName: string;
   festivalEmoji?: string;
   imageUrl: string;
+  videoUrl?: string;
   title: string;
   hook?: string;
   music?: string;
@@ -43,6 +46,7 @@ export default function FestivalReelPlayer({
   festivalName,
   festivalEmoji = "🎉",
   imageUrl,
+  videoUrl,
   title,
   hook,
   music = "Trending Festive Audio • Indian Festive Beats",
@@ -108,6 +112,14 @@ export default function FestivalReelPlayer({
   const audioCtxRef = useRef<AudioContext | null>(null);
   const audioIntervalRef = useRef<any>(null);
   const progressTimerRef = useRef<any>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+
+  const resolvedVideoUrl = videoUrl
+    ? videoUrl.startsWith("http") || videoUrl.startsWith("data:") || videoUrl.startsWith("blob:")
+      ? videoUrl
+      : `${getBaseUrl().replace(/\/$/, "")}${videoUrl.startsWith("/") ? videoUrl : `/${videoUrl}`}`
+    : "";
+  const hasRealVideo = Boolean(resolvedVideoUrl);
 
   // Switch to specific scene
   const selectScene = useCallback((idx: number) => {
@@ -115,7 +127,10 @@ export default function FestivalReelPlayer({
     setInternalSceneIndex(clamped);
     if (onSceneSelect) onSceneSelect(clamped);
     setProgress((clamped / totalScenes) * 100);
-  }, [totalScenes, onSceneSelect]);
+    if (hasRealVideo && videoRef.current && videoRef.current.duration) {
+      videoRef.current.currentTime = (clamped / totalScenes) * videoRef.current.duration;
+    }
+  }, [totalScenes, onSceneSelect, hasRealVideo]);
 
   // Audio Engine: Native Web Audio Festive Beats
   const startAudioEngine = useCallback(() => {
@@ -224,6 +239,17 @@ export default function FestivalReelPlayer({
 
   // Handle Play/Pause
   const togglePlay = () => {
+    if (hasRealVideo && videoRef.current) {
+      if (isPlaying) {
+        videoRef.current.pause();
+        setIsPlaying(false);
+      } else {
+        videoRef.current.muted = isMuted;
+        videoRef.current.play().catch(() => {});
+        setIsPlaying(true);
+      }
+      return;
+    }
     if (isPlaying) {
       setIsPlaying(false);
       stopAudioEngine();
@@ -240,8 +266,16 @@ export default function FestivalReelPlayer({
     }
   };
 
-  // Timer loop for video playback & scene progression
+  // Sync mute state with <video>
   useEffect(() => {
+    if (videoRef.current) {
+      videoRef.current.muted = isMuted;
+    }
+  }, [isMuted]);
+
+  // Timer loop for fallback animated storyboard playback when no real video exists
+  useEffect(() => {
+    if (hasRealVideo) return;
     if (!isPlaying) {
       if (progressTimerRef.current) clearInterval(progressTimerRef.current);
       return;
@@ -279,7 +313,7 @@ export default function FestivalReelPlayer({
     return () => {
       if (progressTimerRef.current) clearInterval(progressTimerRef.current);
     };
-  }, [isPlaying, totalScenes, activeIndex, selectScene, normalizedScenes, onSceneSelect, speakCurrentScene]);
+  }, [isPlaying, hasRealVideo, totalScenes, activeIndex, selectScene, normalizedScenes, onSceneSelect, speakCurrentScene]);
 
   // Clean up on unmount
   useEffect(() => {
@@ -322,7 +356,7 @@ export default function FestivalReelPlayer({
         }}
         onClick={togglePlay}
       >
-        {/* Cinematic Animated Background Visual */}
+        {/* Cinematic Animated Background Visual or Real Runway MP4 Video */}
         <div
           style={{
             position: "absolute",
@@ -331,18 +365,45 @@ export default function FestivalReelPlayer({
             zIndex: 1,
           }}
         >
-          <img
-            src={imageUrl}
-            alt={title}
-            style={{
-              width: "100%",
-              height: "100%",
-              objectFit: "cover",
-              transform: activeMotion,
-              transition: "transform 4.5s cubic-bezier(0.25, 1, 0.5, 1)",
-              filter: isPlaying ? "brightness(0.95) contrast(1.05)" : "brightness(0.85)",
-            }}
-          />
+          {hasRealVideo ? (
+            <video
+              ref={videoRef}
+              src={resolvedVideoUrl}
+              poster={imageUrl}
+              muted={isMuted}
+              loop
+              playsInline
+              onTimeUpdate={() => {
+                const v = videoRef.current;
+                if (!v || !v.duration) return;
+                const pct = Math.min(100, (v.currentTime / v.duration) * 100);
+                setProgress(pct);
+                const idx = Math.min(Math.floor((pct / 100) * totalScenes), totalScenes - 1);
+                if (idx !== activeIndex) {
+                  setInternalSceneIndex(idx);
+                  if (onSceneSelect) onSceneSelect(idx);
+                }
+              }}
+              style={{
+                width: "100%",
+                height: "100%",
+                objectFit: "cover",
+              }}
+            />
+          ) : (
+            <img
+              src={imageUrl}
+              alt={title}
+              style={{
+                width: "100%",
+                height: "100%",
+                objectFit: "cover",
+                transform: activeMotion,
+                transition: "transform 4.5s cubic-bezier(0.25, 1, 0.5, 1)",
+                filter: isPlaying ? "brightness(0.95) contrast(1.05)" : "brightness(0.85)",
+              }}
+            />
+          )}
 
           {/* Vignette & Festive Ambient Gradients */}
           <div
@@ -764,25 +825,16 @@ export default function FestivalReelPlayer({
       >
         <button
           onClick={togglePlay}
-          style={{
-            flex: 1,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: 8,
-            padding: "10px 16px",
-            background: isPlaying
-              ? "rgba(255,255,255,0.15)"
-              : "linear-gradient(135deg, #7C3AED, #EC4899)",
-            border: "1px solid rgba(255,255,255,0.2)",
-            borderRadius: 10,
-            color: "#fff",
-            fontSize: 13,
-            fontWeight: 700,
-            cursor: "pointer",
-            transition: "all 0.2s",
-            boxShadow: isPlaying ? "none" : "0 4px 15px rgba(124,58,237,0.4)",
-          }}
+          className={`flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-[10px] text-[13px] font-bold cursor-pointer transition-all ${
+            isPlaying
+              ? "bg-slate-200 hover:bg-slate-300 text-slate-900 border border-slate-300 dark:bg-white/15 dark:hover:bg-white/25 dark:text-white dark:border-white/20 shadow-none"
+              : "text-white border border-white/20 shadow-[0_4px_15px_rgba(124,58,237,0.4)]"
+          }`}
+          style={
+            isPlaying
+              ? undefined
+              : { background: "linear-gradient(135deg, #7C3AED, #EC4899)" }
+          }
         >
           {isPlaying ? <Pause size={16} /> : <Play size={16} />}
           {isPlaying ? "Pause Reel" : "▶ Play Reel with Audio"}
@@ -790,21 +842,43 @@ export default function FestivalReelPlayer({
 
         <button
           onClick={() => {
-            selectScene(0);
-            if (!isPlaying) togglePlay();
+            if (hasRealVideo && videoRef.current) {
+              videoRef.current.currentTime = 0;
+              videoRef.current.play().catch(() => {});
+              setIsPlaying(true);
+            } else {
+              selectScene(0);
+              if (!isPlaying) togglePlay();
+            }
           }}
           title="Restart Reel"
-          style={{
-            padding: "10px 12px",
-            background: "rgba(255,255,255,0.08)",
-            border: "1px solid rgba(255,255,255,0.15)",
-            borderRadius: 10,
-            color: "#fff",
-            cursor: "pointer",
-          }}
+          className="px-3 py-2.5 rounded-[10px] bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 dark:bg-white/[0.08] dark:hover:bg-white/15 dark:text-white dark:border-white/15 cursor-pointer transition-colors"
         >
           <RotateCcw size={16} />
         </button>
+
+        {hasRealVideo && (
+          <a
+            href={resolvedVideoUrl}
+            download={`${festivalName.toLowerCase().replace(/[^a-z0-9]/g, "_")}_reel.mp4`}
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Download Reel MP4"
+            style={{
+              padding: "10px 12px",
+              background: "rgba(16,185,129,0.18)",
+              border: "1px solid rgba(16,185,129,0.4)",
+              borderRadius: 10,
+              color: "#34D399",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              textDecoration: "none",
+            }}
+          >
+            <Download size={16} />
+          </a>
+        )}
       </div>
     </div>
   );

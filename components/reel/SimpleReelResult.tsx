@@ -101,6 +101,16 @@ export function SimpleReelPlayer({
         )}
       </div>
 
+      {(result.provider_status === "quota_exhausted_fallback" ||
+        (result.provider_error || "").toLowerCase().includes("credit")) && (
+        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-700 dark:text-amber-300 flex items-start gap-2">
+          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+          <span>
+            Runway AI credits are currently exhausted on the connected Runway API account, so this video was built with multi-scene AI image fallback instead of live Runway motion animation. Top up Runway credits to restore full AI video animation.
+          </span>
+        </div>
+      )}
+
       {/* Action Buttons */}
       <div className="flex flex-wrap items-center justify-center gap-2">
         {videoSrc && (

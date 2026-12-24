@@ -4,6 +4,7 @@ export interface GenerateReelRequest {
   product_category?: string;
   subcategory?: string;
   product_type?: string;
+  creation_mode?: 'product_image' | 'text_prompt' | 'product' | 'creative';
   generation_mode?: 'product' | 'creative' | 'prompt' | 'veo';
   prompt?: string;
   custom_prompt?: string;
@@ -13,6 +14,7 @@ export interface GenerateReelRequest {
   product_description?: string;
   product_image_url?: string;
   product_images?: string[];
+  reference_images?: string[];
   enhance_image?: boolean;
   image_enhancement_prompt?: string;
   objective: string;
@@ -110,6 +112,9 @@ export interface ReelJobStatus {
   follower_count?: string;
   likes_count?: string;
   comments_count?: string;
+  provider?: string;
+  provider_status?: string;
+  provider_error?: string;
 }
 
 export interface Reel {

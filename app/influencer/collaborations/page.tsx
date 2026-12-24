@@ -595,7 +595,7 @@ export default function InfluencerCollaborationsPage() {
         open={Boolean(selectedCollab)}
         onOpenChange={(open) => !open && setSelectedCollab(null)}
       >
-        <DialogContent className="bg-[#0e0f17] border border-white/10 text-white max-w-lg">
+        <DialogContent data-lenis-prevent className="bg-[#0e0f17] border border-white/10 text-white max-w-lg max-h-[90vh] overflow-y-auto overscroll-contain custom-scrollbar">
           {selectedCollab && (
             <>
               <DialogHeader>
@@ -704,7 +704,7 @@ export default function InfluencerCollaborationsPage() {
           if (!open) setAgreementCollab(null);
         }}
       >
-        <DialogContent className="bg-[#0e0f17] border border-white/10 text-white sm:max-w-2xl max-h-[88vh] flex flex-col p-0 overflow-hidden">
+        <DialogContent data-lenis-prevent className="bg-[#0e0f17] border border-white/10 text-white sm:max-w-2xl max-h-[88vh] flex flex-col p-0 overflow-hidden">
           <DialogHeader className="p-5 border-b border-white/10 shrink-0">
             <div className="flex items-center justify-between gap-2 pr-6">
               <div>
@@ -735,7 +735,7 @@ export default function InfluencerCollaborationsPage() {
             </div>
           </DialogHeader>
 
-          <div className="flex-1 overflow-y-auto p-5 space-y-4 custom-scrollbar text-xs">
+          <div data-lenis-prevent className="flex-1 overflow-y-auto overscroll-contain p-5 space-y-4 custom-scrollbar text-xs">
             {agreementLoading ? (
               <div className="py-16 flex flex-col items-center justify-center gap-2 text-neutral-400">
                 <Loader2 className="w-7 h-7 animate-spin text-[#be32ff]" />
@@ -809,7 +809,7 @@ export default function InfluencerCollaborationsPage() {
                   </div>
                 </div>
 
-                <div className="p-3 rounded-xl bg-[#08090d] border border-white/10 max-h-48 overflow-y-auto space-y-2 custom-scrollbar">
+                <div data-lenis-prevent className="p-3 rounded-xl bg-[#08090d] border border-white/10 max-h-48 overflow-y-auto overscroll-contain space-y-2 custom-scrollbar">
                   <span className="text-[11px] font-bold text-neutral-400 uppercase block">Enforceable Legal Clauses</span>
                   {agreementDoc.legal_clauses?.map((c, idx) => (
                     <div key={idx} className="space-y-0.5">

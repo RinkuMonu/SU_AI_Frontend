@@ -26,12 +26,14 @@ import {
   Briefcase
 } from 'lucide-react';
 import { useAuth } from '@/components/auth/AuthProvider';
+import { useSiteTheme } from '@/components/theme/SiteThemeToggle';
 import influencerService from '@/services/influencer.service';
 
 type Timeframe = '7D' | '30D' | '90D' | '1Y';
 
 export default function InfluencerAnalyticsPage() {
   const { user } = useAuth();
+  const { siteDark } = useSiteTheme();
   const [selectedTimeframe, setSelectedTimeframe] = useState<Timeframe>('30D');
   const [dateDropdownOpen, setDateDropdownOpen] = useState(false);
   const [selectedDateRange, setSelectedDateRange] = useState('Last 30 Days');
@@ -363,7 +365,7 @@ export default function InfluencerAnalyticsPage() {
                   )}
                 </div>
 
-                <div className="max-h-80 overflow-y-auto divide-y divide-white/5 custom-scrollbar">
+                <div data-lenis-prevent className="max-h-80 overflow-y-auto overscroll-contain divide-y divide-white/5 custom-scrollbar">
                   {notificationsLoading ? (
                     <div className="p-4 space-y-3">
                       {[1, 2, 3].map((idx) => (
@@ -590,24 +592,24 @@ export default function InfluencerAnalyticsPage() {
               </defs>
 
               {/* Horizontal Grid Lines (Solid Faint Lines matching dc4be9b9.jpg) */}
-              <line x1="50" y1="45" x2="635" y2="45" stroke="rgba(255,255,255,0.07)" strokeWidth="1" />
-              <line x1="50" y1="85" x2="635" y2="85" stroke="rgba(255,255,255,0.07)" strokeWidth="1" />
-              <line x1="50" y1="125" x2="635" y2="125" stroke="rgba(255,255,255,0.07)" strokeWidth="1" />
-              <line x1="50" y1="165" x2="635" y2="165" stroke="rgba(255,255,255,0.07)" strokeWidth="1" />
-              <line x1="50" y1="205" x2="635" y2="205" stroke="rgba(255,255,255,0.07)" strokeWidth="1" />
+              <line x1="50" y1="45" x2="635" y2="45" stroke={siteDark ? 'rgba(255,255,255,0.07)' : 'rgba(15,23,42,0.08)'} strokeWidth="1" />
+              <line x1="50" y1="85" x2="635" y2="85" stroke={siteDark ? 'rgba(255,255,255,0.07)' : 'rgba(15,23,42,0.08)'} strokeWidth="1" />
+              <line x1="50" y1="125" x2="635" y2="125" stroke={siteDark ? 'rgba(255,255,255,0.07)' : 'rgba(15,23,42,0.08)'} strokeWidth="1" />
+              <line x1="50" y1="165" x2="635" y2="165" stroke={siteDark ? 'rgba(255,255,255,0.07)' : 'rgba(15,23,42,0.08)'} strokeWidth="1" />
+              <line x1="50" y1="205" x2="635" y2="205" stroke={siteDark ? 'rgba(255,255,255,0.07)' : 'rgba(15,23,42,0.08)'} strokeWidth="1" />
 
               {/* Vertical Grid Lines at dates (matching dc4be9b9.jpg) */}
-              <line x1="205" y1="45" x2="205" y2="205" stroke="rgba(255,255,255,0.04)" strokeWidth="1" />
-              <line x1="345" y1="45" x2="345" y2="205" stroke="rgba(255,255,255,0.04)" strokeWidth="1" />
-              <line x1="485" y1="45" x2="485" y2="205" stroke="rgba(255,255,255,0.04)" strokeWidth="1" />
-              <line x1="625" y1="45" x2="625" y2="205" stroke="rgba(255,255,255,0.04)" strokeWidth="1" />
+              <line x1="205" y1="45" x2="205" y2="205" stroke={siteDark ? 'rgba(255,255,255,0.04)' : 'rgba(15,23,42,0.05)'} strokeWidth="1" />
+              <line x1="345" y1="45" x2="345" y2="205" stroke={siteDark ? 'rgba(255,255,255,0.04)' : 'rgba(15,23,42,0.05)'} strokeWidth="1" />
+              <line x1="485" y1="45" x2="485" y2="205" stroke={siteDark ? 'rgba(255,255,255,0.04)' : 'rgba(15,23,42,0.05)'} strokeWidth="1" />
+              <line x1="625" y1="45" x2="625" y2="205" stroke={siteDark ? 'rgba(255,255,255,0.04)' : 'rgba(15,23,42,0.05)'} strokeWidth="1" />
 
               {/* Y-axis Labels on Left */}
-              <text x="42" y="49" textAnchor="end" fill="rgba(255,255,255,0.45)" fontSize="11" fontFamily="sans-serif">20K</text>
-              <text x="42" y="89" textAnchor="end" fill="rgba(255,255,255,0.45)" fontSize="11" fontFamily="sans-serif">15K</text>
-              <text x="42" y="129" textAnchor="end" fill="rgba(255,255,255,0.45)" fontSize="11" fontFamily="sans-serif">10K</text>
-              <text x="42" y="169" textAnchor="end" fill="rgba(255,255,255,0.45)" fontSize="11" fontFamily="sans-serif">5K</text>
-              <text x="42" y="209" textAnchor="end" fill="rgba(255,255,255,0.45)" fontSize="11" fontFamily="sans-serif">0K</text>
+              <text x="42" y="49" textAnchor="end" fill={siteDark ? 'rgba(255,255,255,0.45)' : 'rgba(71,85,105,0.8)'} fontSize="11" fontFamily="sans-serif">20K</text>
+              <text x="42" y="89" textAnchor="end" fill={siteDark ? 'rgba(255,255,255,0.45)' : 'rgba(71,85,105,0.8)'} fontSize="11" fontFamily="sans-serif">15K</text>
+              <text x="42" y="129" textAnchor="end" fill={siteDark ? 'rgba(255,255,255,0.45)' : 'rgba(71,85,105,0.8)'} fontSize="11" fontFamily="sans-serif">10K</text>
+              <text x="42" y="169" textAnchor="end" fill={siteDark ? 'rgba(255,255,255,0.45)' : 'rgba(71,85,105,0.8)'} fontSize="11" fontFamily="sans-serif">5K</text>
+              <text x="42" y="209" textAnchor="end" fill={siteDark ? 'rgba(255,255,255,0.45)' : 'rgba(71,85,105,0.8)'} fontSize="11" fontFamily="sans-serif">0K</text>
 
               {/* Area Fills */}
               {/* Followers Area */}
@@ -761,11 +763,11 @@ export default function InfluencerAnalyticsPage() {
               <circle cx="625" cy="135" r="6" fill="#00d2ff" stroke="#ffffff" strokeWidth="2" className="filter drop-shadow-[0_0_8px_#00d2ff]" />
 
               {/* X-axis Labels */}
-              <text x="65" y="228" textAnchor="middle" fill="rgba(255,255,255,0.5)" fontSize="11" fontFamily="sans-serif">Oct 1</text>
-              <text x="205" y="228" textAnchor="middle" fill="rgba(255,255,255,0.5)" fontSize="11" fontFamily="sans-serif">Oct 7</text>
-              <text x="345" y="228" textAnchor="middle" fill="rgba(255,255,255,0.5)" fontSize="11" fontFamily="sans-serif">Oct 14</text>
-              <text x="485" y="228" textAnchor="middle" fill="rgba(255,255,255,0.5)" fontSize="11" fontFamily="sans-serif">Oct 21</text>
-              <text x="625" y="228" textAnchor="middle" fill="rgba(255,255,255,0.9)" fontSize="11" fontWeight="500" fontFamily="sans-serif">Oct 30</text>
+              <text x="65" y="228" textAnchor="middle" fill={siteDark ? 'rgba(255,255,255,0.5)' : 'rgba(71,85,105,0.85)'} fontSize="11" fontFamily="sans-serif">Oct 1</text>
+              <text x="205" y="228" textAnchor="middle" fill={siteDark ? 'rgba(255,255,255,0.5)' : 'rgba(71,85,105,0.85)'} fontSize="11" fontFamily="sans-serif">Oct 7</text>
+              <text x="345" y="228" textAnchor="middle" fill={siteDark ? 'rgba(255,255,255,0.5)' : 'rgba(71,85,105,0.85)'} fontSize="11" fontFamily="sans-serif">Oct 14</text>
+              <text x="485" y="228" textAnchor="middle" fill={siteDark ? 'rgba(255,255,255,0.5)' : 'rgba(71,85,105,0.85)'} fontSize="11" fontFamily="sans-serif">Oct 21</text>
+              <text x="625" y="228" textAnchor="middle" fill={siteDark ? 'rgba(255,255,255,0.9)' : '#0f172a'} fontSize="11" fontWeight="500" fontFamily="sans-serif">Oct 30</text>
             </svg>
           </div>
         </div>
@@ -888,7 +890,7 @@ export default function InfluencerAnalyticsPage() {
             <div className="relative w-28 h-28 flex items-center justify-center shrink-0">
               <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
                 {/* Background Track */}
-                <circle cx="50" cy="50" r="38" stroke="rgba(255,255,255,0.06)" strokeWidth="12" fill="none" />
+                <circle cx="50" cy="50" r="38" stroke={siteDark ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.08)'} strokeWidth="12" fill="none" />
                 {/* Male Segment (Cyan 32%) */}
                 <circle
                   cx="50"
@@ -957,41 +959,49 @@ export default function InfluencerAnalyticsPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
+          <div className="grid grid-cols-2 gap-2.5 pt-1">
             {/* Followers Growth */}
-            <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5 text-center space-y-1">
-              <div className="w-7 h-7 mx-auto rounded-lg bg-purple-500/10 text-[#be32ff] flex items-center justify-center">
-                <Users className="w-3.5 h-3.5" />
+            <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5 flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-lg bg-purple-500/10 text-[#be32ff] flex items-center justify-center shrink-0">
+                <Users className="w-4 h-4" />
               </div>
-              <p className="text-xs font-medium text-white">+12.5%</p>
-              <p className="text-[10px] text-neutral-400">Followers</p>
+              <div className="min-w-0">
+                <p className="text-xs sm:text-sm font-medium text-white leading-tight">+12.5%</p>
+                <p className="text-[11px] text-neutral-400 truncate">Followers</p>
+              </div>
             </div>
 
             {/* Reach Growth */}
-            <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5 text-center space-y-1">
-              <div className="w-7 h-7 mx-auto rounded-lg bg-pink-500/10 text-pink-400 flex items-center justify-center">
-                <Heart className="w-3.5 h-3.5" />
+            <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5 flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-lg bg-pink-500/10 text-pink-400 flex items-center justify-center shrink-0">
+                <Heart className="w-4 h-4" />
               </div>
-              <p className="text-xs font-medium text-white">+18.3%</p>
-              <p className="text-[10px] text-neutral-400">Reach</p>
+              <div className="min-w-0">
+                <p className="text-xs sm:text-sm font-medium text-white leading-tight">+18.3%</p>
+                <p className="text-[11px] text-neutral-400 truncate">Reach</p>
+              </div>
             </div>
 
             {/* Video Views Growth */}
-            <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5 text-center space-y-1">
-              <div className="w-7 h-7 mx-auto rounded-lg bg-cyan-500/10 text-cyan-400 flex items-center justify-center">
-                <Play className="w-3.5 h-3.5 fill-cyan-400" />
+            <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5 flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-lg bg-cyan-500/10 text-cyan-400 flex items-center justify-center shrink-0">
+                <Play className="w-4 h-4 fill-cyan-400" />
               </div>
-              <p className="text-xs font-medium text-white">+20.1%</p>
-              <p className="text-[10px] text-neutral-400">Video Views</p>
+              <div className="min-w-0">
+                <p className="text-xs sm:text-sm font-medium text-white leading-tight">+20.1%</p>
+                <p className="text-[11px] text-neutral-400 truncate">Video Views</p>
+              </div>
             </div>
 
             {/* Engagement Growth */}
-            <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5 text-center space-y-1">
-              <div className="w-7 h-7 mx-auto rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
-                <Share2 className="w-3.5 h-3.5" />
+            <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5 flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0">
+                <Share2 className="w-4 h-4" />
               </div>
-              <p className="text-xs font-medium text-white">+15.7%</p>
-              <p className="text-[10px] text-neutral-400">Engagement</p>
+              <div className="min-w-0">
+                <p className="text-xs sm:text-sm font-medium text-white leading-tight">+15.7%</p>
+                <p className="text-[11px] text-neutral-400 truncate">Engagement</p>
+              </div>
             </div>
           </div>
         </div>

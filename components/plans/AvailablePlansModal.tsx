@@ -344,8 +344,8 @@ export function AvailablePlansModal({
                 onClick={() => setSelectedCycle(cycle)}
                 className={`flex-1 py-1.5 sm:py-2 px-2 sm:px-3 rounded-full text-[11px] sm:text-xs font-medium transition-all duration-300 cursor-pointer text-center flex items-center justify-center gap-1 ${
                   selectedCycle === cycle
-                    ? "bg-gradient-to-r from-[#C026D3] to-[#9333EA] text-white shadow-md shadow-purple-500/30"
-                    : "text-gray-400 hover:text-white"
+                    ? "bg-gradient-to-r from-[#C026D3] to-[#9333EA] text-white [&_*]:!text-white shadow-md shadow-purple-500/30"
+                    : "text-slate-600 hover:text-slate-900 dark:text-gray-400 dark:hover:text-white"
                 }`}
               >
                 <span>{label}</span>
@@ -353,8 +353,8 @@ export function AvailablePlansModal({
                   <span
                     className={`text-[9px] sm:text-[10px] px-1 sm:px-1.5 py-px rounded-full font-medium ${
                       cycle === "quarterly"
-                        ? "bg-emerald-500/20 text-emerald-300"
-                        : "bg-pink-500/20 text-pink-300"
+                        ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300"
+                        : "bg-pink-100 text-pink-700 dark:bg-pink-500/20 dark:text-pink-300"
                     }`}
                   >
                     {badge}
@@ -367,7 +367,10 @@ export function AvailablePlansModal({
       </div>
 
       {/* ===== SCROLLABLE PLAN CARDS ===== */}
-      <div className="mt-4 px-4 sm:px-6 pb-2 space-y-3 sm:space-y-4 overflow-y-auto custom-scrollbar relative z-10 flex-1 min-h-0">
+      <div
+        data-lenis-prevent
+        className="mt-4 px-4 sm:px-6 pb-2 space-y-3 sm:space-y-4 overflow-y-auto overscroll-contain custom-scrollbar relative z-10 flex-1 min-h-0"
+      >
         {mergedPlans.map((plan) => {
           const isCurrent = currentActivePlanId === plan.id.toUpperCase();
           const isProcessing = processingPlanId === plan.id;
@@ -387,7 +390,7 @@ export function AvailablePlansModal({
               <div className="p-4 sm:p-5">
                 {/* Row 1: Badges */}
                 <div className="flex items-center justify-between gap-2 mb-2">
-                  <span className="inline-block bg-[#4C1D95]/80 text-[#E9D5FF] text-[10px] sm:text-[11px] font-medium px-2.5 py-0.5 sm:py-1 rounded-full uppercase tracking-wider border border-purple-400/20">
+                  <span className="inline-block bg-purple-100 text-purple-800 border border-purple-200 dark:bg-[#4C1D95]/80 dark:text-[#E9D5FF] dark:border-purple-400/20 text-[10px] sm:text-[11px] font-medium px-2.5 py-0.5 sm:py-1 rounded-full uppercase tracking-wider">
                     {plan.planBadge}
                   </span>
 
@@ -431,8 +434,8 @@ export function AvailablePlansModal({
                 </div>
 
                 {/* Row 3: Credit Badge (Clean Chip) */}
-                <div className="mt-2.5 inline-flex items-center gap-1.5 bg-purple-900/60 border border-purple-500/30 text-purple-200 text-[10px] sm:text-xs font-medium px-2.5 py-1 rounded-lg shadow-sm">
-                  <Zap className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-400 fill-current shrink-0" />
+                <div className="mt-2.5 inline-flex items-center gap-1.5 bg-purple-50 border border-purple-200 text-purple-800 dark:bg-purple-900/60 dark:border-purple-500/30 dark:text-purple-200 text-[10px] sm:text-xs font-medium px-2.5 py-1 rounded-lg shadow-sm">
+                  <Zap className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-500 dark:text-amber-400 fill-current shrink-0" />
                   <span>{plan.creditBadge}</span>
                 </div>
 
@@ -482,9 +485,9 @@ export function AvailablePlansModal({
                     <button
                       type="button"
                       disabled
-                      className="py-1.5 sm:py-2 px-4 sm:px-5 rounded-full text-[11px] sm:text-xs font-bold bg-white/10 text-gray-300 border border-white/10 [.light-theme_&]:bg-emerald-50 [.light-theme_&]:text-emerald-700 [.light-theme_&]:border-emerald-200 cursor-default flex items-center gap-1.5"
+                      className="py-1.5 sm:py-2 px-4 sm:px-5 rounded-full text-[11px] sm:text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-white/10 dark:text-gray-300 dark:border-white/10 cursor-default flex items-center gap-1.5"
                     >
-                      <Check className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-emerald-400" />
+                      <Check className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-emerald-500 dark:text-emerald-400" />
                       <span>Active</span>
                     </button>
                   ) : (
@@ -495,7 +498,7 @@ export function AvailablePlansModal({
                       className={`py-1.5 sm:py-2 px-4 sm:px-5 rounded-full text-[11px] sm:text-xs font-bold transition-all shadow-md active:scale-95 flex items-center gap-1.5 cursor-pointer ${
                         plan.isPopular
                           ? "bg-gradient-to-r from-[#BE32FF] via-[#E040FB] to-[#FF6B8B] hover:opacity-95 text-white [&_*]:!text-white"
-                          : "bg-[#2D1B54] hover:bg-[#3D2570] text-white [&_*]:!text-white [.light-theme_&]:bg-slate-900 [.light-theme_&]:hover:bg-slate-800 border border-white/10"
+                          : "bg-purple-600 hover:bg-purple-700 dark:bg-violet-950 dark:hover:bg-violet-900 text-white [&_*]:!text-white border border-purple-500/30 dark:border-white/10"
                       }`}
                     >
                       {isProcessing ? (

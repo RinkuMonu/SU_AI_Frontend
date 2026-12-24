@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 interface LanguageSelectorProps {
   className?: string;
   align?: "left" | "right";
+  direction?: "up" | "down";
   showLabel?: boolean;
   variant?: "dark" | "light";
 }
@@ -15,6 +16,7 @@ interface LanguageSelectorProps {
 export function LanguageSelector({
   className = "",
   align = "right",
+  direction = "down",
   showLabel = true,
   variant = "dark",
 }: LanguageSelectorProps) {
@@ -57,6 +59,7 @@ export function LanguageSelector({
     <div className={cn("relative notranslate", className)} ref={containerRef}>
       <button
         type="button"
+        suppressHydrationWarning
         onClick={() => setIsOpen(!isOpen)}
         aria-expanded={isOpen}
         aria-haspopup="listbox"
@@ -93,7 +96,8 @@ export function LanguageSelector({
           aria-label="Language options"
           data-lenis-prevent
           className={cn(
-            "absolute mt-2 w-52 max-h-72 overflow-y-auto overscroll-contain rounded-2xl border py-1.5 z-50 animate-in fade-in zoom-in-95 scrollbar-thin",
+            "absolute w-52 max-h-72 overflow-y-auto overscroll-contain rounded-2xl border py-1.5 z-50 animate-in fade-in zoom-in-95 scrollbar-thin",
+            direction === "up" ? "bottom-full mb-2" : "top-full mt-2",
             align === "right" ? "right-0" : "left-0",
             isLight
               ? "border-slate-200 bg-white shadow-[0_12px_40px_rgba(0,0,0,0.14)] scrollbar-thumb-slate-300"

@@ -180,7 +180,10 @@ export function PortfolioPreviewModal({
         </div>
 
         {/* Body */}
-        <div className="p-6 overflow-y-auto space-y-5 flex-1">
+        <div
+          data-lenis-prevent
+          className="p-6 overflow-y-auto overscroll-contain space-y-5 flex-1 custom-scrollbar"
+        >
           {error && (
             <div className="rounded-xl bg-rose-500/10 border border-rose-500/30 px-4 py-3 text-xs text-rose-200">
               {error}

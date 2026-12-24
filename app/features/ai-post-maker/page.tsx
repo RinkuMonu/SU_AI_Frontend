@@ -2,7 +2,7 @@
 
 import React, { useState, useId } from 'react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { Button } from '@/components/ui/button';
@@ -343,21 +343,26 @@ export default function PostmakerPage() {
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        className="pt-24 sm:pt-28 lg:pt-28 pb-10 lg:pb-14 overflow-hidden relative bg-gradient-to-b from-[#faf6f0] via-[#ffffff] to-[#faf8f5] dark:from-background dark:via-background dark:to-background"
+        className="pt-20 sm:pt-22 lg:pt-22 pb-6 lg:pb-8 overflow-hidden relative bg-gradient-to-b from-[#faf6f0] via-[#ffffff] to-[#faf8f5] dark:from-background dark:via-background dark:to-background"
       >
         {/* Ambient Decorative Backdrops */}
-        <div className="absolute top-10 left-1/4 w-[500px] h-[500px] bg-purple-200/40 rounded-full blur-[120px] pointer-events-none -translate-y-1/2" />
-        <div className="absolute top-1/3 right-10 w-[450px] h-[450px] bg-orange-200/40 rounded-full blur-[100px] pointer-events-none" />
+        <div className="absolute top-10 left-1/4 w-[500px] h-[500px] bg-purple-200/25 dark:bg-purple-600/15 rounded-full blur-[120px] pointer-events-none -translate-y-1/2" />
+        <div className="absolute top-1/3 right-10 w-[450px] h-[450px] bg-orange-200/30 dark:bg-pink-600/10 rounded-full blur-[100px] pointer-events-none" />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="grid lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+          <div className="grid lg:grid-cols-12 gap-6 lg:gap-8 items-center">
             
             {/* Left Column: Value Prop */}
-            <div className="lg:col-span-6 flex flex-col items-start min-w-0">
-              <div className="inline-flex flex-wrap items-center gap-2 px-3.5 sm:px-4 py-2 rounded-full bg-white dark:bg-white/10 shadow-sm border border-orange-200/90 dark:border-white/15 mb-6 max-w-full">
+            <motion.div
+              initial={{ opacity: 0, x: -24 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+              className="lg:col-span-6 flex flex-col items-start min-w-0"
+            >
+              <div className="inline-flex flex-wrap items-center gap-2 px-3 sm:px-3.5 py-1.5 rounded-full bg-white dark:bg-white/10 shadow-sm border border-orange-200/90 dark:border-white/15 mb-3.5 max-w-full">
                 <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-                <Sparkles className="w-4 h-4 text-orange-500 shrink-0" />
-                <span className="text-xs sm:text-sm font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-700 via-pink-600 to-orange-600">
+                <Sparkles className="w-3.5 h-3.5 text-orange-500 shrink-0" />
+                <span className="text-xs font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-700 via-pink-600 to-orange-600">
                   AI-Powered Creative Studio for Bharat
                 </span>
                 <span className="bg-orange-100 text-orange-800 text-[10px] font-black uppercase px-2 py-0.5 rounded-full ml-1 shrink-0">
@@ -365,32 +370,46 @@ export default function PostmakerPage() {
                 </span>
               </div>
               
-              <h1 className="text-[28px] min-[375px]:text-3xl sm:text-4xl lg:text-[42px] xl:text-[48px] font-bold text-slate-900 dark:text-white mb-5 sm:mb-6 tracking-tight leading-[1.12]">
+              <h1 className="text-2xl min-[375px]:text-3xl sm:text-4xl lg:text-[38px] xl:text-[44px] font-bold text-slate-900 dark:text-white mb-3 tracking-tight leading-[1.1]">
                 AI Postmaker for <br />
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500">
                   Bharat Businesses
                 </span>
               </h1>
               
-              <p className="text-sm sm:text-base lg:text-[17px] text-slate-600 dark:text-slate-200 leading-relaxed font-normal mb-7 sm:mb-8 max-w-xl">
-                Generate studio-grade festive posters, flash sale flyers, and engaging social posts in seconds. Zero design skills required — automatic brand logo sync, regional Hinglish copywriting, and 1-click Social &amp; Instagram publishing.
+              <p className="text-sm sm:text-[15px] text-slate-600 dark:text-slate-200 leading-relaxed font-normal mb-4 max-w-xl">
+                Generate studio-grade festive posters, flash sale flyers, and engaging social posts in seconds. Zero design skills required &mdash; automatic brand logo sync, regional Hinglish copywriting, and 1-click Social &amp; Instagram publishing.
               </p>
 
-              {/* Feature Value Bullets */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5 mb-8 sm:mb-9 w-full max-w-lg">
+              {/* Feature Value Pill Cards */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-5 w-full max-w-xl">
                 {[
-                  '10,000+ High-Converting Brand Templates',
-                  'Hinglish & Regional Captions',
-                  'Auto-Logo & Brand Color Sync',
-                  'Instant Instagram & Facebook Export',
-                  'AI Vision Reference Matching',
-                  '8K Ultra-Realistic Commercial Graphics'
-                ].map((item, idx) => (
-                  <div key={idx} className="flex items-center gap-2 text-[13px] sm:text-sm font-semibold text-slate-700 dark:text-slate-200">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                    <span>{item}</span>
-                  </div>
-                ))}
+                  { label: '10,000+ High-Converting Brand Templates', icon: Zap, bg: 'bg-purple-100 text-purple-600' },
+                  { label: 'Hinglish & Regional Captions', icon: Languages, bg: 'bg-emerald-100 text-emerald-600' },
+                  { label: 'Auto-Logo & Brand Color Sync', icon: Palette, bg: 'bg-orange-100 text-orange-600' },
+                  { label: 'Instant Instagram & Facebook Export', icon: Share2, bg: 'bg-indigo-100 text-indigo-600' },
+                  { label: 'AI Vision Reference Matching', icon: Eye, bg: 'bg-violet-100 text-violet-600' },
+                  { label: '8K Ultra-Realistic Commercial Graphics', icon: Layers, bg: 'bg-blue-100 text-blue-600' },
+                ].map((item, idx) => {
+                  const Icon = item.icon;
+                  return (
+                    <motion.div
+                      key={item.label}
+                      initial={{ opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.4, delay: 0.1 + idx * 0.05 }}
+                      whileHover={{ y: -4, scale: 1.02 }}
+                      className="flex items-center gap-2.5 px-3 py-2 rounded-2xl bg-white/95 dark:bg-white/5 border border-purple-100/90 dark:border-white/10 shadow-xs hover:border-purple-300/80 hover:shadow-md transition-all"
+                    >
+                      <div className={`w-7 h-7 rounded-xl ${item.bg} flex items-center justify-center shrink-0`}>
+                        <Icon className="w-3.5 h-3.5" />
+                      </div>
+                      <span className="text-[12px] font-semibold text-slate-700 dark:text-slate-200 leading-snug">
+                        {item.label}
+                      </span>
+                    </motion.div>
+                  );
+                })}
               </div>
               
               <div className="flex flex-col sm:flex-row sm:flex-nowrap items-stretch sm:items-center gap-3 sm:gap-2.5 xl:gap-3 w-full max-w-full">
@@ -410,16 +429,16 @@ export default function PostmakerPage() {
 
                 <a 
                   href="#interactive-studio" 
-                  className="inline-flex items-center justify-center min-h-12 sm:h-12 xl:h-13 py-3 sm:py-0 px-5 sm:px-5 lg:px-3.5 xl:px-5 text-sm lg:text-xs xl:text-sm font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 hover:border-orange-300 hover:scale-102 active:scale-98 rounded-full transition-all duration-200 text-center shadow-xs w-full sm:w-auto max-w-full whitespace-normal sm:whitespace-nowrap shrink-0"
+                  className="inline-flex items-center justify-center min-h-12 sm:h-12 xl:h-13 py-3 sm:py-0 px-5 sm:px-5 lg:px-3.5 xl:px-5 text-sm lg:text-xs xl:text-sm font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-white/10 border border-slate-200 dark:border-white/15 hover:bg-slate-50 dark:hover:bg-white/15 hover:border-orange-300 hover:scale-102 active:scale-98 rounded-full transition-all duration-200 text-center shadow-xs w-full sm:w-auto max-w-full whitespace-normal sm:whitespace-nowrap shrink-0"
                 >
                   <Eye className="w-4 h-4 mr-1.5 sm:mr-2 text-orange-600 shrink-0" />
                   <span>Try Live Interactive Studio</span>
                 </a>
               </div>
 
-              <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2 sm:gap-x-4 text-xs text-slate-500 font-medium max-w-full">
+              <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 sm:gap-x-4 text-xs text-slate-500 dark:text-slate-300 font-medium max-w-full">
                 <span className="flex items-center gap-1.5">
-                  <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" /> 100% Commercial Rights
+                  <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" /> 100% Commercial Rights
                 </span>
                 <span className="hidden sm:inline" aria-hidden="true">•</span>
                 <span className="flex items-center gap-1.5">
@@ -427,57 +446,41 @@ export default function PostmakerPage() {
                 </span>
                 <span className="hidden sm:inline" aria-hidden="true">•</span>
                 <span className="flex items-center gap-1.5">
-                  <Store className="w-4 h-4 text-purple-600 shrink-0" /> Brand Kit Connected
+                  <Store className="w-4 h-4 text-purple-500 shrink-0" /> Brand Kit Connected
                 </span>
               </div>
-            </div>
+            </motion.div>
             
             {/* Right Column: Hero Visual Canvas */}
             <motion.div
-              animate={{ y: [-6, 6, -6] }}
-              transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
+              initial={{ opacity: 0, x: 24 }}
+              animate={{ opacity: 1, x: 0, y: [-5, 5, -5] }}
+              transition={{
+                opacity: { duration: 0.6 },
+                x: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
+                y: { duration: 5, repeat: Infinity, ease: 'easeInOut' },
+              }}
               className="lg:col-span-6 relative min-w-0"
             >
-              <div className="relative rounded-[28px] sm:rounded-[36px] overflow-hidden border border-orange-200/80 shadow-[0_25px_70px_-15px_rgba(249,115,22,0.22)] bg-white group flex flex-col">
-                {/* Floating Glass Badges (stacked cleanly above image on small mobile to avoid collisions & image obstruction) */}
-                <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 bg-orange-50/70 border-b border-orange-100 sm:border-0 sm:bg-transparent sm:p-0 sm:absolute sm:top-4 sm:left-4 sm:right-4 sm:z-10 sm:pointer-events-none">
-                  <div className="bg-white/95 backdrop-blur-md border border-orange-100 sm:border-white/60 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full shadow-sm sm:shadow-lg flex items-center gap-2 max-w-full">
-                    <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
-                    <span className="text-[11px] sm:text-xs font-bold text-slate-800 truncate">
-                      Live AI Postmaker Studio
-                    </span>
-                  </div>
-
-                  <div className="bg-slate-900/90 backdrop-blur-md border border-white/20 px-3 sm:px-3.5 py-1.5 rounded-full shadow-sm sm:shadow-md flex items-center gap-1.5 sm:gap-2 max-w-full">
-                    <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                    <span className="text-[11px] sm:text-xs font-semibold text-white truncate">
-                      Hinglish &amp; Hindi AI Copy
-                    </span>
-                  </div>
-                </div>
-
+              <div className="relative group flex items-center justify-center scale-105 lg:scale-[1.18]">
                 <img 
                   src="/images/ai-postmaker-hero.jpg" 
                   alt="DhandaGrow AI Postmaker app interface creating festive Indian social media posts" 
-                  className="w-full h-auto object-cover group-hover:scale-[1.01] transition-transform duration-500 select-none dark:brightness-[0.82] dark:contrast-110"
+                  style={{
+                    WebkitMaskImage: 'radial-gradient(ellipse 48% 48% at 50% 50%, #000 58%, rgba(0,0,0,0.65) 78%, transparent 100%)',
+                    maskImage: 'radial-gradient(ellipse 48% 48% at 50% 50%, #000 58%, rgba(0,0,0,0.65) 78%, transparent 100%)',
+                  }}
+                  className="w-full h-auto object-contain group-hover:scale-[1.015] transition-transform duration-500 select-none dark:hidden"
                 />
-
-                <div className="sm:absolute sm:bottom-4 sm:left-4 sm:right-4 bg-slate-900 sm:bg-slate-900/90 backdrop-blur-md sm:border border-t border-white/20 px-3.5 py-3 sm:px-4 rounded-b-[26px] sm:rounded-2xl shadow-xl flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 sm:gap-3 text-white">
-                  <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                    <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-orange-500/20 border border-orange-400/40 flex items-center justify-center shrink-0">
-                      <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-amber-300" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-xs font-bold leading-snug">Studio-Grade Commercial Posters in 1-Click</p>
-                      <p className="text-[11px] text-slate-300 leading-snug">Auto-logo stamping &amp; Social status export</p>
-                    </div>
-                  </div>
-                  <Link href="/login/user" className="shrink-0">
-                    <span className="text-xs font-bold bg-white text-slate-900 px-3.5 py-1.5 rounded-lg hover:bg-orange-50 hover:scale-105 active:scale-95 transition-all duration-200 inline-block shadow-sm">
-                      Try Now &rarr;
-                    </span>
-                  </Link>
-                </div>
+                <img 
+                  src="/images/ai-postmaker-hero-dark.jpg" 
+                  alt="DhandaGrow AI Postmaker app interface creating festive Indian social media posts" 
+                  style={{
+                    WebkitMaskImage: 'radial-gradient(ellipse 48% 48% at 50% 50%, #000 68%, rgba(0,0,0,0.75) 84%, transparent 100%)',
+                    maskImage: 'radial-gradient(ellipse 48% 48% at 50% 50%, #000 68%, rgba(0,0,0,0.75) 84%, transparent 100%)',
+                  }}
+                  className="hidden dark:block w-full h-auto object-contain group-hover:scale-[1.015] transition-transform duration-500 select-none"
+                />
               </div>
             </motion.div>
 
@@ -489,7 +492,7 @@ export default function PostmakerPage() {
       <motion.section
         initial={{ opacity: 0, y: 24 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.12 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
         className="py-8 border-y border-orange-100 bg-white relative z-20"
       >
@@ -505,7 +508,7 @@ export default function PostmakerPage() {
                 key={stat.label}
                 initial={{ opacity: 0, y: 18, scale: 0.94 }}
                 whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                viewport={{ once: false, amount: 0.2 }}
+                viewport={{ once: true, amount: 0.08 }}
                 transition={{ duration: 0.45, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
                 whileHover={{ y: -5, scale: 1.04, rotateX: 4, rotateY: -4 }}
                 style={{ transformPerspective: 900 }}
@@ -528,7 +531,7 @@ export default function PostmakerPage() {
         id="interactive-studio"
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.12 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         className="py-10 sm:py-14 bg-[#faf8f5] relative border-b border-orange-100"
       >
@@ -542,9 +545,15 @@ export default function PostmakerPage() {
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           
-          <div className="text-center mb-6 sm:mb-8">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-100 text-orange-800 text-xs font-bold uppercase tracking-wider mb-3">
-              <Sparkles className="w-3.5 h-3.5 text-orange-600" />
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="text-center mb-6 sm:mb-8"
+          >
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-orange-100 dark:bg-orange-500/20 text-orange-800 dark:text-orange-300 dark:border dark:border-orange-500/30 text-xs font-bold uppercase tracking-wider mb-3">
+              <Sparkles className="w-3.5 h-3.5 text-orange-600 dark:text-orange-400" />
               Interactive Live Preview
             </div>
             <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[40px] font-bold text-slate-900 tracking-tight leading-tight">
@@ -553,20 +562,26 @@ export default function PostmakerPage() {
             <p className="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto mt-3 leading-relaxed">
               Choose your business category, switch aspect ratios, toggle Hinglish or Hindi languages, and experience how DhandaGrow AI constructs high-converting social creatives.
             </p>
-          </div>
+          </motion.div>
 
           {/* Category Selector Tabs */}
           <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-8">
-            {interactivePresets.map((preset) => {
+            {interactivePresets.map((preset, idx) => {
               const isSelected = activePreset.id === preset.id;
               return (
-                <button
+                <motion.button
                   key={preset.id}
+                  initial={{ opacity: 0, y: 14 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.08 }}
+                  transition={{ duration: 0.35, delay: idx * 0.06 }}
+                  whileHover={{ y: -3, scale: 1.04 }}
+                  whileTap={{ scale: 0.96 }}
                   onClick={() => {
                     setActivePreset(preset);
                     setCustomPrompt(preset.prompt);
                   }}
-                  className={`inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+                  className={`inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
                     isSelected
                       ? 'bg-orange-600 text-white shadow-lg shadow-orange-600/25 scale-105'
                       : 'bg-white text-slate-700 border border-slate-200 hover:border-orange-300 hover:text-orange-600 shadow-xs'
@@ -574,13 +589,19 @@ export default function PostmakerPage() {
                 >
                   <span>{preset.icon}</span>
                   <span>{preset.category}</span>
-                </button>
+                </motion.button>
               );
             })}
           </div>
 
           {/* Interactive Workspace Card */}
-          <div className="bg-white rounded-[28px] sm:rounded-[36px] border border-orange-200/90 shadow-2xl shadow-orange-950/5 p-4 sm:p-8 lg:p-10 max-w-6xl mx-auto overflow-hidden">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            className="bg-white rounded-[28px] sm:rounded-[36px] border border-orange-200/90 shadow-2xl shadow-orange-950/5 p-4 sm:p-8 lg:p-10 max-w-6xl mx-auto overflow-hidden"
+          >
             
             {/* Top Workspace Controls: Aspect Ratio & Language */}
             <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 pb-6 mb-6 border-b border-slate-100">
@@ -595,7 +616,7 @@ export default function PostmakerPage() {
                     onClick={() => setSelectedAspect('square')}
                     className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                       selectedAspect === 'square'
-                        ? 'bg-white text-orange-600 shadow-xs'
+                        ? 'bg-white text-orange-600 dark:text-orange-400 shadow-xs'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
@@ -605,7 +626,7 @@ export default function PostmakerPage() {
                     onClick={() => setSelectedAspect('story')}
                     className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                       selectedAspect === 'story'
-                        ? 'bg-white text-orange-600 shadow-xs'
+                        ? 'bg-white text-orange-600 dark:text-orange-400 shadow-xs'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
@@ -615,7 +636,7 @@ export default function PostmakerPage() {
                     onClick={() => setSelectedAspect('banner')}
                     className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                       selectedAspect === 'banner'
-                        ? 'bg-white text-orange-600 shadow-xs'
+                        ? 'bg-white text-orange-600 dark:text-orange-400 shadow-xs'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
@@ -634,7 +655,7 @@ export default function PostmakerPage() {
                     onClick={() => setSelectedLang('hinglish')}
                     className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                       selectedLang === 'hinglish'
-                        ? 'bg-white text-purple-700 shadow-xs'
+                        ? 'bg-white text-purple-700 dark:text-purple-300 shadow-xs'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
@@ -644,7 +665,7 @@ export default function PostmakerPage() {
                     onClick={() => setSelectedLang('hindi')}
                     className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                       selectedLang === 'hindi'
-                        ? 'bg-white text-purple-700 shadow-xs'
+                        ? 'bg-white text-purple-700 dark:text-purple-300 shadow-xs'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
@@ -654,7 +675,7 @@ export default function PostmakerPage() {
                     onClick={() => setSelectedLang('english')}
                     className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap cursor-pointer ${
                       selectedLang === 'english'
-                        ? 'bg-white text-purple-700 shadow-xs'
+                        ? 'bg-white text-purple-700 dark:text-purple-300 shadow-xs'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                   >
@@ -664,12 +685,12 @@ export default function PostmakerPage() {
               </div>
 
               {/* Brand Auto-Stamp Tag */}
-              <div className="hidden lg:flex items-center gap-2 bg-orange-50 border border-orange-200/80 px-3 py-1.5 rounded-xl shrink-0">
-                <Building2 className="w-3.5 h-3.5 text-orange-600 shrink-0" />
-                <span className="text-xs font-bold text-orange-900">
+              <div className="hidden lg:flex items-center gap-2 bg-orange-50 dark:bg-orange-500/15 border border-orange-200/80 dark:border-orange-500/30 px-3 py-1.5 rounded-xl shrink-0">
+                <Building2 className="w-3.5 h-3.5 text-orange-600 dark:text-orange-400 shrink-0" />
+                <span className="text-xs font-bold text-orange-900 dark:text-orange-200">
                   {activePreset.businessName}
                 </span>
-                <span className="text-[10px] text-orange-700/80">({activePreset.businessCity})</span>
+                <span className="text-[10px] text-orange-700/80 dark:text-orange-300/80">({activePreset.businessCity})</span>
               </div>
 
             </div>
@@ -702,7 +723,7 @@ export default function PostmakerPage() {
                   <RotateCw className={`w-3.5 h-3.5 ${isSimulating ? 'animate-spin' : ''}`} />
                   {isSimulating ? 'Synthesizing...' : 'Re-generate'}
                 </button>
-                <span className="text-[11px] font-bold text-emerald-700 bg-emerald-100/90 px-3 py-1.5 rounded-full flex items-center gap-1.5 whitespace-nowrap">
+                <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100/90 dark:bg-emerald-500/20 dark:border dark:border-emerald-500/30 px-3 py-1.5 rounded-full flex items-center gap-1.5 whitespace-nowrap">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping" />
                   {activePreset.simulatedTime}
                 </span>
@@ -711,8 +732,8 @@ export default function PostmakerPage() {
 
             {/* Simulation Overlay Banner if active */}
             {isSimulating && (
-              <div className="mb-6 p-4 rounded-xl bg-purple-50 border border-purple-200 text-purple-900 text-xs font-semibold flex items-center gap-3 animate-pulse">
-                <Sparkles className="w-4 h-4 text-purple-600 animate-spin" />
+              <div className="mb-6 p-4 rounded-xl bg-purple-50 dark:bg-purple-500/15 border border-purple-200 dark:border-purple-500/30 text-purple-900 dark:text-purple-200 text-xs font-semibold flex items-center gap-3 animate-pulse">
+                <Sparkles className="w-4 h-4 text-purple-600 dark:text-purple-400 animate-spin" />
                 <span>
                   {simStep === 1 && "1/4: Syncing brand colors and logo watermark from Brand Kit..."}
                   {simStep === 2 && "2/4: AI Vision analyzing subject attributes and festive palette..."}
@@ -723,10 +744,18 @@ export default function PostmakerPage() {
             )}
 
             {/* Split Preview: Left Graphic Card | Right Caption & Actions */}
-            <div className="grid lg:grid-cols-12 gap-8 items-stretch">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={`${activePreset.id}-${selectedAspect}-${selectedLang}`}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                className="grid lg:grid-cols-12 gap-8 items-stretch"
+              >
               
               {/* Graphic Card Preview */}
-              <div className="lg:col-span-6 flex flex-col items-center">
+              <motion.div whileHover={{ y: -4 }} className="lg:col-span-6 flex flex-col items-center">
                 <div 
                   className={`w-full rounded-2xl sm:rounded-3xl relative overflow-hidden shadow-2xl border border-slate-200/90 transition-all duration-300 group bg-slate-950 ${
                     selectedAspect === 'square' 
@@ -792,10 +821,10 @@ export default function PostmakerPage() {
                 <p className="text-center text-xs text-slate-500 mt-3 font-medium">
                   Export-ready advertising banner with authentic Indian styling &amp; festive marketing graphics
                 </p>
-              </div>
+              </motion.div>
 
               {/* Right: AI-Generated Caption, Hashtags & Instant Sharing */}
-              <div className="lg:col-span-6 flex flex-col justify-between bg-[#fffdfa] border border-orange-200/90 rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-7 shadow-xs min-w-0">
+              <motion.div whileHover={{ y: -4 }} className="lg:col-span-6 flex flex-col justify-between bg-[#fffdfa] border border-orange-200/90 rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-7 shadow-xs min-w-0">
                 <div>
                   
                   {/* Header: Platform & Copy action */}
@@ -838,9 +867,9 @@ export default function PostmakerPage() {
                       {activePreset.captions[selectedLang]}
                     </p>
 
-                    <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-orange-600">
+                    <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-orange-600 dark:text-orange-400">
                       <span>Call to Action:</span>
-                      <span className="bg-orange-50 px-2 py-0.5 rounded text-orange-700">
+                      <span className="bg-orange-50 dark:bg-orange-500/15 px-2 py-0.5 rounded text-orange-700 dark:text-orange-300 dark:border dark:border-orange-500/30">
                         {activePreset.ctaText}
                       </span>
                     </div>
@@ -853,7 +882,7 @@ export default function PostmakerPage() {
                     </span>
                     <div className="flex flex-wrap gap-1.5">
                       {activePreset.hashtags.map((tag, idx) => (
-                        <span key={idx} className="text-xs font-semibold text-purple-700 bg-purple-50/80 hover:bg-purple-100 px-2.5 py-1 rounded-md border border-purple-200/60 transition-colors">
+                        <span key={idx} className="text-xs font-semibold text-purple-700 dark:text-purple-300 bg-purple-50/80 dark:bg-purple-500/15 hover:bg-purple-100 dark:hover:bg-purple-500/25 px-2.5 py-1 rounded-md border border-purple-200/60 dark:border-purple-500/30 transition-colors">
                           {tag}
                         </span>
                       ))}
@@ -871,11 +900,12 @@ export default function PostmakerPage() {
                   </Link>
                 </div>
 
-              </div>
+              </motion.div>
 
-            </div>
+            </motion.div>
+            </AnimatePresence>
 
-          </div>
+          </motion.div>
 
         </div>
       </motion.section>
@@ -884,15 +914,21 @@ export default function PostmakerPage() {
       <motion.section
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.12 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         className="py-10 sm:py-14 bg-white relative"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
-          <div className="text-center mb-8 sm:mb-10">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-100 text-purple-800 text-xs font-bold uppercase tracking-wider mb-3">
-              <Layers className="w-3.5 h-3.5 text-purple-600" />
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="text-center mb-8 sm:mb-10"
+          >
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-100 dark:bg-purple-500/20 text-purple-800 dark:text-purple-300 dark:border dark:border-purple-500/30 text-xs font-bold uppercase tracking-wider mb-3">
+              <Layers className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
               Backend Architecture
             </div>
             <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[40px] font-bold text-slate-900 tracking-tight leading-tight">
@@ -901,13 +937,18 @@ export default function PostmakerPage() {
             <p className="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto mt-3 font-normal leading-relaxed">
               How our multimodal AI pipeline transforms your brand memory and product catalog into high-converting social creatives without manual graphic design.
             </p>
-          </div>
+          </motion.div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
             {backendPipelineSteps.map((step, idx) => (
-              <div 
+              <motion.div
                 key={idx}
-                className="bg-[#faf8f5] dark:bg-surface border border-orange-200/80 dark:border-white/15 hover:border-orange-400 rounded-3xl p-7 transition-all duration-300 hover:shadow-xl hover:-translate-y-1 flex flex-col justify-between group"
+                initial={{ opacity: 0, y: 22 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.08 }}
+                transition={{ duration: 0.45, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                whileHover={{ y: -5, scale: 1.02 }}
+                className="bg-[#faf8f5] dark:bg-surface border border-orange-200/80 dark:border-white/15 hover:border-orange-400 rounded-3xl p-7 transition-all duration-300 hover:shadow-xl flex flex-col justify-between group"
               >
                 <div>
                   <div className="flex items-center justify-between mb-5">
@@ -932,7 +973,7 @@ export default function PostmakerPage() {
                   <CheckCheck className="w-4 h-4 text-emerald-600" />
                   <span>Fully Automated Pipeline</span>
                 </div>
-              </div>
+              </motion.div>
             ))}
           </div>
 
@@ -953,13 +994,19 @@ export default function PostmakerPage() {
         id="templates-showcase"
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.12 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         className="py-10 sm:py-14 bg-[#faf8f5] dark:bg-background relative border-y border-orange-100 dark:border-white/10"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
-          <div className="text-center mb-6 sm:mb-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="text-center mb-6 sm:mb-8"
+          >
             <span className="text-orange-600 font-bold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
               Template Gallery
             </span>
@@ -969,13 +1016,13 @@ export default function PostmakerPage() {
             <p className="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto mt-3 font-normal leading-relaxed">
               From ethnic apparel and electronics to luxury salons, cloud kitchens, and jewellery — choose from thousands of battle-tested templates.
             </p>
-          </div>
+          </motion.div>
 
           {/* Master Showcase Image */}
           <motion.div
             initial={{ opacity: 0, y: 24, scale: 0.97 }}
             whileInView={{ opacity: 1, y: 0, scale: 1 }}
-            viewport={{ once: false, amount: 0.2 }}
+            viewport={{ once: true, amount: 0.08 }}
             transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
             whileHover={{ y: -6, scale: 1.015, rotateX: 2, rotateY: -2 }}
             style={{ transformPerspective: 1100 }}
@@ -1001,7 +1048,7 @@ export default function PostmakerPage() {
                 title: 'Retail & Commercial Sales',
                 desc: 'Mega flash sales, wedding season collections, promotional discounts, and branded flyers with gold luxury borders and 3D typography.',
                 tag: 'High Conversion',
-                tagColor: 'bg-amber-100 text-amber-900 border-amber-200',
+                tagColor: 'bg-amber-100 text-amber-900 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30',
                 cardHover: 'hover:border-amber-300 hover:shadow-amber-500/10',
                 topBar: 'from-amber-400 via-orange-500 to-yellow-500',
                 glow: 'bg-amber-400/20',
@@ -1011,7 +1058,7 @@ export default function PostmakerPage() {
                 title: 'Electronics & Gadgets',
                 desc: 'Flash sales, festive bonanzas, zero EMI promotions, and gadget unboxing posters with sleek tech styling.',
                 tag: 'Bestseller',
-                tagColor: 'bg-blue-100 text-blue-900 border-blue-200',
+                tagColor: 'bg-blue-100 text-blue-900 border-blue-200 dark:bg-blue-500/15 dark:text-blue-300 dark:border-blue-500/30',
                 cardHover: 'hover:border-blue-300 hover:shadow-blue-500/10',
                 topBar: 'from-blue-400 via-indigo-500 to-sky-500',
                 glow: 'bg-blue-400/20',
@@ -1021,7 +1068,7 @@ export default function PostmakerPage() {
                 title: 'Salon, Spa & Beauty',
                 desc: 'Bridal glow packages, weekend haircut discounts, and seasonal skincare flyers with direct Social booking.',
                 tag: 'Social Ready',
-                tagColor: 'bg-pink-100 text-pink-900 border-pink-200',
+                tagColor: 'bg-pink-100 text-pink-900 border-pink-200 dark:bg-pink-500/15 dark:text-pink-300 dark:border-pink-500/30',
                 cardHover: 'hover:border-pink-300 hover:shadow-pink-500/10',
                 topBar: 'from-pink-400 via-rose-500 to-fuchsia-500',
                 glow: 'bg-pink-400/20',
@@ -1031,16 +1078,21 @@ export default function PostmakerPage() {
                 title: 'Real Estate & Services',
                 desc: 'Luxury apartment launches, coaching classes, gym memberships, and local clinic announcements.',
                 tag: 'Lead Gen',
-                tagColor: 'bg-emerald-100 text-emerald-900 border-emerald-200',
+                tagColor: 'bg-emerald-100 text-emerald-900 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30',
                 cardHover: 'hover:border-emerald-300 hover:shadow-emerald-500/10',
                 topBar: 'from-emerald-400 via-teal-500 to-emerald-500',
                 glow: 'bg-emerald-400/20',
                 titleHover: 'group-hover:text-emerald-600'
               }
             ].map((cat, idx) => (
-              <div 
-                key={idx} 
-                className={`group relative overflow-hidden bg-white border border-orange-200/80 rounded-2xl p-6 shadow-sm hover:-translate-y-1.5 hover:shadow-xl transition-all duration-300 ease-out ${cat.cardHover}`}
+              <motion.div
+                key={idx}
+                initial={{ opacity: 0, y: 22 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.08 }}
+                transition={{ duration: 0.45, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                whileHover={{ y: -5, scale: 1.02 }}
+                className={`group relative overflow-hidden bg-white border border-orange-200/80 dark:border-white/15 rounded-2xl p-6 shadow-sm hover:shadow-xl transition-all duration-300 ease-out ${cat.cardHover}`}
               >
                 <div className={`absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r ${cat.topBar} opacity-55 group-hover:opacity-100 transition-opacity duration-300`} />
                 <div className={`absolute -top-12 -right-12 w-32 h-32 rounded-full blur-3xl opacity-30 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none ${cat.glow}`} />
@@ -1055,7 +1107,7 @@ export default function PostmakerPage() {
                     {cat.desc}
                   </p>
                 </div>
-              </div>
+              </motion.div>
             ))}
           </div>
 
@@ -1066,13 +1118,19 @@ export default function PostmakerPage() {
       <motion.section
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.12 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         className="py-10 sm:py-14 bg-white relative"
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           
-          <div className="text-center mb-6 sm:mb-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="text-center mb-6 sm:mb-8"
+          >
             <span className="text-purple-600 font-bold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
               The Smarter Choice
             </span>
@@ -1082,9 +1140,15 @@ export default function PostmakerPage() {
             <p className="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto mt-3 font-normal leading-relaxed">
               Compare how DhandaGrow AI outperforms traditional design agencies and generic international Canva templates.
             </p>
-          </div>
+          </motion.div>
 
-          <div className="overflow-x-auto rounded-3xl shadow-xl border border-orange-200/80 bg-white">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.5 }}
+            className="overflow-x-auto rounded-3xl shadow-xl border border-orange-200/80 bg-white"
+          >
             <table className="w-full min-w-[640px] text-left border-collapse bg-white">
               <thead>
                 <tr className="bg-slate-900 text-white text-xs sm:text-sm">
@@ -1095,39 +1159,69 @@ export default function PostmakerPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-xs sm:text-sm text-slate-700">
-                <tr>
+                <motion.tr
+                  initial={{ opacity: 0, x: -16 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, amount: 0.08 }}
+                  transition={{ duration: 0.4, delay: 0 }}
+                  whileHover={{ backgroundColor: 'rgba(249, 115, 22, 0.04)' }}
+                >
                   <td className="p-4 sm:p-5 font-bold text-slate-900">Creation Turnaround</td>
                   <td className="p-4 sm:p-5 text-slate-500">24 – 48 Hours</td>
                   <td className="p-4 sm:p-5 text-slate-500">1 – 2 Hours manual editing</td>
                   <td className="p-4 sm:p-5 font-black text-emerald-600 dark:text-emerald-400 bg-orange-50/40 dark:bg-purple-500/15">⚡ Under 3 Seconds</td>
-                </tr>
-                <tr>
+                </motion.tr>
+                <motion.tr
+                  initial={{ opacity: 0, x: -16 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, amount: 0.08 }}
+                  transition={{ duration: 0.4, delay: 0.08 }}
+                  whileHover={{ backgroundColor: 'rgba(249, 115, 22, 0.04)' }}
+                >
                   <td className="p-4 sm:p-5 font-bold text-slate-900">Monthly Expense</td>
                   <td className="p-4 sm:p-5 text-slate-500">₹15,000 – ₹30,000 / mo</td>
                   <td className="p-4 sm:p-5 text-slate-500">₹4,000 subscription + time</td>
                   <td className="p-4 sm:p-5 font-black text-emerald-600 dark:text-emerald-400 bg-orange-50/40 dark:bg-purple-500/15">Included in DhandaGrow</td>
-                </tr>
-                <tr>
+                </motion.tr>
+                <motion.tr
+                  initial={{ opacity: 0, x: -16 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, amount: 0.08 }}
+                  transition={{ duration: 0.4, delay: 0.16 }}
+                  whileHover={{ backgroundColor: 'rgba(249, 115, 22, 0.04)' }}
+                >
                   <td className="p-4 sm:p-5 font-bold text-slate-900">Hinglish &amp; Regional Copy</td>
                   <td className="p-4 sm:p-5 text-slate-500">Hit or miss</td>
                   <td className="p-4 sm:p-5 text-slate-500">Zero (Manual typing)</td>
                   <td className="p-4 sm:p-5 font-black text-emerald-600 dark:text-emerald-400 bg-orange-50/40 dark:bg-purple-500/15">Native Bharat Nuance</td>
-                </tr>
-                <tr>
+                </motion.tr>
+                <motion.tr
+                  initial={{ opacity: 0, x: -16 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, amount: 0.08 }}
+                  transition={{ duration: 0.4, delay: 0.24 }}
+                  whileHover={{ backgroundColor: 'rgba(249, 115, 22, 0.04)' }}
+                >
                   <td className="p-4 sm:p-5 font-bold text-slate-900">Brand Logo &amp; Color Stamping</td>
                   <td className="p-4 sm:p-5 text-slate-500">Manual review needed</td>
                   <td className="p-4 sm:p-5 text-slate-500">Manual placement</td>
                   <td className="p-4 sm:p-5 font-black text-emerald-600 dark:text-emerald-400 bg-orange-50/40 dark:bg-purple-500/15">100% Automated Sync</td>
-                </tr>
-                <tr>
+                </motion.tr>
+                <motion.tr
+                  initial={{ opacity: 0, x: -16 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, amount: 0.08 }}
+                  transition={{ duration: 0.4, delay: 0.32 }}
+                  whileHover={{ backgroundColor: 'rgba(249, 115, 22, 0.04)' }}
+                >
                   <td className="p-4 sm:p-5 font-bold text-slate-900">1-Click Social Export</td>
                   <td className="p-4 sm:p-5 text-slate-500">Email / Drive download</td>
                   <td className="p-4 sm:p-5 text-slate-500">Manual download &amp; re-upload</td>
                   <td className="p-4 sm:p-5 font-black text-emerald-600 dark:text-emerald-400 bg-orange-50/40 dark:bg-purple-500/15">Instant 1-Click Share</td>
-                </tr>
+                </motion.tr>
               </tbody>
             </table>
-          </div>
+          </motion.div>
 
         </div>
       </motion.section>
@@ -1136,14 +1230,20 @@ export default function PostmakerPage() {
       <motion.section
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.12 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         className="py-10 sm:py-14 bg-slate-50 dark:bg-[#090b14] relative overflow-hidden"
       >
         <div className="absolute inset-0 bg-gradient-to-b from-slate-50 via-white to-slate-50 dark:from-[#090b14] dark:via-[#0d101d] dark:to-[#090b14]" />
         
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="text-center mb-6 sm:mb-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="text-center mb-6 sm:mb-8"
+          >
             <span className="text-orange-600 dark:text-orange-400 font-bold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
               Pro Studio Features
             </span>
@@ -1153,7 +1253,7 @@ export default function PostmakerPage() {
             <p className="text-slate-600 dark:text-slate-400 text-sm sm:text-base max-w-2xl mx-auto font-normal leading-relaxed">
               Enterprise-grade creative capabilities distilled into a 1-click mobile and web interface.
             </p>
-          </div>
+          </motion.div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {[
@@ -1234,9 +1334,9 @@ export default function PostmakerPage() {
                 key={idx}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: false, amount: 0.15 }}
-                transition={{ duration: 0.4, delay: (idx % 3) * 0.08, ease: [0.22, 1, 0.36, 1] }}
-                whileHover={{ y: -6, scale: 1.02, rotateX: 2, rotateY: -2 }}
+                viewport={{ once: true, amount: 0.08 }}
+                transition={{ duration: 0.4, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                whileHover={{ y: -5, scale: 1.02, rotateX: 2, rotateY: -2 }}
                 style={{ transformPerspective: 1000 }}
                 className={`group relative overflow-hidden bg-white dark:bg-gradient-to-br dark:from-[#171d31] dark:via-[#121726] dark:to-[#0d111d] border border-slate-200 dark:border-white/10 rounded-2xl sm:rounded-3xl p-6 sm:p-7 shadow-sm dark:shadow-lg hover:shadow-2xl transition-all duration-300 ease-out ${feature.cardHover}`}
               >
@@ -1274,27 +1374,38 @@ export default function PostmakerPage() {
       <motion.section
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.12 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         className="py-10 sm:py-14 bg-[#faf8f5] border-b border-orange-100"
       >
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           
-          <div className="text-center mb-6 sm:mb-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.5 }}
+            className="text-center mb-6 sm:mb-8"
+          >
             <span className="text-orange-600 font-bold text-xs sm:text-sm tracking-wider uppercase inline-block mb-2">
               Got Questions?
             </span>
             <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[40px] font-bold text-slate-900 tracking-tight leading-tight">
               Frequently Asked Questions
             </h2>
-          </div>
+          </motion.div>
 
           <div className="space-y-4">
             {faqs.map((faq, idx) => {
               const isOpen = openFaqIndex === idx;
               return (
-                <div 
+                <motion.div
                   key={idx}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.08 }}
+                  transition={{ duration: 0.4, delay: idx * 0.08 }}
+                  whileHover={{ y: -3 }}
                   className="bg-white border border-orange-200/80 rounded-2xl overflow-hidden transition-shadow shadow-xs"
                 >
                   <button
@@ -1307,12 +1418,23 @@ export default function PostmakerPage() {
                     <ChevronDown className={`w-5 h-5 text-orange-600 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
                   </button>
 
-                  {isOpen && (
-                    <div className="px-4 sm:px-5 lg:px-6 pb-4 sm:pb-5 lg:pb-6 text-[13px] sm:text-sm text-slate-600 leading-relaxed font-normal border-t border-slate-100 pt-3">
-                      {faq.a}
-                    </div>
-                  )}
-                </div>
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        key="faq-body"
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                        className="overflow-hidden"
+                      >
+                        <div className="px-4 sm:px-5 lg:px-6 pb-4 sm:pb-5 lg:pb-6 text-[13px] sm:text-sm text-slate-600 leading-relaxed font-normal border-t border-slate-100 pt-3">
+                          {faq.a}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </motion.div>
               );
             })}
           </div>
@@ -1327,33 +1449,40 @@ export default function PostmakerPage() {
       <motion.section
         initial={{ opacity: 0, y: 28 }}
         whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: false, amount: 0.12 }}
+        viewport={{ once: true, amount: 0.08 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
         className="py-10 sm:py-14 bg-white relative"
       >
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-gradient-to-br from-purple-700 via-pink-600 to-orange-500 rounded-[28px] sm:rounded-[44px] p-6 sm:p-12 md:p-16 text-center relative overflow-hidden shadow-2xl">
-            <div className="absolute top-0 right-0 w-80 h-80 bg-white/10 blur-[100px] rounded-full pointer-events-none -translate-y-1/2 translate-x-1/2" />
-            <div className="absolute bottom-0 left-0 w-80 h-80 bg-black/10 blur-[100px] rounded-full pointer-events-none translate-y-1/2 -translate-x-1/2" />
+          <motion.div
+            initial={{ opacity: 0, y: 24, scale: 0.98 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            whileHover={{ y: -4 }}
+            className="bg-gradient-to-br from-purple-700 via-pink-600 to-orange-500 dark:from-[#1b1035] dark:via-[#2a123b] dark:to-[#18102c] dark:border dark:border-pink-500/30 rounded-[28px] sm:rounded-[44px] p-6 sm:p-12 md:p-16 text-center relative overflow-hidden shadow-2xl"
+          >
+            <div className="absolute top-0 right-0 w-80 h-80 bg-white/10 dark:bg-pink-500/15 blur-[100px] rounded-full pointer-events-none -translate-y-1/2 translate-x-1/2" />
+            <div className="absolute bottom-0 left-0 w-80 h-80 bg-black/10 dark:bg-purple-500/15 blur-[100px] rounded-full pointer-events-none translate-y-1/2 -translate-x-1/2" />
             
             <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[40px] font-black text-white mb-5 relative z-10 tracking-tight leading-tight">
               Ready to Supercharge Your Social Media?
             </h2>
-            <p className="text-white/95 text-sm sm:text-base max-w-2xl mx-auto mb-8 relative z-10 font-normal leading-relaxed">
+            <p className="text-white/95 dark:text-slate-300 text-sm sm:text-base max-w-2xl mx-auto mb-8 relative z-10 font-normal leading-relaxed">
               Join thousands of Indian business owners, retail shops, and creators who save hours every week creating professional marketing posts &amp; flyers with DhandaGrow AI.
             </p>
             <div className="relative z-10 flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link href="/login/user" className="w-full sm:w-auto max-w-full">
                 <Button 
                   size="lg" 
-                  className="h-auto min-h-14 py-3 px-5 sm:px-10 text-sm sm:text-base w-full sm:w-auto max-w-full whitespace-normal text-center font-bold rounded-full text-purple-900 dark:text-white bg-white dark:bg-slate-900 dark:border dark:border-white/20 hover:bg-slate-50 dark:hover:bg-slate-800 border-0 shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 animate-shimmer-btn cursor-pointer"
+                  className="h-auto min-h-14 py-3 px-5 sm:px-10 text-sm sm:text-base w-full sm:w-auto max-w-full whitespace-normal text-center font-bold rounded-full text-purple-900 dark:text-white bg-white dark:bg-gradient-to-r dark:from-purple-600 dark:via-pink-600 dark:to-orange-500 hover:bg-slate-50 dark:hover:from-purple-500 dark:hover:to-orange-400 border border-transparent dark:border-white/20 shadow-2xl dark:shadow-[0_12px_36px_rgba(236,72,153,0.4)] hover:scale-105 active:scale-95 transition-all duration-300 animate-shimmer-btn cursor-pointer"
                 >
-                  <Sparkles className="w-5 h-5 text-orange-500 mr-2 shrink-0" />
+                  <Sparkles className="w-5 h-5 text-orange-500 dark:text-amber-200 mr-2 shrink-0" />
                   <span>Try AI Postmaker for Free</span>
                 </Button>
               </Link>
             </div>
-          </div>
+          </motion.div>
         </div>
       </motion.section>
 

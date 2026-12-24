@@ -304,6 +304,14 @@ export default function InfluencerDashboard() {
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
 
   const bannerFileInputRef = useRef<HTMLInputElement>(null);
+  const [uploadedAvatarUrl, setUploadedAvatarUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("dhandagrow_profile_avatar");
+      if (saved) setUploadedAvatarUrl(saved);
+    } catch {}
+  }, []);
   const notificationRef = useRef<HTMLDivElement>(null);
 
   // Backend Data States
@@ -1230,7 +1238,7 @@ export default function InfluencerDashboard() {
       {/* ========================================================
           1. CREATOR HERO WITH CUSTOMIZABLE COVER BANNER & STATS
          ======================================================== */}
-      <section className="relative overflow-visible rounded-2xl sm:rounded-3xl border border-purple-500/20 shadow-2xl p-4 sm:p-5 md:p-6 lg:p-7 space-y-5 sm:space-y-6 w-full min-w-0 group/banner">
+      <section className="creator-hero-banner relative overflow-visible rounded-2xl sm:rounded-3xl border border-purple-500/20 shadow-2xl p-4 sm:p-5 md:p-6 lg:p-7 space-y-5 sm:space-y-6 w-full min-w-0 group/banner">
         {/* Background Layer Clipped to Rounded Card */}
         <div className="absolute inset-0 rounded-2xl sm:rounded-3xl overflow-hidden pointer-events-none">
           {bannerImage ? (
@@ -1388,7 +1396,7 @@ export default function InfluencerDashboard() {
                     )}
                   </div>
 
-                  <div className="max-h-80 overflow-y-auto divide-y divide-white/5 custom-scrollbar">
+                  <div data-lenis-prevent className="max-h-80 overflow-y-auto overscroll-contain divide-y divide-white/5 custom-scrollbar">
                     {loading ? (
                       <div className="p-4 space-y-3">
                         {[1, 2, 3].map((idx) => (
@@ -1477,9 +1485,9 @@ export default function InfluencerDashboard() {
               title="Edit Profile"
             >
               <div className="w-full h-full rounded-full bg-[#0b0c13] overflow-hidden flex items-center justify-center">
-                {resolvedAvatarUrl && !avatarLoadError ? (
+                {(uploadedAvatarUrl || (resolvedAvatarUrl && !avatarLoadError)) ? (
                   <img
-                    src={resolvedAvatarUrl}
+                    src={uploadedAvatarUrl || resolvedAvatarUrl || ""}
                     alt={displayName || 'Creator avatar'}
                     className="w-full h-full object-cover"
                     onError={() => setAvatarLoadError(true)}
@@ -1510,13 +1518,17 @@ export default function InfluencerDashboard() {
             </>
           ) : (
             <>
-              {/* Profile Avatar with Ring & Verification Indicator */}
+              {/* Profile Avatar with Ring & Verification Indicator (Click to Upload Photo) */}
               <div className="relative shrink-0">
-                <div className="w-18 h-18 sm:w-22 sm:h-22 rounded-full p-1 bg-gradient-to-tr from-[#fc9a5d] via-[#f0449b] to-[#be32ff] shadow-[0_0_25px_rgba(190,50,255,0.5)]">
+                <label
+                  htmlFor="influencer-avatar-upload"
+                  title="Upload / Change Profile Photo"
+                  className="block w-18 h-18 sm:w-22 sm:h-22 rounded-full p-1 bg-gradient-to-tr from-[#fc9a5d] via-[#f0449b] to-[#be32ff] shadow-[0_0_25px_rgba(190,50,255,0.5)] cursor-pointer hover:scale-105 transition-transform"
+                >
                   <div className="w-full h-full rounded-full bg-[#0b0c13] overflow-hidden flex items-center justify-center">
-                    {resolvedAvatarUrl && !avatarLoadError ? (
+                    {(uploadedAvatarUrl || (resolvedAvatarUrl && !avatarLoadError)) ? (
                       <img
-                        src={resolvedAvatarUrl}
+                        src={uploadedAvatarUrl || resolvedAvatarUrl || ""}
                         alt={displayName || 'Creator'}
                         className="w-full h-full object-cover"
                         onError={() => setAvatarLoadError(true)}
@@ -1527,7 +1539,28 @@ export default function InfluencerDashboard() {
                       </span>
                     )}
                   </div>
-                </div>
+                  <input
+                    id="influencer-avatar-upload"
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      const reader = new FileReader();
+                      reader.onload = () => {
+                        const result = typeof reader.result === "string" ? reader.result : "";
+                        if (!result) return;
+                        setUploadedAvatarUrl(result);
+                        setAvatarLoadError(false);
+                        try {
+                          localStorage.setItem("dhandagrow_profile_avatar", result);
+                        } catch {}
+                      };
+                      reader.readAsDataURL(file);
+                    }}
+                  />
+                </label>
 
                 {isVerified && (
                   <div
@@ -1679,13 +1712,18 @@ export default function InfluencerDashboard() {
                         </span>
                       )}
                     </span>
-                    <span className="font-semibold text-white">{completionPercent}%</span>
+                    <span className="font-semibold text-white tabular-nums transition-all duration-500 animate-pulse">{completionPercent}%</span>
                   </div>
-                  <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                  <div className="w-full h-1.5 rounded-full bg-slate-200/80 dark:bg-white/10 overflow-hidden relative">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] transition-all duration-500"
+                      className="relative h-full rounded-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] transition-all duration-1000 ease-out shadow-[0_0_12px_rgba(240,68,155,0.55)] overflow-hidden"
                       style={{ width: `${completionPercent}%` }}
-                    />
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="profile-progress-shimmer absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/55 to-transparent"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1715,8 +1753,8 @@ export default function InfluencerDashboard() {
                 href="/influencer/collaborations"
                 className="p-3 sm:p-3.5 rounded-xl sm:rounded-2xl bg-[#140e2b]/80 backdrop-blur-md border border-white/10 hover:border-purple-500/40 transition-all flex items-center gap-3 shadow-lg min-w-0 group"
               >
-                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#26133d] border border-[#be32ff]/30 flex items-center justify-center text-white shrink-0 shadow-inner group-hover:scale-105 transition-transform">
-                  <Megaphone className="w-4 h-4 sm:w-5 sm:h-5 text-[#d87aff]" />
+                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-purple-50 dark:bg-[#26133d] border border-purple-200 dark:border-[#be32ff]/30 flex items-center justify-center shrink-0 shadow-inner group-hover:scale-105 transition-transform">
+                  <Megaphone className="w-4 h-4 sm:w-5 sm:h-5 text-purple-600 dark:text-[#d87aff]" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="text-xl sm:text-2xl font-medium text-white leading-none tracking-tight truncate">
@@ -1734,8 +1772,8 @@ export default function InfluencerDashboard() {
                 href="/influencer/opportunities"
                 className="p-3 sm:p-3.5 rounded-xl sm:rounded-2xl bg-[#140e2b]/80 backdrop-blur-md border border-white/10 hover:border-purple-500/40 transition-all flex items-center gap-3 shadow-lg min-w-0 group"
               >
-                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#26133d] border border-[#be32ff]/30 flex items-center justify-center text-white shrink-0 shadow-inner group-hover:scale-105 transition-transform">
-                  <Layers className="w-4 h-4 sm:w-5 sm:h-5 text-[#d87aff]" />
+                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-purple-50 dark:bg-[#26133d] border border-purple-200 dark:border-[#be32ff]/30 flex items-center justify-center shrink-0 shadow-inner group-hover:scale-105 transition-transform">
+                  <Layers className="w-4 h-4 sm:w-5 sm:h-5 text-purple-600 dark:text-[#d87aff]" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="text-xl sm:text-2xl font-medium text-white leading-none tracking-tight truncate">
@@ -1753,8 +1791,8 @@ export default function InfluencerDashboard() {
                 href="/influencer/earnings"
                 className="p-3 sm:p-3.5 rounded-xl sm:rounded-2xl bg-[#140e2b]/80 backdrop-blur-md border border-white/10 hover:border-amber-500/40 transition-all flex items-center gap-3 shadow-lg min-w-0 group"
               >
-                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#361f18] border border-[#f59e0b]/30 flex items-center justify-center text-white shrink-0 shadow-inner group-hover:scale-105 transition-transform">
-                  <Wallet className="w-4 h-4 sm:w-5 sm:h-5 text-[#fbbf24]" />
+                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-amber-50 dark:bg-[#361f18] border border-amber-200 dark:border-[#f59e0b]/30 flex items-center justify-center shrink-0 shadow-inner group-hover:scale-105 transition-transform">
+                  <Wallet className="w-4 h-4 sm:w-5 sm:h-5 text-amber-600 dark:text-[#fbbf24]" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="text-xl sm:text-2xl font-medium text-white leading-none tracking-tight truncate">
@@ -1776,8 +1814,8 @@ export default function InfluencerDashboard() {
                 href="/influencer/profile"
                 className="p-3 sm:p-3.5 rounded-xl sm:rounded-2xl bg-[#140e2b]/80 backdrop-blur-md border border-white/10 hover:border-cyan-500/40 transition-all flex items-center gap-3 shadow-lg min-w-0 group"
               >
-                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#0f2838] border border-[#06b6d4]/30 flex items-center justify-center text-white shrink-0 shadow-inner group-hover:scale-105 transition-transform">
-                  <BarChart3 className="w-4 h-4 sm:w-5 sm:h-5 text-[#22d3ee]" />
+                <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-cyan-50 dark:bg-[#0f2838] border border-cyan-200 dark:border-[#06b6d4]/30 flex items-center justify-center shrink-0 shadow-inner group-hover:scale-105 transition-transform">
+                  <BarChart3 className="w-4 h-4 sm:w-5 sm:h-5 text-cyan-600 dark:text-[#22d3ee]" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="text-xl sm:text-2xl font-medium text-white leading-none tracking-tight truncate">
@@ -2381,9 +2419,9 @@ export default function InfluencerDashboard() {
 
               <Link
                 href="/influencer/ai-studio"
-                className="p-3 rounded-xl bg-gradient-to-r from-[#be32ff]/20 to-[#f0449b]/20 hover:from-[#be32ff]/30 hover:to-[#f0449b]/30 border border-[#be32ff]/40 text-xs font-medium text-white flex items-center gap-2 transition-all group min-w-0"
+                className="p-3 rounded-xl bg-gradient-to-r from-[#be32ff]/20 to-[#f0449b]/20 hover:from-[#be32ff]/30 hover:to-[#f0449b]/30 border border-[#be32ff]/40 text-xs font-medium text-purple-900 dark:text-white flex items-center gap-2 transition-all group min-w-0"
               >
-                <Sparkles className="w-3.5 h-3.5 text-[#fc9a5d] group-hover:rotate-12 transition-transform shrink-0" />
+                <Sparkles className="w-3.5 h-3.5 text-[#be32ff] dark:text-[#fc9a5d] group-hover:rotate-12 transition-transform shrink-0" />
                 <span className="truncate">Create with AI</span>
               </Link>
             </div>
@@ -2395,7 +2433,7 @@ export default function InfluencerDashboard() {
           5. MODAL: BANNER UPLOAD & PRESETS
          ======================================================== */}
       <Dialog open={showBannerModal} onOpenChange={() => setShowBannerModal(false)}>
-        <DialogContent className="sm:max-w-lg bg-[#0e0f19] border border-white/15 text-white rounded-2xl p-6 shadow-2xl">
+        <DialogContent data-lenis-prevent className="sm:max-w-lg max-h-[90vh] overflow-y-auto overscroll-contain custom-scrollbar bg-[#0e0f19] border border-white/15 text-white rounded-2xl p-6 shadow-2xl">
           <DialogHeader className="space-y-1">
             <DialogTitle className="text-base sm:text-lg font-medium flex items-center gap-2">
               <Camera className="w-5 h-5 text-[#f0449b]" />
@@ -2495,7 +2533,7 @@ export default function InfluencerDashboard() {
 
       {selectedOpp && (
         <Dialog open={showPitchModal} onOpenChange={() => setShowPitchModal(false)}>
-          <DialogContent className="sm:max-w-md bg-[#0e0f19] border border-white/10 text-white rounded-2xl p-6">
+          <DialogContent data-lenis-prevent className="sm:max-w-md max-h-[90vh] overflow-y-auto overscroll-contain custom-scrollbar bg-[#0e0f19] border border-white/10 text-white rounded-2xl p-6">
             <DialogHeader className="space-y-1">
               <DialogTitle className="text-base sm:text-lg font-medium flex items-center gap-2">
                 <Sparkles className="w-5 h-5 text-[#f0449b]" />

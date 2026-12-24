@@ -130,6 +130,7 @@ export function BackToTop() {
     >
       <button
         type="button"
+        suppressHydrationWarning
         onClick={handleScrollToTop}
         aria-label="Back to top"
         title="Back to top"

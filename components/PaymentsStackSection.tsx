@@ -1508,7 +1508,9 @@ function SocialCardVisualization({
 
   const metrics = VISUALIZATION_BY_CARD_ID[subId] ?? fallback;
   const { linePath, areaPath, points } = buildTrajectoryGeometry(metrics.series);
-  const gradId = `chart-grad-${subId.replace(/[^a-z0-9-]/gi, '')}`;
+  const safeId = subId.replace(/[^a-z0-9-]/gi, '');
+  const gradId = `chart-grad-${safeId}`;
+  const clipId = `chart-clip-${safeId}`;
   const lastPoint = points[points.length - 1] ?? { x: 220, y: 8 };
   const days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
@@ -1539,6 +1541,17 @@ function SocialCardVisualization({
               <stop offset="0%" stopColor={themeColor} stopOpacity="0.28" />
               <stop offset="100%" stopColor={themeColor} stopOpacity="0.01" />
             </linearGradient>
+            <clipPath id={clipId}>
+              <motion.rect
+                x="-8"
+                y="-8"
+                height="76"
+                initial={{ width: 0 }}
+                whileInView={{ width: 236 }}
+                viewport={{ once: true, amount: 0.1 }}
+                transition={{ duration: 1.05, ease: [0.22, 1, 0.36, 1] }}
+              />
+            </clipPath>
           </defs>
 
           {/* Subtle baseline mid-guide */}
@@ -1559,21 +1572,22 @@ function SocialCardVisualization({
             fill={`url(#${gradId})`}
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
-            viewport={{ once: true, amount: 0.3 }}
+            viewport={{ once: true, amount: 0.1 }}
             transition={{ duration: 0.75, delay: 0.2, ease: 'easeOut' }}
           />
           <motion.path
             d={linePath}
+            clipPath={`url(#${clipId})`}
             fill="none"
             stroke={themeColor}
             strokeWidth="2.4"
             strokeLinecap="round"
             strokeLinejoin="round"
             vectorEffect="non-scaling-stroke"
-            initial={{ pathLength: 0, opacity: 0.35 }}
-            whileInView={{ pathLength: 1, opacity: 1 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 1.05, ease: [0.22, 1, 0.36, 1] }}
+            initial={{ opacity: 0.45 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true, amount: 0.1 }}
+            transition={{ duration: 0.6, ease: 'easeOut' }}
           />
 
           {/* Key data point markers popping in cleanly along the curve */}
@@ -1589,7 +1603,7 @@ function SocialCardVisualization({
               vectorEffect="non-scaling-stroke"
               initial={{ scale: 0, opacity: 0 }}
               whileInView={{ scale: 1, opacity: 1 }}
-              viewport={{ once: true, amount: 0.3 }}
+              viewport={{ once: true, amount: 0.1 }}
               transition={{ delay: 0.25 + idx * 0.1, duration: 0.25 }}
             />
           ))}
@@ -1601,7 +1615,7 @@ function SocialCardVisualization({
             fill={themeColor}
             initial={{ scale: 0, opacity: 0 }}
             whileInView={{ scale: 1, opacity: 1 }}
-            viewport={{ once: true, amount: 0.3 }}
+            viewport={{ once: true, amount: 0.1 }}
             transition={{ delay: 0.85, duration: 0.3 }}
           />
           <motion.circle
@@ -1611,7 +1625,7 @@ function SocialCardVisualization({
             fill={themeColor}
             initial={{ scale: 0.5, opacity: 0 }}
             whileInView={{ scale: [0.85, 1.4, 0.85], opacity: [0.16, 0.36, 0.16] }}
-            viewport={{ once: true, amount: 0.3 }}
+            viewport={{ once: true, amount: 0.1 }}
             transition={{ delay: 0.9, duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
           />
         </svg>

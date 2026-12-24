@@ -1,3 +1,5 @@
+'use client';
+
 type FeatureKey =
     | 'ai-ads'
     | 'ai-avatar'
@@ -17,7 +19,8 @@ type FeatureKey =
     | 'social-ai';
 
 
-import { Bot, MessageSquare, Target, LineChart, Sparkles, CheckCircle2, } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Bot, MessageSquare, Target, LineChart, Sparkles, CheckCircle2 } from 'lucide-react';
 
 
 type ContentCard = {
@@ -386,9 +389,21 @@ export function FeatureExpansionSections({
 
     return (
         <>
-            <section className={`py-10 sm:py-14 ${isDark ? 'bg-[#070b14] text-white' : 'bg-slate-50 text-slate-900 border-y border-slate-200/80'}`}>
+            <motion.section
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.08 }}
+                transition={{ duration: 0.5, ease: 'easeOut' }}
+                className={`py-10 sm:py-14 ${isDark ? 'bg-[#070b14] text-white' : 'bg-slate-50 text-slate-900 border-y border-slate-200/80'}`}
+            >
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                    <div className="mx-auto mb-8 max-w-3xl text-center">
+                    <motion.div
+                        initial={{ opacity: 0, y: 18 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, amount: 0.2 }}
+                        transition={{ duration: 0.45 }}
+                        className="mx-auto mb-8 max-w-3xl text-center"
+                    >
                         <span className={`mb-3 inline-block text-xs font-medium uppercase tracking-[0.18em] sm:text-sm ${isDark ? 'text-indigo-300' : (content.accentLightTextClass ?? 'text-indigo-600')}`}>
                             {content.eyebrow}
                         </span>
@@ -398,22 +413,36 @@ export function FeatureExpansionSections({
                         <p className={`mx-auto mt-4 max-w-2xl text-xs sm:text-sm md:text-base lg:text-[17px] leading-relaxed sm:leading-7 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
                             {content.description}
                         </p>
-                    </div>
+                    </motion.div>
 
                     <div className="grid gap-5 lg:grid-cols-[1.2fr_0.8fr]">
-                        <div className={`rounded-3xl border p-5 sm:p-8 ${isDark ? 'border-white/10 bg-white/[0.04]' : 'border-slate-200 bg-white shadow-sm'}`}>
+                        <motion.div
+                            initial={{ opacity: 0, x: -24 }}
+                            whileInView={{ opacity: 1, x: 0 }}
+                            viewport={{ once: true, amount: 0.15 }}
+                            transition={{ duration: 0.5 }}
+                            className={`rounded-3xl border p-5 sm:p-8 ${isDark ? 'border-white/10 bg-white/[0.04]' : 'border-slate-200 bg-white shadow-sm'}`}
+                        >
                             <div className={`mb-6 flex flex-wrap items-center justify-between gap-4 border-b pb-5 ${isDark ? 'border-white/10' : 'border-slate-100'}`}>
                                 <div className="min-w-0">
                                     <p className={`text-xs font-medium uppercase tracking-wider ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Active workflow</p>
                                     <h3 className={`mt-1 text-lg sm:text-xl font-medium ${isDark ? 'text-white' : 'text-slate-900'}`}>{content.benefits[0]?.title ?? 'Connected Campaign'}</h3>
                                 </div>
-                                <span className={`rounded-full px-3 py-1.5 text-xs font-medium shrink-0 ${isDark ? 'bg-emerald-400/10 text-emerald-300' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}`}>On track</span>
+                                <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium shrink-0 ${isDark ? 'bg-emerald-400/10 text-emerald-300' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}`}>
+                                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-ping" />
+                                    On track
+                                </span>
                             </div>
                             <div className="space-y-3">
                                 {commandCenterSteps.map(({ icon: Icon, label, value, state }, index) => (
-                                    <div
+                                    <motion.div
                                         key={label}
-                                        className={`flex items-center gap-3 sm:gap-4 rounded-2xl border p-3.5 sm:p-4 transition-all duration-300 group cursor-pointer hover:translate-x-1.5 ${isDark
+                                        initial={{ opacity: 0, x: -14 }}
+                                        whileInView={{ opacity: 1, x: 0 }}
+                                        viewport={{ once: true, amount: 0.15 }}
+                                        transition={{ duration: 0.38, delay: index * 0.08 }}
+                                        whileHover={{ x: 6 }}
+                                        className={`flex items-center gap-3 sm:gap-4 rounded-2xl border p-3.5 sm:p-4 transition-all duration-300 group cursor-pointer ${isDark
                                             ? 'border-white/10 bg-slate-950/70 hover:bg-slate-900/90 hover:border-indigo-400/40 hover:shadow-lg hover:shadow-indigo-500/10'
                                             : 'border-slate-200/80 bg-slate-50/70 hover:bg-white hover:border-indigo-300 hover:shadow-md'
                                             }`}
@@ -430,12 +459,18 @@ export function FeatureExpansionSections({
                                         </div>
                                         <span className={`hidden text-right text-xs font-medium sm:block ${index < 2 ? (isDark ? 'text-emerald-300' : 'text-emerald-600') : (isDark ? 'text-slate-400' : 'text-slate-500')}`}>{state}</span>
                                         <CheckCircle2 className={`h-4 w-4 shrink-0 transition-transform duration-300 group-hover:scale-110 ${index < 2 ? (isDark ? 'text-emerald-400' : 'text-emerald-600') : (isDark ? 'text-slate-600' : 'text-slate-300')}`} />
-                                    </div>
+                                    </motion.div>
                                 ))}
                             </div>
-                        </div>
+                        </motion.div>
 
-                        <aside className={`flex flex-col justify-between rounded-3xl border hover:-translate-y-1 p-6 sm:p-8 transition-all duration-300 group cursor-pointer ${isDark
+                        <motion.aside
+                            initial={{ opacity: 0, x: 24 }}
+                            whileInView={{ opacity: 1, x: 0 }}
+                            viewport={{ once: true, amount: 0.15 }}
+                            transition={{ duration: 0.5, delay: 0.12 }}
+                            whileHover={{ y: -4 }}
+                            className={`flex flex-col justify-between rounded-3xl border p-6 sm:p-8 transition-all duration-300 group cursor-pointer ${isDark
                             ? 'border-indigo-300/20 hover:border-indigo-400/40 bg-gradient-to-br from-indigo-500/15 via-violet-500/10 to-slate-950 hover:shadow-[0_15px_35px_rgba(99,102,241,0.2)]'
                             : 'border-indigo-200 dark:border-white/15 hover:border-indigo-300 bg-gradient-to-br from-indigo-50 via-white to-orange-50/40 dark:from-[#2c1854] dark:via-[#221242] dark:to-[#180d2e] shadow-sm hover:shadow-xl'
                             }`}>
@@ -444,7 +479,7 @@ export function FeatureExpansionSections({
                                     ? 'border-indigo-300/20 bg-indigo-300/10 text-indigo-200'
                                     : 'border-indigo-200 dark:border-indigo-400/30 bg-indigo-100/70 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-200'
                                     }`}>
-                                    <Bot className="h-6 w-6" />
+                                    <Bot className="h-6 w-6 animate-pulse" />
                                 </span>
                                 <p className={`text-xs font-medium uppercase tracking-wider ${isDark ? 'text-indigo-200' : 'text-indigo-600 dark:text-indigo-300'}`}>Agent insight</p>
                                 <h3 className={`mt-3 text-xl sm:text-2xl font-medium leading-snug ${isDark ? 'text-white' : 'text-slate-900 dark:text-white'}`}>Make the next action clear to your team.</h3>
@@ -461,23 +496,35 @@ export function FeatureExpansionSections({
                                     <p className={`mt-1 text-xs ${isDark ? 'text-slate-400' : 'text-slate-500 dark:text-slate-300'}`}>You stay in control of what goes live.</p>
                                 </div>
                             </div>
-                        </aside>
+                        </motion.aside>
                     </div>
                 </div>
-            </section>
+            </motion.section>
 
-            <section className={`py-10 sm:py-14 relative overflow-hidden ${sectionClass}`}>
+            <motion.section
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.08 }}
+                transition={{ duration: 0.5, ease: 'easeOut' }}
+                className={`py-10 sm:py-14 relative overflow-hidden ${sectionClass}`}
+            >
                 {content.dark && (
                     <div className="absolute top-12 left-1/2 -translate-x-1/2 w-[720px] h-[240px] bg-gradient-to-r from-indigo-600/12 via-purple-600/10 to-cyan-600/10 blur-[120px] rounded-full pointer-events-none" />
                 )}
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10">
-                    <div className="mx-auto mb-10 max-w-3xl text-center">
+                    <motion.div
+                        initial={{ opacity: 0, y: 18 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, amount: 0.2 }}
+                        transition={{ duration: 0.45 }}
+                        className="mx-auto mb-10 max-w-3xl text-center"
+                    >
                         <p className={`mb-3 text-xs sm:text-sm font-medium uppercase tracking-[0.18em] ${content.dark ? 'text-violet-300' : (content.accentLightTextClass ?? 'text-violet-700')}`}>
                             {content.eyebrow}
                         </p>
                         <h2 className="text-2xl min-[375px]:text-[26px] font-normal tracking-tight leading-tight sm:text-3xl md:text-4xl lg:text-[40px] dark:text-white">{content.title}</h2>
                         <p className={`mt-4 text-sm leading-relaxed sm:text-base sm:leading-7 font-normal ${mutedTextClass}`}>{content.description}</p>
-                    </div>
+                    </motion.div>
                     <div className="grid gap-6 md:grid-cols-3">
                         {content.benefits.map((benefit, index) => {
                             const cardThemes = [
@@ -524,9 +571,14 @@ export function FeatureExpansionSections({
                             const theme = cardThemes[index % cardThemes.length];
 
                             return (
-                                <article
+                                <motion.article
                                     key={benefit.title}
-                                    className={`group relative overflow-hidden flex flex-col justify-between rounded-3xl p-6 sm:p-8 border transition-all duration-300 ease-out cursor-pointer hover:-translate-y-2 hover:shadow-2xl ${content.dark
+                                    initial={{ opacity: 0, y: 24 }}
+                                    whileInView={{ opacity: 1, y: 0 }}
+                                    viewport={{ once: true, amount: 0.15 }}
+                                    transition={{ duration: 0.45, delay: index * 0.1 }}
+                                    whileHover={{ y: -8 }}
+                                    className={`group relative overflow-hidden flex flex-col justify-between rounded-3xl p-6 sm:p-8 border transition-all duration-300 ease-out cursor-pointer hover:shadow-2xl ${content.dark
                                         ? `border-slate-800/90 bg-gradient-to-br from-[#161c30] via-[#101625] to-[#0b0f1b] ${theme.borderHover}`
                                         : `border-slate-200 dark:border-white/15 bg-gradient-to-br from-white via-slate-50/70 to-white dark:from-[#2c1854] dark:via-[#221242] dark:to-[#180d2e] shadow-sm ${theme.borderHover}`
                                         }`}
@@ -561,31 +613,46 @@ export function FeatureExpansionSections({
                                         </span>
                                         <span className="group-hover:translate-x-1 transition-transform duration-300">→</span>
                                     </div>
-                                </article>
+                                </motion.article>
                             );
                         })}
                     </div>
                 </div>
-            </section>
+            </motion.section>
 
-            <section
+            <motion.section
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.08 }}
+                transition={{ duration: 0.5, ease: 'easeOut' }}
                 className="py-10 text-white sm:py-14"
                 style={{
                     backgroundImage: content.workflowGradient ?? 'linear-gradient(to right, #fc9a5d, #f0449b, #be32ff, #7d36fa)',
                 }}
             >
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                    <div className="mx-auto mb-8 max-w-2xl text-center">
+                    <motion.div
+                        initial={{ opacity: 0, y: 18 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, amount: 0.2 }}
+                        transition={{ duration: 0.45 }}
+                        className="mx-auto mb-8 max-w-2xl text-center"
+                    >
                         <p className="mb-3 text-xs sm:text-sm font-medium uppercase tracking-[0.18em] text-white/90">
                             A simple workflow
                         </p>
                         <h2 className="text-2xl min-[375px]:text-[26px] font-normal tracking-tight leading-tight sm:text-3xl md:text-4xl lg:text-[40px] dark:text-white">From first step to finished work.</h2>
-                    </div>
+                    </motion.div>
                     <ol className="grid gap-5 md:grid-cols-3">
                         {content.steps.map((step, index) => (
-                            <li
+                            <motion.li
                                 key={step.title}
-                                className="group relative rounded-3xl p-6 sm:p-8 backdrop-blur-xl bg-white/10 dark:bg-slate-900/75 hover:bg-white/20 dark:hover:bg-slate-900/95 border border-white/20 dark:border-white/15 hover:border-white/50 dark:hover:border-purple-400/60 shadow-lg hover:shadow-[0_20px_45px_rgba(0,0,0,0.3)] dark:hover:shadow-[0_20px_50px_rgba(168,85,247,0.25)] hover:-translate-y-2.5 transition-all duration-300 ease-out cursor-pointer overflow-hidden"
+                                initial={{ opacity: 0, y: 24 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true, amount: 0.15 }}
+                                transition={{ duration: 0.45, delay: index * 0.1 }}
+                                whileHover={{ y: -8 }}
+                                className="group relative rounded-3xl p-6 sm:p-8 backdrop-blur-xl bg-white/10 dark:bg-slate-900/75 hover:bg-white/20 dark:hover:bg-slate-900/95 border border-white/20 dark:border-white/15 hover:border-white/50 dark:hover:border-purple-400/60 shadow-lg hover:shadow-[0_20px_45px_rgba(0,0,0,0.3)] dark:hover:shadow-[0_20px_50px_rgba(168,85,247,0.25)] transition-all duration-300 ease-out cursor-pointer overflow-hidden"
                             >
                                 <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-purple-400 via-pink-500 to-orange-400 opacity-60 group-hover:opacity-100 transition-opacity duration-300" />
                                 <div className="absolute -top-12 -right-12 w-28 h-28 bg-white/10 rounded-full blur-2xl pointer-events-none group-hover:scale-150 transition-transform duration-500" />
@@ -607,36 +674,52 @@ export function FeatureExpansionSections({
                                     <span>Explore Phase</span>
                                     <span className="group-hover:translate-x-1.5 transition-transform duration-300">→</span>
                                 </div>
-                            </li>
+                            </motion.li>
                         ))}
                     </ol>
                 </div>
-            </section>
+            </motion.section>
 
             {!hideFaqs && (
-                <section className="py-10 sm:py-14 bg-slate-50 dark:bg-background text-slate-900 dark:text-white">
+                <motion.section
+                    initial={{ opacity: 0, y: 24 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.08 }}
+                    transition={{ duration: 0.5, ease: 'easeOut' }}
+                    className="py-10 sm:py-14 bg-slate-50 dark:bg-background text-slate-900 dark:text-white"
+                >
                     <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-                        <div className="mb-6 text-center">
+                        <motion.div
+                            initial={{ opacity: 0, y: 18 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true, amount: 0.2 }}
+                            transition={{ duration: 0.45 }}
+                            className="mb-6 text-center"
+                        >
                             <p className={`mb-3 text-xs sm:text-sm font-medium uppercase tracking-[0.18em] ${content.dark ? 'text-violet-300' : (content.accentLightTextClass ?? 'text-violet-700')} dark:text-violet-300`}>
                                 Frequently asked questions
                             </p>
                             <h2 className="text-2xl min-[375px]:text-[26px] font-normal tracking-tight leading-tight sm:text-3xl md:text-4xl lg:text-[40px] dark:text-white">A few helpful details.</h2>
-                        </div>
+                        </motion.div>
                         <div className="space-y-3">
-                            {content.faqs.map((faq) => (
-                                <details
+                            {content.faqs.map((faq, index) => (
+                                <motion.details
                                     key={faq.title}
+                                    initial={{ opacity: 0, y: 16 }}
+                                    whileInView={{ opacity: 1, y: 0 }}
+                                    viewport={{ once: true, amount: 0.15 }}
+                                    transition={{ duration: 0.38, delay: index * 0.08 }}
                                     className="rounded-2xl p-5 sm:p-6 transition-all duration-300 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/50 hover:bg-slate-50 dark:hover:bg-slate-900/90 hover:border-indigo-300 dark:hover:border-indigo-500/40 hover:shadow-md text-slate-900 dark:text-white"
                                 >
                                     <summary className="cursor-pointer pr-6 sm:pr-8 text-base sm:text-lg font-medium hover:text-indigo-500 transition-colors">
                                         {faq.title}
                                     </summary>
                                     <p className={`mt-2.5 text-[13px] sm:text-sm leading-relaxed ${mutedTextClass}`}>{faq.description}</p>
-                                </details>
+                                </motion.details>
                             ))}
                         </div>
                     </div>
-                </section>
+                </motion.section>
             )}
         </>
     );

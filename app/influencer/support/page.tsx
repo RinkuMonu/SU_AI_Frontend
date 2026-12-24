@@ -301,8 +301,8 @@ export default function InfluencerSupportPage() {
               activeMode === "chat"
                 ? "bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-white shadow-md shadow-purple-500/20"
                 : isLight
-                  ? "bg-slate-100 text-slate-700 hover:text-slate-900 hover:bg-slate-200"
-                  : "bg-white/5 text-neutral-300 hover:text-white hover:bg-white/10"
+                  ? "bg-slate-100 !text-slate-800 hover:!text-slate-900 hover:bg-slate-200 border border-slate-300"
+                  : "bg-white/5 text-neutral-300 hover:text-white hover:bg-white/10 [.light-theme_&]:!bg-slate-100 [.light-theme_&]:!text-slate-800 [.light-theme_&]:hover:!bg-slate-200 [.light-theme_&]:!border [.light-theme_&]:!border-slate-300"
             }`}
           >
             <MessageSquare className="w-3.5 h-3.5 mr-1.5" />
@@ -320,11 +320,11 @@ export default function InfluencerSupportPage() {
               activeMode === "contact"
                 ? "bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-white shadow-md shadow-purple-500/20"
                 : isLight
-                  ? "bg-slate-100 text-slate-700 hover:text-slate-900 hover:bg-slate-200"
-                  : "bg-white/5 text-neutral-300 hover:text-white hover:bg-white/10"
+                  ? "bg-slate-100 !text-slate-800 hover:!text-slate-900 hover:bg-slate-200 border border-slate-300"
+                  : "bg-white/5 text-neutral-300 hover:text-white hover:bg-white/10 [.light-theme_&]:!bg-slate-100 [.light-theme_&]:!text-slate-800 [.light-theme_&]:hover:!bg-slate-200 [.light-theme_&]:!border [.light-theme_&]:!border-slate-300"
             }`}
           >
-            <Plus className="w-3.5 h-3.5 mr-1.5" />
+            <Plus className={`w-3.5 h-3.5 mr-1.5 ${activeMode === "contact" ? "text-white" : "[.light-theme_&]:!text-slate-800"}`} />
             Contact Support
           </Button>
         </div>
@@ -431,7 +431,7 @@ export default function InfluencerSupportPage() {
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 rounded-2xl border border-white/10 bg-[#0e0f17] overflow-hidden min-h-[540px]">
           {/* Conversations List */}
-          <div className="lg:col-span-4 border-r border-white/10 flex flex-col">
+          <div className="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-white/10 flex flex-col max-h-72 lg:max-h-none">
             <div className="p-3 border-b border-white/10">
               <div className="relative">
                 <Search className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -444,7 +444,7 @@ export default function InfluencerSupportPage() {
               </div>
             </div>
 
-            <div className="flex-1 overflow-y-auto divide-y divide-white/5 custom-scrollbar">
+            <div data-lenis-prevent className="flex-1 overflow-y-auto overscroll-contain divide-y divide-white/5 custom-scrollbar">
               {loading ? (
                 <div className="p-6 text-center text-xs text-neutral-400 flex flex-col items-center gap-2">
                   <Loader2 className="w-5 h-5 animate-spin text-[#be32ff]" />
@@ -526,7 +526,7 @@ export default function InfluencerSupportPage() {
                   }}
                   className="bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-white text-xs h-9 px-5 border-0 shadow-md shadow-purple-500/20 hover:opacity-95 transition-all active:scale-95 relative z-10"
                 >
-                  <Plus className="w-3.5 h-3.5 mr-1.5" />
+                  <Plus className="w-3.5 h-3.5 mr-1.5 text-white" />
                   Start New Support Query
                 </Button>
 
@@ -593,7 +593,7 @@ export default function InfluencerSupportPage() {
                   )}
                 </div>
 
-                <div data-lenis-prevent className="flex-1 overflow-y-auto p-4 space-y-3 custom-scrollbar">
+                <div data-lenis-prevent className="flex-1 overflow-y-auto overscroll-contain p-4 space-y-3 custom-scrollbar">
                   {loadingDetail ? (
                     <div className="flex items-center justify-center py-10 text-xs text-neutral-400 gap-2">
                       <Loader2 className="w-4 h-4 animate-spin text-[#be32ff]" />

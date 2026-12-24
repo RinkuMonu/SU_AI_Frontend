@@ -11,9 +11,11 @@ import { InstagramIcon, FacebookIcon, LinkedInIcon } from '@/components/social/S
 import influencerService, { InfluencerProfile } from '@/services/influencer.service';
 import { creatorOnboardingService } from '@/services/creator-onboarding.service';
 import { useAuth } from '@/components/auth/AuthProvider';
+import { useSiteTheme } from '@/components/theme/SiteThemeToggle';
 
 export default function InfluencerProfilePage() {
   const { user } = useAuth();
+  const { siteDark } = useSiteTheme();
   const [profile, setProfile] = useState<InfluencerProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -872,10 +874,21 @@ export default function InfluencerProfilePage() {
 
             <Button
               type="submit"
+              variant={isDirty || saving || usernameChecking ? "default" : "ghost"}
               disabled={saving || !isDirty || usernameChecking || (usernameStatus.available === false && username.trim() !== '')}
-              className="w-full sm:w-auto h-11 px-7 rounded-xl bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] hover:opacity-95 disabled:opacity-40 disabled:cursor-not-allowed text-white font-medium text-xs shadow-lg shadow-purple-500/20 cursor-pointer flex items-center justify-center gap-2 transition-transform active:scale-95"
+              className={`w-full sm:w-auto h-11 px-7 rounded-xl font-medium text-xs flex items-center justify-center gap-2 transition-all active:scale-95 ${
+                isDirty || saving || usernameChecking
+                  ? 'bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] hover:opacity-95 disabled:opacity-70 disabled:cursor-not-allowed text-white shadow-lg shadow-purple-500/20 cursor-pointer border-0'
+                  : siteDark
+                    ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 disabled:opacity-100 disabled:cursor-default shadow-none'
+                    : 'bg-emerald-50 border border-emerald-200 text-emerald-700 disabled:opacity-100 disabled:cursor-default shadow-none'
+              }`}
             >
-              <Save className="w-4 h-4" />
+              {isDirty || saving || usernameChecking ? (
+                <Save className="w-4 h-4" />
+              ) : (
+                <CheckCircle2 className={`w-4 h-4 ${siteDark ? 'text-emerald-400' : 'text-emerald-600'}`} />
+              )}
               <span>{saving ? 'Saving...' : usernameChecking ? 'Checking Handle...' : isDirty ? 'Save Media Kit' : 'All Changes Saved'}</span>
             </Button>
           </div>

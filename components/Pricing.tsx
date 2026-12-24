@@ -308,6 +308,7 @@ export function Pricing({ className }: { className?: string } = {}) {
                 <button
                   key={plan.id}
                   type="button"
+                  suppressHydrationWarning
                   onClick={() => setSelectedPlanId(plan.id)}
                   className={`px-4 sm:px-6 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all duration-200 cursor-pointer flex items-center gap-1.5 ${
                     isSelected
@@ -549,6 +550,7 @@ export function Pricing({ className }: { className?: string } = {}) {
             <div className="mt-10 pt-6 border-t border-slate-100 flex flex-col items-center">
               <button
                 type="button"
+                suppressHydrationWarning
                 onClick={handleBuyNow}
                 className="w-full max-w-xl py-4 sm:py-4.5 rounded-full bg-gradient-to-r from-[#FF7E38] via-[#FF2E93] to-[#C438FF] hover:opacity-95 text-white font-bold text-base sm:text-lg flex items-center justify-center shadow-lg shadow-pink-500/25 transition-all duration-200 hover:scale-[1.01] active:scale-[0.99] cursor-pointer"
               >

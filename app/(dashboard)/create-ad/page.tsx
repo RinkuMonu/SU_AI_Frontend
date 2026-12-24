@@ -61,7 +61,7 @@ export default function CreateAdPage() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl p-6">
+    <div className="mx-auto max-w-7xl p-3 sm:p-6">
 
       <div className="mb-8">
 
@@ -75,9 +75,9 @@ export default function CreateAdPage() {
 
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-3">
+      <div className="grid gap-6 sm:gap-8 lg:grid-cols-3">
 
-        <div className="space-y-6 rounded-2xl border border-border bg-surface p-6 lg:col-span-2 shadow-lg">
+        <div className="space-y-6 rounded-2xl border border-border bg-surface p-4 sm:p-6 lg:col-span-2 shadow-lg">
 
           <div>
             <div className="flex items-center justify-between mb-2">
@@ -121,7 +121,7 @@ export default function CreateAdPage() {
 
         {/* Preview */}
 
-        <div className="rounded-2xl border border-border bg-surface p-6 shadow-lg">
+        <div className="rounded-2xl border border-border bg-surface p-4 sm:p-6 shadow-lg">
 
           <h2 className="mb-5 text-xl font-bold text-white">
             Ad Preview

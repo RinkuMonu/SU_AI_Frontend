@@ -139,7 +139,7 @@ export const Step3StyleAndModel: React.FC<Step3StyleAndModelProps> = ({
       )}
       {/* SECTION 1: AI MODEL SELECTION (AVATAR MODE ONLY - MANDATORY) */}
       {isAvatarMode && (
-        <div style={{ backgroundColor: "#081226", fontFamily: "'Roboto', sans-serif" }} className="border border-[#1e2a4a] rounded-3xl p-5 sm:p-6 space-y-4 shadow-xl">
+        <div style={{ backgroundColor: "#081226" }} className="border border-[#1e2a4a] rounded-3xl p-5 sm:p-6 space-y-4 shadow-xl">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#1e2a4a]">
             <div>
               <div className="flex items-center gap-3">
@@ -151,7 +151,6 @@ export const Step3StyleAndModel: React.FC<Step3StyleAndModelProps> = ({
                 </span>
                 <div className="flex items-center gap-2 flex-wrap min-w-0 flex-1">
                   <h2 
-                    style={{ fontFamily: "'Roboto', sans-serif" }}
                     className="text-lg sm:text-[22px] font-normal text-white tracking-normal leading-tight"
                   >
                     Select AI Fashion Model
@@ -263,10 +262,10 @@ export const Step3StyleAndModel: React.FC<Step3StyleAndModelProps> = ({
                       </div>
                     )}
 
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent pointer-events-none" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent pointer-events-none" />
 
                     <div className="absolute top-1.5 left-1.5">
-                      <span className="px-1.5 py-0.5 rounded bg-black/70 backdrop-blur-md text-white text-[9px] font-normal border border-white/10">
+                      <span className="model-gender-badge px-1.5 py-0.5 rounded bg-black/75 text-white backdrop-blur-md text-[9px] font-medium border border-white/15">
                         {model.gender === "male" ? "Male" : "Female"}
                       </span>
                     </div>
@@ -280,7 +279,7 @@ export const Step3StyleAndModel: React.FC<Step3StyleAndModelProps> = ({
                       </div>
                     )}
 
-                    <div className="absolute bottom-1.5 left-1.5 right-1.5">
+                    <div className="photo-overlay-caption absolute bottom-1.5 left-1.5 right-1.5">
                       <span className="text-xs font-normal text-white block leading-tight truncate">
                         {model.name}
                       </span>
@@ -303,7 +302,7 @@ export const Step3StyleAndModel: React.FC<Step3StyleAndModelProps> = ({
       )}
 
       {/* SECTION 2: PHOTOGRAPHY STYLES & POSES */}
-      <div style={{ backgroundColor: "#081226", fontFamily: "'Roboto', sans-serif" }} className="border border-[#1e2a4a] rounded-3xl p-5 sm:p-6 space-y-4 shadow-xl">
+      <div style={{ backgroundColor: "#081226" }} className="border border-[#1e2a4a] rounded-3xl p-5 sm:p-6 space-y-4 shadow-xl">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#1e2a4a]">
           <div>
             <div className="flex items-center gap-3">
@@ -315,7 +314,7 @@ export const Step3StyleAndModel: React.FC<Step3StyleAndModelProps> = ({
               </span>
               <div className="flex items-center gap-2.5 flex-wrap">
                 <h2 
-                  style={{ fontSize: "22px", fontFamily: "'Roboto', sans-serif" }}
+                  style={{ fontSize: "22px" }}
                   className="font-normal text-white tracking-normal leading-tight"
                 >
                   {isAvatarMode

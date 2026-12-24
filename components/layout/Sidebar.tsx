@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useId } from "react";
 import {
   LayoutDashboard,
   Store,
@@ -36,20 +36,26 @@ import { CreditIndicator } from "@/components/layout/CreditIndicator";
 import { useSidebar } from "@/components/layout/SidebarContext";
 import { useSiteTheme } from "@/components/theme/SiteThemeToggle";
 
-const InstagramIcon = ({ className }: { className?: string }) => (
-  <svg viewBox="0 0 24 24" fill="url(#ig-grad)" className={className}>
-    <defs>
-      <linearGradient id="ig-grad" x1="2" y1="22" x2="22" y2="2">
-        <stop offset="0%" stopColor="#f09433" />
-        <stop offset="25%" stopColor="#e6683c" />
-        <stop offset="50%" stopColor="#dc2743" />
-        <stop offset="75%" stopColor="#cc2366" />
-        <stop offset="100%" stopColor="#bc1888" />
-      </linearGradient>
-    </defs>
-    <path d="M12,2.16c3.2,0,3.58,0,4.85,0.07c1.17,0.05,1.8,0.25,2.23,0.42c0.55,0.21,0.95,0.48,1.35,0.88c0.4,0.4,0.67,0.8,0.88,1.35c0.17,0.42,0.37,1.06,0.42,2.23C21.84,8.38,21.85,8.76,21.85,12s0,3.62-0.07,4.89c-0.05,1.17-0.25,1.8-0.42,2.23c-0.21,0.55-0.48,0.95-0.88,1.35c-0.4,0.4-0.8,0.67-1.35,0.88c-0.42,0.17-1.06,0.37-2.23,0.42c-1.27,0.06-1.65,0.07-4.85,0.07s-3.58,0-4.85-0.07c-1.17-0.05-1.8-0.25-2.23-0.42c-0.55-0.21-0.95-0.48-1.35-0.88c-0.4-0.4-0.67-0.8-0.88-1.35c-0.17-0.42-0.37-1.06-0.42-2.23C2.16,15.62,2.15,15.24,2.15,12s0-3.62,0.07-4.89c0.05-1.17,0.25-1.8,0.42-2.23c0.21-0.55,0.48-0.95,0.88-1.35c0.4-0.4,0.8-0.67,1.35-0.88C5.27,2.41,5.91,2.21,7.08,2.16C8.35,2.1,8.73,2.16,12,2.16 M12,0C8.74,0,8.33,0.01,7.05,0.07C5.77,0.13,4.9,0.33,4.14,0.63C3.36,0.93,2.68,1.33,2,2C1.33,2.68,0.93,3.36,0.63,4.14C0.33,4.9,0.13,5.77,0.07,7.05C0.01,8.33,0,8.74,0,12s0.01,3.67,0.07,4.95c0.06,1.28,0.26,2.15,0.56,2.91c0.3,0.78,0.7,1.46,1.38,2.14c0.68,0.68,1.36,1.08,2.14,1.38c0.76,0.3,1.63,0.5,2.91,0.56C8.33,23.99,8.74,24,12,24s3.67-0.01,4.95-0.07c1.28-0.06,2.15-0.26,2.91-0.56c0.78-0.3,1.46-0.7,2.14-1.38c0.68-0.68,1.08-1.36,1.38-2.14c0.3-0.76,0.5-1.63,0.56-2.91C23.99,15.67,24,15.26,24,12s-0.01-3.67-0.07-4.95c-0.06-1.28-0.26-2.15-0.56-2.91c-0.3-0.78-0.7-1.46-1.38-2.14c-0.68-0.68-1.36-1.08-2.14-1.38c-0.76-0.3-1.63-0.5-2.91-0.56C15.67,0.01,15.26,0,12,0z M12,5.84A6.16,6.16,0,1,0,18.16,12A6.16,6.16,0,0,0,12,5.84z M12,16A4,4,0,1,1,16,12A4,4,0,0,1,12,16z M18.41,4.15A1.44,1.44,0,1,0,19.85,5.59A1.44,1.44,0,0,0,18.41,4.15z" />
-  </svg>
-);
+const InstagramIcon = ({ className }: { className?: string }) => {
+  const gradId = useId();
+  return (
+    <svg viewBox="0 0 24 24" className={className}>
+      <defs>
+        <linearGradient id={gradId} x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#f09433" />
+          <stop offset="25%" stopColor="#e6683c" />
+          <stop offset="50%" stopColor="#dc2743" />
+          <stop offset="75%" stopColor="#cc2366" />
+          <stop offset="100%" stopColor="#bc1888" />
+        </linearGradient>
+      </defs>
+      <path
+        fill={`url(#${gradId})`}
+        d="M12,2.16c3.2,0,3.58,0,4.85,0.07c1.17,0.05,1.8,0.25,2.23,0.42c0.55,0.21,0.95,0.48,1.35,0.88c0.4,0.4,0.67,0.8,0.88,1.35c0.17,0.42,0.37,1.06,0.42,2.23C21.84,8.38,21.85,8.76,21.85,12s0,3.62-0.07,4.89c-0.05,1.17-0.25,1.8-0.42,2.23c-0.21,0.55-0.48,0.95-0.88,1.35c-0.4,0.4-0.8,0.67-1.35,0.88c-0.42,0.17-1.06,0.37-2.23,0.42c-1.27,0.06-1.65,0.07-4.85,0.07s-3.58,0-4.85-0.07c-1.17-0.05-1.8-0.25-2.23-0.42c-0.55-0.21-0.95-0.48-1.35-0.88c-0.4-0.4-0.67-0.8-0.88-1.35c-0.17-0.42-0.37-1.06-0.42-2.23C2.16,15.62,2.15,15.24,2.15,12s0-3.62,0.07-4.89c0.05-1.17,0.25-1.8,0.42-2.23c0.21-0.55,0.48-0.95,0.88-1.35c0.4-0.4,0.8-0.67,1.35-0.88C5.27,2.41,5.91,2.21,7.08,2.16C8.35,2.1,8.73,2.16,12,2.16 M12,0C8.74,0,8.33,0.01,7.05,0.07C5.77,0.13,4.9,0.33,4.14,0.63C3.36,0.93,2.68,1.33,2,2C1.33,2.68,0.93,3.36,0.63,4.14C0.33,4.9,0.13,5.77,0.07,7.05C0.01,8.33,0,8.74,0,12s0.01,3.67,0.07,4.95c0.06,1.28,0.26,2.15,0.56,2.91c0.3,0.78,0.7,1.46,1.38,2.14c0.68,0.68,1.36,1.08,2.14,1.38c0.76,0.3,1.63,0.5,2.91,0.56C8.33,23.99,8.74,24,12,24s3.67-0.01,4.95-0.07c1.28-0.06,2.15-0.26,2.91-0.56c0.78-0.3,1.46-0.7,2.14-1.38c0.68-0.68,1.08-1.36,1.38-2.14c0.3-0.76,0.5-1.63,0.56-2.91C23.99,15.67,24,15.26,24,12s-0.01-3.67-0.07-4.95c-0.06-1.28-0.26-2.15-0.56-2.91c-0.3-0.78-0.7-1.46-1.38-2.14c-0.68-0.68-1.36-1.08-2.14-1.38c-0.76-0.3-1.63-0.5-2.91-0.56C15.67,0.01,15.26,0,12,0z M12,5.84A6.16,6.16,0,1,0,18.16,12A6.16,6.16,0,0,0,12,5.84z M12,16A4,4,0,1,1,16,12A4,4,0,0,1,12,16z M18.41,4.15A1.44,1.44,0,1,0,19.85,5.59A1.44,1.44,0,0,0,18.41,4.15z"
+      />
+    </svg>
+  );
+};
 
 const FacebookIcon = ({ className }: { className?: string }) => (
   <svg viewBox="0 0 24 24" fill="#1877F2" className={className}>
@@ -182,7 +188,10 @@ export function Sidebar() {
   };
 
   const renderNavItems = (onItemClick?: () => void) => (
-    <nav className="flex-1 space-y-1.5 px-3 py-4 overflow-y-auto custom-scrollbar">
+    <nav
+      data-lenis-prevent
+      className="flex-1 space-y-1.5 px-3 py-4 overflow-y-auto custom-scrollbar overscroll-contain"
+    >
       {navigation.map((item: any, index: number) => {
         const staggerDelay = `${Math.min(index * 25, 250)}ms`;
 
@@ -401,14 +410,14 @@ export function Sidebar() {
   );
 
   const renderFooter = (onLogoutClick?: () => void) => (
-    <div className="p-4 border-t border-white/5">
+    <div className="p-4 pb-14 border-t border-white/5">
       <CreditIndicator />
       <button
         type="button"
         onClick={onLogoutClick || logout}
-        className="group relative overflow-hidden flex w-[calc(100%-98px)] items-center px-2.5 py-2 text-sm font-medium rounded-2xl text-slate-400 hover:bg-red-500/10 hover:text-red-500 transition-all duration-200 ease-out cursor-pointer active:scale-[0.98]"
+        className="group relative overflow-hidden w-full flex items-center px-3 py-2 text-sm font-medium rounded-2xl text-slate-400 hover:bg-red-500/10 hover:text-red-500 transition-all duration-200 ease-out cursor-pointer active:scale-[0.98]"
       >
-        <LogOut className="mr-3 h-5 w-5 text-text-muted group-hover:text-red-500 transition-transform duration-200 group-hover:-translate-x-0.5 group-hover:scale-110" />
+        <LogOut className="mr-3 h-4 w-4 text-text-muted group-hover:text-red-500 transition-transform duration-200 group-hover:-translate-x-0.5 group-hover:scale-110 shrink-0" />
         <span>Logout</span>
       </button>
     </div>

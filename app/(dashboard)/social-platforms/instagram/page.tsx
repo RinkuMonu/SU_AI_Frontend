@@ -489,8 +489,8 @@ export default function InstagramIntegrationPage() {
 
   return (
     <div 
-      style={{ backgroundColor: "#081226", fontFamily: "'Roboto', sans-serif" }} 
-      className="-my-6 -mx-4 sm:-mx-6 md:-mx-8 px-4 sm:px-6 md:px-8 py-6 min-h-[calc(100vh-64px)] overflow-y-auto animate-in fade-in duration-300"
+      style={{ backgroundColor: "#081226" }} 
+      className="-my-6 -mx-4 sm:-mx-6 md:-mx-8 px-4 sm:px-6 md:px-8 py-6 min-h-[calc(100vh-64px)] animate-in fade-in duration-300 font-sans"
     >
       <div className="max-w-4xl mx-auto w-full space-y-6 pb-12">
         {/* Header */}
@@ -645,7 +645,7 @@ export default function InstagramIntegrationPage() {
                   variant="outline"
                   onClick={handleConnectViaFacebook}
                   disabled={isLoggingIn || isConnectingFb}
-                  className="w-full sm:w-auto h-9 sm:h-10 px-3.5 border-blue-500/30 bg-blue-500/10 hover:bg-blue-500/20 text-blue-300 font-normal text-xs sm:text-sm rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer"
+                  className="w-full sm:w-auto h-9 sm:h-10 px-3.5 border-blue-300 bg-blue-50 hover:bg-blue-100 text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/10 dark:hover:bg-blue-500/20 dark:text-blue-300 font-medium text-xs sm:text-sm rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer"
                 >
                   <FacebookIcon className="h-4 w-4" />
                   Via Facebook Page

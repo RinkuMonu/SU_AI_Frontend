@@ -432,10 +432,7 @@ export default function SupportPage() {
   });
 
   return (
-    <div 
-      style={{ fontFamily: "var(--font-roboto), 'Roboto', sans-serif" }} 
-      className="max-w-7xl mx-auto space-y-6 animate-in fade-in duration-500 pb-2 font-roboto"
-    >
+    <div className="max-w-7xl mx-auto space-y-6 animate-in fade-in duration-500 pb-2 font-sans">
       
       {/* ========================================================================= */}
       {/* 1. TOP HEADER & STREAMLINED 3-TAB NAVIGATOR                              */}
@@ -451,23 +448,14 @@ export default function SupportPage() {
           </div>
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 
-                style={{ fontFamily: "var(--font-roboto), 'Roboto', sans-serif", fontWeight: 400 }} 
-                className="text-xl sm:text-2xl font-normal text-white tracking-wide"
-              >
+              <h1 className="text-xl sm:text-2xl font-normal text-white tracking-wide">
                 Support Center
               </h1>
-              <span 
-                style={{ fontFamily: "var(--font-roboto), 'Roboto', sans-serif", fontWeight: 400 }} 
-                className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-normal tracking-wide bg-emerald-500/10 text-emerald-400 border border-emerald-500/20"
-              >
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-normal tracking-wide bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" /> Support Team Online
               </span>
             </div>
-            <p 
-              style={{ fontFamily: "var(--font-roboto), 'Roboto', sans-serif", fontWeight: 400 }} 
-              className="text-xs sm:text-sm text-text-muted mt-1 max-w-2xl font-normal tracking-wide"
-            >
+            <p className="text-xs sm:text-sm text-text-muted mt-1 max-w-2xl font-normal tracking-wide">
               Direct live chat with support specialists, query submission, and complete conversation history.
             </p>
           </div>
@@ -482,7 +470,6 @@ export default function SupportPage() {
             type="button"
             onClick={() => setActiveTab("chatroom")}
             style={{
-              fontFamily: "var(--font-roboto), 'Roboto', sans-serif",
               fontWeight: 400,
               ...(activeTab === "chatroom" ? { background: "linear-gradient(95deg, #7d36fa 0%, #9534fd 18%, #b233fe 36%, #c835ef 52%, #df3dbb 68%, #ee4795 82%, #f76f7b 92%, #fc9a5d 100%)" } : {})
             }}
@@ -503,7 +490,6 @@ export default function SupportPage() {
             type="button"
             onClick={() => setActiveTab("contact")}
             style={{
-              fontFamily: "var(--font-roboto), 'Roboto', sans-serif",
               fontWeight: 400,
               ...(activeTab === "contact" ? { background: "linear-gradient(95deg, #7d36fa 0%, #9534fd 18%, #b233fe 36%, #c835ef 52%, #df3dbb 68%, #ee4795 82%, #f76f7b 92%, #fc9a5d 100%)" } : {})
             }}
@@ -521,7 +507,6 @@ export default function SupportPage() {
             type="button"
             onClick={() => setActiveTab("conversations")}
             style={{
-              fontFamily: "var(--font-roboto), 'Roboto', sans-serif",
               fontWeight: 400,
               ...(activeTab === "conversations" ? { background: "linear-gradient(95deg, #7d36fa 0%, #9534fd 18%, #b233fe 36%, #c835ef 52%, #df3dbb 68%, #ee4795 82%, #f76f7b 92%, #fc9a5d 100%)" } : {})
             }}
@@ -534,7 +519,7 @@ export default function SupportPage() {
             <RotateCcw className="w-4 h-4 shrink-0" />
             <span>My Conversations</span>
             <span 
-              style={{ fontFamily: "var(--font-roboto), 'Roboto', sans-serif", fontWeight: 400 }}
+              style={{ fontWeight: 400 }}
               className={`text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full font-normal tracking-wide ${activeTab === "conversations" ? "bg-white/20 text-white" : "bg-white/10 text-text-muted"}`}
             >
               {conversations.length}
@@ -572,7 +557,10 @@ export default function SupportPage() {
                 </Button>
               </CardHeader>
 
-              <CardContent className="p-2 space-y-1 max-h-[500px] overflow-y-auto custom-scrollbar">
+              <CardContent
+                data-lenis-prevent
+                className="p-2 space-y-1 max-h-[500px] overflow-y-auto overscroll-contain custom-scrollbar"
+              >
                 {conversations.map((c) => {
                   const isSelected = c.id === activeChatId;
                   const lastMsg = c.messages[c.messages.length - 1];
@@ -695,7 +683,10 @@ export default function SupportPage() {
               )}
 
               {/* Chat Message Scroll Area */}
-              <CardContent className="flex-1 p-4 sm:p-5 overflow-y-auto custom-scrollbar space-y-4">
+              <CardContent
+                data-lenis-prevent
+                className="flex-1 p-4 sm:p-5 overflow-y-auto overscroll-contain custom-scrollbar space-y-4"
+              >
                 {activeConversation?.messages.map((msg) => {
                   const isUser = msg.sender === "user";
                   return (

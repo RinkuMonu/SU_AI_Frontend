@@ -486,26 +486,26 @@ export default function TransactionReportPage() {
   return (
     <div className="max-w-7xl mx-auto space-y-6 py-6 animate-in fade-in duration-300 px-3 sm:px-6">
       {/* Top Breadcrumb & Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 text-xs text-text-muted mb-2">
-            <Link href="/subscription" className="hover:text-white transition-colors flex items-center gap-1">
-              <ArrowLeft className="w-3.5 h-3.5" />
+      <div className="flex flex-col gap-4">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-text-muted mb-2">
+            <Link href="/subscription" className="hover:text-white transition-colors flex items-center gap-1 whitespace-nowrap">
+              <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
               <span>Billing &amp; Plans</span>
             </Link>
             <span>/</span>
-            <span className="text-white font-medium">Transaction &amp; AutoPay Report</span>
+            <span className="text-white font-medium whitespace-nowrap">Transaction &amp; AutoPay Report</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white flex items-center gap-2.5">
-            <CreditCard className="w-7 h-7 text-[#f0449b]" />
+            <CreditCard className="w-7 h-7 text-[#f0449b] shrink-0" />
             <span>Transaction &amp; AutoPay Report</span>
           </h1>
-          <p className="text-xs text-text-muted mt-1">
+          <p className="text-xs sm:text-sm text-text-muted mt-1">
             Real-time payment audit log and recurring AutoPay mandate settlement ledger across all plans.
           </p>
         </div>
 
-        {/* Navigation Tabs (1st: Plan, 2nd: Transaction & AutoPay, 3rd: Credit) */}
+        {/* Navigation Tabs (1st: Plan, 2nd: Transaction & AutoPay, 3rd: Credit) & Actions */}
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/subscription"
@@ -535,7 +535,7 @@ export default function TransactionReportPage() {
             variant="outline"
             onClick={fetchTransactions}
             disabled={loading}
-            className="border-white/10 bg-white/[0.04] hover:bg-white/[0.08] text-white text-xs cursor-pointer h-9 px-3 ml-1"
+            className="border-white/10 bg-white/[0.04] hover:bg-white/[0.08] text-white text-xs cursor-pointer h-9 px-3"
           >
             <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${loading ? "animate-spin" : ""}`} />
             <span>Refresh</span>
@@ -780,7 +780,7 @@ export default function TransactionReportPage() {
             )}
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto custom-scrollbar">
             <table className="w-full text-xs text-left text-text-muted">
               <thead className="text-[11px] uppercase bg-white/[0.03] text-text-muted border-b border-white/10 tracking-wider">
                 <tr>
@@ -1050,7 +1050,10 @@ export default function TransactionReportPage() {
             </div>
 
             {/* Modal Body */}
-            <div className="p-5 space-y-4 max-h-[75vh] overflow-y-auto text-xs">
+            <div
+              data-lenis-prevent
+              className="p-5 space-y-4 max-h-[75vh] overflow-y-auto overscroll-contain text-xs custom-scrollbar"
+            >
               {/* Amount & Status Banner */}
               <div className="flex items-center justify-between p-4 rounded-2xl bg-white/[0.03] border border-white/10">
                 <div>

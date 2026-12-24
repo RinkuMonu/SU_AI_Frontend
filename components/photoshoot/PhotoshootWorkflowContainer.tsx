@@ -1215,24 +1215,18 @@ export const PhotoshootWorkflowContainer: React.FC<PhotoshootWorkflowContainerPr
     <div className="space-y-5 pb-16 max-w-7xl mx-auto px-3 sm:px-6 animate-in fade-in duration-500">
       {/* Top Header Row with Navigation & Reset - Option 3 Visual Reference */}
       <div 
-        style={{ fontFamily: "'Roboto', sans-serif" }}
         className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 animate-in fade-in slide-in-from-top-4 duration-500"
       >
         <div className="animate-in fade-in slide-in-from-left-4 duration-600">
           <div className="flex items-center gap-3 flex-wrap">
-            <span 
-              style={{
-                background: "linear-gradient(135deg, rgba(47, 18, 98, 0.5) 0%, rgba(20, 10, 45, 0.25) 100%)",
-              }}
-              className="w-10 h-10 rounded-2xl flex items-center justify-center text-purple-200 border border-[#8b5cf6]/40 shadow-sm shrink-0 transition-transform duration-300 hover:scale-110 hover:shadow-purple-500/30 hover:shadow-lg"
-            >
-              {isAvatarMode ? <UserCheck className="w-5 h-5 text-purple-200" /> : <Box className="w-5 h-5 text-purple-200" />}
+            <span className="w-10 h-10 rounded-2xl flex items-center justify-center bg-purple-100 text-purple-700 border border-purple-200 dark:bg-purple-950/70 dark:text-purple-200 dark:border-purple-500/40 shadow-sm shrink-0 transition-transform duration-300 hover:scale-110 hover:shadow-purple-500/30 hover:shadow-lg">
+              {isAvatarMode ? <UserCheck className="w-5 h-5 text-purple-700 dark:text-purple-200" /> : <Box className="w-5 h-5 text-purple-700 dark:text-purple-200" />}
             </span>
             <h1 className="text-xl sm:text-2xl font-normal text-white tracking-normal">
               {isAvatarMode ? "AI Avatar Photoshoot" : "AI Product Photography"}
             </h1>
 
-            <span className="px-3.5 py-1 rounded-full text-[10px] sm:text-[11px] font-normal uppercase tracking-wider bg-[#2F1262]/80 text-purple-200 border border-[#8b5cf6]/40 shadow-sm animate-in fade-in slide-in-from-right-2 duration-700" style={{ animationDelay: "150ms" }}>
+            <span className="px-3.5 py-1 rounded-full text-[10px] sm:text-[11px] font-medium uppercase tracking-wider bg-purple-100 text-purple-700 border border-purple-200 dark:bg-purple-950/80 dark:text-purple-200 dark:border-purple-500/40 shadow-sm animate-in fade-in slide-in-from-right-2 duration-700" style={{ animationDelay: "150ms" }}>
               {isAvatarMode ? "AVATAR STUDIO" : "PRODUCT STUDIO"}
             </span>
           </div>

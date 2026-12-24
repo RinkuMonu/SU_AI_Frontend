@@ -2,11 +2,13 @@
  * Smoothly scrolls the window to a target element with exponential deceleration easing.
  * Coordinates with Lenis smooth scroll engine when active, or falls back to custom rAF.
  */
-export function smoothScrollTo(targetId: string, duration = 1200, offset = 85) {
+export function smoothScrollTo(targetId: string, duration = 1200, offset = 85, targetPath?: string) {
   if (typeof window === 'undefined') return;
 
   const el = document.getElementById(targetId);
   if (!el) return;
+
+  const nextUrl = `${targetPath ?? window.location.pathname}#${targetId}`;
 
   // If Lenis is active on window, let Lenis handle the butter-smooth scroll
   const lenis = (window as any).__lenis || (window as any).lenis;
@@ -17,7 +19,7 @@ export function smoothScrollTo(targetId: string, duration = 1200, offset = 85) {
       easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       onComplete: () => {
         try {
-          window.history.pushState(null, '', `/#${targetId}`);
+          window.history.pushState(null, '', nextUrl);
         } catch (_) {}
       },
     });
@@ -48,7 +50,7 @@ export function smoothScrollTo(targetId: string, duration = 1200, offset = 85) {
     } else {
       window.scrollTo(0, targetY);
       try {
-        window.history.pushState(null, '', `/#${targetId}`);
+        window.history.pushState(null, '', nextUrl);
       } catch (_) {}
     }
   };

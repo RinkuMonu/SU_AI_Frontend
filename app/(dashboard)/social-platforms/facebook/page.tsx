@@ -624,8 +624,8 @@ export default function FacebookIntegrationPage() {
 
   return (
     <div 
-      style={{ backgroundColor: "#081226", fontFamily: "'Roboto', sans-serif" }} 
-      className="-my-6 -mx-4 sm:-mx-6 md:-mx-8 px-4 sm:px-6 md:px-8 py-6 min-h-[calc(100vh-64px)] overflow-y-auto animate-in fade-in duration-300"
+      style={{ backgroundColor: "#081226" }} 
+      className="-my-6 -mx-4 sm:-mx-6 md:-mx-8 px-4 sm:px-6 md:px-8 py-6 min-h-[calc(100vh-64px)] animate-in fade-in duration-300 font-sans"
     >
       <div className="max-w-4xl mx-auto w-full space-y-6 pb-12">
         {/* Header */}
@@ -650,21 +650,21 @@ export default function FacebookIntegrationPage() {
           <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
             {isActuallyConnected ? (
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-normal shadow-sm">
-                  <ShieldCheck className="w-3.5 h-3.5" /> Connected {fbPageName ? `• ${fbPageName}` : ""}
+                <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:text-emerald-400 text-xs font-medium shadow-sm">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> Connected {fbPageName ? `• ${fbPageName}` : ""}
                 </span>
-                <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-500/15 border border-blue-500/30 text-blue-300 text-xs font-normal shadow-sm font-mono">
-                  <Clock className="w-3.5 h-3.5 text-blue-400" /> {remainingTime ? `Expires in ${remainingTime}` : "24h Auto-Expiry"}
+                <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 dark:bg-blue-500/15 dark:border-blue-500/30 dark:text-blue-300 text-xs font-medium shadow-sm font-mono">
+                  <Clock className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" /> {remainingTime ? `Expires in ${remainingTime}` : "24h Auto-Expiry"}
                 </span>
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => handleFacebookLogin(true)}
                   disabled={isLoggingIn || isReRequesting}
-                  className="border-blue-500/30 text-blue-300 hover:bg-blue-500/10 text-xs h-8 px-3 flex items-center gap-1.5 cursor-pointer rounded-lg"
+                  className="border-blue-200 bg-blue-50 text-blue-700 hover:bg-blue-100 dark:border-blue-500/30 dark:bg-transparent dark:text-blue-300 dark:hover:bg-blue-500/10 text-xs h-8 px-3 flex items-center gap-1.5 cursor-pointer rounded-lg"
                   title="Switch to another Facebook account or re-authorize permissions"
                 >
-                  {isReRequesting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5 text-blue-400" />}
+                  {isReRequesting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />}
                   <span className="hidden sm:inline">Switch Account</span>
                 </Button>
                 <Button
@@ -727,7 +727,7 @@ export default function FacebookIntegrationPage() {
                   </h3>
                 </div>
                 <p className="text-xs sm:text-sm text-slate-300 font-normal tracking-wide leading-relaxed max-w-2xl">
-                  Log in with Facebook to automatically grant permissions (<code className="text-blue-300 font-mono text-xs">pages_show_list</code>, <code className="text-blue-300 font-mono text-xs">public_profile</code>) and retrieve your Facebook Pages securely.
+                  Log in with Facebook to automatically grant permissions (<code className="text-blue-700 dark:text-blue-300 font-mono text-xs">pages_show_list</code>, <code className="text-blue-700 dark:text-blue-300 font-mono text-xs">public_profile</code>) and retrieve your Facebook Pages securely.
                 </p>
               </div>
 
@@ -755,10 +755,10 @@ export default function FacebookIntegrationPage() {
                   variant="outline"
                   onClick={() => handleFacebookLogin(false, "public_profile,email,pages_show_list")}
                   disabled={isLoggingIn || isReRequesting}
-                  className="w-full sm:w-auto h-9 sm:h-10 px-3.5 border-blue-400/30 bg-blue-500/10 hover:bg-blue-500/20 text-blue-300 font-normal rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full sm:w-auto h-9 sm:h-10 px-3.5 border-blue-300 bg-blue-50 hover:bg-blue-100 text-blue-700 dark:border-blue-400/30 dark:bg-blue-500/10 dark:hover:bg-blue-500/20 dark:text-blue-300 font-medium rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer"
                   title="Safe connect with basic permissions"
                 >
-                  <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                  <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                   Safe Connect (Basic Pages)
                 </Button>
 
@@ -854,7 +854,7 @@ export default function FacebookIntegrationPage() {
                 <div>
                   <Label className="text-white font-normal flex items-center gap-2.5 text-sm sm:text-base tracking-wide">
                     User Access Token
-                    <span className="px-2 py-0.5 rounded text-[11px] bg-blue-500/15 text-blue-400 font-mono uppercase">
+                    <span className="px-2 py-0.5 rounded text-[11px] bg-blue-100 text-blue-700 border border-blue-200 dark:bg-blue-500/15 dark:text-blue-400 dark:border-transparent font-mono font-medium uppercase">
                       Personal Token
                     </span>
                   </Label>
@@ -868,7 +868,7 @@ export default function FacebookIntegrationPage() {
                     <button
                       type="button"
                       onClick={handleCopyUserToken}
-                      className="text-xs text-blue-400 hover:text-blue-300 flex items-center gap-1 font-normal cursor-pointer"
+                      className="text-xs text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 flex items-center gap-1 font-medium cursor-pointer"
                     >
                       <Copy className="w-3.5 h-3.5" /> {copiedUserToken ? "Copied" : "Copy"}
                     </button>
@@ -879,13 +879,13 @@ export default function FacebookIntegrationPage() {
                     size="sm"
                     onClick={handleFetchPagesFromUserToken}
                     disabled={isFetchingPages || !fbUserToken.trim()}
-                    className="h-8 text-xs px-3 border-blue-500/30 bg-blue-500/10 text-blue-300 hover:bg-blue-500/20 gap-1.5 rounded-lg cursor-pointer"
+                    className="h-8 text-xs px-3 border-blue-300 bg-blue-50 text-blue-700 hover:bg-blue-100 disabled:opacity-65 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300 dark:hover:bg-blue-500/20 gap-1.5 rounded-lg font-medium cursor-pointer"
                     title="Extract all Facebook Pages and Page Access Tokens from this User Token"
                   >
                     {isFetchingPages ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
                     ) : (
-                      <Layers className="w-3.5 h-3.5 text-blue-400" />
+                      <Layers className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                     )}
                     Fetch Pages &amp; Tokens
                   </Button>
@@ -988,19 +988,19 @@ export default function FacebookIntegrationPage() {
 
             {isActuallyConnected && (
               <div className="space-y-2 pt-1">
-                <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-between text-xs sm:text-sm text-emerald-300">
+                <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 dark:bg-emerald-500/10 dark:border-emerald-500/20 flex items-center justify-between text-xs sm:text-sm text-emerald-700 dark:text-emerald-300">
                   <span className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                     Facebook account is active &amp; credentials are automatically saved.
                   </span>
-                  <span className="font-mono text-xs text-emerald-400/80">Active</span>
+                  <span className="font-mono text-xs text-emerald-700 dark:text-emerald-400/80">Active</span>
                 </div>
-                <div className="p-3 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-between text-xs sm:text-sm text-blue-300">
+                <div className="p-3 rounded-xl bg-blue-50 border border-blue-200 dark:bg-blue-500/10 dark:border-blue-500/20 flex items-center justify-between text-xs sm:text-sm text-blue-700 dark:text-blue-300">
                   <span className="flex items-center gap-2">
-                    <Clock className="w-4 h-4 text-blue-400 shrink-0" />
+                    <Clock className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
                     24-Hour Auto-Delete Policy: Tokens are refreshed securely.
                   </span>
-                  <span className="font-mono text-xs text-blue-400 font-normal">
+                  <span className="font-mono text-xs text-blue-700 dark:text-blue-400 font-normal">
                     {remainingTime ? `Expires in ${remainingTime}` : "24h Auto-Expiry"}
                   </span>
                 </div>

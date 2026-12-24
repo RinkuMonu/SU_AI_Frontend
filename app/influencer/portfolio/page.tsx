@@ -31,9 +31,12 @@ import influencerService, { InfluencerProfile } from '@/services/influencer.serv
 import { creatorOnboardingService } from '@/services/creator-onboarding.service';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { generatePortfolioPdf } from '@/lib/portfolio-pdf';
+import { useSiteTheme } from '@/components/theme/SiteThemeToggle';
 
 export default function InfluencerPortfolioPage() {
   const { user } = useAuth();
+  const { siteDark } = useSiteTheme();
+  const isLight = !siteDark;
   const [profile, setProfile] = useState<InfluencerProfile | null>(null);
   const [copied, setCopied] = useState(false);
   const [downloading, setDownloading] = useState(false);
@@ -399,8 +402,8 @@ export default function InfluencerPortfolioPage() {
                 <span className="text-neutral-300">250K+ Community</span>
               </div>
 
-              {/* Tag Pills (Single Line Strictly - No Cutoff) */}
-              <div className="flex items-center justify-start gap-1.5 sm:gap-2 pt-2 flex-nowrap w-full overflow-visible">
+              {/* Tag Pills (Wrap cleanly on mobile, single row on larger screens) */}
+              <div className="flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 pt-2 flex-wrap w-full">
                 {['Fashion', 'Beauty', 'Lifestyle', 'Travel', 'Self Care'].map((tag, idx) => (
                   <span
                     key={idx}
@@ -733,16 +736,16 @@ export default function InfluencerPortfolioPage() {
                 </defs>
 
                 {/* Dashed Horizontal Grid Lines */}
-                <line x1="40" y1="30" x2="590" y2="30" stroke="rgba(255,255,255,0.07)" strokeDasharray="4 4" />
-                <line x1="40" y1="80" x2="590" y2="80" stroke="rgba(255,255,255,0.07)" strokeDasharray="4 4" />
-                <line x1="40" y1="130" x2="590" y2="130" stroke="rgba(255,255,255,0.07)" strokeDasharray="4 4" />
-                <line x1="40" y1="180" x2="590" y2="180" stroke="rgba(255,255,255,0.07)" />
+                <line x1="40" y1="30" x2="590" y2="30" stroke={isLight ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.07)'} strokeDasharray="4 4" />
+                <line x1="40" y1="80" x2="590" y2="80" stroke={isLight ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.07)'} strokeDasharray="4 4" />
+                <line x1="40" y1="130" x2="590" y2="130" stroke={isLight ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.07)'} strokeDasharray="4 4" />
+                <line x1="40" y1="180" x2="590" y2="180" stroke={isLight ? 'rgba(15,23,42,0.12)' : 'rgba(255,255,255,0.07)'} />
 
                 {/* Y-axis Labels */}
-                <text x="32" y="34" textAnchor="end" fill="rgba(255,255,255,0.4)" fontSize="10">150K</text>
-                <text x="32" y="84" textAnchor="end" fill="rgba(255,255,255,0.4)" fontSize="10">100K</text>
-                <text x="32" y="134" textAnchor="end" fill="rgba(255,255,255,0.4)" fontSize="10">50K</text>
-                <text x="32" y="184" textAnchor="end" fill="rgba(255,255,255,0.4)" fontSize="10">0K</text>
+                <text x="32" y="34" textAnchor="end" fill={isLight ? '#64748b' : 'rgba(255,255,255,0.4)'} fontSize="10">150K</text>
+                <text x="32" y="84" textAnchor="end" fill={isLight ? '#64748b' : 'rgba(255,255,255,0.4)'} fontSize="10">100K</text>
+                <text x="32" y="134" textAnchor="end" fill={isLight ? '#64748b' : 'rgba(255,255,255,0.4)'} fontSize="10">50K</text>
+                <text x="32" y="184" textAnchor="end" fill={isLight ? '#64748b' : 'rgba(255,255,255,0.4)'} fontSize="10">0K</text>
 
                 {/* Vertical Active Beacon Guide Line at November */}
                 <line
@@ -898,12 +901,12 @@ export default function InfluencerPortfolioPage() {
                 <circle cx="570" cy="148" r="4" fill="#10b981" stroke="#0e0f19" strokeWidth="2" className="filter drop-shadow-[0_0_6px_#10b981]" />
 
                 {/* X-axis Labels */}
-                <text x="60" y="205" textAnchor="middle" fill="rgba(255,255,255,0.4)" fontSize="10">Jun</text>
-                <text x="165" y="205" textAnchor="middle" fill="rgba(255,255,255,0.4)" fontSize="10">Jul</text>
-                <text x="270" y="205" textAnchor="middle" fill="rgba(255,255,255,0.4)" fontSize="10">Aug</text>
-                <text x="375" y="205" textAnchor="middle" fill="rgba(255,255,255,0.4)" fontSize="10">Sep</text>
-                <text x="480" y="205" textAnchor="middle" fill="rgba(255,255,255,0.4)" fontSize="10">Oct</text>
-                <text x="570" y="205" textAnchor="middle" fill="rgba(255,255,255,0.9)" fontSize="10" fontWeight="600">Nov</text>
+                <text x="60" y="205" textAnchor="middle" fill={isLight ? '#64748b' : 'rgba(255,255,255,0.4)'} fontSize="10">Jun</text>
+                <text x="165" y="205" textAnchor="middle" fill={isLight ? '#64748b' : 'rgba(255,255,255,0.4)'} fontSize="10">Jul</text>
+                <text x="270" y="205" textAnchor="middle" fill={isLight ? '#64748b' : 'rgba(255,255,255,0.4)'} fontSize="10">Aug</text>
+                <text x="375" y="205" textAnchor="middle" fill={isLight ? '#64748b' : 'rgba(255,255,255,0.4)'} fontSize="10">Sep</text>
+                <text x="480" y="205" textAnchor="middle" fill={isLight ? '#64748b' : 'rgba(255,255,255,0.4)'} fontSize="10">Oct</text>
+                <text x="570" y="205" textAnchor="middle" fill={isLight ? '#0f172a' : 'rgba(255,255,255,0.9)'} fontSize="10" fontWeight="600">Nov</text>
               </svg>
             </div>
           </div>
@@ -944,14 +947,14 @@ export default function InfluencerPortfolioPage() {
                   <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent" />
 
                   {/* Likes and Comments Overlay */}
-                  <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between text-[10px] font-medium text-white">
-                    <span className="flex items-center gap-1 bg-black/50 backdrop-blur-md px-1.5 py-0.5 rounded-md">
-                      <Heart className="w-3 h-3 text-rose-400 fill-rose-400" />
-                      <span>{post.likes}</span>
+                  <div className={`absolute bottom-2 left-2 right-2 flex items-center justify-between text-[10px] font-medium ${isLight ? 'text-slate-900' : 'text-white'}`}>
+                    <span className={`flex items-center gap-1 backdrop-blur-md px-1.5 py-0.5 rounded-md ${isLight ? 'bg-white/95 text-slate-900 border border-slate-200/80 shadow-xs' : 'bg-black/50 text-white'}`}>
+                      <Heart className="w-3 h-3 text-rose-500 fill-rose-500" />
+                      <span className={isLight ? 'text-slate-900 font-semibold' : ''}>{post.likes}</span>
                     </span>
-                    <span className="flex items-center gap-1 bg-black/50 backdrop-blur-md px-1.5 py-0.5 rounded-md">
-                      <MessageCircle className="w-3 h-3 text-[#38bdf8]" />
-                      <span>{post.comments}</span>
+                    <span className={`flex items-center gap-1 backdrop-blur-md px-1.5 py-0.5 rounded-md ${isLight ? 'bg-white/95 text-slate-900 border border-slate-200/80 shadow-xs' : 'bg-black/50 text-white'}`}>
+                      <MessageCircle className={`w-3 h-3 ${isLight ? 'text-sky-600' : 'text-[#38bdf8]'}`} />
+                      <span className={isLight ? 'text-slate-900 font-semibold' : ''}>{post.comments}</span>
                     </span>
                   </div>
                 </div>
@@ -1053,10 +1056,10 @@ export default function InfluencerPortfolioPage() {
 
             <Link
               href="/influencer/chats"
-              className="w-full py-2.5 px-4 rounded-full bg-white hover:bg-neutral-100 text-neutral-900 text-xs font-medium text-center flex items-center justify-center gap-1.5 shadow-lg transition-transform active:scale-95 cursor-pointer"
+              className="w-full py-2.5 px-4 rounded-full bg-white hover:bg-neutral-100 !text-neutral-900 hover:!text-neutral-900 text-xs font-semibold text-center flex items-center justify-center gap-1.5 shadow-lg transition-transform active:scale-95 cursor-pointer"
             >
-              <span>Connect Now</span>
-              <span>&rarr;</span>
+              <span className="!text-neutral-900">Connect Now</span>
+              <span className="!text-neutral-900">&rarr;</span>
             </Link>
           </div>
 
