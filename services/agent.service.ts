@@ -15,6 +15,13 @@ export interface AgentStreamDoneMeta {
   session_id?: string;
 }
 
+export interface AgentAttachment {
+  type: "image" | "document";
+  name: string;
+  mime_type?: string;
+  data: string;
+}
+
 function getAuthHeaderToken(): string | null {
   if (typeof window === "undefined") return null;
   let raw = localStorage.getItem("access_token") || localStorage.getItem("token");
@@ -45,6 +52,7 @@ const agentService = {
     command: string,
     handlers: {
       sessionId?: string;
+      attachment?: AgentAttachment;
       signal?: AbortSignal;
       onChunk: (text: string) => void;
       onDone?: (meta: AgentStreamDoneMeta) => void;
@@ -64,7 +72,11 @@ const agentService = {
       credentials: "include",
       headers,
       signal: handlers.signal,
-      body: JSON.stringify({ command, session_id: handlers.sessionId }),
+      body: JSON.stringify({
+        command,
+        session_id: handlers.sessionId,
+        ...(handlers.attachment ? { attachment: handlers.attachment } : {}),
+      }),
     });
 
     if (!res.ok || !res.body) {

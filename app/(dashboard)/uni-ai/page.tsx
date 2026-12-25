@@ -3,7 +3,6 @@
 import { useState, useRef, useEffect } from "react";
 import {
   Bot,
-  Search,
   Scan,
   ArrowUp,
   Mic,
@@ -25,10 +24,12 @@ import {
   Volume2,
   Calendar,
   Layers,
-  Send
+  Send,
+  X,
+  FileText
 } from "lucide-react";
 import Link from "next/link";
-import agentService from "@/services/agent.service";
+import agentService, { AgentAttachment } from "@/services/agent.service";
 import { useAuth } from "@/components/auth/AuthProvider";
 
 interface Message {
@@ -37,6 +38,11 @@ interface Message {
   content: string;
   action?: string;
   data?: any;
+  attachment?: {
+    type: "image" | "document";
+    name: string;
+    previewUrl?: string;
+  };
 }
 
 interface ChatSession {
@@ -187,11 +193,22 @@ export default function UniAIPage() {
 
   useEffect(() => {
     if (typeof window !== "undefined") {
-      localStorage.setItem("uni_ai_sessions", JSON.stringify(sessions));
+      try {
+        const lightweight = sessions.map((s) => ({
+          ...s,
+          messages: s.messages.map((m) =>
+            m.attachment ? { ...m, attachment: { type: m.attachment.type, name: m.attachment.name } } : m
+          ),
+        }));
+        localStorage.setItem("uni_ai_sessions", JSON.stringify(lightweight));
+      } catch {
+        // Ignore storage quota errors
+      }
     }
   }, [sessions]);
 
   const [input, setInput] = useState("");
+  const [pendingAttachment, setPendingAttachment] = useState<(AgentAttachment & { previewUrl?: string }) | null>(null);
   const [loading, setLoading] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -288,11 +305,97 @@ export default function UniAIPage() {
     recognition.start();
   };
 
-  const handleSend = async (overridePrompt?: string) => {
-    const commandToSend = (overridePrompt ?? input).trim();
-    if (!commandToSend || loading) return;
+  const compressImageToDataUrl = (file: File): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("Failed to read image"));
+      reader.onload = () => {
+        const img = new window.Image();
+        img.onerror = () => resolve(String(reader.result || ""));
+        img.onload = () => {
+          const maxDim = 1024;
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            const ratio = Math.min(maxDim / width, maxDim / height);
+            width = Math.round(width * ratio);
+            height = Math.round(height * ratio);
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) {
+            resolve(String(reader.result || ""));
+            return;
+          }
+          ctx.drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL("image/jpeg", 0.82));
+        };
+        img.src = String(reader.result || "");
+      };
+      reader.readAsDataURL(file);
+    });
 
-    const userMsg: Message = { id: Date.now().toString(), role: "user", content: commandToSend };
+  const handleFileSelect = async (file: File) => {
+    if (file.size > 4 * 1024 * 1024) {
+      alert("File size 4MB se kam honi chahiye.");
+      return;
+    }
+    const isImage = file.type.startsWith("image/");
+    if (isImage) {
+      try {
+        const dataUrl = await compressImageToDataUrl(file);
+        setPendingAttachment({
+          type: "image",
+          name: file.name,
+          mime_type: "image/jpeg",
+          data: dataUrl,
+          previewUrl: dataUrl,
+        });
+      } catch {
+        alert("Image read karne me dikkat aayi. Dubara try karein.");
+      }
+    } else {
+      const reader = new FileReader();
+      reader.onload = () => {
+        setPendingAttachment({
+          type: "document",
+          name: file.name,
+          mime_type: file.type || "application/octet-stream",
+          data: String(reader.result || ""),
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+    inputRef.current?.focus();
+  };
+
+  const handleSend = async (overridePrompt?: string) => {
+    const activeAtt = overridePrompt ? null : pendingAttachment;
+    const rawText = (overridePrompt ?? input).trim();
+    const commandToSend =
+      rawText ||
+      (activeAtt
+        ? activeAtt.type === "image"
+          ? "Is image ko analyze karo aur marketing ideas, caption aur hashtags do."
+          : `Is document "${activeAtt.name}" ko analyze karo aur key marketing points batao.`
+        : "");
+    if ((!commandToSend && !activeAtt) || loading) return;
+
+    const userMsg: Message = {
+      id: Date.now().toString(),
+      role: "user",
+      content: commandToSend,
+      ...(activeAtt
+        ? {
+            attachment: {
+              type: activeAtt.type,
+              name: activeAtt.name,
+              previewUrl: activeAtt.previewUrl,
+            },
+          }
+        : {}),
+    };
 
     setSessions((prev) =>
       prev.map((s) => {
@@ -306,6 +409,7 @@ export default function UniAIPage() {
       })
     );
     if (!overridePrompt) setInput("");
+    if (activeAtt) setPendingAttachment(null);
     setLoading(true);
 
     const aiMsgId = (Date.now() + 1).toString();
@@ -316,6 +420,14 @@ export default function UniAIPage() {
     try {
       await agentService.sendCommandStream(userMsg.content, {
         sessionId: currentBackendSessionId,
+        attachment: activeAtt
+          ? {
+              type: activeAtt.type,
+              name: activeAtt.name,
+              mime_type: activeAtt.mime_type,
+              data: activeAtt.data,
+            }
+          : undefined,
         signal: controller.signal,
         onChunk: (chunkText) => {
           if (!chunkText) return;
@@ -765,6 +877,20 @@ export default function UniAIPage() {
         }}
         className="flex-1 flex flex-col overflow-hidden relative"
       >
+        {/* Hidden file upload input for images and documents (mounted for both fresh & active chat) */}
+        <input
+          type="file"
+          ref={fileInputRef}
+          accept="image/*,.pdf,.doc,.docx,.txt,.csv,.md"
+          className="hidden"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (file) {
+              void handleFileSelect(file);
+            }
+            e.target.value = "";
+          }}
+        />
         {/* Render either Fresh Welcome State (Image 2) or Active Chat Messages */}
         {(() => {
           const userMessages = activeSession?.messages?.filter((m) => m.id !== "welcome") || [];
@@ -805,37 +931,43 @@ export default function UniAIPage() {
                     ))}
                   </div>
 
-                  {/* Hidden file upload input triggered by Scan button */}
-                  <input
-                    type="file"
-                    ref={fileInputRef}
-                    accept="image/*"
-                    className="hidden"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) {
-                        const promptMsg = `Analyze product image "${file.name}" and generate a high-converting promotional post with hashtags.`;
-                        setInput(promptMsg);
-                        handleSend(promptMsg);
-                      }
-                    }}
-                  />
+                  {/* Attachment Preview Pill */}
+                  {pendingAttachment && (
+                    <div className="mb-2.5 flex items-center gap-2.5 bg-[#0f1a38] border border-[#2a3964] rounded-2xl px-3 py-2 w-fit max-w-full">
+                      {pendingAttachment.type === "image" && pendingAttachment.previewUrl ? (
+                        <img
+                          src={pendingAttachment.previewUrl}
+                          alt={pendingAttachment.name}
+                          className="w-10 h-10 rounded-lg object-cover border border-white/10 shrink-0"
+                        />
+                      ) : (
+                        <div className="w-9 h-9 rounded-lg bg-purple-500/20 text-purple-300 flex items-center justify-center shrink-0">
+                          <FileText className="w-4 h-4" />
+                        </div>
+                      )}
+                      <span className="text-xs text-slate-200 truncate max-w-[200px] sm:max-w-[260px]">
+                        {pendingAttachment.name}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setPendingAttachment(null)}
+                        className="text-slate-400 hover:text-white p-1 rounded-full hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+                        title="Remove attachment"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  )}
 
                   {/* Input Pill Bar matching Image 3 with fully clickable circular buttons */}
                   <div className="w-full flex items-center gap-1.5 sm:gap-2.5 bg-[#0c1630] border border-[#1e2a4a] focus-within:border-[#8b5cf6]/70 rounded-full px-2.5 sm:px-4 py-1.5 sm:py-2.5 shadow-2xl transition-all overflow-hidden">
                     <button
                       type="button"
-                      onClick={() => {
-                        if (input.trim()) {
-                          handleSend();
-                        } else {
-                          inputRef.current?.focus();
-                        }
-                      }}
+                      onClick={() => fileInputRef.current?.click()}
                       className="text-slate-400 hover:text-white transition-colors cursor-pointer shrink-0 ml-0.5 sm:ml-1 p-0.5"
-                      title="Search / Focus input"
+                      title="Upload image or document"
                     >
-                      <Search className="w-4 h-4 sm:w-5 sm:h-5" />
+                      <Plus className="w-4 h-4 sm:w-5 sm:h-5" />
                     </button>
                     <input
                       ref={inputRef}
@@ -858,38 +990,14 @@ export default function UniAIPage() {
                         <Mic className="w-4 h-4" />
                       </button>
 
-                      {/* Button 2: Document with Plus (Upload / New Template) */}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (fileInputRef.current) {
-                            fileInputRef.current.click();
-                          } else {
-                            const templatePrompt = "Analyze latest product & draft a high-converting promotional post";
-                            setInput(templatePrompt);
-                            handleSend(templatePrompt);
-                          }
-                        }}
-                        className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#1e2538] hover:bg-[#28324a] active:scale-95 text-slate-300 hover:text-white flex items-center justify-center transition-all cursor-pointer shrink-0"
-                        title="Upload product image / Add prompt"
-                      >
-                        <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9" />
-                          <path d="M18 2v6" />
-                          <path d="M15 5h6" />
-                        </svg>
-                      </button>
-
                       {/* Button 3: Purple Send Paper Plane */}
                       <button
                         type="button"
                         onClick={() => {
-                          if (input.trim()) {
+                          if (input.trim() || pendingAttachment) {
                             handleSend();
                           } else {
-                            const defaultMsg = "Diwali sale instagram post create karke do";
-                            setInput(defaultMsg);
-                            handleSend(defaultMsg);
+                            inputRef.current?.focus();
                           }
                         }}
                         className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#5225b8] hover:bg-[#6232cf] active:scale-95 text-white flex items-center justify-center transition-all cursor-pointer shrink-0 shadow-md shadow-purple-950/40 border border-[#7a49e6]/40"
@@ -931,7 +1039,23 @@ export default function UniAIPage() {
                           {msg.action && renderDataCard(msg.action, msg.data, msg.id)}
                         </div>
                       ) : (
-                        <p className="text-[15px] leading-relaxed whitespace-pre-wrap">{msg.content}</p>
+                        <div className="space-y-2">
+                          {msg.attachment && (
+                            msg.attachment.type === "image" && msg.attachment.previewUrl ? (
+                              <img
+                                src={msg.attachment.previewUrl}
+                                alt={msg.attachment.name}
+                                className="max-h-48 rounded-xl object-cover border border-white/20"
+                              />
+                            ) : (
+                              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/15 text-xs font-medium">
+                                <FileText className="w-3.5 h-3.5 shrink-0" />
+                                <span className="truncate max-w-[200px]">{msg.attachment.name}</span>
+                              </div>
+                            )
+                          )}
+                          <p className="text-[15px] leading-relaxed whitespace-pre-wrap">{msg.content}</p>
+                        </div>
                       )}
                     </div>
                   </div>
@@ -960,18 +1084,40 @@ export default function UniAIPage() {
 
               {/* Bottom Input Pill Bar for active stream */}
               <div className="max-w-3xl mx-auto w-full px-2.5 sm:px-4 pb-5 sm:pb-6 pt-2">
+                {pendingAttachment && (
+                  <div className="mb-2.5 flex items-center gap-2.5 bg-[#0f1a38] border border-[#2a3964] rounded-2xl px-3 py-2 w-fit max-w-full">
+                    {pendingAttachment.type === "image" && pendingAttachment.previewUrl ? (
+                      <img
+                        src={pendingAttachment.previewUrl}
+                        alt={pendingAttachment.name}
+                        className="w-10 h-10 rounded-lg object-cover border border-white/10 shrink-0"
+                      />
+                    ) : (
+                      <div className="w-9 h-9 rounded-lg bg-purple-500/20 text-purple-300 flex items-center justify-center shrink-0">
+                        <FileText className="w-4 h-4" />
+                      </div>
+                    )}
+                    <span className="text-xs text-slate-200 truncate max-w-[200px] sm:max-w-[260px]">
+                      {pendingAttachment.name}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setPendingAttachment(null)}
+                      className="text-slate-400 hover:text-white p-1 rounded-full hover:bg-white/10 transition-colors cursor-pointer shrink-0"
+                      title="Remove attachment"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )}
                 <div className="w-full flex items-center gap-1.5 sm:gap-2.5 bg-[#0c1630] border border-[#1e2a4a] focus-within:border-[#8b5cf6]/70 rounded-full px-2.5 sm:px-4 py-1.5 sm:py-2.5 shadow-2xl transition-all overflow-hidden">
                   <button
                     type="button"
-                    onClick={() => {
-                      if (input.trim()) {
-                        handleSend();
-                      }
-                    }}
+                    onClick={() => fileInputRef.current?.click()}
                     className="text-slate-400 hover:text-white transition-colors cursor-pointer shrink-0 ml-0.5 sm:ml-1 p-0.5"
-                    title="Search / Submit"
+                    title="Upload image or document"
                   >
-                    <Search className="w-4 h-4 sm:w-5 sm:h-5" />
+                    <Plus className="w-4 h-4 sm:w-5 sm:h-5" />
                   </button>
                   <input
                     type="text"
@@ -993,38 +1139,14 @@ export default function UniAIPage() {
                       <Mic className="w-4 h-4" />
                     </button>
 
-                    {/* Button 2: Document with Plus (Upload / New Template) */}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (fileInputRef.current) {
-                          fileInputRef.current.click();
-                        } else {
-                          const templatePrompt = "Analyze latest product & draft a high-converting promotional post";
-                          setInput(templatePrompt);
-                          handleSend(templatePrompt);
-                        }
-                      }}
-                      className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#1e2538] hover:bg-[#28324a] active:scale-95 text-slate-300 hover:text-white flex items-center justify-center transition-all cursor-pointer shrink-0"
-                      title="Upload product image / Add prompt"
-                    >
-                      <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9" />
-                        <path d="M18 2v6" />
-                        <path d="M15 5h6" />
-                      </svg>
-                    </button>
-
                     {/* Button 3: Purple Send Paper Plane */}
                     <button
                       type="button"
                       onClick={() => {
-                        if (input.trim()) {
+                        if (input.trim() || pendingAttachment) {
                           handleSend();
                         } else {
-                          const defaultMsg = "Diwali sale instagram post create karke do";
-                          setInput(defaultMsg);
-                          handleSend(defaultMsg);
+                          inputRef.current?.focus();
                         }
                       }}
                       className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#5225b8] hover:bg-[#6232cf] active:scale-95 text-white flex items-center justify-center transition-all cursor-pointer shrink-0 shadow-md shadow-purple-950/40 border border-[#7a49e6]/40"
