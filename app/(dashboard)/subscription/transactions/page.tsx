@@ -114,18 +114,28 @@ export default function TransactionReportPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState<number>(10);
 
-  const fetchTransactions = async () => {
+  const fetchTransactions = async (silent = false) => {
     try {
-      setLoading(true);
+      if (!silent) {
+        setLoading(true);
+      }
       setError(null);
       const report = await subscriptionService.getBillingReport();
       const txs: PaymentTransaction[] = report?.payment_transactions || [];
       setTransactions(txs);
+      setSelectedTxForDetails((prev) => {
+        if (!prev) return prev;
+        return txs.find((t) => t.order_id === prev.order_id || t.id === prev.id) || prev;
+      });
     } catch (err: any) {
       console.error("Failed to load transactions", err);
-      setError(err?.response?.data?.detail || "Failed to load transactions from server.");
+      if (!silent) {
+        setError(err?.response?.data?.detail || "Failed to load transactions from server.");
+      }
     } finally {
-      setLoading(false);
+      if (!silent) {
+        setLoading(false);
+      }
     }
   };
 
@@ -144,7 +154,7 @@ export default function TransactionReportPage() {
     try {
       setVerifyingOrderId(orderId);
       await paymentService.verifyPayment(orderId);
-      await fetchTransactions();
+      await fetchTransactions(true);
     } catch (err) {
       console.error("Manual verify failed", err);
     } finally {
@@ -532,8 +542,9 @@ export default function TransactionReportPage() {
           </Link>
 
           <Button
+            type="button"
             variant="outline"
-            onClick={fetchTransactions}
+            onClick={() => fetchTransactions(false)}
             disabled={loading}
             className="border-white/10 bg-white/[0.04] hover:bg-white/[0.08] text-white text-xs cursor-pointer h-9 px-3"
           >
@@ -755,7 +766,7 @@ export default function TransactionReportPage() {
           <div className="py-16 px-4 text-center space-y-3">
             <AlertCircle className="w-10 h-10 text-red-400 mx-auto" />
             <p className="text-sm text-white font-medium">{error}</p>
-            <Button onClick={fetchTransactions} variant="outline" className="text-xs border-white/10 text-white">
+            <Button type="button" onClick={() => fetchTransactions()} variant="outline" className="text-xs border-white/10 text-white">
               Retry
             </Button>
           </div>
@@ -947,10 +958,15 @@ export default function TransactionReportPage() {
                           {/* Verify button if pending */}
                           {isPending && (
                             <Button
+                              type="button"
                               size="sm"
                               variant="outline"
                               disabled={isVerifying}
-                              onClick={() => handleVerifyPending(tx.order_id)}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                void handleVerifyPending(tx.order_id);
+                              }}
                               className="h-8 px-2 text-[11px] border-amber-500/30 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 cursor-pointer"
                             >
                               {isVerifying ? (
@@ -1263,11 +1279,12 @@ export default function TransactionReportPage() {
                 </Button>
               ) : isModalPending ? (
                 <Button
+                  type="button"
                   size="sm"
                   disabled={verifyingOrderId === selectedTxForDetails.order_id}
-                  onClick={async () => {
+                  onClick={async (e) => {
+                    e.preventDefault();
                     const oid = selectedTxForDetails.order_id;
-                    setSelectedTxForDetails(null);
                     if (oid) await handleVerifyPending(oid);
                   }}
                   className="bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-bold shadow-md cursor-pointer flex items-center gap-1.5"

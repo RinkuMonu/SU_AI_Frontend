@@ -356,16 +356,16 @@ export function Navbar() {
     } catch {}
   }, []);
 
-  // Resolve avatar URL from all possible backend property names
+  // Resolve avatar URL from all possible backend/OAuth property names
   const avatarUrl = 
-    uploadedAvatar ||
     user?.image || 
     user?.profileImageUrl || 
     user?.avatar || 
     (user as any)?.picture || 
     (user as any)?.photoURL || 
     (user as any)?.profile_image_url ||
-    (isBusiness ? user?.business_logo : null);
+    (isBusiness ? user?.business_logo : null) ||
+    uploadedAvatar;
 
   useEffect(() => {
     setImageError(false);
@@ -652,20 +652,17 @@ export function Navbar() {
               id="user-menu-button"
             >
               <div className="relative">
-                <div className="h-8 w-8 sm:h-10 sm:w-10 rounded-full border border-white/20 overflow-hidden shrink-0 group-hover:scale-105 transition-transform bg-black flex items-center justify-center">
+                <div className="h-8 w-8 sm:h-10 sm:w-10 rounded-full border border-white/20 overflow-hidden shrink-0 group-hover:scale-105 transition-transform bg-brand-gradient flex items-center justify-center text-white font-bold text-xs tracking-wider">
                   {avatarUrl && !imageError ? (
                     <img 
                       src={avatarUrl} 
                       alt={displayName} 
+                      referrerPolicy="no-referrer"
                       className="h-full w-full object-cover" 
                       onError={() => setImageError(true)}
                     />
                   ) : (
-                    <img
-                      src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80"
-                      alt={user?.name || "User xyz"}
-                      className="h-full w-full object-cover"
-                    />
+                    <span>{initials}</span>
                   )}
                 </div>
               </div>
@@ -696,7 +693,8 @@ export function Navbar() {
                       {avatarUrl && !imageError ? (
                         <img 
                           src={avatarUrl} 
-                          alt={user?.name || "User"} 
+                          alt={displayName} 
+                          referrerPolicy="no-referrer"
                           className="h-full w-full object-cover" 
                           onError={() => setImageError(true)}
                         />

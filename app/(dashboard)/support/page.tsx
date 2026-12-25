@@ -469,8 +469,8 @@ export default function SupportPage() {
             }}
             className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-normal tracking-wide transition-all duration-200 cursor-pointer ${
               activeTab === "chatroom"
-                ? "text-white shadow-lg shadow-purple-600/35 ring-1 ring-white/20"
-                : "bg-surface-elevated/70 text-text-muted hover:text-white hover:bg-surface-elevated border border-border/70"
+                ? "!text-white shadow-lg shadow-purple-600/35 ring-1 ring-white/20"
+                : "bg-slate-100 dark:bg-surface-elevated/70 text-slate-700 dark:text-text-muted hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-surface-elevated border border-slate-200 dark:border-border/70"
             }`}
           >
             <MessageSquare className="w-4 h-4 shrink-0" />
@@ -489,8 +489,8 @@ export default function SupportPage() {
             }}
             className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-normal tracking-wide transition-all duration-200 cursor-pointer ${
               activeTab === "contact"
-                ? "text-white shadow-lg shadow-purple-600/35 ring-1 ring-white/20"
-                : "bg-surface-elevated/70 text-text-muted hover:text-white hover:bg-surface-elevated border border-border/70"
+                ? "!text-white shadow-lg shadow-purple-600/35 ring-1 ring-white/20"
+                : "bg-slate-100 dark:bg-surface-elevated/70 text-slate-700 dark:text-text-muted hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-surface-elevated border border-slate-200 dark:border-border/70"
             }`}
           >
             <FileText className="w-4 h-4 shrink-0" />
@@ -506,15 +506,19 @@ export default function SupportPage() {
             }}
             className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-normal tracking-wide transition-all duration-200 cursor-pointer ${
               activeTab === "conversations"
-                ? "text-white shadow-lg shadow-purple-600/35 ring-1 ring-white/20"
-                : "bg-surface-elevated/70 text-text-muted hover:text-white hover:bg-surface-elevated border border-border/70"
+                ? "!text-white shadow-lg shadow-purple-600/35 ring-1 ring-white/20"
+                : "bg-slate-100 dark:bg-surface-elevated/70 text-slate-700 dark:text-text-muted hover:text-slate-900 dark:hover:text-white hover:bg-slate-200/80 dark:hover:bg-surface-elevated border border-slate-200 dark:border-border/70"
             }`}
           >
             <RotateCcw className="w-4 h-4 shrink-0" />
             <span>My Conversations</span>
             <span 
               style={{ fontWeight: 400 }}
-              className={`text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full font-normal tracking-wide ${activeTab === "conversations" ? "bg-white/20 text-white" : "bg-white/10 text-text-muted"}`}
+              className={`text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full font-normal tracking-wide ${
+                activeTab === "conversations"
+                  ? "bg-white/20 !text-white"
+                  : "bg-slate-200/80 dark:bg-white/10 text-slate-700 dark:text-text-muted"
+              }`}
             >
               {conversations.length}
             </span>
@@ -545,7 +549,7 @@ export default function SupportPage() {
                   size="sm"
                   variant="outline"
                   onClick={() => setActiveTab("contact")}
-                  className="text-xs h-7 px-2 border-brand-purple/30 text-brand-purple hover:bg-brand-purple/10 font-normal tracking-wide cursor-pointer"
+                  className="text-xs h-7 px-2.5 border-purple-300 dark:border-brand-purple/30 text-purple-700 dark:text-brand-purple bg-purple-50/70 dark:bg-transparent hover:bg-purple-100 dark:hover:bg-brand-purple/10 font-normal tracking-wide cursor-pointer"
                 >
                   + New Query
                 </Button>
@@ -642,7 +646,7 @@ export default function SupportPage() {
                     <Button
                       size="sm"
                       onClick={() => setShowResolveModal(true)}
-                      className="bg-emerald-600/90 hover:bg-emerald-500 text-white text-xs font-normal tracking-wide h-8 px-3 rounded-lg shadow-md cursor-pointer"
+                      className="bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-600/90 dark:hover:bg-emerald-500 !text-white text-xs font-normal tracking-wide h-8 px-3 rounded-lg shadow-md cursor-pointer"
                     >
                       <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
                       Mark Resolved
@@ -652,7 +656,7 @@ export default function SupportPage() {
                       size="sm"
                       variant="outline"
                       onClick={() => activeConversation?.id && handleReopenConversation(activeConversation.id)}
-                      className="border-amber-500/30 text-amber-400 hover:bg-amber-500/10 text-xs font-semibold h-8 px-3 rounded-lg cursor-pointer"
+                      className="border-amber-500/40 dark:border-amber-500/30 text-amber-700 dark:text-amber-400 bg-amber-50/70 dark:bg-transparent hover:bg-amber-100 dark:hover:bg-amber-500/10 text-xs font-semibold h-8 px-3 rounded-lg cursor-pointer"
                     >
                       <RotateCcw className="w-3.5 h-3.5 mr-1" />
                       Reopen Query
@@ -796,7 +800,7 @@ export default function SupportPage() {
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="h-11 w-11 rounded-xl bg-surface hover:bg-surface-secondary border border-border flex items-center justify-center text-text-muted hover:text-white transition-colors cursor-pointer shrink-0"
+                    className="h-11 w-11 rounded-xl bg-slate-100 dark:bg-surface hover:bg-slate-200 dark:hover:bg-surface-secondary border border-slate-200 dark:border-border flex items-center justify-center text-slate-600 dark:text-text-muted hover:text-slate-900 dark:hover:text-white transition-colors cursor-pointer shrink-0"
                     title="Share screenshot or image"
                   >
                     <Paperclip className="w-4 h-4" />
@@ -834,7 +838,7 @@ export default function SupportPage() {
                   <Button
                     type="submit"
                     disabled={(!messageInput.trim() && !attachedImage) || !activeConversation}
-                    className="h-11 px-5 bg-gradient-to-r from-[#9333EA] via-[#BE32FF] to-[#7D36FA] hover:opacity-90 text-white rounded-xl shadow-md shadow-purple-500/25 cursor-pointer shrink-0 font-normal tracking-wide text-xs transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="h-11 px-5 bg-gradient-to-r from-[#9333EA] via-[#BE32FF] to-[#7D36FA] hover:opacity-90 !text-white [&_*]:!text-white rounded-xl shadow-md shadow-purple-500/25 cursor-pointer shrink-0 font-normal tracking-wide text-xs transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <Send className="w-4 h-4 mr-1.5" />
                     Send
@@ -996,14 +1000,14 @@ export default function SupportPage() {
                   type="button"
                   variant="outline"
                   onClick={() => setActiveTab("chatroom")}
-                  className="border-border text-slate-300 hover:text-white"
+                  className="border-slate-300 dark:border-border text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-surface-elevated"
                 >
                   Cancel
                 </Button>
                 <Button
                   type="submit"
                   disabled={isSubmittingContact}
-                  className="bg-gradient-to-r from-[#9333EA] via-[#BE32FF] to-[#7D36FA] hover:opacity-90 text-white font-normal tracking-wide h-11 px-8 rounded-xl shadow-lg shadow-brand-purple/30 cursor-pointer transition-opacity"
+                  className="bg-gradient-to-r from-[#9333EA] via-[#BE32FF] to-[#7D36FA] hover:opacity-90 !text-white [&_*]:!text-white font-normal tracking-wide h-11 px-8 rounded-xl shadow-lg shadow-brand-purple/30 cursor-pointer transition-opacity"
                 >
                   {isSubmittingContact ? (
                     <>Sending Message...</>
@@ -1039,7 +1043,7 @@ export default function SupportPage() {
             <Button
               size="sm"
               onClick={() => setActiveTab("contact")}
-              className="bg-gradient-to-r from-[#9333EA] via-[#BE32FF] to-[#7D36FA] hover:opacity-90 text-white text-xs font-normal tracking-wide h-9 px-4 rounded-xl shadow-md shadow-brand-purple/25 cursor-pointer transition-opacity"
+              className="bg-gradient-to-r from-[#9333EA] via-[#BE32FF] to-[#7D36FA] hover:opacity-90 !text-white [&_*]:!text-white text-xs font-normal tracking-wide h-9 px-4 rounded-xl shadow-md shadow-brand-purple/25 cursor-pointer transition-opacity"
             >
               + Submit New Query
             </Button>
@@ -1065,8 +1069,8 @@ export default function SupportPage() {
                   onClick={() => setConvFilter(filterOpt)}
                   className={`text-xs px-3.5 py-2 rounded-xl font-semibold transition-all cursor-pointer ${
                     convFilter === filterOpt
-                      ? "bg-brand-purple text-white shadow-sm"
-                      : "bg-surface text-text-muted hover:text-white border border-border"
+                      ? "bg-brand-purple !text-white shadow-sm"
+                      : "bg-slate-100 dark:bg-surface text-slate-700 dark:text-text-muted hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-border"
                   }`}
                 >
                   {filterOpt === "Unresolved" ? "Unresolved / Active" : filterOpt}
@@ -1128,7 +1132,7 @@ export default function SupportPage() {
                             size="sm"
                             variant="outline"
                             onClick={() => handleReopenConversation(conv.id)}
-                            className="border-amber-500/30 text-amber-400 hover:bg-amber-500/10 text-xs gap-1.5 h-9"
+                            className="border-amber-500/40 dark:border-amber-500/30 text-amber-700 dark:text-amber-400 bg-amber-50/70 dark:bg-transparent hover:bg-amber-100 dark:hover:bg-amber-500/10 text-xs gap-1.5 h-9"
                           >
                             <RotateCcw className="w-3.5 h-3.5" /> Reopen Chat
                           </Button>
@@ -1140,7 +1144,7 @@ export default function SupportPage() {
                             setActiveChatId(conv.id);
                             setActiveTab("chatroom");
                           }}
-                          className="bg-gradient-to-r from-[#9333EA] via-[#BE32FF] to-[#7D36FA] hover:opacity-90 text-white text-xs font-normal tracking-wide h-9 px-4 rounded-xl shadow-md shadow-brand-purple/25 gap-1.5 cursor-pointer transition-opacity"
+                          className="bg-gradient-to-r from-[#9333EA] via-[#BE32FF] to-[#7D36FA] hover:opacity-90 !text-white [&_*]:!text-white text-xs font-normal tracking-wide h-9 px-4 rounded-xl shadow-md shadow-brand-purple/25 gap-1.5 cursor-pointer transition-opacity"
                         >
                           <MessageSquare className="w-3.5 h-3.5" /> Open in Chatroom
                         </Button>
@@ -1159,7 +1163,7 @@ export default function SupportPage() {
                 <Button
                   size="sm"
                   onClick={() => setActiveTab("contact")}
-                  className="mt-4 bg-gradient-to-r from-[#9333EA] via-[#BE32FF] to-[#7D36FA] text-white text-xs font-normal tracking-wide shadow-md shadow-purple-500/25"
+                  className="mt-4 bg-gradient-to-r from-[#9333EA] via-[#BE32FF] to-[#7D36FA] !text-white [&_*]:!text-white text-xs font-normal tracking-wide shadow-md shadow-purple-500/25"
                 >
                   Start a Conversation
                 </Button>
@@ -1199,7 +1203,7 @@ export default function SupportPage() {
                       key={star}
                       type="button"
                       onClick={() => handleResolveChat(star)}
-                      className="p-2 rounded-lg bg-surface-elevated hover:bg-amber-500/20 text-amber-400 transition-colors"
+                      className="p-2 rounded-lg bg-slate-100 dark:bg-surface-elevated hover:bg-amber-100 dark:hover:bg-amber-500/20 text-amber-500 dark:text-amber-400 transition-colors cursor-pointer"
                       title={`${star} Star`}
                     >
                       <Star className="w-5 h-5 fill-amber-400" />
@@ -1213,14 +1217,14 @@ export default function SupportPage() {
                   variant="outline"
                   size="sm"
                   onClick={() => setShowResolveModal(false)}
-                  className="border-border text-slate-300 hover:text-white text-xs"
+                  className="border-slate-300 dark:border-border text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-surface-elevated text-xs"
                 >
                   Cancel
                 </Button>
                 <Button
                   size="sm"
                   onClick={() => handleResolveChat(5)}
-                  className="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs px-4"
+                  className="bg-emerald-600 hover:bg-emerald-700 dark:hover:bg-emerald-500 !text-white font-semibold text-xs px-4"
                 >
                   Confirm &amp; Resolve
                 </Button>

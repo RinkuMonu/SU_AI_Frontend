@@ -577,6 +577,17 @@ export const authService = {
         throw new Error('Google authentication response did not include user data.');
       }
 
+      const googleAvatar =
+        user.image ||
+        user.profileImageUrl ||
+        user.profile_image_url ||
+        user.avatar ||
+        user.picture ||
+        user.photoURL ||
+        data?.picture ||
+        raw?.picture ||
+        undefined;
+
       const normalizedUser: User = {
         ...user,
         id: user.id || user._id || '',
@@ -585,6 +596,9 @@ export const authService = {
         firstName: user.firstName || (user.name ? user.name.split(' ')[0] : 'User'),
         lastName: user.lastName || '',
         email: user.email || '',
+        image: googleAvatar,
+        profileImageUrl: googleAvatar,
+        avatar: googleAvatar,
         role: user.role || 'user',
         accountType: user.accountType || accountType || 'business',
         email_verified: user.email_verified ?? user.emailVerified ?? true,
