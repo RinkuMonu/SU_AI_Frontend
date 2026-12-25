@@ -14,53 +14,34 @@ import {
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ActivityService, UserActivityItem } from "@/services/activity.service";
 
-// Fallback items matching Reference Image 2 exactly
-const DEFAULT_ACTIVITIES: UserActivityItem[] = [
-  {
-    id: "act-1",
-    title: "Created Post",
-    description: "AI-generated social media post ready for review and publishing.",
-    category: "content",
-    status: "Draft",
-    timestamp: new Date().toISOString(),
-    actionUrl: "/content?type=post",
-  },
-  {
-    id: "act-2",
-    title: "AI Created Studio",
-    description: "Photoshoot creative generated in Fashion AI Studio.",
-    category: "ai_generation",
-    status: "Completed",
-    timestamp: new Date().toISOString(),
-    actionUrl: "/fashion-ai/photoshoot",
-  },
-  {
-    id: "act-3",
-    title: "Brand Profile Created",
-    description: "Brand kit and profile preferences configured.",
-    category: "social",
-    status: "Draft",
-    timestamp: new Date().toISOString(),
-    actionUrl: "/brand",
-  },
-];
+function formatActivityTime(iso?: string): string {
+  if (!iso) return "Recent";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "Recent";
+  const diffMs = Date.now() - d.getTime();
+  if (diffMs < 0) return "Just now";
+  const mins = Math.floor(diffMs / 60000);
+  if (mins < 1) return "Just now";
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  const days = Math.floor(hrs / 24);
+  if (days < 7) return `${days}d ago`;
+  return d.toLocaleDateString();
+}
 
 export function RecentActivityList() {
-  const [activities, setActivities] = useState<UserActivityItem[]>(DEFAULT_ACTIVITIES);
-  const [loading, setLoading] = useState(false);
+  const [activities, setActivities] = useState<UserActivityItem[]>([]);
+  const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [filter, setFilter] = useState<"all" | "content" | "social" | "ai_generation">("all");
 
-  const loadActivities = async () => {
+  const loadActivities = async (forceRefresh: boolean = false) => {
     try {
-      const items = await ActivityService.getAllRecentActivities();
-      if (items && items.length > 0) {
-        setActivities(items);
-      } else {
-        setActivities(DEFAULT_ACTIVITIES);
-      }
+      const items = await ActivityService.getAllRecentActivities(forceRefresh);
+      setActivities(Array.isArray(items) ? items : []);
     } catch {
-      setActivities(DEFAULT_ACTIVITIES);
+      setActivities([]);
     } finally {
       setLoading(false);
       setIsRefreshing(false);
@@ -68,12 +49,15 @@ export function RecentActivityList() {
   };
 
   useEffect(() => {
-    loadActivities();
+    void loadActivities(false);
+    const onNotifUpdate = () => void loadActivities(false);
+    window.addEventListener("notifications-updated", onNotifUpdate);
+    return () => window.removeEventListener("notifications-updated", onNotifUpdate);
   }, []);
 
   const handleRefresh = () => {
     setIsRefreshing(true);
-    loadActivities();
+    void loadActivities(true);
   };
 
   const filteredActivities = activities.filter((act) => {
@@ -187,43 +171,55 @@ export function RecentActivityList() {
         </div>
       </CardHeader>
 
-      {/* Activity List Content matching Reference Image 2 */}
+      {/* Activity List Content */}
       <CardContent className="p-4 sm:p-6 pt-1 flex-1">
-        <div className="space-y-2.5">
-          {filteredActivities.slice(0, 5).map((item, idx) => (
-            <Link
-              key={item.id}
-              href={item.actionUrl || "/content"}
-              style={{ animationDelay: `${idx * 45}ms` }}
-              className="group p-3 sm:p-3.5 rounded-xl bg-white/[0.02] hover:bg-white/[0.05] border border-white/5 hover:border-purple-500/30 hover:-translate-y-0.5 active:scale-[0.99] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] flex items-center justify-between gap-3 animate-in fade-in slide-in-from-bottom-2"
-            >
-              <div className="flex items-center gap-3 min-w-0 flex-1">
-                <div className="transition-transform duration-300 group-hover:scale-110">
-                  {renderIcon(item.title, item.category)}
-                </div>
-
-                <div className="truncate flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="font-semibold text-sm text-white group-hover:text-purple-300 transition-colors truncate">
-                      {item.title}
-                    </span>
-                    {renderStatusBadge(item.status)}
+        {loading ? (
+          <div className="space-y-2.5">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="h-16 rounded-xl bg-white/[0.03] border border-white/5 animate-pulse" />
+            ))}
+          </div>
+        ) : filteredActivities.length === 0 ? (
+          <div className="py-10 text-center text-xs text-slate-400">
+            No recent activity found for this filter yet.
+          </div>
+        ) : (
+          <div className="space-y-2.5">
+            {filteredActivities.slice(0, 5).map((item, idx) => (
+              <Link
+                key={item.id}
+                href={item.actionUrl || "/content"}
+                style={{ animationDelay: `${idx * 45}ms` }}
+                className="group p-3 sm:p-3.5 rounded-xl bg-white/[0.02] hover:bg-white/[0.05] border border-white/5 hover:border-purple-500/30 hover:-translate-y-0.5 active:scale-[0.99] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] flex items-center justify-between gap-3 animate-in fade-in slide-in-from-bottom-2"
+              >
+                <div className="flex items-center gap-3 min-w-0 flex-1">
+                  <div className="transition-transform duration-300 group-hover:scale-110">
+                    {renderIcon(item.title, item.category)}
                   </div>
-                  <p className="text-xs text-slate-400 truncate mt-0.5">
-                    {item.description}
-                  </p>
-                </div>
-              </div>
 
-              <div className="flex items-center gap-2 shrink-0 text-slate-500 text-xs font-mono">
-                <span>Just now</span>
-                <div className="w-6 h-6 rounded-full bg-white/5 flex items-center justify-center text-slate-400 group-hover:text-white group-hover:bg-purple-600/30 transition-all duration-300">
-                  <ChevronRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
+                  <div className="truncate flex-1">
+                    <div className="flex items-center gap-2">
+                      <span className="font-semibold text-sm text-white group-hover:text-purple-300 transition-colors truncate">
+                        {item.title}
+                      </span>
+                      {renderStatusBadge(item.status)}
+                    </div>
+                    <p className="text-xs text-slate-400 truncate mt-0.5">
+                      {item.description}
+                    </p>
+                  </div>
                 </div>
-              </div>
-            </Link>
-          ))}
-        </div>
+
+                <div className="flex items-center gap-2 shrink-0 text-slate-500 text-xs font-mono">
+                  <span>{formatActivityTime(item.timestamp)}</span>
+                  <div className="w-6 h-6 rounded-full bg-white/5 flex items-center justify-center text-slate-400 group-hover:text-white group-hover:bg-purple-600/30 transition-all duration-300">
+                    <ChevronRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
       </CardContent>
     </Card>
   );

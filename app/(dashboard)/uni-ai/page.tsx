@@ -41,6 +41,7 @@ interface Message {
 
 interface ChatSession {
   id: string;
+  backendSessionId?: string;
   title: string;
   messages: Message[];
   createdAt: Date;
@@ -202,6 +203,34 @@ export default function UniAIPage() {
 
   useEffect(() => {
     setMounted(true);
+    let active = true;
+    agentService
+      .getSessions()
+      .then((remote) => {
+        if (!active || !Array.isArray(remote) || remote.length === 0) return;
+        const mapped: ChatSession[] = remote.map((r: any) => ({
+          id: String(r.id),
+          backendSessionId: String(r.id),
+          title: String(r.title || "New Chat"),
+          createdAt: r.created_at ? new Date(r.created_at) : new Date(),
+          messages: [
+            WELCOME_MSG,
+            ...(Array.isArray(r.messages) ? r.messages : []).map((m: any) => ({
+              id: String(m.id || Date.now()),
+              role: (m.role === "user" ? "user" : "ai") as "user" | "ai",
+              content: String(m.content || ""),
+              action: m.action,
+              data: m.data,
+            })),
+          ],
+        }));
+        setSessions(mapped);
+        setActiveId((prev) => (mapped.some((s) => s.id === prev) ? prev : mapped[0].id));
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
   }, []);
 
   const activeSession = sessions.find((s) => s.id === activeId) ?? sessions[0];
@@ -225,6 +254,10 @@ export default function UniAIPage() {
   };
 
   const deleteSession = (id: string) => {
+    const target = sessions.find((s) => s.id === id);
+    if (target?.backendSessionId) {
+      void agentService.deleteSession(target.backendSessionId).catch(() => {});
+    }
     setSessions((prev) => {
       const updated = prev.filter((s) => s.id !== id);
       if (updated.length === 0) {
@@ -275,44 +308,74 @@ export default function UniAIPage() {
     if (!overridePrompt) setInput("");
     setLoading(true);
 
+    const aiMsgId = (Date.now() + 1).toString();
+    let hasInsertedAiMsg = false;
+    const controller = new AbortController();
+    const currentBackendSessionId = activeSession?.backendSessionId;
+
     try {
-      const res = await agentService.sendCommand(userMsg.content);
-
-      let aiContent = "";
-      let customAction = res.action;
-
-      // Dynamic Personalized Messaging from AI (No more hardcoded static replies)
-      if (res.message && typeof res.message === "string" && res.message.trim().length > 0) {
-        aiContent = res.message.trim();
-      } else if (res.data && typeof res.data === "string" && res.data.trim().length > 0) {
-        aiContent = res.data.trim();
-      } else if (res.action === "create_post") {
-        aiContent = "Ji zaroor! Maine aapke brand ke liye ek high-converting social post design kar diya hai. Preview aur details niche check karein:";
-      } else if (res.action === "create_reel") {
-        aiContent = "Zaroor! Maine aapke liye viral reel script, 0-3s hook aur camera scene breakdown taiyaar kar diya hai:";
-      } else if (res.action === "generate_festival_campaign") {
-        aiContent = "Badhiya! Aapka complete festival marketing campaign ready hai:";
-      } else {
-        aiContent = "Main aapki marketing growth ke liye ready hoon. Aap koi bhi strategy pooch sakte hain ya content banwa sakte hain!";
-      }
-
-      if (typeof aiContent === 'string' && aiContent.includes("Business profile not found")) {
-        customAction = "setup_brand";
-      }
-
-      const aiMsg: Message = {
-        id: (Date.now() + 1).toString(),
-        role: "ai",
-        content: aiContent,
-        action: customAction,
-        data: res.data,
-      };
-
-      setSessions((prev) =>
-        prev.map((s) =>
-          s.id !== activeId ? s : { ...s, messages: [...s.messages, aiMsg] }
-        )
-      );
+      await agentService.sendCommandStream(userMsg.content, {
+        sessionId: currentBackendSessionId,
+        signal: controller.signal,
+        onChunk: (chunkText) => {
+          if (!chunkText) return;
+          if (!hasInsertedAiMsg) {
+            hasInsertedAiMsg = true;
+            setLoading(false);
+            const initialAiMsg: Message = {
+              id: aiMsgId,
+              role: "ai",
+              content: chunkText,
+              action: "chat",
+            };
+            setSessions((prev) =>
+              prev.map((s) =>
+                s.id !== activeId ? s : { ...s, messages: [...s.messages, initialAiMsg] }
+              )
+            );
+          } else {
+            setSessions((prev) =>
+              prev.map((s) =>
+                s.id !== activeId
+                  ? s
+                  : {
+                      ...s,
+                      messages: s.messages.map((m) =>
+                        m.id === aiMsgId ? { ...m, content: m.content + chunkText } : m
+                      ),
+                    }
+              )
+            );
+          }
+        },
+        onDone: (meta) => {
+          if (!meta?.navigate_to && !meta?.session_id) return;
+          setSessions((prev) =>
+            prev.map((s) =>
+              s.id !== activeId
+                ? s
+                : {
+                    ...s,
+                    backendSessionId: meta.session_id || s.backendSessionId,
+                    messages: meta.navigate_to
+                      ? s.messages.map((m) =>
+                          m.id === aiMsgId
+                            ? {
+                                ...m,
+                                action: "chat",
+                                data: {
+                                  navigate_to: meta.navigate_to,
+                                  action_label: meta.action_label,
+                                },
+                              }
+                            : m
+                        )
+                      : s.messages,
+                  }
+            )
+          );
+        },
+      });
     } catch (e: any) {
       const errMsg =
         e?.response?.data?.message ||
@@ -571,6 +634,20 @@ export default function UniAIPage() {
               View Calendar
             </Link>
           </div>
+        </div>
+      );
+    }
+
+    if (data && typeof data === "object" && typeof data.navigate_to === "string" && data.navigate_to.startsWith("/")) {
+      return (
+        <div className="mt-3">
+          <Link
+            href={data.navigate_to}
+            className="inline-flex items-center gap-2 bg-brand-purple/20 border border-brand-purple/40 hover:bg-brand-purple/30 px-4 py-2 rounded-xl text-white font-semibold text-xs transition-all shadow-sm"
+          >
+            <span>{data.action_label || "Open Tool"}</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
         </div>
       );
     }
@@ -873,7 +950,7 @@ export default function UniAIPage() {
                           />
                         ))}
                       </span>
-                      <span>UNI AI is consulting OpenAI...</span>
+                      <span>Thinking...</span>
                     </div>
                   </div>
                 )}

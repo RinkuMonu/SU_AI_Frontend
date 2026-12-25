@@ -28,17 +28,16 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         localStorage.setItem('dhandagrow_site_theme', 'light');
         localStorage.setItem('dhandagrow_default_light_v1', '1');
       }
-      const siteTheme = localStorage.getItem('dhandagrow_site_theme');
-      const savedTheme = (siteTheme === 'light' || siteTheme === 'dark'
-        ? siteTheme
-        : localStorage.getItem('dhandagrow_theme')) as Theme | null;
-      if (savedTheme === 'dark') {
-        setThemeState('dark');
-        applyThemeClass('dark');
-      } else {
-        setThemeState('light');
-        applyThemeClass('light');
-      }
+      const siteTheme = localStorage.getItem('dhandagrow_site_theme') as Theme | null;
+      const savedTheme = localStorage.getItem('dhandagrow_theme') as Theme | null;
+      const resolved =
+        siteTheme === 'light' || siteTheme === 'dark'
+          ? siteTheme
+          : savedTheme === 'light' || savedTheme === 'dark'
+            ? savedTheme
+            : 'light';
+      setThemeState(resolved);
+      applyThemeClass(resolved);
     } catch {
       applyThemeClass('light');
     }
@@ -47,6 +46,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   const applyThemeClass = (newTheme: Theme) => {
     const root = document.documentElement;
+    root.dataset.siteTheme = newTheme;
     if (newTheme === 'dark') {
       root.classList.add('dark');
       root.classList.remove('light');
@@ -63,6 +63,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       localStorage.setItem('dhandagrow_theme', newTheme);
       localStorage.setItem('dhandagrow_site_theme', newTheme);
       document.documentElement.dataset.siteTheme = newTheme;
+      window.dispatchEvent(new Event('dg-site-theme-change'));
     } catch {}
   };
 

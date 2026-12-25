@@ -152,9 +152,9 @@ export default function SupportPage() {
   // 3 Core Tabs: 'chatroom' | 'contact' | 'conversations'
   const [activeTab, setActiveTab] = useState<"chatroom" | "contact" | "conversations">("chatroom");
 
-  // Conversations State
-  const [conversations, setConversations] = useState<Conversation[]>(INITIAL_CONVERSATIONS);
-  const [activeChatId, setActiveChatId] = useState<string>("CHAT-2094");
+  // Conversations State (populated from backend /api/v1/support/tickets)
+  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [activeChatId, setActiveChatId] = useState<string>("");
 
   // Chat Input State
   const [messageInput, setMessageInput] = useState("");
@@ -258,7 +258,13 @@ export default function SupportPage() {
 
   // Mark agent messages as read when user opens/views the conversation
   useEffect(() => {
-    if (activeTab !== "chatroom" || !activeConversation) return;
+    if (
+      activeTab !== "chatroom" ||
+      !activeConversation ||
+      !/^[0-9a-fA-F]{24}$/.test(activeConversation.id)
+    ) {
+      return;
+    }
     const unreadAgentMsgs = activeConversation.messages.filter(
       (m) => m.sender === "agent" && m.status !== "read"
     );

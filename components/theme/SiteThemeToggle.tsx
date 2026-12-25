@@ -1,8 +1,7 @@
 'use client';
 
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Sun, Moon } from 'lucide-react';
-import { motion } from 'framer-motion';
 import { useTheme } from '@/components/theme/ThemeProvider';
 import { cn } from '@/lib/utils';
 
@@ -18,7 +17,10 @@ const themeSubscribe = (cb: () => void) => {
 
 const getSiteDarkSnapshot = () => {
   try {
-    return typeof window !== 'undefined' && localStorage.getItem('dhandagrow_site_theme') === 'dark';
+    if (typeof window === 'undefined') return false;
+    const siteTheme = localStorage.getItem('dhandagrow_site_theme');
+    if (siteTheme === 'dark' || siteTheme === 'light') return siteTheme === 'dark';
+    return localStorage.getItem('dhandagrow_theme') === 'dark';
   } catch {
     return false;
   }
@@ -41,11 +43,6 @@ export function useSiteTheme() {
   }, [siteDark]);
 
   const setSiteTheme = (mode: 'dark' | 'light') => {
-    try {
-      document.documentElement.dataset.siteTheme = mode;
-      localStorage.setItem('dhandagrow_site_theme', mode);
-      window.dispatchEvent(new Event('dg-site-theme-change'));
-    } catch {}
     setTheme(mode);
   };
 
@@ -57,61 +54,65 @@ export function useSiteTheme() {
 }
 
 /**
- * Animated Sun/Moon pill slider matching the Home page Navbar toggle.
+ * GPU-accelerated Sun/Moon pill slider matching the Home page Navbar toggle.
  */
 export function SiteThemeToggle({ className }: { className?: string } = {}) {
-  const { siteDark, toggleSiteTheme } = useSiteTheme();
+  const { siteDark, setSiteTheme } = useSiteTheme();
+  const [visualDark, setVisualDark] = useState(siteDark);
+
+  useEffect(() => {
+    setVisualDark(siteDark);
+  }, [siteDark]);
+
+  const handleToggle = () => {
+    const nextMode = visualDark ? 'light' : 'dark';
+    // Slide the knob immediately on the GPU before heavy full-page CSS/React theme work
+    setVisualDark(nextMode === 'dark');
+    requestAnimationFrame(() => {
+      setSiteTheme(nextMode);
+    });
+  };
 
   return (
     <button
       type="button"
       role="switch"
-      aria-checked={siteDark}
-      aria-label={siteDark ? 'Switch to light theme' : 'Switch to dark theme'}
-      onClick={toggleSiteTheme}
+      aria-checked={visualDark}
+      aria-label={visualDark ? 'Switch to light theme' : 'Switch to dark theme'}
+      onClick={handleToggle}
       className={cn(
-        'relative w-[56px] h-[30px] rounded-full p-0.5 flex items-center justify-between px-1.5 border-[1.5px] transition-colors duration-300 cursor-pointer shrink-0',
-        siteDark
+        'relative w-[56px] h-[30px] rounded-full p-0.5 flex items-center justify-between px-1.5 border-[1.5px] transition-colors duration-200 cursor-pointer shrink-0',
+        visualDark
           ? 'bg-slate-800 border-purple-400/70 hover:border-purple-300 shadow-inner'
           : 'bg-slate-100 border-slate-400/85 hover:border-slate-600 shadow-xs',
         className
       )}
-      title={siteDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+      title={visualDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
     >
       <Sun
         className={cn(
-          'w-3.5 h-3.5 transition-all duration-300 relative z-10',
-          siteDark ? 'text-slate-400 scale-75 opacity-60' : 'text-amber-600 scale-100 opacity-100'
+          'w-3.5 h-3.5 transition-opacity duration-200 relative z-10',
+          visualDark ? 'text-slate-400 opacity-60' : 'text-amber-600 opacity-100'
         )}
       />
       <Moon
         className={cn(
-          'w-3.5 h-3.5 transition-all duration-300 relative z-10',
-          siteDark ? 'text-indigo-200 scale-100 opacity-100' : 'text-slate-600 scale-80 opacity-85'
+          'w-3.5 h-3.5 transition-opacity duration-200 relative z-10',
+          visualDark ? 'text-indigo-200 opacity-100' : 'text-slate-600 opacity-85'
         )}
       />
 
-      {/* Sliding Circular Knob with Animated Sun / Moon */}
-      <motion.span
-        animate={{ x: siteDark ? 26 : 0 }}
-        transition={{ type: 'spring', stiffness: 460, damping: 28 }}
+      {/* Sliding Circular Knob with pure CSS GPU transform */}
+      <span
         className={cn(
-          'absolute left-0.5 top-0.5 w-[23px] h-[23px] rounded-full flex items-center justify-center shadow-sm z-20',
-          siteDark
-            ? 'bg-gradient-to-br from-indigo-500 to-purple-600 border border-white/30 text-white'
-            : 'bg-white border-[1.5px] border-amber-400 text-amber-600'
+          'absolute left-0.5 top-0.5 w-[23px] h-[23px] rounded-full flex items-center justify-center shadow-sm z-20 will-change-transform transition-transform duration-200 ease-out',
+          visualDark
+            ? 'translate-x-[26px] bg-gradient-to-br from-indigo-500 to-purple-600 border border-white/30 text-white'
+            : 'translate-x-0 bg-white border-[1.5px] border-amber-400 text-amber-600'
         )}
       >
-        <motion.span
-          key={siteDark ? 'moon' : 'sun'}
-          initial={{ rotate: -65, scale: 0.6, opacity: 0 }}
-          animate={{ rotate: 0, scale: 1, opacity: 1 }}
-          transition={{ duration: 0.28, ease: 'easeOut' }}
-          className="flex items-center justify-center"
-        >
-          {siteDark ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
-        </motion.span>
-      </motion.span>
+        {visualDark ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
+      </span>
     </button>
   );
 }

@@ -34,7 +34,6 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import { Logo } from "@/components/ui/Logo";
 import { CreditIndicator } from "@/components/layout/CreditIndicator";
 import { useSidebar } from "@/components/layout/SidebarContext";
-import { notificationsService } from "@/services/notifications.service";
 import { useSiteTheme } from "@/components/theme/SiteThemeToggle";
 
 const InstagramIcon = ({ className }: { className?: string }) => {
@@ -155,23 +154,22 @@ export function Sidebar() {
   const [unreadNotifCount, setUnreadNotifCount] = useState(0);
 
   useEffect(() => {
-    if (!user) return;
-    let active = true;
-    const refreshCount = () => {
-      notificationsService
-        .getUnreadCount()
-        .then((count) => {
-          if (active) setUnreadNotifCount(count);
-        })
-        .catch(() => {});
+    if (!user || typeof window === "undefined") return;
+    const cached = (window as unknown as { __dgUnreadNotifCount?: number }).__dgUnreadNotifCount;
+    if (typeof cached === "number") {
+      setUnreadNotifCount(cached);
+    }
+    const onUnreadChange = (ev: Event) => {
+      const count = (ev as CustomEvent<{ unreadCount?: number }>).detail?.unreadCount;
+      if (typeof count === "number") {
+        setUnreadNotifCount(count);
+      }
     };
-    refreshCount();
-    const interval = setInterval(refreshCount, 30000);
+    window.addEventListener("notifications-unread-count", onUnreadChange);
     return () => {
-      active = false;
-      clearInterval(interval);
+      window.removeEventListener("notifications-unread-count", onUnreadChange);
     };
-  }, [user, pathname]);
+  }, [user]);
 
   useEffect(() => {
     if (pathname.startsWith("/subscription")) {

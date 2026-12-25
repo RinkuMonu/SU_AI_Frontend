@@ -281,4 +281,71 @@ if (typeof window !== "undefined") {
   });
 }
 
+// Lightweight client-side GET deduplication + short TTL cache for repeated dashboard calls
+const CACHEABLE_GET_PATHS = [
+  "/api/v1/onboarding/status",
+  "/api/v1/social/onboarding-status",
+  "/api/v1/users/me",
+  "/api/v1/auth/me",
+  "/api/v1/businesses/me",
+  "/api/v1/credits/me",
+  "/api/v1/campaigns",
+  "/api/v1/analytics/overview",
+  "/api/v1/content",
+  "/api/v1/support/tickets",
+  "/api/v1/brands",
+  "/api/v1/brands/list",
+  "/api/v1/notifications",
+];
+const GET_CACHE_TTL_MS = 4000;
+const inFlightGetRequests = new Map<string, Promise<any>>();
+const shortGetCache = new Map<string, { expiresAt: number; response: any }>();
+
+export const clearApiGetCache = () => {
+  inFlightGetRequests.clear();
+  shortGetCache.clear();
+};
+
+const isCacheableGetRequest = (url: string, config?: any): boolean => {
+  if (typeof window === "undefined") return false;
+  if (config?.responseType && config.responseType !== "json") return false;
+  if (config?.headers?.["Cache-Control"] === "no-cache") return false;
+  const basePath = url.split("?")[0];
+  return CACHEABLE_GET_PATHS.some((prefix) => basePath === prefix);
+};
+
+const originalApiGet = api.get.bind(api);
+api.get = ((url: string, config?: any) => {
+  if (!isCacheableGetRequest(url, config)) {
+    return originalApiGet(url, config);
+  }
+  const cacheKey = config?.params ? `${url}::${JSON.stringify(config.params)}` : url;
+  const cached = shortGetCache.get(cacheKey);
+  if (cached && cached.expiresAt > Date.now()) {
+    return Promise.resolve(cached.response);
+  }
+  const existing = inFlightGetRequests.get(cacheKey);
+  if (existing) {
+    return existing;
+  }
+  const reqPromise = originalApiGet(url, config)
+    .then((res) => {
+      shortGetCache.set(cacheKey, { expiresAt: Date.now() + GET_CACHE_TTL_MS, response: res });
+      return res;
+    })
+    .finally(() => {
+      inFlightGetRequests.delete(cacheKey);
+    });
+  inFlightGetRequests.set(cacheKey, reqPromise);
+  return reqPromise;
+}) as typeof api.get;
+
+api.interceptors.request.use((config) => {
+  const method = (config.method || "get").toLowerCase();
+  if (method !== "get") {
+    clearApiGetCache();
+  }
+  return config;
+});
+
 export default api;

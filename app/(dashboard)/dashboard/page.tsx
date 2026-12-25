@@ -339,6 +339,8 @@ export default function DashboardPage() {
                 src="/images/dashboard/quick-action-post-v3.webp"
                 alt="Post Created"
                 fill
+                priority
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                 className="object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
               />
               <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-3.5 pt-8">
@@ -359,6 +361,7 @@ export default function DashboardPage() {
                 src="/images/dashboard/quick-action-reel-v3.webp"
                 alt="Reel Created"
                 fill
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                 className="object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
               />
               <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-3.5 pt-8">
@@ -379,6 +382,7 @@ export default function DashboardPage() {
                 src="/images/dashboard/quick-action-avatar-v3.webp"
                 alt="AI Avatar"
                 fill
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                 className="object-cover object-top sm:object-center group-hover:scale-105 transition-transform duration-700 ease-out"
               />
               <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-3.5 pt-8">

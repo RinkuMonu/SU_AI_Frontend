@@ -45,6 +45,7 @@ import {
   WebsiteSection,
   WebsiteSectionItem
 } from "@/services/website-builder.service";
+import { useAuth } from "@/components/auth/AuthProvider";
 
 /* -------------------------------------------------------------------------- */
 /*                               TYPE DEFINITIONS                             */
@@ -1663,6 +1664,8 @@ const GENERATION_STEPS = [
 ];
 
 export default function WebsiteBuilderPage() {
+  const { user } = useAuth();
+  const currentUserId = String(user?.id || (user as any)?._id || "");
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [siteId, setSiteId] = useState<string | null>(null);
   const [language, setLanguage] = useState<string | null>("English");
@@ -1743,13 +1746,14 @@ export default function WebsiteBuilderPage() {
       siteData: GeneratedSiteData | null
     ) => {
       if (sId) localStorage.setItem("website_builder_session_id", sId);
+      if (currentUserId) localStorage.setItem("website_builder_owner_id", currentUserId);
       localStorage.setItem("website_builder_context", JSON.stringify(ctx));
       localStorage.setItem("website_builder_messages", JSON.stringify(msgs));
       if (siteData) {
         localStorage.setItem("website_builder_site_data", JSON.stringify(siteData));
       }
     },
-    []
+    [currentUserId]
   );
 
   // Theme & Styling Customizer State
@@ -1969,20 +1973,29 @@ export default function WebsiteBuilderPage() {
   };
 
   useEffect(() => {
-    if (isInitializingRef.current) return;
+    if (!currentUserId || isInitializingRef.current) return;
     isInitializingRef.current = true;
 
     const init = async () => {
       const savedSessionId = localStorage.getItem("website_builder_session_id");
-      if (savedSessionId && /^[0-9a-fA-F]{24}$/.test(savedSessionId)) {
+      const savedOwnerId = localStorage.getItem("website_builder_owner_id") || "";
+      if (
+        savedSessionId &&
+        /^[0-9a-fA-F]{24}$/.test(savedSessionId) &&
+        savedOwnerId === currentUserId
+      ) {
         setSessionId(savedSessionId);
         await loadSession(savedSessionId);
       } else {
+        localStorage.removeItem("website_builder_session_id");
+        localStorage.removeItem("website_builder_context");
+        localStorage.removeItem("website_builder_messages");
+        localStorage.removeItem("website_builder_site_data");
         await startNewSession("English");
       }
     };
     init();
-  }, []);
+  }, [currentUserId]);
 
   // Prevent outer dashboard layout scrolling so full-height builder never overflows or cuts off bottom chat bar
   useEffect(() => {

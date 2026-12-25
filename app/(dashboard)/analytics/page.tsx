@@ -4,6 +4,7 @@ import { useEffect, useState, useMemo } from "react";
 import { analyticsService } from "@/services/analytics.service";
 import { useSiteTheme } from "@/components/theme/SiteThemeToggle";
 import { geminiAnalyticsService, GeminiVisualAnalytics } from "@/services/geminiAnalytics.service";
+import { creditService } from "@/services/credit.service";
 import { AnalyticsData } from "@/types/analytics";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -132,7 +133,14 @@ export default function AnalyticsPage() {
   const triggerAIVisuals = async (analyticsData: AnalyticsData, selectedRange: number) => {
     setGeminiLoading(true);
     try {
-      const visualData = await geminiAnalyticsService.generateVisualAnalytics(analyticsData, selectedRange);
+      const credits = await creditService.getCredits();
+      const plan = (credits?.plan || "FREE").toUpperCase();
+      const skipBackend = plan === "FREE" || (credits?.credits_remaining ?? 0) <= 0;
+      const visualData = await geminiAnalyticsService.generateVisualAnalytics(
+        analyticsData,
+        selectedRange,
+        skipBackend
+      );
       setGeminiVisual(visualData);
     } catch (err) {
       console.error("Failed to generate AI visual analytics", err);

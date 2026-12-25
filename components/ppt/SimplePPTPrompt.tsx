@@ -32,6 +32,7 @@ interface SimplePPTPromptProps {
   onSettingsChange: (next: PPTOptionalSettings) => void;
   onGenerate: (payload: PPTGeneratePayload) => Promise<void> | void;
   isLoading: boolean;
+  isGenerated?: boolean;
 }
 
 interface SelectOption {
@@ -183,11 +184,12 @@ export function SimplePPTPrompt({
   onSettingsChange,
   onGenerate,
   isLoading,
+  isGenerated = false,
 }: SimplePPTPromptProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [uploading, setUploading] = useState(false);
 
-  const canSubmit = prompt.trim().length >= 3 && !isLoading && !uploading;
+  const canSubmit = prompt.trim().length >= 3 && !isLoading && !uploading && !isGenerated;
 
   const handleMediaUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -235,7 +237,7 @@ export function SimplePPTPrompt({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleanPrompt = prompt.trim();
-    if (!cleanPrompt || isLoading) return;
+    if (!cleanPrompt || isLoading || isGenerated) return;
 
     const parsedSlides =
       settings.slides !== "Auto" ? Number(settings.slides) : null;

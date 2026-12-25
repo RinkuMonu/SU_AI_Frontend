@@ -163,7 +163,7 @@ export const pptGenerationStore = {
 
     try {
       const res = await api.post<PPTGenerationResponse>(
-        getDirectBackendUrl("/api/v1/ppt/generate"),
+        "/api/v1/ppt/generate",
         payload,
         { timeout: 180000 }
       );
