@@ -836,23 +836,28 @@ export default function UniAIPage() {
             <div
               key={s.id}
               onClick={() => setActiveId(s.id)}
-              style={s.id === activeId ? {
-                backgroundColor: "rgba(40, 18, 77, 0.55)",
-              } : {}}
-              className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl cursor-pointer transition-all group ${s.id === activeId
-                ? "border border-[#8b5cf6]/40 text-white"
-                : "border border-transparent text-slate-300 hover:text-white hover:bg-white/5"
-                }`}
+              className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl cursor-pointer transition-all group ${
+                s.id === activeId
+                  ? "bg-purple-50 dark:bg-[#28124d]/60 border border-purple-300/80 dark:border-[#8b5cf6]/40 text-purple-800 dark:text-white"
+                  : "border border-transparent text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5"
+              }`}
             >
-              <span className={`text-[15px] truncate flex-1 pr-2 font-normal ${s.id === activeId ? "text-white" : "text-slate-300"}`}>
+              <span
+                className={`text-[15px] truncate flex-1 pr-2 ${
+                  s.id === activeId
+                    ? "font-medium text-purple-800 dark:text-white"
+                    : "font-normal text-slate-700 dark:text-slate-300"
+                }`}
+              >
                 {s.title}
               </span>
               <button
+                type="button"
                 onClick={(e) => { e.stopPropagation(); deleteSession(s.id); }}
-                className="opacity-0 group-hover:opacity-100 hover:text-red-400 p-1 transition-opacity cursor-pointer shrink-0"
-                title="Delete chat"
+                className="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-rose-500 p-1 transition-opacity cursor-pointer shrink-0"
+                aria-label="Delete chat"
               >
-                <Trash2 size={13} className="text-slate-400 hover:text-red-400" />
+                <Trash2 size={13} />
               </button>
             </div>
           ))}
@@ -960,14 +965,20 @@ export default function UniAIPage() {
                   )}
 
                   {/* Input Pill Bar matching Image 3 with fully clickable circular buttons */}
-                  <div className="w-full flex items-center gap-1.5 sm:gap-2.5 bg-[#0c1630] border border-[#1e2a4a] focus-within:border-[#8b5cf6]/70 rounded-full px-2.5 sm:px-4 py-1.5 sm:py-2.5 shadow-2xl transition-all overflow-hidden">
+                  <div className="relative w-full flex items-center gap-1.5 sm:gap-2.5 bg-[#0c1630] border border-[#1e2a4a] focus-within:border-[#8b5cf6]/70 rounded-full px-2.5 sm:px-4 py-1.5 sm:py-2.5 shadow-2xl transition-all overflow-visible">
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="text-slate-400 hover:text-white transition-colors cursor-pointer shrink-0 ml-0.5 sm:ml-1 p-0.5"
-                      title="Upload image or document"
+                      className="group relative text-slate-400 hover:text-white transition-colors cursor-pointer shrink-0 ml-0.5 sm:ml-1 p-0.5"
+                      aria-label="Upload image or document"
                     >
                       <Plus className="w-4 h-4 sm:w-5 sm:h-5" />
+                      <span
+                        role="tooltip"
+                        className="pointer-events-none absolute bottom-full left-0 mb-2 px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap opacity-0 translate-y-0.5 group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 transition-all duration-150 z-50 bg-white text-slate-800 border border-slate-200 shadow-lg dark:bg-[#181132] dark:text-slate-100 dark:border-purple-500/30 dark:shadow-[0_8px_24px_rgba(0,0,0,0.45)]"
+                      >
+                        Upload image or document
+                      </span>
                     </button>
                     <input
                       ref={inputRef}
@@ -983,11 +994,17 @@ export default function UniAIPage() {
                       <button
                         type="button"
                         onClick={startListening}
-                        title={isListening ? "Listening..." : "Click to speak"}
-                        className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#1e2538] hover:bg-[#28324a] active:scale-95 flex items-center justify-center transition-all cursor-pointer shrink-0 ${isListening ? "bg-red-500/20 text-red-400 animate-pulse border border-red-500/40" : "text-slate-300 hover:text-white"
+                        aria-label={isListening ? "Listening..." : "Click to speak"}
+                        className={`group relative w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#1e2538] hover:bg-[#28324a] active:scale-95 flex items-center justify-center transition-all cursor-pointer shrink-0 ${isListening ? "bg-red-500/20 text-red-400 animate-pulse border border-red-500/40" : "text-slate-300 hover:text-white"
                           }`}
                       >
                         <Mic className="w-4 h-4" />
+                        <span
+                          role="tooltip"
+                          className="pointer-events-none absolute bottom-full right-0 mb-2 px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap opacity-0 translate-y-0.5 group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 transition-all duration-150 z-50 bg-white text-slate-800 border border-slate-200 shadow-lg dark:bg-[#181132] dark:text-slate-100 dark:border-purple-500/30 dark:shadow-[0_8px_24px_rgba(0,0,0,0.45)]"
+                        >
+                          {isListening ? "Listening..." : "Click to speak"}
+                        </span>
                       </button>
 
                       {/* Button 3: Purple Send Paper Plane */}
@@ -1000,12 +1017,18 @@ export default function UniAIPage() {
                             inputRef.current?.focus();
                           }
                         }}
-                        className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#5225b8] hover:bg-[#6232cf] active:scale-95 text-white flex items-center justify-center transition-all cursor-pointer shrink-0 shadow-md shadow-purple-950/40 border border-[#7a49e6]/40"
-                        title="Send message"
+                        className="group relative w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#5225b8] hover:bg-[#6232cf] active:scale-95 text-white flex items-center justify-center transition-all cursor-pointer shrink-0 shadow-md shadow-purple-950/40 border border-[#7a49e6]/40"
+                        aria-label="Send message"
                       >
                         <svg className="w-4 h-4 text-white fill-white ml-0.5" viewBox="0 0 24 24">
                           <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
                         </svg>
+                        <span
+                          role="tooltip"
+                          className="pointer-events-none absolute bottom-full right-0 mb-2 px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap opacity-0 translate-y-0.5 group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 transition-all duration-150 z-50 bg-white text-slate-800 border border-slate-200 shadow-lg dark:bg-[#181132] dark:text-slate-100 dark:border-purple-500/30 dark:shadow-[0_8px_24px_rgba(0,0,0,0.45)]"
+                        >
+                          Send message
+                        </span>
                       </button>
                     </div>
                   </div>
@@ -1110,14 +1133,20 @@ export default function UniAIPage() {
                     </button>
                   </div>
                 )}
-                <div className="w-full flex items-center gap-1.5 sm:gap-2.5 bg-[#0c1630] border border-[#1e2a4a] focus-within:border-[#8b5cf6]/70 rounded-full px-2.5 sm:px-4 py-1.5 sm:py-2.5 shadow-2xl transition-all overflow-hidden">
+                <div className="relative w-full flex items-center gap-1.5 sm:gap-2.5 bg-[#0c1630] border border-[#1e2a4a] focus-within:border-[#8b5cf6]/70 rounded-full px-2.5 sm:px-4 py-1.5 sm:py-2.5 shadow-2xl transition-all overflow-visible">
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="text-slate-400 hover:text-white transition-colors cursor-pointer shrink-0 ml-0.5 sm:ml-1 p-0.5"
-                    title="Upload image or document"
+                    className="group relative text-slate-400 hover:text-white transition-colors cursor-pointer shrink-0 ml-0.5 sm:ml-1 p-0.5"
+                    aria-label="Upload image or document"
                   >
                     <Plus className="w-4 h-4 sm:w-5 sm:h-5" />
+                    <span
+                      role="tooltip"
+                      className="pointer-events-none absolute bottom-full left-0 mb-2 px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap opacity-0 translate-y-0.5 group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 transition-all duration-150 z-50 bg-white text-slate-800 border border-slate-200 shadow-lg dark:bg-[#181132] dark:text-slate-100 dark:border-purple-500/30 dark:shadow-[0_8px_24px_rgba(0,0,0,0.45)]"
+                    >
+                      Upload image or document
+                    </span>
                   </button>
                   <input
                     type="text"
@@ -1132,11 +1161,17 @@ export default function UniAIPage() {
                     <button
                       type="button"
                       onClick={startListening}
-                      title={isListening ? "Listening..." : "Click to speak"}
-                      className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#1e2538] hover:bg-[#28324a] active:scale-95 flex items-center justify-center transition-all cursor-pointer shrink-0 ${isListening ? "bg-red-500/20 text-red-400 animate-pulse border border-red-500/40" : "text-slate-300 hover:text-white"
+                      aria-label={isListening ? "Listening..." : "Click to speak"}
+                      className={`group relative w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#1e2538] hover:bg-[#28324a] active:scale-95 flex items-center justify-center transition-all cursor-pointer shrink-0 ${isListening ? "bg-red-500/20 text-red-400 animate-pulse border border-red-500/40" : "text-slate-300 hover:text-white"
                         }`}
                     >
                       <Mic className="w-4 h-4" />
+                      <span
+                        role="tooltip"
+                        className="pointer-events-none absolute bottom-full right-0 mb-2 px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap opacity-0 translate-y-0.5 group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 transition-all duration-150 z-50 bg-white text-slate-800 border border-slate-200 shadow-lg dark:bg-[#181132] dark:text-slate-100 dark:border-purple-500/30 dark:shadow-[0_8px_24px_rgba(0,0,0,0.45)]"
+                      >
+                        {isListening ? "Listening..." : "Click to speak"}
+                      </span>
                     </button>
 
                     {/* Button 3: Purple Send Paper Plane */}
@@ -1149,12 +1184,18 @@ export default function UniAIPage() {
                           inputRef.current?.focus();
                         }
                       }}
-                      className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#5225b8] hover:bg-[#6232cf] active:scale-95 text-white flex items-center justify-center transition-all cursor-pointer shrink-0 shadow-md shadow-purple-950/40 border border-[#7a49e6]/40"
-                      title="Send message"
+                      className="group relative w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#5225b8] hover:bg-[#6232cf] active:scale-95 text-white flex items-center justify-center transition-all cursor-pointer shrink-0 shadow-md shadow-purple-950/40 border border-[#7a49e6]/40"
+                      aria-label="Send message"
                     >
                       <svg className="w-4 h-4 text-white fill-white ml-0.5" viewBox="0 0 24 24">
                         <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
                       </svg>
+                      <span
+                        role="tooltip"
+                        className="pointer-events-none absolute bottom-full right-0 mb-2 px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap opacity-0 translate-y-0.5 group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 transition-all duration-150 z-50 bg-white text-slate-800 border border-slate-200 shadow-lg dark:bg-[#181132] dark:text-slate-100 dark:border-purple-500/30 dark:shadow-[0_8px_24px_rgba(0,0,0,0.45)]"
+                      >
+                        Send message
+                      </span>
                     </button>
                   </div>
                 </div>

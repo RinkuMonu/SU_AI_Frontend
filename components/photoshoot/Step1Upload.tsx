@@ -598,9 +598,10 @@ export const Step1Upload: React.FC<Step1UploadProps> = ({
                   {/* Circle Checkmark Badge — pops in when selected */}
                   {isSelected && (
                     <span
-                      className="w-5 h-5 rounded-full bg-purple-600 text-white border border-purple-500 shadow-sm dark:bg-purple-900/80 dark:border-[#8b5cf6] dark:text-purple-100 flex items-center justify-center shrink-0 ml-1.5 relative z-10 animate-in zoom-in-50 duration-300"
+                      style={{ backgroundColor: "#8b5cf6", color: "#ffffff" }}
+                      className="w-5 h-5 rounded-full border border-purple-500 shadow-sm flex items-center justify-center shrink-0 ml-1.5 relative z-10 animate-in zoom-in-50 duration-300"
                     >
-                      <Check className="w-3 h-3 stroke-[3]" />
+                      <Check style={{ color: "#ffffff" }} className="w-3 h-3 stroke-[3]" />
                     </span>
                   )}
                 </button>

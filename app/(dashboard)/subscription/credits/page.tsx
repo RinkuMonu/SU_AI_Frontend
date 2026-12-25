@@ -189,7 +189,7 @@ export default function CreditUsagePage() {
     return (
         <div className="max-w-7xl mx-auto space-y-6 py-6 px-2 sm:px-4 lg:px-6 animate-in fade-in duration-300">
             {/* Top Breadcrumb & Header */}
-            <div className="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-5">
+            <div className="flex flex-col 2xl:flex-row 2xl:items-center 2xl:justify-between gap-4">
                 <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-text-muted mb-2">
                         <Link href="/subscription" className="hover:text-white transition-colors flex items-center gap-1 whitespace-nowrap">
@@ -201,21 +201,23 @@ export default function CreditUsagePage() {
                     </div>
                     <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white flex items-center gap-2.5">
                         <Zap className="w-6 h-6 sm:w-7 sm:h-7 text-brand-purple fill-brand-purple shrink-0" />
-                        <span className="sm:whitespace-nowrap">AI Token/Credit Usage</span>
+                        <span>AI Token/Credit Usage</span>
                     </h1>
-                    <p className="text-xs sm:text-sm text-text-muted mt-1.5 font-normal max-w-xl leading-relaxed">
+                    <p className="text-xs sm:text-sm text-text-muted mt-1.5 font-normal max-w-2xl leading-relaxed">
                         Audit your AI token consumption, remaining credit reserves, and deduction ledger per AI feature.
                     </p>
                 </div>
 
-                <SubscriptionHeaderNav
-                    activeTab="credits"
-                    onRefresh={fetchCreditData}
-                    refreshing={loading}
-                    exportLabel="Export JSON"
-                    onExport={openExportDialog}
-                    showGetCredits
-                />
+                <div className="shrink-0">
+                    <SubscriptionHeaderNav
+                        activeTab="credits"
+                        onRefresh={fetchCreditData}
+                        refreshing={loading}
+                        exportLabel="Export JSON"
+                        onExport={openExportDialog}
+                        showGetCredits
+                    />
+                </div>
             </div>
 
             {error && (
@@ -328,9 +330,9 @@ export default function CreditUsagePage() {
             </div>
 
             {/* Filter and Search Bar */}
-            <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 bg-surface p-4 rounded-2xl border border-border">
+            <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 bg-surface p-4 rounded-2xl border border-border">
                 {/* Search */}
-                <div className="relative flex-1">
+                <div className="relative flex-1 min-w-[220px]">
                     <Search className="w-4 h-4 text-text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
                         type="text"
@@ -340,12 +342,12 @@ export default function CreditUsagePage() {
                             setCurrentPage(1);
                         }}
                         placeholder="Search by action, AI feature name, or transaction description..."
-                        className="w-full pl-9 pr-4 py-2 bg-white/[0.03] border border-white/10 rounded-xl text-xs text-white placeholder-text-muted focus:outline-none focus:border-brand-purple"
+                        className="w-full pl-9 pr-4 py-2 bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 rounded-xl text-xs text-slate-900 dark:text-white placeholder-text-muted focus:outline-none focus:border-brand-purple"
                     />
                 </div>
 
                 {/* Type Filter Buttons */}
-                <div className="flex items-center gap-1 bg-[#150F26] p-1 rounded-xl border border-white/10 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+                <div className="flex items-center gap-1 bg-slate-100 dark:bg-[#150F26] p-1 rounded-xl border border-slate-200 dark:border-white/10 shrink-0 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                     {(["ALL", "DEBITS", "CREDITS"] as const).map((filter) => {
                         const label = filter === "ALL" ? "All Activity" : filter === "DEBITS" ? "Usage / Debits (-)" : "Allocations / Credits (+)";
                         return (
@@ -357,8 +359,8 @@ export default function CreditUsagePage() {
                                     setCurrentPage(1);
                                 }}
                                 className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-normal transition-all cursor-pointer whitespace-nowrap ${typeFilter === filter
-                                    ? "bg-brand-purple text-white shadow-md"
-                                    : "text-text-muted hover:text-white"
+                                    ? "bg-brand-purple !text-white shadow-md"
+                                    : "text-slate-600 dark:text-text-muted hover:text-slate-900 dark:hover:text-white"
                                     }`}
                             >
                                 {label}

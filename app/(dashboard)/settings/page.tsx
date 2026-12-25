@@ -582,11 +582,11 @@ export default function SettingsPage() {
             onClick={() => setActiveTab('user')}
             className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 sm:gap-2.5 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-normal tracking-wide whitespace-nowrap transition-all cursor-pointer ${
               activeTab === 'user'
-                ? 'bg-brand-gradient text-white shadow-md'
-                : 'text-text-muted hover:text-white hover:bg-surface-secondary'
+                ? 'bg-brand-gradient !text-white shadow-md'
+                : 'text-slate-600 dark:text-text-muted hover:text-purple-700 dark:hover:text-white hover:bg-surface-secondary'
             }`}
           >
-            <UserIcon className="w-4 h-4" />
+            <UserIcon className={`w-4 h-4 ${activeTab === 'user' ? '!text-white' : 'text-[#8b5cf6] dark:text-purple-400'}`} />
             <span>User Details</span>
             {user?.role !== 'business' && (
               <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-white/20 text-white font-normal ml-0.5">Current</span>
@@ -598,11 +598,11 @@ export default function SettingsPage() {
             onClick={() => setActiveTab('business')}
             className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 sm:gap-2.5 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-normal tracking-wide whitespace-nowrap transition-all cursor-pointer ${
               activeTab === 'business'
-                ? 'bg-brand-gradient text-white shadow-md'
-                : 'text-text-muted hover:text-white hover:bg-surface-secondary'
+                ? 'bg-brand-gradient !text-white shadow-md'
+                : 'text-slate-600 dark:text-text-muted hover:text-purple-700 dark:hover:text-white hover:bg-surface-secondary'
             }`}
           >
-            <Building2 className="w-4 h-4" />
+            <Building2 className={`w-4 h-4 ${activeTab === 'business' ? '!text-white' : 'text-[#8b5cf6] dark:text-purple-400'}`} />
             <span>Business Details</span>
             {user?.role === 'business' && (
               <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-white/20 text-white font-normal ml-0.5">Current</span>
@@ -933,9 +933,9 @@ export default function SettingsPage() {
                     <button
                       type="button"
                       onClick={() => setIsEditingBusiness(true)}
-                      className="px-4 py-1.5 rounded-full bg-[#12121e] hover:bg-[#1a1a2c] text-white text-xs font-normal flex items-center gap-1.5 transition-all cursor-pointer"
+                      className="px-4 py-1.5 rounded-full bg-white dark:bg-[#12121e] hover:bg-purple-50 dark:hover:bg-[#1a1a2c] text-slate-800 dark:text-white text-xs font-normal flex items-center gap-1.5 transition-all cursor-pointer"
                     >
-                      <Pencil className="w-3.5 h-3.5 text-white" />
+                      <Pencil className="w-3.5 h-3.5 text-[#8b5cf6] dark:text-white" />
                       <span>Edit Business Details</span>
                     </button>
                   </div>

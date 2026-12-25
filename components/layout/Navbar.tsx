@@ -651,20 +651,28 @@ export function Navbar() {
           <div className="relative" ref={notifDropdownRef}>
             <button 
               type="button" 
-              className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-[#181132] hover:bg-[#201742] border border-[#5b21b6]/40 flex items-center justify-center text-white relative transition-all cursor-pointer focus:outline-none shadow-sm"
+              className="group w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-[#181132] hover:bg-[#201742] border border-[#5b21b6]/40 flex items-center justify-center text-white relative transition-all cursor-pointer focus:outline-none shadow-sm"
               onClick={() => {
                 const next = !showNotifications;
                 setShowNotifications(next);
                 setShowProfileMenu(false);
                 if (next && notifications.length === 0) void loadNotifications();
               }}
-              title="Notifications"
+              aria-label="Notifications"
             >
               <span className="sr-only">View notifications</span>
               <Bell className="h-5 w-5 text-white" aria-hidden="true" />
               {unreadCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#f0449b] text-white text-[10px] font-bold flex items-center justify-center border-2 border-[#071023]">
+                <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#f0449b] !text-white text-[10px] font-bold flex items-center justify-center border-2 border-white dark:border-[#071023]">
                   {unreadCount}
+                </span>
+              )}
+              {!showNotifications && (
+                <span
+                  role="tooltip"
+                  className="pointer-events-none absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap opacity-0 translate-y-0.5 group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 transition-all duration-150 z-50 bg-white text-slate-800 border border-slate-200 shadow-lg dark:bg-[#181132] dark:text-slate-100 dark:border-purple-500/30 dark:shadow-[0_8px_24px_rgba(0,0,0,0.45)]"
+                >
+                  Notifications
                 </span>
               )}
             </button>

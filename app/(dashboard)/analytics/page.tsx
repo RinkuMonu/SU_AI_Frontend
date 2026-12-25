@@ -261,25 +261,28 @@ export default function AnalyticsPage() {
         </div>
 
         {/* Timeframe Selector & Refresh */}
-        <div className="flex items-center gap-1 sm:gap-2 self-start sm:self-auto w-full sm:w-auto justify-between sm:justify-start bg-surface p-1 rounded-xl border border-border overflow-x-auto">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-1 self-start sm:self-auto w-full sm:w-auto justify-between sm:justify-start bg-surface p-1 rounded-xl border border-border shrink-0">
           {ranges.map((r) => (
             <button
               key={r}
+              type="button"
               onClick={() => setRange(r)}
-              className={`px-2.5 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${range === r
-                  ? "bg-brand-gradient text-white shadow-md shadow-brand-purple/20"
-                  : "text-text-muted hover:text-white hover:bg-white/5"
-                }`}
+              className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+                range === r
+                  ? "bg-brand-gradient !text-white shadow-md shadow-brand-purple/20"
+                  : "text-slate-600 dark:text-text-muted hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5"
+              }`}
             >
               Last {r} Days
             </button>
           ))}
-          <div className="h-4 w-px bg-white/10 mx-1" />
+          <div className="h-4 w-px bg-slate-200 dark:bg-white/10 mx-0.5 shrink-0" />
           <button
+            type="button"
             onClick={() => fetchData(range)}
-            title="Refresh Visual Analytics"
+            aria-label="Refresh Visual Analytics"
             disabled={loading}
-            className="p-1.5 rounded-lg text-text-muted hover:text-white hover:bg-white/5 transition-colors disabled:opacity-50"
+            className="p-1.5 rounded-lg text-slate-600 dark:text-text-muted hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 transition-colors disabled:opacity-50 shrink-0 cursor-pointer"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin text-brand-purple" : ""}`} />
           </button>

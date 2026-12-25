@@ -215,8 +215,8 @@ export function Sidebar() {
                 className={cn(
                   "group relative overflow-hidden w-full flex items-center justify-between px-3 py-2 text-sm font-medium rounded-2xl transition-all duration-200 ease-out",
                   isHighlighted
-                    ? "bg-gradient-to-b from-[#2F1262] to-[#000000] border border-[#4c1d95]/40 text-white shadow-[0_4px_20px_rgba(47,18,98,0.4)]"
-                    : "text-slate-400 hover:bg-white/[0.04] hover:text-white"
+                    ? "bg-gradient-to-b from-[#2F1262] to-[#000000] border border-[#4c1d95]/40 text-white dark:shadow-[0_4px_20px_rgba(47,18,98,0.4)]"
+                    : "text-[#475569] dark:text-[#94a3b8] hover:bg-transparent dark:hover:bg-slate-800/60 hover:text-purple-700 dark:hover:text-white"
                 )}
               >
                 <span className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/[0.05] to-transparent" />
@@ -231,7 +231,7 @@ export function Sidebar() {
                         "mr-3 h-5 w-5 flex-shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:rotate-3",
                         isHighlighted
                           ? ((item as any).filled ? "fill-white text-white" : "text-white")
-                          : "text-slate-400 group-hover:text-white"
+                          : "text-[#8b5cf6] dark:text-[#94a3b8] group-hover:text-purple-700 dark:group-hover:text-white"
                       )}
                       aria-hidden="true"
                     />
@@ -246,7 +246,9 @@ export function Sidebar() {
                     <item.icon
                       className={cn(
                         "mr-3 h-5 w-5 flex-shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:rotate-3",
-                        isChildActive && !isOpen ? "text-brand-purple" : "text-text-muted group-hover:text-white"
+                        isChildActive && !isOpen
+                          ? "text-purple-700 dark:text-brand-purple"
+                          : "text-[#8b5cf6] dark:text-[#94a3b8] group-hover:text-purple-700 dark:group-hover:text-white"
                       )}
                       aria-hidden="true"
                     />
@@ -259,13 +261,13 @@ export function Sidebar() {
                     e.stopPropagation();
                     toggleDropdown(item.name);
                   }}
-                  className="relative z-10 p-1 rounded hover:bg-white/10 text-text-muted hover:text-white transition-colors cursor-pointer shrink-0"
+                  className="relative z-10 p-1 rounded hover:bg-transparent dark:hover:bg-slate-800/70 text-[#8b5cf6] dark:text-[#94a3b8] hover:text-purple-700 dark:hover:text-white transition-colors cursor-pointer shrink-0"
                   title={`Toggle ${item.name}`}
                   aria-expanded={isOpen}
                 >
                   <ChevronRight
                     className={cn(
-                      "h-4 w-4 text-text-muted transition-transform duration-200 ease-out",
+                      "h-4 w-4 text-[#8b5cf6] dark:text-[#94a3b8] group-hover:text-purple-700 dark:group-hover:text-white transition-transform duration-200 ease-out",
                       isOpen && "rotate-90"
                     )}
                   />
@@ -318,8 +320,8 @@ export function Sidebar() {
                           className={cn(
                             "group relative overflow-hidden flex items-center px-3 py-2 text-sm font-medium rounded-2xl transition-all duration-200 ease-out active:scale-[0.98]",
                             isExactActive
-                              ? "bg-gradient-to-b from-[#2F1262] to-[#000000] border border-[#4c1d95]/40 text-white shadow-[0_4px_20px_rgba(47,18,98,0.4)]"
-                              : "text-slate-400 hover:bg-white/[0.04] hover:text-white"
+                              ? "bg-gradient-to-b from-[#2F1262] to-[#000000] border border-[#4c1d95]/40 text-white dark:shadow-[0_4px_20px_rgba(47,18,98,0.4)]"
+                              : "text-[#475569] dark:text-[#94a3b8] hover:bg-transparent dark:hover:bg-slate-800/60 hover:text-purple-700 dark:hover:text-white"
                           )}
                         >
                           <span className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/[0.05] to-transparent" />
@@ -329,7 +331,7 @@ export function Sidebar() {
                                 "relative z-10 mr-3 h-4 w-4 flex-shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:rotate-3",
                                 isExactActive
                                   ? ((child as any).filled ? "fill-white text-white" : "text-white")
-                                  : "text-slate-400 group-hover:text-white"
+                                  : "text-[#8b5cf6] dark:text-[#94a3b8] group-hover:text-purple-700 dark:group-hover:text-white"
                               )}
                               aria-hidden="true"
                             />
@@ -383,8 +385,8 @@ export function Sidebar() {
             className={cn(
               "group relative overflow-hidden flex items-center px-3.5 py-2.5 text-sm font-medium rounded-2xl transition-all duration-200 ease-out active:scale-[0.98] animate-in fade-in slide-in-from-left-2 fill-mode-both",
               isActive
-                ? "bg-gradient-to-b from-[#2F1262] to-[#000000] border border-[#4c1d95]/40 text-white shadow-[0_4px_20px_rgba(47,18,98,0.4)]"
-                : "text-slate-400 hover:bg-white/[0.04] hover:text-white hover:translate-x-1"
+                ? "bg-gradient-to-b from-[#2F1262] to-[#000000] border border-[#4c1d95]/40 text-white dark:shadow-[0_4px_20px_rgba(47,18,98,0.4)]"
+                : "text-[#475569] dark:text-[#94a3b8] hover:bg-transparent dark:hover:bg-slate-800/60 hover:text-purple-700 dark:hover:text-white hover:translate-x-1"
             )}
           >
             <span className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/[0.05] to-transparent" />
@@ -393,7 +395,7 @@ export function Sidebar() {
                 "relative z-10 mr-3 h-5 w-5 flex-shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:rotate-3",
                 isActive
                   ? ((item as any).filled ? "fill-white text-white" : "text-white")
-                  : "text-slate-400 group-hover:text-white"
+                  : "text-[#8b5cf6] dark:text-[#94a3b8] group-hover:text-purple-700 dark:group-hover:text-white"
               )}
               aria-hidden="true"
             />

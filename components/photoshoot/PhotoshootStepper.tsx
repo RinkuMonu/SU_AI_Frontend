@@ -69,12 +69,13 @@ export const PhotoshootStepper: React.FC<PhotoshootStepperProps> = ({
               >
                 {/* Step Circle */}
                 <div
+                  style={isCurrent ? { backgroundColor: "#8b5cf6", color: "#ffffff" } : undefined}
                   className={`w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center font-normal text-xs transition-all duration-300 z-10 relative ${
                     isCurrent
-                      ? "bg-purple-600 text-white [&>svg]:!text-white border border-purple-500 shadow-[0_4px_16px_rgba(147,51,234,0.35)] ring-4 ring-purple-500/20 scale-110 dark:bg-purple-950 dark:text-purple-100 dark:border-[#8b5cf6] dark:shadow-[0_0_20px_rgba(139,92,246,0.5)]"
+                      ? "!text-white [&>svg]:!text-white border border-purple-500 shadow-[0_4px_16px_rgba(147,51,234,0.35)] ring-4 ring-purple-500/20 scale-110"
                       : isCompleted
                       ? "bg-purple-100 text-purple-700 border border-purple-300 shadow-sm dark:bg-purple-950/60 dark:text-purple-200 dark:border-[#8b5cf6]/50 group-hover:scale-110 group-hover:shadow-[0_0_18px_rgba(139,92,246,0.4)] group-hover:border-[#8b5cf6]/80"
-                      : "bg-slate-100 text-slate-500 border border-slate-200 dark:bg-indigo-950/50 dark:text-slate-400 dark:border-[#26314c]/70 group-hover:border-purple-400 group-hover:text-purple-700 dark:group-hover:border-purple-500/50 dark:group-hover:text-purple-300 group-hover:scale-108 group-hover:shadow-[0_0_12px_rgba(139,92,246,0.25)]"
+                      : "bg-purple-50 text-[#8b5cf6] border border-purple-200 dark:bg-indigo-950/50 dark:text-slate-400 dark:border-[#26314c]/70 group-hover:border-purple-400 group-hover:text-purple-700 dark:group-hover:border-purple-500/50 dark:group-hover:text-purple-300 group-hover:scale-108 group-hover:shadow-[0_0_12px_rgba(139,92,246,0.25)]"
                   }`}
                 >
                   {/* Ripple ring for active step */}
@@ -82,9 +83,12 @@ export const PhotoshootStepper: React.FC<PhotoshootStepperProps> = ({
                     <span className="absolute inset-0 rounded-full border-2 border-[#8b5cf6]/40 animate-ping" style={{ animationDuration: "2s" }} />
                   )}
                   {isCompleted ? (
-                    <Check className="w-4 h-4 text-purple-200 stroke-[3] transition-transform duration-300 group-hover:scale-110" />
+                    <Check className="w-4 h-4 text-purple-700 dark:text-purple-200 stroke-[3] transition-transform duration-300 group-hover:scale-110" />
                   ) : (
-                    <IconComponent className={`w-4 h-4 sm:w-[18px] sm:h-[18px] text-inherit transition-transform duration-300 ${isCurrent ? "animate-pulse" : "group-hover:scale-115 group-hover:rotate-6"}`} />
+                    <IconComponent
+                      style={isCurrent ? { color: "#ffffff" } : undefined}
+                      className={`relative z-10 w-4 h-4 sm:w-[18px] sm:h-[18px] text-inherit transition-transform duration-300 ${isCurrent ? "!text-white animate-pulse" : "group-hover:scale-115 group-hover:rotate-6"}`}
+                    />
                   )}
                 </div>
 
@@ -93,10 +97,10 @@ export const PhotoshootStepper: React.FC<PhotoshootStepperProps> = ({
                   <span
                     className={`text-[11px] sm:text-xs block transition-all duration-300 ${
                       isCurrent
-                        ? "text-white font-medium"
+                        ? "text-purple-700 dark:text-white font-medium"
                         : isCompleted
-                        ? "text-slate-300 font-normal group-hover:text-white"
-                        : "text-slate-400 font-normal group-hover:text-slate-200"
+                        ? "text-slate-600 dark:text-slate-300 font-normal group-hover:text-purple-700 dark:group-hover:text-white"
+                        : "text-slate-500 dark:text-slate-400 font-normal group-hover:text-purple-700 dark:group-hover:text-slate-200"
                     }`}
                   >
                     <span className="hidden sm:inline">{s.step}. {s.title}</span>

@@ -1731,13 +1731,6 @@ function SocialPlatformCard({
 
       {/* Compact Interactive Diagram Canvas */}
       <div className="w-full relative rounded-xl bg-slate-50/75 border border-slate-200/80 p-2.5 sm:p-3 mb-2.5 overflow-hidden">
-        <div
-          className="absolute inset-0 pointer-events-none opacity-30"
-          style={{
-            backgroundImage: `linear-gradient(to right, #e2e8f0 1px, transparent 1px), linear-gradient(to bottom, #e2e8f0 1px, transparent 1px)`,
-            backgroundSize: '28px 28px',
-          }}
-        />
 
         <div className="w-full relative z-10 flex flex-col lg:flex-row items-center justify-between gap-2.5 lg:gap-3">
           {/* 1. Left Input Card */}

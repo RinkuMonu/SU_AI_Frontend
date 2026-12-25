@@ -807,7 +807,7 @@ export default function AICalendarPage() {
               <button
                 type="button"
                 onClick={handlePrevMonth}
-                className="w-8 h-8 rounded-xl bg-[#1c2237] border border-white/10 text-white/70 hover:text-white hover:bg-white/10 hover:border-purple-500/30 flex items-center justify-center transition-all duration-300 cursor-pointer group hover:scale-110"
+                className="w-8 h-8 rounded-xl bg-white dark:bg-[#1c2237] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-white/80 hover:text-purple-700 dark:hover:text-white hover:bg-purple-50 dark:hover:bg-slate-800/80 hover:border-purple-300 dark:hover:border-purple-500/30 flex items-center justify-center transition-all duration-300 cursor-pointer group hover:scale-110"
                 title="Previous Month"
               >
                 <ChevronLeft className="w-4 h-4 transition-transform duration-300 group-hover:-translate-x-0.5" />
@@ -815,7 +815,7 @@ export default function AICalendarPage() {
               <button
                 type="button"
                 onClick={handleNextMonth}
-                className="w-8 h-8 rounded-xl bg-[#1c2237] border border-white/10 text-white/70 hover:text-white hover:bg-white/10 hover:border-purple-500/30 flex items-center justify-center transition-all duration-300 cursor-pointer group hover:scale-110"
+                className="w-8 h-8 rounded-xl bg-white dark:bg-[#1c2237] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-white/80 hover:text-purple-700 dark:hover:text-white hover:bg-purple-50 dark:hover:bg-slate-800/80 hover:border-purple-300 dark:hover:border-purple-500/30 flex items-center justify-center transition-all duration-300 cursor-pointer group hover:scale-110"
                 title="Next Month"
               >
                 <ChevronRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5" />
@@ -823,7 +823,7 @@ export default function AICalendarPage() {
               <button
                 type="button"
                 onClick={handleToday}
-                className="px-2.5 h-8 rounded-xl bg-[#1c2237] border border-white/10 text-white/80 hover:text-white hover:bg-gradient-to-r hover:from-purple-600/20 hover:to-pink-600/20 hover:border-purple-500/40 text-xs font-medium transition-all duration-300 cursor-pointer ml-1 hover:scale-105 hover:shadow-lg hover:shadow-purple-500/20"
+                className="px-3 h-8 rounded-xl bg-white dark:bg-[#1c2237] border border-slate-200 dark:border-white/10 text-slate-800 dark:text-white/90 hover:text-purple-700 dark:hover:text-white hover:bg-purple-50 dark:hover:bg-purple-600/20 hover:border-purple-300 dark:hover:border-purple-500/40 text-xs font-medium transition-all duration-300 cursor-pointer ml-1 hover:scale-105 shadow-xs"
               >
                 Today
               </button>

@@ -141,11 +141,11 @@ export default function PPTMakerPage() {
             }}
             className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
               activeTab === "create"
-                ? "bg-gradient-to-r from-[#8b5cf6] to-[#d946ef] text-white shadow-md"
-                : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                ? "bg-gradient-to-r from-[#8b5cf6] to-[#d946ef] !text-white shadow-md"
+                : "text-slate-600 dark:text-slate-300 hover:text-purple-700 dark:hover:text-white"
             }`}
           >
-            <Sparkles className="w-4 h-4" />
+            <Sparkles className={`w-4 h-4 ${activeTab === "create" ? "!text-white" : "text-[#8b5cf6] dark:text-purple-400"}`} />
             Create PPT
           </button>
           <button
@@ -153,11 +153,11 @@ export default function PPTMakerPage() {
             onClick={() => setActiveTab("my-ppts")}
             className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
               activeTab === "my-ppts"
-                ? "bg-gradient-to-r from-[#8b5cf6] to-[#d946ef] text-white shadow-md"
-                : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                ? "bg-gradient-to-r from-[#8b5cf6] to-[#d946ef] !text-white shadow-md"
+                : "text-slate-600 dark:text-slate-300 hover:text-purple-700 dark:hover:text-white"
             }`}
           >
-            <FolderOpen className="w-4 h-4" />
+            <FolderOpen className={`w-4 h-4 ${activeTab === "my-ppts" ? "!text-white" : "text-[#8b5cf6] dark:text-purple-400"}`} />
             My PPTs
           </button>
         </div>

@@ -197,11 +197,11 @@ export default function CreateReelPage() {
             onClick={() => setActiveTab("create")}
             className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
               activeTab === "create"
-                ? "bg-gradient-to-r from-[#8b5cf6] to-[#d946ef] text-white shadow-md"
-                : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                ? "bg-gradient-to-r from-[#8b5cf6] to-[#d946ef] !text-white shadow-md"
+                : "text-slate-600 dark:text-slate-300 hover:text-purple-700 dark:hover:text-white"
             }`}
           >
-            <Sparkles className="w-4 h-4" />
+            <Sparkles className={`w-4 h-4 ${activeTab === "create" ? "!text-white" : "text-[#8b5cf6] dark:text-purple-400"}`} />
             Create Reel
           </button>
           <button
@@ -209,11 +209,11 @@ export default function CreateReelPage() {
             onClick={() => setActiveTab("my-reels")}
             className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
               activeTab === "my-reels"
-                ? "bg-gradient-to-r from-[#8b5cf6] to-[#d946ef] text-white shadow-md"
-                : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
+                ? "bg-gradient-to-r from-[#8b5cf6] to-[#d946ef] !text-white shadow-md"
+                : "text-slate-600 dark:text-slate-300 hover:text-purple-700 dark:hover:text-white"
             }`}
           >
-            <Film className="w-4 h-4" />
+            <Film className={`w-4 h-4 ${activeTab === "my-reels" ? "!text-white" : "text-[#8b5cf6] dark:text-purple-400"}`} />
             My Reels
           </button>
         </div>
