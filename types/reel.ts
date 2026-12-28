@@ -41,6 +41,8 @@ export interface GenerateReelRequest {
   use_brand_kit?: boolean;
   brand_kit_id?: string;
   brand_name?: string;
+  brand_category?: string;
+  brand_description?: string;
   brand_colors?: {
     primary?: string;
     secondary?: string;
@@ -115,6 +117,9 @@ export interface ReelJobStatus {
   provider?: string;
   provider_status?: string;
   provider_error?: string;
+  pipeline_step?: string;
+  completed_steps?: string[];
+  execution_validation?: Record<string, any>;
 }
 
 export interface Reel {

@@ -3,6 +3,7 @@
 export interface AgentCommandResponse {
   success: boolean;
   action: string;
+  session_id?: string;
   message?: string;
   data?: any;
   navigate_to?: string;
@@ -32,19 +33,35 @@ function getAuthHeaderToken(): string | null {
   return sanitizeToken(raw);
 }
 
+export interface AgentChatSessionDTO {
+  id: string;
+  title: string;
+  messages: any[];
+  created_at?: string;
+  updated_at?: string;
+}
+
 const agentService = {
-  async sendCommand(command: string): Promise<AgentCommandResponse> {
-    const res = await api.post("/api/v1/agent/command", { command });
+  async sendCommand(command: string, sessionId?: string): Promise<AgentCommandResponse> {
+    const res = await api.post("/api/v1/agent/command", {
+      command,
+      session_id: sessionId || null,
+    });
     return res.data;
   },
 
-  async getSessions(): Promise<any[]> {
+  async getSessions(): Promise<AgentChatSessionDTO[]> {
     const res = await api.get("/api/v1/agent/sessions");
-    return Array.isArray(res.data?.sessions) ? res.data.sessions : [];
+    return res.data?.sessions || [];
+  },
+
+  async getSession(sessionId: string): Promise<AgentChatSessionDTO | null> {
+    const res = await api.get(`/api/v1/agent/sessions/${sessionId}`);
+    return res.data?.session || null;
   },
 
   async deleteSession(sessionId: string): Promise<boolean> {
-    const res = await api.delete(`/api/v1/agent/sessions/${encodeURIComponent(sessionId)}`);
+    const res = await api.delete(`/api/v1/agent/sessions/${sessionId}`);
     return Boolean(res.data?.success);
   },
 

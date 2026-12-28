@@ -430,12 +430,12 @@ export function OtpInput({
               style={digit ? { animation: "otpDigitPop 0.2s ease-out" } : undefined}
               className={cn(
                 "relative z-10 w-11 h-14 sm:w-13 sm:h-16 text-center text-xl sm:text-2xl font-bold rounded-xl transition-all duration-200 outline-none",
-                "bg-white dark:bg-[#15161b] text-neutral-900 dark:text-white border shadow-sm",
+                "bg-white dark:bg-[#15161b] text-neutral-900 dark:text-white caret-current border shadow-sm",
                 boxClassName,
                 hasError
                   ? "!border-red-500 bg-red-50/50 dark:bg-red-500/10 text-red-500 dark:text-red-400 focus:!border-red-500 focus:ring-2 focus:ring-red-500/20"
                   : digit
-                  ? "!border-emerald-500 text-neutral-900 dark:text-white ring-2 ring-emerald-500/20 shadow-[0_0_12px_rgba(16,185,129,0.18)]"
+                  ? "!border-emerald-500 ring-2 ring-emerald-500/20 shadow-[0_0_12px_rgba(16,185,129,0.18)]"
                   : isCurrentFocus
                   ? "!border-transparent focus:!border-transparent shadow-[0_0_16px_rgba(255,255,255,0.12)]"
                   : "border-neutral-200 dark:border-white/10 hover:border-neutral-300 dark:hover:border-white/20",

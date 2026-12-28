@@ -112,6 +112,33 @@ export interface GeneratedPost {
   hashtags: string[];
 
   creative_direction?: string;
+  detected_intent?: string;
+  creative_brief?: {
+    intent_type?: string;
+    subject_kind?: string;
+    category?: string;
+    output_language?: string;
+    user_provided?: Record<string, any>;
+    ai_assumptions?: Record<string, any>;
+    selling_or_value_points?: string[];
+    color_palette?: string[];
+    visual_medium?: string;
+    lighting_and_mood?: string;
+    composition_layout?: string;
+    on_image_copy?: Record<string, any>;
+    creative_direction_summary?: string;
+  };
+  quality_evaluation?: {
+    evaluated?: boolean;
+    score?: number;
+    passed?: boolean;
+    matches_user_intent?: boolean;
+    text_legible?: boolean;
+    verified_elements?: string[];
+    missing_or_wrong_elements?: string[];
+    visual_issues?: string[];
+    retried?: boolean;
+  };
   image_url?: string;
   media_url?: string;
 }

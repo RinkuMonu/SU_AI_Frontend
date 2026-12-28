@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { generatePost } from '@/services/content.service';
+import { generatePost, reframePost } from '@/services/content.service';
 import { PromptImagePinPicker, PinnedPromptImage } from '@/components/ai/PromptImagePinPicker';
 import { resolveImageUrl } from '@/lib/imageUtils';
 import {
@@ -24,7 +24,11 @@ import {
   AlertCircle,
   Copy,
   Check,
+  ChevronDown,
+  ShieldCheck,
+  Palette,
 } from 'lucide-react';
+import type { GeneratedPost } from '@/types/content';
 
 interface PostHistoryItem {
   id: string;
@@ -34,7 +38,24 @@ interface PostHistoryItem {
   headline?: string;
   caption?: string;
   hashtags?: string[];
+  creativeBrief?: GeneratedPost['creative_brief'];
+  qualityEvaluation?: GeneratedPost['quality_evaluation'];
   createdAt: string;
+}
+
+const LOADING_PHASES = [
+  'Understanding your intent & key details...',
+  'Planning creative direction & composition...',
+  'Designing high-impact visual & copy...',
+  'Running visual quality check...',
+];
+
+function formatIntentLabel(raw?: string): string {
+  if (!raw) return 'Smart Post';
+  return raw
+    .split('_')
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+    .join(' ');
 }
 
 const HISTORY_KEY = 'dhandagrow_ai_post_history';
@@ -52,12 +73,20 @@ export default function AiPostMakerPage() {
   const [aspectRatio, setAspectRatio] = useState<'1:1' | '9:16' | '16:9'>('1:1');
   const [pinnedImages, setPinnedImages] = useState<PinnedPromptImage[]>([]);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [isReframing, setIsReframing] = useState(false);
   const [generatedPost, setGeneratedPost] = useState<string | null>(null);
+  const [basePostImage, setBasePostImage] = useState<string | null>(null);
+  const [currentPostId, setCurrentPostId] = useState<string | null>(null);
+  const [ratioVariants, setRatioVariants] = useState<Partial<Record<'1:1' | '9:16' | '16:9', string>>>({});
   const [generatedMeta, setGeneratedMeta] = useState<{
     headline?: string;
     caption?: string;
     hashtags?: string[];
+    creativeBrief?: GeneratedPost['creative_brief'];
+    qualityEvaluation?: GeneratedPost['quality_evaluation'];
   } | null>(null);
+  const [showStrategy, setShowStrategy] = useState(false);
+  const [loadingPhaseIdx, setLoadingPhaseIdx] = useState(0);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [copiedCaption, setCopiedCaption] = useState(false);
   const [history, setHistory] = useState<PostHistoryItem[]>([]);
@@ -82,8 +111,19 @@ export default function AiPostMakerPage() {
     } catch {}
   }, []);
 
+  useEffect(() => {
+    if (!isGenerating) {
+      setLoadingPhaseIdx(0);
+      return;
+    }
+    const timer = setInterval(() => {
+      setLoadingPhaseIdx((prev) => (prev < LOADING_PHASES.length - 1 ? prev + 1 : prev));
+    }, 3200);
+    return () => clearInterval(timer);
+  }, [isGenerating]);
+
   const handleExample = () => {
-    setPrompt('Create a stylish post for new summer collection with a 20% discount and modern typography.');
+    setPrompt('Create an orange juice product advertisement for $10. Add attractive details to make it look professional.');
   };
 
   const handleReset = () => {
@@ -92,8 +132,53 @@ export default function AiPostMakerPage() {
     setSelectedStyle('Modern');
     setAspectRatio('1:1');
     setGeneratedPost(null);
+    setBasePostImage(null);
+    setCurrentPostId(null);
+    setRatioVariants({});
     setGeneratedMeta(null);
+    setShowStrategy(false);
     setErrorMsg(null);
+  };
+
+  const handleAspectRatioSelect = async (nextRatio: '1:1' | '9:16' | '16:9') => {
+    if (nextRatio === aspectRatio) return;
+    setAspectRatio(nextRatio);
+
+    // If a post is already generated, adapt it to the new angle within < 5s (instant if cached)
+    if (!generatedPost || isGenerating) return;
+
+    const cached = ratioVariants[nextRatio];
+    if (cached) {
+      setGeneratedPost(cached);
+      return;
+    }
+
+    const sourceUrl = basePostImage || generatedPost;
+    setIsReframing(true);
+    setErrorMsg(null);
+    try {
+      const reframed = await reframePost({
+        image_url: sourceUrl,
+        target_aspect_ratio: nextRatio,
+        content_id: currentPostId || undefined,
+      });
+      const reframedUrl = resolveImageUrl(reframed?.image_url || sourceUrl, prompt);
+      setRatioVariants((prev) => ({ ...prev, [nextRatio]: reframedUrl }));
+      setGeneratedPost(reframedUrl);
+      if (currentPostId) {
+        setHistory((prev) => {
+          const updated = prev.map((item) =>
+            item.id === currentPostId ? { ...item, aspectRatio: nextRatio, imageUrl: reframedUrl } : item
+          );
+          try { localStorage.setItem(HISTORY_KEY, JSON.stringify(updated)); } catch {}
+          return updated;
+        });
+      }
+    } catch {
+      // Non-fatal fallback: preview canvas CSS already reflects selected ratio cleanly
+    } finally {
+      setIsReframing(false);
+    }
   };
 
   const handleGenerate = async (e?: React.FormEvent) => {
@@ -102,7 +187,7 @@ export default function AiPostMakerPage() {
     const activePrompt =
       typedPrompt ||
       (pinnedImages.length > 0
-        ? 'Create a high-converting luxury social media commercial post showcasing the pinned product image.'
+        ? 'Create a scroll-stopping, authentic social media post showcasing the pinned image in a cohesive aesthetic setting.'
         : '');
     if (!activePrompt) {
       setErrorMsg('Please enter a prompt or pin an image describing the post you want to generate.');
@@ -111,6 +196,7 @@ export default function AiPostMakerPage() {
     }
 
     setIsGenerating(true);
+    setShowStrategy(false);
     setErrorMsg(null);
 
     try {
@@ -121,7 +207,7 @@ export default function AiPostMakerPage() {
         product_name: pinnedBrand?.brandName || undefined,
         category: pinnedBrand?.brandCategory || undefined,
         platform: 'instagram',
-        objective: 'brand_awareness',
+        objective: 'auto',
         content_type: 'post',
         language: 'auto',
         aspect_ratio: aspectRatio,
@@ -141,11 +227,17 @@ export default function AiPostMakerPage() {
       });
 
       const resolvedUrl = resolveImageUrl(res?.image_url, activePrompt);
+      const postId = res?.id || res?._id || Date.now().toString();
       setGeneratedPost(resolvedUrl);
+      setBasePostImage(resolvedUrl);
+      setCurrentPostId(postId);
+      setRatioVariants({ [aspectRatio]: resolvedUrl });
       setGeneratedMeta({
         headline: res?.headline,
         caption: res?.caption,
         hashtags: Array.isArray(res?.hashtags) ? res.hashtags : [],
+        creativeBrief: res?.creative_brief,
+        qualityEvaluation: res?.quality_evaluation,
       });
 
       if (typeof window !== 'undefined') {
@@ -153,13 +245,15 @@ export default function AiPostMakerPage() {
       }
 
       const newItem: PostHistoryItem = {
-        id: res?.id || res?._id || Date.now().toString(),
+        id: postId,
         prompt: activePrompt,
         aspectRatio,
         imageUrl: resolvedUrl,
         headline: res?.headline,
         caption: res?.caption,
         hashtags: Array.isArray(res?.hashtags) ? res.hashtags : [],
+        creativeBrief: res?.creative_brief,
+        qualityEvaluation: res?.quality_evaluation,
         createdAt: new Date().toLocaleString(),
       };
       setHistory((prev) => {
@@ -315,8 +409,9 @@ export default function AiPostMakerPage() {
                     <button
                       key={r.id}
                       type="button"
-                      onClick={() => setAspectRatio(r.id)}
-                      className={`rounded-2xl px-3 py-2.5 border flex items-center justify-center gap-2 transition-all duration-200 hover:-translate-y-0.5 cursor-pointer ${
+                      disabled={isGenerating || isReframing}
+                      onClick={() => handleAspectRatioSelect(r.id)}
+                      className={`rounded-2xl px-3 py-2.5 border flex items-center justify-center gap-2 transition-all duration-200 hover:-translate-y-0.5 cursor-pointer disabled:opacity-60 ${
                         isActive
                           ? 'border-purple-500 bg-purple-50/80 dark:bg-purple-500/15 text-purple-700 dark:text-purple-200 shadow-sm'
                           : 'border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.02] text-slate-600 dark:text-slate-300 hover:border-purple-300'
@@ -402,12 +497,22 @@ export default function AiPostMakerPage() {
             }`}
           >
             {isGenerating ? (
-              <div className="text-center space-y-2">
+              <div className="text-center space-y-2 px-4">
                 <Loader2 className="w-8 h-8 text-purple-500 animate-spin mx-auto" />
-                <p className="text-xs text-slate-500 dark:text-slate-300">Creating your {selectedStyle} post...</p>
+                <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                  {LOADING_PHASES[loadingPhaseIdx]}
+                </p>
               </div>
             ) : generatedPost ? (
-              <img src={generatedPost} alt="Generated Post" className="w-full h-full object-cover" />
+              <>
+                <img src={generatedPost} alt="Generated Post" className="w-full h-full object-cover" />
+                {isReframing && (
+                  <div className="absolute inset-0 bg-slate-950/45 backdrop-blur-sm flex flex-col items-center justify-center gap-2 text-white">
+                    <Loader2 className="w-6 h-6 animate-spin" />
+                    <span className="text-xs font-medium">Adjusting to {aspectRatio}...</span>
+                  </div>
+                )}
+              </>
             ) : (
               <div className="text-center p-6 space-y-2">
                 <div className="w-12 h-12 rounded-2xl bg-purple-500/15 text-purple-500 flex items-center justify-center mx-auto">
@@ -445,6 +550,91 @@ export default function AiPostMakerPage() {
                 <p className="text-[11px] text-purple-600 dark:text-purple-300 line-clamp-2">
                   {generatedMeta.hashtags.join(' ')}
                 </p>
+              )}
+
+              {(generatedMeta.creativeBrief || generatedMeta.qualityEvaluation) && (
+                <div className="pt-2 border-t border-slate-200/70 dark:border-white/10">
+                  <button
+                    type="button"
+                    onClick={() => setShowStrategy((prev) => !prev)}
+                    className="w-full flex items-center justify-between text-[11px] font-semibold text-purple-700 dark:text-purple-300 hover:text-purple-600 cursor-pointer"
+                  >
+                    <span className="inline-flex items-center gap-1.5">
+                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
+                      <span>
+                        AI Creative Strategy
+                        {generatedMeta.qualityEvaluation?.evaluated && generatedMeta.qualityEvaluation?.score
+                          ? ` • QA ${generatedMeta.qualityEvaluation.score}/100`
+                          : ''}
+                      </span>
+                    </span>
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 transition-transform duration-200 ${showStrategy ? 'rotate-180' : ''}`}
+                    />
+                  </button>
+
+                  {showStrategy && (
+                    <div className="mt-2.5 space-y-2 text-[11px] text-slate-600 dark:text-slate-300">
+                      {generatedMeta.creativeBrief?.intent_type && (
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-500/20 text-purple-700 dark:text-purple-200 font-medium">
+                            {formatIntentLabel(generatedMeta.creativeBrief.intent_type)}
+                          </span>
+                          {generatedMeta.creativeBrief.category && (
+                            <span className="px-2 py-0.5 rounded-full bg-slate-200/70 dark:bg-white/10 text-slate-700 dark:text-slate-200">
+                              {generatedMeta.creativeBrief.category}
+                            </span>
+                          )}
+                          {generatedMeta.qualityEvaluation?.evaluated && (
+                            <span
+                              className={`px-2 py-0.5 rounded-full font-medium ${
+                                generatedMeta.qualityEvaluation.passed
+                                  ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-300'
+                                  : 'bg-amber-500/15 text-amber-600 dark:text-amber-300'
+                              }`}
+                            >
+                              {generatedMeta.qualityEvaluation.passed ? 'Quality Verified' : 'Needs Review'}
+                            </span>
+                          )}
+                        </div>
+                      )}
+
+                      {generatedMeta.creativeBrief?.creative_direction_summary && (
+                        <p className="leading-relaxed text-slate-600 dark:text-slate-300">
+                          {generatedMeta.creativeBrief.creative_direction_summary}
+                        </p>
+                      )}
+
+                      {Array.isArray(generatedMeta.creativeBrief?.color_palette) &&
+                        generatedMeta.creativeBrief.color_palette.length > 0 && (
+                          <div className="flex items-center gap-1.5 flex-wrap">
+                            <Palette className="w-3 h-3 text-purple-500 shrink-0" />
+                            <span className="text-[10px] text-slate-400">Palette:</span>
+                            {generatedMeta.creativeBrief.color_palette.slice(0, 4).map((clr, idx) => (
+                              <span
+                                key={`${clr}-${idx}`}
+                                className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-[10px]"
+                              >
+                                {/^#[0-9A-Fa-f]{3,8}$/.test(clr.trim()) && (
+                                  <span
+                                    className="w-2.5 h-2.5 rounded-full border border-black/10"
+                                    style={{ backgroundColor: clr.trim() }}
+                                  />
+                                )}
+                                <span>{clr}</span>
+                              </span>
+                            ))}
+                          </div>
+                        )}
+
+                      {generatedMeta.creativeBrief?.ai_assumptions?.assumptions_note && (
+                        <p className="text-[10px] text-slate-400 italic">
+                          {generatedMeta.creativeBrief.ai_assumptions.assumptions_note}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </div>
               )}
             </div>
           )}
@@ -525,10 +715,15 @@ export default function AiPostMakerPage() {
                           setPrompt(item.prompt);
                           setAspectRatio(item.aspectRatio);
                           setGeneratedPost(item.imageUrl);
+                          setBasePostImage(item.imageUrl);
+                          setCurrentPostId(item.id);
+                          setRatioVariants({ [item.aspectRatio]: item.imageUrl });
                           setGeneratedMeta({
                             headline: item.headline,
                             caption: item.caption,
                             hashtags: item.hashtags,
+                            creativeBrief: item.creativeBrief,
+                            qualityEvaluation: item.qualityEvaluation,
                           });
                           setIsHistoryOpen(false);
                         }}
