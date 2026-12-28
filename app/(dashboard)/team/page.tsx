@@ -12,6 +12,7 @@ import {
   Plus,
   ShieldCheck,
   AlertCircle,
+  X,
 } from "lucide-react";
 import teamService, { TeamMember, WorkspaceInfo } from "@/services/team.service";
 
@@ -30,9 +31,19 @@ export default function TeamPage() {
   const [submitting, setSubmitting] = useState(false);
   const [joinPhone, setJoinPhone] = useState("");
   const [joining, setJoining] = useState(false);
+  const [topUpMember, setTopUpMember] = useState<TeamMember | null>(null);
+  const [topUpAmount, setTopUpAmount] = useState("25");
+  const [topUpLoading, setTopUpLoading] = useState(false);
+  const [confirmModal, setConfirmModal] = useState<{
+    title: string;
+    message: string;
+    confirmLabel: string;
+    onConfirm: () => Promise<void>;
+  } | null>(null);
+  const [confirmLoading, setConfirmLoading] = useState(false);
 
-  const loadData = async () => {
-    setLoading(true);
+  const loadData = async (showLoader = false) => {
+    if (showLoader) setLoading(true);
     setError(null);
     try {
       const ws = await teamService.getWorkspace();
@@ -46,12 +57,12 @@ export default function TeamPage() {
     } catch (e: any) {
       setError(e?.response?.data?.detail || "Failed to load team details.");
     } finally {
-      setLoading(false);
+      if (showLoader) setLoading(false);
     }
   };
 
   useEffect(() => {
-    void loadData();
+    void loadData(true);
   }, []);
 
   const handleAdd = async (e: React.FormEvent) => {
@@ -77,17 +88,29 @@ export default function TeamPage() {
     }
   };
 
-  const handleTopUp = async (m: TeamMember) => {
-    const raw = window.prompt(`Add extra credits for ${m.name} (Available pool: ${ownerCredits}):`, "25");
-    if (!raw) return;
-    const amt = Number(raw);
-    if (!Number.isFinite(amt) || amt <= 0) return;
+  const handleTopUp = (m: TeamMember) => {
+    setTopUpMember(m);
+    setTopUpAmount("25");
+  };
+
+  const submitTopUp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!topUpMember) return;
+    const amt = Number(topUpAmount);
+    if (!Number.isFinite(amt) || amt <= 0) {
+      setError("Please enter a valid positive credit amount.");
+      return;
+    }
     setError(null);
+    setTopUpLoading(true);
     try {
-      await teamService.updateMember(m.id, { add_credits: Math.floor(amt) });
+      await teamService.updateMember(topUpMember.id, { add_credits: Math.floor(amt) });
+      setTopUpMember(null);
       await loadData();
     } catch (e: any) {
       setError(e?.response?.data?.detail || "Failed to top up credits.");
+    } finally {
+      setTopUpLoading(false);
     }
   };
 
@@ -112,15 +135,16 @@ export default function TeamPage() {
     }
   };
 
-  const handleRemove = async (m: TeamMember) => {
-    if (!window.confirm(`Remove ${m.name} (${m.phone}) from your team?`)) return;
-    setError(null);
-    try {
-      await teamService.removeMember(m.id);
-      await loadData();
-    } catch (e: any) {
-      setError(e?.response?.data?.detail || "Failed to remove member.");
-    }
+  const handleRemove = (m: TeamMember) => {
+    setConfirmModal({
+      title: "Remove Team Member",
+      message: `Remove ${m.name} (${m.phone}) from your team? Their team access will end immediately.`,
+      confirmLabel: "Remove",
+      onConfirm: async () => {
+        await teamService.removeMember(m.id);
+        await loadData();
+      },
+    });
   };
 
   const handleRespondInvite = async (accept: boolean) => {
@@ -134,15 +158,16 @@ export default function TeamPage() {
     }
   };
 
-  const handleLeaveTeam = async () => {
-    if (!window.confirm("Leave this business team and restore your personal account?")) return;
-    setError(null);
-    try {
-      await teamService.leaveTeam();
-      window.location.reload();
-    } catch (e: any) {
-      setError(e?.response?.data?.detail || "Failed to leave team.");
-    }
+  const handleLeaveTeam = () => {
+    setConfirmModal({
+      title: "Leave Business Team",
+      message: "Leave this business team and restore your personal account?",
+      confirmLabel: "Leave Team",
+      onConfirm: async () => {
+        await teamService.leaveTeam();
+        window.location.reload();
+      },
+    });
   };
 
   const handleJoinByPhone = async (e: React.FormEvent) => {
@@ -211,6 +236,51 @@ export default function TeamPage() {
             </button>
           </div>
         </div>
+        {confirmModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4">
+            <div className="w-full max-w-md rounded-2xl bg-[#101935] border border-[#1e2a4a] p-5 space-y-4 text-white shadow-2xl">
+              <div className="flex items-center justify-between">
+                <h3 className="text-base font-semibold">{confirmModal.title}</h3>
+                <button
+                  type="button"
+                  onClick={() => setConfirmModal(null)}
+                  className="text-slate-400 hover:text-white cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <p className="text-sm text-slate-300">{confirmModal.message}</p>
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setConfirmModal(null)}
+                  className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={confirmLoading}
+                  onClick={async () => {
+                    setConfirmLoading(true);
+                    setError(null);
+                    try {
+                      await confirmModal.onConfirm();
+                      setConfirmModal(null);
+                    } catch (e: any) {
+                      setError(e?.response?.data?.detail || "Action failed.");
+                    } finally {
+                      setConfirmLoading(false);
+                    }
+                  }}
+                  className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 disabled:opacity-50 text-xs font-semibold text-white cursor-pointer"
+                >
+                  {confirmLoading ? "Please wait..." : confirmModal.confirmLabel}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     );
   }
@@ -446,6 +516,108 @@ export default function TeamPage() {
             {joining ? "Joining..." : "Join Team"}
           </button>
         </form>
+      )}
+
+      {/* Custom Top-Up Credits Modal */}
+      {topUpMember && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4">
+          <form
+            onSubmit={submitTopUp}
+            className="w-full max-w-md rounded-2xl bg-[#101935] border border-[#1e2a4a] p-5 space-y-4 text-white shadow-2xl"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-semibold flex items-center gap-2">
+                <Zap className="w-4 h-4 text-amber-400" />
+                Top-Up Credits for {topUpMember.name}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setTopUpMember(null)}
+                className="text-slate-400 hover:text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="text-xs text-slate-400">
+              Current Remaining: <strong className="text-purple-300">{topUpMember.remaining_credits}</strong> • Owner Pool: <strong className="text-white">{ownerCredits}</strong>
+            </div>
+            <div>
+              <label className="block text-xs text-slate-400 mb-1">Extra Credits to Add</label>
+              <input
+                type="number"
+                min={1}
+                required
+                autoFocus
+                value={topUpAmount}
+                onChange={(e) => setTopUpAmount(e.target.value)}
+                className="w-full bg-[#0c1630] border border-[#1e2a4a] focus:border-purple-500 rounded-xl px-3 py-2 text-sm text-white outline-none"
+              />
+            </div>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setTopUpMember(null)}
+                className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={topUpLoading}
+                className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-xs font-semibold text-white cursor-pointer"
+              >
+                {topUpLoading ? "Adding..." : "Add Credits"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* Custom Confirm Modal (Remove Member) */}
+      {confirmModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4">
+          <div className="w-full max-w-md rounded-2xl bg-[#101935] border border-[#1e2a4a] p-5 space-y-4 text-white shadow-2xl">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-semibold">{confirmModal.title}</h3>
+              <button
+                type="button"
+                onClick={() => setConfirmModal(null)}
+                className="text-slate-400 hover:text-white cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <p className="text-sm text-slate-300">{confirmModal.message}</p>
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setConfirmModal(null)}
+                className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={confirmLoading}
+                onClick={async () => {
+                  setConfirmLoading(true);
+                  setError(null);
+                  try {
+                    await confirmModal.onConfirm();
+                    setConfirmModal(null);
+                  } catch (e: any) {
+                    setError(e?.response?.data?.detail || "Action failed.");
+                  } finally {
+                    setConfirmLoading(false);
+                  }
+                }}
+                className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 disabled:opacity-50 text-xs font-semibold text-white cursor-pointer"
+              >
+                {confirmLoading ? "Please wait..." : confirmModal.confirmLabel}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

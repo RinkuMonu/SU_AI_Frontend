@@ -23,21 +23,29 @@ export default function DashboardLayout({
   const router = useRouter();
   const pathname = usePathname();
   const [isTeamMember, setIsTeamMember] = useState(false);
+  const [workspaceLoaded, setWorkspaceLoaded] = useState(false);
+  const isRestrictedForEmployee =
+    pathname.startsWith("/subscription") || pathname.startsWith("/brand");
 
   useEffect(() => {
     if (!user) return;
     let active = true;
     teamService.getWorkspace().then((ws) => {
-      if (active) setIsTeamMember(Boolean(ws?.is_team_member));
-    }).catch(() => {});
+      if (active) {
+        setIsTeamMember(Boolean(ws?.is_team_member));
+        setWorkspaceLoaded(true);
+      }
+    }).catch(() => {
+      if (active) setWorkspaceLoaded(true);
+    });
     return () => { active = false; };
   }, [user]);
 
   useEffect(() => {
-    if (isTeamMember && (pathname.startsWith("/subscription") || pathname.startsWith("/brand"))) {
+    if (workspaceLoaded && isTeamMember && isRestrictedForEmployee) {
       router.replace("/team");
     }
-  }, [isTeamMember, pathname, router]);
+  }, [workspaceLoaded, isTeamMember, isRestrictedForEmployee, router]);
 
   useEffect(() => {
     if (!isLoading && !user) {
@@ -81,7 +89,14 @@ export default function DashboardLayout({
             <div className="py-5 sm:py-6 pb-10 px-4 sm:px-6 md:px-8 max-w-[1600px] 2xl:max-w-[1720px] mx-auto w-full">
               <OnboardingProvider>
                 <DashboardPageBanner />
-                {children}
+                {isRestrictedForEmployee && (!workspaceLoaded || isTeamMember) ? (
+                  <div className="min-h-[320px] flex flex-col items-center justify-center text-slate-400 gap-2">
+                    <Loader2 className="w-6 h-6 animate-spin text-purple-400" />
+                    <span className="text-xs">Checking workspace permissions...</span>
+                  </div>
+                ) : (
+                  children
+                )}
               </OnboardingProvider>
             </div>
           </main>
