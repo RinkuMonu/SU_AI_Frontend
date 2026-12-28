@@ -39,10 +39,39 @@ export interface WorkspaceInfo {
   pending_invite?: PendingTeamInvite | null;
 }
 
+let _wsCache: { data: WorkspaceInfo; exp: number } | null = null;
+let _wsInFlight: Promise<WorkspaceInfo> | null = null;
+let _membersInFlight: Promise<{
+  owner_credits_remaining: number;
+  owner_plan: string;
+  members: TeamMember[];
+}> | null = null;
+
+function clearTeamCache() {
+  _wsCache = null;
+  _wsInFlight = null;
+  _membersInFlight = null;
+}
+
 const teamService = {
-  async getWorkspace(): Promise<WorkspaceInfo> {
-    const res = await api.get("/api/v1/team/workspace");
-    return res.data;
+  async getWorkspace(forceRefresh = false): Promise<WorkspaceInfo> {
+    const now = Date.now();
+    if (!forceRefresh && _wsCache && _wsCache.exp > now) {
+      return _wsCache.data;
+    }
+    if (!forceRefresh && _wsInFlight) {
+      return _wsInFlight;
+    }
+    _wsInFlight = api
+      .get("/api/v1/team/workspace")
+      .then((res) => {
+        _wsCache = { data: res.data, exp: Date.now() + 5000 };
+        return res.data;
+      })
+      .finally(() => {
+        _wsInFlight = null;
+      });
+    return _wsInFlight;
   },
 
   async listMembers(): Promise<{
@@ -50,12 +79,20 @@ const teamService = {
     owner_plan: string;
     members: TeamMember[];
   }> {
-    const res = await api.get("/api/v1/team/members");
-    return {
-      owner_credits_remaining: Number(res.data?.owner_credits_remaining ?? 0),
-      owner_plan: String(res.data?.owner_plan ?? "FREE"),
-      members: Array.isArray(res.data?.members) ? res.data.members : [],
-    };
+    if (_membersInFlight) {
+      return _membersInFlight;
+    }
+    _membersInFlight = api
+      .get("/api/v1/team/members")
+      .then((res) => ({
+        owner_credits_remaining: Number(res.data?.owner_credits_remaining ?? 0),
+        owner_plan: String(res.data?.owner_plan ?? "FREE"),
+        members: Array.isArray(res.data?.members) ? res.data.members : [],
+      }))
+      .finally(() => {
+        _membersInFlight = null;
+      });
+    return _membersInFlight;
   },
 
   async addMember(payload: {
@@ -65,6 +102,7 @@ const teamService = {
     can_publish: boolean;
   }): Promise<TeamMember> {
     const res = await api.post("/api/v1/team/members", payload);
+    clearTeamCache();
     return res.data.member;
   },
 
@@ -78,26 +116,31 @@ const teamService = {
     }
   ): Promise<TeamMember> {
     const res = await api.patch(`/api/v1/team/members/${encodeURIComponent(memberId)}`, payload);
+    clearTeamCache();
     return res.data.member;
   },
 
   async removeMember(memberId: string): Promise<boolean> {
     const res = await api.delete(`/api/v1/team/members/${encodeURIComponent(memberId)}`);
+    clearTeamCache();
     return Boolean(res.data?.success);
   },
 
   async respondToInvite(inviteId: string, accept: boolean): Promise<{ status: string; accepted: boolean }> {
     const res = await api.post(`/api/v1/team/invites/${encodeURIComponent(inviteId)}/respond`, { accept });
+    clearTeamCache();
     return res.data;
   },
 
   async leaveTeam(): Promise<boolean> {
     const res = await api.post("/api/v1/team/leave");
+    clearTeamCache();
     return Boolean(res.data?.left);
   },
 
   async joinByPhone(phone: string): Promise<{ joined: boolean; brand_name: string }> {
     const res = await api.post("/api/v1/team/join-by-phone", { phone });
+    clearTeamCache();
     return res.data;
   },
 };

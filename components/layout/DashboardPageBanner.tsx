@@ -26,6 +26,7 @@ const HIDDEN_BANNER_PREFIXES = [
   "/support",
   "/settings",
   "/notifications",
+  "/team",
 ];
 
 export function DashboardPageBanner() {
