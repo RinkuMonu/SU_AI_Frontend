@@ -1,4 +1,4 @@
-﻿import api, { getBaseUrl, sanitizeToken } from "@/lib/api";
+import api, { getBaseUrl, sanitizeToken } from "@/lib/api";
 
 export interface AgentCommandResponse {
   success: boolean;
