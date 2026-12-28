@@ -1905,3 +1905,12 @@ html[data-site-theme="light"] span.matching-pct-badge *,
 html.light-theme span.matching-pct-badge * {
   color: #6b21a8 !important;
 }
+
+/* Native modal dialog top-layer scroll containment */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}

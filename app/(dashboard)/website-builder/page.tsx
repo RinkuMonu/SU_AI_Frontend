@@ -2934,14 +2934,18 @@ Shall I generate your custom website draft now?`;
       try {
         const editRes = await websiteBuilderService.editWebsite(sessionId, instruction, generatedSiteData);
         if (editRes) {
-          if (editRes.action === "ask_color") {
+          if (editRes.action === "ask_color" || editRes.action === "chat_reply") {
             const askMsg: ChatMessage = {
-              id: `color-${Date.now()}`,
+              id: `reply-${Date.now()}`,
               role: "ai",
               content: editRes.message,
               options: editRes.options
             };
-            setMessages((prev) => [...prev, askMsg]);
+            setMessages((prev) => {
+              const nextMsgs = [...prev, askMsg];
+              saveStateToStorage(sessionId, businessContext, nextMsgs, generatedSiteData);
+              return nextMsgs;
+            });
             setLoading(false);
             return;
           }
@@ -3484,37 +3488,43 @@ Shall I generate your custom website draft now?`;
                         );
                       }
 
+                      const rawOptLabel = String(opt.label || opt.name || "");
+                      const hasLeadingEmoji = /^[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}✅⚡✨🚀📝🎨📁🔵🟣🟠🔴🟢⚫]/u.test(rawOptLabel.trim());
+
                       return (
                         <button
                           key={idx}
+                          type="button"
                           onClick={() => handleOptionSelect(opt)}
-                          className="group relative px-3 py-2 sm:py-2.5 bg-gradient-to-r from-[#7C3AED]/20 to-[#6D28D9]/20 hover:from-[#7C3AED]/50 hover:to-[#6D28D9]/50 border border-[#7C3AED]/40 hover:border-[#7C3AED]/70 text-[#C4B5FD] hover:text-white rounded-xl text-xs sm:text-sm font-semibold transition-all duration-300 cursor-pointer flex items-center justify-center gap-2 hover:scale-110 hover:shadow-xl hover:shadow-purple-500/40 active:scale-95 overflow-hidden"
+                          className="group relative px-3.5 py-2 sm:py-2.5 bg-purple-100/90 dark:bg-[#7C3AED]/25 hover:bg-purple-600 dark:hover:bg-[#7C3AED]/60 border border-purple-300 dark:border-[#7C3AED]/50 hover:border-purple-600 dark:hover:border-[#A78BFA] text-[#5B21B6] dark:text-[#EDE9FE] hover:text-white rounded-xl text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer inline-flex items-center justify-center gap-2 hover:scale-[1.03] hover:shadow-md hover:shadow-purple-500/25 active:scale-95 overflow-hidden"
                         >
                           {/* Shimmer effect on hover */}
                           <span className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                            <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700"></span>
+                            <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/15 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700"></span>
                           </span>
                           
-                          {/* Icon based on action type */}
-                          {(opt.label || opt.name).includes("Confirm") || (opt.label || opt.name).includes("Generate") ? (
-                            <Zap className="w-4 h-4 group-hover:rotate-12 group-hover:scale-125 transition-transform duration-300 relative z-10" />
-                          ) : (opt.label || opt.name).includes("Change") || (opt.label || opt.name).includes("Edit") ? (
-                            <Settings className="w-4 h-4 group-hover:rotate-180 transition-transform duration-300 relative z-10" />
-                          ) : (opt.label || opt.name).includes("Upload") || (opt.label || opt.name).includes("My Logo") ? (
-                            <span className="text-base group-hover:scale-125 transition-transform duration-300 relative z-10">📤</span>
-                          ) : (opt.label || opt.name).includes("Saved") || (opt.label || opt.name).includes("Use") ? (
-                            <span className="text-base group-hover:scale-125 transition-transform duration-300 relative z-10">✅</span>
-                          ) : (opt.label || opt.name).includes("Auto") || (opt.label || opt.name).includes("AI") ? (
-                            <Sparkles className="w-4 h-4 group-hover:rotate-12 group-hover:scale-125 transition-transform duration-300 relative z-10" />
-                          ) : (opt.label || opt.name).includes("Brand Kit") || (opt.label || opt.name).includes("Open") ? (
-                            <ExternalLink className="w-4 h-4 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform duration-300 relative z-10" />
-                          ) : (opt.label || opt.name).includes("Recommend") ? (
-                            <span className="text-base group-hover:scale-125 transition-transform duration-300 relative z-10">💡</span>
-                          ) : (opt.label || opt.name).includes("Build") || (opt.label || opt.name).includes("Direct") ? (
-                            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300 relative z-10" />
-                          ) : null}
+                          {/* Icon only when label doesn't already carry its own leading emoji */}
+                          {!hasLeadingEmoji && (
+                            rawOptLabel.includes("Confirm") || rawOptLabel.includes("Generate") ? (
+                              <Zap className="w-4 h-4 shrink-0 transition-transform duration-200 relative z-10" />
+                            ) : rawOptLabel.includes("Change") || rawOptLabel.includes("Edit") ? (
+                              <Settings className="w-4 h-4 shrink-0 transition-transform duration-200 relative z-10" />
+                            ) : rawOptLabel.includes("Upload") || rawOptLabel.includes("My Logo") ? (
+                              <span className="text-base relative z-10">📤</span>
+                            ) : rawOptLabel.includes("Saved") || rawOptLabel.includes("Use") ? (
+                              <span className="text-base relative z-10">✅</span>
+                            ) : rawOptLabel.includes("Auto") || rawOptLabel.includes("AI") ? (
+                              <Sparkles className="w-4 h-4 shrink-0 relative z-10" />
+                            ) : rawOptLabel.includes("Brand Kit") || rawOptLabel.includes("Open") ? (
+                              <ExternalLink className="w-4 h-4 shrink-0 relative z-10" />
+                            ) : rawOptLabel.includes("Recommend") ? (
+                              <span className="text-base relative z-10">💡</span>
+                            ) : rawOptLabel.includes("Build") || rawOptLabel.includes("Direct") ? (
+                              <ArrowRight className="w-4 h-4 shrink-0 group-hover:translate-x-0.5 transition-transform duration-200 relative z-10" />
+                            ) : null
+                          )}
                           
-                          <span className="relative z-10">{opt.label || opt.name}</span>
+                          <span className="relative z-10">{rawOptLabel}</span>
                         </button>
                       );
                     })}

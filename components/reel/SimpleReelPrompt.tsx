@@ -77,14 +77,17 @@ export function SimpleReelPrompt({
       aspect_ratio: aspectRatio,
       voiceover_type: withVoice ? "ai" : "none",
       voiceover_mode: withVoice ? "ai" : "none",
-      captions_enabled: true,
-      use_brand_kit: Boolean(pinnedBrand?.brandKitId),
+      captions_enabled: false,
+      use_brand_kit: Boolean(pinnedBrand?.brandKitId || pinnedBrand?.brandName || pinnedBrand?.brandLogoUrl),
       brand_kit_id: pinnedBrand?.brandKitId || undefined,
       brand_name: pinnedBrand?.brandName || undefined,
+      brand_category: pinnedBrand?.brandCategory || undefined,
+      brand_description: pinnedBrand?.brandDescription || undefined,
       brand_colors: pinnedBrand?.brandColors || undefined,
       brand_font: pinnedBrand?.brandFont || undefined,
       brand_tone: pinnedBrand?.brandTone || undefined,
       logo_url: pinnedBrand?.brandLogoUrl || undefined,
+      include_logo: true,
     };
 
     await onGenerate(payload);

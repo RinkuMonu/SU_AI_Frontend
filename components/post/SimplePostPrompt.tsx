@@ -86,8 +86,8 @@ export function SimplePostPrompt({
     const payload: GeneratePostRequest & Record<string, unknown> = {
       product_id: "",
       platform: "instagram",
-      objective: "engagement",
-      language: "English",
+      objective: "auto",
+      language: "auto",
       tone: "Professional",
       content_type: "post",
       aspect_ratio: aspectRatio,
