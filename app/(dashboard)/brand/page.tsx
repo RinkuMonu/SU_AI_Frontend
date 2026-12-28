@@ -41,6 +41,7 @@ import {
   uploadBrandProductImage,
 } from "@/services/brand.service";
 import { BrandKit } from "@/types/brand";
+import teamService from "@/services/team.service";
 import {
   BUSINESS_CATEGORIES,
   calculateBrandKitCompletion,
@@ -119,6 +120,13 @@ export default function BrandKitPage() {
   const [drawerBrandKit, setDrawerBrandKit] = useState<BrandKit | null>(null);
   const [forceNew, setForceNew] = useState(true);
   const [loading, setLoading] = useState(true);
+  const [isTeamMember, setIsTeamMember] = useState(false);
+
+  useEffect(() => {
+    teamService.getWorkspace().then((ws) => {
+      if (ws?.is_team_member) setIsTeamMember(true);
+    }).catch(() => {});
+  }, []);
   const [failedLogoIds, setFailedLogoIds] = useState<Record<string, boolean>>({});
   const [drawerLogoFailed, setDrawerLogoFailed] = useState(false);
   const [justCreatedBanner, setJustCreatedBanner] = useState(false);
@@ -478,6 +486,13 @@ export default function BrandKitPage() {
 
   return (
     <div className="py-2 space-y-5 max-w-5xl lg:max-w-6xl mx-auto">
+      {/* Employee View-Only Notice */}
+      {isTeamMember && (
+        <div className="px-4 py-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-amber-200 text-xs sm:text-sm flex items-center gap-2.5">
+          <Building2 className="w-4 h-4 text-amber-400 shrink-0" />
+          <span>View-Only Mode: Brand Kit is managed by your Business Owner. You can view and use it across AI tools, but cannot add or edit it.</span>
+        </div>
+      )}
       {/* Success Notice after creating/updating */}
       {justCreatedBanner && (
         <div className="px-4 py-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs sm:text-sm flex items-center gap-2.5 animate-in fade-in duration-300">
