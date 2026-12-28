@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/AuthProvider";
 import teamService from "@/services/team.service";
@@ -13,6 +13,8 @@ import { AutomaticBrandKitModal } from "@/components/brand/AutomaticBrandKitModa
 import { AutomaticSocialConnectivityModal } from "@/components/social/AutomaticSocialConnectivityModal";
 import { AutomaticPlansModal } from "@/components/plans/AutomaticPlansModal";
 import { DashboardPageBanner } from "@/components/layout/DashboardPageBanner";
+import { DashboardSkeleton } from "@/components/ui/DashboardSkeleton";
+import { isBusinessDashboardRoute } from "@/components/layout/GlobalPreloader";
 
 export default function DashboardLayout({
   children,
@@ -24,8 +26,56 @@ export default function DashboardLayout({
   const pathname = usePathname();
   const [isTeamMember, setIsTeamMember] = useState(false);
   const [workspaceLoaded, setWorkspaceLoaded] = useState(false);
+  const [isRouteTransitioning, setIsRouteTransitioning] = useState(false);
+  const routeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isRestrictedForEmployee =
     pathname.startsWith("/subscription") || pathname.startsWith("/brand");
+
+  useEffect(() => {
+    setIsRouteTransitioning(false);
+    if (routeTimerRef.current) {
+      clearTimeout(routeTimerRef.current);
+      routeTimerRef.current = null;
+    }
+  }, [pathname]);
+
+  useEffect(() => {
+    const handleClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+        return;
+      }
+      const target = e.target as HTMLElement | null;
+      const anchor = target?.closest("a");
+      if (!anchor) return;
+      const href = anchor.getAttribute("href");
+      if (
+        !href ||
+        href.startsWith("#") ||
+        href.startsWith("mailto:") ||
+        href.startsWith("tel:") ||
+        anchor.target === "_blank" ||
+        anchor.hasAttribute("download")
+      ) {
+        return;
+      }
+      try {
+        const nextUrl = new URL(anchor.href, window.location.origin);
+        if (nextUrl.origin !== window.location.origin) return;
+        if (nextUrl.pathname === window.location.pathname) return;
+        if (!isBusinessDashboardRoute(nextUrl.pathname)) return;
+        setIsRouteTransitioning(true);
+        if (routeTimerRef.current) clearTimeout(routeTimerRef.current);
+        routeTimerRef.current = setTimeout(() => setIsRouteTransitioning(false), 4000);
+      } catch {
+        // Ignore malformed URLs
+      }
+    };
+    document.addEventListener("click", handleClick, true);
+    return () => {
+      document.removeEventListener("click", handleClick, true);
+      if (routeTimerRef.current) clearTimeout(routeTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (!user) return;
@@ -89,11 +139,8 @@ export default function DashboardLayout({
             <div className="py-4 sm:py-6 pb-10 px-3 min-[375px]:px-4 sm:px-6 lg:px-8 max-w-[1600px] 2xl:max-w-[1840px] min-[1920px]:max-w-[2160px] mx-auto w-full">
               <OnboardingProvider>
                 <DashboardPageBanner />
-                {isRestrictedForEmployee && (!workspaceLoaded || isTeamMember) ? (
-                  <div className="min-h-[320px] flex flex-col items-center justify-center text-slate-400 gap-2">
-                    <Loader2 className="w-6 h-6 animate-spin text-purple-400" />
-                    <span className="text-xs">Checking workspace permissions...</span>
-                  </div>
+                {isRouteTransitioning || (isRestrictedForEmployee && (!workspaceLoaded || isTeamMember)) ? (
+                  <DashboardSkeleton />
                 ) : (
                   children
                 )}

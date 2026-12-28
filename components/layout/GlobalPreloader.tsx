@@ -3,6 +3,42 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 
+const DASHBOARD_PREFIXES = [
+  "/dashboard",
+  "/ai-calendar",
+  "/ai-image",
+  "/ai-photoshoot",
+  "/ai-post",
+  "/analytics",
+  "/brand",
+  "/campaigns",
+  "/content",
+  "/content-library",
+  "/create",
+  "/create-ad",
+  "/fashion-ai",
+  "/festivals",
+  "/influencers",
+  "/messages",
+  "/notifications",
+  "/ppt-maker",
+  "/reviews",
+  "/settings",
+  "/social-platforms",
+  "/subscription",
+  "/support",
+  "/team",
+  "/uni-ai",
+  "/website-builder",
+];
+
+export function isBusinessDashboardRoute(path: string | null | undefined): boolean {
+  if (!path) return false;
+  return DASHBOARD_PREFIXES.some(
+    (prefix) => path === prefix || path.startsWith(`${prefix}/`)
+  );
+}
+
 function PreloaderOverlay({ visible, mode }: { visible: boolean; mode: "initial" | "route" }) {
   if (!visible) return null;
 
@@ -70,13 +106,19 @@ function PreloaderOverlay({ visible, mode }: { visible: boolean; mode: "initial"
 function GlobalPreloaderInner() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const [initialLoading, setInitialLoading] = useState(true);
+  const isDashboard = isBusinessDashboardRoute(pathname);
+  const [initialLoading, setInitialLoading] = useState(!isDashboard);
   const [routeLoading, setRouteLoading] = useState(false);
   const routeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const prevUrlRef = useRef<string>("");
 
-  // Initial page load preloader
+  // Initial page load preloader (disabled on Business Dashboard)
   useEffect(() => {
+    if (isDashboard) {
+      setInitialLoading(false);
+      return;
+    }
+
     const done = () => {
       setTimeout(() => setInitialLoading(false), 250);
     };
@@ -91,7 +133,7 @@ function GlobalPreloaderInner() {
         clearTimeout(fallback);
       };
     }
-  }, []);
+  }, [isDashboard]);
 
   // Hide route preloader whenever pathname or searchParams finishes changing
   useEffect(() => {
@@ -106,7 +148,7 @@ function GlobalPreloaderInner() {
     prevUrlRef.current = currentUrl;
   }, [pathname, searchParams]);
 
-  // Intercept internal link clicks to trigger route preloader immediately
+  // Intercept internal link clicks to trigger route preloader immediately (skip Business Dashboard routes)
   useEffect(() => {
     const handleClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
@@ -135,6 +177,9 @@ function GlobalPreloaderInner() {
         const nextFull = `${nextUrl.pathname}${nextUrl.search}`;
         if (currentFull === nextFull) return;
 
+        // Business dashboard uses shimmer skeletons instead of fullscreen preloader
+        if (isBusinessDashboardRoute(nextUrl.pathname)) return;
+
         setRouteLoading(true);
         if (routeTimerRef.current) clearTimeout(routeTimerRef.current);
         routeTimerRef.current = setTimeout(() => setRouteLoading(false), 6000);
@@ -150,6 +195,7 @@ function GlobalPreloaderInner() {
     };
   }, []);
 
+  if (isDashboard) return null;
   if (initialLoading) {
     return <PreloaderOverlay visible mode="initial" />;
   }

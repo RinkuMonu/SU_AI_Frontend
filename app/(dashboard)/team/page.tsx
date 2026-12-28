@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { DashboardSkeleton } from "@/components/ui/DashboardSkeleton";
 import {
   Users,
   UserPlus,
@@ -185,11 +186,7 @@ export default function TeamPage() {
   };
 
   if (loading) {
-    return (
-      <div className="p-6 max-w-5xl mx-auto text-slate-300">
-        Loading My Team...
-      </div>
-    );
+    return <DashboardSkeleton />;
   }
 
   if (workspace?.is_team_member) {
