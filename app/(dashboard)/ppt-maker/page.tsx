@@ -95,7 +95,7 @@ export default function PPTMakerPage() {
   };
 
   return (
-    <div className="relative mx-auto max-w-7xl px-3 sm:px-6 py-6 min-h-screen transition-colors">
+    <div className="relative mx-auto max-w-7xl 2xl:max-w-[1600px] px-3 sm:px-6 lg:px-8 py-4 sm:py-6 min-h-screen transition-colors">
       {/* Subtle Ambient Glow */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden -z-10">
         <div className="absolute -top-24 left-1/4 w-96 h-96 rounded-full bg-purple-600/10 blur-[140px]" />
@@ -103,22 +103,22 @@ export default function PPTMakerPage() {
       </div>
 
       {/* Top Header + Tab Switcher */}
-      <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-white/10 pb-5">
-        <div className="flex items-start sm:items-center gap-3.5">
+      <div className="mb-6 flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b border-slate-200 dark:border-white/10 pb-5">
+        <div className="flex items-start sm:items-center gap-3.5 min-w-0 flex-1">
           <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#8b5cf6] via-[#c026d3] to-[#ec4899] p-[1px] shadow-[0_6px_22px_rgba(168,85,247,0.35)] shrink-0">
             <div className="w-full h-full rounded-[15px] bg-white dark:bg-[#0b1022] flex items-center justify-center">
               <Presentation className="w-5 h-5 text-[#a855f7]" />
             </div>
           </div>
-          <div>
-            <div className="flex items-center gap-2.5">
-              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <h1 className="text-xl sm:text-2xl lg:text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">
                 PPT{" "}
                 <span className="bg-gradient-to-r from-[#8b5cf6] via-[#d946ef] to-[#f0449b] bg-clip-text text-transparent">
                   Maker
                 </span>
               </h1>
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-purple-500/15 border border-purple-400/30 text-[10px] font-semibold text-purple-600 dark:text-purple-300 tracking-wide">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-purple-500/15 border border-purple-400/30 text-[10px] font-semibold text-purple-600 dark:text-purple-300 tracking-wide whitespace-nowrap shrink-0">
                 <Sparkles className="w-3 h-3 text-fuchsia-400 animate-pulse" />
                 AI Studio
               </span>
@@ -130,7 +130,7 @@ export default function PPTMakerPage() {
         </div>
 
         {/* Create PPT / My PPTs Tabs */}
-        <div className="inline-flex items-center rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-100/80 dark:bg-[#0d1123] p-1 self-start sm:self-auto">
+        <div className="inline-flex items-center rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-100/80 dark:bg-[#0d1123] p-1 self-start xl:self-auto shrink-0">
           <button
             type="button"
             onClick={() => {
@@ -139,25 +139,25 @@ export default function PPTMakerPage() {
               }
               setActiveTab("create");
             }}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+            className={`inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${
               activeTab === "create"
                 ? "bg-gradient-to-r from-[#8b5cf6] to-[#d946ef] !text-white shadow-md"
                 : "text-slate-600 dark:text-slate-300 hover:text-purple-700 dark:hover:text-white"
             }`}
           >
-            <Sparkles className={`w-4 h-4 ${activeTab === "create" ? "!text-white" : "text-[#8b5cf6] dark:text-purple-400"}`} />
+            <Sparkles className={`w-4 h-4 shrink-0 ${activeTab === "create" ? "!text-white" : "text-[#8b5cf6] dark:text-purple-400"}`} />
             Create PPT
           </button>
           <button
             type="button"
             onClick={() => setActiveTab("my-ppts")}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+            className={`inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${
               activeTab === "my-ppts"
                 ? "bg-gradient-to-r from-[#8b5cf6] to-[#d946ef] !text-white shadow-md"
                 : "text-slate-600 dark:text-slate-300 hover:text-purple-700 dark:hover:text-white"
             }`}
           >
-            <FolderOpen className={`w-4 h-4 ${activeTab === "my-ppts" ? "!text-white" : "text-[#8b5cf6] dark:text-purple-400"}`} />
+            <FolderOpen className={`w-4 h-4 shrink-0 ${activeTab === "my-ppts" ? "!text-white" : "text-[#8b5cf6] dark:text-purple-400"}`} />
             My PPTs
           </button>
         </div>
@@ -182,9 +182,9 @@ export default function PPTMakerPage() {
             </div>
           )}
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
             {/* Left: Prompt + Optional Controls */}
-            <div className="lg:col-span-6">
+            <div className="xl:col-span-6">
               <SimplePPTPrompt
                 prompt={prompt}
                 onPromptChange={setPrompt}
@@ -197,7 +197,7 @@ export default function PPTMakerPage() {
             </div>
 
             {/* Right: Empty / Progress Bar / Ready PPT Preview */}
-            <div className="lg:col-span-6">
+            <div className="xl:col-span-6">
               {isGenerating ? (
                 <div className="rounded-3xl border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-[#0d1123]/90 p-5 shadow-xl">
                   <div className="w-full aspect-video rounded-2xl border border-purple-500/25 bg-gradient-to-b from-[#13102b] via-[#0b0f22] to-[#070b18] p-6 flex flex-col items-center justify-center text-center relative overflow-hidden">

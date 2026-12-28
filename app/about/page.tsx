@@ -199,8 +199,8 @@ export default function AboutPage() {
 
             {/* SIDE 1: PHOTO COLUMN */}
             <div className="lg:col-span-5 w-full flex justify-center self-center">
-              <div className="relative rounded-3xl overflow-hidden border border-emerald-500/25 bg-black/60 p-2 sm:p-2.5 shadow-2xl group max-w-sm sm:max-w-md w-full">
-                <div className="relative rounded-2xl overflow-hidden aspect-[4/3] w-full bg-slate-900 shadow-inner">
+              <div className="relative rounded-3xl overflow-hidden border border-emerald-500/25 bg-gradient-to-b from-emerald-500/10 via-teal-500/5 to-transparent p-2 sm:p-2.5 shadow-2xl group max-w-sm sm:max-w-md w-full">
+                <div className="relative rounded-2xl overflow-hidden aspect-[4/3] w-full bg-slate-900/60 shadow-inner">
                   <Image
                     src="/our_mission.png"
                     alt="DhandaGrow AI Team - Our Mission"

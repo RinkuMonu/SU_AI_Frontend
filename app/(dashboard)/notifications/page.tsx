@@ -155,24 +155,24 @@ export default function BusinessNotificationsPage() {
     Boolean(url && url.trim() && url.trim() !== "/dashboard");
 
   return (
-    <div className="space-y-6 pb-10">
-      <div className="pb-4 border-b border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-2.5">
-            <Bell className="w-6 h-6 text-[#be32ff]" />
-            Notifications
+    <div className="max-w-5xl 2xl:max-w-7xl mx-auto space-y-6 pb-10">
+      <div className="pb-4 border-b border-white/10 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-2xl font-bold text-white flex flex-wrap items-center gap-2.5">
+            <Bell className="w-5 h-5 sm:w-6 sm:h-6 text-[#be32ff] shrink-0" />
+            <span>Notifications</span>
             {unreadCount > 0 && (
-              <Badge className="bg-[#f0449b] text-white border-0 text-xs">
+              <Badge className="bg-[#f0449b] text-white border-0 text-xs whitespace-nowrap shrink-0">
                 {unreadCount} Unread
               </Badge>
             )}
           </h1>
-          <p className="text-xs text-neutral-400 mt-1">
+          <p className="text-xs sm:text-sm text-neutral-400 mt-1">
             Offers, feature announcements, subscription alerts, and platform updates.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <div className="inline-flex items-center rounded-lg border border-white/10 bg-white/5 p-0.5">
             <button
               type="button"

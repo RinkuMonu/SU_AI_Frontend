@@ -1212,13 +1212,13 @@ export const PhotoshootWorkflowContainer: React.FC<PhotoshootWorkflowContainerPr
   };
 
   return (
-    <div className="space-y-5 pb-16 max-w-7xl mx-auto px-3 sm:px-6 animate-in fade-in duration-500">
+    <div className="space-y-5 pb-16 max-w-7xl 2xl:max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 animate-in fade-in duration-500">
       {/* Top Header Row with Navigation & Reset - Option 3 Visual Reference */}
       <div 
-        className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 animate-in fade-in slide-in-from-top-4 duration-500"
+        className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-2 animate-in fade-in slide-in-from-top-4 duration-500"
       >
-        <div className="animate-in fade-in slide-in-from-left-4 duration-600">
-          <div className="flex items-center gap-3 flex-wrap">
+        <div className="min-w-0 flex-1 animate-in fade-in slide-in-from-left-4 duration-600">
+          <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap">
             <span className="w-10 h-10 rounded-2xl flex items-center justify-center bg-purple-100 text-purple-700 border border-purple-200 dark:bg-purple-950/70 dark:text-purple-200 dark:border-purple-500/40 shadow-sm shrink-0 transition-transform duration-300 hover:scale-110 hover:shadow-purple-500/30 hover:shadow-lg">
               {isAvatarMode ? <UserCheck className="w-5 h-5 text-purple-700 dark:text-purple-200" /> : <Box className="w-5 h-5 text-purple-700 dark:text-purple-200" />}
             </span>
@@ -1226,12 +1226,12 @@ export const PhotoshootWorkflowContainer: React.FC<PhotoshootWorkflowContainerPr
               {isAvatarMode ? "AI Avatar Photoshoot" : "AI Product Photography"}
             </h1>
 
-            <span className="px-3.5 py-1 rounded-full text-[10px] sm:text-[11px] font-medium uppercase tracking-wider bg-purple-100 text-purple-700 border border-purple-200 dark:bg-purple-950/80 dark:text-purple-200 dark:border-purple-500/40 shadow-sm animate-in fade-in slide-in-from-right-2 duration-700" style={{ animationDelay: "150ms" }}>
+            <span className="px-3.5 py-1 rounded-full text-[10px] sm:text-[11px] font-medium uppercase tracking-wider whitespace-nowrap shrink-0 bg-purple-100 text-purple-700 border border-purple-200 dark:bg-purple-950/80 dark:text-purple-200 dark:border-purple-500/40 shadow-sm animate-in fade-in slide-in-from-right-2 duration-700" style={{ animationDelay: "150ms" }}>
               {isAvatarMode ? "AVATAR STUDIO" : "PRODUCT STUDIO"}
             </span>
           </div>
 
-          <p className="mt-1 text-xs sm:text-sm text-text-muted animate-in fade-in duration-700" style={{ animationDelay: "200ms" }}>
+          <p className="mt-1.5 text-xs sm:text-sm text-text-muted animate-in fade-in duration-700" style={{ animationDelay: "200ms" }}>
             {isAvatarMode
               ? "Create studio-quality model photoshoots showcasing your apparel and jewelry with diverse AI fashion models."
               : "Create professional, high-converting product photos for your products using AI."}
@@ -1239,13 +1239,13 @@ export const PhotoshootWorkflowContainer: React.FC<PhotoshootWorkflowContainerPr
         </div>
 
         {/* Action Buttons: View Gallery & Reset Studio */}
-        <div className="flex items-center gap-3 self-start sm:self-auto shrink-0 animate-in fade-in slide-in-from-right-4 duration-600" style={{ animationDelay: "100ms" }}>
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 self-start xl:self-auto shrink-0 animate-in fade-in slide-in-from-right-4 duration-600" style={{ animationDelay: "100ms" }}>
           {/* My Gallery Button */}
           <button
             type="button"
             onClick={() => setActiveView(activeView === "gallery" ? "studio" : "gallery")}
             style={{ backgroundColor: "#081226" }}
-            className={`relative overflow-hidden px-6 sm:px-7 py-2.5 rounded-full border text-xs sm:text-sm font-normal flex items-center justify-center gap-2 transition-all duration-300 cursor-pointer shadow-md min-w-[130px] whitespace-nowrap
+            className={`relative overflow-hidden px-4 sm:px-6 py-2 sm:py-2.5 rounded-full border text-xs sm:text-sm font-normal flex items-center justify-center gap-2 transition-all duration-300 cursor-pointer shadow-md sm:min-w-[130px] whitespace-nowrap
               hover:scale-[1.05] hover:-translate-y-0.5 active:scale-[0.97] active:translate-y-0 group
               ${activeView === "gallery"
                 ? "border-[#8b5cf6] text-purple-100 shadow-[0_0_16px_rgba(139,92,246,0.3)] hover:shadow-[0_0_24px_rgba(139,92,246,0.5)]"
@@ -1264,7 +1264,7 @@ export const PhotoshootWorkflowContainer: React.FC<PhotoshootWorkflowContainerPr
               type="button"
               onClick={handleResetCurrentStudio}
               style={{ backgroundColor: "#081226" }}
-              className="relative overflow-hidden px-6 sm:px-7 py-2.5 rounded-full border border-[#26314c] text-slate-200 text-xs sm:text-sm font-normal flex items-center justify-center gap-2 transition-all duration-300 cursor-pointer shadow-md min-w-[110px] whitespace-nowrap
+              className="relative overflow-hidden px-4 sm:px-6 py-2 sm:py-2.5 rounded-full border border-[#26314c] text-slate-200 text-xs sm:text-sm font-normal flex items-center justify-center gap-2 transition-all duration-300 cursor-pointer shadow-md sm:min-w-[110px] whitespace-nowrap
                 hover:border-purple-500/40 hover:text-white hover:scale-[1.05] hover:-translate-y-0.5 hover:shadow-[0_4px_20px_rgba(139,92,246,0.15)]
                 active:scale-[0.97] active:translate-y-0 group"
               title="Reset current studio workflow"

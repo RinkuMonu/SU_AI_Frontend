@@ -26,7 +26,7 @@ function ContentStudioContent() {
 
   const initialType = typeParam === 'reel' ? 'Reel Script' : typeParam === 'post' ? 'Instagram Post' : 'Instagram Post';
 
-  const handleGenerate = async (data: GenerateContentRequest) => {
+  const handleGenerate = async (data: GenerateContentRequest): Promise<boolean> => {
     setIsLoading(true);
     setHasInsufficientCredits(false);
     setErrorMessage(null);
@@ -45,21 +45,26 @@ function ContentStudioContent() {
         status: "Draft",
         actionUrl: "/content",
       });
+      return true;
     } catch (error: any) {
-      console.error("Failed to generate content:", error);
       const errMsg = (error?.message || error?.response?.data?.detail || "").toString();
-      if (
+      const isCreditOrLimitError =
         error?.response?.status === 402 ||
         error?.response?.status === 403 ||
         errMsg.toLowerCase().includes("credit") ||
+        errMsg.includes("INSUFFICIENT_CREDITS") ||
         errMsg.includes("USAGE_LIMIT_REACHED") ||
         errMsg.toLowerCase().includes("monthly limit") ||
-        errMsg.toLowerCase().includes("limit of")
-      ) {
+        errMsg.toLowerCase().includes("limit of");
+
+      if (isCreditOrLimitError) {
+        console.warn("Content generation blocked due to credits/limit:", errMsg);
         setHasInsufficientCredits(true);
       } else {
+        console.error("Failed to generate content:", error);
         setErrorMessage(error?.response?.data?.detail || error?.message || "Failed to generate content. Please try again.");
       }
+      return false;
     } finally {
       setIsLoading(false);
     }
@@ -85,7 +90,7 @@ function ContentStudioContent() {
   };
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-500 pb-12 max-w-7xl mx-auto px-2 sm:px-4">
+    <div className="space-y-5 sm:space-y-6 animate-in fade-in duration-500 pb-12 max-w-7xl 2xl:max-w-[1520px] min-[1920px]:max-w-[1760px] mx-auto px-2 min-[375px]:px-3 sm:px-4 lg:px-6 w-full">
       {/* Top Page Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-border/80 pb-5">
         <div className="flex items-center gap-3.5">
@@ -123,30 +128,30 @@ function ContentStudioContent() {
 
       {hasInsufficientCredits && <InsufficientCreditsAlert />}
 
-      {/* Main Grid: Form (Left) & Result Preview (Right) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
-        {/* Left Column: Product-based Generator Form (7 cols) */}
-        <div className="lg:col-span-7 w-full space-y-6">
-          <ContentGenerator 
-            initialType={initialType} 
-            initialProductId={productIdParam || ''} 
-            onGenerate={handleGenerate} 
-            isLoading={isLoading} 
-          />
-        </div>
+      {/* Main Content: Full-width Step-by-Step Generator, or 2-column when result is generated */}
+      {generatedContent ? (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 xl:gap-8 items-start">
+          {/* Left Column: Product-based Generator Form (7 cols) */}
+          <div className="lg:col-span-7 w-full space-y-6">
+            <ContentGenerator 
+              initialType={initialType} 
+              initialProductId={productIdParam || ''} 
+              onGenerate={handleGenerate} 
+              isLoading={isLoading} 
+            />
+          </div>
 
-        {/* Right Column: Live Result Preview & Actions (5 cols) */}
-        <div className="lg:col-span-5 w-full lg:sticky lg:top-6 space-y-4">
-          {generatedContent ? (
+          {/* Right Column: Generated Content Preview & Actions (5 cols) */}
+          <div className="lg:col-span-5 w-full lg:sticky lg:top-6 space-y-4">
             <div className="animate-in fade-in slide-in-from-right-4 duration-300">
               <ContentPreview 
                 content={generatedContent} 
                 isGenerating={isLoading}
                 onRegenerate={async () => {
                   if (lastRequest) {
-                    await handleGenerate(lastRequest);
+                    return await handleGenerate(lastRequest);
                   } else if (generatedContent) {
-                    await handleGenerate({
+                    return await handleGenerate({
                       type: generatedContent.type,
                       platform: generatedContent.platform,
                       language: generatedContent.language,
@@ -158,41 +163,23 @@ function ContentStudioContent() {
                       additionalInstructions: generatedContent.additionalInstructions,
                     });
                   }
+                  return false;
                 }} 
                 onSave={handleSave} 
               />
             </div>
-          ) : (
-            /* Live Preview Placeholder Outline */
-            <div className="rounded-2xl bg-white dark:bg-surface/60 border border-slate-300 dark:border-border border-dashed p-6 sm:p-8 text-center text-slate-600 dark:text-text-muted min-h-[460px] flex flex-col justify-center items-center shadow-sm">
-              <div className="w-12 h-12 rounded-2xl bg-purple-100 dark:bg-brand-purple/10 border border-purple-200 dark:border-brand-purple/20 flex items-center justify-center text-brand-purple mb-3">
-                <Sparkles className="w-6 h-6" />
-              </div>
-              <h3 className="text-base font-bold text-slate-900 dark:text-white mb-1">
-                Live Content Preview
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-text-muted max-w-xs leading-relaxed mb-6">
-                Your generated post, captions, hashtags, and visual mockup will appear here ready to edit, save, copy, and download.
-              </p>
-
-              {/* Sample Card Outline */}
-              <div className="w-full max-w-xs rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-border/80 p-3.5 text-left space-y-2.5 dark:opacity-75">
-                <div className="flex items-center gap-2">
-                  <div className="w-6 h-6 rounded-full bg-slate-300 dark:bg-slate-700" />
-                  <div className="h-3 w-28 bg-slate-300 dark:bg-slate-700 rounded" />
-                </div>
-                <div className="h-2.5 w-full bg-slate-200 dark:bg-slate-700/80 rounded" />
-                <div className="h-2.5 w-4/5 bg-slate-200 dark:bg-slate-700/80 rounded" />
-                <div className="h-2.5 w-2/3 bg-slate-200 dark:bg-slate-700/80 rounded" />
-                <div className="pt-2 flex gap-1.5">
-                  <div className="h-4 w-12 bg-purple-200/80 dark:bg-brand-purple/25 rounded" />
-                  <div className="h-4 w-12 bg-purple-200/80 dark:bg-brand-purple/25 rounded" />
-                </div>
-              </div>
-            </div>
-          )}
+          </div>
         </div>
-      </div>
+      ) : (
+        <div className="w-full space-y-6">
+          <ContentGenerator 
+            initialType={initialType} 
+            initialProductId={productIdParam || ''} 
+            onGenerate={handleGenerate} 
+            isLoading={isLoading} 
+          />
+        </div>
+      )}
 
       <CornerDialog
         open={!!errorMessage}

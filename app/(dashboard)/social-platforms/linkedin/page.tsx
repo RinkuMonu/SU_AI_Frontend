@@ -221,36 +221,36 @@ export default function LinkedinIntegrationPage() {
   return (
     <div 
       style={{ backgroundColor: "#081226" }} 
-      className="-my-6 -mx-4 sm:-mx-6 md:-mx-8 px-4 sm:px-6 md:px-8 py-6 min-h-[calc(100vh-64px)] animate-in fade-in duration-300 font-sans"
+      className="-my-6 -mx-4 sm:-mx-6 md:-mx-8 px-3 sm:px-6 md:px-8 py-4 sm:py-6 min-h-[calc(100vh-64px)] animate-in fade-in duration-300 font-sans"
     >
-      <div className="max-w-4xl mx-auto w-full space-y-6 pb-12">
+      <div className="max-w-4xl 2xl:max-w-6xl mx-auto w-full space-y-6 pb-12">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#1e2a4a]">
-          <div className="flex items-center gap-3.5">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#1e2a4a]">
+          <div className="flex items-start sm:items-center gap-3.5 min-w-0">
             <div 
               style={{ backgroundColor: "#081226" }} 
-              className="w-14 h-14 rounded-2xl border border-[#1e2a4a] flex items-center justify-center shrink-0 shadow-lg"
+              className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl border border-[#1e2a4a] flex items-center justify-center shrink-0 shadow-lg"
             >
-              <LinkedinIcon className="w-10 h-10 shrink-0 drop-shadow-md" />
+              <LinkedinIcon className="w-8 h-8 sm:w-10 sm:h-10 shrink-0 drop-shadow-md" />
             </div>
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-normal tracking-wide text-white">LinkedIn Integration</h1>
-              <p className="text-slate-400 text-sm mt-1 font-normal tracking-wide">
+            <div className="min-w-0">
+              <h1 className="text-xl sm:text-2xl lg:text-3xl font-normal tracking-wide text-white">LinkedIn Integration</h1>
+              <p className="text-slate-400 text-xs sm:text-sm mt-1 font-normal tracking-wide">
                 Connect your personal profile or company page to auto-publish AI posts &amp; articles.
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 self-start sm:self-auto">
+          <div className="flex items-center gap-2 self-start md:self-auto shrink-0">
             {isLoadingData ? (
               <Loader2 className="h-4 w-4 text-slate-400 animate-spin" />
             ) : isConnected ? (
-              <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-normal bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shadow-sm">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-normal bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 shadow-sm whitespace-nowrap">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                 Connected
               </span>
             ) : (
-              <span className="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-normal bg-[#1c2333] border border-[#2a354c] text-slate-300">
+              <span className="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-normal bg-[#1c2333] border border-[#2a354c] text-slate-300 whitespace-nowrap">
                 Not Connected
               </span>
             )}
@@ -293,26 +293,26 @@ export default function LinkedinIntegrationPage() {
           </CardHeader>
 
           <CardContent className="p-5 sm:p-6">
-            <div className="p-4 sm:p-5 rounded-xl bg-[#081226] border border-[#1e2a4a] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="space-y-1">
+            <div className="p-4 sm:p-5 rounded-xl bg-[#081226] border border-[#1e2a4a] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div className="space-y-1.5 min-w-0 flex-1">
                 <div className="text-sm sm:text-base font-normal text-white flex items-center gap-2.5 tracking-wide">
                   <LinkedinIcon className="w-8.5 h-8.5 sm:w-9 sm:h-9 shrink-0 drop-shadow-sm" />
-                  {isConnected ? "Account Connected" : "Connect LinkedIn with 1-Click"}
+                  <span>{isConnected ? "Account Connected" : "Connect LinkedIn with 1-Click"}</span>
                 </div>
-                <p className="text-xs sm:text-sm text-slate-400 font-normal mt-0.5">
+                <p className="text-xs sm:text-sm text-slate-400 font-normal">
                   {isConnected
                     ? `Active Author ID: ${authorId}`
                     : "Sign in with LinkedIn to authorize automatic post publishing."}
                 </p>
               </div>
 
-              <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
+              <div className="flex items-center gap-2 w-full lg:w-auto shrink-0">
                 {isConnected ? (
                   <Button
                     onClick={handleDisconnect}
                     disabled={isDisconnecting}
                     variant="outline"
-                    className="border-red-500/30 bg-red-500/10 text-red-400 hover:bg-red-500/20 text-xs sm:text-sm h-9 px-4 rounded-xl cursor-pointer"
+                    className="w-full lg:w-auto border-red-500/30 bg-red-500/10 text-red-400 hover:bg-red-500/20 text-xs sm:text-sm h-9 px-4 rounded-xl cursor-pointer"
                   >
                     {isDisconnecting ? (
                       <><Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> Disconnecting...</>
@@ -324,7 +324,7 @@ export default function LinkedinIntegrationPage() {
                   <Button
                     onClick={handleOAuthConnect}
                     disabled={isConnecting}
-                    className="w-full sm:w-auto justify-center bg-[#0A66C2] hover:bg-[#004182] text-white text-xs sm:text-sm h-10 px-4 font-normal rounded-xl transition-all shadow-md cursor-pointer flex items-center gap-2"
+                    className="w-full lg:w-auto justify-center bg-[#0A66C2] hover:bg-[#004182] text-white text-xs sm:text-sm h-10 px-4 font-normal rounded-xl transition-all shadow-md cursor-pointer flex items-center gap-2 whitespace-nowrap"
                   >
                     {isConnecting ? (
                       <><Loader2 className="mr-1.5 h-4 w-4 animate-spin" /> Connecting...</>
@@ -344,14 +344,14 @@ export default function LinkedinIntegrationPage() {
         {/* Advanced / Manual Credentials Card */}
         <Card className="bg-[#0c1630] border-[#1e2a4a] shadow-lg rounded-2xl overflow-hidden">
           <CardHeader className="py-4 px-5 sm:px-6 border-b border-[#1e2a4a]/60">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col gap-1.5">
               <div className="flex items-center gap-3">
                 <LinkedinIcon className="w-9 h-9 sm:w-10 sm:h-10 shrink-0 drop-shadow-sm" />
                 <CardTitle className="text-white text-lg sm:text-xl font-normal tracking-wide">
                   Advanced: Manual Credentials
                 </CardTitle>
               </div>
-              <CardDescription className="text-xs sm:text-sm text-slate-400 font-normal mt-1">
+              <CardDescription className="text-xs sm:text-sm text-slate-400 font-normal">
                 Optionally specify a custom LinkedIn Author URN or long-lived Token.
               </CardDescription>
             </div>

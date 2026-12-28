@@ -35,8 +35,11 @@ import {
   Megaphone,
   Layers,
   IndianRupee,
-  Plus
+  Plus,
+  ArrowLeft,
+  ArrowRight
 } from 'lucide-react';
+import { ContentStepper, ContentWizardStep } from '@/components/content/ContentStepper';
 import { GenerateContentRequest } from '@/types/content';
 import { getProducts } from '@/services/product.service';
 import { BrandKitToggleCard } from '@/components/brand/BrandKitToggleCard';
@@ -163,6 +166,71 @@ export function ContentGenerator({ initialType, initialProductId, onGenerate, is
   // Form Validation & Feedback
   const [validationError, setValidationError] = useState<string | null>(null);
 
+  // Step-by-step Wizard State
+  const [currentStep, setCurrentStep] = useState<ContentWizardStep>(1);
+  const [highestStepReached, setHighestStepReached] = useState<number>(1);
+
+  const goToStep = (step: ContentWizardStep) => {
+    setValidationError(null);
+    setCurrentStep(step);
+    setHighestStepReached((prev) => Math.max(prev, step));
+  };
+
+  const canNavigateToStep = (targetStep: ContentWizardStep): boolean => {
+    if (targetStep === 1) return true;
+    // Lock remaining steps until at least one product photo is uploaded
+    if (uploadedImages.length === 0) return false;
+    if (targetStep <= currentStep || targetStep <= highestStepReached) return true;
+    if (targetStep === currentStep + 1) {
+      if (currentStep === 2) {
+        return Boolean(productName.trim() || productDescription.trim() || uploadedImages.length > 0);
+      }
+      return true;
+    }
+    return false;
+  };
+
+  const handleNextFromStep1 = () => {
+    if (uploadedImages.length === 0) {
+      setValidationError("Please upload at least one product photo before proceeding to the next step.");
+      return;
+    }
+    goToStep(2);
+  };
+
+  const handleNextFromStep2 = () => {
+    if (!productName.trim() && !productDescription.trim() && uploadedImages.length === 0) {
+      setValidationError("Please provide a Product Name, Description, or upload at least one product photo.");
+      return;
+    }
+    goToStep(3);
+  };
+
+  const handleNextFromStep3 = () => {
+    goToStep(4);
+  };
+
+  const handleResetWizard = () => {
+    setValidationError(null);
+    setCurrentStep(1);
+    setHighestStepReached(1);
+    setSelectedType(initialType || "Instagram Post");
+    setPlatform("Instagram");
+    setLanguage("English");
+    setManualTone("Professional");
+    setProductName("");
+    setProductDescription("");
+    setFeatures("");
+    setPrice("");
+    setTargetAudience("");
+    setCampaignObjective("product_promotion");
+    setCallToAction("");
+    setAdditionalInstructions("");
+    setUploadedImages([]);
+    setSelectedCatalogId("");
+    setShowCatalogSelector(false);
+  };
+
   const fileInputRef = useRef<HTMLInputElement>(null);
   const replaceInputRef = useRef<HTMLInputElement>(null);
 
@@ -282,7 +350,13 @@ export function ContentGenerator({ initialType, initialProductId, onGenerate, is
   };
 
   const removeImage = (index: number) => {
-    setUploadedImages(prev => prev.filter((_, i) => i !== index));
+    setUploadedImages(prev => {
+      const next = prev.filter((_, i) => i !== index);
+      if (next.length === 0) {
+        setHighestStepReached(1);
+      }
+      return next;
+    });
   };
 
   const startReplaceImage = (index: number) => {
@@ -334,6 +408,12 @@ export function ContentGenerator({ initialType, initialProductId, onGenerate, is
   // Submission validation
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (currentStep !== 4) {
+      if (currentStep === 1) handleNextFromStep1();
+      else if (currentStep === 2) handleNextFromStep2();
+      else if (currentStep === 3) handleNextFromStep3();
+      return;
+    }
     setValidationError(null);
 
     // Ensure user provided either a product name, description, or at least one image
@@ -397,9 +477,20 @@ export function ContentGenerator({ initialType, initialProductId, onGenerate, is
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-purple/10 border border-brand-purple/20 text-brand-purple text-[11px] font-normal whitespace-nowrap shrink-0 self-start sm:self-auto">
-              <Sparkles className="w-3 h-3 animate-pulse shrink-0" />
-              <span>AI Copywriter &amp; Visuals</span>
+            <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-brand-purple/10 border border-brand-purple/20 text-brand-purple text-[11px] font-normal whitespace-nowrap shrink-0">
+                <Sparkles className="w-3 h-3 animate-pulse shrink-0" />
+                <span>AI Copywriter &amp; Visuals</span>
+              </div>
+              <button
+                type="button"
+                onClick={handleResetWizard}
+                title="Reset workflow"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-border/80 bg-surface hover:border-brand-purple/50 text-text-muted hover:text-white text-[11px] font-normal transition-all cursor-pointer shrink-0"
+              >
+                <RefreshCw className="w-3 h-3" />
+                <span>Reset</span>
+              </button>
             </div>
           </div>
         </CardHeader>
@@ -436,11 +527,19 @@ export function ContentGenerator({ initialType, initialProductId, onGenerate, is
         </CardContent>
       </Card>
 
+      {/* Step-by-Step Progress Stepper */}
+      <ContentStepper
+        currentStep={currentStep}
+        onStepClick={(s) => goToStep(s)}
+        canNavigateToStep={canNavigateToStep}
+      />
+
       <form onSubmit={handleSubmit} className="space-y-5">
         {/* ══════════════════════════════════════════
             BOX 2 (STEP 1): Product Photos & Uploads
            ══════════════════════════════════════════ */}
-        <Card className="border border-border/80 bg-surface/90 backdrop-blur-xl shadow-lg rounded-2xl relative overflow-hidden transition-all">
+        {currentStep === 1 && (
+        <Card className="border border-border/80 bg-surface/90 backdrop-blur-xl shadow-lg rounded-2xl relative overflow-hidden transition-all animate-in fade-in slide-in-from-bottom-4 duration-300">
           <CardContent className="p-4 sm:p-5 space-y-3.5">
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
               <div className="min-w-0 flex-1">
@@ -591,13 +690,34 @@ export function ContentGenerator({ initialType, initialProductId, onGenerate, is
                 ))}
               </div>
             )}
+            {/* Step 1 Navigation */}
+            <div className="pt-3 border-t border-border/60 flex flex-col-reverse min-[425px]:flex-row items-stretch min-[425px]:items-center justify-between gap-2.5 sm:gap-3">
+              {uploadedImages.length === 0 ? (
+                <span className="text-[11px] text-text-muted text-center min-[425px]:text-left">
+                  Upload at least 1 product photo to unlock the next steps.
+                </span>
+              ) : (
+                <span className="hidden min-[425px]:inline" />
+              )}
+              <Button
+                type="button"
+                onClick={handleNextFromStep1}
+                disabled={uploadedImages.length === 0 || isUploading}
+                className="h-10 px-5 bg-brand-gradient hover:opacity-95 text-white font-semibold text-xs rounded-xl shadow-lg shadow-brand-purple/20 transition-all cursor-pointer inline-flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <span>Next: Product Details</span>
+                <ArrowRight className="w-4 h-4" />
+              </Button>
+            </div>
           </CardContent>
         </Card>
+        )}
 
         {/* ══════════════════════════════════════════
             BOX 3 (STEP 2): Product Information
            ══════════════════════════════════════════ */}
-        <Card className="border border-border/80 bg-surface/90 backdrop-blur-xl shadow-lg rounded-2xl relative overflow-hidden transition-all">
+        {currentStep === 2 && (
+        <Card className="border border-border/80 bg-surface/90 backdrop-blur-xl shadow-lg rounded-2xl relative overflow-hidden transition-all animate-in fade-in slide-in-from-bottom-4 duration-300">
           <CardContent className="p-3.5 sm:p-4 space-y-3">
             <Label className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
               <span className="w-5 h-5 rounded-full bg-brand-purple/20 text-brand-purple text-xs font-bold flex items-center justify-center shrink-0">2</span>
@@ -740,13 +860,35 @@ export function ContentGenerator({ initialType, initialProductId, onGenerate, is
                 </div>
               </div>
             </div>
+            {/* Step 2 Navigation */}
+            <div className="pt-3 border-t border-border/60 flex items-center justify-between gap-3">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => goToStep(1)}
+                className="h-10 px-4 rounded-xl border-border bg-surface hover:bg-surface-elevated text-slate-200 hover:text-white text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Back</span>
+              </Button>
+              <Button
+                type="button"
+                onClick={handleNextFromStep2}
+                className="h-10 px-5 bg-brand-gradient hover:opacity-95 text-white font-semibold text-xs rounded-xl shadow-lg shadow-brand-purple/20 transition-all cursor-pointer inline-flex items-center gap-2"
+              >
+                <span>Next: Content Type</span>
+                <ArrowRight className="w-4 h-4" />
+              </Button>
+            </div>
           </CardContent>
         </Card>
+        )}
 
         {/* ══════════════════════════════════════════
             BOX 4 (STEP 3): Content Type Selection
            ══════════════════════════════════════════ */}
-        <Card className="border border-border/80 bg-surface/90 backdrop-blur-xl shadow-lg rounded-2xl relative overflow-hidden transition-all">
+        {currentStep === 3 && (
+        <Card className="border border-border/80 bg-surface/90 backdrop-blur-xl shadow-lg rounded-2xl relative overflow-hidden transition-all animate-in fade-in slide-in-from-bottom-4 duration-300">
           <CardContent className="p-4 sm:p-5 space-y-3">
             <div className="flex items-center justify-between">
               <Label className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
@@ -756,7 +898,7 @@ export function ContentGenerator({ initialType, initialProductId, onGenerate, is
               <span className="text-[11px] text-text-muted">Choose your desired output format</span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-1 min-[425px]:grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-3">
               {CONTENT_TYPES.map((type) => {
                 const Icon = type.icon;
                 const isSelected = selectedType === type.id;
@@ -792,13 +934,35 @@ export function ContentGenerator({ initialType, initialProductId, onGenerate, is
                 );
               })}
             </div>
+            {/* Step 3 Navigation */}
+            <div className="pt-3 border-t border-border/60 flex items-center justify-between gap-3">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => goToStep(2)}
+                className="h-10 px-4 rounded-xl border-border bg-surface hover:bg-surface-elevated text-slate-200 hover:text-white text-xs font-semibold cursor-pointer inline-flex items-center gap-1.5"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Back</span>
+              </Button>
+              <Button
+                type="button"
+                onClick={handleNextFromStep3}
+                className="h-10 px-5 bg-brand-gradient hover:opacity-95 text-white font-semibold text-xs rounded-xl shadow-lg shadow-brand-purple/20 transition-all cursor-pointer inline-flex items-center gap-2"
+              >
+                <span>Next: Platform &amp; Generate</span>
+                <ArrowRight className="w-4 h-4" />
+              </Button>
+            </div>
           </CardContent>
         </Card>
+        )}
 
         {/* ══════════════════════════════════════════
             BOX 5 (STEP 4): Platform, Language & Tone
            ══════════════════════════════════════════ */}
-        <Card className="border border-border/80 bg-surface/90 backdrop-blur-xl shadow-lg rounded-2xl relative overflow-hidden transition-all">
+        {currentStep === 4 && (
+        <Card className="border border-border/80 bg-surface/90 backdrop-blur-xl shadow-lg rounded-2xl relative overflow-hidden transition-all animate-in fade-in slide-in-from-bottom-4 duration-300">
           <CardContent className="p-4 sm:p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <Label className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
@@ -935,12 +1099,22 @@ export function ContentGenerator({ initialType, initialProductId, onGenerate, is
                 
               </div>
             </div>
-            {/* Generate Button */}
-            <div className="pt-3 border-t border-border/60">
+            {/* Step 4 Navigation & Generate Button */}
+            <div className="pt-3 border-t border-border/60 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-3">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => goToStep(3)}
+                className="h-12 px-5 rounded-xl border-border bg-surface hover:bg-surface-elevated text-slate-200 hover:text-white text-xs font-semibold cursor-pointer inline-flex items-center justify-center gap-1.5 shrink-0"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>Back</span>
+              </Button>
+
               <Button
                 type="submit"
                 disabled={isLoading || (!productName.trim() && !productDescription.trim() && uploadedImages.length === 0)}
-                className="w-full h-13 bg-brand-gradient hover:opacity-95 text-white font-bold text-sm rounded-xl shadow-xl shadow-brand-purple/20 transition-all duration-200 cursor-pointer disabled:opacity-50"
+                className="flex-1 h-12 bg-brand-gradient hover:opacity-95 text-white font-bold text-sm rounded-xl shadow-xl shadow-brand-purple/20 transition-all duration-200 cursor-pointer disabled:opacity-50"
               >
                 {isLoading ? (
                   <>
@@ -960,6 +1134,7 @@ export function ContentGenerator({ initialType, initialProductId, onGenerate, is
             </div>
           </CardContent>
         </Card>
+        )}
       </form>
     </div>
   );

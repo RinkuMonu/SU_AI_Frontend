@@ -655,13 +655,14 @@ export default function AIAdsPage() {
                   </div>
 
                   {/* Headline & Copy Button */}
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
+                  <div className="flex items-center justify-between gap-2 flex-wrap mb-2">
+                    <span className="text-[11px] sm:text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider">
                       Ad Headline &amp; Body Copy
                     </span>
                     <button
+                      type="button"
                       onClick={handleCopyAdCopy}
-                      className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 px-3 py-1 rounded-lg transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-emerald-400 bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 px-3 py-1.5 rounded-lg transition-colors cursor-pointer whitespace-nowrap shrink-0"
                     >
                       {copiedText ? (
                         <>
@@ -695,19 +696,22 @@ export default function AIAdsPage() {
                 </div>
 
                 {/* Direct Action Hub */}
-                <div className="mt-5 pt-4 border-t border-slate-200 dark:border-white/10 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                <div className="mt-5 pt-4 border-t border-slate-200 dark:border-white/10 flex flex-wrap items-stretch gap-2.5">
                   <button
+                    type="button"
                     onClick={handleShareSocial}
-                    className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold text-xs shadow-md shadow-emerald-600/20 hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                    className="flex-1 min-w-[170px] inline-flex items-center justify-center gap-2 min-h-[44px] py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-md shadow-emerald-600/20 active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
                   >
-                    <MessageCircle className="w-4 h-4" />
-                    Share Offer to Social Media
+                    <MessageCircle className="w-4 h-4 shrink-0" />
+                    <span>Share Offer to Social Media</span>
                   </button>
 
-                  <Link href="/login/user" className="w-full sm:w-auto">
-                    <Button size="default" className="h-11 w-full bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-600 hover:to-cyan-600 text-slate-950 font-bold rounded-xl text-xs shadow-md shadow-emerald-500/20 hover:scale-105 active:scale-95 transition-all cursor-pointer">
-                      Launch Full Ad Studio &rarr;
-                    </Button>
+                  <Link
+                    href="/login/user"
+                    className="flex-1 min-w-[170px] inline-flex items-center justify-center gap-1.5 min-h-[44px] py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-600 hover:to-cyan-600 text-slate-950 font-bold text-xs shadow-md shadow-emerald-500/20 active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap"
+                  >
+                    <span>Launch Full Ad Studio</span>
+                    <span aria-hidden="true">&rarr;</span>
                   </Link>
                 </div>
 

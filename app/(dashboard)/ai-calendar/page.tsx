@@ -683,7 +683,7 @@ export default function AICalendarPage() {
   };
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-500 pb-16">
+    <div className="space-y-5 sm:space-y-6 animate-in fade-in duration-500 pb-16 max-w-full 2xl:max-w-[1800px] min-[1920px]:max-w-[2100px] mx-auto w-full">
       {/* Toast Notification */}
       {toastMessage && (
         <div
@@ -716,7 +716,7 @@ export default function AICalendarPage() {
             </div>
           </div>
           <div>
-            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight whitespace-nowrap">
+            <h1 className="text-xl min-[375px]:text-2xl sm:text-3xl font-semibold tracking-tight leading-tight">
               <span className="text-white">Calendar &amp; </span>
               <span
                 className="font-semibold bg-clip-text text-transparent animate-in fade-in slide-in-from-right-2 duration-700"
@@ -748,12 +748,12 @@ export default function AICalendarPage() {
               <button
                 type="button"
                 onClick={() => setIsCalendarOpen(!isCalendarOpen)}
-                className="inline-flex items-center gap-3 px-6 py-3 sm:px-7 sm:py-3.5 rounded-full bg-[#1c2237] border border-white/10 hover:border-purple-500/40 hover:bg-[#242a42] text-white text-sm sm:text-base font-normal transition-all duration-300 cursor-pointer shadow-sm hover:shadow-lg hover:shadow-purple-500/10 group hover:scale-[1.02]"
+                className="inline-flex items-center gap-2 sm:gap-3 px-4 py-2.5 sm:px-7 sm:py-3.5 rounded-full bg-[#1c2237] border border-white/10 hover:border-purple-500/40 hover:bg-[#242a42] text-white text-xs sm:text-base font-normal transition-all duration-300 cursor-pointer shadow-sm hover:shadow-lg hover:shadow-purple-500/10 group hover:scale-[1.02]"
                 title={isCalendarOpen ? "Collapse Calendar" : "Expand Full Calendar"}
               >
-                <CalendarDays className="w-5 h-5 text-slate-300 group-hover:text-purple-300 transition-all duration-300 group-hover:scale-110" />
-                <span>{currentDate.toLocaleDateString("en-US", { month: "long", year: "numeric" })}</span>
-                <ChevronDown className={`w-4.5 h-4.5 text-slate-400 transition-all duration-300 ${isCalendarOpen ? "rotate-180 text-purple-300" : "group-hover:translate-y-0.5"}`} />
+                <CalendarDays className="w-4 h-4 sm:w-5 sm:h-5 text-slate-300 group-hover:text-purple-300 transition-all duration-300 group-hover:scale-110 shrink-0" />
+                <span className="whitespace-nowrap">{currentDate.toLocaleDateString("en-US", { month: "long", year: "numeric" })}</span>
+                <ChevronDown className={`w-4 h-4 sm:w-4.5 sm:h-4.5 text-slate-400 transition-all duration-300 shrink-0 ${isCalendarOpen ? "rotate-180 text-purple-300" : "group-hover:translate-y-0.5"}`} />
               </button>
 
               {/* Month & Year Selection Popup */}
@@ -803,7 +803,7 @@ export default function AICalendarPage() {
             </div>
 
             {/* Quick Prev / Next & Today buttons */}
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
                 onClick={handlePrevMonth}
@@ -949,7 +949,7 @@ export default function AICalendarPage() {
         </div>
 
         {/* 2. Content Tabs Bar: All | Scheduled | Published | Draft (matching Image 2 gradient & dark bottom) */}
-        <div className="rounded-2xl bg-[#121628] border border-white/10 p-1.5 flex items-center justify-between gap-1.5">
+        <div className="rounded-2xl bg-[#121628] border border-white/10 p-1.5 grid grid-cols-2 min-[425px]:flex min-[425px]:items-center min-[425px]:justify-between gap-1.5">
           {(["all", "scheduled", "published", "draft"] as const).map((tabKey) => {
             const isActive = activeContentTab === tabKey;
             const labelMap: Record<string, string> = {
@@ -985,7 +985,7 @@ export default function AICalendarPage() {
         {/* 3. Dynamic Top Banner for Selected Tab */}
         {activeContentTab === "all" && (
           // Image 1 Banner: AI Suggests
-          <div className="rounded-2xl p-4 sm:p-4.5 bg-gradient-to-r from-[#21183c] via-[#1c1834] to-[#12162a] border border-purple-500/20 flex items-center justify-between gap-4 shadow-lg animate-in fade-in slide-in-from-top-2 duration-500">
+          <div className="rounded-2xl p-4 sm:p-4.5 bg-gradient-to-r from-[#21183c] via-[#1c1834] to-[#12162a] border border-purple-500/20 flex flex-col min-[425px]:flex-row min-[425px]:items-center justify-between gap-3 sm:gap-4 shadow-lg animate-in fade-in slide-in-from-top-2 duration-500">
             <div className="flex items-center gap-3">
               <div className="p-2.5 rounded-xl bg-purple-500/20 text-[#be32ff] animate-pulse">
                 <Sparkles className="w-5 h-5" />
@@ -1040,7 +1040,7 @@ export default function AICalendarPage() {
                 <p className="text-[11px] sm:text-xs text-slate-300">Your content is reaching people.</p>
               </div>
             </div>
-            <div className="flex items-center gap-4 text-xs font-medium text-white pt-2 sm:pt-0 border-t sm:border-t-0 border-white/5">
+            <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-xs font-medium text-white pt-2 sm:pt-0 border-t sm:border-t-0 border-white/5">
               <span className="flex items-center gap-1.5"><InstagramIcon className="w-4 h-4" /> 14 Post</span>
               <span className="flex items-center gap-1.5 text-blue-400"><Play className="w-3.5 h-3.5 fill-current" /> 14 Post</span>
               <span className="flex items-center gap-1.5 text-emerald-400"><Eye className="w-4 h-4" /> 20.9k Total reach</span>
@@ -1503,7 +1503,7 @@ export default function AICalendarPage() {
                 <Label className="text-sm font-medium text-slate-200 mb-2.5 block">
                   Select Content Type
                 </Label>
-                <div className="grid grid-cols-2 gap-3.5">
+                <div className="grid grid-cols-1 min-[375px]:grid-cols-2 gap-2.5 sm:gap-3.5">
                   <button
                     type="button"
                     onClick={() => setScheduleType("Post")}
@@ -1541,7 +1541,7 @@ export default function AICalendarPage() {
                 <Label className="text-sm font-medium text-slate-200 mb-2.5 block">
                   Target Platform
                 </Label>
-                <div className="grid grid-cols-3 gap-3.5">
+                <div className="grid grid-cols-1 min-[375px]:grid-cols-3 gap-2.5 sm:gap-3.5">
                   {[
                     { id: "Instagram", name: "Instagram", icon: <InstagramIcon className="w-5 h-5" /> },
                     { id: "Facebook", name: "Facebook", icon: <FacebookIcon className="w-5 h-5" /> },
@@ -1565,7 +1565,7 @@ export default function AICalendarPage() {
               </div>
 
               {/* Schedule Date & Time */}
-              <div className="grid grid-cols-2 gap-3.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5">
                 <div>
                   <Label className="text-sm font-medium text-slate-200 mb-2.5 block">Scheduled Date</Label>
                   <Input

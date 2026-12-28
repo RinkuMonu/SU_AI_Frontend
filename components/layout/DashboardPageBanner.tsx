@@ -16,6 +16,7 @@ const HIDDEN_BANNER_PREFIXES = [
   "/ai-calendar",
   "/ai-post",
   "/ai-photoshoot",
+  "/website-builder",
   "/festivals",
   "/influencers",
   "/uni-ai",

@@ -128,9 +128,13 @@ export default function TransactionReportPage() {
         return txs.find((t) => t.order_id === prev.order_id || t.id === prev.id) || prev;
       });
     } catch (err: any) {
-      console.error("Failed to load transactions", err);
+      console.warn("Failed to load transactions:", err?.response?.status || err?.message);
       if (!silent) {
-        setError(err?.response?.data?.detail || "Failed to load transactions from server.");
+        setError(
+          err?.response?.data?.detail ||
+            err?.response?.data?.message ||
+            "Failed to load transactions from server."
+        );
       }
     } finally {
       if (!silent) {

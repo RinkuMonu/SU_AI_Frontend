@@ -594,9 +594,9 @@ export default function BrandKitPage() {
                   key={keyId}
                   type="button"
                   onClick={() => handleOpenBrandDrawer(kit)}
-                  className={`group text-left w-[250px] sm:w-[275px] shrink-0 rounded-2xl p-3.5 transition-all duration-200 cursor-pointer relative overflow-hidden border ${
+                  className={`brand-kit-card group text-left w-[250px] sm:w-[275px] shrink-0 rounded-2xl p-3.5 transition-all duration-200 cursor-pointer relative overflow-hidden border ${
                     isSelected
-                      ? "bg-gradient-to-br from-[#1d1438] via-[#121329] to-[#0b0d1b] border-[#f0449b]/70 ring-1 ring-[#f0449b]/40 shadow-[0_8px_24px_rgba(240,68,155,0.2)]"
+                      ? "brand-kit-card-selected bg-gradient-to-br from-[#1d1438] via-[#121329] to-[#0b0d1b] border-[#f0449b]/70 ring-1 ring-[#f0449b]/40 shadow-[0_8px_24px_rgba(240,68,155,0.2)]"
                       : "bg-[#0E1122]/90 hover:bg-[#141830] border-white/10 hover:border-purple-400/50"
                   }`}
                 >

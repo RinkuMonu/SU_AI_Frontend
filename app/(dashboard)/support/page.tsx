@@ -166,6 +166,7 @@ export default function SupportPage() {
   // File Input Ref
   const fileInputRef = useRef<HTMLInputElement>(null);
   const chatScrollRef = useRef<HTMLDivElement>(null);
+  const chatContainerRef = useRef<HTMLDivElement>(null);
   const replyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -245,10 +246,13 @@ export default function SupportPage() {
     setConversations(updated);
   };
 
-  // Scroll to bottom when messages update
+  // Scroll only the internal chat container to bottom when messages update (never scroll the outer page)
   useEffect(() => {
-    if (activeTab === "chatroom") {
-      chatScrollRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (activeTab === "chatroom" && chatContainerRef.current) {
+      chatContainerRef.current.scrollTo({
+        top: chatContainerRef.current.scrollHeight,
+        behavior: "smooth",
+      });
     }
   }, [conversations, activeChatId, activeTab, isAgentTyping]);
 
@@ -688,6 +692,7 @@ export default function SupportPage() {
 
               {/* Chat Message Scroll Area */}
               <CardContent
+                ref={chatContainerRef}
                 data-lenis-prevent
                 className="flex-1 p-4 sm:p-5 overflow-y-auto overscroll-contain custom-scrollbar space-y-4"
               >

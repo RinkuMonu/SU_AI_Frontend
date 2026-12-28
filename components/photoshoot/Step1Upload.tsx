@@ -435,7 +435,7 @@ export const Step1Upload: React.FC<Step1UploadProps> = ({
                       <select
                         value={img.angle}
                         onChange={(e) => handleAngleChange(img.id, e.target.value as ImageAngle)}
-                        className="w-full text-[10px] font-semibold bg-black/70 text-white border border-white/20 rounded px-1.5 py-0.5 outline-none cursor-pointer"
+                        className="photoshoot-angle-select w-full text-[10px] font-semibold bg-black/70 text-white border border-white/20 rounded px-1.5 py-0.5 outline-none cursor-pointer"
                       >
                         <option value="front">Front View</option>
                         <option value="back">Back View</option>
@@ -620,12 +620,12 @@ export const Step1Upload: React.FC<Step1UploadProps> = ({
       </div>
 
       {/* Bottom Action Footer - Option 3 Pixel Match */}
-      <div className="flex items-center justify-between pt-2 animate-in fade-in slide-in-from-bottom-2 duration-500" style={{ animationDelay: "300ms" }}>
+      <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2 animate-in fade-in slide-in-from-bottom-2 duration-500" style={{ animationDelay: "300ms" }}>
         {/* Back Button */}
         <button
           type="button"
           onClick={onBack}
-          className="relative overflow-hidden px-6 py-2.5 rounded-full bg-[#0c1630] border border-[#26314c] text-slate-300 text-xs font-normal flex items-center gap-2 cursor-pointer
+          className="relative overflow-hidden px-6 py-2.5 rounded-full bg-[#0c1630] border border-[#26314c] text-slate-300 text-xs font-normal flex items-center justify-center gap-2 cursor-pointer
             transition-all duration-300
             hover:border-purple-500/40 hover:text-white hover:bg-[#0e1a3a]
             hover:scale-[1.05] hover:-translate-y-0.5 hover:shadow-[0_4px_16px_rgba(139,92,246,0.15)]
@@ -644,12 +644,12 @@ export const Step1Upload: React.FC<Step1UploadProps> = ({
           style={{
             background: "linear-gradient(95deg, #7d36fa 0%, #9534fd 18%, #b233fe 36%, #c835ef 52%, #df3dbb 68%, #ee4795 82%, #f76f7b 92%, #fc9a5d 100%)",
           }}
-          className="relative overflow-hidden px-9 py-3.5 rounded-full text-white font-medium text-xs sm:text-sm
+          className="relative overflow-hidden px-6 sm:px-9 py-3.5 rounded-full text-white font-medium text-xs sm:text-sm
             shadow-xl shadow-purple-600/35
             transition-all duration-300
             hover:shadow-[0_0_40px_rgba(240,68,155,0.55)] hover:scale-[1.04] hover:-translate-y-0.5
             active:scale-[0.98] active:translate-y-0
-            flex items-center gap-2 cursor-pointer group"
+            flex items-center justify-center gap-2 cursor-pointer group"
         >
           {/* Shimmer sweep */}
           <span className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-in-out bg-gradient-to-r from-transparent via-white/20 to-transparent" />

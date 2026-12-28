@@ -1727,6 +1727,69 @@ html[data-site-theme="light"] .portal-shell button.sub-export-btn svg {
   color: #7c3aed !important;
 }
 
+/* Crisp light-mode styling for Brand Kit Logo Studio CTAs */
+html[data-site-theme="light"] button.brand-ai-logo-cta {
+  background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 55%, #fdf2f8 100%) !important;
+  border-color: #d8b4fe !important;
+  box-shadow: 0 4px 16px rgba(139, 92, 246, 0.1) !important;
+}
+html[data-site-theme="light"] button.brand-ai-logo-cta:hover {
+  background: linear-gradient(135deg, #f3e8ff 0%, #ede9fe 55%, #fce7f3 100%) !important;
+  border-color: #c084fc !important;
+  box-shadow: 0 6px 20px rgba(139, 92, 246, 0.16) !important;
+}
+html[data-site-theme="light"] button.brand-ai-logo-cta .brand-ai-logo-cta-icon {
+  background-color: #ffffff !important;
+  border-color: #e9d5ff !important;
+  box-shadow: 0 2px 8px rgba(147, 51, 234, 0.12) !important;
+}
+html[data-site-theme="light"] button.brand-ai-logo-cta .brand-ai-logo-cta-icon svg {
+  color: #9333ea !important;
+}
+html[data-site-theme="light"] button.brand-upload-logo-btn {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+html[data-site-theme="light"] button.brand-upload-logo-btn:hover {
+  background-color: #f8fafc !important;
+}
+html[data-site-theme="light"] button.brand-upload-logo-btn svg {
+  color: #475569 !important;
+}
+
+/* Crisp light-mode styling for Brand Kit selector cards */
+html[data-site-theme="light"] .portal-shell button.brand-kit-card {
+  background: #ffffff !important;
+  border-color: #e2e8f0 !important;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05) !important;
+}
+html[data-site-theme="light"] .portal-shell button.brand-kit-card:hover {
+  background: #f8fafc !important;
+  border-color: #c084fc !important;
+}
+html[data-site-theme="light"] .portal-shell button.brand-kit-card.brand-kit-card-selected {
+  background: linear-gradient(135deg, #ffffff 0%, #faf5ff 55%, #fdf2f8 100%) !important;
+  border-color: #ec4899 !important;
+  box-shadow: 0 8px 24px rgba(236, 72, 153, 0.14), 0 0 0 1px rgba(236, 72, 153, 0.25) !important;
+}
+html[data-site-theme="light"] .portal-shell button.brand-kit-card .text-fuchsia-300 {
+  color: #a21caf !important;
+}
+html[data-site-theme="light"] .portal-shell button.brand-kit-card .border-white\/25 {
+  border-color: #cbd5e1 !important;
+}
+
+/* Crisp light-mode styling for Photoshoot uploaded image angle selector */
+html[data-site-theme="light"] .portal-shell select.photoshoot-angle-select {
+  background-color: rgba(255, 255, 255, 0.95) !important;
+  color: #0f172a !important;
+  border-color: rgba(15, 23, 42, 0.18) !important;
+}
+html[data-site-theme="light"] .portal-shell select.photoshoot-angle-select option {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
 /* Always keep dark text/icons on solid white buttons/links even inside vibrant gradient cards (e.g. Connect Now CTA) */
 html[data-site-theme="light"] body .portal-shell :is(button, a).bg-white,
 html[data-site-theme="light"] body .portal-shell :is(button, a).bg-white:hover,

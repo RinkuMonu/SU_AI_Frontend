@@ -264,7 +264,7 @@ export function SocialConnectivityModal({
       aria-modal="true"
       aria-labelledby="social-modal-title"
       data-lenis-prevent
-      className="relative w-full max-w-4xl lg:max-w-5xl max-h-[90vh] overflow-hidden bg-[#0B0D1C]/95 backdrop-blur-2xl border border-white/15 rounded-3xl shadow-[0_24px_80px_rgba(0,0,0,0.75),0_0_60px_rgba(190,50,255,0.12)] text-white flex flex-col animate-in fade-in zoom-in-95 duration-300"
+      className="relative w-full max-w-4xl lg:max-w-5xl max-h-[90vh] lg:max-h-none overflow-hidden bg-[#0B0D1C]/95 backdrop-blur-2xl border border-white/15 rounded-3xl shadow-[0_24px_80px_rgba(0,0,0,0.75),0_0_60px_rgba(190,50,255,0.12)] text-white flex flex-col animate-in fade-in zoom-in-95 duration-300"
     >
       {/* Clipped decorative glows so they never trigger horizontal/vertical scrollbars */}
       <div className="absolute inset-0 overflow-hidden rounded-3xl pointer-events-none">
@@ -275,7 +275,7 @@ export function SocialConnectivityModal({
       </div>
 
       {/* Top Header Bar (Pinned, never scrolls out of view) */}
-      <div className="flex items-center justify-between px-4 sm:px-6 pt-4 pb-3 border-b border-white/10 relative z-10 shrink-0">
+      <div className="flex items-center justify-between px-4 sm:px-6 pt-4 pb-3 lg:pt-3.5 lg:pb-2.5 border-b border-white/10 relative z-10 shrink-0">
         <div className="flex items-center gap-3">
           <button
             onClick={onClose}
@@ -322,10 +322,10 @@ export function SocialConnectivityModal({
         </div>
       </div>
 
-      {/* Scrollable Inner Body (cleanly inset from rounded corners) */}
+      {/* Scrollable Inner Body on small screens; no internal scroll on desktop */}
       <div
         data-lenis-prevent
-        className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain custom-scrollbar px-4 sm:px-6 py-4 relative z-10"
+        className="flex-1 min-h-0 overflow-y-auto lg:overflow-y-visible overflow-x-hidden overscroll-contain custom-scrollbar px-4 sm:px-6 py-4 lg:py-3.5 relative z-10"
       >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-stretch">
         {/* Left Column: Title, Benefits, Progress & Primary Actions */}
@@ -718,7 +718,7 @@ export function SocialConnectivityModal({
   return (
     <div
       data-lenis-prevent
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md animate-in fade-in duration-300"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 lg:overflow-y-auto bg-black/80 backdrop-blur-md animate-in fade-in duration-300"
     >
       {content}
     </div>

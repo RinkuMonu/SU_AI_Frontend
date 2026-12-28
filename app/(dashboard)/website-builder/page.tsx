@@ -3328,47 +3328,8 @@ Shall I generate your custom website draft now?`;
   /* -------------------------------------------------------------------------- */
 
   return (
-    <div className="-my-6 -mx-4 sm:-mx-6 md:-mx-8 w-[calc(100%+2rem)] sm:w-[calc(100%+3rem)] md:w-[calc(100%+4rem)] max-w-none h-[calc(100vh-64px)] flex flex-col lg:flex-row bg-[#0B0F19] overflow-hidden text-gray-200">
+    <div className="-my-4 sm:-my-6 -mx-3 min-[375px]:-mx-4 sm:-mx-6 lg:-mx-8 w-[calc(100%+1.5rem)] min-[375px]:w-[calc(100%+2rem)] sm:w-[calc(100%+3rem)] lg:w-[calc(100%+4rem)] max-w-none h-[calc(100vh-64px)] flex flex-col lg:flex-row bg-[#0B0F19] overflow-hidden text-gray-200">
       
-      {/* MOBILE / TABLET VIEW SWITCHER BAR (< 1024px) */}
-      <div className="lg:hidden flex items-center justify-between px-3 sm:px-4 py-2 bg-[#111827] border-b border-white/10 shrink-0 z-30">
-        <div className="flex items-center gap-2">
-          <Globe className="w-4 h-4 text-purple-400" />
-          <span className="text-xs font-bold text-white truncate max-w-[140px] sm:max-w-[200px]">
-            {businessContext.businessName || "AI Website Builder"}
-          </span>
-        </div>
-        
-        {/* Toggle between Chat and Preview on mobile */}
-        <div className="flex bg-black/40 p-0.5 rounded-lg border border-white/10 text-xs">
-          <button
-            onClick={() => setActiveMobileView("chat")}
-            className={`px-3 py-1 rounded-md transition flex items-center gap-1.5 font-medium ${
-              activeMobileView === "chat"
-                ? "bg-purple-600 text-white shadow-sm"
-                : "text-gray-400 hover:text-white"
-            }`}
-          >
-            <MessageSquare className="w-3.5 h-3.5" />
-            <span>Chat & AI</span>
-          </button>
-          <button
-            onClick={() => setActiveMobileView("preview")}
-            className={`px-3 py-1 rounded-md transition flex items-center gap-1.5 font-medium relative ${
-              activeMobileView === "preview"
-                ? "bg-purple-600 text-white shadow-sm"
-                : "text-gray-400 hover:text-white"
-            }`}
-          >
-            <Eye className="w-3.5 h-3.5" />
-            <span>Live Preview</span>
-            {generatedSiteData && (
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse ml-0.5"></span>
-            )}
-          </button>
-        </div>
-      </div>
-
       {/* LEFT PANE: AI CONVERSATION & ONBOARDING */}
       <div
         className={`${
@@ -3378,21 +3339,33 @@ Shall I generate your custom website draft now?`;
         <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleFileChange} />
 
         {/* Chat Pane Header */}
-        <div className="p-3.5 sm:p-4 border-b border-white/10 bg-gradient-to-r from-purple-900/40 via-indigo-900/30 to-pink-900/40 flex justify-between items-center shrink-0">
-          <div>
+        <div className="p-3.5 sm:p-4 border-b border-white/10 bg-gradient-to-r from-purple-900/40 via-indigo-900/30 to-pink-900/40 flex flex-wrap justify-between items-center gap-2 shrink-0">
+          <div className="min-w-0">
             <h2 className="text-sm sm:text-base font-bold text-white flex items-center gap-2">
-              <Globe className="w-4 h-4 sm:w-5 sm:h-5 text-purple-400" />
-              AI Website Builder
+              <Globe className="w-4 h-4 sm:w-5 sm:h-5 text-purple-400 shrink-0" />
+              <span className="truncate">AI Website Builder</span>
             </h2>
             <p className="text-[11px] sm:text-xs text-gray-400 mt-0.5 truncate max-w-[200px] sm:max-w-none">
               {businessContext.businessName ? `${businessContext.businessName} (${businessContext.businessCategory || "Business"})` : "7-Step Guided Creator"}
             </p>
           </div>
-          <div className="flex items-center gap-1.5 sm:gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setActiveMobileView("preview")}
+              title="Switch to Live Preview"
+              className="lg:hidden text-xs px-2 sm:px-2.5 py-1 sm:py-1.5 bg-white/10 hover:bg-white/20 rounded-md text-purple-200 transition-all duration-300 cursor-pointer flex items-center gap-1 whitespace-nowrap"
+            >
+              <Eye className="w-3.5 h-3.5" />
+              <span>Preview</span>
+              {generatedSiteData && (
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              )}
+            </button>
             <button
               onClick={handleClear}
               title="Reset conversation and data"
-              className="text-xs px-2 sm:px-2.5 py-1 sm:py-1.5 bg-white/10 hover:bg-white/20 rounded-md text-gray-300 transition-all duration-300 cursor-pointer hover:scale-105 hover:shadow-lg hover:shadow-white/10 active:scale-95"
+              className="text-xs px-2 sm:px-2.5 py-1 sm:py-1.5 bg-white/10 hover:bg-white/20 rounded-md text-gray-300 transition-all duration-300 cursor-pointer hover:scale-105 hover:shadow-lg hover:shadow-white/10 active:scale-95 whitespace-nowrap"
             >
               Clear
             </button>
@@ -3402,7 +3375,7 @@ Shall I generate your custom website draft now?`;
                 startNewSession(language || "English");
               }}
               title="Start brand new project"
-              className="group text-xs px-2 sm:px-2.5 py-1 sm:py-1.5 bg-purple-600 hover:bg-purple-700 rounded-md text-white font-medium transition-all duration-300 cursor-pointer hover:scale-105 hover:shadow-lg hover:shadow-purple-500/30 active:scale-95 flex items-center gap-1.5"
+              className="group text-xs px-2 sm:px-2.5 py-1 sm:py-1.5 bg-purple-600 hover:bg-purple-700 rounded-md text-white font-medium transition-all duration-300 cursor-pointer hover:scale-105 hover:shadow-lg hover:shadow-purple-500/30 active:scale-95 flex items-center gap-1.5 whitespace-nowrap"
             >
               <Plus className="w-3 h-3 group-hover:rotate-90 transition-transform duration-300" />
               New Project
@@ -3648,8 +3621,16 @@ Shall I generate your custom website draft now?`;
         {/* Preview Toolbar */}
         <div className="h-14 border-b border-white/10 flex items-center justify-between px-2 sm:px-4 md:px-6 bg-[#0B0F19] shrink-0 gap-2 overflow-x-hidden no-scrollbar">
           
-          {/* Left Toolbar Items: Credits / Badges */}
+          {/* Left Toolbar Items: Mobile Chat Back + Credits / Badges */}
           <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setActiveMobileView("chat")}
+              className="lg:hidden text-[11px] sm:text-xs px-2.5 py-1 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-medium flex items-center gap-1 shrink-0 cursor-pointer"
+            >
+              <MessageSquare className="w-3.5 h-3.5" />
+              <span>Chat & AI</span>
+            </button>
             <span className="text-[11px] sm:text-xs px-2 sm:px-2.5 py-1 bg-teal-500/10 border border-teal-500/30 text-teal-300 rounded-lg font-bold flex items-center gap-1 shrink-0">
               <Zap className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-teal-400 shrink-0" />
               <span className="hidden xl:inline">10 Credits / Generation</span>

@@ -1404,8 +1404,9 @@ export function BrandKitRegistrationModal({
             Boolean(productImages.length > 0),
             true,
           ];
-          const canAdvance = isStepValid[currentStepIndex];
-          const canNavigate = idx <= currentStepIndex || (canAdvance && idx === currentStepIndex + 1);
+          // Only allow navigating to current or previously completed steps via top tabs;
+          // moving forward requires clicking the step's Continue button.
+          const canNavigate = idx <= currentStepIndex;
           return (
             <button
               key={st.id}
@@ -1448,21 +1449,21 @@ export function BrandKitRegistrationModal({
         })}
       </div>
       {/* BRAND KIT DYNAMIC COMPLETION INDICATOR */}
-      <div className="py-2.5 px-4 rounded-xl sm:rounded-2xl bg-[#090C19] border border-brand-purple/20 space-y-1.5 shrink-0 text-xs sm:text-sm">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-xs">
-          <div className="flex items-center gap-2">
-            <span className="text-sm sm:text-base font-semibold text-white">
+      <div className="py-3 px-4 rounded-xl sm:rounded-2xl bg-[#090C19] border border-brand-purple/20 space-y-2 shrink-0 text-xs sm:text-sm">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-1.5 sm:gap-2 text-xs">
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="text-sm sm:text-base font-semibold text-white whitespace-nowrap">
               Brand Kit completion: <span className="text-brand-pink font-bold">{currentProgress.percentage}%</span>
             </span>
           </div>
 
-          <div className="flex items-center gap-2 text-xs sm:text-sm">
-            <span className="text-emerald-400 font-semibold flex items-center gap-1.5">
-              <CheckCircle2 className="w-3.5 h-3.5" />
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-sm min-w-0">
+            <span className="text-emerald-400 font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
+              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
               {currentProgress.completedSections.length} of {currentProgress.sections.length} completed
             </span>
             {currentProgress.pendingSections.length > 0 && (
-              <span className="text-slate-400">
+              <span className="text-slate-400 text-xs leading-snug">
                 ({currentProgress.pendingSections.join(", ")} pending)
               </span>
             )}
@@ -1960,10 +1961,10 @@ export function BrandKitRegistrationModal({
                         setShowAiStudio(true);
                         document.getElementById('ai-logo-customization-studio')?.scrollIntoView({ behavior: 'smooth' });
                       }}
-                      className="w-full min-h-[74px] py-3 rounded-[12px] bg-[#B1B1B1]/[0.12] border border-[#693780] shadow-[inset_0_4px_22.3px_-2px_#693780] hover:bg-[#B1B1B1]/[0.16] transition-all flex items-center px-3.5 sm:px-5 group cursor-pointer text-left"
+                      className="brand-ai-logo-cta w-full min-h-[74px] py-3 rounded-[12px] bg-[#B1B1B1]/[0.12] border border-[#693780] shadow-[inset_0_4px_22.3px_-2px_#693780] hover:bg-[#B1B1B1]/[0.16] transition-all flex items-center px-3.5 sm:px-5 group cursor-pointer text-left"
                     >
                       <div className="flex items-center gap-3.5">
-                        <div className="w-11 h-11 rounded-full bg-[#272333] border border-white/10 flex items-center justify-center shadow-md shrink-0 group-hover:scale-105 transition-transform">
+                        <div className="brand-ai-logo-cta-icon w-11 h-11 rounded-full bg-[#272333] border border-white/10 flex items-center justify-center shadow-md shrink-0 group-hover:scale-105 transition-transform">
                           <Wand2 className="w-5 h-5 text-[#d946ef]" />
                         </div>
                         <div className="text-left">
@@ -1983,7 +1984,7 @@ export function BrandKitRegistrationModal({
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
                         disabled={logoUploading}
-                        className="w-full h-11 sm:h-12 rounded-full bg-[#0E1122] hover:bg-[#13172c] text-white font-medium text-sm flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer"
+                        className="brand-upload-logo-btn w-full h-11 sm:h-12 rounded-full bg-[#0E1122] hover:bg-[#13172c] text-white font-medium text-sm flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer"
                       >
                         {logoUploading ? (
                           <>

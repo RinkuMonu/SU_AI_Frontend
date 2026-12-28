@@ -164,22 +164,22 @@ export default function CreateReelPage() {
       </div>
 
       {/* Top Header + Tab Switcher */}
-      <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-white/10 pb-5">
-        <div className="flex items-start sm:items-center gap-3.5">
+      <div className="mb-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 dark:border-white/10 pb-5">
+        <div className="flex items-start sm:items-center gap-3.5 min-w-0 flex-1">
           <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#8b5cf6] via-[#c026d3] to-[#ec4899] p-[1px] shadow-[0_6px_22px_rgba(168,85,247,0.35)] shrink-0">
             <div className="w-full h-full rounded-[15px] bg-white dark:bg-[#0b1022] flex items-center justify-center">
               <Video className="w-5 h-5 text-[#a855f7]" />
             </div>
           </div>
-          <div>
-            <div className="flex items-center gap-2.5">
-              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 dark:text-white">
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
                 Create{" "}
                 <span className="bg-gradient-to-r from-[#8b5cf6] via-[#d946ef] to-[#f0449b] bg-clip-text text-transparent">
                   Reel
                 </span>
               </h1>
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-purple-500/15 border border-purple-400/30 text-[10px] font-semibold text-purple-600 dark:text-purple-300 tracking-wide">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-purple-500/15 border border-purple-400/30 text-[10px] font-semibold text-purple-600 dark:text-purple-300 tracking-wide whitespace-nowrap shrink-0">
                 <Sparkles className="w-3 h-3 text-fuchsia-400 animate-pulse" />
                 AI Studio
               </span>
@@ -191,29 +191,29 @@ export default function CreateReelPage() {
         </div>
 
         {/* Create Reel / My Reels Tabs */}
-        <div className="inline-flex items-center rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-100/80 dark:bg-[#0d1123] p-1 self-start sm:self-auto">
+        <div className="inline-flex items-center rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-100/80 dark:bg-[#0d1123] p-1 w-full sm:w-auto self-start lg:self-auto shrink-0">
           <button
             type="button"
             onClick={() => setActiveTab("create")}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+            className={`flex-1 sm:flex-initial justify-center inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${
               activeTab === "create"
                 ? "bg-gradient-to-r from-[#8b5cf6] to-[#d946ef] !text-white shadow-md"
                 : "text-slate-600 dark:text-slate-300 hover:text-purple-700 dark:hover:text-white"
             }`}
           >
-            <Sparkles className={`w-4 h-4 ${activeTab === "create" ? "!text-white" : "text-[#8b5cf6] dark:text-purple-400"}`} />
+            <Sparkles className={`w-4 h-4 shrink-0 ${activeTab === "create" ? "!text-white" : "text-[#8b5cf6] dark:text-purple-400"}`} />
             Create Reel
           </button>
           <button
             type="button"
             onClick={() => setActiveTab("my-reels")}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+            className={`flex-1 sm:flex-initial justify-center inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all cursor-pointer ${
               activeTab === "my-reels"
                 ? "bg-gradient-to-r from-[#8b5cf6] to-[#d946ef] !text-white shadow-md"
                 : "text-slate-600 dark:text-slate-300 hover:text-purple-700 dark:hover:text-white"
             }`}
           >
-            <Film className={`w-4 h-4 ${activeTab === "my-reels" ? "!text-white" : "text-[#8b5cf6] dark:text-purple-400"}`} />
+            <Film className={`w-4 h-4 shrink-0 ${activeTab === "my-reels" ? "!text-white" : "text-[#8b5cf6] dark:text-purple-400"}`} />
             My Reels
           </button>
         </div>
@@ -240,9 +240,9 @@ export default function CreateReelPage() {
             </div>
           )}
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
             {/* Left: Prompt Box + Caption & Hashtags (when ready) */}
-            <div className="lg:col-span-7 space-y-5">
+            <div className="lg:col-span-7 flex flex-col gap-5">
               <SimpleReelPrompt
                 prompt={prompt}
                 onPromptChange={setPrompt}
@@ -257,7 +257,7 @@ export default function CreateReelPage() {
             </div>
 
             {/* Right: Dynamic Empty / Live Progress / Ready Video Player */}
-            <div className="lg:col-span-5">
+            <div className="lg:col-span-5 flex flex-col">
               {pageState === "generating" && activeJobId ? (
                 <div className="space-y-4">
                   <ReelGenerationProgress
@@ -285,7 +285,7 @@ export default function CreateReelPage() {
                   isRegenerating={isLoading}
                 />
               ) : (
-                <div className="rounded-3xl border border-slate-200 dark:border-white/10 bg-white/60 dark:bg-[#0d1123]/80 p-5 flex flex-col items-center justify-center">
+                <div className="h-full rounded-3xl border border-slate-200 dark:border-white/10 bg-white/60 dark:bg-[#0d1123]/80 p-5 flex flex-col items-center justify-center">
                   <div
                     className={`w-full ${
                       aspectRatio === "1:1"

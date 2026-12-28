@@ -182,7 +182,7 @@ export default function DashboardPage() {
           <button
             type="button"
             onClick={() => setShowReportModal(true)}
-            className="group relative overflow-hidden inline-flex items-center gap-2 px-3.5 sm:px-5 py-1.5 sm:py-2.5 rounded-full bg-[#181132] hover:bg-[#201742] border border-[#5b21b6]/40 text-white text-xs sm:text-sm font-normal shadow-md hover:-translate-y-0.5 active:scale-95 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] cursor-pointer"
+            className="group relative overflow-hidden inline-flex items-center gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full bg-[#181132] hover:bg-[#201742] border border-[#5b21b6]/40 text-white text-xs sm:text-sm font-normal shadow-md hover:-translate-y-0.5 active:scale-95 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] cursor-pointer whitespace-nowrap shrink-0"
             title="View & Download Billing & Payment Report"
           >
             <span
@@ -196,15 +196,15 @@ export default function DashboardPage() {
           {/* Plan - GROWTH | 1331 Credits pill matching Image 1 */}
           <Link
             href="/subscription"
-            className="relative overflow-hidden inline-flex flex-wrap items-center gap-2 sm:gap-3 px-3.5 sm:px-5 py-1.5 sm:py-2.5 rounded-full bg-[#181132] hover:bg-[#201742] border border-[#5b21b6]/40 shadow-md hover:-translate-y-0.5 active:scale-95 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group cursor-pointer text-xs sm:text-sm font-normal"
+            className="relative overflow-hidden inline-flex items-center gap-2 sm:gap-2.5 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full bg-[#181132] hover:bg-[#201742] border border-[#5b21b6]/40 shadow-md hover:-translate-y-0.5 active:scale-95 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group cursor-pointer text-xs sm:text-sm font-normal whitespace-nowrap shrink-0"
             title="View Plan Details & Upgrade"
           >
             <span
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/15 to-transparent"
             />
-            <div className="relative z-10 flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0 animate-pulse" />
+            <div className="relative z-10 flex items-center gap-1.5 sm:gap-2">
+              <span className="w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-emerald-400 shrink-0 animate-pulse" />
               <span className="text-white font-normal">Plan -</span>
               <span className="font-normal uppercase tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff]">
                 {normalizePlanId(creditBalance?.plan || "Pro Plus")
@@ -214,8 +214,8 @@ export default function DashboardPage() {
               </span>
             </div>
             <span className="relative z-10 text-slate-500 font-normal">|</span>
-            <div className="relative z-10 flex items-center gap-1.5 text-[#c084fc] font-normal">
-              <Zap className="w-4 h-4 fill-[#c084fc] text-[#c084fc] transition-transform duration-300 group-hover:scale-125 group-hover:rotate-12" />
+            <div className="relative z-10 flex items-center gap-1 text-[#c084fc] font-normal">
+              <Zap className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-[#c084fc] text-[#c084fc] shrink-0 transition-transform duration-300 group-hover:scale-125 group-hover:rotate-12" />
               <span>{creditBalance ? creditBalance.credits_remaining : 0} Credits</span>
             </div>
           </Link>
@@ -223,7 +223,7 @@ export default function DashboardPage() {
       </div>
 
       {/* 4 Stats Cards matching Reference Image 1, 2 (2F1262 & 071023) & 3 */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div className="grid grid-cols-1 min-[375px]:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 xl:gap-5">
         {/* 1. Post Created */}
         <div
           style={{ animationDelay: "60ms" }}

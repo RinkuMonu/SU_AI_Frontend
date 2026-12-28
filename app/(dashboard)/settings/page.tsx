@@ -2,6 +2,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import Link from "next/link";
 import { 
   Settings as SettingsIcon, 
   Loader2, 
@@ -22,7 +23,9 @@ import {
   EyeOff,
   Sparkles,
   AlertCircle,
-  Pencil
+  Pencil,
+  Plus,
+  ArrowRight
 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -239,7 +242,21 @@ export default function SettingsPage() {
       try {
         const list = await listBrandKits();
         if (!isMounted) return;
-        const sorted = [...(list || [])].sort((a, b) => {
+        const rawList = list || [];
+        const isDemoPlaceholderBrand = (brand: BrandKit) => {
+          const name = (brand.brand_name || brand.business_name || (brand as any).name || "").trim().toLowerCase();
+          const category = (
+            brand.business_category ||
+            brand.primary_business_type ||
+            brand.business_type ||
+            (brand as any).category ||
+            ""
+          ).trim().toLowerCase();
+          return name === "my business" && (!category || category === "general");
+        };
+        const realBrands = rawList.filter((b) => !isDemoPlaceholderBrand(b));
+        const visibleBrands = realBrands.length > 0 ? realBrands : rawList;
+        const sorted = [...visibleBrands].sort((a, b) => {
           const nameA = (a.brand_name || a.business_name || (a as any).name || "").trim();
           const nameB = (b.brand_name || b.business_name || (b as any).name || "").trim();
           return nameA.localeCompare(nameB, undefined, { sensitivity: "base" });
@@ -575,8 +592,8 @@ export default function SettingsPage() {
       </div>
 
       {/* Account Type Selector Tabs */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-4 p-2 rounded-2xl bg-surface border border-border">
-        <div className="flex items-center gap-1.5 p-1 bg-surface-elevated/70 rounded-xl border border-border/50 w-full sm:w-auto">
+      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5 md:gap-4 p-2 rounded-2xl bg-surface border border-border">
+        <div className="flex items-center gap-1.5 p-1 bg-surface-elevated/70 rounded-xl border border-border/50 w-full md:w-auto overflow-x-auto no-scrollbar">
           <button
             type="button"
             onClick={() => setActiveTab('user')}
@@ -610,8 +627,8 @@ export default function SettingsPage() {
           </button>
         </div>
 
-        <div className="flex items-center gap-2 px-3 text-xs text-text-muted">
-          <span className="inline-block h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+        <div className="flex items-center gap-2 px-3 py-1 text-xs text-text-muted whitespace-nowrap shrink-0">
+          <span className="inline-block h-2 w-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
           <span>Active Role: <span className="text-white capitalize font-normal tracking-wide">{user?.role || 'User'}</span></span>
         </div>
       </div>
@@ -743,9 +760,12 @@ export default function SettingsPage() {
                     )}
                   </div>
                 ) : (
-                  <div className="flex items-center justify-center sm:justify-start gap-2">
-                    <span className="text-xs text-text-muted flex items-center gap-1.5 bg-white/[0.03] px-3 py-1.5 rounded-lg border border-border/40">
-                      <Lock className="w-3.5 h-3.5 text-text-muted" /> Photo locked in view mode. Click <span className="text-slate-200 font-normal">Edit Profile</span> to change.
+                  <div className="flex items-center justify-center sm:justify-start">
+                    <span className="text-xs text-text-muted flex items-start sm:items-center gap-2 bg-white/[0.03] px-3 py-2 rounded-lg border border-border/40 leading-relaxed">
+                      <Lock className="w-3.5 h-3.5 text-text-muted shrink-0 mt-0.5 sm:mt-0" />
+                      <span>
+                        Photo locked in view mode. Click <span className="text-slate-200 font-medium">Edit Profile</span> to change.
+                      </span>
                     </span>
                   </div>
                 )}
@@ -1338,7 +1358,7 @@ export default function SettingsPage() {
                   All your registered brands sorted in ascending (A–Z) order with logos and details.
                 </CardDescription>
               </div>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-normal tracking-wide bg-brand-purple/15 text-purple-300 border border-brand-purple/30 w-fit">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-normal tracking-wide bg-brand-purple/15 text-purple-300 border border-brand-purple/30 w-fit whitespace-nowrap shrink-0">
                 {brands.length} {brands.length === 1 ? "Brand" : "Brands"} • ASC
               </span>
             </div>
@@ -1351,9 +1371,36 @@ export default function SettingsPage() {
                 <span>Loading brands...</span>
               </div>
             ) : brands.length === 0 ? (
-              <div className="rounded-2xl border border-border/60 bg-surface-elevated/30 p-6 text-center text-sm text-text-muted">
-                No brands found yet.
-              </div>
+              <Link
+                href="/brand"
+                className="group block rounded-2xl border border-dashed border-purple-400/50 bg-surface-elevated/30 hover:bg-surface-elevated/60 hover:border-brand-purple p-6 sm:p-8 transition-all duration-200"
+              >
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+                  <div className="flex flex-col sm:flex-row items-center gap-4">
+                    <div
+                      className="w-12 h-12 rounded-2xl bg-brand-gradient flex items-center justify-center text-white shadow-md shrink-0 group-hover:scale-105 transition-transform"
+                      style={{ color: "#ffffff" }}
+                    >
+                      <Plus className="w-6 h-6" />
+                    </div>
+                    <div>
+                      <h3 className="text-base font-semibold text-white">
+                        Create Your Brand
+                      </h3>
+                      <p className="text-xs sm:text-sm text-text-muted mt-1 max-w-md">
+                        You haven&apos;t created a brand kit yet. Add your brand name, logo, colors, and details to get started.
+                      </p>
+                    </div>
+                  </div>
+                  <span
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-brand-gradient text-white text-xs sm:text-sm font-medium shadow-sm shrink-0 group-hover:shadow-md transition-all"
+                    style={{ color: "#ffffff" }}
+                  >
+                    <span>Create Brand</span>
+                    <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                  </span>
+                </div>
+              </Link>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {brands.map((brand, idx) => {

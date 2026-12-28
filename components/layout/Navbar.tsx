@@ -510,10 +510,11 @@ export function Navbar() {
         >
           {/* Search Input Box */}
           <div className="relative flex flex-1 min-w-0 max-w-2xl lg:max-w-3xl xl:max-w-4xl items-center">
-            <Search className="absolute left-2.5 sm:left-3.5 w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400 pointer-events-none" />
+            <Search className="absolute left-2.5 sm:left-3.5 w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400 pointer-events-none shrink-0" />
             <input
               ref={searchInputRef}
               type="text"
+              size={1}
               value={searchQuery}
               onFocus={() => {
                 ensureBrandsLoaded();
@@ -631,16 +632,16 @@ export function Navbar() {
           </div>
 
         </div>
-        <div className="flex items-center gap-x-1.5 sm:gap-x-3 lg:gap-x-4 shrink-0">
+        <div className="flex items-center gap-x-1.5 sm:gap-x-2.5 lg:gap-x-4 shrink-0">
           {!isMobileViewport() && (
             <button
               type="button"
               onClick={() => startDashboardTour()}
-              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 border border-purple-500/25 text-xs font-semibold shadow-xs transition-all cursor-pointer"
+              className="hidden min-[375px]:inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 border border-purple-500/25 text-xs font-semibold shadow-xs transition-all cursor-pointer shrink-0 whitespace-nowrap"
               title="Launch Interactive Tour Guide"
             >
-              <Compass className="w-3.5 h-3.5 text-purple-400" />
-              <span className="hidden sm:inline">Tour Guide</span>
+              <Compass className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+              <span className="hidden lg:inline">Tour Guide</span>
             </button>
           )}
 

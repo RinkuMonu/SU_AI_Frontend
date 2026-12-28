@@ -9,6 +9,7 @@ import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvide
 import { BackToTop } from "@/components/ui/BackToTop";
 import { CookieConsent } from "@/components/CookieConsent";
 import { MaintenanceScreen } from "@/components/layout/MaintenanceScreen";
+import { GlobalPreloader } from "@/components/layout/GlobalPreloader";
 
 const sora = Sora({
   variable: "--font-sora",
@@ -230,6 +231,7 @@ export default function RootLayout({
           <ThemeProvider>
             <LanguageProvider>
               <AuthProvider>
+                {!ENABLE_MAINTENANCE_SCREEN && <GlobalPreloader />}
                 {ENABLE_MAINTENANCE_SCREEN ? <MaintenanceScreen /> : children}
               </AuthProvider>
             </LanguageProvider>

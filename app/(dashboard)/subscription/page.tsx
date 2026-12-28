@@ -285,9 +285,11 @@ export default function SubscriptionPage() {
       URL.revokeObjectURL(url);
       setUpgradeSuccess("Billing report generated and downloaded successfully!");
     } catch (err: any) {
-      console.error("Failed to generate billing report", err);
+      console.warn("Failed to generate billing report:", err?.response?.status || err?.message);
       setUpgradeError(
-        err?.response?.data?.detail || "Failed to generate billing report from server."
+        err?.response?.data?.detail ||
+          err?.response?.data?.message ||
+          "Failed to generate billing report from server."
       );
     } finally {
       setGeneratingReport(false);
@@ -550,9 +552,9 @@ export default function SubscriptionPage() {
           </div>
         </div>
 
-        {/* Plan Cards Grid - Equal height by default; items-start when a card expands */}
+        {/* Plan Cards Grid - Responsive 1 -> 2 -> 3 -> 5 columns with generous vertical gap for floating badges */}
         <div
-          className={`grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 xl:gap-4 pt-3 ${
+          className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5 gap-x-4 gap-y-7 sm:gap-x-5 sm:gap-y-7 pt-4 ${
             Object.values(expandedFeatures).some(Boolean) ? "items-start" : "items-stretch"
           }`}
         >
@@ -566,7 +568,7 @@ export default function SubscriptionPage() {
             return (
               <div
                 key={plan.id}
-                className={`group relative min-w-0 rounded-2xl xl:rounded-3xl p-3.5 pt-5 xl:p-4 xl:pt-6 flex flex-col justify-between transition-all duration-300 cursor-pointer hover:-translate-y-1.5 hover:border-[#C026D3] hover:shadow-[0_12px_36px_rgba(192,38,211,0.22)] ${
+                className={`group relative min-w-0 rounded-2xl xl:rounded-3xl p-5 pt-6 flex flex-col justify-between transition-all duration-300 cursor-pointer hover:-translate-y-1.5 hover:border-[#C026D3] hover:shadow-[0_12px_36px_rgba(192,38,211,0.22)] ${
                   isHighlighted && !isCurrent
                     ? "bg-gradient-to-b from-[#251545] to-[#120B24] border-2 border-[#f0449b] ring-2 ring-[#f0449b]/40 shadow-[0_0_32px_rgba(240,68,155,0.28)]"
                     : plan.isPopular
@@ -601,19 +603,19 @@ export default function SubscriptionPage() {
                         </span>
                       )}
                     </div>
-                    <h3 className="text-base xl:text-lg font-bold text-white mt-0.5 leading-snug lg:min-h-[44px] flex items-start">{plan.name}</h3>
-                    <div className="mt-2 inline-flex items-center gap-1.5 bg-white/10 text-white text-[10px] xl:text-[11px] font-medium px-2.5 py-1 rounded-xl border border-white/10 max-w-full">
-                      <Zap className="w-3 h-3 text-brand-purple fill-brand-purple shrink-0" />
-                      <span className="leading-tight">{plan.creditBadge}</span>
+                    <h3 className="text-lg font-bold text-white mt-1 leading-snug">{plan.name}</h3>
+                    <div className="mt-2.5 inline-flex items-center gap-1.5 bg-white/10 text-white text-[11px] font-medium px-2.5 py-1 rounded-xl border border-white/10 max-w-full">
+                      <Zap className="w-3.5 h-3.5 text-brand-purple fill-brand-purple shrink-0" />
+                      <span className="leading-snug">{plan.creditBadge}</span>
                     </div>
                   </div>
 
-                  <p className="text-[11px] xl:text-xs text-gray-400 lg:min-h-[52px] mb-3 leading-snug">
+                  <p className="text-xs text-gray-400 sm:min-h-[44px] mb-3.5 leading-relaxed">
                     {plan.tagline}
                   </p>
 
                   {/* Pricing (Base Price) */}
-                  <div className="mb-3.5 pb-3 border-b border-white/10 lg:min-h-[64px]">
+                  <div className="mb-4 pb-3.5 border-b border-white/10 sm:min-h-[72px] flex flex-col justify-center">
                     {plan.monthlyPrice === 0 ? (
                       <div>
                         <div className="flex flex-wrap items-baseline gap-x-1 gap-y-0.5">

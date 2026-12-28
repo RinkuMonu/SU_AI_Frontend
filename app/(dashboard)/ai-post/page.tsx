@@ -315,16 +315,16 @@ export default function AiPostMakerPage() {
 
   return (
     <div className="min-h-screen p-4 sm:p-6 lg:p-8 max-w-[1400px] mx-auto">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         {/* Left Column */}
-        <form onSubmit={handleGenerate} className="lg:col-span-7 space-y-5">
+        <form onSubmit={handleGenerate} className="xl:col-span-7 space-y-5">
           {/* Header Banner */}
-          <div className="rounded-3xl bg-white/90 dark:bg-[#0f172a]/90 backdrop-blur-xl border border-purple-200/70 dark:border-purple-500/25 p-4 sm:p-5 shadow-lg shadow-purple-500/5 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3.5">
+          <div className="rounded-3xl bg-white/90 dark:bg-[#0f172a]/90 backdrop-blur-xl border border-purple-200/70 dark:border-purple-500/25 p-4 sm:p-5 shadow-lg shadow-purple-500/5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5 min-w-0">
               <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#8b5cf6] to-[#d946ef] flex items-center justify-center text-white shadow-lg shadow-purple-500/30 shrink-0">
                 <Wand2 className="w-6 h-6" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <h1 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">
                   AI Post Maker
                 </h1>
@@ -336,9 +336,9 @@ export default function AiPostMakerPage() {
             <button
               type="button"
               onClick={() => setIsHistoryOpen(true)}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-purple-50 dark:bg-purple-500/15 hover:bg-purple-100 dark:hover:bg-purple-500/25 border border-purple-200 dark:border-purple-500/30 text-purple-700 dark:text-purple-200 text-xs font-semibold hover:-translate-y-0.5 hover:scale-[1.03] active:scale-95 transition-all duration-300 cursor-pointer shrink-0"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-purple-50 dark:bg-purple-500/15 hover:bg-purple-100 dark:hover:bg-purple-500/25 border border-purple-200 dark:border-purple-500/30 text-purple-700 dark:text-purple-200 text-xs font-semibold hover:-translate-y-0.5 hover:scale-[1.03] active:scale-95 transition-all duration-300 cursor-pointer shrink-0 whitespace-nowrap self-start sm:self-auto"
             >
-              <History className="w-3.5 h-3.5" />
+              <History className="w-3.5 h-3.5 shrink-0" />
               <span>History{history.length > 0 ? ` (${history.length})` : ''}</span>
             </button>
           </div>
@@ -384,12 +384,12 @@ export default function AiPostMakerPage() {
                     helperText="Pin up to 5 Brand or uploaded photos • Hindi/Hinglish/English"
                   />
                 </div>
-                <div className="flex items-center justify-between text-[11px] text-slate-400 pt-1">
-                  <span className="flex items-center gap-1.5">
-                    <Lightbulb className="w-3.5 h-3.5 text-amber-500" />
-                    Get creative with product, offers or festival themes!
+                <div className="flex items-center justify-between gap-2 text-[11px] text-slate-400 pt-1">
+                  <span className="flex items-center gap-1.5 min-w-0">
+                    <Lightbulb className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                    <span className="truncate sm:whitespace-normal">Get creative with product, offers or festival themes!</span>
                   </span>
-                  <span>{prompt.length} / 2000</span>
+                  <span className="shrink-0 whitespace-nowrap">{prompt.length} / 2000</span>
                 </div>
               </div>
             </div>
@@ -401,7 +401,7 @@ export default function AiPostMakerPage() {
                 <span>Aspect Ratio</span>
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-3 gap-2 sm:gap-3">
                 {RATIOS.map((r) => {
                   const Icon = r.icon;
                   const isActive = aspectRatio === r.id;
@@ -411,16 +411,16 @@ export default function AiPostMakerPage() {
                       type="button"
                       disabled={isGenerating || isReframing}
                       onClick={() => handleAspectRatioSelect(r.id)}
-                      className={`rounded-2xl px-3 py-2.5 border flex items-center justify-center gap-2 transition-all duration-200 hover:-translate-y-0.5 cursor-pointer disabled:opacity-60 ${
+                      className={`rounded-2xl px-2 sm:px-3 py-2.5 border flex items-center justify-center gap-1.5 sm:gap-2 transition-all duration-200 hover:-translate-y-0.5 cursor-pointer disabled:opacity-60 min-w-0 ${
                         isActive
                           ? 'border-purple-500 bg-purple-50/80 dark:bg-purple-500/15 text-purple-700 dark:text-purple-200 shadow-sm'
                           : 'border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.02] text-slate-600 dark:text-slate-300 hover:border-purple-300'
                       }`}
                     >
                       <Icon className="w-4 h-4 shrink-0" />
-                      <div className="text-left leading-tight">
-                        <div className="text-xs font-semibold">{r.label}</div>
-                        <div className="text-[10px] opacity-75">{r.sub}</div>
+                      <div className="text-left leading-tight min-w-0">
+                        <div className="text-xs font-semibold truncate">{r.label}</div>
+                        <div className="text-[10px] opacity-75 truncate">{r.sub}</div>
                       </div>
                     </button>
                   );
@@ -437,12 +437,12 @@ export default function AiPostMakerPage() {
           )}
 
           {/* Bottom CTA Row */}
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
             <button
               type="submit"
               disabled={isGenerating}
               style={{ background: 'linear-gradient(90deg, #7d36fa 0%, #be32ff 33%, #f0449b 67%, #fc9a5d 100%)' }}
-              className="flex-1 h-12 rounded-full hover:brightness-110 hover:-translate-y-0.5 hover:scale-[1.02] hover:shadow-xl hover:shadow-[#be32ff]/40 active:scale-[0.98] text-white font-semibold text-sm sm:text-base flex items-center justify-center gap-2 shadow-lg shadow-[#be32ff]/25 transition-all duration-300 cursor-pointer"
+              className="sm:flex-1 h-12 px-5 rounded-full hover:brightness-110 hover:-translate-y-0.5 hover:scale-[1.02] hover:shadow-xl hover:shadow-[#be32ff]/40 active:scale-[0.98] text-white font-semibold text-sm sm:text-base flex items-center justify-center gap-2 shadow-lg shadow-[#be32ff]/25 transition-all duration-300 cursor-pointer whitespace-nowrap"
             >
               {isGenerating ? (
                 <>
@@ -461,7 +461,7 @@ export default function AiPostMakerPage() {
             <button
               type="button"
               onClick={handleReset}
-              className="h-12 px-5 rounded-full bg-white dark:bg-white/5 border border-slate-200 dark:border-white/15 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold flex items-center gap-1.5 hover:bg-slate-50 dark:hover:bg-white/10 hover:border-purple-400/50 hover:-translate-y-0.5 hover:scale-[1.03] active:scale-95 transition-all duration-300 cursor-pointer"
+              className="h-12 px-5 rounded-full bg-white dark:bg-white/5 border border-slate-200 dark:border-white/15 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 hover:bg-slate-50 dark:hover:bg-white/10 hover:border-purple-400/50 hover:-translate-y-0.5 hover:scale-[1.03] active:scale-95 transition-all duration-300 cursor-pointer shrink-0 whitespace-nowrap"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Reset</span>
@@ -470,7 +470,7 @@ export default function AiPostMakerPage() {
         </form>
 
         {/* Right Column: Your Generated Post */}
-        <div className="lg:col-span-5 rounded-3xl bg-white/90 dark:bg-[#0f172a]/90 backdrop-blur-xl border border-purple-200/70 dark:border-purple-500/25 p-5 shadow-lg shadow-purple-500/5 space-y-4">
+        <div className="xl:col-span-5 rounded-3xl bg-white/90 dark:bg-[#0f172a]/90 backdrop-blur-xl border border-purple-200/70 dark:border-purple-500/25 p-5 shadow-lg shadow-purple-500/5 space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-sm font-semibold text-slate-900 dark:text-white">
               <Sparkles className="w-4 h-4 text-purple-500" />
@@ -640,23 +640,23 @@ export default function AiPostMakerPage() {
           )}
 
           {/* Regenerate & Download */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
             <button
               type="button"
               disabled={isGenerating}
               onClick={() => handleGenerate()}
-              className="h-10 rounded-full border border-slate-200 dark:border-white/15 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 hover:bg-slate-50 dark:hover:bg-white/10 hover:border-purple-400/50 hover:-translate-y-0.5 hover:scale-[1.03] active:scale-95 transition-all duration-300 cursor-pointer"
+              className="h-10 px-3 rounded-full border border-slate-200 dark:border-white/15 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 hover:bg-slate-50 dark:hover:bg-white/10 hover:border-purple-400/50 hover:-translate-y-0.5 hover:scale-[1.03] active:scale-95 transition-all duration-300 cursor-pointer whitespace-nowrap"
             >
-              <RefreshCw className="w-3.5 h-3.5" />
+              <RefreshCw className="w-3.5 h-3.5 shrink-0" />
               <span>Regenerate</span>
             </button>
             <button
               type="button"
               onClick={handleDownload}
               style={{ background: 'linear-gradient(90deg, #7d36fa 0%, #be32ff 33%, #f0449b 67%, #fc9a5d 100%)' }}
-              className="h-10 rounded-full text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-md shadow-[#be32ff]/25 hover:brightness-110 hover:-translate-y-0.5 hover:scale-[1.03] hover:shadow-lg hover:shadow-[#be32ff]/40 active:scale-95 transition-all duration-300 cursor-pointer"
+              className="h-10 px-3 rounded-full text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-md shadow-[#be32ff]/25 hover:brightness-110 hover:-translate-y-0.5 hover:scale-[1.03] hover:shadow-lg hover:shadow-[#be32ff]/40 active:scale-95 transition-all duration-300 cursor-pointer whitespace-nowrap"
             >
-              <Download className="w-3.5 h-3.5" />
+              <Download className="w-3.5 h-3.5 shrink-0" />
               <span>Download</span>
             </button>
           </div>

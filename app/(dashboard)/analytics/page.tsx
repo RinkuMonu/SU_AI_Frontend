@@ -240,12 +240,12 @@ export default function AnalyticsPage() {
   return (
     <div className="space-y-6 animate-in fade-in duration-500 pb-16 overflow-x-hidden">
       {/* Visual Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-5">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-brand-purple/15 border border-brand-purple/30 text-brand-purple shadow-lg shadow-brand-purple/10">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-border pb-5">
+        <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+          <div className="p-2.5 rounded-xl bg-brand-purple/15 border border-brand-purple/30 text-brand-purple shadow-lg shadow-brand-purple/10 shrink-0">
             <TrendingUp className="h-6 w-6" />
           </div>
-          <div>
+          <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
                 Marketing Visual Analytics
@@ -261,7 +261,7 @@ export default function AnalyticsPage() {
         </div>
 
         {/* Timeframe Selector & Refresh */}
-        <div className="flex flex-wrap sm:flex-nowrap items-center gap-1 self-start sm:self-auto w-full sm:w-auto justify-between sm:justify-start bg-surface p-1 rounded-xl border border-border shrink-0">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-1 self-start lg:self-auto w-full sm:w-fit justify-between sm:justify-start bg-surface p-1 rounded-xl border border-border shrink-0">
           {ranges.map((r) => (
             <button
               key={r}

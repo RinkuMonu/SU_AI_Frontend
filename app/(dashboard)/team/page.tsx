@@ -194,8 +194,8 @@ export default function TeamPage() {
 
   if (workspace?.is_team_member) {
     return (
-      <div className="p-4 sm:p-6 max-w-3xl mx-auto space-y-4">
-        <div className="rounded-2xl bg-[#101935] border border-[#1e2a4a] p-6 text-white space-y-4">
+      <div className="px-2.5 min-[375px]:px-4 sm:px-6 py-4 sm:py-6 max-w-3xl 2xl:max-w-4xl min-[1920px]:max-w-5xl mx-auto w-full space-y-4">
+        <div className="rounded-2xl bg-[#101935] border border-[#1e2a4a] p-4 sm:p-6 text-white space-y-4">
           <div className="flex items-center justify-between flex-wrap gap-3">
             <div className="flex items-center gap-2 text-purple-400 font-semibold text-lg">
               <ShieldCheck className="w-5 h-5" />
@@ -286,7 +286,7 @@ export default function TeamPage() {
   }
 
   return (
-    <div className="p-4 sm:p-6 max-w-5xl mx-auto space-y-6 text-white">
+    <div className="px-2.5 min-[375px]:px-4 sm:px-6 py-4 sm:py-6 max-w-5xl 2xl:max-w-6xl min-[1920px]:max-w-7xl mx-auto w-full space-y-5 sm:space-y-6 text-white">
       {workspace?.pending_invite && (
         <div className="bg-indigo-500/15 border border-indigo-500/40 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="space-y-1">
@@ -316,21 +316,21 @@ export default function TeamPage() {
         </div>
       )}
       {/* Header + Available Credits */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-[#101935] border border-[#1e2a4a] rounded-2xl p-5">
-        <div>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-[#101935] border border-[#1e2a4a] rounded-2xl p-4 sm:p-5">
+        <div className="min-w-0">
           <h1 className="text-xl sm:text-2xl font-semibold flex items-center gap-2.5">
-            <Users className="w-6 h-6 text-purple-400" />
-            My Team
+            <Users className="w-5 h-5 sm:w-6 sm:h-6 text-purple-400 shrink-0" />
+            <span>My Team</span>
           </h1>
-          <p className="text-xs sm:text-sm text-slate-400 mt-1">
+          <p className="text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed">
             Add employees by phone number so they can use your Brand Kit (view-only) and allocated AI credits.
           </p>
         </div>
-        <div className="flex items-center gap-3 bg-[#0c1630] border border-purple-500/30 rounded-xl px-4 py-2.5 shrink-0">
-          <Zap className="w-5 h-5 text-amber-400" />
-          <div>
-            <div className="text-[11px] text-slate-400 uppercase tracking-wider">Available Pool ({ownerPlan})</div>
-            <div className="text-lg font-bold text-white">{ownerCredits} Credits</div>
+        <div className="flex items-center gap-3 bg-[#0c1630] border border-purple-500/30 rounded-xl px-4 py-2.5 w-full sm:w-auto shrink-0">
+          <Zap className="w-5 h-5 text-amber-400 shrink-0" />
+          <div className="min-w-0">
+            <div className="text-[11px] text-slate-400 uppercase tracking-wider truncate">Available Pool ({ownerPlan})</div>
+            <div className="text-base sm:text-lg font-bold text-white whitespace-nowrap">{ownerCredits} Credits</div>
           </div>
         </div>
       </div>
@@ -345,16 +345,16 @@ export default function TeamPage() {
       {/* Add Employee Form */}
       <form
         onSubmit={handleAdd}
-        className="bg-[#101935] border border-[#1e2a4a] rounded-2xl p-5 space-y-4"
+        className="bg-[#101935] border border-[#1e2a4a] rounded-2xl p-4 sm:p-5 space-y-4"
       >
         <h2 className="text-base font-semibold flex items-center gap-2">
-          <UserPlus className="w-4 h-4 text-purple-400" />
-          Add Employee
+          <UserPlus className="w-4 h-4 text-purple-400 shrink-0" />
+          <span>Add Employee</span>
         </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label className="block text-xs text-slate-400 mb-1">Phone Number *</label>
-            <div className="flex items-center bg-[#0c1630] border border-[#1e2a4a] rounded-xl px-3 py-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 items-end">
+          <div className="flex flex-col">
+            <label className="block text-xs text-slate-400 mb-1.5 whitespace-nowrap">Phone Number *</label>
+            <div className="flex items-center bg-[#0c1630] border border-[#1e2a4a] rounded-xl px-3 h-10">
               <Phone className="w-4 h-4 text-slate-400 mr-2 shrink-0" />
               <input
                 type="tel"
@@ -366,18 +366,18 @@ export default function TeamPage() {
               />
             </div>
           </div>
-          <div>
-            <label className="block text-xs text-slate-400 mb-1">Employee Name</label>
+          <div className="flex flex-col">
+            <label className="block text-xs text-slate-400 mb-1.5 whitespace-nowrap">Employee Name</label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Rahul"
-              className="w-full bg-[#0c1630] border border-[#1e2a4a] rounded-xl px-3 py-2 text-sm text-white outline-none"
+              className="w-full bg-[#0c1630] border border-[#1e2a4a] rounded-xl px-3 h-10 text-sm text-white outline-none"
             />
           </div>
-          <div>
-            <label className="block text-xs text-slate-400 mb-1">
+          <div className="flex flex-col sm:col-span-2 lg:col-span-1">
+            <label className="block text-xs text-slate-400 mb-1.5 whitespace-nowrap truncate">
               Allocate Credits (Max: {ownerCredits})
             </label>
             <input
@@ -387,7 +387,7 @@ export default function TeamPage() {
               required
               value={allocatedCredits}
               onChange={(e) => setAllocatedCredits(e.target.value)}
-              className="w-full bg-[#0c1630] border border-[#1e2a4a] rounded-xl px-3 py-2 text-sm text-white outline-none"
+              className="w-full bg-[#0c1630] border border-[#1e2a4a] rounded-xl px-3 h-10 text-sm text-white outline-none"
             />
           </div>
         </div>
@@ -404,7 +404,7 @@ export default function TeamPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-sm font-semibold text-white transition-colors cursor-pointer"
+            className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 disabled:opacity-50 text-sm font-semibold text-white transition-colors cursor-pointer shrink-0"
           >
             {submitting ? "Adding..." : "Add to Team"}
           </button>
@@ -423,9 +423,9 @@ export default function TeamPage() {
             {members.map((m) => (
               <div
                 key={m.id}
-                className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-[#0c1630] border border-[#1e2a4a] rounded-xl p-4"
+                className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5 bg-[#0c1630] border border-[#1e2a4a] rounded-xl p-3.5 sm:p-4"
               >
-                <div className="space-y-1">
+                <div className="space-y-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-semibold text-white">{m.name}</span>
                     <span className="text-xs text-slate-400">({m.phone})</span>
@@ -441,14 +441,14 @@ export default function TeamPage() {
                       {m.status}
                     </span>
                   </div>
-                  <div className="text-xs text-slate-400 flex flex-wrap gap-3">
+                  <div className="text-xs text-slate-400 flex flex-wrap gap-x-3 gap-y-1">
                     <span>Allocated: <strong className="text-slate-200">{m.allocated_credits}</strong></span>
                     <span>Used: <strong className="text-slate-200">{m.used_credits}</strong></span>
                     <span>Remaining: <strong className="text-purple-300">{m.remaining_credits}</strong></span>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 flex-wrap">
+                <div className="grid grid-cols-2 min-[425px]:flex min-[425px]:flex-wrap items-center gap-2 shrink-0">
                   <button
                     type="button"
                     onClick={() => handleTogglePublish(m)}
@@ -511,7 +511,7 @@ export default function TeamPage() {
           <button
             type="submit"
             disabled={joining}
-            className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-xs font-semibold text-white cursor-pointer shrink-0"
+            className="w-full sm:w-auto px-4 py-2.5 sm:py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-xs font-semibold text-white cursor-pointer shrink-0"
           >
             {joining ? "Joining..." : "Join Team"}
           </button>

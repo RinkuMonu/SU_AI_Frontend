@@ -819,9 +819,8 @@ export default function FestivalsPage() {
                           style={{
                             width: "100%",
                             padding: "8px",
-                            background: "rgba(124,58,237,0.8)",
-                            backdropFilter: "blur(4px)",
-                            border: "1px solid rgba(255,255,255,0.2)",
+                            background: "linear-gradient(135deg, #7c3aed, #9333ea)",
+                            border: "none",
                             borderRadius: 8,
                             color: "#fff",
                             fontWeight: 600,
@@ -842,9 +841,8 @@ export default function FestivalsPage() {
                               padding: "8px",
                               background: isGenerating
                                 ? "rgba(255,255,255,0.2)"
-                                : "linear-gradient(135deg, rgba(124,58,237,0.9), rgba(236,72,153,0.9))",
-                              backdropFilter: "blur(4px)",
-                              border: "1px solid rgba(255,255,255,0.2)",
+                                : "linear-gradient(135deg, #7c3aed, #ec4899)",
+                              border: "none",
                               borderRadius: 8,
                               color: "#fff",
                               fontWeight: 600,
