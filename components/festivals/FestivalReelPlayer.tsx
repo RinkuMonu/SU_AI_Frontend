@@ -287,33 +287,35 @@ export default function FestivalReelPlayer({
     const stepPercent = (intervalMs / (totalDurationSec * 1000)) * 100;
 
     progressTimerRef.current = setInterval(() => {
-      setProgress((prev) => {
-        const next = prev + stepPercent;
-        if (next >= 100) {
-          selectScene(0);
-          return 0;
-        }
-
-        const computedScene = Math.min(
-          Math.floor((next / 100) * totalScenes),
-          totalScenes - 1
-        );
-
-        if (computedScene !== activeIndex) {
-          setInternalSceneIndex(computedScene);
-          if (onSceneSelect) onSceneSelect(computedScene);
-          const vo = normalizedScenes[computedScene]?.voiceover || normalizedScenes[computedScene]?.on_screen_text;
-          if (vo) speakCurrentScene(vo);
-        }
-
-        return next;
-      });
+      setProgress((prev) => prev + stepPercent);
     }, intervalMs);
 
     return () => {
       if (progressTimerRef.current) clearInterval(progressTimerRef.current);
     };
-  }, [isPlaying, hasRealVideo, totalScenes, activeIndex, selectScene, normalizedScenes, onSceneSelect, speakCurrentScene]);
+  }, [isPlaying, hasRealVideo, totalScenes]);
+
+  useEffect(() => {
+    if (!isPlaying || hasRealVideo) return;
+
+    if (progress >= 100) {
+      setProgress(0);
+      selectScene(0);
+      return;
+    }
+
+    const computedScene = Math.min(
+      Math.floor((progress / 100) * totalScenes),
+      totalScenes - 1
+    );
+
+    if (computedScene !== activeIndex) {
+      setInternalSceneIndex(computedScene);
+      if (onSceneSelect) onSceneSelect(computedScene);
+      const vo = normalizedScenes[computedScene]?.voiceover || normalizedScenes[computedScene]?.on_screen_text;
+      if (vo) speakCurrentScene(vo);
+    }
+  }, [progress, isPlaying, hasRealVideo, totalScenes, activeIndex, selectScene, normalizedScenes, onSceneSelect, speakCurrentScene]);
 
   // Clean up on unmount
   useEffect(() => {

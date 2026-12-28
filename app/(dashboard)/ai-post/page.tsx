@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { generatePost } from '@/services/content.service';
+import { socialService } from '@/services/social.service';
 import { PromptImagePinPicker, PinnedPromptImage } from '@/components/ai/PromptImagePinPicker';
 import { resolveImageUrl } from '@/lib/imageUtils';
 import {
@@ -24,6 +25,9 @@ import {
   AlertCircle,
   Copy,
   Check,
+  Send,
+  Share2,
+  CheckCircle2,
 } from 'lucide-react';
 
 interface PostHistoryItem {
@@ -53,12 +57,16 @@ export default function AiPostMakerPage() {
   const [pinnedImages, setPinnedImages] = useState<PinnedPromptImage[]>([]);
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedPost, setGeneratedPost] = useState<string | null>(null);
+  const [generatedContentId, setGeneratedContentId] = useState<string | null>(null);
   const [generatedMeta, setGeneratedMeta] = useState<{
     headline?: string;
     caption?: string;
     hashtags?: string[];
   } | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [publishingPlatform, setPublishingPlatform] = useState<'instagram' | 'facebook' | null>(null);
+  const [publishSuccess, setPublishSuccess] = useState<string | null>(null);
+  const [publishError, setPublishError] = useState<string | null>(null);
   const [copiedCaption, setCopiedCaption] = useState(false);
   const [history, setHistory] = useState<PostHistoryItem[]>([]);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
@@ -92,8 +100,11 @@ export default function AiPostMakerPage() {
     setSelectedStyle('Modern');
     setAspectRatio('1:1');
     setGeneratedPost(null);
+    setGeneratedContentId(null);
     setGeneratedMeta(null);
     setErrorMsg(null);
+    setPublishSuccess(null);
+    setPublishError(null);
   };
 
   const handleGenerate = async (e?: React.FormEvent) => {
@@ -141,7 +152,11 @@ export default function AiPostMakerPage() {
       });
 
       const resolvedUrl = resolveImageUrl(res?.image_url, activePrompt);
+      const savedId = res?.id || res?._id || null;
       setGeneratedPost(resolvedUrl);
+      setGeneratedContentId(savedId);
+      setPublishSuccess(null);
+      setPublishError(null);
       setGeneratedMeta({
         headline: res?.headline,
         caption: res?.caption,
@@ -175,6 +190,27 @@ export default function AiPostMakerPage() {
       setErrorMsg(typeof detail === 'string' ? detail : JSON.stringify(detail));
     } finally {
       setIsGenerating(false);
+    }
+  };
+
+  const handlePublish = async (platform: 'instagram' | 'facebook') => {
+    if (!generatedContentId || publishingPlatform) return;
+    setPublishingPlatform(platform);
+    setPublishSuccess(null);
+    setPublishError(null);
+    try {
+      if (platform === 'instagram') {
+        await socialService.publishToInstagram(generatedContentId);
+        setPublishSuccess('Published to Instagram successfully!');
+      } else {
+        await socialService.publishToFacebook(generatedContentId);
+        setPublishSuccess('Published to Facebook successfully!');
+      }
+    } catch (err: any) {
+      const detail = err?.response?.data?.detail || err?.message || `Failed to publish to ${platform}.`;
+      setPublishError(typeof detail === 'string' ? detail : JSON.stringify(detail));
+    } finally {
+      setPublishingPlatform(null);
     }
   };
 
@@ -470,6 +506,52 @@ export default function AiPostMakerPage() {
               <span>Download</span>
             </button>
           </div>
+
+          {/* Publish to Social Platforms */}
+          {generatedPost && generatedContentId && (
+            <div className="space-y-2.5 pt-1">
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  disabled={publishingPlatform !== null}
+                  onClick={() => handlePublish('instagram')}
+                  className="h-10 rounded-full bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500 text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-md shadow-pink-500/20 hover:brightness-110 active:scale-95 disabled:opacity-60 transition-all duration-200 cursor-pointer"
+                >
+                  {publishingPlatform === 'instagram' ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Send className="w-3.5 h-3.5" />
+                  )}
+                  <span>{publishingPlatform === 'instagram' ? 'Publishing...' : 'Publish Instagram'}</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={publishingPlatform !== null}
+                  onClick={() => handlePublish('facebook')}
+                  className="h-10 rounded-full bg-[#1877F2] hover:bg-[#166FE5] text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-md shadow-[#1877F2]/25 active:scale-95 disabled:opacity-60 transition-all duration-200 cursor-pointer"
+                >
+                  {publishingPlatform === 'facebook' ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <Share2 className="w-3.5 h-3.5" />
+                  )}
+                  <span>{publishingPlatform === 'facebook' ? 'Publishing...' : 'Publish Facebook'}</span>
+                </button>
+              </div>
+              {publishSuccess && (
+                <div className="flex items-center gap-2 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 px-3 py-2 text-xs text-emerald-600 dark:text-emerald-300">
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                  <span>{publishSuccess}</span>
+                </div>
+              )}
+              {publishError && (
+                <div className="flex items-center gap-2 rounded-2xl bg-red-500/10 border border-red-500/30 px-3 py-2 text-xs text-red-600 dark:text-red-300">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{publishError}</span>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
@@ -525,6 +607,9 @@ export default function AiPostMakerPage() {
                           setPrompt(item.prompt);
                           setAspectRatio(item.aspectRatio);
                           setGeneratedPost(item.imageUrl);
+                          setGeneratedContentId(/^[a-f0-9]{24}$/i.test(item.id) ? item.id : null);
+                          setPublishSuccess(null);
+                          setPublishError(null);
                           setGeneratedMeta({
                             headline: item.headline,
                             caption: item.caption,

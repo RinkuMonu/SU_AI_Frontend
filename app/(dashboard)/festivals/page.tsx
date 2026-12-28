@@ -247,6 +247,25 @@ function CampaignModal({
     }
   };
 
+  const [publishingKey, setPublishingKey] = useState<string | null>(null);
+
+  const handlePublishAsset = async (assetType: 'reel' | 'post', platform: 'facebook' | 'instagram') => {
+    const key = `${assetType}-${platform}`;
+    if (publishingKey) return;
+    setPublishingKey(key);
+    try {
+      const r = await festivalService.publishContent(campaign.id, {
+        asset_type: assetType,
+        platforms: [platform],
+      });
+      onNotify(r?.message || `Published to ${platform}!`);
+    } catch (e: any) {
+      onNotify(e?.response?.data?.detail || `Failed to publish to ${platform}.`, 'error');
+    } finally {
+      setPublishingKey(null);
+    }
+  };
+
   const copyToClipboard = (text: string, label: string) => {
     navigator.clipboard.writeText(text || "");
     alert(`${label} copied!`);
@@ -390,7 +409,12 @@ function CampaignModal({
                 </button>
                 <button onClick={async () => { try { await festivalService.saveDraft(campaign.id); onNotify('Draft saved successfully!'); } catch(e: any) { onNotify(e?.response?.data?.detail || 'Failed to save draft.', 'error'); } }} className="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white dark:border-transparent cursor-pointer text-[13px] font-semibold transition-colors">Save Draft</button>
                 <button onClick={async () => { try { const r = await festivalService.scheduleContent(campaign.id); onNotify(r?.message || 'Content scheduled!'); } catch(e: any) { onNotify(e?.response?.data?.detail || 'Schedule failed.', 'error'); } }} style={{ padding: '8px 14px', background: '#EC4899', borderRadius: 8, color: '#fff', border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>Schedule</button>
-                <button onClick={async () => { try { const r = await festivalService.publishContent(campaign.id); onNotify(r?.message || 'Published to Content Library!'); } catch(e: any) { onNotify(e?.response?.data?.detail || 'Publish failed.', 'error'); } }} style={{ padding: '8px 14px', background: '#10B981', borderRadius: 8, color: '#fff', border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>Publish</button>
+                <button disabled={publishingKey !== null} onClick={() => handlePublishAsset('reel', 'instagram')} style={{ padding: '8px 14px', background: 'linear-gradient(135deg, #EC4899, #F59E0B)', borderRadius: 8, color: '#fff', border: 'none', cursor: publishingKey ? 'wait' : 'pointer', fontSize: 13, fontWeight: 600, opacity: publishingKey && publishingKey !== 'reel-instagram' ? 0.6 : 1 }}>
+                  {publishingKey === 'reel-instagram' ? 'Publishing...' : 'Publish Instagram'}
+                </button>
+                <button disabled={publishingKey !== null} onClick={() => handlePublishAsset('reel', 'facebook')} style={{ padding: '8px 14px', background: '#1877F2', borderRadius: 8, color: '#fff', border: 'none', cursor: publishingKey ? 'wait' : 'pointer', fontSize: 13, fontWeight: 600, opacity: publishingKey && publishingKey !== 'reel-facebook' ? 0.6 : 1 }}>
+                  {publishingKey === 'reel-facebook' ? 'Publishing...' : 'Publish Facebook'}
+                </button>
               </div>
               {editingMode === "reel" && (
                 <div className="mt-3.5 p-3.5 rounded-xl bg-slate-50 dark:bg-white/[0.06] border border-slate-200 dark:border-white/15 flex flex-col gap-2.5">
@@ -429,7 +453,12 @@ function CampaignModal({
                 </button>
                 <button onClick={async () => { try { await festivalService.saveDraft(campaign.id); onNotify('Draft saved successfully!'); } catch(e: any) { onNotify(e?.response?.data?.detail || 'Failed to save draft.', 'error'); } }} className="px-3 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white dark:border-transparent cursor-pointer font-medium transition-colors">Save Draft</button>
                 <button onClick={async () => { try { const r = await festivalService.scheduleContent(campaign.id); onNotify(r?.message || 'Content scheduled!'); } catch(e: any) { onNotify(e?.response?.data?.detail || 'Schedule failed.', 'error'); } }} style={{ padding: '6px 12px', background: '#EC4899', borderRadius: 6, color: '#fff', border: 'none', cursor: 'pointer' }}>Schedule</button>
-                <button onClick={async () => { try { const r = await festivalService.publishContent(campaign.id); onNotify(r?.message || 'Published to Content Library!'); } catch(e: any) { onNotify(e?.response?.data?.detail || 'Publish failed.', 'error'); } }} style={{ padding: '6px 12px', background: '#10B981', borderRadius: 6, color: '#fff', border: 'none', cursor: 'pointer' }}>Publish</button>
+                <button disabled={publishingKey !== null} onClick={() => handlePublishAsset('post', 'instagram')} style={{ padding: '6px 12px', background: 'linear-gradient(135deg, #EC4899, #F59E0B)', borderRadius: 6, color: '#fff', border: 'none', cursor: publishingKey ? 'wait' : 'pointer', fontWeight: 600, opacity: publishingKey && publishingKey !== 'post-instagram' ? 0.6 : 1 }}>
+                  {publishingKey === 'post-instagram' ? 'Publishing...' : 'Publish Instagram'}
+                </button>
+                <button disabled={publishingKey !== null} onClick={() => handlePublishAsset('post', 'facebook')} style={{ padding: '6px 12px', background: '#1877F2', borderRadius: 6, color: '#fff', border: 'none', cursor: publishingKey ? 'wait' : 'pointer', fontWeight: 600, opacity: publishingKey && publishingKey !== 'post-facebook' ? 0.6 : 1 }}>
+                  {publishingKey === 'post-facebook' ? 'Publishing...' : 'Publish Facebook'}
+                </button>
               </div>
               {editingMode === "post" && (
                 <div className="mt-3.5 p-3.5 rounded-xl bg-slate-50 dark:bg-white/[0.06] border border-slate-200 dark:border-white/15 flex flex-col gap-2.5">
