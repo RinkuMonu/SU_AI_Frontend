@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/AuthProvider";
+import teamService from "@/services/team.service";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Navbar } from "@/components/layout/Navbar";
 import { OnboardingProvider } from "@/components/onboarding/OnboardingProvider";
@@ -20,6 +21,23 @@ export default function DashboardLayout({
 }) {
   const { user, isLoading } = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
+  const [isTeamMember, setIsTeamMember] = useState(false);
+
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    teamService.getWorkspace().then((ws) => {
+      if (active) setIsTeamMember(Boolean(ws?.is_team_member));
+    }).catch(() => {});
+    return () => { active = false; };
+  }, [user]);
+
+  useEffect(() => {
+    if (isTeamMember && (pathname.startsWith("/subscription") || pathname.startsWith("/brand"))) {
+      router.replace("/team");
+    }
+  }, [isTeamMember, pathname, router]);
 
   useEffect(() => {
     if (!isLoading && !user) {
@@ -69,10 +87,14 @@ export default function DashboardLayout({
           </main>
         </div>
 
-        {/* Automatic Onboarding Modals for Businessman (Step 1, Step 2, Step 3) */}
-        <AutomaticBrandKitModal />
-        <AutomaticSocialConnectivityModal />
-        <AutomaticPlansModal />
+        {/* Automatic Onboarding Modals for Businessman (hidden for Employees) */}
+        {!isTeamMember && (
+          <>
+            <AutomaticBrandKitModal />
+            <AutomaticSocialConnectivityModal />
+            <AutomaticPlansModal />
+          </>
+        )}
       </div>
     </SidebarProvider>
   );

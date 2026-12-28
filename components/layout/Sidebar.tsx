@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect, useId } from "react";
+import teamService, { WorkspaceInfo } from "@/services/team.service";
 import {
   LayoutDashboard,
   Store,
@@ -124,6 +125,7 @@ export const navigation = [
     ]
   },
   { id: "tour-nav-analytics", name: "Analytics", href: "/analytics", icon: TrendingUp },
+  { id: "tour-nav-team", name: "My Team", href: "/team", icon: Users },
   {
     id: "tour-nav-billing",
     name: "Billing & Plans",
@@ -152,6 +154,16 @@ export function Sidebar() {
     "Billing & Plans": pathname.startsWith("/subscription"),
   });
   const [unreadNotifCount, setUnreadNotifCount] = useState(0);
+  const [workspace, setWorkspace] = useState<WorkspaceInfo | null>(null);
+
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    teamService.getWorkspace().then((ws) => {
+      if (active) setWorkspace(ws);
+    }).catch(() => {});
+    return () => { active = false; };
+  }, [user]);
 
   useEffect(() => {
     if (!user || typeof window === "undefined") return;
@@ -187,12 +199,72 @@ export function Sidebar() {
     setOpenDropdowns(prev => ({ ...prev, [name]: !prev[name] }));
   };
 
+  const handleSidebarInviteRespond = async (accept: boolean) => {
+    if (!workspace?.pending_invite) return;
+    try {
+      await teamService.respondToInvite(workspace.pending_invite.id, accept);
+      window.location.reload();
+    } catch {
+      // ignore
+    }
+  };
+
+  const visibleNavigation = workspace?.is_team_member
+    ? navigation.filter(
+        (item: any) =>
+          item.name !== "Billing & Plans" &&
+          item.name !== "My Team" &&
+          item.name !== "Brand Kit"
+      )
+    : navigation;
+
   const renderNavItems = (onItemClick?: () => void) => (
     <nav
       data-lenis-prevent
       className="flex-1 space-y-1.5 px-3 py-4 overflow-y-auto custom-scrollbar overscroll-contain"
     >
-      {navigation.map((item: any, index: number) => {
+      {workspace?.pending_invite && (
+        <div className="mb-3 px-3 py-2.5 rounded-2xl bg-indigo-500/15 border border-indigo-500/40 space-y-2">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-indigo-300">
+            Team Invite: {workspace.pending_invite.brand_name}
+          </div>
+          <div className="text-xs text-slate-300">
+            {workspace.pending_invite.allocated_credits} AI Credits offered
+          </div>
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => void handleSidebarInviteRespond(true)}
+              className="flex-1 px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold cursor-pointer"
+            >
+              Accept
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleSidebarInviteRespond(false)}
+              className="flex-1 px-2 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-[11px] font-semibold cursor-pointer"
+            >
+              Decline
+            </button>
+          </div>
+        </div>
+      )}
+      {workspace?.is_team_member && (
+        <Link
+          href="/team"
+          onClick={() => onItemClick && onItemClick()}
+          className="block mb-3 px-3 py-2.5 rounded-2xl bg-purple-500/10 hover:bg-purple-500/15 border border-purple-500/30 space-y-1 transition-colors"
+        >
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-purple-300 truncate">
+            Business: {workspace.brand_name}
+          </div>
+          <div className={`text-xs font-medium ${workspace.low_credit_warning ? "text-amber-300" : "text-slate-300"}`}>
+            Credits Left: <strong>{workspace.remaining_credits}</strong> / {workspace.allocated_credits}
+          </div>
+          <div className="text-[10px] text-slate-400">Employee Mode • View Profile →</div>
+        </Link>
+      )}
+      {visibleNavigation.map((item: any, index: number) => {
         const staggerDelay = `${Math.min(index * 25, 250)}ms`;
 
         if (item.children) {
