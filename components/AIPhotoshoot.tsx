@@ -298,16 +298,16 @@ export function AIPhotoshoot() {
     }, [activePresetIndex]);
 
     return (
-        <section id="ai-photoshoot" className="pt-6 sm:pt-8 lg:pt-10 pb-12 sm:pb-16 bg-gradient-to-b from-[#f9faff] via-white to-[#f8f9fe] border-b border-slate-100 relative overflow-hidden select-none scroll-mt-20">
+        <section id="ai-photoshoot" className="pt-5 sm:pt-7 pb-8 sm:pb-10 bg-gradient-to-b from-[#f9faff] via-white to-[#f8f9fe] border-b border-slate-100 relative overflow-hidden select-none scroll-mt-16">
 
             {/* Ambient Radial Glows */}
             <div className="absolute top-1/4 right-1/4 w-[520px] h-[360px] bg-fuchsia-100/40 blur-[140px] rounded-full pointer-events-none" />
             <div className="absolute bottom-10 left-1/4 w-[520px] h-[360px] bg-purple-100/40 blur-[140px] rounded-full pointer-events-none" />
 
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 
                 {/* Main 2-Column Showcase */}
-                <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+                <div className="grid lg:grid-cols-12 gap-6 lg:gap-8 xl:gap-10 items-center">
 
                     {/* ============================================================
               LEFT COLUMN: Studio Panel with Live Category & Auto-Typing
@@ -317,71 +317,71 @@ export function AIPhotoshoot() {
                         whileInView={{ opacity: 1, x: 0 }}
                         viewport={{ once: false, amount: 0.18 }}
                         transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-                        className="lg:col-span-6 flex flex-col items-start z-10 pointer-events-none select-none cursor-default pt-1 sm:pt-2"
+                        className="lg:col-span-7 flex flex-col items-start z-10 pointer-events-none select-none cursor-default pt-1 sm:pt-2 min-w-0 w-full"
                     >
 
                         {/* Top Badge */}
-                        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200/90 shadow-2xs mb-3 sm:mb-4">
-                            <Camera className="w-4 h-4 text-fuchsia-600" />
-                            <span className="text-xs sm:text-[13px] font-bold text-transparent bg-clip-text bg-gradient-to-r from-fuchsia-600 via-purple-600 to-indigo-600">
-                                AI Virtual Model & Photoshoot Studio
+                        <div className="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200/90 shadow-2xs mb-2.5 max-w-full">
+                            <Camera className="w-3.5 h-3.5 text-fuchsia-600 shrink-0" />
+                            <span className="text-[11px] sm:text-xs font-bold text-transparent bg-clip-text bg-gradient-to-r from-fuchsia-600 via-purple-600 to-indigo-600">
+                                AI Virtual Model &amp; Photoshoot Studio
                             </span>
                         </div>
 
                         {/* Headline */}
-                        <h2 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl lg:text-[38px] xl:text-[42px] font-black text-slate-900 leading-[1.15] sm:leading-[1.12] mb-3.5 tracking-tight">
+                        <h2 className="text-2xl sm:text-3xl lg:text-[34px] xl:text-[38px] font-black text-slate-900 leading-[1.12] mb-2 tracking-tight max-w-[520px]">
                             Instant AI Photoshoot <br className="hidden sm:inline" />
                             <span className="text-transparent bg-clip-text bg-gradient-to-r from-fuchsia-600 via-purple-600 to-indigo-600">
-                                Snap Photo & Publish to Social
+                                Snap Photo &amp; Publish to Social
                             </span>
                         </h2>
 
                         {/* Subtitle */}
-                        <p className="text-[13px] min-[375px]:text-sm sm:text-base text-slate-600 mb-6 sm:mb-7 leading-relaxed font-medium max-w-xl">
+                        <p className="text-xs sm:text-[13.5px] text-slate-600 mb-4 leading-snug font-medium max-w-[520px]">
                             Snap a simple phone selfie or upload customer photo. Watch AI map 3D body contours, drape luxury designer clothes on your avatar, and publish 8K studio photography directly to Facebook, Instagram, and Social.
                         </p>
 
                         {/* Studio Card */}
-                        <div className="w-full max-w-xl bg-white border border-slate-200/90 rounded-3xl p-4 sm:p-5 lg:p-6 shadow-[0_12px_40px_rgba(217,70,239,0.06),0_2px_8px_rgba(0,0,0,0.02)] transition-all">
+                        <div className="w-full max-w-[520px] bg-white border border-slate-200/90 rounded-2xl p-3.5 sm:p-4 shadow-[0_12px_40px_rgba(217,70,239,0.06),0_2px_8px_rgba(0,0,0,0.02)] transition-all">
 
                             {/* Studio Card Header */}
-                            <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-                                <label className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-                                    <Shirt className="w-3.5 h-3.5 text-fuchsia-600" />
-                                    Virtual Try-On & Outfit Prompt
+                            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                                    <Shirt className="w-3.5 h-3.5 text-fuchsia-600 shrink-0" />
+                                    Virtual Try-On &amp; Outfit Prompt
                                 </label>
 
                                 {/* Category Chip */}
-                                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-fuchsia-50 text-fuchsia-700 border border-fuchsia-200/70">
+                                <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-fuchsia-50 text-fuchsia-700 border border-fuchsia-200/70">
                                     {activePreset.category}
                                 </span>
                             </div>
 
                             {/* Textarea Mockup showing FULL Prompt */}
-                            <div className="relative mb-4">
-                                <div className="w-full min-h-[96px] p-4 bg-slate-50/80 border border-slate-200 rounded-2xl text-slate-900 text-sm font-medium leading-relaxed shadow-inner">
+                            <div className="relative mb-2.5">
+                                <div className="w-full min-h-[70px] sm:min-h-[76px] p-3 bg-slate-50/80 border border-slate-200 rounded-xl text-slate-900 text-xs sm:text-[13px] font-medium leading-relaxed shadow-inner">
                                     <p className="break-words">
                                         {displayedText}
                                         {phase === 'typing' && (
-                                            <span className="inline-block w-1.5 h-4 ml-1 bg-fuchsia-600 animate-pulse align-middle" />
+                                            <span className="inline-block w-1.5 h-3.5 ml-1 bg-fuchsia-600 animate-pulse align-middle" />
                                         )}
                                     </p>
                                 </div>
                             </div>
 
                             {/* Preset Selector Chips */}
-                            <div className="flex flex-wrap items-center gap-2 mb-5">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mb-3">
                                 {PHOTOSHOOT_PRESETS.map((preset, index) => {
                                     const isActive = index === activePresetIndex;
                                     return (
                                         <div
                                             key={preset.id}
-                                            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${isActive
+                                            className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all flex items-center gap-1.5 truncate ${isActive
                                                     ? 'bg-fuchsia-600 text-white shadow-sm shadow-fuchsia-500/20'
                                                     : 'bg-slate-100 text-slate-600 border border-slate-200/60'
                                                 }`}
                                         >
-                                            <span>{preset.label}</span>
+                                            <span className="truncate">{preset.label}</span>
                                         </div>
                                     );
                                 })}
@@ -389,7 +389,7 @@ export function AIPhotoshoot() {
 
                             {/* Auto-Tapping Generate Button */}
                             <div
-                                className={`w-full py-3.5 px-6 rounded-2xl font-black text-sm flex items-center justify-center gap-2.5 transition-all duration-300 shadow-md ${phase === 'tap_button'
+                                className={`w-full py-2.5 px-4 rounded-xl font-black text-xs sm:text-[13px] flex items-center justify-center gap-2 text-center transition-all duration-300 shadow-md ${phase === 'tap_button'
                                         ? 'scale-[0.98] ring-4 ring-fuchsia-300 bg-gradient-to-r from-fuchsia-600 via-purple-600 to-indigo-600 text-white shadow-fuchsia-500/30'
                                         : phase === 'generating'
                                             ? 'bg-slate-900 text-white shadow-slate-900/10'
@@ -441,13 +441,13 @@ export function AIPhotoshoot() {
                             </div>
 
                             {/* Status Footer */}
-                            <div className="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-slate-500">
-                                <span className="flex items-center gap-1.5">
-                                    <span className={`w-2 h-2 rounded-full ${phase === 'exported_popup' ? 'bg-emerald-500' : phase === 'exporting' ? 'bg-purple-500 animate-ping' : 'bg-fuchsia-500 animate-pulse'}`} />
-                                    {phase === 'exporting' ? '1-Click Multi-Channel Sync' : phase === 'exported_popup' ? 'Live on Facebook, Social & Insta' : activePreset.costSaved}
+                            <div className="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-slate-500">
+                                <span className="flex items-center gap-1.5 min-w-0">
+                                    <span className={`w-2 h-2 rounded-full shrink-0 ${phase === 'exported_popup' ? 'bg-emerald-500' : phase === 'exporting' ? 'bg-purple-500 animate-ping' : 'bg-fuchsia-500 animate-pulse'}`} />
+                                    <span className="truncate">{phase === 'exporting' ? '1-Click Multi-Channel Sync' : phase === 'exported_popup' ? 'Live on Facebook, Social & Insta' : activePreset.costSaved}</span>
                                 </span>
 
-                                <div className="flex items-center gap-2">
+                                <div className="flex flex-wrap items-center gap-1.5">
                                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">Facebook</span>
                                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">Social</span>
                                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">Instagram</span>
@@ -455,22 +455,6 @@ export function AIPhotoshoot() {
                                 </div>
                             </div>
 
-                        </div>
-
-                        {/* Feature Trust Badges */}
-                        <div className="grid grid-cols-3 gap-3 w-full max-w-xl mt-5">
-                            <div className="bg-white border border-slate-200/80 rounded-2xl p-3 text-center shadow-xs">
-                                <p className="text-base sm:text-lg font-black text-slate-900">8K Ultra-HD</p>
-                                <p className="text-[11px] font-semibold text-slate-500">Zero Studio Cost</p>
-                            </div>
-                            <div className="bg-white border border-slate-200/80 rounded-2xl p-3 text-center shadow-xs">
-                                <p className="text-base sm:text-lg font-black text-slate-900">Cloth Drape</p>
-                                <p className="text-[11px] font-semibold text-slate-500">Natural Physics</p>
-                            </div>
-                            <div className="bg-white border border-slate-200/80 rounded-2xl p-3 text-center shadow-xs">
-                                <p className="text-base sm:text-lg font-black text-slate-900">1-Click Publish</p>
-                                <p className="text-[11px] font-semibold text-slate-500">FB, WA & Insta</p>
-                            </div>
                         </div>
 
                     </motion.div>
@@ -484,17 +468,17 @@ export function AIPhotoshoot() {
                         whileInView={{ opacity: 1, x: 0 }}
                         viewport={{ once: false, amount: 0.18 }}
                         transition={{ duration: 0.65, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
-                        className="lg:col-span-6 flex flex-col items-center justify-start w-full"
+                        className="lg:col-span-5 flex flex-col items-center justify-center w-full min-w-0"
                     >
 
-                        {/* Tablet Chassis */}
-                        <div className="relative w-full max-w-[430px] sm:max-w-[470px] bg-slate-900 rounded-[40px] p-3 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.35),0_0_0_1px_rgba(255,255,255,0.15)] ring-1 ring-slate-800">
+                        {/* Smartphone Chassis */}
+                        <div className="relative w-full max-w-[260px] sm:max-w-[285px] lg:max-w-[285px] xl:max-w-[300px] bg-slate-900 rounded-[34px] sm:rounded-[40px] p-2 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.35),0_0_0_1px_rgba(255,255,255,0.15)] ring-1 ring-slate-800">
 
                             {/* Outer Bezel */}
-                            <div className="absolute inset-0 rounded-[40px] border-2 border-white/20 pointer-events-none" />
+                            <div className="absolute inset-0 rounded-[34px] sm:rounded-[40px] border-2 border-white/20 pointer-events-none" />
 
-                            {/* Inner Tablet Display */}
-                            <div className="relative w-full aspect-[4/5] rounded-[32px] overflow-hidden bg-slate-950 flex flex-col justify-between">
+                            {/* Inner Mobile Display */}
+                            <div className="relative w-full aspect-[9/16] rounded-[28px] sm:rounded-[32px] overflow-hidden bg-slate-950 flex flex-col justify-between">
 
                                 {/* 1. Tablet Top Status Bar */}
                                 <div className="pt-2 px-4 flex items-center justify-between z-30 pointer-events-none text-white/80">
@@ -599,7 +583,7 @@ export function AIPhotoshoot() {
                                             </div>
 
                                             {/* 8K Studio Photoshoot Image */}
-                                            <div className="relative w-full aspect-square bg-slate-100 overflow-hidden">
+                                            <div className="relative w-full aspect-square max-h-[210px] sm:max-h-[230px] bg-slate-100 overflow-hidden">
                                                 <Image
                                                     src={activePreset.photoshootImage}
                                                     alt={activePreset.label}
@@ -647,18 +631,18 @@ export function AIPhotoshoot() {
                     "make it with preview devices keyyboard and type prompt and keybord bnd ho jayegaa"
                    ============================================================ */}
                                 <div
-                                    className={`absolute inset-x-0 bottom-0 bg-slate-900/98 backdrop-blur-2xl border-t border-white/15 p-2.5 pb-4 transition-transform duration-500 ease-in-out z-40 ${phase === 'typing' || phase === 'tap_button'
+                                    className={`absolute inset-x-0 bottom-0 bg-slate-900/98 backdrop-blur-2xl border-t border-white/15 p-2 pb-2.5 transition-transform duration-500 ease-in-out z-40 ${phase === 'typing' || phase === 'tap_button'
                                             ? 'translate-y-0 opacity-100'
                                             : 'translate-y-full opacity-0 pointer-events-none'
                                         }`}
                                 >
 
                                     {/* Prompt Text Bar above keyboard - FULL PROMPT DISPLAYED WITH ZERO TRUNCATE */}
-                                    <div className="mb-2.5 px-3 py-2 bg-slate-800/95 rounded-xl border border-white/20 text-left shadow-inner flex flex-col justify-between">
+                                    <div className="mb-2 px-2.5 py-1.5 bg-slate-800/95 rounded-xl border border-white/20 text-left shadow-inner flex flex-col justify-between">
                                         <div className="flex items-center justify-between mb-1">
                                             <div className="flex items-center gap-1.5">
                                                 <span className="w-1.5 h-1.5 rounded-full bg-fuchsia-400 animate-pulse" />
-                                                <span className="text-[10px] font-extrabold text-fuchsia-300 uppercase tracking-wider">
+                                                <span className="text-[9.5px] font-extrabold text-fuchsia-300 uppercase tracking-wider">
                                                     AI Photoshoot Prompt
                                                 </span>
                                             </div>
@@ -668,33 +652,33 @@ export function AIPhotoshoot() {
                                         </div>
 
                                         {/* FULL PROMPT DISPLAY */}
-                                        <p className="text-[11px] sm:text-xs text-white/95 font-mono leading-snug break-words min-h-[38px]">
+                                        <p className="text-[10.5px] sm:text-[11px] text-white/95 font-mono leading-snug break-words min-h-[32px]">
                                             {displayedText}
                                             {phase === 'typing' && (
-                                                <span className="inline-block w-1.5 h-3.5 ml-0.5 bg-fuchsia-400 animate-pulse align-middle" />
+                                                <span className="inline-block w-1.5 h-3 ml-0.5 bg-fuchsia-400 animate-pulse align-middle" />
                                             )}
                                         </p>
                                     </div>
 
                                     {/* Virtual Keyboard Keys */}
-                                    <div className="space-y-1.5">
+                                    <div className="space-y-1 w-full">
                                         {KEYBOARD_ROWS.map((row, rowIdx) => (
-                                            <div key={rowIdx} className="flex justify-center gap-1 sm:gap-1.5">
+                                            <div key={rowIdx} className="flex justify-center gap-0.5 sm:gap-1 w-full">
                                                 {row.map((key) => {
                                                     const isPressed = activeKey === key || (key === 'space' && activeKey === 'space');
                                                     const isWide = key === 'space' || key === 'Return' || key === '123' || key === '⇧' || key === '⌫';
                                                     return (
                                                         <div
                                                             key={key}
-                                                            className={`h-7 sm:h-8 flex items-center justify-center rounded-md text-[10px] sm:text-xs font-bold transition-all duration-100 ${isWide
+                                                            className={`h-6 flex items-center justify-center rounded-md text-[9.5px] sm:text-[10px] font-bold transition-all duration-100 min-w-0 ${isWide
                                                                     ? key === 'space'
-                                                                        ? 'w-36 bg-slate-700/80 text-white/80'
+                                                                        ? 'flex-[3.5] bg-slate-700/80 text-white/80'
                                                                         : key === 'Return'
                                                                             ? phase === 'tap_button'
-                                                                                ? 'px-3 bg-gradient-to-r from-fuchsia-400 to-purple-500 text-slate-950 font-black shadow-lg shadow-fuchsia-500/50 scale-105'
-                                                                                : 'px-2.5 bg-slate-700/90 text-white/90'
-                                                                            : 'px-2.5 bg-slate-700/90 text-white/90'
-                                                                    : 'w-7 sm:w-8 bg-slate-800 text-white'
+                                                                                ? 'flex-[1.6] px-1.5 bg-gradient-to-r from-fuchsia-400 to-purple-500 text-slate-950 font-black shadow-lg shadow-fuchsia-500/50 scale-105'
+                                                                                : 'flex-[1.6] px-1.5 bg-slate-700/90 text-white/90'
+                                                                            : 'flex-[1.3] px-1 bg-slate-700/90 text-white/90'
+                                                                    : 'flex-1 bg-slate-800 text-white'
                                                                 } ${isPressed && key !== 'Return'
                                                                     ? 'bg-gradient-to-tr from-fuchsia-400 to-purple-500 text-slate-950 scale-105 shadow-md shadow-fuchsia-500/40 font-black'
                                                                     : 'border border-white/10 shadow-xs'
@@ -758,7 +742,7 @@ export function AIPhotoshoot() {
                     "muje publish krni hai facebook whstaapp ins sab pr"
                    ============================================================ */}
                                 {phase === 'exporting' && (
-                                    <div className="absolute inset-0 z-40 bg-slate-950/85 backdrop-blur-md flex flex-col justify-between p-5 text-white animate-fadeIn pointer-events-none">
+                                    <div className="absolute inset-0 z-40 bg-slate-950/85 backdrop-blur-md flex flex-col justify-between p-3.5 sm:p-4 text-white animate-fadeIn pointer-events-none overflow-y-auto">
 
                                         {/* Header */}
                                         <div className="pt-4 text-center">
@@ -866,9 +850,9 @@ export function AIPhotoshoot() {
                     6. SUCCESS CELEBRATION POPUP MODAL
                    ============================================================ */}
                                 {phase === 'exported_popup' && (
-                                    <div className="absolute inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex flex-col items-center justify-center p-4 text-center text-white animate-fadeIn pointer-events-none">
+                                    <div className="absolute inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex flex-col items-center justify-center p-3 text-center text-white animate-fadeIn pointer-events-none overflow-y-auto">
 
-                                        <div className="w-full max-w-[340px] bg-gradient-to-b from-slate-900/95 to-black/95 border border-emerald-500/40 rounded-3xl p-5 shadow-[0_20px_50px_rgba(16,185,129,0.25)] relative overflow-hidden">
+                                        <div className="w-full max-w-[340px] bg-gradient-to-b from-slate-900/95 to-black/95 border border-emerald-500/40 rounded-3xl p-4 shadow-[0_20px_50px_rgba(16,185,129,0.25)] relative overflow-hidden">
 
                                             {/* Top Accent Glow */}
                                             <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400" />
@@ -935,8 +919,8 @@ export function AIPhotoshoot() {
 
                             </div>
 
-                            {/* Tablet Bottom Home Indicator */}
-                            <div className="w-32 h-1 bg-white/20 rounded-full mx-auto mt-2" />
+                            {/* Phone Bottom Home Indicator */}
+                            <div className="w-24 h-1 bg-white/20 rounded-full mx-auto mt-1.5" />
 
                         </div>
 

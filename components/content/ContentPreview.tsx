@@ -26,7 +26,7 @@ import { resolveImageUrl, handleImageError } from '@/lib/imageUtils';
 
 interface ContentPreviewProps {
   content: GeneratedContent;
-  onRegenerate: () => void | Promise<void>;
+  onRegenerate: () => boolean | void | Promise<boolean | void>;
   onSave: (editedContent: GeneratedContent) => void | Promise<void>;
   isGenerating?: boolean;
 }
@@ -148,11 +148,15 @@ export function ContentPreview({ content, onRegenerate, onSave, isGenerating = f
     if (isRegenerating || isGenerating || isSaving) return;
     setIsRegenerating(true);
     try {
-      await onRegenerate();
+      const result = await onRegenerate();
+      if (result === false) {
+        showNotification("Could not regenerate: insufficient credits or generation failed.", "error");
+        return;
+      }
       showNotification("New variation generated successfully!", "success");
     } catch (err: any) {
-      console.error("Failed to regenerate:", err);
-      showNotification("Failed to generate new variation.", "error");
+      console.warn("Failed to regenerate:", err);
+      showNotification(err?.message || "Failed to generate new variation.", "error");
     } finally {
       setIsRegenerating(false);
     }
@@ -222,18 +226,18 @@ export function ContentPreview({ content, onRegenerate, onSave, isGenerating = f
         )}
 
         <CardHeader className="bg-surface-elevated/40 border-b border-border/60 pb-4">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
-            <div>
-              <div className="flex items-center gap-2.5 flex-wrap">
-                <CardTitle className="text-xl font-bold text-white flex items-center gap-2">
-                  <Sparkles className="w-5 h-5 text-brand-purple" />
-                  Generated Result
+          <div className="flex flex-col gap-3">
+            <div className="space-y-1.5 min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <CardTitle className="text-lg sm:text-xl font-bold text-white flex items-center gap-2 whitespace-nowrap">
+                  <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-brand-purple shrink-0" />
+                  <span>Generated Result</span>
                 </CardTitle>
-                <span className={`text-xs px-2.5 py-0.5 rounded-full font-semibold border ${getPlatformBadgeColor(editedContent.platform)}`}>
+                <span className={`text-xs px-2.5 py-0.5 rounded-full font-semibold border whitespace-nowrap ${getPlatformBadgeColor(editedContent.platform)}`}>
                   {editedContent.type || 'Post'}
                 </span>
                 {editedContent.status && (
-                  <span className={`text-[11px] px-2 py-0.5 rounded-md font-semibold ${
+                  <span className={`text-[11px] px-2 py-0.5 rounded-md font-semibold whitespace-nowrap ${
                     editedContent.status === 'Scheduled' 
                       ? 'bg-sky-500/20 text-sky-300 border border-sky-500/30'
                       : editedContent.status === 'Published'
@@ -244,18 +248,18 @@ export function ContentPreview({ content, onRegenerate, onSave, isGenerating = f
                   </span>
                 )}
               </div>
-              <p className="text-xs text-text-muted mt-1 font-medium">
+              <p className="text-xs text-text-muted font-medium leading-relaxed">
                 Platform: <span className="text-slate-200">{editedContent.platform}</span> • Tone: <span className="text-slate-200">{editedContent.tone}</span> • Language: <span className="text-slate-200">{editedContent.language}</span>
               </p>
             </div>
 
-            <div className="flex items-center gap-2 self-end sm:self-auto">
+            <div className="flex flex-wrap items-center gap-2">
               <Button 
                 variant="outline" 
                 size="sm" 
                 disabled={busy}
                 onClick={() => setIsEditing(!isEditing)} 
-                className="border-border text-slate-200 hover:text-white hover:bg-surface-secondary text-xs h-9 gap-1.5"
+                className="border-border text-slate-200 hover:text-white hover:bg-surface-secondary text-xs h-8 px-3 gap-1.5"
               >
                 {isEditing ? (
                   <>
@@ -273,7 +277,7 @@ export function ContentPreview({ content, onRegenerate, onSave, isGenerating = f
                 size="sm" 
                 disabled={busy}
                 onClick={handleCopyAll} 
-                className="border-border text-slate-200 hover:text-white hover:bg-surface-secondary text-xs h-9 gap-1.5"
+                className="border-border text-slate-200 hover:text-white hover:bg-surface-secondary text-xs h-8 px-3 gap-1.5"
               >
                 {copiedAll ? (
                   <>
@@ -292,7 +296,7 @@ export function ContentPreview({ content, onRegenerate, onSave, isGenerating = f
                 disabled={busy}
                 onClick={handleDownloadText} 
                 title="Download post as text file"
-                className="border-border text-slate-200 hover:text-white hover:bg-surface-secondary text-xs h-9 gap-1.5"
+                className="border-border text-slate-200 hover:text-white hover:bg-surface-secondary text-xs h-8 px-3 gap-1.5"
               >
                 <Download className="h-3.5 w-3.5 text-brand-pink" />
                 <span>Download Copy</span>

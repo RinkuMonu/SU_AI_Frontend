@@ -139,7 +139,7 @@ export function HowItWorks() {
             {stepsData.map((step, idx) => (
               <div
                 key={step.number}
-                className="relative flex flex-col items-center group w-full min-w-0"
+                className="relative flex flex-col items-center w-full min-w-0"
               >
                 {/* Mobile Vertical Connector Line between stacked steps */}
                 {idx > 0 && (
@@ -159,7 +159,7 @@ export function HowItWorks() {
                 <motion.div
                   animate={{ y: [0, -3.5, 0] }}
                   transition={{ duration: 3, repeat: Infinity, ease: "easeInOut", delay: idx * 0.35 }}
-                  className="w-12 h-12 sm:w-[54px] sm:h-[54px] rounded-full p-[2px] shadow-lg relative z-30 -mb-4 sm:-mb-5 group-hover:scale-105 transition-transform duration-300 shrink-0 cursor-default"
+                  className="w-12 h-12 sm:w-[54px] sm:h-[54px] rounded-full p-[2px] shadow-lg relative z-30 -mb-4 sm:-mb-5 shrink-0 cursor-default"
                   style={{
                     background: `linear-gradient(135deg, ${step.colorFrom} 0%, ${step.colorTo} 100%)`,
                     boxShadow: `0 6px 16px -2px ${step.glowColor}`
@@ -183,18 +183,18 @@ export function HowItWorks() {
                 </motion.div>
 
                 {/* Super Compact Height Dark Widget Container */}
-                <div className="w-full max-w-[320px] md:max-w-[280px] bg-[#101626]/90 backdrop-blur-md rounded-xl border border-white/[0.08] pt-6 pb-4 px-4 sm:px-3 text-center relative overflow-hidden shadow-md shadow-black/25 group-hover:border-white/20 transition-all duration-300 flex flex-col items-center">
+                <div className="w-full max-w-[320px] md:max-w-[280px] bg-[#101626]/90 backdrop-blur-md rounded-xl border border-white/[0.08] pt-6 pb-4 px-4 sm:px-3 text-center relative overflow-hidden shadow-md shadow-black/25 flex flex-col items-center">
 
                   {/* Subtle inner radial glow */}
                   <div
-                    className="absolute inset-0 pointer-events-none opacity-5 transition-opacity group-hover:opacity-10"
+                    className="absolute inset-0 pointer-events-none opacity-5"
                     style={{
                       background: `radial-gradient(circle at 50% 0%, ${step.colorFrom}, transparent 70%)`
                     }}
                   />
 
                   {/* Step Title */}
-                  <h3 className="text-xs sm:text-[13.5px] font-bold text-white mb-1 tracking-tight group-hover:text-pink-400 transition-colors">
+                  <h3 className="text-xs sm:text-[13.5px] font-bold text-white mb-1 tracking-tight">
                     {step.title}
                   </h3>
 

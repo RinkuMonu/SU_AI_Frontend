@@ -14,7 +14,7 @@ const MODEL_RESPONSES = {
 
 // Crisp SVGs for AI Model Badges
 const OpenAIIcon = () => (
-  <svg className="w-5 h-5 shrink-0 text-slate-900" viewBox="0 0 24 24" fill="currentColor">
+  <svg className="w-5 h-5 shrink-0 text-slate-900 dark:text-white" viewBox="0 0 24 24" fill="currentColor">
     <path d="M22.28 9.82a5.98 5.98 0 0 0-.52-4.91 6.05 6.05 0 0 0-6.51-2.9 6.07 6.07 0 0 0-10.27 2.17 5.98 5.98 0 0 0-4 2.9 6.05 6.05 0 0 0 .74 7.1 5.98 5.98 0 0 0 .51 4.91 6.05 6.05 0 0 0 6.51 2.9A5.98 5.98 0 0 0 13.26 24a6.06 6.06 0 0 0 5.77-4.21 5.99 5.99 0 0 0 4-2.9 6.06 6.06 0 0 0-.75-7.07zm-9.02 12.61a4.48 4.48 0 0 1-2.88-1.04l.14-.08 4.78-2.76a.79.79 0 0 0 .39-.68v-6.74l2.02 1.17a.07.07 0 0 1 .04.05v5.58a4.5 4.5 0 0 1-4.49 4.5zm-9.66-4.13a4.47 4.47 0 0 1-.53-3.01l.14.09 4.78 2.75a.77.77 0 0 0 .78 0l5.85-3.37v2.33a.08.08 0 0 1-.04.06l-4.84 2.8a4.5 4.5 0 0 1-6.14-1.65zM2.34 7.9a4.49 4.49 0 0 1 2.37-1.98v5.68c0 .28.15.54.39.68l5.81 3.35-2.02 1.17a.08.08 0 0 1-.07 0l-4.83-2.79A4.5 4.5 0 0 1 2.34 7.9zm16.1 3.85-5.84-3.37 2.02-1.16a.08.08 0 0 1 .07 0l4.83 2.79a4.5 4.5 0 0 1-.68 8.1v-5.67a.79.79 0 0 0-.4-.69zm2.01-3.02-.14-.08-4.77-2.79a.78.78 0 0 0-.79 0L9.41 9.23V6.9a.07.07 0 0 1 .03-.06l4.83-2.79a4.5 4.5 0 0 1 6.68 4.66zM8.31 12.86l-2.02-1.16a.08.08 0 0 1-.04-.06V6.07a4.5 4.5 0 0 1 7.38-3.45l-.14.08-4.79 2.76a.79.79 0 0 0-.39.68v6.72z" />
   </svg>
 );
@@ -113,9 +113,9 @@ export function Automation() {
   return (
     <section id="automation" className="w-full max-w-full pt-12 sm:pt-16 pb-14 sm:pb-20 bg-white relative overflow-hidden border-t border-slate-100 scroll-mt-20">
       {/* Background DhandaGrow Brand Theme Glows */}
-      <div className="absolute top-0 left-1/4 w-[600px] h-[600px] bg-orange-100/30 blur-[140px] rounded-full pointer-events-none" />
-      <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-purple-100/30 blur-[130px] rounded-full pointer-events-none" />
-      <div className="absolute top-1/2 right-1/3 w-[400px] h-[400px] bg-pink-100/20 blur-[120px] rounded-full pointer-events-none" />
+      <div className="absolute top-0 left-1/4 w-[600px] h-[600px] bg-orange-100/30 dark:bg-[#fc9a5d]/[0.05] blur-[140px] rounded-full pointer-events-none" />
+      <div className="absolute bottom-0 right-1/4 w-[500px] h-[500px] bg-purple-100/30 dark:bg-[#be32ff]/[0.06] blur-[130px] rounded-full pointer-events-none" />
+      <div className="absolute top-1/2 right-1/3 w-[400px] h-[400px] bg-pink-100/20 dark:bg-[#f0449b]/[0.05] blur-[120px] rounded-full pointer-events-none" />
 
       <div className="w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
 
@@ -147,7 +147,7 @@ export function Automation() {
                 <p className="text-[17px] sm:text-[20px] md:text-[22px] font-medium text-slate-900 tracking-tight leading-snug">
                   {PROMPT_TEXT.slice(0, typedChars)}
                   {/* Blinking Typing Cursor */}
-                  <span className="inline-block w-[2.5px] h-5 sm:h-6 bg-slate-900 ml-1 translate-y-0.5 animate-pulse" />
+                  <span className="inline-block w-[2.5px] h-5 sm:h-6 bg-slate-900 dark:bg-white ml-1 translate-y-0.5 animate-pulse" />
                 </p>
               </div>
 
@@ -251,7 +251,7 @@ export function Automation() {
                       <p className="text-slate-600 text-xs sm:text-[13.5px] leading-relaxed pt-3">
                         {MODEL_RESPONSES.gpt.slice(0, answerProgress)}
                         {phase === 'answering' && answerProgress < MODEL_RESPONSES.gpt.length && (
-                          <span className="inline-block w-[2px] h-3.5 bg-slate-800 ml-0.5 animate-pulse" />
+                          <span className="inline-block w-[2px] h-3.5 bg-slate-800 dark:bg-white ml-0.5 animate-pulse" />
                         )}
                       </p>
                     </div>
@@ -269,7 +269,7 @@ export function Automation() {
                       <p className="text-slate-600 text-xs sm:text-[13.5px] leading-relaxed pt-3">
                         {MODEL_RESPONSES.claude.slice(0, answerProgress)}
                         {phase === 'answering' && answerProgress < MODEL_RESPONSES.claude.length && (
-                          <span className="inline-block w-[2px] h-3.5 bg-slate-800 ml-0.5 animate-pulse" />
+                          <span className="inline-block w-[2px] h-3.5 bg-slate-800 dark:bg-white ml-0.5 animate-pulse" />
                         )}
                       </p>
                     </div>
@@ -287,7 +287,7 @@ export function Automation() {
                       <p className="text-slate-600 text-xs sm:text-[13.5px] leading-relaxed pt-3">
                         {MODEL_RESPONSES.gemini.slice(0, answerProgress)}
                         {phase === 'answering' && answerProgress < MODEL_RESPONSES.gemini.length && (
-                          <span className="inline-block w-[2px] h-3.5 bg-slate-800 ml-0.5 animate-pulse" />
+                          <span className="inline-block w-[2px] h-3.5 bg-slate-800 dark:bg-white ml-0.5 animate-pulse" />
                         )}
                       </p>
                     </div>

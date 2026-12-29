@@ -2,6 +2,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import Link from "next/link";
 import { 
   Settings as SettingsIcon, 
   Loader2, 
@@ -22,7 +23,9 @@ import {
   EyeOff,
   Sparkles,
   AlertCircle,
-  Pencil
+  Pencil,
+  Plus,
+  ArrowRight
 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -30,7 +33,9 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { businessService } from "@/services/business.service";
+import { listBrandKits } from "@/services/brand.service";
 import { userService } from "@/services/user.service";
+import { BrandKit } from "@/types/brand";
 import { cn } from "@/lib/utils";
 
 function InstagramIcon({ className = "w-4 h-4" }: { className?: string }) {
@@ -47,9 +52,8 @@ export default function SettingsPage() {
   const { user, updateUser, refreshUser } = useAuth();
   const [isLoadingUser, setIsLoadingUser] = useState(true);
 
-  // Active tab: 'user' (Personal) or 'business' (Businessman)
-  const isDefaultBusiness = user?.role === 'business' || user?.accountType === 'business';
-  const [activeTab, setActiveTab] = useState<'user' | 'business'>(isDefaultBusiness ? 'business' : 'user');
+  // Active tab: always start with 'user' (User Details first)
+  const [activeTab, setActiveTab] = useState<'user' | 'business'>('user');
 
   // Edit Mode States (Locked in View Mode by default)
   const [isEditingUser, setIsEditingUser] = useState(false);
@@ -87,6 +91,13 @@ export default function SettingsPage() {
   const [businessUpdated, setBusinessUpdated] = useState(false);
   const [businessError, setBusinessError] = useState("");
 
+  // All Brands List (sorted ASC)
+  const [brands, setBrands] = useState<BrandKit[]>([]);
+  const [isLoadingBrands, setIsLoadingBrands] = useState(false);
+  const [profileImageError, setProfileImageError] = useState(false);
+  const [businessLogoError, setBusinessLogoError] = useState(false);
+  const [brokenBrandLogos, setBrokenBrandLogos] = useState<Record<string, boolean>>({});
+
   // Security / Password State
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -108,20 +119,27 @@ export default function SettingsPage() {
       const derivedFirst = user.firstName || parts[0] || "";
       const derivedLast = user.lastName || parts.slice(1).join(" ") || "";
 
+      const resolvedPhoto =
+        user.image ||
+        user.profileImageUrl ||
+        user.avatar ||
+        (user as any).picture ||
+        (user as any).photoURL ||
+        (user as any).profile_image_url ||
+        null;
+
       setFirstName(derivedFirst);
       setLastName(derivedLast);
       setEmail(user.email || "");
       setContactNumber(user.contactNumber || user.phone || "");
-      setProfileImage(user.image || user.avatar || null);
-
-      if (user.role === 'business' || user.accountType === 'business') {
-        setActiveTab('business');
-      }
+      setProfileImage(resolvedPhoto);
+      setProfileImageError(false);
 
       setOwnerFirstName(derivedFirst);
       setOwnerLastName(derivedLast);
       setBusinessEmail(user.email || "");
       setBusinessPhone(user.contactNumber || user.phone || "");
+      setBusinessLogo((prev) => prev || user.business_logo || resolvedPhoto);
     }
   }, [user]);
 
@@ -137,8 +155,16 @@ export default function SettingsPage() {
           if (fresh.lastName) setLastName(fresh.lastName);
           if (fresh.email) setEmail(fresh.email);
           if (fresh.contactNumber || fresh.phone) setContactNumber(fresh.contactNumber || fresh.phone || "");
-          if (fresh.image || (fresh as any).profileImageUrl) {
-            setProfileImage(fresh.image || (fresh as any).profileImageUrl);
+          const freshPhoto =
+            fresh.image ||
+            (fresh as any).profileImageUrl ||
+            fresh.avatar ||
+            (fresh as any).picture ||
+            (fresh as any).photoURL ||
+            (fresh as any).profile_image_url;
+          if (freshPhoto) {
+            setProfileImage(freshPhoto);
+            setBusinessLogo((prev) => prev || (fresh as any).business_logo || freshPhoto);
           }
         }
       } catch (_) {
@@ -172,10 +198,28 @@ export default function SettingsPage() {
           if (data.instagram) setInstagram(data.instagram);
           if (data.location) setLocation(data.location);
           if (data.description) setDescription(data.description);
+          const resolvedBusinessLogo =
+            data.logo_url ||
+            (data as any).logo ||
+            user?.business_logo ||
+            user?.image ||
+            user?.profileImageUrl ||
+            user?.avatar ||
+            (user as any)?.picture ||
+            null;
+          if (resolvedBusinessLogo) setBusinessLogo(resolvedBusinessLogo);
         }
         if ((!data || !data.name) && user) {
           const uBName = user.business_name || user.businessName || (user.name && !user.name.startsWith("User ") && user.name.trim() !== "User" ? user.name : "");
           if (uBName) setBusinessName(uBName);
+          const fallbackLogo =
+            user.business_logo ||
+            user.image ||
+            user.profileImageUrl ||
+            user.avatar ||
+            (user as any).picture ||
+            null;
+          if (fallbackLogo) setBusinessLogo((prev) => prev || fallbackLogo);
         }
       } catch (err: any) {
         if (user) {
@@ -190,6 +234,47 @@ export default function SettingsPage() {
     fetchBusinessDetails();
   }, []);
 
+  // Fetch All Brands in ASC Order
+  useEffect(() => {
+    let isMounted = true;
+    const fetchAllBrands = async () => {
+      setIsLoadingBrands(true);
+      try {
+        const list = await listBrandKits();
+        if (!isMounted) return;
+        const rawList = list || [];
+        const isDemoPlaceholderBrand = (brand: BrandKit) => {
+          const name = (brand.brand_name || brand.business_name || (brand as any).name || "").trim().toLowerCase();
+          const category = (
+            brand.business_category ||
+            brand.primary_business_type ||
+            brand.business_type ||
+            (brand as any).category ||
+            ""
+          ).trim().toLowerCase();
+          return name === "my business" && (!category || category === "general");
+        };
+        const realBrands = rawList.filter((b) => !isDemoPlaceholderBrand(b));
+        const visibleBrands = realBrands.length > 0 ? realBrands : rawList;
+        const sorted = [...visibleBrands].sort((a, b) => {
+          const nameA = (a.brand_name || a.business_name || (a as any).name || "").trim();
+          const nameB = (b.brand_name || b.business_name || (b as any).name || "").trim();
+          return nameA.localeCompare(nameB, undefined, { sensitivity: "base" });
+        });
+        setBrands(sorted);
+        setBrokenBrandLogos({});
+      } catch (_) {
+        if (isMounted) setBrands([]);
+      } finally {
+        if (isMounted) setIsLoadingBrands(false);
+      }
+    };
+    fetchAllBrands();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
   // Cancel User Editing & Revert changes
   const cancelUserEdit = () => {
     const parts = (user?.name || "").trim().split(/\s+/);
@@ -197,7 +282,14 @@ export default function SettingsPage() {
     setLastName(user?.lastName || parts.slice(1).join(" ") || "");
     setEmail(user?.email || "");
     setContactNumber(user?.contactNumber || user?.phone || "");
-    setProfileImage(user?.image || user?.avatar || null);
+    setProfileImage(
+      user?.image ||
+        user?.profileImageUrl ||
+        user?.avatar ||
+        (user as any)?.picture ||
+        (user as any)?.photoURL ||
+        null
+    );
     setIsEditingUser(false);
     setUserError("");
   };
@@ -345,6 +437,8 @@ export default function SettingsPage() {
         contactNumber: contactNumber.trim(),
         phone: contactNumber.trim(),
         image: profileImage || undefined,
+        profileImageUrl: profileImage || undefined,
+        avatar: profileImage || undefined,
         accountType: 'user',
       });
 
@@ -498,18 +592,18 @@ export default function SettingsPage() {
       </div>
 
       {/* Account Type Selector Tabs */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-4 p-2 rounded-2xl bg-surface border border-border">
-        <div className="flex items-center gap-1.5 p-1 bg-surface-elevated/70 rounded-xl border border-border/50 w-full sm:w-auto">
+      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5 md:gap-4 p-2 rounded-2xl bg-surface border border-border">
+        <div className="flex items-center gap-1.5 p-1 bg-surface-elevated/70 rounded-xl border border-border/50 w-full md:w-auto overflow-x-auto no-scrollbar">
           <button
             type="button"
             onClick={() => setActiveTab('user')}
             className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 sm:gap-2.5 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-normal tracking-wide whitespace-nowrap transition-all cursor-pointer ${
               activeTab === 'user'
-                ? 'bg-brand-gradient text-white shadow-md'
-                : 'text-text-muted hover:text-white hover:bg-surface-secondary'
+                ? 'bg-brand-gradient !text-white shadow-md'
+                : 'text-slate-600 dark:text-text-muted hover:text-purple-700 dark:hover:text-white hover:bg-surface-secondary'
             }`}
           >
-            <UserIcon className="w-4 h-4" />
+            <UserIcon className={`w-4 h-4 ${activeTab === 'user' ? '!text-white' : 'text-[#8b5cf6] dark:text-purple-400'}`} />
             <span>User Details</span>
             {user?.role !== 'business' && (
               <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-white/20 text-white font-normal ml-0.5">Current</span>
@@ -521,11 +615,11 @@ export default function SettingsPage() {
             onClick={() => setActiveTab('business')}
             className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 sm:gap-2.5 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-normal tracking-wide whitespace-nowrap transition-all cursor-pointer ${
               activeTab === 'business'
-                ? 'bg-brand-gradient text-white shadow-md'
-                : 'text-text-muted hover:text-white hover:bg-surface-secondary'
+                ? 'bg-brand-gradient !text-white shadow-md'
+                : 'text-slate-600 dark:text-text-muted hover:text-purple-700 dark:hover:text-white hover:bg-surface-secondary'
             }`}
           >
-            <Building2 className="w-4 h-4" />
+            <Building2 className={`w-4 h-4 ${activeTab === 'business' ? '!text-white' : 'text-[#8b5cf6] dark:text-purple-400'}`} />
             <span>Business Details</span>
             {user?.role === 'business' && (
               <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-white/20 text-white font-normal ml-0.5">Current</span>
@@ -533,8 +627,8 @@ export default function SettingsPage() {
           </button>
         </div>
 
-        <div className="flex items-center gap-2 px-3 text-xs text-text-muted">
-          <span className="inline-block h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+        <div className="flex items-center gap-2 px-3 py-1 text-xs text-text-muted whitespace-nowrap shrink-0">
+          <span className="inline-block h-2 w-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
           <span>Active Role: <span className="text-white capitalize font-normal tracking-wide">{user?.role || 'User'}</span></span>
         </div>
       </div>
@@ -613,10 +707,12 @@ export default function SettingsPage() {
 
               <div className="relative group">
                 <div className="h-24 w-24 rounded-full bg-brand-gradient flex items-center justify-center text-white font-normal text-3xl shadow-lg border-2 border-white/20 overflow-hidden ring-4 ring-brand-purple/20">
-                  {profileImage ? (
+                  {profileImage && !profileImageError ? (
                     <img
                       src={profileImage}
                       alt="User Profile"
+                      referrerPolicy="no-referrer"
+                      onError={() => setProfileImageError(true)}
                       className="h-full w-full object-cover"
                     />
                   ) : (
@@ -664,9 +760,12 @@ export default function SettingsPage() {
                     )}
                   </div>
                 ) : (
-                  <div className="flex items-center justify-center sm:justify-start gap-2">
-                    <span className="text-xs text-text-muted flex items-center gap-1.5 bg-white/[0.03] px-3 py-1.5 rounded-lg border border-border/40">
-                      <Lock className="w-3.5 h-3.5 text-text-muted" /> Photo locked in view mode. Click <span className="text-slate-200 font-normal">Edit Profile</span> to change.
+                  <div className="flex items-center justify-center sm:justify-start">
+                    <span className="text-xs text-text-muted flex items-start sm:items-center gap-2 bg-white/[0.03] px-3 py-2 rounded-lg border border-border/40 leading-relaxed">
+                      <Lock className="w-3.5 h-3.5 text-text-muted shrink-0 mt-0.5 sm:mt-0" />
+                      <span>
+                        Photo locked in view mode. Click <span className="text-slate-200 font-medium">Edit Profile</span> to change.
+                      </span>
                     </span>
                   </div>
                 )}
@@ -854,9 +953,9 @@ export default function SettingsPage() {
                     <button
                       type="button"
                       onClick={() => setIsEditingBusiness(true)}
-                      className="px-4 py-1.5 rounded-full bg-[#12121e] hover:bg-[#1a1a2c] text-white text-xs font-normal flex items-center gap-1.5 transition-all cursor-pointer"
+                      className="px-4 py-1.5 rounded-full bg-white dark:bg-[#12121e] hover:bg-purple-50 dark:hover:bg-[#1a1a2c] text-slate-800 dark:text-white text-xs font-normal flex items-center gap-1.5 transition-all cursor-pointer"
                     >
-                      <Pencil className="w-3.5 h-3.5 text-white" />
+                      <Pencil className="w-3.5 h-3.5 text-[#8b5cf6] dark:text-white" />
                       <span>Edit Business Details</span>
                     </button>
                   </div>
@@ -893,10 +992,12 @@ export default function SettingsPage() {
 
               <div className="relative group">
                 <div className="h-24 w-24 rounded-2xl bg-gradient-to-tr from-amber-500 to-rose-500 flex items-center justify-center text-white font-normal text-3xl shadow-lg border-2 border-white/20 overflow-hidden ring-4 ring-amber-500/20">
-                  {businessLogo ? (
+                  {businessLogo && !businessLogoError ? (
                     <img
                       src={businessLogo}
                       alt="Business Logo"
+                      referrerPolicy="no-referrer"
+                      onError={() => setBusinessLogoError(true)}
                       className="h-full w-full object-cover"
                     />
                   ) : (
@@ -1239,6 +1340,180 @@ export default function SettingsPage() {
                 )}
               </div>
             </form>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* All Brands List (Sorted ASC) inside Business Details Tab */}
+      {activeTab === 'business' && (
+        <Card className="bg-surface border-border shadow-xl relative overflow-hidden animate-in fade-in slide-in-from-bottom-2 duration-300">
+          <CardHeader className="pb-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <CardTitle className="text-xl font-normal tracking-wide text-white flex items-center gap-2">
+                  <Sparkles className="w-5 h-5 text-brand-purple" />
+                  All Brands
+                </CardTitle>
+                <CardDescription className="text-xs sm:text-sm text-text-muted mt-1">
+                  All your registered brands sorted in ascending (A–Z) order with logos and details.
+                </CardDescription>
+              </div>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-normal tracking-wide bg-brand-purple/15 text-purple-300 border border-brand-purple/30 w-fit whitespace-nowrap shrink-0">
+                {brands.length} {brands.length === 1 ? "Brand" : "Brands"} • ASC
+              </span>
+            </div>
+          </CardHeader>
+
+          <CardContent>
+            {isLoadingBrands ? (
+              <div className="flex items-center justify-center gap-2 py-10 text-sm text-text-muted">
+                <Loader2 className="w-4 h-4 animate-spin text-brand-purple" />
+                <span>Loading brands...</span>
+              </div>
+            ) : brands.length === 0 ? (
+              <Link
+                href="/brand"
+                className="group block rounded-2xl border border-dashed border-purple-400/50 bg-surface-elevated/30 hover:bg-surface-elevated/60 hover:border-brand-purple p-6 sm:p-8 transition-all duration-200"
+              >
+                <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+                  <div className="flex flex-col sm:flex-row items-center gap-4">
+                    <div
+                      className="w-12 h-12 rounded-2xl bg-brand-gradient flex items-center justify-center text-white shadow-md shrink-0 group-hover:scale-105 transition-transform"
+                      style={{ color: "#ffffff" }}
+                    >
+                      <Plus className="w-6 h-6" />
+                    </div>
+                    <div>
+                      <h3 className="text-base font-semibold text-white">
+                        Create Your Brand
+                      </h3>
+                      <p className="text-xs sm:text-sm text-text-muted mt-1 max-w-md">
+                        You haven&apos;t created a brand kit yet. Add your brand name, logo, colors, and details to get started.
+                      </p>
+                    </div>
+                  </div>
+                  <span
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-brand-gradient text-white text-xs sm:text-sm font-medium shadow-sm shrink-0 group-hover:shadow-md transition-all"
+                    style={{ color: "#ffffff" }}
+                  >
+                    <span>Create Brand</span>
+                    <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                  </span>
+                </div>
+              </Link>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {brands.map((brand, idx) => {
+                  const bName =
+                    brand.brand_name ||
+                    brand.business_name ||
+                    (brand as any).name ||
+                    `Brand ${idx + 1}`;
+                  const bLogo = brand.logo_url || (brand as any).logo || "";
+                  const bCategory =
+                    brand.business_category ||
+                    brand.primary_business_type ||
+                    brand.business_type ||
+                    (brand as any).category ||
+                    "";
+                  const bDesc =
+                    brand.brand_description ||
+                    brand.business_description ||
+                    brand.tagline ||
+                    (brand as any).description ||
+                    "";
+                  const bLocation = [
+                    brand.location?.city || brand.city,
+                    brand.location?.state,
+                  ]
+                    .filter(Boolean)
+                    .join(", ");
+                  const bEmail = brand.contact?.email || (brand as any).contact_email || "";
+                  const bPhone = brand.contact?.phone || (brand as any).contact_phone || "";
+                  const bKey = brand.id || `${bName}-${idx}`;
+                  const bInitial = bName.charAt(0).toUpperCase() || "B";
+
+                  return (
+                    <div
+                      key={bKey}
+                      className="rounded-2xl bg-surface-elevated/45 border border-border/80 p-4 flex flex-col gap-3 hover:border-brand-purple/40 transition-colors"
+                    >
+                      <div className="flex items-center gap-3.5">
+                        <div className="h-14 w-14 rounded-xl bg-brand-gradient flex items-center justify-center text-white font-semibold text-lg shrink-0 overflow-hidden border border-white/15 shadow-sm">
+                          {bLogo && !brokenBrandLogos[bKey] ? (
+                            <img
+                              src={bLogo}
+                              alt={bName}
+                              referrerPolicy="no-referrer"
+                              onError={() =>
+                                setBrokenBrandLogos((prev) => ({ ...prev, [bKey]: true }))
+                              }
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            <span>{bInitial}</span>
+                          )}
+                        </div>
+
+                        <div className="min-w-0 flex-1">
+                          <h3 className="text-base font-medium text-white truncate">
+                            {bName}
+                          </h3>
+                          {bCategory && (
+                            <span className="inline-block mt-1 px-2 py-0.5 rounded-full text-[11px] bg-amber-500/15 text-amber-300 border border-amber-500/25">
+                              {bCategory}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      {bDesc && (
+                        <p className="text-xs text-slate-300 line-clamp-2 leading-relaxed">
+                          {bDesc}
+                        </p>
+                      )}
+
+                      <div className="grid grid-cols-1 gap-1.5 text-xs text-text-muted pt-1 border-t border-border/50">
+                        {bLocation && (
+                          <div className="flex items-center gap-1.5 truncate">
+                            <MapPin className="w-3.5 h-3.5 text-brand-coral shrink-0" />
+                            <span className="truncate">{bLocation}</span>
+                          </div>
+                        )}
+                        {brand.website && (
+                          <div className="flex items-center gap-1.5 truncate">
+                            <Globe className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                            <span className="truncate">{brand.website}</span>
+                          </div>
+                        )}
+                        {brand.instagram && (
+                          <div className="flex items-center gap-1.5 truncate">
+                            <InstagramIcon className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+                            <span className="truncate">{brand.instagram}</span>
+                          </div>
+                        )}
+                        {(bEmail || bPhone) && (
+                          <div className="flex flex-wrap items-center gap-3 pt-0.5">
+                            {bEmail && (
+                              <span className="inline-flex items-center gap-1 truncate">
+                                <Mail className="w-3 h-3 text-purple-400 shrink-0" />
+                                <span className="truncate">{bEmail}</span>
+                              </span>
+                            )}
+                            {bPhone && (
+                              <span className="inline-flex items-center gap-1 truncate">
+                                <Phone className="w-3 h-3 text-emerald-400 shrink-0" />
+                                <span className="truncate">{bPhone}</span>
+                              </span>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </CardContent>
         </Card>
       )}

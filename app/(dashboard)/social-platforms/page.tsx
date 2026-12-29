@@ -177,13 +177,13 @@ export default function SocialPlatformsOverviewPage() {
   return (
     <div 
       style={{ backgroundColor: "#081226" }} 
-      className="mt-2 mb-4 -mx-4 sm:-mx-6 md:-mx-8 px-4 sm:px-6 py-4 min-h-[calc(100vh-64px)] flex flex-col justify-start animate-in fade-in duration-300 font-sans"
+      className="mt-2 mb-4 -mx-4 sm:-mx-6 md:-mx-8 px-3 sm:px-6 lg:px-8 py-4 sm:py-6 min-h-[calc(100vh-64px)] flex flex-col justify-start animate-in fade-in duration-300 font-sans"
     >
-      <div className="max-w-6xl mx-auto w-full space-y-3.5 flex-1 flex flex-col justify-start">
+      <div className="max-w-7xl 2xl:max-w-[1600px] mx-auto w-full space-y-4 flex-1 flex flex-col justify-start">
         {/* Page Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#1e2a4a] pb-3 shrink-0">
-          <div>
-            <div className="flex items-center gap-3.5">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-[#1e2a4a] pb-4 shrink-0">
+          <div className="min-w-0 flex-1">
+            <div className="flex items-start sm:items-center gap-3.5">
               {/* Restored pink/purple-to-amber gradient logo matching user uploaded image */}
               <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#8b5cf6]/25 via-[#ec4899]/20 to-[#f59e0b]/15 border border-[#8b5cf6]/40 flex items-center justify-center shrink-0 shadow-[0_0_15px_rgba(139,92,246,0.3)]">
                 <svg 
@@ -206,9 +206,9 @@ export default function SocialPlatformsOverviewPage() {
                   <path d="M2 12h20" stroke="url(#globeColorGrad)" />
                 </svg>
               </div>
-              <div>
+              <div className="min-w-0">
                 {/* Non-bold, expanded tracking title */}
-                <h1 className="text-xl sm:text-2xl font-normal tracking-wide text-white">
+                <h1 className="text-lg sm:text-xl lg:text-2xl font-normal tracking-wide text-white">
                   Social Media Connectivity
                 </h1>
                 <p className="text-xs sm:text-sm text-slate-400 mt-0.5 font-normal tracking-wide">
@@ -221,16 +221,16 @@ export default function SocialPlatformsOverviewPage() {
           <div className="flex items-center gap-2.5 w-full sm:w-auto shrink-0">
             <button
               onClick={() => setIsCreateAccountOpen(true)}
-              className="flex-1 sm:flex-initial justify-center px-3.5 py-2 rounded-xl bg-[#0c1630] hover:bg-[#152348] border border-[#1e2a4a] text-xs sm:text-sm font-normal text-white flex items-center gap-2 transition-colors cursor-pointer tracking-wide"
+              className="flex-1 sm:flex-initial justify-center px-3.5 py-2 rounded-xl bg-[#0c1630] hover:bg-[#152348] border border-[#1e2a4a] text-xs sm:text-sm font-normal text-white flex items-center gap-2 transition-colors cursor-pointer tracking-wide whitespace-nowrap"
             >
-              <UserPlus className="w-4 h-4 text-blue-400" />
+              <UserPlus className="w-4 h-4 text-blue-400 shrink-0" />
               <span>Create New Account</span>
             </button>
 
             <button
               onClick={fetchStatuses}
               disabled={isLoading}
-              className="p-2.5 rounded-xl bg-[#0c1630] hover:bg-[#152348] border border-[#1e2a4a] text-gray-300 hover:text-white transition-colors cursor-pointer"
+              className="p-2.5 rounded-xl bg-[#0c1630] hover:bg-[#152348] border border-[#1e2a4a] text-gray-300 hover:text-white transition-colors cursor-pointer shrink-0"
               title="Refresh status"
             >
               <RefreshCw className={`w-4 h-4 ${isLoading ? "animate-spin" : ""}`} />
@@ -289,7 +289,7 @@ export default function SocialPlatformsOverviewPage() {
         )}
 
         {/* Platforms Grid matching Image 4 color code with low glow */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 shrink-0">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5 shrink-0">
           {platforms.map((p) => {
             const isConnecting = connectingPlatform === p.key;
             const isDisconnecting = disconnectingPlatform === p.key;
@@ -297,26 +297,26 @@ export default function SocialPlatformsOverviewPage() {
             return (
               <div
                 key={p.key}
-                className={`rounded-2xl bg-[#0c1630] p-6 flex flex-col justify-between transition-all group ${
+                className={`rounded-2xl bg-[#0c1630] p-4 sm:p-5 lg:p-6 flex flex-col justify-between transition-all group ${
                   p.connected
                     ? "border border-[#8b5cf6]/50 shadow-[0_0_14px_rgba(139,92,246,0.18)]"
                     : "border border-[#1e2a4a] hover:border-[#8b5cf6]/40 hover:shadow-[0_0_12px_rgba(139,92,246,0.12)]"
                 }`}
               >
                 <div>
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <div className="shrink-0">
                       {p.icon}
                     </div>
 
                     {/* Status badge matching Image 4 */}
                     {p.connected ? (
-                      <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-normal bg-purple-100 border border-purple-300 text-purple-700 dark:bg-[#3b1154] dark:border-[#7c25b0]/60 dark:text-purple-200">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-purple-600 dark:text-purple-300" />
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-normal whitespace-nowrap shrink-0 bg-purple-100 border border-purple-300 text-purple-700 dark:bg-[#3b1154] dark:border-[#7c25b0]/60 dark:text-purple-200">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-purple-600 dark:text-purple-300 shrink-0" />
                         Connected
                       </span>
                     ) : (
-                      <span className="inline-flex items-center px-3.5 py-1 rounded-full text-xs font-normal bg-[#1c2333] border border-[#2a354c] text-slate-300">
+                      <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-normal whitespace-nowrap shrink-0 bg-[#1c2333] border border-[#2a354c] text-slate-300">
                         Not Connected
                       </span>
                     )}
@@ -370,16 +370,16 @@ export default function SocialPlatformsOverviewPage() {
                         onClick={() => handleConnect(p.key)}
                         disabled={isConnecting || connectingPlatform !== null}
                         style={{ background: "linear-gradient(90deg, #fc9a5d 0%, #f0449b 33%, #be32ff 66%, #7d36fa 100%)" }}
-                        className="w-full py-2.5 rounded-xl hover:opacity-95 active:scale-[0.99] disabled:opacity-50 text-xs font-medium tracking-wide text-white shadow-[0_0_12px_rgba(190,50,255,0.25)] flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                        className="w-full py-2.5 px-3 rounded-xl hover:opacity-95 active:scale-[0.99] disabled:opacity-50 text-xs font-medium tracking-wide text-white shadow-[0_0_12px_rgba(190,50,255,0.25)] flex items-center justify-center gap-1.5 transition-all cursor-pointer whitespace-nowrap"
                       >
                         {isConnecting ? (
                           <>
-                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
                             <span>Authorizing...</span>
                           </>
                         ) : (
                           <>
-                            <PlusCircle className="w-3.5 h-3.5" />
+                            <PlusCircle className="w-3.5 h-3.5 shrink-0" />
                             <span>Connect {p.name}</span>
                           </>
                         )}
@@ -387,7 +387,7 @@ export default function SocialPlatformsOverviewPage() {
 
                       <Link
                         href={p.manageHref}
-                        className="text-center text-[11px] text-gray-400 hover:text-white transition-colors"
+                        className="text-center text-[11px] text-gray-400 hover:text-white transition-colors whitespace-nowrap"
                       >
                         Manual API Credentials &rarr;
                       </Link>

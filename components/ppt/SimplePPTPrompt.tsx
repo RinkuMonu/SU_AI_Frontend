@@ -259,7 +259,7 @@ export function SimplePPTPrompt({
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-3xl border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-[#0d1123]/90 backdrop-blur-xl p-5 sm:p-6 shadow-xl space-y-5"
+      className="rounded-3xl border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-[#0d1123]/90 backdrop-blur-xl p-4 sm:p-6 shadow-xl space-y-5"
     >
       {/* Required Prompt */}
       <div className="space-y-2">

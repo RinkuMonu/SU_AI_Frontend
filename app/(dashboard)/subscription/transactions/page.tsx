@@ -114,18 +114,32 @@ export default function TransactionReportPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState<number>(10);
 
-  const fetchTransactions = async () => {
+  const fetchTransactions = async (silent = false) => {
     try {
-      setLoading(true);
+      if (!silent) {
+        setLoading(true);
+      }
       setError(null);
       const report = await subscriptionService.getBillingReport();
       const txs: PaymentTransaction[] = report?.payment_transactions || [];
       setTransactions(txs);
+      setSelectedTxForDetails((prev) => {
+        if (!prev) return prev;
+        return txs.find((t) => t.order_id === prev.order_id || t.id === prev.id) || prev;
+      });
     } catch (err: any) {
-      console.error("Failed to load transactions", err);
-      setError(err?.response?.data?.detail || "Failed to load transactions from server.");
+      console.warn("Failed to load transactions:", err?.response?.status || err?.message);
+      if (!silent) {
+        setError(
+          err?.response?.data?.detail ||
+            err?.response?.data?.message ||
+            "Failed to load transactions from server."
+        );
+      }
     } finally {
-      setLoading(false);
+      if (!silent) {
+        setLoading(false);
+      }
     }
   };
 
@@ -144,7 +158,7 @@ export default function TransactionReportPage() {
     try {
       setVerifyingOrderId(orderId);
       await paymentService.verifyPayment(orderId);
-      await fetchTransactions();
+      await fetchTransactions(true);
     } catch (err) {
       console.error("Manual verify failed", err);
     } finally {
@@ -532,8 +546,9 @@ export default function TransactionReportPage() {
           </Link>
 
           <Button
+            type="button"
             variant="outline"
-            onClick={fetchTransactions}
+            onClick={() => fetchTransactions(false)}
             disabled={loading}
             className="border-white/10 bg-white/[0.04] hover:bg-white/[0.08] text-white text-xs cursor-pointer h-9 px-3"
           >
@@ -747,15 +762,31 @@ export default function TransactionReportPage() {
       {/* Main Transactions Table (10 Columns) */}
       <Card className="bg-[#0f1015] border-white/10 overflow-hidden shadow-md">
         {loading ? (
-          <div className="py-20 flex flex-col items-center justify-center text-center space-y-3">
-            <Loader2 className="w-8 h-8 text-[#f0449b] animate-spin" />
-            <p className="text-sm text-text-muted">Loading transactions from backend database...</p>
+          <div className="p-4 sm:p-5 space-y-3">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <div
+                key={i}
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 py-2.5 border-b last:border-b-0 border-slate-200/60 dark:border-white/5"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-lg skeleton-shimmer shrink-0" />
+                  <div className="space-y-1.5">
+                    <div className="h-3.5 w-40 rounded skeleton-shimmer" />
+                    <div className="h-3 w-28 rounded skeleton-shimmer" />
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="h-6 w-20 rounded-full skeleton-shimmer" />
+                  <div className="h-4 w-16 rounded skeleton-shimmer" />
+                </div>
+              </div>
+            ))}
           </div>
         ) : error ? (
           <div className="py-16 px-4 text-center space-y-3">
             <AlertCircle className="w-10 h-10 text-red-400 mx-auto" />
             <p className="text-sm text-white font-medium">{error}</p>
-            <Button onClick={fetchTransactions} variant="outline" className="text-xs border-white/10 text-white">
+            <Button type="button" onClick={() => fetchTransactions()} variant="outline" className="text-xs border-white/10 text-white">
               Retry
             </Button>
           </div>
@@ -947,10 +978,15 @@ export default function TransactionReportPage() {
                           {/* Verify button if pending */}
                           {isPending && (
                             <Button
+                              type="button"
                               size="sm"
                               variant="outline"
                               disabled={isVerifying}
-                              onClick={() => handleVerifyPending(tx.order_id)}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                void handleVerifyPending(tx.order_id);
+                              }}
                               className="h-8 px-2 text-[11px] border-amber-500/30 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 cursor-pointer"
                             >
                               {isVerifying ? (
@@ -1263,11 +1299,12 @@ export default function TransactionReportPage() {
                 </Button>
               ) : isModalPending ? (
                 <Button
+                  type="button"
                   size="sm"
                   disabled={verifyingOrderId === selectedTxForDetails.order_id}
-                  onClick={async () => {
+                  onClick={async (e) => {
+                    e.preventDefault();
                     const oid = selectedTxForDetails.order_id;
-                    setSelectedTxForDetails(null);
                     if (oid) await handleVerifyPending(oid);
                   }}
                   className="bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs font-bold shadow-md cursor-pointer flex items-center gap-1.5"

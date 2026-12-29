@@ -625,29 +625,29 @@ export default function FacebookIntegrationPage() {
   return (
     <div 
       style={{ backgroundColor: "#081226" }} 
-      className="-my-6 -mx-4 sm:-mx-6 md:-mx-8 px-4 sm:px-6 md:px-8 py-6 min-h-[calc(100vh-64px)] animate-in fade-in duration-300 font-sans"
+      className="-my-6 -mx-4 sm:-mx-6 md:-mx-8 px-3 sm:px-6 md:px-8 py-4 sm:py-6 min-h-[calc(100vh-64px)] animate-in fade-in duration-300 font-sans"
     >
-      <div className="max-w-4xl mx-auto w-full space-y-6 pb-12">
+      <div className="max-w-4xl 2xl:max-w-6xl mx-auto w-full space-y-6 pb-12">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#1e2a4a]">
-          <div className="flex items-center gap-3.5">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#1e2a4a]">
+          <div className="flex items-start sm:items-center gap-3.5 min-w-0">
             <div 
               style={{ backgroundColor: "#081226" }} 
-              className="w-14 h-14 rounded-2xl border border-[#1e2a4a] flex items-center justify-center shrink-0 shadow-lg"
+              className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl border border-[#1e2a4a] flex items-center justify-center shrink-0 shadow-lg"
             >
-              <FacebookIcon className="w-10 h-10 shrink-0 drop-shadow-md" />
+              <FacebookIcon className="w-8 h-8 sm:w-10 sm:h-10 shrink-0 drop-shadow-md" />
             </div>
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-normal tracking-wide text-white flex items-center gap-2">
+            <div className="min-w-0">
+              <h1 className="text-xl sm:text-2xl lg:text-3xl font-normal tracking-wide text-white flex items-center gap-2">
                 Facebook Integration
               </h1>
-              <p className="text-slate-400 text-sm mt-1 font-normal tracking-wide">
+              <p className="text-slate-400 text-xs sm:text-sm mt-1 font-normal tracking-wide">
                 Connect your Facebook Page with valid Page &amp; User Access Tokens to automate posting.
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
+          <div className="flex items-center gap-2 self-start md:self-auto flex-wrap shrink-0">
             {isActuallyConnected ? (
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:text-emerald-400 text-xs font-medium shadow-sm">
@@ -850,25 +850,25 @@ export default function FacebookIntegrationPage() {
           <CardContent className="p-5 sm:p-6 space-y-5">
             {/* 1. User Access Token */}
             <div className="space-y-3 p-4 rounded-xl bg-[#081226] border border-[#1e2a4a]">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div>
-                  <Label className="text-white font-normal flex items-center gap-2.5 text-sm sm:text-base tracking-wide">
-                    User Access Token
-                    <span className="px-2 py-0.5 rounded text-[11px] bg-blue-100 text-blue-700 border border-blue-200 dark:bg-blue-500/15 dark:text-blue-400 dark:border-transparent font-mono font-medium uppercase">
+              <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <Label className="text-white font-normal flex flex-wrap items-center gap-2 text-sm sm:text-base tracking-wide">
+                    <span className="whitespace-nowrap">User Access Token</span>
+                    <span className="px-2 py-0.5 rounded text-[10px] sm:text-[11px] bg-blue-100 text-blue-700 border border-blue-200 dark:bg-blue-500/15 dark:text-blue-400 dark:border-transparent font-mono font-medium uppercase whitespace-nowrap shrink-0">
                       Personal Token
                     </span>
                   </Label>
-                  <p className="text-xs text-slate-400 font-normal mt-1">
+                  <p className="text-xs text-slate-400 font-normal mt-1.5 leading-relaxed">
                     Generated when logging into Facebook or from Meta Graph API Explorer.
                   </p>
                 </div>
 
-                <div className="flex items-center gap-3 shrink-0">
+                <div className="flex flex-wrap items-center gap-2.5 shrink-0">
                   {fbUserToken && (
                     <button
                       type="button"
                       onClick={handleCopyUserToken}
-                      className="text-xs text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 flex items-center gap-1 font-medium cursor-pointer"
+                      className="text-xs text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 flex items-center gap-1 font-medium cursor-pointer whitespace-nowrap"
                     >
                       <Copy className="w-3.5 h-3.5" /> {copiedUserToken ? "Copied" : "Copy"}
                     </button>
@@ -879,7 +879,7 @@ export default function FacebookIntegrationPage() {
                     size="sm"
                     onClick={handleFetchPagesFromUserToken}
                     disabled={isFetchingPages || !fbUserToken.trim()}
-                    className="h-8 text-xs px-3 border-blue-300 bg-blue-50 text-blue-700 hover:bg-blue-100 disabled:opacity-65 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300 dark:hover:bg-blue-500/20 gap-1.5 rounded-lg font-medium cursor-pointer"
+                    className="h-8 text-xs px-3 border-blue-300 bg-blue-50 text-blue-700 hover:bg-blue-100 disabled:opacity-65 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300 dark:hover:bg-blue-500/20 gap-1.5 rounded-lg font-medium cursor-pointer whitespace-nowrap"
                     title="Extract all Facebook Pages and Page Access Tokens from this User Token"
                   >
                     {isFetchingPages ? (
@@ -913,7 +913,7 @@ export default function FacebookIntegrationPage() {
 
             {/* 2. Facebook Page ID */}
             <div className="space-y-2">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-1.5">
                 <Label className="text-white font-normal text-sm sm:text-base tracking-wide">Facebook Page ID</Label>
                 <span className="text-xs text-slate-400 font-normal">Numeric ID of your Page (e.g. 10435...)</span>
               </div>
@@ -927,25 +927,25 @@ export default function FacebookIntegrationPage() {
 
             {/* 3. Page Access Token */}
             <div className="space-y-3 p-4 rounded-xl bg-[#081226] border border-emerald-500/30">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div>
-                  <Label className="text-white font-normal flex items-center gap-2.5 text-sm sm:text-base tracking-wide">
-                    Page Access Token
-                    <span className="px-2 py-0.5 rounded text-[11px] bg-emerald-500/15 text-emerald-400 font-mono uppercase">
+              <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <Label className="text-white font-normal flex flex-wrap items-center gap-2 text-sm sm:text-base tracking-wide">
+                    <span className="whitespace-nowrap">Page Access Token</span>
+                    <span className="px-2 py-0.5 rounded text-[10px] sm:text-[11px] bg-emerald-500/15 text-emerald-400 font-mono uppercase whitespace-nowrap shrink-0">
                       Required for Posts &amp; Photos
                     </span>
                   </Label>
-                  <p className="text-xs text-slate-400 font-normal mt-1">
+                  <p className="text-xs text-slate-400 font-normal mt-1.5 leading-relaxed">
                     The dedicated token required by Facebook Graph API to publish posts directly to your Page.
                   </p>
                 </div>
 
-                <div className="flex items-center gap-3 shrink-0">
+                <div className="flex flex-wrap items-center gap-2.5 shrink-0">
                   {fbToken && (
                     <button
                       type="button"
                       onClick={handleCopyPageToken}
-                      className="text-xs text-emerald-400 hover:text-emerald-300 flex items-center gap-1 font-normal cursor-pointer"
+                      className="text-xs text-emerald-400 hover:text-emerald-300 flex items-center gap-1 font-normal cursor-pointer whitespace-nowrap"
                     >
                       <Copy className="w-3.5 h-3.5" /> {copiedPageToken ? "Copied" : "Copy"}
                     </button>
@@ -957,7 +957,7 @@ export default function FacebookIntegrationPage() {
                       size="sm"
                       onClick={() => handleFacebookLogin(true)}
                       disabled={isLoggingIn || isReRequesting}
-                      className="h-8 text-xs px-3 border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 gap-1.5 rounded-lg cursor-pointer"
+                      className="h-8 text-xs px-3 border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 gap-1.5 rounded-lg cursor-pointer whitespace-nowrap"
                       title="Re-run Facebook Login to grant page access permissions"
                     >
                       <RefreshCw className="w-3.5 h-3.5 text-emerald-400" />

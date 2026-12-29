@@ -504,30 +504,30 @@ export default function InstagramIntegrationPage() {
   return (
     <div 
       style={{ backgroundColor: "#081226" }} 
-      className="-my-6 -mx-4 sm:-mx-6 md:-mx-8 px-4 sm:px-6 md:px-8 py-6 min-h-[calc(100vh-64px)] animate-in fade-in duration-300 font-sans"
+      className="-my-6 -mx-4 sm:-mx-6 md:-mx-8 px-3 sm:px-6 md:px-8 py-4 sm:py-6 min-h-[calc(100vh-64px)] animate-in fade-in duration-300 font-sans"
     >
-      <div className="max-w-4xl mx-auto w-full space-y-6 pb-12">
+      <div className="max-w-4xl 2xl:max-w-6xl mx-auto w-full space-y-6 pb-12">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#1e2a4a]">
-          <div className="flex items-center gap-3.5">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#1e2a4a]">
+          <div className="flex items-start sm:items-center gap-3.5 min-w-0">
             {/* Instagram logo with #081226 background and larger original Instagram icon (Image 2) */}
             <div 
               style={{ backgroundColor: "#081226" }} 
-              className="w-14 h-14 rounded-2xl border border-[#1e2a4a] flex items-center justify-center shrink-0 shadow-lg"
+              className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl border border-[#1e2a4a] flex items-center justify-center shrink-0 shadow-lg"
             >
-              <InstagramIcon className="w-10 h-10 shrink-0 drop-shadow-md" />
+              <InstagramIcon className="w-8 h-8 sm:w-10 sm:h-10 shrink-0 drop-shadow-md" />
             </div>
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-normal tracking-wide text-white">Instagram Integration</h1>
-              <p className="text-slate-400 text-sm mt-1 font-normal tracking-wide">Connect your Instagram Business account to auto-publish Posts and Reels.</p>
+            <div className="min-w-0">
+              <h1 className="text-xl sm:text-2xl lg:text-3xl font-normal tracking-wide text-white">Instagram Integration</h1>
+              <p className="text-slate-400 text-xs sm:text-sm mt-1 font-normal tracking-wide">Connect your Instagram Business account to auto-publish Posts and Reels.</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2 self-start sm:self-auto">
+          <div className="flex items-center gap-2 self-start md:self-auto shrink-0">
             {isActuallyConnected ? (
-              <div className="flex items-center gap-2">
-                <span className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-normal shadow-sm">
-                  <ShieldCheck className="w-3.5 h-3.5" /> Connected {igUsername ? `• @${igUsername}` : igAccountId ? `• ID: ${igAccountId}` : ""}
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-normal shadow-sm whitespace-nowrap">
+                  <ShieldCheck className="w-3.5 h-3.5 shrink-0" /> Connected {igUsername ? `• @${igUsername}` : igAccountId ? `• ID: ${igAccountId}` : ""}
                 </span>
                 <Button
                   variant="outline"
@@ -541,7 +541,7 @@ export default function InstagramIntegrationPage() {
                 </Button>
               </div>
             ) : (
-              <span className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#1c2333] border border-[#2a354c] text-slate-300 text-xs font-normal">
+              <span className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#1c2333] border border-[#2a354c] text-slate-300 text-xs font-normal whitespace-nowrap">
                 Not Connected
               </span>
             )}

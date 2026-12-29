@@ -243,19 +243,21 @@ export function HorizontalScrollShowcase() {
     <section
       ref={sectionRef}
       id="workflow-slider"
-      className="relative h-auto md:h-[275vh] bg-white text-slate-900 border-t border-slate-200/80 py-14 md:py-0"
+      className="relative h-auto md:h-[275vh] bg-white text-slate-900 border-t border-slate-200/80 py-10 md:py-0"
     >
-      <div className="md:sticky md:top-0 md:h-screen flex flex-col justify-between gap-8 md:gap-0 overflow-hidden md:pt-20 md:pb-6">
+      <div className="md:sticky md:top-0 md:h-screen flex flex-col justify-between gap-5 md:gap-0 overflow-hidden md:pt-20 md:pb-6">
         {/* Top Header */}
-        <div className="max-w-7xl mx-auto w-full px-5 sm:px-8 flex flex-col md:flex-row md:items-end justify-between gap-3 shrink-0">
+        <div className="max-w-7xl mx-auto w-full px-4 sm:px-8 flex flex-col md:flex-row md:items-end justify-between gap-2.5 md:gap-3 shrink-0">
           <div className="space-y-1.5 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-xs font-mono font-semibold text-indigo-700">
-              <ArrowLeft className="w-3.5 h-3.5 text-[#be32ff]" />
-              ALL SITE TOOLS &bull; RIGHT &rarr; LEFT SCROLL SLIDER
+            <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-100 text-[10px] sm:text-xs font-mono font-semibold text-indigo-700 max-w-full">
+              <ArrowLeft className="w-3.5 h-3.5 text-[#be32ff] shrink-0" />
+              <span className="truncate">ALL SITE TOOLS &bull; SWIPE OR SCROLL</span>
             </div>
             <h2 className="text-2xl sm:text-3xl lg:text-[40px] font-bold tracking-tight text-slate-900 leading-[1.12]">
               Every Tool You Need,{' '}
-              <span className="text-[#321367]">One Tap to Explore</span>
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FF6B00] via-[#E11D48] to-[#7C3AED]">
+                One Tap to Explore
+              </span>
             </h2>
           </div>
 
@@ -267,12 +269,12 @@ export function HorizontalScrollShowcase() {
         {/* Horizontal Moving Track */}
         <div
           ref={viewportRef}
-          className="relative w-full overflow-x-auto md:overflow-hidden snap-x snap-mandatory md:snap-none py-2 sm:py-3 scrollbar-none"
+          className="relative w-full overflow-x-auto md:overflow-hidden snap-x snap-mandatory md:snap-none scroll-pl-4 sm:scroll-pl-10 py-2 sm:py-3 scrollbar-none"
         >
           <motion.div
             ref={trackRef}
             style={{ x }}
-            className="flex items-stretch gap-4 sm:gap-7 px-5 sm:px-10 w-max will-change-transform max-md:!transform-none"
+            className="flex items-stretch gap-3.5 sm:gap-7 px-4 sm:px-10 w-max will-change-transform max-md:!transform-none"
           >
             {SLIDER_CARDS.map((item) => {
               const Icon = item.icon;
@@ -280,7 +282,7 @@ export function HorizontalScrollShowcase() {
                 <Link
                   key={item.step}
                   href={item.href}
-                  className={`w-[285px] sm:w-[390px] lg:w-[430px] shrink-0 snap-start rounded-[24px] border border-slate-200/90 ${item.hoverBorder} bg-white p-5 sm:p-6 flex flex-col justify-between gap-4 shadow-md hover:shadow-xl hover:-translate-y-1 transition-[transform,border-color,box-shadow] duration-200 group cursor-pointer`}
+                  className={`w-[82vw] max-w-[320px] sm:max-w-none sm:w-[390px] lg:w-[430px] shrink-0 snap-start rounded-[22px] sm:rounded-[24px] border border-slate-200/90 ${item.hoverBorder} bg-white p-4 sm:p-6 flex flex-col justify-between gap-4 shadow-md hover:shadow-xl hover:-translate-y-1 transition-[transform,border-color,box-shadow] duration-200 group cursor-pointer`}
                 >
                   <div className="space-y-3.5">
                     <div className="flex items-center justify-between gap-3 pb-2.5 border-b border-slate-100">
@@ -295,7 +297,7 @@ export function HorizontalScrollShowcase() {
                     </div>
 
                     <div className="space-y-1.5">
-                      <h3 className="text-base sm:text-xl font-bold tracking-tight leading-snug text-slate-900 group-hover:text-[#321367] transition-colors">
+                      <h3 className="text-base sm:text-xl font-bold tracking-tight leading-snug text-slate-900 group-hover:text-[#321367] dark:group-hover:text-[#f472b6] transition-colors">
                         {item.title}
                       </h3>
                       <p className="text-xs sm:text-sm leading-relaxed text-slate-600">{item.description}</p>
@@ -320,7 +322,7 @@ export function HorizontalScrollShowcase() {
             })}
 
             {/* End-of-Track Handoff Card */}
-            <div className="w-[290px] sm:w-[340px] shrink-0 rounded-[24px] border border-dashed border-slate-300 bg-white p-5 sm:p-6 flex flex-col justify-between shadow-[0_10px_30px_-14px_rgba(15,23,42,0.06)]">
+            <div className="w-[82vw] max-w-[320px] sm:max-w-none sm:w-[340px] shrink-0 snap-start rounded-[22px] sm:rounded-[24px] border border-dashed border-slate-300 bg-white p-4 sm:p-6 flex flex-col justify-between shadow-[0_10px_30px_-14px_rgba(15,23,42,0.06)]">
               <div className="space-y-3">
                 <span className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-indigo-700">
                   <ShieldCheck className="w-4 h-4 text-[#be32ff]" />
@@ -333,7 +335,7 @@ export function HorizontalScrollShowcase() {
                   Keep scrolling down to explore our stacked Social Growth Channels (Facebook, Instagram, Twitter/X, YouTube) below.
                 </p>
               </div>
-              <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold text-[#321367]">
+              <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold text-[#321367] dark:text-[#c4b5fd]">
                 <ArrowDown className="w-4 h-4 animate-bounce" />
                 CONTINUING TO PLATFORM UI
               </div>

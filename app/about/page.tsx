@@ -199,8 +199,8 @@ export default function AboutPage() {
 
             {/* SIDE 1: PHOTO COLUMN */}
             <div className="lg:col-span-5 w-full flex justify-center self-center">
-              <div className="relative rounded-3xl overflow-hidden border border-emerald-500/25 bg-black/60 p-2 sm:p-2.5 shadow-2xl group max-w-sm sm:max-w-md w-full">
-                <div className="relative rounded-2xl overflow-hidden aspect-[4/3] w-full bg-slate-900 shadow-inner">
+              <div className="relative rounded-3xl overflow-hidden border border-emerald-500/25 bg-gradient-to-b from-emerald-500/10 via-teal-500/5 to-transparent p-2 sm:p-2.5 shadow-2xl group max-w-sm sm:max-w-md w-full">
+                <div className="relative rounded-2xl overflow-hidden aspect-[4/3] w-full bg-slate-900/60 shadow-inner">
                   <Image
                     src="/our_mission.png"
                     alt="DhandaGrow AI Team - Our Mission"
@@ -260,7 +260,7 @@ export default function AboutPage() {
 
             {/* SIDE 2: VIDEO COLUMN (Balanced Size) */}
             <div className="lg:col-span-6 self-center order-1 lg:order-2 w-full flex justify-center">
-              <div className="relative rounded-3xl overflow-hidden border border-purple-500/30 bg-black/80 p-2 sm:p-2.5 shadow-2xl shadow-purple-950/50 w-full max-w-xl group">
+              <div className="relative rounded-3xl overflow-hidden border border-purple-500/25 bg-gradient-to-b from-purple-500/10 via-indigo-500/5 to-transparent p-2 sm:p-2.5 shadow-2xl shadow-purple-950/50 w-full max-w-xl group">
                 <div
                   className="relative rounded-2xl overflow-hidden aspect-[736/480] w-full bg-black shadow-inner [container-type:size]"
                 >
@@ -298,7 +298,7 @@ export default function AboutPage() {
 
             {/* SIDE 1: PARTNER PHOTO (Left on desktop - matched equally to content height) */}
             <div className="lg:col-span-5 w-full flex justify-center">
-              <div className="relative rounded-3xl overflow-hidden border border-pink-500/25 bg-black/60 p-2 sm:p-2.5 shadow-2xl group w-full max-w-sm sm:max-w-md lg:max-w-none h-full flex flex-col">
+              <div className="relative rounded-3xl overflow-hidden border border-pink-500/25 bg-gradient-to-b from-pink-500/10 via-orange-500/5 to-transparent p-2 sm:p-2.5 shadow-2xl group w-full max-w-sm sm:max-w-md lg:max-w-none h-full flex flex-col">
                 <div className="relative rounded-2xl overflow-hidden w-full flex-1 aspect-[4/3] sm:aspect-[16/11] lg:aspect-auto bg-slate-900 shadow-inner">
                   <Image
                     src="/partners.png"

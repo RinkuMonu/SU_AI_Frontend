@@ -1,5 +1,7 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
+import { History, X } from "lucide-react";
+import { DashboardSkeleton } from "@/components/ui/DashboardSkeleton";
 import FestivalReelPlayer from "@/components/festivals/FestivalReelPlayer";
 import festivalService, {
   FestivalCampaign,
@@ -30,7 +32,7 @@ const FESTIVAL_IMAGE_MAP: Record<string, string> = {
   "new year": "/images/festivals/new_year.png",
 };
 
-export function getFestivalImage(name: string): string {
+function getFestivalImage(name: string): string {
   const lower = (name || "").toLowerCase().trim();
   for (const [key, url] of Object.entries(FESTIVAL_IMAGE_MAP)) {
     if (lower.includes(key)) {
@@ -513,6 +515,7 @@ function CampaignModal({
 export default function FestivalsPage() {
   const [upcomingFestivals, setUpcomingFestivals] = useState<UpcomingFestival[]>([]);
   const [campaigns, setCampaigns] = useState<FestivalCampaign[]>([]);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const [selected, setSelected] = useState<FestivalCampaign | null>(null);
   const [generating, setGenerating] = useState<string | null>(null);
   const [actioning, setActioning] = useState(false);
@@ -705,7 +708,6 @@ export default function FestivalsPage() {
         minHeight: "100vh",
         background: "#0f0f1a",
         padding: "28px 24px",
-        fontFamily: "'Inter', sans-serif",
       }}
     >
       {/* Toast */}
@@ -747,19 +749,112 @@ export default function FestivalsPage() {
       )}
 
       {/* Hero */}
-      <div style={{ marginBottom: 32 }}>
-        <h1 className="m-0 text-[28px] font-normal text-slate-900 dark:text-white">
-          🎉 Indian Festival Engine
-        </h1>
-        <p className="text-slate-500 dark:text-[#888] mt-1.5 mb-0 text-sm">
-          AI detects upcoming festivals and generates complete 10-day marketing campaigns for your business.
-        </p>
+      <div className="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="m-0 text-[28px] font-normal text-slate-900 dark:text-white">
+            🎉 Indian Festival Engine
+          </h1>
+          <p className="text-slate-500 dark:text-[#888] mt-1.5 mb-0 text-sm">
+            AI detects upcoming festivals and generates complete 10-day marketing campaigns for your business.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setHistoryOpen(true)}
+          className="inline-flex items-center gap-2 self-start sm:self-auto px-4 py-2 rounded-full bg-white dark:bg-white/10 hover:bg-purple-50 dark:hover:bg-white/15 border border-purple-200/80 dark:border-purple-500/30 text-xs sm:text-sm font-medium text-slate-800 dark:text-white shadow-xs transition-all cursor-pointer shrink-0"
+        >
+          <History className="w-4 h-4 !text-[#7d36fa] dark:!text-purple-400" />
+          <span>History{campaigns.length > 0 ? ` (${campaigns.length})` : ""}</span>
+        </button>
       </div>
 
-      {loading ? (
-        <div className="text-slate-500 dark:text-[#888] text-center mt-16">
-          Loading festivals...
+      {/* History Modal (Your Festival Campaigns) */}
+      {historyOpen && (
+        <div
+          onClick={() => setHistoryOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-2xl max-h-[80vh] flex flex-col rounded-2xl bg-white dark:bg-[#0e1526] border border-slate-200 dark:border-white/15 shadow-2xl overflow-hidden"
+          >
+            <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-white/10">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-purple-100 dark:bg-purple-500/20 flex items-center justify-center text-purple-600 dark:text-purple-300">
+                  <History className="w-4 h-4" />
+                </div>
+                <div>
+                  <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                    Your Festival Campaigns
+                  </h2>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Click any campaign to view, edit, or publish
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setHistoryOpen(false)}
+                aria-label="Close history"
+                className="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/20 flex items-center justify-center text-slate-600 dark:text-slate-300 cursor-pointer transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-5 overflow-y-auto space-y-2.5">
+              {campaigns.length === 0 ? (
+                <div className="py-10 text-center text-sm text-slate-500 dark:text-slate-400">
+                  No festival campaigns generated yet.
+                </div>
+              ) : (
+                campaigns.map((c, i) => (
+                  <div
+                    key={c.id + "-" + i}
+                    onClick={() => {
+                      setHistoryOpen(false);
+                      setSelected(c);
+                    }}
+                    className="bg-slate-50/70 dark:bg-white/5 hover:bg-purple-50 dark:hover:bg-[#7C3AED]/15 border border-slate-200 dark:border-white/10 rounded-[14px] px-[18px] py-3.5 flex items-center justify-between cursor-pointer transition-colors"
+                  >
+                    <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                      <span style={{ fontSize: 24 }}>{c.festival_emoji || "🎉"}</span>
+                      <div>
+                        <div className="font-bold text-slate-900 dark:text-white text-[15px]">
+                          {c.festival_name}
+                        </div>
+                        <div className="text-slate-500 dark:text-[#888] text-xs">
+                          {c.assets?.length || 0} assets · {c.festival_date}
+                        </div>
+                      </div>
+                    </div>
+                    <div
+                      style={{
+                        fontSize: 11,
+                        fontWeight: 700,
+                        padding: "4px 10px",
+                        borderRadius: 20,
+                        background:
+                          c.status === "approved"
+                            ? "rgba(34,197,94,0.15)"
+                            : "rgba(249,115,22,0.15)",
+                        color: c.status === "approved" ? "#22C55E" : "#F97316",
+                        border: `1px solid ${c.status === "approved" ? "#22C55E44" : "#F9731644"}`,
+                      }}
+                    >
+                      {c.status === "approved" ? "✅ Approved" : "📝 Draft"}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
         </div>
+      )}
+
+      {loading ? (
+        <DashboardSkeleton route="/festivals" />
       ) : (
         <>
           {/* Upcoming festivals grid */}
@@ -849,9 +944,8 @@ export default function FestivalsPage() {
                           style={{
                             width: "100%",
                             padding: "8px",
-                            background: "rgba(124,58,237,0.8)",
-                            backdropFilter: "blur(4px)",
-                            border: "1px solid rgba(255,255,255,0.2)",
+                            background: "linear-gradient(135deg, #7c3aed, #9333ea)",
+                            border: "none",
                             borderRadius: 8,
                             color: "#fff",
                             fontWeight: 600,
@@ -872,9 +966,8 @@ export default function FestivalsPage() {
                               padding: "8px",
                               background: isGenerating
                                 ? "rgba(255,255,255,0.2)"
-                                : "linear-gradient(135deg, rgba(124,58,237,0.9), rgba(236,72,153,0.9))",
-                              backdropFilter: "blur(4px)",
-                              border: "1px solid rgba(255,255,255,0.2)",
+                                : "linear-gradient(135deg, #7c3aed, #ec4899)",
+                              border: "none",
                               borderRadius: 8,
                               color: "#fff",
                               fontWeight: 600,
@@ -915,52 +1008,6 @@ export default function FestivalsPage() {
                 );
               })}
             </div>
-          )}
-
-          {/* Existing campaigns */}
-          {campaigns.length > 0 && (
-            <>
-              <h2 className="text-slate-900 dark:text-white text-base font-bold mb-3.5">
-                🗂️ Your Festival Campaigns
-              </h2>
-              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                {campaigns.map((c, i) => (
-                  <div
-                    key={c.id + "-" + i}
-                    onClick={() => setSelected(c)}
-                    className="bg-white dark:bg-white/5 hover:bg-purple-50 dark:hover:bg-[#7C3AED]/15 border border-slate-200 dark:border-white/10 rounded-[14px] px-[18px] py-3.5 flex items-center justify-between cursor-pointer transition-colors"
-                  >
-                    <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                      <span style={{ fontSize: 24 }}>{c.festival_emoji || "🎉"}</span>
-                      <div>
-                        <div className="font-bold text-slate-900 dark:text-white text-[15px]">
-                          {c.festival_name}
-                        </div>
-                        <div className="text-slate-500 dark:text-[#888] text-xs">
-                          {c.assets?.length || 0} assets · {c.festival_date}
-                        </div>
-                      </div>
-                    </div>
-                    <div
-                      style={{
-                        fontSize: 11,
-                        fontWeight: 700,
-                        padding: "4px 10px",
-                        borderRadius: 20,
-                        background:
-                          c.status === "approved"
-                            ? "rgba(34,197,94,0.15)"
-                            : "rgba(249,115,22,0.15)",
-                        color: c.status === "approved" ? "#22C55E" : "#F97316",
-                        border: `1px solid ${c.status === "approved" ? "#22C55E44" : "#F9731644"}`,
-                      }}
-                    >
-                      {c.status === "approved" ? "✅ Approved" : "📝 Draft"}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </>
           )}
         </>
       )}

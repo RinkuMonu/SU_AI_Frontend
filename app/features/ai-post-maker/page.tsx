@@ -510,14 +510,13 @@ export default function PostmakerPage() {
                 whileInView={{ opacity: 1, y: 0, scale: 1 }}
                 viewport={{ once: true, amount: 0.08 }}
                 transition={{ duration: 0.45, delay: idx * 0.08, ease: [0.22, 1, 0.36, 1] }}
-                whileHover={{ y: -5, scale: 1.04, rotateX: 4, rotateY: -4 }}
-                style={{ transformPerspective: 900 }}
-                className="flex flex-col items-center justify-center p-3 sm:p-4 rounded-2xl border border-orange-200/40 dark:border-white/10 hover:border-purple-400/60 bg-white/60 dark:bg-white/[0.02] hover:bg-white dark:hover:bg-white/[0.05] hover:shadow-[0_14px_35px_-8px_rgba(168,85,247,0.28)] transition-all cursor-default min-w-0"
+                whileHover={{ y: -4 }}
+                className="flex flex-col items-center justify-start p-4 sm:p-5 rounded-2xl border border-orange-200/40 dark:border-white/10 hover:border-purple-400/60 bg-white/60 dark:bg-white/[0.02] hover:bg-white dark:hover:bg-white/[0.05] hover:shadow-[0_14px_35px_-8px_rgba(168,85,247,0.28)] transition-all cursor-default min-w-0"
               >
-                <h3 className="text-2xl min-[375px]:text-[26px] sm:text-3xl md:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-orange-500 mb-1.5 tracking-tight">
+                <h3 className="text-2xl sm:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-orange-500 mb-1.5 tracking-tight whitespace-nowrap">
                   {stat.value}
                 </h3>
-                <p className="text-[11px] sm:text-xs font-bold text-slate-600 uppercase tracking-wider">
+                <p className="text-[11px] sm:text-xs font-bold text-slate-600 uppercase tracking-wider leading-snug">
                   {stat.label}
                 </p>
               </motion.div>

@@ -357,11 +357,11 @@ export function BrandKitToggleCard({
           <div
             className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] shadow-inner ${
               enabled
-                ? "bg-gradient-to-tr from-brand-purple to-pink-500 text-white shadow-purple-500/30 scale-105"
-                : "bg-surface border border-border text-text-muted scale-100"
+                ? "bg-gradient-to-tr from-brand-purple to-pink-500 !text-white shadow-purple-500/30 scale-105"
+                : "bg-purple-50 dark:bg-surface border border-purple-200 dark:border-border text-[#8b5cf6] dark:text-text-muted scale-100"
             }`}
           >
-            <Sparkles className={`w-5 h-5 transition-transform duration-300 ${enabled ? "rotate-0" : "-rotate-12"}`} />
+            <Sparkles className={`w-5 h-5 transition-transform duration-300 ${enabled ? "rotate-0 !text-white" : "-rotate-12 text-[#8b5cf6] dark:text-purple-400"}`} />
           </div>
 
           <div>

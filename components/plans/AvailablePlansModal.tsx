@@ -344,17 +344,17 @@ export function AvailablePlansModal({
                 onClick={() => setSelectedCycle(cycle)}
                 className={`flex-1 py-1.5 sm:py-2 px-2 sm:px-3 rounded-full text-[11px] sm:text-xs font-medium transition-all duration-300 cursor-pointer text-center flex items-center justify-center gap-1 ${
                   selectedCycle === cycle
-                    ? "bg-gradient-to-r from-[#C026D3] to-[#9333EA] text-white [&_*]:!text-white shadow-md shadow-purple-500/30"
+                    ? "bg-gradient-to-r from-[#C026D3] to-[#9333EA] !text-white shadow-md shadow-purple-500/30"
                     : "text-slate-600 hover:text-slate-900 dark:text-gray-400 dark:hover:text-white"
                 }`}
               >
                 <span>{label}</span>
                 {badge && (
                   <span
-                    className={`text-[9px] sm:text-[10px] px-1 sm:px-1.5 py-px rounded-full font-medium ${
+                    className={`text-[9px] sm:text-[10px] px-1 sm:px-1.5 py-px rounded-full font-semibold ${
                       cycle === "quarterly"
-                        ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300"
-                        : "bg-pink-100 text-pink-700 dark:bg-pink-500/20 dark:text-pink-300"
+                        ? "bg-emerald-100 !text-emerald-700 dark:bg-emerald-500/20 dark:!text-emerald-300"
+                        : "bg-pink-100 !text-pink-700 dark:bg-pink-500/20 dark:!text-pink-300"
                     }`}
                   >
                     {badge}

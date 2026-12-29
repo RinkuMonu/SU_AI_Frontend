@@ -1,0 +1,116 @@
+"use client";
+
+import React from "react";
+import { Check, Upload, FileText, Sparkles, Sliders } from "lucide-react";
+
+export type ContentWizardStep = 1 | 2 | 3 | 4;
+
+interface ContentStepperProps {
+  currentStep: ContentWizardStep;
+  onStepClick: (step: ContentWizardStep) => void;
+  canNavigateToStep: (step: ContentWizardStep) => boolean;
+}
+
+export const ContentStepper: React.FC<ContentStepperProps> = ({
+  currentStep,
+  onStepClick,
+  canNavigateToStep,
+}) => {
+  const steps = [
+    { step: 1 as const, title: "Product Photos", shortTitle: "Photos", icon: Upload },
+    { step: 2 as const, title: "Product Details", shortTitle: "Details", icon: FileText },
+    { step: 3 as const, title: "Content Type", shortTitle: "Type", icon: Sparkles },
+    { step: 4 as const, title: "Platform & Generate", shortTitle: "Generate", icon: Sliders },
+  ];
+
+  const progressPercent = ((currentStep - 1) / (steps.length - 1)) * 100;
+
+  return (
+    <div className="w-full bg-white dark:bg-[#071023] border border-slate-200 dark:border-[#232738] rounded-2xl sm:rounded-3xl px-2.5 min-[375px]:px-4 sm:px-8 py-4 sm:py-5 shadow-lg relative animate-in fade-in slide-in-from-top-2 duration-500 hover:border-purple-300 dark:hover:border-[#2e3450] hover:shadow-[0_0_30px_rgba(139,92,246,0.08)] transition-all">
+      <div className="relative max-w-3xl 2xl:max-w-4xl mx-auto">
+        {/* Continuous inactive track behind circles */}
+        <div className="absolute top-[18px] min-[375px]:top-[20px] sm:top-[22px] left-5 min-[375px]:left-6 sm:left-10 right-5 min-[375px]:right-6 sm:right-10 h-[2px] bg-slate-200 dark:bg-white/10 z-0" />
+
+        {/* Active glowing progress track */}
+        <div
+          style={{
+            width: `calc(${progressPercent}% * 0.88)`,
+            background: "linear-gradient(90deg, #7c3aed 0%, #8b5cf6 100%)",
+          }}
+          className="absolute top-[18px] min-[375px]:top-[20px] sm:top-[22px] left-5 min-[375px]:left-6 sm:left-10 h-[2px] shadow-[0_0_12px_rgba(139,92,246,0.55)] transition-all duration-700 ease-out z-0"
+        />
+
+        {/* Steps */}
+        <div className="flex items-center justify-between relative z-10">
+          {steps.map((s, idx) => {
+            const isCompleted = s.step < currentStep;
+            const isCurrent = s.step === currentStep;
+            const isClickable = canNavigateToStep(s.step);
+            const IconComponent = s.icon;
+
+            return (
+              <button
+                key={s.step}
+                type="button"
+                disabled={!isClickable}
+                onClick={() => onStepClick(s.step)}
+                style={{ animationDelay: `${idx * 70}ms` }}
+                className={`flex flex-col items-center group transition-all duration-300 focus:outline-none animate-in fade-in slide-in-from-bottom-2 ${
+                  isClickable ? "cursor-pointer" : "cursor-not-allowed opacity-60"
+                }`}
+              >
+                {/* Step Circle */}
+                <div
+                  style={isCurrent ? { backgroundColor: "#8b5cf6", color: "#ffffff" } : undefined}
+                  className={`w-9 h-9 min-[375px]:w-10 min-[375px]:h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center font-normal text-xs transition-all duration-300 z-10 relative ${
+                    isCurrent
+                      ? "!text-white [&>svg]:!text-white border border-purple-500 shadow-[0_4px_16px_rgba(147,51,234,0.35)] ring-4 ring-purple-500/20 scale-110"
+                      : isCompleted
+                      ? "bg-purple-100 text-purple-700 border border-purple-300 shadow-sm dark:bg-purple-950/60 dark:text-purple-200 dark:border-[#8b5cf6]/50 group-hover:scale-110 group-hover:shadow-[0_0_18px_rgba(139,92,246,0.4)] group-hover:border-[#8b5cf6]/80"
+                      : "bg-purple-50 text-[#8b5cf6] border border-purple-200 dark:bg-indigo-950/50 dark:text-slate-400 dark:border-[#26314c]/70 group-hover:border-purple-400 group-hover:text-purple-700 dark:group-hover:border-purple-500/50 dark:group-hover:text-purple-300 group-hover:scale-105 group-hover:shadow-[0_0_12px_rgba(139,92,246,0.25)]"
+                  }`}
+                >
+                  {isCurrent && (
+                    <span
+                      className="absolute inset-0 rounded-full border-2 border-[#8b5cf6]/40 animate-ping"
+                      style={{ animationDuration: "2s" }}
+                    />
+                  )}
+                  {isCompleted ? (
+                    <Check className="w-4 h-4 text-purple-700 dark:text-purple-200 stroke-[3] transition-transform duration-300 group-hover:scale-110" />
+                  ) : (
+                    <IconComponent
+                      style={isCurrent ? { color: "#ffffff" } : undefined}
+                      className={`relative z-10 w-4 h-4 sm:w-[18px] sm:h-[18px] text-inherit transition-transform duration-300 ${
+                        isCurrent ? "!text-white animate-pulse" : "group-hover:scale-110 group-hover:rotate-6"
+                      }`}
+                    />
+                  )}
+                </div>
+
+                {/* Step Title */}
+                <div className="mt-1.5 sm:mt-2 text-center">
+                  <span
+                    className={`text-[10px] min-[375px]:text-[11px] sm:text-xs block transition-all duration-300 whitespace-nowrap ${
+                      isCurrent
+                        ? "text-purple-700 dark:text-white font-semibold"
+                        : isCompleted
+                        ? "text-slate-600 dark:text-slate-300 font-medium group-hover:text-purple-700 dark:group-hover:text-white"
+                        : "text-slate-500 dark:text-slate-400 font-normal group-hover:text-purple-700 dark:group-hover:text-slate-200"
+                    }`}
+                  >
+                    <span className="hidden sm:inline">{s.step}. {s.title}</span>
+                    <span className="inline sm:hidden">{s.step}. {s.shortTitle}</span>
+                  </span>
+                  {isCurrent && (
+                    <span className="mt-1 mx-auto block w-1.5 h-1.5 rounded-full bg-[#8b5cf6] shadow-[0_0_6px_rgba(139,92,246,0.9)] animate-pulse" />
+                  )}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+};

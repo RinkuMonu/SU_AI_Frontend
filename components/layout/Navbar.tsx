@@ -437,16 +437,16 @@ export function Navbar() {
     } catch {}
   }, []);
 
-  // Resolve avatar URL from all possible backend property names
+  // Resolve avatar URL from all possible backend/OAuth property names
   const avatarUrl = 
-    uploadedAvatar ||
     user?.image || 
     user?.profileImageUrl || 
     user?.avatar || 
     (user as any)?.picture || 
     (user as any)?.photoURL || 
     (user as any)?.profile_image_url ||
-    (isBusiness ? user?.business_logo : null);
+    (isBusiness ? user?.business_logo : null) ||
+    uploadedAvatar;
 
   useEffect(() => {
     setImageError(false);
@@ -510,10 +510,11 @@ export function Navbar() {
         >
           {/* Search Input Box */}
           <div className="relative flex flex-1 min-w-0 max-w-2xl lg:max-w-3xl xl:max-w-4xl items-center">
-            <Search className="absolute left-2.5 sm:left-3.5 w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400 pointer-events-none" />
+            <Search className="absolute left-2.5 sm:left-3.5 w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400 pointer-events-none shrink-0" />
             <input
               ref={searchInputRef}
               type="text"
+              size={1}
               value={searchQuery}
               onFocus={() => {
                 ensureBrandsLoaded();
@@ -631,16 +632,16 @@ export function Navbar() {
           </div>
 
         </div>
-        <div className="flex items-center gap-x-1.5 sm:gap-x-3 lg:gap-x-4 shrink-0">
+        <div className="flex items-center gap-x-1.5 sm:gap-x-2.5 lg:gap-x-4 shrink-0">
           {!isMobileViewport() && (
             <button
               type="button"
               onClick={() => startDashboardTour()}
-              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 border border-purple-500/25 text-xs font-semibold shadow-xs transition-all cursor-pointer"
+              className="hidden min-[375px]:inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 border border-purple-500/25 text-xs font-semibold shadow-xs transition-all cursor-pointer shrink-0 whitespace-nowrap"
               title="Launch Interactive Tour Guide"
             >
-              <Compass className="w-3.5 h-3.5 text-purple-400" />
-              <span className="hidden sm:inline">Tour Guide</span>
+              <Compass className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+              <span className="hidden lg:inline">Tour Guide</span>
             </button>
           )}
 
@@ -651,20 +652,28 @@ export function Navbar() {
           <div className="relative" ref={notifDropdownRef}>
             <button 
               type="button" 
-              className="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-[#181132] hover:bg-[#201742] border border-[#5b21b6]/40 flex items-center justify-center text-white relative transition-all cursor-pointer focus:outline-none shadow-sm"
+              className="group w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-[#181132] hover:bg-[#201742] border border-[#5b21b6]/40 flex items-center justify-center text-white relative transition-all cursor-pointer focus:outline-none shadow-sm"
               onClick={() => {
                 const next = !showNotifications;
                 setShowNotifications(next);
                 setShowProfileMenu(false);
                 if (next && notifications.length === 0) void loadNotifications();
               }}
-              title="Notifications"
+              aria-label="Notifications"
             >
               <span className="sr-only">View notifications</span>
               <Bell className="h-5 w-5 text-white" aria-hidden="true" />
               {unreadCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#f0449b] text-white text-[10px] font-bold flex items-center justify-center border-2 border-[#071023]">
+                <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#f0449b] !text-white text-[10px] font-bold flex items-center justify-center border-2 border-white dark:border-[#071023]">
                   {unreadCount}
+                </span>
+              )}
+              {!showNotifications && (
+                <span
+                  role="tooltip"
+                  className="pointer-events-none absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap opacity-0 translate-y-0.5 group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 transition-all duration-150 z-50 bg-white text-slate-800 border border-slate-200 shadow-lg dark:bg-[#181132] dark:text-slate-100 dark:border-purple-500/30 dark:shadow-[0_8px_24px_rgba(0,0,0,0.45)]"
+                >
+                  Notifications
                 </span>
               )}
             </button>
@@ -766,20 +775,17 @@ export function Navbar() {
               id="user-menu-button"
             >
               <div className="relative">
-                <div className="h-8 w-8 sm:h-10 sm:w-10 rounded-full border border-white/20 overflow-hidden shrink-0 group-hover:scale-105 transition-transform bg-black flex items-center justify-center">
+                <div className="h-8 w-8 sm:h-10 sm:w-10 rounded-full border border-white/20 overflow-hidden shrink-0 group-hover:scale-105 transition-transform bg-brand-gradient flex items-center justify-center text-white font-bold text-xs tracking-wider">
                   {avatarUrl && !imageError ? (
                     <img 
                       src={avatarUrl} 
                       alt={displayName} 
+                      referrerPolicy="no-referrer"
                       className="h-full w-full object-cover" 
                       onError={() => setImageError(true)}
                     />
                   ) : (
-                    <img
-                      src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&auto=format&fit=crop&q=80"
-                      alt={user?.name || "User xyz"}
-                      className="h-full w-full object-cover"
-                    />
+                    <span>{initials}</span>
                   )}
                 </div>
               </div>
@@ -810,7 +816,8 @@ export function Navbar() {
                       {avatarUrl && !imageError ? (
                         <img 
                           src={avatarUrl} 
-                          alt={user?.name || "User"} 
+                          alt={displayName} 
+                          referrerPolicy="no-referrer"
                           className="h-full w-full object-cover" 
                           onError={() => setImageError(true)}
                         />

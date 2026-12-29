@@ -38,8 +38,12 @@ export function BillingReportModal({ isOpen, onClose }: BillingReportModalProps)
       const data = await subscriptionService.getBillingReport();
       setReport(data);
     } catch (err: any) {
-      console.error("Failed to load billing report", err);
-      setError(err?.response?.data?.detail || "Failed to load billing report from server.");
+      console.warn("Failed to load billing report:", err?.response?.status || err?.message);
+      setError(
+        err?.response?.data?.detail ||
+          err?.response?.data?.message ||
+          "Failed to load billing report from server."
+      );
     } finally {
       setLoading(false);
     }

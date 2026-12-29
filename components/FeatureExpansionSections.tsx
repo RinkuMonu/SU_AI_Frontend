@@ -394,9 +394,9 @@ export function FeatureExpansionSections({
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.08 }}
                 transition={{ duration: 0.5, ease: 'easeOut' }}
-                className={`py-10 sm:py-14 ${isDark ? 'bg-[#070b14] text-white' : 'bg-slate-50 text-slate-900 border-y border-slate-200/80'}`}
+                className={`py-10 sm:py-14 overflow-x-clip ${isDark ? 'bg-[#070b14] text-white' : 'bg-slate-50 text-slate-900 border-y border-slate-200/80'}`}
             >
-                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
                     <motion.div
                         initial={{ opacity: 0, y: 18 }}
                         whileInView={{ opacity: 1, y: 0 }}
@@ -415,13 +415,13 @@ export function FeatureExpansionSections({
                         </p>
                     </motion.div>
 
-                    <div className="grid gap-5 lg:grid-cols-[1.2fr_0.8fr]">
+                    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.2fr_0.8fr]">
                         <motion.div
                             initial={{ opacity: 0, x: -24 }}
                             whileInView={{ opacity: 1, x: 0 }}
                             viewport={{ once: true, amount: 0.15 }}
                             transition={{ duration: 0.5 }}
-                            className={`rounded-3xl border p-5 sm:p-8 ${isDark ? 'border-white/10 bg-white/[0.04]' : 'border-slate-200 bg-white shadow-sm'}`}
+                            className={`min-w-0 overflow-hidden rounded-3xl border p-5 sm:p-8 ${isDark ? 'border-white/10 bg-white/[0.04]' : 'border-slate-200 bg-white shadow-sm'}`}
                         >
                             <div className={`mb-6 flex flex-wrap items-center justify-between gap-4 border-b pb-5 ${isDark ? 'border-white/10' : 'border-slate-100'}`}>
                                 <div className="min-w-0">
@@ -470,7 +470,7 @@ export function FeatureExpansionSections({
                             viewport={{ once: true, amount: 0.15 }}
                             transition={{ duration: 0.5, delay: 0.12 }}
                             whileHover={{ y: -4 }}
-                            className={`flex flex-col justify-between rounded-3xl border p-6 sm:p-8 transition-all duration-300 group cursor-pointer ${isDark
+                            className={`min-w-0 overflow-hidden flex flex-col justify-between rounded-3xl border p-6 sm:p-8 transition-all duration-300 group cursor-pointer ${isDark
                             ? 'border-indigo-300/20 hover:border-indigo-400/40 bg-gradient-to-br from-indigo-500/15 via-violet-500/10 to-slate-950 hover:shadow-[0_15px_35px_rgba(99,102,241,0.2)]'
                             : 'border-indigo-200 dark:border-white/15 hover:border-indigo-300 bg-gradient-to-br from-indigo-50 via-white to-orange-50/40 dark:from-[#2c1854] dark:via-[#221242] dark:to-[#180d2e] shadow-sm hover:shadow-xl'
                             }`}>
@@ -525,7 +525,7 @@ export function FeatureExpansionSections({
                         <h2 className="text-2xl min-[375px]:text-[26px] font-normal tracking-tight leading-tight sm:text-3xl md:text-4xl lg:text-[40px] dark:text-white">{content.title}</h2>
                         <p className={`mt-4 text-sm leading-relaxed sm:text-base sm:leading-7 font-normal ${mutedTextClass}`}>{content.description}</p>
                     </motion.div>
-                    <div className="grid gap-6 md:grid-cols-3">
+                    <div className="grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
                         {content.benefits.map((benefit, index) => {
                             const cardThemes = [
                                 {
@@ -578,7 +578,9 @@ export function FeatureExpansionSections({
                                     viewport={{ once: true, amount: 0.15 }}
                                     transition={{ duration: 0.45, delay: index * 0.1 }}
                                     whileHover={{ y: -8 }}
-                                    className={`group relative overflow-hidden flex flex-col justify-between rounded-3xl p-6 sm:p-8 border transition-all duration-300 ease-out cursor-pointer hover:shadow-2xl ${content.dark
+                                    className={`group relative overflow-hidden flex flex-col justify-between rounded-3xl p-5 sm:p-6 lg:p-7 border transition-all duration-300 ease-out cursor-pointer hover:shadow-2xl ${
+                                        index === 2 ? 'md:col-span-2 lg:col-span-1' : ''
+                                    } ${content.dark
                                         ? `border-slate-800/90 bg-gradient-to-br from-[#161c30] via-[#101625] to-[#0b0f1b] ${theme.borderHover}`
                                         : `border-slate-200 dark:border-white/15 bg-gradient-to-br from-white via-slate-50/70 to-white dark:from-[#2c1854] dark:via-[#221242] dark:to-[#180d2e] shadow-sm ${theme.borderHover}`
                                         }`}
@@ -590,11 +592,11 @@ export function FeatureExpansionSections({
                                     <div className={`absolute -top-12 -right-12 w-36 h-36 rounded-full blur-3xl opacity-35 group-hover:opacity-75 transition-opacity duration-300 pointer-events-none ${theme.glow}`} />
 
                                     <div className="relative z-10">
-                                        <div className="flex items-center justify-between mb-6">
-                                            <span className={`flex h-11 w-11 items-center justify-center rounded-2xl text-sm font-medium border shadow-sm group-hover:scale-110 transition-all duration-300 ${theme.numBox}`}>
+                                        <div className="flex items-center justify-between gap-3 flex-wrap mb-5">
+                                            <span className={`flex h-10 w-10 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-2xl text-sm font-medium border shadow-sm group-hover:scale-110 transition-all duration-300 ${theme.numBox}`}>
                                                 0{index + 1}
                                             </span>
-                                            <span className={`text-[10px] font-medium uppercase tracking-wider px-3 py-1 rounded-full border transition-colors ${theme.pill}`}>
+                                            <span className={`text-[10px] font-medium uppercase tracking-wider px-3 py-1 rounded-full border whitespace-nowrap shrink-0 transition-colors ${theme.pill}`}>
                                                 Core Benefit
                                             </span>
                                         </div>

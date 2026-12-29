@@ -12,13 +12,13 @@ import { MaintenanceScreen } from "@/components/layout/MaintenanceScreen";
 
 const sora = Sora({
   variable: "--font-sora",
-  weight: ["400", "500", "600", "700", "800"],
+  weight: ["300", "400", "500", "600", "700", "800"],
   subsets: ["latin"],
 });
 
 const nunitoSans = Nunito_Sans({
   variable: "--font-nunito-sans",
-  weight: ["300", "400", "500", "600", "700", "800"],
+  weight: ["300", "400", "500", "600", "700", "800", "900"],
   subsets: ["latin"],
 });
 
@@ -52,15 +52,17 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`light ${sora.variable} ${nunitoSans.variable}`} data-site-theme="light" suppressHydrationWarning>
-      <head>
-        <script
+      <body className="font-sans antialiased bg-background text-foreground min-h-screen" suppressHydrationWarning>
+        <Script
           id="dhandagrow-theme-init"
+          strategy="beforeInteractive"
           dangerouslySetInnerHTML={{
             __html: `try{if(localStorage.getItem('dhandagrow_default_light_v1')!=='1'){localStorage.setItem('dhandagrow_theme','light');localStorage.setItem('dhandagrow_site_theme','light');localStorage.setItem('dhandagrow_default_light_v1','1');}var st=localStorage.getItem('dhandagrow_site_theme');var t=localStorage.getItem('dhandagrow_theme');var isDark=st==='dark'||(!st&&t==='dark');document.documentElement.classList.remove('light-theme');if(isDark){document.documentElement.classList.add('dark');document.documentElement.classList.remove('light');document.documentElement.dataset.siteTheme='dark';}else{document.documentElement.classList.remove('dark');document.documentElement.classList.add('light');document.documentElement.dataset.siteTheme='light';}}catch(e){}`,
           }}
         />
-        <script
+        <Script
           id="fdprocessedid-hydration-guard"
+          strategy="beforeInteractive"
           dangerouslySetInnerHTML={{
             __html: `
               try {
@@ -131,8 +133,6 @@ export default function RootLayout({
             `,
           }}
         />
-      </head>
-      <body className="font-sans antialiased bg-background text-foreground min-h-screen" suppressHydrationWarning>
         <Script
           id="anti-screenshare-early"
           strategy="afterInteractive"

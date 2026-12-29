@@ -920,13 +920,6 @@ export default function InfluencerPortfolioPage() {
                   Recent Posts
                 </h2>
               </div>
-              <button
-                type="button"
-                className="text-xs font-medium text-[#be32ff] hover:text-[#d87aff] flex items-center gap-1 transition-colors"
-              >
-                <span>View All</span>
-                <span>&rarr;</span>
-              </button>
             </div>
 
             {/* 4 Cards Grid */}
@@ -1006,13 +999,6 @@ export default function InfluencerPortfolioPage() {
                   Achievements
                 </h2>
               </div>
-              <button
-                type="button"
-                className="text-xs font-medium text-neutral-400 hover:text-white flex items-center gap-1 transition-colors"
-              >
-                <span>View All</span>
-                <span>&rarr;</span>
-              </button>
             </div>
 
             <div className="grid grid-cols-3 gap-2.5 pt-1 text-center">

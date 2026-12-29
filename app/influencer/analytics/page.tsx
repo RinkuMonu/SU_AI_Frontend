@@ -275,7 +275,17 @@ export default function InfluencerAnalyticsPage() {
           <h1 className="text-xl sm:text-2xl font-medium text-white tracking-tight flex items-center gap-2.5">
             <BarChart3 className="w-6 h-6 text-[#be32ff] drop-shadow-[0_0_8px_#be32ff]" />
             <span>
-              Influencer <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#f0449b] to-[#be32ff]">Analytics</span>
+              Influencer{" "}
+              <span
+                style={{
+                  backgroundImage: "linear-gradient(90deg, #f0449b 0%, #be32ff 100%)",
+                  WebkitBackgroundClip: "text",
+                  WebkitTextFillColor: "transparent",
+                }}
+                className="inline-block bg-clip-text text-transparent"
+              >
+                Analytics
+              </span>
             </span>
           </h1>
           <p className="text-xs sm:text-sm text-neutral-400 font-normal mt-0.5">
@@ -458,7 +468,7 @@ export default function InfluencerAnalyticsPage() {
                   <Icon className="w-4 h-4 stroke-[2.2]" />
                 </div>
                 <div className="min-w-0">
-                  <span className="text-xs text-neutral-300 font-medium truncate block">
+                  <span className="text-xs text-neutral-300 font-medium leading-snug block">
                     {card.label}
                   </span>
                   <span className="text-2xl font-medium text-white tracking-tight leading-tight block mt-0.5">
@@ -605,11 +615,11 @@ export default function InfluencerAnalyticsPage() {
               <line x1="625" y1="45" x2="625" y2="205" stroke={siteDark ? 'rgba(255,255,255,0.04)' : 'rgba(15,23,42,0.05)'} strokeWidth="1" />
 
               {/* Y-axis Labels on Left */}
-              <text x="42" y="49" textAnchor="end" fill={siteDark ? 'rgba(255,255,255,0.45)' : 'rgba(71,85,105,0.8)'} fontSize="11" fontFamily="sans-serif">20K</text>
-              <text x="42" y="89" textAnchor="end" fill={siteDark ? 'rgba(255,255,255,0.45)' : 'rgba(71,85,105,0.8)'} fontSize="11" fontFamily="sans-serif">15K</text>
-              <text x="42" y="129" textAnchor="end" fill={siteDark ? 'rgba(255,255,255,0.45)' : 'rgba(71,85,105,0.8)'} fontSize="11" fontFamily="sans-serif">10K</text>
-              <text x="42" y="169" textAnchor="end" fill={siteDark ? 'rgba(255,255,255,0.45)' : 'rgba(71,85,105,0.8)'} fontSize="11" fontFamily="sans-serif">5K</text>
-              <text x="42" y="209" textAnchor="end" fill={siteDark ? 'rgba(255,255,255,0.45)' : 'rgba(71,85,105,0.8)'} fontSize="11" fontFamily="sans-serif">0K</text>
+              <text x="42" y="49" textAnchor="end" fill={siteDark ? 'rgba(255,255,255,0.45)' : 'rgba(71,85,105,0.8)'} fontSize="11" fontFamily="var(--font-sora), 'Sora', sans-serif">20K</text>
+              <text x="42" y="89" textAnchor="end" fill={siteDark ? 'rgba(255,255,255,0.45)' : 'rgba(71,85,105,0.8)'} fontSize="11" fontFamily="var(--font-sora), 'Sora', sans-serif">15K</text>
+              <text x="42" y="129" textAnchor="end" fill={siteDark ? 'rgba(255,255,255,0.45)' : 'rgba(71,85,105,0.8)'} fontSize="11" fontFamily="var(--font-sora), 'Sora', sans-serif">10K</text>
+              <text x="42" y="169" textAnchor="end" fill={siteDark ? 'rgba(255,255,255,0.45)' : 'rgba(71,85,105,0.8)'} fontSize="11" fontFamily="var(--font-sora), 'Sora', sans-serif">5K</text>
+              <text x="42" y="209" textAnchor="end" fill={siteDark ? 'rgba(255,255,255,0.45)' : 'rgba(71,85,105,0.8)'} fontSize="11" fontFamily="var(--font-sora), 'Sora', sans-serif">0K</text>
 
               {/* Area Fills */}
               {/* Followers Area */}
@@ -763,11 +773,11 @@ export default function InfluencerAnalyticsPage() {
               <circle cx="625" cy="135" r="6" fill="#00d2ff" stroke="#ffffff" strokeWidth="2" className="filter drop-shadow-[0_0_8px_#00d2ff]" />
 
               {/* X-axis Labels */}
-              <text x="65" y="228" textAnchor="middle" fill={siteDark ? 'rgba(255,255,255,0.5)' : 'rgba(71,85,105,0.85)'} fontSize="11" fontFamily="sans-serif">Oct 1</text>
-              <text x="205" y="228" textAnchor="middle" fill={siteDark ? 'rgba(255,255,255,0.5)' : 'rgba(71,85,105,0.85)'} fontSize="11" fontFamily="sans-serif">Oct 7</text>
-              <text x="345" y="228" textAnchor="middle" fill={siteDark ? 'rgba(255,255,255,0.5)' : 'rgba(71,85,105,0.85)'} fontSize="11" fontFamily="sans-serif">Oct 14</text>
-              <text x="485" y="228" textAnchor="middle" fill={siteDark ? 'rgba(255,255,255,0.5)' : 'rgba(71,85,105,0.85)'} fontSize="11" fontFamily="sans-serif">Oct 21</text>
-              <text x="625" y="228" textAnchor="middle" fill={siteDark ? 'rgba(255,255,255,0.9)' : '#0f172a'} fontSize="11" fontWeight="500" fontFamily="sans-serif">Oct 30</text>
+              <text x="65" y="228" textAnchor="middle" fill={siteDark ? 'rgba(255,255,255,0.5)' : 'rgba(71,85,105,0.85)'} fontSize="11" fontFamily="var(--font-sora), 'Sora', sans-serif">Oct 1</text>
+              <text x="205" y="228" textAnchor="middle" fill={siteDark ? 'rgba(255,255,255,0.5)' : 'rgba(71,85,105,0.85)'} fontSize="11" fontFamily="var(--font-sora), 'Sora', sans-serif">Oct 7</text>
+              <text x="345" y="228" textAnchor="middle" fill={siteDark ? 'rgba(255,255,255,0.5)' : 'rgba(71,85,105,0.85)'} fontSize="11" fontFamily="var(--font-sora), 'Sora', sans-serif">Oct 14</text>
+              <text x="485" y="228" textAnchor="middle" fill={siteDark ? 'rgba(255,255,255,0.5)' : 'rgba(71,85,105,0.85)'} fontSize="11" fontFamily="var(--font-sora), 'Sora', sans-serif">Oct 21</text>
+              <text x="625" y="228" textAnchor="middle" fill={siteDark ? 'rgba(255,255,255,0.9)' : '#0f172a'} fontSize="11" fontWeight="500" fontFamily="var(--font-sora), 'Sora', sans-serif">Oct 30</text>
             </svg>
           </div>
         </div>
@@ -780,7 +790,7 @@ export default function InfluencerAnalyticsPage() {
             <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/5">
               <div className="flex items-center gap-2 min-w-0">
                 <Star className="w-4 h-4 text-amber-400 fill-amber-400 shrink-0" />
-                <h2 className="text-sm sm:text-base font-medium text-white truncate">
+                <h2 className="text-sm sm:text-base font-medium text-white">
                   Top Performing Content
                 </h2>
               </div>
@@ -1013,10 +1023,6 @@ export default function InfluencerAnalyticsPage() {
               <Bell className="w-4 h-4 text-pink-400" />
               <h2 className="text-sm font-medium text-white">Recent Activities</h2>
             </div>
-            <button type="button" className="text-xs font-medium text-[#be32ff] hover:text-[#d87aff] flex items-center gap-1 transition-colors">
-              <span>View All</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
           </div>
 
           <div className="space-y-3 pt-1 relative">

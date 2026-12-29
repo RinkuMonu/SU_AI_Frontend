@@ -664,7 +664,7 @@ export default function InfluencerCollaborationsPage() {
                   size="sm"
                   variant="outline"
                   onClick={() => setSelectedCollab(null)}
-                  className="border-white/10 bg-white/5 text-white text-xs"
+                  className="border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-white text-xs cursor-pointer"
                 >
                   Close
                 </Button>
@@ -676,9 +676,10 @@ export default function InfluencerCollaborationsPage() {
                     setSelectedCollab(null);
                     void openAgreement(target);
                   }}
-                  className="border-[#be32ff]/40 bg-[#be32ff]/15 text-purple-200 text-xs"
+                  className="border-purple-300 dark:border-[#be32ff]/40 bg-purple-50 dark:bg-[#be32ff]/15 !text-purple-700 dark:!text-purple-200 hover:bg-purple-100 dark:hover:bg-[#be32ff]/25 text-xs cursor-pointer"
                 >
-                  <FileText className="w-3.5 h-3.5 mr-1.5 text-[#be32ff]" /> View / Sign Agreement
+                  <FileText className="w-3.5 h-3.5 mr-1.5 !text-[#be32ff]" />
+                  <span className="!text-purple-700 dark:!text-purple-200">View / Sign Agreement</span>
                 </Button>
                 <Button
                   size="sm"
@@ -687,9 +688,10 @@ export default function InfluencerCollaborationsPage() {
                     setSelectedCollab(null);
                     void handleOpenChat(target);
                   }}
-                  className="bg-gradient-to-r from-[#be32ff] to-[#ec4899] text-white text-xs border-0"
+                  className="bg-gradient-to-r from-[#be32ff] to-[#ec4899] !text-white text-xs border-0 cursor-pointer"
                 >
-                  <MessageSquare className="w-3.5 h-3.5 mr-1.5" /> Open Chat
+                  <MessageSquare className="w-3.5 h-3.5 mr-1.5 !text-white" />
+                  <span className="!text-white">Open Chat</span>
                 </Button>
               </DialogFooter>
             </>
@@ -704,15 +706,15 @@ export default function InfluencerCollaborationsPage() {
           if (!open) setAgreementCollab(null);
         }}
       >
-        <DialogContent data-lenis-prevent className="bg-[#0e0f17] border border-white/10 text-white sm:max-w-2xl max-h-[88vh] flex flex-col p-0 overflow-hidden">
-          <DialogHeader className="p-5 border-b border-white/10 shrink-0">
+        <DialogContent data-lenis-prevent className="bg-white dark:bg-[#0e0f17] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white sm:max-w-2xl max-h-[88vh] flex flex-col p-0 overflow-hidden">
+          <DialogHeader className="p-5 border-b border-slate-200 dark:border-white/10 shrink-0">
             <div className="flex items-center justify-between gap-2 pr-6">
               <div>
-                <DialogTitle className="text-base font-bold text-white flex items-center gap-2">
+                <DialogTitle className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
                   <FileText className="w-5 h-5 text-[#be32ff]" />
                   Bilateral Influencer Marketing Agreement
                 </DialogTitle>
-                <DialogDescription className="text-xs text-neutral-400 mt-0.5">
+                <DialogDescription className="text-xs text-slate-600 dark:text-neutral-400 mt-0.5">
                   {agreementCollab?.campaign_title} • Partner: {agreementCollab?.business_name}
                 </DialogDescription>
               </div>
@@ -722,7 +724,7 @@ export default function InfluencerCollaborationsPage() {
                   variant="outline"
                   onClick={() => void handleDownloadAgreementPdf()}
                   disabled={isDownloadingPdf}
-                  className="border-[#be32ff]/40 bg-[#be32ff]/15 text-purple-200 text-xs h-8"
+                  className="border-purple-300 dark:border-[#be32ff]/40 bg-purple-50 dark:bg-[#be32ff]/15 !text-purple-700 dark:!text-purple-200 hover:bg-purple-100 dark:hover:bg-[#be32ff]/25 text-xs h-8 cursor-pointer"
                 >
                   {isDownloadingPdf ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" />
@@ -743,48 +745,48 @@ export default function InfluencerCollaborationsPage() {
               </div>
             ) : agreementDoc ? (
               <>
-                <div className="p-3 rounded-xl bg-white/[0.03] border border-white/10 flex flex-wrap items-center justify-between gap-2">
+                <div className="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 flex flex-wrap items-center justify-between gap-2">
                   <div>
-                    <span className="text-[11px] text-neutral-400 block">Agreement Number</span>
-                    <span className="font-mono font-bold text-white">{agreementDoc.agreement_number}</span>
+                    <span className="text-[11px] text-slate-500 dark:text-neutral-400 block">Agreement Number</span>
+                    <span className="font-mono font-bold text-slate-900 dark:text-white">{agreementDoc.agreement_number}</span>
                   </div>
-                  <Badge className="bg-[#be32ff]/20 text-purple-200 border-[#be32ff]/30 uppercase text-[10px]">
+                  <Badge className="bg-purple-100 dark:bg-[#be32ff]/20 !text-purple-700 dark:!text-purple-200 border-purple-300 dark:border-[#be32ff]/30 uppercase text-[10px]">
                     {(agreementDoc.status || "ready_for_signature").replace(/_/g, " ")}
                   </Badge>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="p-3 rounded-xl bg-white/[0.02] border border-white/10 space-y-1">
-                    <span className="text-[10px] uppercase text-neutral-400 font-bold">Party A: Brand / Hirer</span>
-                    <div className="font-semibold text-white">
+                  <div className="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/10 space-y-1">
+                    <span className="text-[10px] uppercase text-slate-500 dark:text-neutral-400 font-bold">Party A: Brand / Hirer</span>
+                    <div className="font-semibold text-slate-900 dark:text-white">
                       {agreementDoc.hirer_party?.legal_name || agreementCollab?.business_name}
                     </div>
-                    <div className="text-neutral-400">{agreementDoc.hirer_party?.business_name}</div>
+                    <div className="text-slate-600 dark:text-neutral-400">{agreementDoc.hirer_party?.business_name}</div>
                     <div className="pt-1">
                       {agreementDoc.signatures?.hirer?.signed ? (
-                        <span className="text-emerald-400 flex items-center gap-1 font-medium">
+                        <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1 font-medium">
                           <CheckCircle2 className="w-3.5 h-3.5" /> Signed ({agreementDoc.signatures.hirer.signer_name})
                         </span>
                       ) : (
-                        <span className="text-amber-300 flex items-center gap-1">
+                        <span className="text-amber-600 dark:text-amber-300 flex items-center gap-1">
                           <Clock className="w-3.5 h-3.5" /> Pending Brand Signature
                         </span>
                       )}
                     </div>
                   </div>
-                  <div className="p-3 rounded-xl bg-white/[0.02] border border-white/10 space-y-1">
-                    <span className="text-[10px] uppercase text-neutral-400 font-bold">Party B: Creator / Influencer</span>
-                    <div className="font-semibold text-white">
+                  <div className="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/10 space-y-1">
+                    <span className="text-[10px] uppercase text-slate-500 dark:text-neutral-400 font-bold">Party B: Creator / Influencer</span>
+                    <div className="font-semibold text-slate-900 dark:text-white">
                       {agreementDoc.influencer_party?.legal_name || "Creator"}
                     </div>
-                    <div className="text-[#fc9a5d]">{agreementDoc.influencer_party?.username}</div>
+                    <div className="text-[#ea580c] dark:text-[#fc9a5d]">{agreementDoc.influencer_party?.username}</div>
                     <div className="pt-1">
                       {agreementDoc.signatures?.influencer?.signed ? (
-                        <span className="text-emerald-400 flex items-center gap-1 font-medium">
+                        <span className="text-emerald-600 dark:text-emerald-400 flex items-center gap-1 font-medium">
                           <CheckCircle2 className="w-3.5 h-3.5" /> Signed ({agreementDoc.signatures.influencer.signer_name})
                         </span>
                       ) : (
-                        <span className="text-amber-300 flex items-center gap-1">
+                        <span className="text-amber-600 dark:text-amber-300 flex items-center gap-1">
                           <PenTool className="w-3.5 h-3.5" /> Ready for Your Signature
                         </span>
                       )}
@@ -792,48 +794,48 @@ export default function InfluencerCollaborationsPage() {
                   </div>
                 </div>
 
-                <div className="p-3 rounded-xl bg-white/[0.02] border border-white/10 space-y-2">
+                <div className="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/10 space-y-2">
                   <div className="flex justify-between items-center">
-                    <span className="text-neutral-400">Agreed Compensation</span>
-                    <span className="font-bold text-[#fc9a5d] text-sm">
+                    <span className="text-slate-600 dark:text-neutral-400">Agreed Compensation</span>
+                    <span className="font-bold text-[#ea580c] dark:text-[#fc9a5d] text-sm">
                       ₹{Number(agreementDoc.financial_terms?.agreed_compensation ?? agreementCollab?.agreed_price ?? 0).toLocaleString("en-IN")}
                     </span>
                   </div>
                   <div className="flex flex-wrap gap-1.5 pt-1">
                     {(agreementDoc.campaign_details?.deliverables || agreementCollab?.deliverables || []).map((d, idx) => (
-                      <span key={idx} className="bg-white/5 border border-white/10 px-2 py-0.5 rounded text-neutral-200">
-                        <Check className="w-3 h-3 inline mr-1 text-emerald-400" />
+                      <span key={idx} className="bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 px-2 py-0.5 rounded text-slate-800 dark:text-neutral-200">
+                        <Check className="w-3 h-3 inline mr-1 text-emerald-500 dark:text-emerald-400" />
                         {d}
                       </span>
                     ))}
                   </div>
                 </div>
 
-                <div data-lenis-prevent className="p-3 rounded-xl bg-[#08090d] border border-white/10 max-h-48 overflow-y-auto overscroll-contain space-y-2 custom-scrollbar">
-                  <span className="text-[11px] font-bold text-neutral-400 uppercase block">Enforceable Legal Clauses</span>
+                <div data-lenis-prevent className="p-3 rounded-xl !bg-slate-50 dark:!bg-[#08090d] border border-slate-200 dark:border-white/10 max-h-48 overflow-y-auto overscroll-contain space-y-2 custom-scrollbar">
+                  <span className="text-[11px] font-bold text-slate-600 dark:text-neutral-400 uppercase block">Enforceable Legal Clauses</span>
                   {agreementDoc.legal_clauses?.map((c, idx) => (
                     <div key={idx} className="space-y-0.5">
-                      <div className="font-semibold text-white flex items-center gap-1.5">
+                      <div className="font-semibold text-slate-900 dark:text-white flex items-center gap-1.5">
                         <ShieldCheck className="w-3.5 h-3.5 text-[#be32ff] shrink-0" />
                         <span>{c.clause_title}</span>
                       </div>
-                      <p className="text-neutral-400 pl-5 leading-relaxed">{c.clause_text}</p>
+                      <p className="text-slate-600 dark:text-neutral-400 pl-5 leading-relaxed">{c.clause_text}</p>
                     </div>
                   ))}
                 </div>
 
                 {!agreementDoc.signatures?.influencer?.signed && agreementDoc.status !== "declined" && (
-                  <div className="p-4 rounded-xl bg-[#be32ff]/10 border border-[#be32ff]/30 space-y-3">
-                    <div className="font-bold text-white flex items-center gap-1.5">
+                  <div className="p-4 rounded-xl bg-purple-50 dark:bg-[#be32ff]/10 border border-purple-200 dark:border-[#be32ff]/30 space-y-3">
+                    <div className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                       <PenTool className="w-4 h-4 text-[#be32ff]" /> Execute Electronic Signature
                     </div>
                     <Input
                       value={signerName}
                       onChange={(e) => setSignerName(e.target.value)}
                       placeholder="Type your full legal name..."
-                      className="bg-white/5 border-white/15 text-white text-xs h-9"
+                      className="bg-white dark:bg-white/5 border-slate-200 dark:border-white/15 text-slate-900 dark:text-white text-xs h-9"
                     />
-                    <label className="flex items-start gap-2 text-[11px] text-neutral-300 cursor-pointer">
+                    <label className="flex items-start gap-2 text-[11px] text-slate-700 dark:text-neutral-300 cursor-pointer">
                       <input
                         type="checkbox"
                         checked={declarationAccepted}
@@ -864,12 +866,12 @@ export default function InfluencerCollaborationsPage() {
             )}
           </div>
 
-          <DialogFooter className="p-4 border-t border-white/10 bg-[#08090d] shrink-0">
+          <DialogFooter className="p-4 border-t border-slate-200 dark:border-white/10 !bg-slate-50 dark:!bg-[#08090d] shrink-0">
             <Button
               size="sm"
               variant="ghost"
               onClick={() => setAgreementCollab(null)}
-              className="text-neutral-400 hover:text-white text-xs"
+              className="text-slate-700 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white text-xs cursor-pointer"
             >
               Close
             </Button>
@@ -878,9 +880,9 @@ export default function InfluencerCollaborationsPage() {
                 size="sm"
                 disabled={isSigningAgreement || !signerName.trim() || !declarationAccepted}
                 onClick={() => void handleSignAgreement()}
-                className="bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-bold text-xs"
+                className="bg-gradient-to-r from-emerald-500 to-teal-500 !text-white font-bold text-xs cursor-pointer"
               >
-                {isSigningAgreement ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" /> : <ShieldCheck className="w-3.5 h-3.5 mr-1.5" />}
+                {isSigningAgreement ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5 !text-white" /> : <ShieldCheck className="w-3.5 h-3.5 mr-1.5 !text-white" />}
                 Accept &amp; Sign Agreement
               </Button>
             )}

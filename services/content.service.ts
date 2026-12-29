@@ -325,3 +325,12 @@ export async function generatePost(payload: GeneratePostRequest): Promise<Genera
     throw error;
   }
 }
+
+export async function reframePost(payload: {
+  image_url: string;
+  target_aspect_ratio: '1:1' | '9:16' | '16:9' | '4:5';
+  content_id?: string;
+}): Promise<{ image_url: string; media_url: string; aspect_ratio: string; mode?: string }> {
+  const response = await api.post('/api/v1/content/reframe-post', payload, { timeout: 10000 });
+  return response.data?.data || response.data;
+}

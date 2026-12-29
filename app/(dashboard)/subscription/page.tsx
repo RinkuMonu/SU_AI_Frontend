@@ -5,6 +5,7 @@ import { useSiteTheme } from "@/components/theme/SiteThemeToggle";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { DashboardSkeleton } from "@/components/ui/DashboardSkeleton";
 import {
   Loader2,
   Zap,
@@ -285,9 +286,11 @@ export default function SubscriptionPage() {
       URL.revokeObjectURL(url);
       setUpgradeSuccess("Billing report generated and downloaded successfully!");
     } catch (err: any) {
-      console.error("Failed to generate billing report", err);
+      console.warn("Failed to generate billing report:", err?.response?.status || err?.message);
       setUpgradeError(
-        err?.response?.data?.detail || "Failed to generate billing report from server."
+        err?.response?.data?.detail ||
+          err?.response?.data?.message ||
+          "Failed to generate billing report from server."
       );
     } finally {
       setGeneratingReport(false);
@@ -296,18 +299,12 @@ export default function SubscriptionPage() {
 
   const toggleFeatures = (planId: string) => {
     setExpandedFeatures((prev) => ({
-      ...prev,
       [planId]: !prev[planId],
     }));
   };
 
   if (loading) {
-    return (
-      <div className="flex flex-col items-center justify-center h-full min-h-[400px] space-y-3">
-        <Loader2 className="w-8 h-8 animate-spin text-brand-purple" />
-        <p className="text-xs text-text-muted">Loading available subscription plans...</p>
-      </div>
-    );
+    return <DashboardSkeleton route="/subscription" />;
   }
 
   if (error || !subscription) {
@@ -410,7 +407,7 @@ export default function SubscriptionPage() {
       )}
 
       {/* Overview Cards Section */}
-      <div className="grid gap-3 sm:gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
         <Card className="bg-[#0B1630] border-white/10 shadow-md">
           <CardHeader className="pb-1.5 pt-3.5 px-4 sm:pt-5 sm:px-6">
             <CardTitle className="text-[11px] sm:text-xs font-medium text-slate-400 uppercase tracking-wider">Current Active Plan</CardTitle>
@@ -496,23 +493,23 @@ export default function SubscriptionPage() {
 
       {/* Available Plans Section */}
       <div id="available-plans-section" className="space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h2 className="text-2xl font-bold text-white flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-brand-purple" />
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="min-w-0">
+            <h2 className="text-xl sm:text-2xl font-bold text-white flex items-center gap-2">
+              <Sparkles className="w-5 h-5 text-brand-purple shrink-0" />
               <span>Available Subscription Tiers</span>
             </h2>
-            <p className="text-xs text-text-muted mt-0.5">
+            <p className="text-xs sm:text-sm text-text-muted mt-1">
               Choose the best plan for your brand and business scale. Instant activation via UPI &amp; Cards.
             </p>
           </div>
 
           {/* Billing Cycle Switcher */}
-          <div className="bg-[#1C1335] p-1.5 rounded-full border border-white/10 flex items-center gap-1 w-full sm:w-auto shadow-inner">
+          <div className="bg-[#1C1335] p-1.5 rounded-2xl sm:rounded-full border border-white/10 flex flex-wrap sm:flex-nowrap items-center gap-1 w-full lg:w-auto shrink-0 shadow-inner">
             <button
               type="button"
               onClick={() => setSelectedCycle("monthly")}
-              className={`py-1.5 px-4 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+              className={`flex-1 sm:flex-initial py-1.5 px-3 sm:px-4 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
                 selectedCycle === "monthly"
                   ? "bg-gradient-to-r from-[#C026D3] to-[#9333EA] text-white shadow-md"
                   : "text-gray-400 hover:text-white"
@@ -523,36 +520,40 @@ export default function SubscriptionPage() {
             <button
               type="button"
               onClick={() => setSelectedCycle("quarterly")}
-              className={`py-1.5 px-4 rounded-full text-xs font-semibold transition-all cursor-pointer flex items-center gap-1 ${
+              className={`flex-1 sm:flex-initial py-1.5 px-3 sm:px-4 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                 selectedCycle === "quarterly"
                   ? "bg-gradient-to-r from-[#C026D3] to-[#9333EA] text-white shadow-md"
                   : "text-gray-400 hover:text-white"
               }`}
             >
               <span>Quarterly</span>
-              <span className="bg-emerald-500/20 text-emerald-300 text-[10px] px-1.5 py-0.2 rounded-full font-bold">
+              <span className="bg-emerald-500/20 text-emerald-300 text-[10px] px-1.5 py-0.5 rounded-full font-bold whitespace-nowrap shrink-0">
                 10% OFF
               </span>
             </button>
             <button
               type="button"
               onClick={() => setSelectedCycle("yearly")}
-              className={`py-1.5 px-4 rounded-full text-xs font-semibold transition-all cursor-pointer flex items-center gap-1 ${
+              className={`flex-1 sm:flex-initial py-1.5 px-3 sm:px-4 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
                 selectedCycle === "yearly"
                   ? "bg-gradient-to-r from-[#C026D3] to-[#9333EA] text-white shadow-md"
                   : "text-gray-400 hover:text-white"
               }`}
             >
               <span>Yearly</span>
-              <span className="bg-emerald-500/20 text-emerald-300 text-[10px] px-1.5 py-0.2 rounded-full font-bold">
+              <span className="bg-emerald-500/20 text-emerald-300 text-[10px] px-1.5 py-0.5 rounded-full font-bold whitespace-nowrap shrink-0">
                 20% OFF
               </span>
             </button>
           </div>
         </div>
 
-        {/* Plan Cards Grid - 5 Columns in Single Line */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 xl:gap-4">
+        {/* Plan Cards Grid - Responsive 1 -> 2 -> 3 -> 5 columns with generous vertical gap for floating badges */}
+        <div
+          className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5 gap-x-4 gap-y-7 sm:gap-x-5 sm:gap-y-7 pt-4 ${
+            Object.values(expandedFeatures).some(Boolean) ? "items-start" : "items-stretch"
+          }`}
+        >
           {mergedPlans.map((plan) => {
             const isCurrent = currentPlanId === plan.id.toUpperCase();
             const isHighlighted = highlightedPlanId === plan.id.toUpperCase();
@@ -563,7 +564,7 @@ export default function SubscriptionPage() {
             return (
               <div
                 key={plan.id}
-                className={`group relative rounded-3xl p-4.5 pt-6 xl:p-5 xl:pt-6 flex flex-col justify-between transition-all duration-300 cursor-pointer hover:-translate-y-1.5 hover:border-[#C026D3] hover:shadow-[0_12px_36px_rgba(192,38,211,0.22)] ${
+                className={`group relative min-w-0 rounded-2xl xl:rounded-3xl p-5 pt-6 flex flex-col justify-between transition-all duration-300 cursor-pointer hover:-translate-y-1.5 hover:border-[#C026D3] hover:shadow-[0_12px_36px_rgba(192,38,211,0.22)] ${
                   isHighlighted && !isCurrent
                     ? "bg-gradient-to-b from-[#251545] to-[#120B24] border-2 border-[#f0449b] ring-2 ring-[#f0449b]/40 shadow-[0_0_32px_rgba(240,68,155,0.28)]"
                     : plan.isPopular
@@ -585,47 +586,47 @@ export default function SubscriptionPage() {
                   </div>
                 )}
 
-                <div>
+                <div className="flex-1 flex flex-col">
                   <div className="mb-3">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[11px] font-semibold text-purple-400 uppercase tracking-wider block">
                         {plan.planBadge || "Plan"}
                       </span>
                       {isCurrent && (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-300 uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-300 uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 shrink-0">
                           <Check className="w-3 h-3 text-emerald-400" />
                           Active
                         </span>
                       )}
                     </div>
-                    <h3 className="text-lg sm:text-xl font-bold text-white mt-0.5">{plan.name}</h3>
-                    <div className="mt-2 inline-flex items-center gap-1.5 bg-white/10 text-white text-[10.5px] xl:text-[11px] font-medium px-2.5 py-1 rounded-full border border-white/10 max-w-full">
-                      <Zap className="w-3 h-3 text-brand-purple fill-brand-purple shrink-0" />
-                      <span className="truncate">{plan.creditBadge}</span>
+                    <h3 className="text-lg font-bold text-white mt-1 leading-snug">{plan.name}</h3>
+                    <div className="mt-2.5 inline-flex items-center gap-1.5 bg-white/10 text-white text-[11px] font-medium px-2.5 py-1 rounded-xl border border-white/10 max-w-full">
+                      <Zap className="w-3.5 h-3.5 text-brand-purple fill-brand-purple shrink-0" />
+                      <span className="leading-snug">{plan.creditBadge}</span>
                     </div>
                   </div>
 
-                  <p className="text-[11.5px] xl:text-xs text-gray-400 min-h-[34px] mb-3 leading-snug line-clamp-2">
+                  <p className="text-xs text-gray-400 sm:min-h-[44px] mb-3.5 leading-relaxed">
                     {plan.tagline}
                   </p>
 
                   {/* Pricing (Base Price) */}
-                  <div className="mb-4 pb-3.5 border-b border-white/10">
+                  <div className="mb-4 pb-3.5 border-b border-white/10 sm:min-h-[72px] flex flex-col justify-center">
                     {plan.monthlyPrice === 0 ? (
                       <div>
-                        <div className="flex items-baseline gap-1">
-                          <span className="text-2xl xl:text-3xl font-extrabold text-white">₹0</span>
-                          <span className="text-xs text-gray-400 font-medium">free forever</span>
+                        <div className="flex flex-wrap items-baseline gap-x-1 gap-y-0.5">
+                          <span className="text-xl xl:text-2xl font-extrabold text-white">₹0</span>
+                          <span className="text-[11px] text-gray-400 font-medium whitespace-nowrap">free forever</span>
                         </div>
-                        <p className="text-[11px] text-gray-400 mt-1">No payment or card required.</p>
+                        <p className="text-[10.5px] text-gray-400 mt-1">No payment or card required.</p>
                       </div>
                     ) : (
                       <div>
-                        <div className="flex items-baseline gap-1">
-                          <span className="text-2xl xl:text-3xl font-extrabold text-white tracking-tight">
+                        <div className="flex flex-wrap items-baseline gap-x-1 gap-y-0.5">
+                          <span className="text-xl xl:text-2xl font-extrabold text-white tracking-tight">
                             {formatCurrencyINR(priceInfo.displayPrice)}
                           </span>
-                          <span className="text-[11px] xl:text-xs text-gray-400 font-medium">
+                          <span className="text-[11px] text-gray-400 font-medium whitespace-nowrap">
                             {selectedCycle === "monthly"
                               ? "/month"
                               : selectedCycle === "quarterly"

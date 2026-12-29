@@ -67,8 +67,8 @@ export const VoiceInputButton: React.FC<VoiceInputButtonProps> = ({
           <button
             type="button"
             onClick={() => setShowLangMenu((prev) => !prev)}
-            title={`Voice language: ${lang === "en-IN" ? "English (India)" : "Hindi (India)"}. Click to toggle.`}
-            className={`px-1.5 py-0.5 rounded-md font-mono font-semibold transition-all cursor-pointer flex items-center gap-1 ${
+            aria-label={`Voice language: ${lang === "en-IN" ? "English (India)" : "Hindi (India)"}. Click to toggle.`}
+            className={`group relative px-1.5 py-0.5 rounded-md font-mono font-semibold transition-all cursor-pointer flex items-center gap-1 ${
               isSmall ? "text-[10px]" : "text-[11px]"
             } ${
               lang === "hi-IN"
@@ -77,6 +77,14 @@ export const VoiceInputButton: React.FC<VoiceInputButtonProps> = ({
             }`}
           >
             <span>{lang === "hi-IN" ? "HI" : "EN"}</span>
+            {!showLangMenu && (
+              <span
+                role="tooltip"
+                className="pointer-events-none absolute bottom-full right-0 mb-2 px-2.5 py-1 rounded-lg font-sans text-[11px] font-medium whitespace-nowrap opacity-0 translate-y-0.5 group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 transition-all duration-150 z-50 bg-white text-slate-800 border border-slate-200 shadow-lg dark:bg-[#181132] dark:text-slate-100 dark:border-purple-500/30 dark:shadow-[0_8px_24px_rgba(0,0,0,0.45)]"
+              >
+                {lang === "en-IN" ? "English (India)" : "Hindi (India)"}
+              </span>
+            )}
           </button>
 
           {showLangMenu && (
@@ -114,15 +122,14 @@ export const VoiceInputButton: React.FC<VoiceInputButtonProps> = ({
       <button
         type="button"
         onClick={toggleListening}
-        title={
+        disabled={!isSupported}
+        aria-label={
           !isSupported
             ? "Voice typing not supported in this browser"
             : isListening
             ? "Listening... Click to stop"
             : tooltip || `Speak to type (${lang === "hi-IN" ? "Hindi" : "English"})`
         }
-        disabled={!isSupported}
-        aria-label={isListening ? "Stop voice dictation" : "Start voice dictation"}
         className={`group relative rounded-xl flex items-center justify-center transition-all cursor-pointer ${
           isSmall ? "w-7 h-7" : "w-8 h-8"
         } ${
@@ -142,6 +149,16 @@ export const VoiceInputButton: React.FC<VoiceInputButtonProps> = ({
         ) : (
           <Mic className={`${isSmall ? "w-3.5 h-3.5" : "w-4 h-4"} text-neutral-300 group-hover:text-[#f0449b] transition-colors`} />
         )}
+        <span
+          role="tooltip"
+          className="pointer-events-none absolute bottom-full right-0 mb-2 px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap opacity-0 translate-y-0.5 group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 transition-all duration-150 z-50 bg-white text-slate-800 border border-slate-200 shadow-lg dark:bg-[#181132] dark:text-slate-100 dark:border-purple-500/30 dark:shadow-[0_8px_24px_rgba(0,0,0,0.45)]"
+        >
+          {!isSupported
+            ? "Voice typing not supported"
+            : isListening
+            ? "Listening... Click to stop"
+            : tooltip || `Speak to type (${lang === "hi-IN" ? "Hindi" : "English"})`}
+        </span>
       </button>
 
       {/* Live Floating Dictation Status Indicator (shown while recording) */}

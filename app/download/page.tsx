@@ -12,12 +12,19 @@ export default function DownloadPage() {
   const [activeFaq, setActiveFaq] = useState<number | null>(0);
   const [activeSlide, setActiveSlide] = useState(0);
 
-  const appScreens = [
-    { title: "AI Chat", desc: "Get instant answers and creative ideas", color: "bg-blue-600", image: "/images/about-analytics.jpg" },
-    { title: "Image Generation", desc: "Turn your imagination into reality", color: "bg-purple-600", image: "/images/about-reels.jpg" },
-    { title: "Video Creation", desc: "Generate high-quality videos in seconds", color: "bg-pink-600", image: "/images/about-campaigns.jpg" },
-    { title: "Code Assistant", desc: "Write, debug and learn code easily", color: "bg-emerald-600", image: "/images/about-social-posts.jpg" },
-    { title: "Document Tools", desc: "Work smarter with your documents", color: "bg-orange-600", image: "/images/about-calendar.jpg" }
+  const appScreens: {
+    title: string;
+    desc: string;
+    color: string;
+    image: string;
+    video?: string;
+    imagePosition: string;
+  }[] = [
+    { title: "AI Chat", desc: "Get instant answers and creative ideas", color: "bg-blue-600", image: "/images/ai-chat-app.jpg", imagePosition: "object-center" },
+    { title: "Image Generation", desc: "Turn your imagination into reality", color: "bg-purple-600", image: "/images/image-generation-app.jpg", imagePosition: "object-[42%_center]" },
+    { title: "Video Creation", desc: "Generate high-quality videos in seconds", color: "bg-pink-600", image: "/images/video-creation-app.jpg", video: "/videos/video-creation-app.mp4", imagePosition: "object-center" },
+    { title: "Code Assistant", desc: "Write, debug and learn code easily", color: "bg-emerald-600", image: "/images/code-assistant-app.jpg", imagePosition: "object-[32%_center]" },
+    { title: "Document Tools", desc: "Work smarter with your documents", color: "bg-orange-600", image: "/images/document-tools-app.jpg", imagePosition: "object-[45%_center]" }
   ];
 
   const faqs = [
@@ -60,20 +67,20 @@ export default function DownloadPage() {
                 Chat, create, design, write, code and so much more — anytime, anywhere. Download the DhandaGrow app and unlock endless possibilities on your smartphone.
               </p>
 
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-3 sm:gap-6 mb-8 sm:mb-10">
-                <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 mb-8 sm:mb-10">
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/80 dark:bg-white/5 border border-slate-200/90 dark:border-white/15 shadow-2xs">
                   <div className="w-6 h-6 rounded-full bg-blue-100 dark:bg-blue-500/20 flex items-center justify-center shrink-0">
                     <ShieldCheck className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                   </div>
                   <span className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200">Fast & Secure</span>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/80 dark:bg-white/5 border border-slate-200/90 dark:border-white/15 shadow-2xs">
                   <div className="w-6 h-6 rounded-full bg-purple-100 dark:bg-purple-500/20 flex items-center justify-center shrink-0">
                     <Layers className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
                   </div>
                   <span className="text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200">All AI Tools in One App</span>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/80 dark:bg-white/5 border border-slate-200/90 dark:border-white/15 shadow-2xs">
                   <div className="w-6 h-6 rounded-full bg-indigo-100 dark:bg-indigo-500/20 flex items-center justify-center shrink-0">
                     <RefreshCw className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
                   </div>
@@ -334,40 +341,29 @@ export default function DownloadPage() {
               const renderScreenCard = (item: (typeof appScreens)[number], key: string | number) => (
                 <div key={key} className="flex flex-col items-center shrink-0">
                   <div className="w-[230px] h-[450px] sm:w-[250px] sm:h-[490px] md:w-[185px] md:h-[370px] lg:w-[172px] lg:h-[345px] xl:w-[192px] xl:h-[385px] bg-slate-900 rounded-[30px] md:rounded-[26px] xl:rounded-[30px] border-[5px] border-black shadow-xl relative mb-4 overflow-hidden">
-                    <div className="absolute top-0 w-full h-4 bg-black rounded-b-xl z-10 mx-auto left-0 right-0 max-w-[78px]" />
-                    <div className="w-full h-full bg-slate-900 flex flex-col p-3 pt-7">
-                      {/* Mock UI */}
-                      <div className="w-full flex items-center justify-between mb-3 relative z-10 gap-1">
-                        <ChevronLeft className="w-4 h-4 text-white/50 shrink-0" />
-                        <span className="text-white text-xs font-semibold truncate">{item.title}</span>
+                    <div className="absolute top-0 w-full h-4 bg-black rounded-b-xl z-20 mx-auto left-0 right-0 max-w-[78px]" />
+                    <div className="w-full h-full bg-slate-900 relative">
+                      {/* Full-Screen Media */}
+                      {item.video ? (
+                        <video
+                          src={item.video}
+                          poster={item.image}
+                          autoPlay
+                          muted
+                          loop
+                          playsInline
+                          className={`absolute inset-0 w-full h-full object-cover ${item.imagePosition}`}
+                        />
+                      ) : (
+                        <img src={item.image} alt={item.title} className={`absolute inset-0 w-full h-full object-cover ${item.imagePosition}`} />
+                      )}
+                      <div className="absolute inset-0 bg-gradient-to-b from-slate-950/70 via-transparent to-slate-950/30 pointer-events-none" />
+
+                      {/* Overlaid Top Header */}
+                      <div className="relative z-10 w-full flex items-center justify-between px-3 pt-6 gap-1">
+                        <ChevronLeft className="w-4 h-4 text-white/70 shrink-0" />
+                        <span className="text-white text-xs font-semibold truncate drop-shadow-sm">{item.title}</span>
                         <div className="w-4 h-4 shrink-0" />
-                      </div>
-                      <div className="flex-1 rounded-xl bg-slate-800 border border-white/5 overflow-hidden flex items-center justify-center relative z-10">
-                        <img src={item.image} alt={item.title} className="w-full h-full object-cover opacity-60" />
-                        <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent" />
-
-                        {/* Floating UI Elements based on title */}
-                        {item.title === 'Video Creation' && (
-                          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center border border-white/30">
-                            <Play className="w-4 h-4 text-white fill-current" />
-                          </div>
-                        )}
-                        {item.title === 'Code Assistant' && (
-                          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-24 p-2.5 bg-slate-800 rounded-lg border border-slate-700 shadow-xl">
-                            <div className="h-1.5 w-12 bg-blue-500 rounded mb-1.5"></div>
-                            <div className="h-1.5 w-16 bg-green-400 rounded mb-1.5"></div>
-                            <div className="h-1.5 w-10 bg-purple-400 rounded"></div>
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="mt-3 flex gap-1.5 relative z-10">
-                        <div className="flex-1 bg-slate-800 rounded-lg h-8 flex items-center px-2.5 border border-slate-700 min-w-0">
-                          <span className="text-white/30 text-[9px] truncate">Type a message...</span>
-                        </div>
-                        <div className={`w-8 h-8 rounded-lg ${item.color} flex items-center justify-center shrink-0`}>
-                          <ArrowRight className="w-3.5 h-3.5 text-white" />
-                        </div>
                       </div>
                     </div>
                   </div>

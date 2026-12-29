@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { DashboardSkeleton } from "@/components/ui/DashboardSkeleton";
 import {
   Sparkles,
   Store,
@@ -147,6 +148,9 @@ export default function BrandKitPage() {
         return true;
       });
       setBrandKits(deduped);
+      if (typeof window !== "undefined") {
+        sessionStorage.setItem("dhandagrow_has_brands", deduped.length > 0 ? "1" : "0");
+      }
 
       if (deduped.length > 0) {
         if (mode === "initial" || mode === "reset-new") {
@@ -366,12 +370,7 @@ export default function BrandKitPage() {
   };
 
   if (loading) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[380px] space-y-3">
-        <Loader2 className="w-8 h-8 animate-spin text-brand-purple" />
-        <p className="text-xs text-slate-400">Loading your Brand Kits...</p>
-      </div>
-    );
+    return <DashboardSkeleton route="/brand" hasBrands={brandKits.length > 0} />;
   }
 
   // Drawer helper values
@@ -594,9 +593,9 @@ export default function BrandKitPage() {
                   key={keyId}
                   type="button"
                   onClick={() => handleOpenBrandDrawer(kit)}
-                  className={`group text-left w-[250px] sm:w-[275px] shrink-0 rounded-2xl p-3.5 transition-all duration-200 cursor-pointer relative overflow-hidden border ${
+                  className={`brand-kit-card group text-left w-[250px] sm:w-[275px] shrink-0 rounded-2xl p-3.5 transition-all duration-200 cursor-pointer relative overflow-hidden border ${
                     isSelected
-                      ? "bg-gradient-to-br from-[#1d1438] via-[#121329] to-[#0b0d1b] border-[#f0449b]/70 ring-1 ring-[#f0449b]/40 shadow-[0_8px_24px_rgba(240,68,155,0.2)]"
+                      ? "brand-kit-card-selected bg-gradient-to-br from-[#1d1438] via-[#121329] to-[#0b0d1b] border-[#f0449b]/70 ring-1 ring-[#f0449b]/40 shadow-[0_8px_24px_rgba(240,68,155,0.2)]"
                       : "bg-[#0E1122]/90 hover:bg-[#141830] border-white/10 hover:border-purple-400/50"
                   }`}
                 >

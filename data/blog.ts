@@ -67,7 +67,7 @@ export const blogPosts: BlogPost[] = [
 In this comprehensive deep dive, we explore the tectonic shifts happening across digital marketing, the core technology pillars driving the change, a step-by-step framework to build your brand flywheel, and practical pitfalls to avoid.`,
     date: 'Oct 8, 2026',
     readTime: '6 min read',
-    image: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&q=80&w=1200',
+    image: '/blog/generative-ai-banner.jpg',
     category: 'AI & Tech',
     author: {
       name: 'Dinesh Kumar',
@@ -181,7 +181,7 @@ In this comprehensive deep dive, we explore the tectonic shifts happening across
 In this deep-dive guide, we break down the exact operational architecture required to turn a single product insight into 30 days of high-converting social media posts, vertical video reels, and omnichannel campaigns.`,
     date: 'Oct 5, 2026',
     readTime: '8 min read',
-    image: 'https://images.unsplash.com/photo-1620712943543-bcc4688e7485?auto=format&fit=crop&q=80&w=1200',
+    image: '/blog/content-engine-banner.jpg',
     category: 'Content Strategy',
     author: {
       name: 'Khyati Jain',
@@ -203,6 +203,11 @@ In this deep-dive guide, we break down the exact operational architecture requir
         value: '4.2x',
         label: 'Audience Reach Boost',
         description: 'Daily consistency and algorithm-tailored formats drive continuous organic discovery across Instagram and YouTube.'
+      },
+      {
+        value: '30+',
+        label: 'Monthly Campaign Assets',
+        description: 'Maintain an uninterrupted publishing calendar across reels, carousels, and stories on autopilot.'
       }
     ],
     keyTakeaways: [
@@ -317,7 +322,7 @@ In this deep-dive guide, we break down the exact operational architecture requir
 In this comprehensive guide, we unpack how modern growth teams leverage predictive intelligence to optimize advertising capital, anticipate demand surges, and dramatically increase customer lifetime value.`,
     date: 'Oct 1, 2026',
     readTime: '8 min read',
-    image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&q=80&w=1200',
+    image: '/blog/predictive-analytics-banner.jpg',
     category: 'Analytics & AI',
     author: {
       name: 'Rajyavardhan Singh',
@@ -339,6 +344,11 @@ In this comprehensive guide, we unpack how modern growth teams leverage predicti
         value: '89%',
         label: 'Demand Forecast Accuracy',
         description: 'Anticipate seasonal shopping surges, festival spikes, and inventory requirements weeks in advance.'
+      },
+      {
+        value: '2.7x',
+        label: 'Campaign ROAS Lift',
+        description: 'Reallocate budgets automatically toward high-intent buyer segments before competitors react.'
       }
     ],
     keyTakeaways: [

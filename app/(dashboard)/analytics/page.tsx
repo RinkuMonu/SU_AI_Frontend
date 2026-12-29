@@ -8,6 +8,7 @@ import { creditService } from "@/services/credit.service";
 import { AnalyticsData } from "@/types/analytics";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { DashboardSkeleton } from "@/components/ui/DashboardSkeleton";
 import Link from "next/link";
 import {
   TrendingUp,
@@ -237,15 +238,19 @@ export default function AnalyticsPage() {
     return { label: "Getting Started", color: "text-blue-400", bg: "bg-blue-500/10", border: "border-blue-500/30" };
   }, [data?.marketing_score?.score]);
 
+  if (loading && !data) {
+    return <DashboardSkeleton route="/analytics" />;
+  }
+
   return (
     <div className="space-y-6 animate-in fade-in duration-500 pb-16 overflow-x-hidden">
       {/* Visual Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-5">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-brand-purple/15 border border-brand-purple/30 text-brand-purple shadow-lg shadow-brand-purple/10">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-border pb-5">
+        <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+          <div className="p-2.5 rounded-xl bg-brand-purple/15 border border-brand-purple/30 text-brand-purple shadow-lg shadow-brand-purple/10 shrink-0">
             <TrendingUp className="h-6 w-6" />
           </div>
-          <div>
+          <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
                 Marketing Visual Analytics
@@ -261,25 +266,28 @@ export default function AnalyticsPage() {
         </div>
 
         {/* Timeframe Selector & Refresh */}
-        <div className="flex items-center gap-1 sm:gap-2 self-start sm:self-auto w-full sm:w-auto justify-between sm:justify-start bg-surface p-1 rounded-xl border border-border overflow-x-auto">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-1 self-start lg:self-auto w-full sm:w-fit justify-between sm:justify-start bg-surface p-1 rounded-xl border border-border shrink-0">
           {ranges.map((r) => (
             <button
               key={r}
+              type="button"
               onClick={() => setRange(r)}
-              className={`px-2.5 sm:px-3.5 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold whitespace-nowrap shrink-0 transition-all ${range === r
-                  ? "bg-brand-gradient text-white shadow-md shadow-brand-purple/20"
-                  : "text-text-muted hover:text-white hover:bg-white/5"
-                }`}
+              className={`px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
+                range === r
+                  ? "bg-brand-gradient !text-white shadow-md shadow-brand-purple/20"
+                  : "text-slate-600 dark:text-text-muted hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5"
+              }`}
             >
               Last {r} Days
             </button>
           ))}
-          <div className="h-4 w-px bg-white/10 mx-1" />
+          <div className="h-4 w-px bg-slate-200 dark:bg-white/10 mx-0.5 shrink-0" />
           <button
+            type="button"
             onClick={() => fetchData(range)}
-            title="Refresh Visual Analytics"
+            aria-label="Refresh Visual Analytics"
             disabled={loading}
-            className="p-1.5 rounded-lg text-text-muted hover:text-white hover:bg-white/5 transition-colors disabled:opacity-50"
+            className="p-1.5 rounded-lg text-slate-600 dark:text-text-muted hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/5 transition-colors disabled:opacity-50 shrink-0 cursor-pointer"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin text-brand-purple" : ""}`} />
           </button>
@@ -450,13 +458,13 @@ export default function AnalyticsPage() {
           {/* ========================================================================= */}
           <div className="grid gap-4 md:grid-cols-12">
             {/* Score Projection Visual Meter */}
-            <Card className="projected-ai-growth-card md:col-span-4 border-brand-purple/30 p-5 flex flex-col justify-between">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-white flex items-center gap-1.5">
-                  <Gauge className="w-4 h-4 text-brand-purple" />
+            <Card className="projected-ai-growth-card md:col-span-5 lg:col-span-4 border-brand-purple/30 p-5 flex flex-col justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-bold text-white flex items-center gap-1.5 whitespace-nowrap">
+                  <Gauge className="w-4 h-4 text-brand-purple shrink-0" />
                   Projected AI Growth
                 </span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#8B5CF6]/15 text-[#C084FC] border border-[#8B5CF6]/30 [.light-theme_&]:bg-purple-100 [.light-theme_&]:text-purple-700 [.light-theme_&]:border-purple-200">
+                <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0 bg-[#8B5CF6]/15 text-[#C084FC] border border-[#8B5CF6]/30 [.light-theme_&]:bg-purple-100 [.light-theme_&]:text-purple-700 [.light-theme_&]:border-purple-200">
                   {aiVisual?.forecast.growthFactor || "+24% Surge"}
                 </span>
               </div>
@@ -487,13 +495,13 @@ export default function AnalyticsPage() {
             </Card>
 
             {/* 5-Pillar Visual Progress Gauge Breakdown */}
-            <Card className="md:col-span-8 bg-surface border-border p-5">
-              <div className="flex items-center justify-between mb-3">
+            <Card className="md:col-span-7 lg:col-span-8 bg-surface border-border p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <span className="text-xs font-bold text-white flex items-center gap-1.5">
-                  <Target className="w-4 h-4 text-brand-purple" />
+                  <Target className="w-4 h-4 text-brand-purple shrink-0" />
                   Core Marketing Pillars Health Breakdown
                 </span>
-                <span className="text-[11px] text-text-muted">Live 5-Dimension Radar</span>
+                <span className="text-[11px] text-text-muted whitespace-nowrap">Live 5-Dimension Radar</span>
               </div>
 
               <div className="grid sm:grid-cols-2 gap-3 pt-1">

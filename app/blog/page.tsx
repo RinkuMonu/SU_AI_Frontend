@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function BlogPage() {
   return (
-    <main className="min-h-screen bg-[#f8f9fc] selection:bg-primary/30 selection:text-white pt-20 sm:pt-24 lg:pt-28">
+    <main className="min-h-screen bg-[#f8f9fc] dark:bg-[#0b1120] selection:bg-primary/30 selection:text-white pt-20 sm:pt-24 lg:pt-28">
       <Navbar />
       <Blog />
       <Footer />

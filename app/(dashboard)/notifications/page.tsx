@@ -155,30 +155,30 @@ export default function BusinessNotificationsPage() {
     Boolean(url && url.trim() && url.trim() !== "/dashboard");
 
   return (
-    <div className="space-y-6 pb-10">
-      <div className="pb-4 border-b border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-2.5">
-            <Bell className="w-6 h-6 text-[#be32ff]" />
-            Notifications
+    <div className="max-w-5xl 2xl:max-w-7xl mx-auto space-y-6 pb-10">
+      <div className="pb-4 border-b border-white/10 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-2xl font-bold text-white flex flex-wrap items-center gap-2.5">
+            <Bell className="w-5 h-5 sm:w-6 sm:h-6 text-[#be32ff] shrink-0" />
+            <span>Notifications</span>
             {unreadCount > 0 && (
-              <Badge className="bg-[#f0449b] text-white border-0 text-xs">
+              <Badge className="bg-[#f0449b] text-white border-0 text-xs whitespace-nowrap shrink-0">
                 {unreadCount} Unread
               </Badge>
             )}
           </h1>
-          <p className="text-xs text-neutral-400 mt-1">
+          <p className="text-xs sm:text-sm text-neutral-400 mt-1">
             Offers, feature announcements, subscription alerts, and platform updates.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <div className="inline-flex items-center rounded-lg border border-white/10 bg-white/5 p-0.5">
             <button
               type="button"
               onClick={() => setUnreadOnly(false)}
               className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
-                !unreadOnly ? "bg-[#be32ff] text-white" : "text-neutral-300 hover:text-white"
+                !unreadOnly ? "notif-filter-active bg-[#be32ff] text-white" : "text-neutral-300 hover:text-white"
               }`}
             >
               All
@@ -187,7 +187,7 @@ export default function BusinessNotificationsPage() {
               type="button"
               onClick={() => setUnreadOnly(true)}
               className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
-                unreadOnly ? "bg-[#be32ff] text-white" : "text-neutral-300 hover:text-white"
+                unreadOnly ? "notif-filter-active bg-[#be32ff] text-white" : "text-neutral-300 hover:text-white"
               }`}
             >
               Unread {unreadCount > 0 ? `(${unreadCount})` : ""}
@@ -245,9 +245,22 @@ export default function BusinessNotificationsPage() {
       )}
 
       {loading ? (
-        <div className="space-y-3">
+        <div className="space-y-2.5">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-24 rounded-2xl bg-white/[0.03] border border-white/5 animate-pulse" />
+            <div
+              key={i}
+              className="rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#0e1529]/60 p-4 flex items-start gap-3.5"
+            >
+              <div className="w-9 h-9 rounded-xl skeleton-shimmer shrink-0" />
+              <div className="flex-1 min-w-0 space-y-2">
+                <div className="flex items-center justify-between gap-4">
+                  <div className="h-4 w-44 sm:w-60 rounded skeleton-shimmer" />
+                  <div className="h-3 w-24 rounded skeleton-shimmer shrink-0" />
+                </div>
+                <div className="h-3 w-full max-w-lg rounded skeleton-shimmer" />
+                <div className="h-3 w-28 rounded skeleton-shimmer" />
+              </div>
+            </div>
           ))}
         </div>
       ) : notifications.length === 0 ? (
@@ -269,7 +282,7 @@ export default function BusinessNotificationsPage() {
               className={`p-4 rounded-2xl border transition-all cursor-pointer ${
                 notif.is_read
                   ? "bg-[#0e1526]/70 border-white/10 hover:border-white/20"
-                  : "bg-[#be32ff]/[0.07] border-[#be32ff]/30 hover:border-[#be32ff]/50"
+                  : "notif-unread-card bg-[#be32ff]/[0.07] border-[#be32ff]/30 hover:border-[#be32ff]/50"
               }`}
             >
               <div className="flex items-start gap-3">

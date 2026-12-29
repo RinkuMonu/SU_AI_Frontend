@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/AuthProvider";
 import teamService from "@/services/team.service";
@@ -13,6 +13,43 @@ import { AutomaticBrandKitModal } from "@/components/brand/AutomaticBrandKitModa
 import { AutomaticSocialConnectivityModal } from "@/components/social/AutomaticSocialConnectivityModal";
 import { AutomaticPlansModal } from "@/components/plans/AutomaticPlansModal";
 import { DashboardPageBanner } from "@/components/layout/DashboardPageBanner";
+import { DashboardSkeleton } from "@/components/ui/DashboardSkeleton";
+
+const DASHBOARD_PREFIXES = [
+  "/dashboard",
+  "/ai-calendar",
+  "/ai-image",
+  "/ai-photoshoot",
+  "/ai-post",
+  "/analytics",
+  "/brand",
+  "/campaigns",
+  "/content",
+  "/content-library",
+  "/create",
+  "/create-ad",
+  "/fashion-ai",
+  "/festivals",
+  "/influencers",
+  "/messages",
+  "/notifications",
+  "/ppt-maker",
+  "/reviews",
+  "/settings",
+  "/social-platforms",
+  "/subscription",
+  "/support",
+  "/team",
+  "/uni-ai",
+  "/website-builder",
+];
+
+function isBusinessDashboardRoute(path: string | null | undefined): boolean {
+  if (!path) return false;
+  return DASHBOARD_PREFIXES.some(
+    (prefix) => path === prefix || path.startsWith(`${prefix}/`)
+  );
+}
 
 export default function DashboardLayout({
   children,
@@ -24,8 +61,59 @@ export default function DashboardLayout({
   const pathname = usePathname();
   const [isTeamMember, setIsTeamMember] = useState(false);
   const [workspaceLoaded, setWorkspaceLoaded] = useState(false);
+  const [isRouteTransitioning, setIsRouteTransitioning] = useState(false);
+  const [targetRoute, setTargetRoute] = useState<string | null>(null);
+  const routeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isRestrictedForEmployee =
     pathname.startsWith("/subscription") || pathname.startsWith("/brand");
+
+  useEffect(() => {
+    setIsRouteTransitioning(false);
+    setTargetRoute(null);
+    if (routeTimerRef.current) {
+      clearTimeout(routeTimerRef.current);
+      routeTimerRef.current = null;
+    }
+  }, [pathname]);
+
+  useEffect(() => {
+    const handleClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+        return;
+      }
+      const target = e.target as HTMLElement | null;
+      const anchor = target?.closest("a");
+      if (!anchor) return;
+      const href = anchor.getAttribute("href");
+      if (
+        !href ||
+        href.startsWith("#") ||
+        href.startsWith("mailto:") ||
+        href.startsWith("tel:") ||
+        anchor.target === "_blank" ||
+        anchor.hasAttribute("download")
+      ) {
+        return;
+      }
+      try {
+        const nextUrl = new URL(anchor.href, window.location.origin);
+        if (nextUrl.origin !== window.location.origin) return;
+        if (nextUrl.pathname === window.location.pathname) return;
+        if (!isBusinessDashboardRoute(nextUrl.pathname)) return;
+        setTargetRoute(nextUrl.pathname);
+        setIsRouteTransitioning(true);
+        if (routeTimerRef.current) clearTimeout(routeTimerRef.current);
+        routeTimerRef.current = setTimeout(() => setIsRouteTransitioning(false), 1500);
+      } catch {
+        // Ignore malformed URLs
+      }
+    };
+    document.addEventListener("click", handleClick, true);
+    return () => {
+      document.removeEventListener("click", handleClick, true);
+      if (routeTimerRef.current) clearTimeout(routeTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (!user) return;
@@ -86,17 +174,21 @@ export default function DashboardLayout({
             data-lenis-prevent
             className="flex-1 relative overflow-y-auto overflow-x-hidden focus:outline-none custom-scrollbar overscroll-contain scroll-smooth"
           >
-            <div className="py-5 sm:py-6 pb-10 px-4 sm:px-6 md:px-8 max-w-[1600px] 2xl:max-w-[1720px] mx-auto w-full">
+            <div className="py-4 sm:py-6 pb-10 px-3 min-[375px]:px-4 sm:px-6 lg:px-8 max-w-[1600px] 2xl:max-w-[1840px] min-[1920px]:max-w-[2160px] mx-auto w-full">
               <OnboardingProvider>
                 <DashboardPageBanner />
-                {isRestrictedForEmployee && (!workspaceLoaded || isTeamMember) ? (
-                  <div className="min-h-[320px] flex flex-col items-center justify-center text-slate-400 gap-2">
-                    <Loader2 className="w-6 h-6 animate-spin text-purple-400" />
-                    <span className="text-xs">Checking workspace permissions...</span>
-                  </div>
-                ) : (
-                  children
-                )}
+                {isRouteTransitioning || (isRestrictedForEmployee && (!workspaceLoaded || isTeamMember)) ? (
+                  <DashboardSkeleton route={targetRoute || pathname} />
+                ) : null}
+                <div
+                  className={
+                    isRouteTransitioning || (isRestrictedForEmployee && (!workspaceLoaded || isTeamMember))
+                      ? "hidden"
+                      : undefined
+                  }
+                >
+                  {isRestrictedForEmployee && (!workspaceLoaded || isTeamMember) ? null : children}
+                </div>
               </OnboardingProvider>
             </div>
           </main>

@@ -77,14 +77,17 @@ export function SimpleReelPrompt({
       aspect_ratio: aspectRatio,
       voiceover_type: withVoice ? "ai" : "none",
       voiceover_mode: withVoice ? "ai" : "none",
-      captions_enabled: true,
-      use_brand_kit: Boolean(pinnedBrand?.brandKitId),
+      captions_enabled: false,
+      use_brand_kit: Boolean(pinnedBrand?.brandKitId || pinnedBrand?.brandName || pinnedBrand?.brandLogoUrl),
       brand_kit_id: pinnedBrand?.brandKitId || undefined,
       brand_name: pinnedBrand?.brandName || undefined,
+      brand_category: pinnedBrand?.brandCategory || undefined,
+      brand_description: pinnedBrand?.brandDescription || undefined,
       brand_colors: pinnedBrand?.brandColors || undefined,
       brand_font: pinnedBrand?.brandFont || undefined,
       brand_tone: pinnedBrand?.brandTone || undefined,
       logo_url: pinnedBrand?.brandLogoUrl || undefined,
+      include_logo: true,
     };
 
     await onGenerate(payload);
@@ -93,9 +96,9 @@ export function SimpleReelPrompt({
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-3xl border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-[#0d1123]/90 backdrop-blur-xl p-5 sm:p-6 shadow-xl space-y-5"
+      className="h-full flex flex-col justify-between rounded-3xl border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-[#0d1123]/90 backdrop-blur-xl p-5 sm:p-6 shadow-xl gap-5"
     >
-      <div className="space-y-2">
+      <div className="flex-1 flex flex-col space-y-2">
         <div className="flex items-center justify-between">
           <label
             htmlFor="reel-prompt-input"
@@ -115,7 +118,7 @@ export function SimpleReelPrompt({
           value={prompt}
           onChange={(e) => onPromptChange(e.target.value)}
           placeholder="Describe the reel you want to create (Hindi, Hinglish, or English)... e.g. Pin a Brand photo and write 'Diwali luxury offer reel'"
-          className="w-full resize-none rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#070b18] px-4 py-3.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-purple-500/40 focus:border-purple-500 transition-all"
+          className="w-full flex-1 min-h-[150px] resize-none rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#070b18] px-4 py-3.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-purple-500/40 focus:border-purple-500 transition-all"
         />
         <PromptImagePinPicker
           pinnedImages={pinnedImages}

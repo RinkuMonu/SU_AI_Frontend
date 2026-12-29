@@ -1619,24 +1619,24 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
   };
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6">
+    <div className="p-3 sm:p-6 lg:p-8 max-w-7xl 2xl:max-w-[1600px] mx-auto space-y-6">
       {/* Header */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-gradient-to-r from-white/[0.03] to-white/[0.01] p-6 rounded-2xl border border-white/10">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-purple/20 text-brand-purple border border-brand-purple/30 flex items-center gap-1">
-              <ShieldCheck className="w-3.5 h-3.5" /> Verified Marketplace
+      <div className="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4 bg-gradient-to-r from-white/[0.03] to-white/[0.01] p-4 sm:p-6 rounded-2xl border border-white/10">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-brand-purple/20 text-brand-purple border border-brand-purple/30 flex items-center gap-1 whitespace-nowrap shrink-0">
+              <ShieldCheck className="w-3.5 h-3.5 shrink-0" /> Verified Marketplace
             </span>
-            <span className="text-xs text-white/50">Real Creators & Protected Escrow</span>
+            <span className="text-xs text-white/50 whitespace-nowrap">Real Creators &amp; Protected Escrow</span>
           </div>
-          <h1 className="text-3xl font-bold text-white mt-1">
+          <h1 className="text-2xl sm:text-3xl font-bold text-white mt-1.5">
             Influencer Marketplace
           </h1>
-          <p className="text-white/60 text-sm mt-1">
+          <p className="text-white/60 text-xs sm:text-sm mt-1">
             Discover verified creators, send structured collaboration requests, execute agreements, and collaborate seamlessly.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 w-full xl:w-auto shrink-0">
           {refreshFeedback && (
             <span
               className={`text-[11px] font-medium px-2.5 py-1 rounded-full ${
@@ -1696,7 +1696,7 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
         {/* TAB 1: DISCOVER CREATORS */}
         <TabsContent value="discover" className="space-y-6">
           {/* Filter Bar */}
-          <form onSubmit={handleSearch} className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 bg-[#141522] p-4 rounded-xl border border-white/10">
+          <form onSubmit={handleSearch} className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 bg-[#141522] p-3.5 sm:p-4 rounded-xl border border-white/10">
             <div>
               <label className="text-xs text-white/60 mb-1 block">Search</label>
               <input
@@ -1923,9 +1923,27 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
 
           {/* Creators Grid */}
           {loading ? (
-            <div className="flex flex-col items-center justify-center py-20 space-y-3">
-              <Loader2 className="w-8 h-8 animate-spin text-brand-purple" />
-              <p className="text-sm text-white/60">Fetching verified influencer profiles from database...</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {[0, 1, 2, 3, 4, 5].map((i) => (
+                <div
+                  key={i}
+                  className="rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#0e1529]/60 p-5 space-y-4"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 rounded-full skeleton-shimmer shrink-0" />
+                    <div className="space-y-2 flex-1">
+                      <div className="h-4 w-32 rounded skeleton-shimmer" />
+                      <div className="h-3 w-24 rounded skeleton-shimmer" />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
+                    {[0, 1, 2].map((j) => (
+                      <div key={j} className="h-12 rounded-xl skeleton-shimmer" />
+                    ))}
+                  </div>
+                  <div className="h-9 w-full rounded-full skeleton-shimmer" />
+                </div>
+              ))}
             </div>
           ) : filteredSortedInfluencers.length === 0 ? (
             <div className="text-center py-16 bg-[#141522] border border-white/10 rounded-2xl p-8">
