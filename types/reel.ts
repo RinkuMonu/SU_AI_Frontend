@@ -97,6 +97,7 @@ export interface ReelJobStatus {
   stage: string;
   message?: string;
   video_url?: string;
+  aspect_ratio?: string;
   thumbnail_url?: string;
   audio_url?: string;
   script?: ReelScript;
@@ -138,6 +139,7 @@ export interface Reel {
   
   voice_url?: string;
   video_url?: string;
+  aspect_ratio?: string;
   thumbnail_url?: string;
   audio_url?: string;
   

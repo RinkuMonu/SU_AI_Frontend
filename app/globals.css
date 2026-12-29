@@ -2184,3 +2184,144 @@ html[data-site-theme="dark"] .skeleton-shimmer {
   );
   background-size: 200% 100%;
 }
+
+/* Native <progress> styling for Reel Generation Progress */
+progress.reel-progress-bar {
+  appearance: none;
+  border: 0 solid;
+  overflow: clip;
+  border-radius: 9999px;
+  background: rgba(139, 92, 246, 0.14);
+  box-shadow: inset 0 1px 2px rgb(15 23 42 / 0.08);
+}
+
+html[data-site-theme="dark"] progress.reel-progress-bar,
+html.dark progress.reel-progress-bar {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+progress.reel-progress-bar::-webkit-progress-bar {
+  background: transparent;
+}
+
+progress.reel-progress-bar::-webkit-progress-value {
+  background: linear-gradient(90deg, #8b5cf6 0%, #c026d3 55%, #ec4899 100%);
+  border-radius: 9999px;
+  transition: inline-size 0.4s ease-out;
+}
+
+progress.reel-progress-bar::-moz-progress-bar {
+  background: linear-gradient(90deg, #8b5cf6 0%, #c026d3 55%, #ec4899 100%);
+  border-radius: 9999px;
+  transition: inline-size 0.4s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  progress.reel-progress-bar::-webkit-progress-value {
+    transition: none;
+  }
+  progress.reel-progress-bar::-moz-progress-bar {
+    transition: none;
+  }
+}
+
+@property --arc-start {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@property --arc-end {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@property --progress-dash-animation {
+  syntax: "*";
+  inherits: false;
+  initial-value: , progress-dash 3s ease-in-out infinite;
+}
+
+progress.loading-spinner:indeterminate::-webkit-progress-bar,
+progress.loading-spinner:indeterminate::-webkit-progress-value,
+progress.loading-spinner:indeterminate::-moz-progress-bar {
+  display: none;
+  background: none;
+}
+
+progress.loading-spinner:indeterminate {
+  --_from: calc(90deg + var(--arc-start, 0deg));
+  --_to: calc(90deg + var(--arc-end, 158deg));
+  --size: 36px;
+  --thickness: 3px;
+  --spinner-color: #a855f7;
+  --track-color: rgba(255, 255, 255, 0.2);
+  --_used-spinner-duration: 1.4s;
+
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  appearance: none;
+  background: conic-gradient(
+      from var(--_from),
+      var(--spinner-color) calc(var(--_to) - var(--_from)),
+      transparent 0
+    )
+    var(--track-color);
+  animation:
+    progress-spin var(--_used-spinner-duration) linear infinite
+    var(--progress-dash-animation, );
+
+  @supports (background-clip: border-area) {
+    background-clip: border-area;
+    border: var(--thickness) solid transparent;
+    background-origin: border-box;
+  }
+
+  @supports not (background-clip: border-area) {
+    --clip-boundary: calc(100% - var(--thickness));
+    mask-image: radial-gradient(
+      farthest-side,
+      transparent var(--clip-boundary),
+      black var(--clip-boundary)
+    );
+    border: 0;
+  }
+
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+    --spinner-color: CanvasText;
+    --track-color: Canvas;
+  }
+}
+
+@keyframes progress-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@keyframes progress-dash {
+  from {
+    --arc-start: 0deg;
+    --arc-end: 3deg;
+  }
+  50% {
+    --arc-start: 100deg;
+    --arc-end: 358deg;
+  }
+  to {
+    --arc-start: 360deg;
+    --arc-end: 363deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  progress.loading-spinner:indeterminate {
+    --_used-spinner-duration: 6s;
+    --progress-dash-animation: ;
+    --arc-end: 158deg;
+  }
+}
