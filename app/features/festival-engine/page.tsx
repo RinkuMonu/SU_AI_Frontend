@@ -1251,9 +1251,9 @@ export default function FestivalEnginePage() {
             transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
             className="text-center max-w-3xl mx-auto mb-14"
           >
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-semibold uppercase tracking-wider mb-4">
-              <Calendar className="w-3.5 h-3.5 text-rose-600" />
-              Annual Indian Retail &amp; Festival Calendar
+            <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-[10px] sm:text-xs font-semibold uppercase tracking-wider mb-4 max-w-full">
+              <Calendar className="w-3.5 h-3.5 text-rose-600 shrink-0" />
+              <span className="truncate">Annual Indian Retail &amp; Festival Calendar</span>
             </div>
             <h2 className="text-2xl sm:text-3xl md:text-[36px] font-semibold text-slate-900 tracking-tight leading-tight">
               Pre-Loaded With 100+ Festivals Across All 12 Months

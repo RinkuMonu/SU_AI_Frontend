@@ -700,11 +700,8 @@ export default function UniAIPage() {
             <div
               key={s.id}
               onClick={() => selectSession(s.id)}
-              style={s.id === activeId ? {
-                backgroundColor: "rgba(40, 18, 77, 0.55)",
-              } : {}}
               className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl cursor-pointer transition-all group ${s.id === activeId
-                ? "border border-[#8b5cf6]/40 text-white"
+                ? "uni-session-active border border-[#8b5cf6]/40 text-white"
                 : "border border-transparent text-slate-300 hover:text-white hover:bg-white/5"
                 }`}
             >
@@ -868,7 +865,7 @@ export default function UniAIPage() {
                             handleSend(defaultMsg);
                           }
                         }}
-                        className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#5225b8] hover:bg-[#6232cf] active:scale-95 text-white flex items-center justify-center transition-all cursor-pointer shrink-0 shadow-md shadow-purple-950/40 border border-[#7a49e6]/40"
+                        className="uni-send-btn w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#5225b8] hover:bg-[#6232cf] active:scale-95 text-white flex items-center justify-center transition-all cursor-pointer shrink-0 shadow-md shadow-purple-950/40 border border-[#7a49e6]/40"
                         title="Send message"
                       >
                         <svg className="w-4 h-4 text-white fill-white ml-0.5" viewBox="0 0 24 24">
@@ -1003,7 +1000,7 @@ export default function UniAIPage() {
                           handleSend(defaultMsg);
                         }
                       }}
-                      className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#5225b8] hover:bg-[#6232cf] active:scale-95 text-white flex items-center justify-center transition-all cursor-pointer shrink-0 shadow-md shadow-purple-950/40 border border-[#7a49e6]/40"
+                      className="uni-send-btn w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#5225b8] hover:bg-[#6232cf] active:scale-95 text-white flex items-center justify-center transition-all cursor-pointer shrink-0 shadow-md shadow-purple-950/40 border border-[#7a49e6]/40"
                       title="Send message"
                     >
                       <svg className="w-4 h-4 text-white fill-white ml-0.5" viewBox="0 0 24 24">

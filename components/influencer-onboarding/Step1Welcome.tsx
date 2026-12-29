@@ -14,7 +14,7 @@ export const Step1Welcome: React.FC<Step1WelcomeProps> = ({ onNext, isSaving = f
       {/* Left Column: Headline, Value Propositions, CTA */}
       <div className="lg:col-span-6 w-full max-w-xl space-y-4 sm:space-y-5">
         <div className="space-y-2 sm:space-y-2.5">
-          <h1 className="text-2xl sm:text-4xl lg:text-[46px] font-normal text-white tracking-tight leading-[1.15]">
+          <h1 className="text-2xl sm:text-4xl lg:text-[46px] font-normal text-slate-900 dark:text-white tracking-tight leading-[1.15]">
             Become a{" "}
             <span className="block">
               <span
@@ -25,7 +25,7 @@ export const Step1Welcome: React.FC<Step1WelcomeProps> = ({ onNext, isSaving = f
               </span>
             </span>
           </h1>
-          <p className="text-sm sm:text-base text-slate-300 leading-relaxed max-w-md">
+          <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed max-w-md">
             Collaborate with top brands, create engaging content, and grow your influence with AI.
           </p>
         </div>
@@ -74,10 +74,10 @@ export const Step1Welcome: React.FC<Step1WelcomeProps> = ({ onNext, isSaving = f
                 <Icon className="w-5 h-5" />
               </div>
               <div className="relative z-10 flex-1 min-w-0">
-                <h3 className="text-sm font-medium text-white group-hover:text-fuchsia-200 transition-colors duration-200">
+                <h3 className="text-sm font-medium text-slate-900 dark:text-white group-hover:text-purple-700 dark:group-hover:text-fuchsia-200 transition-colors duration-200">
                   {title}
                 </h3>
-                <p className="text-xs text-slate-400 group-hover:text-slate-300 transition-colors duration-200">
+                <p className="text-xs text-slate-600 dark:text-slate-400 group-hover:text-slate-700 dark:group-hover:text-slate-300 transition-colors duration-200">
                   {description}
                 </p>
               </div>

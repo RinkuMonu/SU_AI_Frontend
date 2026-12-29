@@ -5,6 +5,7 @@ import { useSiteTheme } from "@/components/theme/SiteThemeToggle";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { DashboardSkeleton } from "@/components/ui/DashboardSkeleton";
 import {
   Loader2,
   Zap,
@@ -303,12 +304,7 @@ export default function SubscriptionPage() {
   };
 
   if (loading) {
-    return (
-      <div className="flex flex-col items-center justify-center h-full min-h-[400px] space-y-3">
-        <Loader2 className="w-8 h-8 animate-spin text-brand-purple" />
-        <p className="text-xs text-text-muted">Loading available subscription plans...</p>
-      </div>
-    );
+    return <DashboardSkeleton route="/subscription" />;
   }
 
   if (error || !subscription) {

@@ -23,6 +23,7 @@ import {
     FileText,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
+import { DashboardSkeleton } from "@/components/ui/DashboardSkeleton";
 import { Button } from "@/components/ui/button";
 import { subscriptionService } from "@/services/subscription.service";
 import { Subscription, CreditTransaction } from "@/types/subscription";
@@ -178,16 +179,11 @@ export default function CreditUsagePage() {
     }, [subscription, transactions]);
 
     if (loading) {
-        return (
-            <div className="flex flex-col items-center justify-center h-full min-h-[400px] space-y-3">
-                <Loader2 className="w-8 h-8 animate-spin text-brand-purple" />
-                <p className="text-xs text-text-muted">Loading AI Token &amp; Credit usage records...</p>
-            </div>
-        );
+        return <DashboardSkeleton route="/subscription/credits" />;
     }
 
     return (
-        <div className="max-w-7xl mx-auto space-y-6 py-6 px-2 sm:px-4 lg:px-6 animate-in fade-in duration-300">
+        <div className="max-w-7xl mx-auto space-y-6 pt-6 pb-12 px-2 sm:px-4 lg:px-6 animate-in fade-in duration-300">
             {/* Top Breadcrumb & Header */}
             <div className="flex flex-col 2xl:flex-row 2xl:items-center 2xl:justify-between gap-4">
                 <div className="min-w-0 flex-1">
@@ -347,7 +343,7 @@ export default function CreditUsagePage() {
                 </div>
 
                 {/* Type Filter Buttons */}
-                <div className="flex items-center gap-1 bg-slate-100 dark:bg-[#150F26] p-1 rounded-xl border border-slate-200 dark:border-white/10 shrink-0 overflow-x-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
+                <div data-lenis-prevent className="flex items-center gap-1 bg-slate-100 dark:bg-[#150F26] p-1 rounded-xl border border-slate-200 dark:border-white/10 shrink-0 overflow-x-auto overscroll-x-contain [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
                     {(["ALL", "DEBITS", "CREDITS"] as const).map((filter) => {
                         const label = filter === "ALL" ? "All Activity" : filter === "DEBITS" ? "Usage / Debits (-)" : "Allocations / Credits (+)";
                         return (
@@ -406,7 +402,7 @@ export default function CreditUsagePage() {
                         )}
                     </CardContent>
                 ) : (
-                    <div className="overflow-x-auto custom-scrollbar">
+                    <div data-lenis-prevent className="w-full overflow-x-auto overscroll-x-contain custom-scrollbar">
                         <table className="w-full text-sm text-left text-text-muted">
                             <thead className="text-[11px] sm:text-xs uppercase bg-surface-elevated/50 text-text-muted border-b border-border">
                                 <tr>

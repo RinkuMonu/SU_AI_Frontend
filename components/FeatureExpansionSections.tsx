@@ -394,9 +394,9 @@ export function FeatureExpansionSections({
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.08 }}
                 transition={{ duration: 0.5, ease: 'easeOut' }}
-                className={`py-10 sm:py-14 ${isDark ? 'bg-[#070b14] text-white' : 'bg-slate-50 text-slate-900 border-y border-slate-200/80'}`}
+                className={`py-10 sm:py-14 overflow-x-clip ${isDark ? 'bg-[#070b14] text-white' : 'bg-slate-50 text-slate-900 border-y border-slate-200/80'}`}
             >
-                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
                     <motion.div
                         initial={{ opacity: 0, y: 18 }}
                         whileInView={{ opacity: 1, y: 0 }}
@@ -415,13 +415,13 @@ export function FeatureExpansionSections({
                         </p>
                     </motion.div>
 
-                    <div className="grid gap-5 lg:grid-cols-[1.2fr_0.8fr]">
+                    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1.2fr_0.8fr]">
                         <motion.div
                             initial={{ opacity: 0, x: -24 }}
                             whileInView={{ opacity: 1, x: 0 }}
                             viewport={{ once: true, amount: 0.15 }}
                             transition={{ duration: 0.5 }}
-                            className={`rounded-3xl border p-5 sm:p-8 ${isDark ? 'border-white/10 bg-white/[0.04]' : 'border-slate-200 bg-white shadow-sm'}`}
+                            className={`min-w-0 overflow-hidden rounded-3xl border p-5 sm:p-8 ${isDark ? 'border-white/10 bg-white/[0.04]' : 'border-slate-200 bg-white shadow-sm'}`}
                         >
                             <div className={`mb-6 flex flex-wrap items-center justify-between gap-4 border-b pb-5 ${isDark ? 'border-white/10' : 'border-slate-100'}`}>
                                 <div className="min-w-0">
@@ -470,7 +470,7 @@ export function FeatureExpansionSections({
                             viewport={{ once: true, amount: 0.15 }}
                             transition={{ duration: 0.5, delay: 0.12 }}
                             whileHover={{ y: -4 }}
-                            className={`flex flex-col justify-between rounded-3xl border p-6 sm:p-8 transition-all duration-300 group cursor-pointer ${isDark
+                            className={`min-w-0 overflow-hidden flex flex-col justify-between rounded-3xl border p-6 sm:p-8 transition-all duration-300 group cursor-pointer ${isDark
                             ? 'border-indigo-300/20 hover:border-indigo-400/40 bg-gradient-to-br from-indigo-500/15 via-violet-500/10 to-slate-950 hover:shadow-[0_15px_35px_rgba(99,102,241,0.2)]'
                             : 'border-indigo-200 dark:border-white/15 hover:border-indigo-300 bg-gradient-to-br from-indigo-50 via-white to-orange-50/40 dark:from-[#2c1854] dark:via-[#221242] dark:to-[#180d2e] shadow-sm hover:shadow-xl'
                             }`}>

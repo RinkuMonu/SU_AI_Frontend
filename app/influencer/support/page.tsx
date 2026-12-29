@@ -299,13 +299,19 @@ export default function InfluencerSupportPage() {
             onClick={() => setActiveMode("chat")}
             className={`text-xs h-9 border-0 transition-all active:scale-95 ${
               activeMode === "chat"
-                ? "bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-white shadow-md shadow-purple-500/20"
+                ? "bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] !text-white shadow-md shadow-purple-500/20"
                 : isLight
                   ? "bg-slate-100 !text-slate-800 hover:!text-slate-900 hover:bg-slate-200 border border-slate-300"
                   : "bg-white/5 text-neutral-300 hover:text-white hover:bg-white/10 [.light-theme_&]:!bg-slate-100 [.light-theme_&]:!text-slate-800 [.light-theme_&]:hover:!bg-slate-200 [.light-theme_&]:!border [.light-theme_&]:!border-slate-300"
             }`}
           >
-            <MessageSquare className="w-3.5 h-3.5 mr-1.5" />
+            <MessageSquare
+              className={`w-3.5 h-3.5 mr-1.5 ${
+                activeMode === "chat"
+                  ? "!text-white"
+                  : "!text-slate-800 dark:!text-neutral-300"
+              }`}
+            />
             My Conversations ({totalCount})
           </Button>
           <Button
@@ -318,13 +324,17 @@ export default function InfluencerSupportPage() {
             }}
             className={`text-xs h-9 border-0 transition-all active:scale-95 ${
               activeMode === "contact"
-                ? "bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-white shadow-md shadow-purple-500/20"
-                : isLight
-                  ? "bg-slate-100 !text-slate-800 hover:!text-slate-900 hover:bg-slate-200 border border-slate-300"
-                  : "bg-white/5 text-neutral-300 hover:text-white hover:bg-white/10 [.light-theme_&]:!bg-slate-100 [.light-theme_&]:!text-slate-800 [.light-theme_&]:hover:!bg-slate-200 [.light-theme_&]:!border [.light-theme_&]:!border-slate-300"
+                ? "bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] !text-white shadow-md shadow-purple-500/20"
+                : "bg-slate-100 dark:bg-white/5 !text-slate-800 dark:!text-neutral-300 hover:!text-slate-900 dark:hover:!text-white hover:bg-slate-200 dark:hover:bg-white/10 border border-slate-300 dark:border-white/10"
             }`}
           >
-            <Plus className={`w-3.5 h-3.5 mr-1.5 ${activeMode === "contact" ? "text-white" : "[.light-theme_&]:!text-slate-800"}`} />
+            <Plus
+              className={`w-3.5 h-3.5 mr-1.5 ${
+                activeMode === "contact"
+                  ? "!text-white"
+                  : "!text-slate-800 dark:!text-neutral-300"
+              }`}
+            />
             Contact Support
           </Button>
         </div>

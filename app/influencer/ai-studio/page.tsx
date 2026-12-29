@@ -319,9 +319,9 @@ export default function InfluencerAIStudioPage() {
             </div>
 
             {/* 3D Clapperboard Graphic on right (Image 2 signature) */}
-            <div className="w-10 h-10 -mb-1 -mr-1 flex items-center justify-center opacity-90 group-hover:scale-110 transition-transform duration-300">
-              <div className="w-9 h-9 rounded-xl bg-purple-950/60 border border-purple-400/40 flex items-center justify-center shadow-lg relative transform -rotate-6">
-                <Clapperboard className="w-5 h-5 text-purple-200" />
+            <div className="w-10 h-10 -mb-1 -mr-1 flex items-center justify-center opacity-95 group-hover:scale-110 transition-transform duration-300">
+              <div className="w-9 h-9 rounded-xl bg-white/95 dark:bg-purple-950/75 border border-purple-200 dark:border-purple-400/40 flex items-center justify-center shadow-lg relative transform -rotate-6">
+                <Clapperboard className="w-5 h-5 !text-purple-700 dark:!text-purple-200" />
                 <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-[#f0449b] animate-ping" />
               </div>
             </div>
@@ -448,23 +448,23 @@ export default function InfluencerAIStudioPage() {
           
           <div className="space-y-4">
             {/* Header: Wand + Title + Quick Templates */}
-            <div className="flex items-center justify-between pb-3 border-b border-white/5">
-              <div className="flex items-center gap-2">
-                <Wand2 className="w-4 h-4 text-[#be32ff]" />
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-white/5">
+              <div className="flex items-center gap-2 min-w-0">
+                <Wand2 className="w-4 h-4 text-[#be32ff] shrink-0" />
                 <h2 className="text-sm sm:text-base font-medium text-white">
                   Prompt &amp; Creative Brief
                 </h2>
               </div>
 
               {/* Quick Templates Dropdown */}
-              <div className="relative">
+              <div className="relative shrink-0">
                 <button
                   type="button"
                   onClick={() => setQuickTemplatesOpen(!quickTemplatesOpen)}
-                  className="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-300 flex items-center gap-1.5 transition-colors cursor-pointer !whitespace-nowrap shrink-0"
                 >
-                  <span>Quick Templates</span>
-                  <ChevronDown className="w-3.5 h-3.5 text-neutral-400" />
+                  <span className="!whitespace-nowrap">Quick Templates</span>
+                  <ChevronDown className="w-3.5 h-3.5 text-neutral-400 shrink-0" />
                 </button>
 
                 {quickTemplatesOpen && (

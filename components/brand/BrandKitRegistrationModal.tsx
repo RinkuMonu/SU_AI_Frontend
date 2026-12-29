@@ -754,8 +754,11 @@ export function BrandKitRegistrationModal({
         }
       }
 
-      // 5. Logo URL
-      if (data.logo_url) {
+      // 5. Logo URL (ignore tiny favicons so auto first-letter monogram is used until user uploads/generates)
+      const isFaviconUrl =
+        typeof data.logo_url === "string" &&
+        /favicon|\.ico(\?|$)|s2\/favicons/i.test(data.logo_url);
+      if (data.logo_url && !isFaviconUrl) {
         if (forceOverwrite || !logoUrl || !manuallyEditedFieldsRef.current.has("logoUrl")) {
           setLogoUrl(data.logo_url);
           setLogoLoadFailed(false);
@@ -1313,6 +1316,14 @@ export function BrandKitRegistrationModal({
     .join("")
     .slice(0, 2)
     .toUpperCase();
+
+  // Auto-generated first-letter monogram logo (used before AI generation or upload)
+  const firstLetter = (businessName.trim().charAt(0) || "B").toUpperCase();
+  const safeLetter = firstLetter.replace(/[^A-Z0-9]/gi, "") || "B";
+  const firstLetterLogoSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#7d36fa"/><stop offset="50%" stop-color="#f0449b"/><stop offset="100%" stop-color="#fc9a5d"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#g)"/><rect x="20" y="20" width="472" height="472" rx="96" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="6"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="270" font-weight="800">${safeLetter}</text></svg>`;
+  const firstLetterLogoUrl = `data:image/svg+xml;utf8,${encodeURIComponent(firstLetterLogoSvg)}`;
+  const hasCustomLogo = Boolean(logoUrl && !logoLoadFailed);
+  const activeLogoPreviewUrl = hasCustomLogo ? getDisplayLogoUrl(logoUrl) : firstLetterLogoUrl;
 
   const content = (
     <div className="w-full max-w-5xl lg:max-w-6xl mx-auto text-white space-y-6 sm:space-y-7 py-2 sm:py-4">
@@ -1879,69 +1890,58 @@ export function BrandKitRegistrationModal({
                   {/* Left: Preview Box */}
                   <div className="md:col-span-5 flex flex-col items-center">
                     <div className="relative w-40 h-40 sm:w-44 sm:h-44 rounded-2xl bg-[#070913] border-2 border-white/15 flex items-center justify-center overflow-hidden shadow-2xl group">
-                      {logoUrl && !logoLoadFailed ? (
-                        <>
-                          {/* Top-right direct download button matching Image 2 */}
-                          <a
-                            href={getDisplayLogoUrl(logoUrl)}
-                            download={`${businessName || "brand"}_logo.png`}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-all z-20 shadow-md"
-                            title="Download Logo"
-                          >
-                            <Download className="w-3.5 h-3.5" />
-                          </a>
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={getDisplayLogoUrl(logoUrl)}
-                            alt="Brand Logo"
-                            onError={() => setLogoLoadFailed(true)}
-                            className="w-full h-full object-contain p-3 transition-transform group-hover:scale-105"
-                          />
-                          {/* Action Overlay */}
-                          <div className="absolute inset-0 bg-black/60 backdrop-blur-xs opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
-                            <button
-                              type="button"
-                              onClick={() => setZoomLogoUrl(getDisplayLogoUrl(logoUrl))}
-                              className="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition-all"
-                              title="Zoom & Inspect"
-                            >
-                              <ZoomIn className="w-4 h-4" />
-                            </button>
-                            <a
-                              href={getDisplayLogoUrl(logoUrl)}
-                              download={`${businessName || "brand"}_logo.png`}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition-all"
-                              title="Download PNG"
-                            >
-                              <Download className="w-4 h-4" />
-                            </a>
-                          </div>
-                        </>
-                      ) : (
-                        /* Modern Empty State (Never broken icon) */
-                        <div className="flex flex-col items-center justify-center text-center p-4">
-                          <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#BE32FF]/20 to-[#F0449B]/20 border border-[#F0449B]/30 flex items-center justify-center mb-2 shadow-inner">
-                            <span className="text-xl font-bold bg-gradient-to-r from-[#BE32FF] to-[#FC9A5D] bg-clip-text text-transparent">
-                              {initials}
-                            </span>
-                          </div>
-                          <span className="text-xs font-semibold text-slate-300">No Logo Selected</span>
-                          <span className="text-[10px] text-text-muted mt-0.5">Upload or generate with AI</span>
-                        </div>
-                      )}
+                      {/* Top-right direct download button */}
+                      <a
+                        href={activeLogoPreviewUrl}
+                        download={`${businessName || "brand"}_logo.${hasCustomLogo ? "png" : "svg"}`}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-all z-20 shadow-md"
+                        title="Download Logo"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                      </a>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={activeLogoPreviewUrl}
+                        alt={hasCustomLogo ? "Brand Logo" : `${businessName || "Brand"} Monogram Logo`}
+                        onError={() => {
+                          if (hasCustomLogo) setLogoLoadFailed(true);
+                        }}
+                        className="w-full h-full object-contain p-3 transition-transform group-hover:scale-105"
+                      />
+                      {/* Action Overlay */}
+                      <div className="absolute inset-0 bg-black/60 backdrop-blur-xs opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() => setZoomLogoUrl(activeLogoPreviewUrl)}
+                          className="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition-all"
+                          title="Zoom & Inspect"
+                        >
+                          <ZoomIn className="w-4 h-4" />
+                        </button>
+                        <a
+                          href={activeLogoPreviewUrl}
+                          download={`${businessName || "brand"}_logo.${hasCustomLogo ? "png" : "svg"}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition-all"
+                          title="Download Logo"
+                        >
+                          <Download className="w-4 h-4" />
+                        </a>
+                      </div>
                     </div>
 
                     {/* Logo Helper Status */}
-                    {logoUrl && (
-                      <div className="mt-2.5 flex items-center gap-2">
-                        <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                        <span className="text-[11px] text-emerald-300 font-medium">Logo asset verified</span>
-                      </div>
-                    )}
+                    <div className="mt-2.5 flex items-center gap-2">
+                      <span className={`w-2 h-2 rounded-full animate-pulse ${hasCustomLogo ? "bg-emerald-400" : "bg-purple-400"}`} />
+                      <span className={`text-[11px] font-medium ${hasCustomLogo ? "text-emerald-300" : "text-purple-200"}`}>
+                        {hasCustomLogo
+                          ? "Logo asset verified"
+                          : `Auto monogram (${safeLetter}) • Ready to customize`}
+                      </span>
+                    </div>
                   </div>
 
                   {/* Right: Quick Action Controls */}

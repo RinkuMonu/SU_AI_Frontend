@@ -121,7 +121,27 @@ export default function ReviewsPage() {
       </div>
 
       {isLoading ? (
-        <div className="flex justify-center p-12"><Loader2 className="h-8 w-8 animate-spin text-brand-purple" /></div>
+        <div className="space-y-4">
+          {[0, 1, 2].map((i) => (
+            <div
+              key={i}
+              className="rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#0e1529]/60 p-5 space-y-3"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-full skeleton-shimmer shrink-0" />
+                  <div className="space-y-1.5">
+                    <div className="h-4 w-36 rounded skeleton-shimmer" />
+                    <div className="h-3 w-24 rounded skeleton-shimmer" />
+                  </div>
+                </div>
+                <div className="h-6 w-24 rounded-full skeleton-shimmer" />
+              </div>
+              <div className="h-3.5 w-full rounded skeleton-shimmer" />
+              <div className="h-3.5 w-4/5 rounded skeleton-shimmer" />
+            </div>
+          ))}
+        </div>
       ) : reviews.length === 0 ? (
         <div className="text-center p-12 border border-border rounded-lg bg-surface-elevated text-text-muted shadow-lg space-y-4">
           <p>No reviews found yet.</p>

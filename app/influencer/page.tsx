@@ -2018,10 +2018,10 @@ export default function InfluencerDashboard() {
                         onClick={() => toggleFavorite(opp.id)}
                         aria-label={isFav ? `Remove ${opp.business_name} from saved` : `Save ${opp.business_name}`}
                         aria-pressed={isFav}
-                        className="p-1.5 rounded-full text-neutral-400 hover:text-rose-400 hover:bg-white/5 transition-colors cursor-pointer shrink-0"
+                        className="p-1.5 rounded-full text-slate-400 dark:text-neutral-400 hover:text-rose-500 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors cursor-pointer shrink-0"
                         title={isFav ? 'Saved' : 'Save business'}
                       >
-                        <Heart className={`w-4 h-4 ${isFav ? 'fill-rose-500 text-rose-500' : ''}`} />
+                        <Heart className={`w-4 h-4 ${isFav ? 'fill-rose-500 !text-rose-500 !stroke-rose-500' : ''}`} />
                       </button>
                     </div>
 
@@ -2533,38 +2533,38 @@ export default function InfluencerDashboard() {
 
       {selectedOpp && (
         <Dialog open={showPitchModal} onOpenChange={() => setShowPitchModal(false)}>
-          <DialogContent data-lenis-prevent className="sm:max-w-md max-h-[90vh] overflow-y-auto overscroll-contain custom-scrollbar bg-[#0e0f19] border border-white/10 text-white rounded-2xl p-6">
+          <DialogContent data-lenis-prevent className="sm:max-w-md max-h-[90vh] overflow-y-auto overscroll-contain custom-scrollbar bg-white dark:bg-[#0e0f19] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white rounded-2xl p-5 sm:p-6">
             <DialogHeader className="space-y-1">
-              <DialogTitle className="text-base sm:text-lg font-medium flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-[#f0449b]" />
-                Collaborate with {selectedOpp.business_name}
+              <DialogTitle className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+                <Sparkles className="w-5 h-5 text-[#f0449b] shrink-0" />
+                <span>Collaborate with {selectedOpp.business_name}</span>
               </DialogTitle>
-              <DialogDescription className="text-xs text-neutral-400">
+              <DialogDescription className="text-xs text-slate-600 dark:text-neutral-400">
                 {selectedOpp.campaign_title} &bull; Expected: {selectedOpp.compensation_range}
               </DialogDescription>
             </DialogHeader>
 
             {pitchSuccess ? (
               <div className="py-8 text-center space-y-3">
-                <div className="w-12 h-12 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 mx-auto flex items-center justify-center">
+                <div className="w-12 h-12 rounded-full bg-emerald-500/15 dark:bg-emerald-500/20 border border-emerald-500/40 text-emerald-600 dark:text-emerald-400 mx-auto flex items-center justify-center">
                   <Check className="w-6 h-6 stroke-[3]" />
                 </div>
-                <h3 className="text-sm font-medium text-white">Proposal Submitted!</h3>
-                <p className="text-xs text-neutral-400">
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Proposal Submitted!</h3>
+                <p className="text-xs text-slate-600 dark:text-neutral-400">
                   Opening your chat thread with {selectedOpp.business_name}...
                 </p>
               </div>
             ) : (
               <div className="space-y-4 pt-2">
                 {pitchError && (
-                  <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-2">
+                  <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-600 dark:text-rose-300 text-xs flex items-center gap-2">
                     <AlertCircle className="w-4 h-4 shrink-0" />
                     <span>{pitchError}</span>
                   </div>
                 )}
 
                 <div>
-                  <label className="text-[11px] font-medium text-neutral-300 block mb-1">
+                  <label className="text-xs font-medium text-slate-700 dark:text-neutral-300 block mb-1.5">
                     Your Proposed Compensation (₹ INR)
                   </label>
                   <input
@@ -2580,32 +2580,32 @@ export default function InfluencerDashboard() {
                       const clean = e.target.value.replace(/[-+eE]/g, '');
                       setProposedBudget(clean ? Math.max(0, Number(clean)) : '');
                     }}
-                    className="w-full h-10 px-3.5 rounded-xl bg-white/5 border border-white/10 text-xs sm:text-sm text-white focus:outline-none focus:border-[#be32ff]"
+                    className="w-full h-10 px-3.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs sm:text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-neutral-500 focus:outline-none focus:border-[#be32ff]"
                     placeholder="Enter amount in ₹"
                   />
-                  <span className="text-[10px] text-neutral-500 mt-1 block">
+                  <span className="text-[11px] text-slate-500 dark:text-neutral-400 mt-1 block">
                     Recommended range: {selectedOpp.compensation_range}
                   </span>
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-medium text-neutral-300 block mb-1">
+                  <label className="text-xs font-medium text-slate-700 dark:text-neutral-300 block mb-1.5">
                     Your Creative Concept &amp; Pitch
                   </label>
                   <textarea
                     rows={4}
                     value={pitchMessage}
                     onChange={(e) => setPitchMessage(e.target.value)}
-                    className="w-full p-3 rounded-xl bg-white/5 border border-white/10 text-xs text-white focus:outline-none focus:border-[#be32ff] resize-none"
+                    className="w-full p-3 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-neutral-500 focus:outline-none focus:border-[#be32ff] resize-none"
                     placeholder="Describe your shooting concept, hook idea, and why your audience is the perfect match..."
                   />
                 </div>
 
-                <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5 text-[11px] space-y-1">
-                  <span className="text-neutral-400 font-medium block">Required Deliverables:</span>
+                <div className="p-3 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200 dark:border-white/5 text-xs space-y-1.5">
+                  <span className="text-slate-700 dark:text-neutral-300 font-medium block">Required Deliverables:</span>
                   {selectedOpp.deliverables.map((deliv, idx) => (
-                    <div key={idx} className="flex items-center gap-1.5 text-neutral-300">
-                      <Check className="w-3 h-3 text-[#be32ff]" />
+                    <div key={idx} className="flex items-center gap-1.5 text-slate-800 dark:text-neutral-200">
+                      <Check className="w-3.5 h-3.5 text-[#be32ff] shrink-0" />
                       <span>{deliv}</span>
                     </div>
                   ))}
@@ -2615,9 +2615,9 @@ export default function InfluencerDashboard() {
                   type="button"
                   onClick={handleSubmitPitch}
                   disabled={submittingPitch || !pitchMessage.trim()}
-                  className="w-full h-10 rounded-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] hover:opacity-95 disabled:opacity-40 text-white font-medium text-xs shadow-lg shadow-purple-500/20 flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="w-full h-10 rounded-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] hover:opacity-95 disabled:opacity-40 !text-white font-semibold text-xs shadow-lg shadow-purple-500/20 flex items-center justify-center gap-1.5 cursor-pointer"
                 >
-                  <Send className="w-3.5 h-3.5" />
+                  <Send className="w-3.5 h-3.5 !text-white shrink-0" />
                   <span>{submittingPitch ? 'Sending Proposal...' : 'Send Proposal & Message Business'}</span>
                 </button>
               </div>

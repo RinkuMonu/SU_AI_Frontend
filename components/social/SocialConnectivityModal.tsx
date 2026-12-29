@@ -264,7 +264,7 @@ export function SocialConnectivityModal({
       aria-modal="true"
       aria-labelledby="social-modal-title"
       data-lenis-prevent
-      className="relative w-full max-w-4xl lg:max-w-5xl max-h-[90vh] lg:max-h-none overflow-hidden bg-[#0B0D1C]/95 backdrop-blur-2xl border border-white/15 rounded-3xl shadow-[0_24px_80px_rgba(0,0,0,0.75),0_0_60px_rgba(190,50,255,0.12)] text-white flex flex-col animate-in fade-in zoom-in-95 duration-300"
+      className="relative w-full max-w-[calc(100vw-24px)] sm:max-w-[calc(100vw-48px)] lg:max-w-5xl max-h-[90dvh] lg:max-h-none overflow-hidden bg-[#0B0D1C]/95 backdrop-blur-2xl border border-white/15 rounded-3xl shadow-[0_24px_80px_rgba(0,0,0,0.45),0_0_60px_rgba(190,50,255,0.12)] text-white flex flex-col animate-in fade-in zoom-in-95 duration-300"
     >
       {/* Clipped decorative glows so they never trigger horizontal/vertical scrollbars */}
       <div className="absolute inset-0 overflow-hidden rounded-3xl pointer-events-none">
@@ -329,7 +329,7 @@ export function SocialConnectivityModal({
       >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-stretch">
         {/* Left Column: Title, Benefits, Progress & Primary Actions */}
-        <div className="lg:col-span-5 flex flex-col justify-between space-y-3">
+        <div className="lg:col-span-5 min-w-0 flex flex-col justify-between space-y-3">
           <div className="space-y-3">
             <div>
               <h2 id="social-modal-title" className="text-2xl sm:text-[26px] lg:text-[28px] font-normal tracking-tight text-white leading-[1.15]">
@@ -433,7 +433,7 @@ export function SocialConnectivityModal({
         </div>
 
         {/* Right Column: Platform Cards and Notifications */}
-        <div className="lg:col-span-7 flex flex-col justify-between space-y-2.5">
+        <div className="lg:col-span-7 min-w-0 flex flex-col justify-between space-y-2.5">
           <div className="space-y-2.5">
             {/* Guidance / Info Notice */}
             {infoNotice && (
@@ -718,7 +718,7 @@ export function SocialConnectivityModal({
   return (
     <div
       data-lenis-prevent
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 lg:overflow-y-auto bg-black/80 backdrop-blur-md animate-in fade-in duration-300"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto bg-slate-950/60 dark:bg-black/80 backdrop-blur-md animate-in fade-in duration-300"
     >
       {content}
     </div>

@@ -877,7 +877,7 @@ export default function SupportPage() {
                   Submit your query directly to our support desk. A dedicated live chatroom will be created for you automatically.
                 </CardDescription>
               </div>
-              <span className="text-xs px-2.5 py-1 rounded-full bg-brand-purple/15 text-brand-purple border border-brand-purple/30 font-normal tracking-wide">
+              <span className="text-xs px-2.5 py-1 rounded-full bg-brand-purple/15 text-brand-purple border border-brand-purple/30 font-normal tracking-wide whitespace-nowrap shrink-0">
                 Direct Dispatch
               </span>
             </div>

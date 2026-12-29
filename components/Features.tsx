@@ -331,9 +331,9 @@ export function Features() {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: false, amount: 0.18 }}
             transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-            className="lg:col-span-7 w-full min-w-0 flex flex-col justify-center items-start z-10 pointer-events-none select-none cursor-default"
+            className="lg:col-span-7 w-full min-w-0 flex flex-col justify-center items-stretch z-10 pointer-events-none select-none cursor-default"
           >
-            <div className="w-full max-w-[530px]">
+            <div className="w-full max-w-none">
               {/* Top Badge */}
               <div className="inline-flex flex-wrap items-center gap-2 max-w-full px-3 py-1 rounded-full bg-white dark:bg-white/10 border border-slate-200/90 dark:border-white/15 shadow-2xs mb-2.5">
                 <Sparkles className="w-3.5 h-3.5 text-[#FF6B00]" />

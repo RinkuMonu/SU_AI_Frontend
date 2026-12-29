@@ -17,7 +17,6 @@ import {
   ChevronRight,
   MessageSquare,
   Heart,
-  MoreVertical,
   Pencil,
   ChevronDown,
   Video,
@@ -47,7 +46,8 @@ import {
   CalendarDays,
   Upload,
   FileVideo,
-  Film
+  Film,
+  MoreVertical
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -902,7 +902,7 @@ export default function AICalendarPage() {
                 >
                   {showPurpleCircle ? (
                     <div
-                      className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#43187d] border border-[#5b21b6]/60 text-white flex items-center justify-center text-xs sm:text-sm font-normal shadow-[0_0_14px_rgba(67,24,125,0.7)] transform group-hover:scale-105 transition-all"
+                      className="calendar-day-pill w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#43187d] border border-[#5b21b6]/60 text-white flex items-center justify-center text-xs sm:text-sm font-normal shadow-[0_0_14px_rgba(67,24,125,0.7)] transform group-hover:scale-105 transition-all"
                       title={`Day ${day}: ${dayItems.length} scheduled item(s)`}
                     >
                       {day}
@@ -965,16 +965,9 @@ export default function AICalendarPage() {
                 onClick={() => setActiveContentTab(tabKey)}
                 className={`flex-1 py-2.5 px-3 sm:px-6 rounded-xl text-xs sm:text-sm font-normal transition-all duration-300 cursor-pointer text-center group ${
                   isActive
-                    ? "text-white border border-[#5b21b6]/60 shadow-[0_4px_16px_rgba(40,16,80,0.5)] scale-[1.02]"
+                    ? "calendar-tab-active text-white border border-[#5b21b6]/60 shadow-[0_4px_16px_rgba(40,16,80,0.5)] scale-[1.02]"
                     : "text-slate-400 hover:text-white hover:bg-white/5 hover:scale-[1.01] hover:border hover:border-white/10"
                 }`}
-                style={
-                  isActive
-                    ? {
-                        background: "linear-gradient(180deg, #38156d 0%, #2c1056 65%, #180830 85%, #0a0314 100%)",
-                      }
-                    : undefined
-                }
               >
                 {labelMap[tabKey]}
               </button>
@@ -1104,12 +1097,9 @@ export default function AICalendarPage() {
                     <span className="px-3 py-0.5 rounded-full bg-[#7c3aed] text-white text-[10px] sm:text-[11px] font-medium shadow-sm">
                       Today&apos;s Post
                     </span>
-                    <div className="flex items-center gap-2 text-slate-400 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300">
+                    <div className="flex items-center gap-2 text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                       <button type="button" onClick={() => handleOpenScheduleForDay(selectedDay || 4)} className="hover:text-white hover:bg-white/10 rounded-lg cursor-pointer p-1.5 transition-all duration-200 hover:scale-110" title="Edit">
                         <Pencil className="w-3.5 h-3.5" />
-                      </button>
-                      <button type="button" className="hover:text-white hover:bg-white/10 rounded-lg cursor-pointer p-1.5 transition-all duration-200 hover:scale-110" title="More options">
-                        <MoreVertical className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   </div>
@@ -1140,12 +1130,9 @@ export default function AICalendarPage() {
                     <span className="px-3 py-0.5 rounded-full bg-[#9333ea] text-white text-[10px] sm:text-[11px] font-medium shadow-sm">
                       Reel
                     </span>
-                    <div className="flex items-center gap-2 text-slate-400 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300">
+                    <div className="flex items-center gap-2 text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                       <button type="button" onClick={() => handleOpenScheduleForDay(selectedDay || 4)} className="hover:text-white hover:bg-white/10 rounded-lg cursor-pointer p-1.5 transition-all duration-200 hover:scale-110" title="Edit">
                         <Pencil className="w-3.5 h-3.5" />
-                      </button>
-                      <button type="button" className="hover:text-white hover:bg-white/10 rounded-lg cursor-pointer p-1.5 transition-all duration-200 hover:scale-110" title="More options">
-                        <MoreVertical className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   </div>
@@ -1176,12 +1163,9 @@ export default function AICalendarPage() {
                     <span className="px-3 py-0.5 rounded-full bg-[#db2777] text-white text-[10px] sm:text-[11px] font-medium shadow-sm">
                       Post
                     </span>
-                    <div className="flex items-center gap-2 text-slate-400 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300">
+                    <div className="flex items-center gap-2 text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                       <button type="button" onClick={() => handleOpenScheduleForDay(selectedDay || 4)} className="hover:text-white hover:bg-white/10 rounded-lg cursor-pointer p-1.5 transition-all duration-200 hover:scale-110" title="Edit">
                         <Pencil className="w-3.5 h-3.5" />
-                      </button>
-                      <button type="button" className="hover:text-white hover:bg-white/10 rounded-lg cursor-pointer p-1.5 transition-all duration-200 hover:scale-110" title="More options">
-                        <MoreVertical className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   </div>
@@ -1217,12 +1201,9 @@ export default function AICalendarPage() {
                     <span className="px-3 py-0.5 rounded-full bg-[#7c3aed] text-white text-[10px] sm:text-[11px] font-medium shadow-sm">
                       Today&apos;s Post
                     </span>
-                    <div className="flex items-center gap-2 text-slate-400 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300">
+                    <div className="flex items-center gap-2 text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                       <button type="button" onClick={() => handleOpenScheduleForDay(selectedDay || 4)} className="hover:text-white hover:bg-white/10 rounded-lg cursor-pointer p-1.5 transition-all duration-200 hover:scale-110" title="Edit">
                         <Pencil className="w-3.5 h-3.5" />
-                      </button>
-                      <button type="button" className="hover:text-white hover:bg-white/10 rounded-lg cursor-pointer p-1.5 transition-all duration-200 hover:scale-110" title="More options">
-                        <MoreVertical className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   </div>
@@ -1253,12 +1234,9 @@ export default function AICalendarPage() {
                     <span className="px-3 py-0.5 rounded-full bg-[#9333ea] text-white text-[10px] sm:text-[11px] font-medium shadow-sm">
                       Reel
                     </span>
-                    <div className="flex items-center gap-2 text-slate-400 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300">
+                    <div className="flex items-center gap-2 text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                       <button type="button" onClick={() => handleOpenScheduleForDay(selectedDay || 4)} className="hover:text-white hover:bg-white/10 rounded-lg cursor-pointer p-1.5 transition-all duration-200 hover:scale-110" title="Edit">
                         <Pencil className="w-3.5 h-3.5" />
-                      </button>
-                      <button type="button" className="hover:text-white hover:bg-white/10 rounded-lg cursor-pointer p-1.5 transition-all duration-200 hover:scale-110" title="More options">
-                        <MoreVertical className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   </div>
@@ -1289,12 +1267,9 @@ export default function AICalendarPage() {
                     <span className="px-3 py-0.5 rounded-full bg-[#db2777] text-white text-[10px] sm:text-[11px] font-medium shadow-sm">
                       Post
                     </span>
-                    <div className="flex items-center gap-2 text-slate-400">
+                    <div className="flex items-center gap-2 text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                       <button type="button" onClick={() => handleOpenScheduleForDay(selectedDay || 4)} className="hover:text-white cursor-pointer p-1">
                         <Pencil className="w-3.5 h-3.5" />
-                      </button>
-                      <button type="button" className="hover:text-white cursor-pointer p-1">
-                        <MoreVertical className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   </div>
@@ -1336,11 +1311,11 @@ export default function AICalendarPage() {
                       <span className="px-3 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 dark:bg-emerald-950/70 dark:border-emerald-500/40 dark:text-emerald-400 text-[10px] sm:text-[11px] font-semibold flex items-center gap-1.5 shadow-sm">
                         <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" /> Published
                       </span>
-                      <div className="flex items-center gap-2 text-slate-400">
-                        <button type="button" onClick={() => handleOpenScheduleForDay(selectedDay || 4)} className="hover:text-white cursor-pointer p-1">
+                      <div className="flex items-center gap-1.5 text-slate-400 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-x-1 group-hover:translate-x-0">
+                        <button type="button" onClick={() => handleOpenScheduleForDay(selectedDay || 4)} className="hover:text-white hover:bg-white/10 rounded-lg cursor-pointer p-1.5 transition-all duration-200 hover:scale-110" title="Edit">
                           <Pencil className="w-3.5 h-3.5" />
                         </button>
-                        <button type="button" className="hover:text-white cursor-pointer p-1">
+                        <button type="button" className="hover:text-white hover:bg-white/10 rounded-lg cursor-pointer p-1.5 transition-all duration-200 hover:scale-110" title="More options">
                           <MoreVertical className="w-3.5 h-3.5" />
                         </button>
                       </div>
@@ -1402,13 +1377,6 @@ export default function AICalendarPage() {
                         >
                           <Pencil className="w-3.5 h-3.5" />
                         </button>
-                        <button
-                          type="button"
-                          className="hover:text-white hover:bg-white/10 rounded-lg cursor-pointer p-1.5 transition-all duration-200 hover:scale-110"
-                          title="More options"
-                        >
-                          <MoreVertical className="w-3.5 h-3.5" />
-                        </button>
                       </div>
                     </div>
                     <p className="text-[11px] text-slate-400 group-hover:text-slate-300 transition-colors duration-300">Edited Sep 24, • 9:30 PM</p>
@@ -1439,10 +1407,13 @@ export default function AICalendarPage() {
           <div className="w-full max-w-xl bg-[#081226] border border-white/10 rounded-3xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95">
             <div className="p-5 sm:p-6 border-b border-white/10 flex items-center justify-between bg-[#081226]">
               <div className="flex items-center gap-2.5">
-                <div className="w-10 h-10 rounded-full bg-[#38156d] border border-[#5b21b6]/60 flex items-center justify-center text-white shadow-lg shadow-[#38156d]/50 shrink-0">
-                  <svg className="w-5 h-5 text-white" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11zM7 11h2v2H7zm4 0h2v2h-2zm4 0h2v2h-2zm-8 4h2v2H7zm4 0h2v2h-2zm4 0h2v2h-2z" />
-                  </svg>
+                <div
+                  style={{
+                    background: "linear-gradient(135deg, #fc9a5d 0%, #f0449b 50%, #7d36fa 100%)",
+                  }}
+                  className="schedule-header-icon w-10 h-10 rounded-full flex items-center justify-center !text-white shadow-md shadow-pink-500/25 shrink-0"
+                >
+                  <CalendarIcon className="w-5 h-5 !text-white" />
                 </div>
                 <div>
                   <h3 className="text-lg font-normal text-white">Schedule New Content</h3>
@@ -1509,7 +1480,7 @@ export default function AICalendarPage() {
                     onClick={() => setScheduleType("Post")}
                     className={`h-12 px-4 rounded-xl border text-sm font-medium flex items-center justify-center gap-2.5 transition-all cursor-pointer ${
                       scheduleType === "Post"
-                        ? "bg-gradient-to-r from-[#2F1262] to-[#071023] border-[#a855f7] text-white shadow-lg shadow-[#2F1262]/40"
+                        ? "schedule-active-pill bg-gradient-to-r from-[#2F1262] to-[#071023] border-[#a855f7] text-white shadow-lg shadow-[#2F1262]/40"
                         : "bg-[#071023] border-white/10 text-slate-300 hover:text-white hover:border-white/20"
                     }`}
                   >
@@ -1524,7 +1495,7 @@ export default function AICalendarPage() {
                     onClick={() => setScheduleType("Reel")}
                     className={`h-12 px-4 rounded-xl border text-sm font-medium flex items-center justify-center gap-2.5 transition-all cursor-pointer ${
                       scheduleType === "Reel"
-                        ? "bg-gradient-to-r from-[#2F1262] to-[#071023] border-[#a855f7] text-white shadow-lg shadow-[#2F1262]/40"
+                        ? "schedule-active-pill bg-gradient-to-r from-[#2F1262] to-[#071023] border-[#a855f7] text-white shadow-lg shadow-[#2F1262]/40"
                         : "bg-[#071023] border-white/10 text-slate-300 hover:text-white hover:border-white/20"
                     }`}
                   >
@@ -1553,7 +1524,7 @@ export default function AICalendarPage() {
                       onClick={() => setSchedulePlatform(plat.id)}
                       className={`py-3.5 px-3 rounded-xl border text-xs font-medium flex flex-col items-center justify-center gap-2 transition-all cursor-pointer ${
                         schedulePlatform === plat.id
-                          ? "bg-gradient-to-br from-[#2F1262] to-[#071023] border-[#a855f7] text-white shadow-lg shadow-[#2F1262]/40"
+                          ? "schedule-active-pill bg-gradient-to-br from-[#2F1262] to-[#071023] border-[#a855f7] text-white shadow-lg shadow-[#2F1262]/40"
                           : "bg-[#071023] border-white/10 text-slate-300 hover:text-white hover:border-white/20"
                       }`}
                     >
@@ -1740,20 +1711,15 @@ export default function AICalendarPage() {
                       type="button"
                       disabled={isUploadingMedia}
                       onClick={() => scheduleFileInputRef.current?.click()}
-                      style={{
-                        backgroundColor: "rgba(177, 177, 177, 0.12)",
-                        borderColor: "#693780",
-                        boxShadow: "inset 0px 4px 22.3px -2px #693780",
-                      }}
-                      className="w-full py-5 px-4 rounded-xl border border-[#693780] transition-all flex flex-col items-center justify-center text-center cursor-pointer group hover:bg-[#b1b1b1]/15"
+                      className="w-full py-5 px-4 rounded-xl border-2 border-dashed border-purple-300 dark:border-solid dark:border-[#693780] bg-purple-50/60 hover:bg-purple-50 dark:bg-[#b1b1b1]/12 dark:hover:bg-[#b1b1b1]/15 shadow-none dark:shadow-[inset_0px_4px_22.3px_-2px_#693780] transition-all flex flex-col items-center justify-center text-center cursor-pointer group"
                     >
-                      <div className="w-11 h-11 rounded-full bg-[#693780]/30 border border-[#693780]/50 flex items-center justify-center mb-2.5 text-white shadow-md group-hover:scale-105 transition-transform">
-                        <Upload className="w-5 h-5 text-white stroke-[2.2]" />
+                      <div className="w-11 h-11 rounded-full bg-purple-100 dark:bg-[#693780]/30 border border-purple-200 dark:border-[#693780]/50 flex items-center justify-center mb-2.5 text-purple-600 dark:text-white shadow-xs dark:shadow-md group-hover:scale-105 transition-transform">
+                        <Upload className="w-5 h-5 stroke-[2.2]" />
                       </div>
-                      <span className="text-sm sm:text-base font-normal text-white">
+                      <span className="text-sm sm:text-base font-medium text-slate-900 dark:text-white">
                         Upload {scheduleType === "Reel" ? "Reel Video" : "Post Image"}
                       </span>
-                      <span className="text-xs text-slate-300 mt-1">
+                      <span className="text-xs text-slate-500 dark:text-slate-300 mt-1">
                         Click to select media from your device
                       </span>
                     </button>

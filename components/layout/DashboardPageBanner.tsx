@@ -12,7 +12,7 @@ const HIDDEN_BANNER_PREFIXES = [
   "/ppt-maker",
   "/brand",
   "/content",
-  "/create/reel",
+  "/create",
   "/ai-calendar",
   "/ai-post",
   "/ai-photoshoot",

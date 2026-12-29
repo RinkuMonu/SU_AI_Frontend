@@ -1923,9 +1923,27 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
 
           {/* Creators Grid */}
           {loading ? (
-            <div className="flex flex-col items-center justify-center py-20 space-y-3">
-              <Loader2 className="w-8 h-8 animate-spin text-brand-purple" />
-              <p className="text-sm text-white/60">Fetching verified influencer profiles from database...</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {[0, 1, 2, 3, 4, 5].map((i) => (
+                <div
+                  key={i}
+                  className="rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#0e1529]/60 p-5 space-y-4"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 rounded-full skeleton-shimmer shrink-0" />
+                    <div className="space-y-2 flex-1">
+                      <div className="h-4 w-32 rounded skeleton-shimmer" />
+                      <div className="h-3 w-24 rounded skeleton-shimmer" />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
+                    {[0, 1, 2].map((j) => (
+                      <div key={j} className="h-12 rounded-xl skeleton-shimmer" />
+                    ))}
+                  </div>
+                  <div className="h-9 w-full rounded-full skeleton-shimmer" />
+                </div>
+              ))}
             </div>
           ) : filteredSortedInfluencers.length === 0 ? (
             <div className="text-center py-16 bg-[#141522] border border-white/10 rounded-2xl p-8">

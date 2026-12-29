@@ -282,9 +282,29 @@ export default function CampaignsPage() {
 
       {/* Campaigns Listing */}
       {isLoading ? (
-        <div className="flex flex-col items-center justify-center p-16 space-y-3">
-          <Loader2 className="h-10 w-10 animate-spin text-brand-purple" />
-          <p className="text-sm text-text-muted">Loading your marketing campaigns...</p>
+        <div className="space-y-4">
+          {[0, 1, 2].map((i) => (
+            <div
+              key={i}
+              className="rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#0e1529]/60 p-5 space-y-4"
+            >
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="space-y-2">
+                  <div className="h-5 w-48 sm:w-64 rounded-md skeleton-shimmer" />
+                  <div className="h-3 w-36 rounded skeleton-shimmer" />
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="h-8 w-24 rounded-full skeleton-shimmer" />
+                  <div className="h-8 w-8 rounded-full skeleton-shimmer" />
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="h-20 rounded-xl skeleton-shimmer" />
+                <div className="h-20 rounded-xl skeleton-shimmer" />
+                <div className="h-20 rounded-xl skeleton-shimmer" />
+              </div>
+            </div>
+          ))}
         </div>
       ) : campaigns.length === 0 ? (
         <div className="flex flex-col items-center justify-center p-16 text-center text-text-muted border rounded-2xl bg-surface-elevated/40 border-border border-dashed space-y-3">

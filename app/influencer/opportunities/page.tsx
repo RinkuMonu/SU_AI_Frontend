@@ -438,21 +438,33 @@ export default function InfluencerOpportunitiesPage() {
             }`}
           >
             <span>Requests Received</span>
-            <span className="px-2 py-0.5 rounded-full text-[10px] bg-black/30">
+            <span
+              className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                requestTab === "received"
+                  ? "!bg-white !text-purple-700"
+                  : "!bg-slate-100 dark:!bg-white/10 !text-slate-700 dark:!text-neutral-200"
+              }`}
+            >
               {incomingRequests.length}
             </span>
           </button>
           <button
             type="button"
             onClick={() => setRequestTab("sent")}
-            className={`px-4 py-2 rounded-xl text-xs font-semibold border transition-colors flex items-center gap-2 ${
+            className={`px-4 py-2 rounded-xl text-xs font-semibold border transition-colors flex items-center gap-2 cursor-pointer ${
               requestTab === "sent"
-                ? "bg-gradient-to-r from-[#be32ff] to-[#ec4899] text-white border-transparent"
-                : "bg-[#0e0f17] text-neutral-300 border-white/10 hover:bg-white/5"
+                ? "bg-gradient-to-r from-[#be32ff] to-[#ec4899] !text-white border-transparent"
+                : "bg-white dark:bg-[#0e0f17] text-slate-700 dark:text-neutral-300 border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/5"
             }`}
           >
             <span>Requests Sent</span>
-            <span className="px-2 py-0.5 rounded-full text-[10px] bg-black/30">
+            <span
+              className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                requestTab === "sent"
+                  ? "!bg-white !text-purple-700"
+                  : "!bg-slate-100 dark:!bg-white/10 !text-slate-700 dark:!text-neutral-200"
+              }`}
+            >
               {sentRequests.length}
             </span>
           </button>
@@ -959,20 +971,20 @@ export default function InfluencerOpportunitiesPage() {
                         <ShieldCheck className="w-4 h-4 text-emerald-400" />
                       )}
                     </DialogTitle>
-                    <DialogDescription className="text-xs text-neutral-400">
+                    <DialogDescription className="text-xs text-slate-600 dark:text-neutral-400">
                       {selectedBusiness.category} • {selectedBusiness.location || "India"}
                     </DialogDescription>
                   </div>
                 </div>
               </DialogHeader>
 
-              <div className="space-y-4 py-2 text-xs text-neutral-300">
+              <div className="space-y-4 py-2 text-xs text-slate-700 dark:text-neutral-300">
                 {selectedBusiness.tagline && (
-                  <p className="text-sm font-semibold text-white">
+                  <p className="text-sm font-semibold text-slate-900 dark:text-white">
                     {selectedBusiness.tagline}
                   </p>
                 )}
-                <p className="leading-relaxed">
+                <p className="leading-relaxed !text-slate-700 dark:!text-neutral-300">
                   {selectedBusiness.description ||
                     "Public business profile registered on DhandaGrow AI."}
                 </p>
@@ -1021,11 +1033,11 @@ export default function InfluencerOpportunitiesPage() {
                   type="button"
                   variant="outline"
                   onClick={() => handleToggleSaveBusiness(selectedBusiness)}
-                  className="border-white/10 bg-white/5 text-white text-xs"
+                  className="border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-white text-xs cursor-pointer"
                 >
                   <Heart
                     className={`w-3.5 h-3.5 mr-1.5 ${
-                      selectedBusiness.is_saved ? "fill-pink-400 text-pink-400" : ""
+                      selectedBusiness.is_saved ? "fill-pink-500 !text-pink-500 !stroke-pink-500" : ""
                     }`}
                   />
                   {selectedBusiness.is_saved ? "Saved" : "Save Business"}
@@ -1033,9 +1045,9 @@ export default function InfluencerOpportunitiesPage() {
                 <Button
                   type="button"
                   onClick={() => setSelectedBusiness(null)}
-                  className="bg-gradient-to-r from-[#be32ff] to-[#ec4899] text-white text-xs border-0"
+                  className="bg-gradient-to-r from-[#be32ff] to-[#ec4899] !text-white text-xs border-0 cursor-pointer"
                 >
-                  Close
+                  <span className="!text-white">Close</span>
                 </Button>
               </DialogFooter>
             </>
@@ -1050,15 +1062,15 @@ export default function InfluencerOpportunitiesPage() {
       >
         <DialogContent
           data-lenis-prevent
-          className="bg-[#0e0f17] border border-white/10 text-white max-w-lg max-h-[90vh] overflow-y-auto overscroll-contain custom-scrollbar"
+          className="bg-white dark:bg-[#0e0f17] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white max-w-lg max-h-[90vh] overflow-y-auto overscroll-contain custom-scrollbar"
         >
           {detailRequest && (
             <>
               <DialogHeader>
-                <DialogTitle className="text-lg font-bold text-white">
+                <DialogTitle className="text-lg font-bold text-slate-900 dark:text-white">
                   {detailRequest.campaign_title}
                 </DialogTitle>
-                <DialogDescription className="text-xs text-[#fc9a5d]">
+                <DialogDescription className="text-xs text-[#ea580c] dark:text-[#fc9a5d]">
                   From {detailRequest.business_name}
                   {detailRequest.business_category
                     ? ` • ${detailRequest.business_category}`
@@ -1066,32 +1078,32 @@ export default function InfluencerOpportunitiesPage() {
                 </DialogDescription>
               </DialogHeader>
 
-              <div className="space-y-4 text-xs text-neutral-300 py-1">
-                <p className="whitespace-pre-line leading-relaxed">
+              <div className="space-y-4 text-xs text-slate-700 dark:text-neutral-300 py-1">
+                <p className="whitespace-pre-line leading-relaxed !text-slate-700 dark:!text-neutral-300">
                   {detailRequest.description || "No additional brief description provided."}
                 </p>
 
-                <div className="grid grid-cols-2 gap-3 bg-white/[0.03] border border-white/10 rounded-xl p-3">
+                <div className="grid grid-cols-2 gap-3 bg-slate-50 dark:bg-white/[0.03] border border-slate-200 dark:border-white/10 rounded-xl p-3">
                   <div>
-                    <span className="text-neutral-500 block">Proposed Budget</span>
-                    <span className="font-bold text-white flex items-center gap-1 mt-0.5">
-                      <IndianRupee className="w-3.5 h-3.5 text-emerald-400" />
+                    <span className="text-slate-500 dark:text-neutral-500 block">Proposed Budget</span>
+                    <span className="font-bold text-slate-900 dark:text-white flex items-center gap-1 mt-0.5">
+                      <IndianRupee className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />
                       {detailRequest.budget > 0
                         ? `₹${Number(detailRequest.budget).toLocaleString("en-IN")}`
                         : "Open / Barter"}
                     </span>
                   </div>
                   <div>
-                    <span className="text-neutral-500 block">Status</span>
-                    <span className="font-semibold text-white capitalize mt-0.5 block">
+                    <span className="text-slate-500 dark:text-neutral-500 block">Status</span>
+                    <span className="font-semibold text-slate-900 dark:text-white capitalize mt-0.5 block">
                       {String(detailRequest.status).replace(/_/g, " ")}
                     </span>
                   </div>
                   {(detailRequest.start_date || detailRequest.end_date) && (
                     <div className="col-span-2">
-                      <span className="text-neutral-500 block">Expected Timeline</span>
-                      <span className="text-white flex items-center gap-1 mt-0.5">
-                        <Calendar className="w-3.5 h-3.5 text-neutral-400" />
+                      <span className="text-slate-500 dark:text-neutral-500 block">Expected Timeline</span>
+                      <span className="text-slate-900 dark:text-white flex items-center gap-1 mt-0.5">
+                        <Calendar className="w-3.5 h-3.5 text-slate-500 dark:text-neutral-400" />
                         {detailRequest.start_date || "Flexible"} –{" "}
                         {detailRequest.end_date || "Flexible"}
                       </span>
@@ -1101,8 +1113,8 @@ export default function InfluencerOpportunitiesPage() {
 
                 {detailRequest.deliverables.length > 0 && (
                   <div className="space-y-1.5">
-                    <span className="text-neutral-400 font-semibold">Deliverables</span>
-                    <ul className="list-disc pl-4 space-y-1 text-neutral-200">
+                    <span className="text-slate-600 dark:text-neutral-400 font-semibold">Deliverables</span>
+                    <ul className="list-disc pl-4 space-y-1 text-slate-800 dark:text-neutral-200">
                       {detailRequest.deliverables.map((d, idx) => (
                         <li key={idx}>{d}</li>
                       ))}
@@ -1112,10 +1124,10 @@ export default function InfluencerOpportunitiesPage() {
 
                 {detailRequest.additional_requirements && (
                   <div className="space-y-1">
-                    <span className="text-neutral-400 font-semibold">
+                    <span className="text-slate-600 dark:text-neutral-400 font-semibold">
                       Additional Requirements
                     </span>
-                    <p className="text-neutral-300">
+                    <p className="text-slate-700 dark:text-neutral-300">
                       {detailRequest.additional_requirements}
                     </p>
                   </div>
@@ -1127,7 +1139,7 @@ export default function InfluencerOpportunitiesPage() {
                   size="sm"
                   variant="outline"
                   onClick={() => setDetailRequest(null)}
-                  className="border-white/10 bg-white/5 text-white text-xs"
+                  className="border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-white text-xs cursor-pointer"
                 >
                   Close
                 </Button>
@@ -1138,9 +1150,9 @@ export default function InfluencerOpportunitiesPage() {
                     setDetailRequest(null);
                     openResponseConfirm(target, "accept");
                   }}
-                  className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs"
+                  className="bg-emerald-600 hover:bg-emerald-500 !text-white text-xs cursor-pointer"
                 >
-                  Respond / Accept
+                  <span className="!text-white">Respond / Accept</span>
                 </Button>
               </DialogFooter>
             </>
@@ -1157,13 +1169,13 @@ export default function InfluencerOpportunitiesPage() {
       >
         <DialogContent
           data-lenis-prevent
-          className="bg-[#0e0f17] border border-white/10 text-white max-w-md max-h-[90vh] overflow-y-auto overscroll-contain custom-scrollbar"
+          className="bg-white dark:bg-[#0e0f17] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white max-w-md max-h-[90vh] overflow-y-auto overscroll-contain custom-scrollbar"
         >
           <DialogHeader>
-            <DialogTitle className="text-base font-bold text-white capitalize">
+            <DialogTitle className="text-base font-bold text-slate-900 dark:text-white capitalize">
               Confirm {confirmModal.action} Response
             </DialogTitle>
-            <DialogDescription className="text-xs text-neutral-400">
+            <DialogDescription className="text-xs text-slate-600 dark:text-neutral-400">
               {confirmModal.request
                 ? `${confirmModal.request.campaign_title} — ${confirmModal.request.business_name}`
                 : ""}
@@ -1171,15 +1183,15 @@ export default function InfluencerOpportunitiesPage() {
           </DialogHeader>
 
           {responseError && (
-            <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-200 flex items-start gap-2">
-              <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+            <div className="p-3 rounded-xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-xs text-red-700 dark:text-red-200 flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
               <span>{responseError}</span>
             </div>
           )}
 
           {responseSuccess && (
-            <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-200 flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+            <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-xs text-emerald-700 dark:text-emerald-200 flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
               <span>{responseSuccess}</span>
             </div>
           )}
@@ -1187,7 +1199,7 @@ export default function InfluencerOpportunitiesPage() {
           <div className="space-y-3 py-1">
             {confirmModal.action === "negotiate" && (
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-neutral-300">
+                <label className="text-xs font-semibold text-slate-700 dark:text-neutral-300 block">
                   Counter Proposed Budget (₹)
                 </label>
                 <Input
@@ -1196,13 +1208,13 @@ export default function InfluencerOpportunitiesPage() {
                   value={counterBudget}
                   onChange={(e) => setCounterBudget(e.target.value)}
                   placeholder="Enter proposed amount"
-                  className="bg-[#151724] border-white/10 text-white text-xs"
+                  className="bg-slate-50 dark:bg-[#151724] border-slate-200 dark:border-white/10 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-neutral-500 text-xs"
                 />
               </div>
             )}
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-neutral-300">
+              <label className="text-xs font-semibold text-slate-700 dark:text-neutral-300 block">
                 {confirmModal.action === "negotiate"
                   ? "Negotiation Terms *"
                   : "Message / Note to Business (Optional)"}
@@ -1216,18 +1228,18 @@ export default function InfluencerOpportunitiesPage() {
                     ? "Share an optional reason for declining..."
                     : "Share your availability, deliverables confirmation, or terms..."
                 }
-                className="w-full rounded-xl bg-[#151724] border border-white/10 px-3 py-2 text-xs text-white placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-[#be32ff]/50"
+                className="w-full rounded-xl bg-slate-50 dark:bg-[#151724] border border-slate-200 dark:border-white/10 px-3 py-2 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-[#be32ff]/50"
               />
             </div>
           </div>
 
-          <DialogFooter>
+          <DialogFooter className="gap-2">
             <Button
               type="button"
               variant="outline"
               disabled={submittingResponse}
               onClick={() => setConfirmModal((prev) => ({ ...prev, open: false }))}
-              className="border-white/10 bg-white/5 text-white text-xs"
+              className="border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-white/5 text-slate-700 dark:text-white hover:bg-slate-200 dark:hover:bg-white/10 text-xs cursor-pointer"
             >
               Cancel
             </Button>
@@ -1235,7 +1247,7 @@ export default function InfluencerOpportunitiesPage() {
               type="button"
               disabled={submittingResponse || Boolean(responseSuccess)}
               onClick={handleSubmitRequestResponse}
-              className={`text-white text-xs border-0 ${
+              className={`!text-white text-xs border-0 cursor-pointer ${
                 confirmModal.action === "decline"
                   ? "bg-red-600 hover:bg-red-500"
                   : "bg-gradient-to-r from-[#be32ff] to-[#ec4899]"
@@ -1261,47 +1273,47 @@ export default function InfluencerOpportunitiesPage() {
       >
         <DialogContent
           data-lenis-prevent
-          className="bg-[#0e0f17] border border-white/10 text-white max-w-lg max-h-[90vh] overflow-y-auto overscroll-contain custom-scrollbar"
+          className="!bg-white dark:!bg-[#0e0f17] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white max-w-lg max-h-[90vh] overflow-y-auto overscroll-contain custom-scrollbar"
         >
           {sendBizTarget && (
             <>
               <DialogHeader>
-                <DialogTitle className="text-lg font-bold text-white flex items-center gap-2">
+                <DialogTitle className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
                   <Send className="w-4 h-4 text-[#be32ff]" />
                   Send Collaboration Request
                 </DialogTitle>
-                <DialogDescription className="text-xs text-[#fc9a5d]">
+                <DialogDescription className="text-xs text-[#ea580c] dark:text-[#fc9a5d]">
                   To {sendBizTarget.business_name} • {sendBizTarget.category}
                 </DialogDescription>
               </DialogHeader>
 
               {sendBizError && (
-                <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-200 flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+                <div className="p-3 rounded-xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/30 text-xs text-red-700 dark:text-red-200 flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0" />
                   <span>{sendBizError}</span>
                 </div>
               )}
               {sendBizSuccess && (
-                <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-200 flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-xs text-emerald-700 dark:text-emerald-200 flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                   <span>{sendBizSuccess}</span>
                 </div>
               )}
 
               <div className="space-y-3 py-1 text-xs">
-                <div className="space-y-1">
-                  <label className="font-semibold text-neutral-300">
+                <div className="space-y-1.5">
+                  <label className="font-semibold !text-slate-700 dark:!text-neutral-300 block">
                     Collaboration Title *
                   </label>
                   <Input
                     value={sendTitle}
                     onChange={(e) => setSendTitle(e.target.value)}
                     placeholder="e.g., Festive Product Showcase Reel"
-                    className="bg-[#151724] border-white/10 text-white text-xs"
+                    className="bg-slate-50 dark:bg-[#151724] border-slate-200 dark:border-white/10 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-neutral-500 text-xs"
                   />
                 </div>
-                <div className="space-y-1">
-                  <label className="font-semibold text-neutral-300">
+                <div className="space-y-1.5">
+                  <label className="font-semibold !text-slate-700 dark:!text-neutral-300 block">
                     Introduction &amp; Proposal *
                   </label>
                   <textarea
@@ -1309,26 +1321,26 @@ export default function InfluencerOpportunitiesPage() {
                     value={sendMessage}
                     onChange={(e) => setSendMessage(e.target.value)}
                     placeholder="Introduce your audience, creative concept, and why you fit this brand..."
-                    className="w-full rounded-xl bg-[#151724] border border-white/10 px-3 py-2 text-xs text-white placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-[#be32ff]/50"
+                    className="w-full rounded-xl bg-slate-50 dark:bg-[#151724] border border-slate-200 dark:border-white/10 px-3 py-2 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-[#be32ff]/50"
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1">
-                    <label className="font-semibold text-neutral-300">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <label className="font-semibold !text-slate-700 dark:!text-neutral-300 block">
                       Collaboration Type
                     </label>
                     <select
                       value={sendCollabType}
                       onChange={(e) => setSendCollabType(e.target.value)}
-                      className="w-full bg-[#151724] border border-white/10 rounded-md px-2.5 py-2 text-xs text-white"
+                      className="w-full bg-slate-50 dark:bg-[#151724] border border-slate-200 dark:border-white/10 rounded-md px-2.5 py-2 text-xs text-slate-900 dark:text-white"
                     >
                       <option value="Paid">Paid</option>
                       <option value="Barter">Barter</option>
                       <option value="Hybrid">Paid + Product</option>
                     </select>
                   </div>
-                  <div className="space-y-1">
-                    <label className="font-semibold text-neutral-300">
+                  <div className="space-y-1.5">
+                    <label className="font-semibold !text-slate-700 dark:!text-neutral-300 block">
                       Proposed Budget (₹)
                     </label>
                     <Input
@@ -1337,52 +1349,52 @@ export default function InfluencerOpportunitiesPage() {
                       value={sendBudget}
                       onChange={(e) => setSendBudget(e.target.value)}
                       placeholder="e.g., 10000"
-                      className="bg-[#151724] border-white/10 text-white text-xs"
+                      className="bg-slate-50 dark:bg-[#151724] border-slate-200 dark:border-white/10 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-neutral-500 text-xs"
                     />
                   </div>
                 </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1">
-                    <label className="font-semibold text-neutral-300">Deliverables</label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <label className="font-semibold !text-slate-700 dark:!text-neutral-300 block">Deliverables</label>
                     <Input
                       value={sendDeliverables}
                       onChange={(e) => setSendDeliverables(e.target.value)}
                       placeholder="Comma-separated deliverables"
-                      className="bg-[#151724] border-white/10 text-white text-xs"
+                      className="bg-slate-50 dark:bg-[#151724] border-slate-200 dark:border-white/10 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-neutral-500 text-xs"
                     />
                   </div>
-                  <div className="space-y-1">
-                    <label className="font-semibold text-neutral-300">
+                  <div className="space-y-1.5">
+                    <label className="font-semibold !text-slate-700 dark:!text-neutral-300 block">
                       Proposed Timeline
                     </label>
                     <Input
                       value={sendTimeline}
                       onChange={(e) => setSendTimeline(e.target.value)}
                       placeholder="e.g., Next 2 weeks"
-                      className="bg-[#151724] border-white/10 text-white text-xs"
+                      className="bg-slate-50 dark:bg-[#151724] border-slate-200 dark:border-white/10 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-neutral-500 text-xs"
                     />
                   </div>
                 </div>
-                <div className="space-y-1">
-                  <label className="font-semibold text-neutral-300">
+                <div className="space-y-1.5">
+                  <label className="font-semibold !text-slate-700 dark:!text-neutral-300 block">
                     Additional Requirements (Optional)
                   </label>
                   <Input
                     value={sendAdditional}
                     onChange={(e) => setSendAdditional(e.target.value)}
                     placeholder="Any specific notes..."
-                    className="bg-[#151724] border-white/10 text-white text-xs"
+                    className="bg-slate-50 dark:bg-[#151724] border-slate-200 dark:border-white/10 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-neutral-500 text-xs"
                   />
                 </div>
               </div>
 
-              <DialogFooter>
+              <DialogFooter className="gap-2">
                 <Button
                   type="button"
                   variant="outline"
                   disabled={sendingBizReq}
                   onClick={() => setSendBizTarget(null)}
-                  className="border-white/10 bg-white/5 text-white text-xs"
+                  className="border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-white/5 !text-slate-700 dark:!text-white hover:bg-slate-200 dark:hover:bg-white/10 text-xs cursor-pointer"
                 >
                   Cancel
                 </Button>
@@ -1442,17 +1454,17 @@ export default function InfluencerOpportunitiesPage() {
                       setSendingBizReq(false);
                     }
                   }}
-                  className="bg-gradient-to-r from-[#be32ff] to-[#ec4899] text-white text-xs border-0"
+                  className="bg-gradient-to-r from-[#be32ff] to-[#ec4899] !text-white text-xs border-0 cursor-pointer"
                 >
                   {sendingBizReq ? (
                     <>
-                      <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />
-                      Sending...
+                      <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin !text-white" />
+                      <span className="!text-white">Sending...</span>
                     </>
                   ) : (
                     <>
-                      <Send className="w-3.5 h-3.5 mr-1.5" />
-                      Send Request
+                      <Send className="w-3.5 h-3.5 mr-1.5 !text-white" />
+                      <span className="!text-white">Send Request</span>
                     </>
                   )}
                 </Button>

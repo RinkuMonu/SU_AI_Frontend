@@ -482,7 +482,7 @@ export function ScrollStackShowcase() {
   return (
     <section
       id="growth-engines"
-      className="relative bg-slate-50 border-t border-slate-200/80 pt-16 sm:pt-20 pb-20 sm:pb-28"
+      className="relative bg-slate-50 border-t border-slate-200/80 pt-12 sm:pt-20 pb-10 sm:pb-24"
     >
       <div
         className="absolute inset-0 opacity-[0.35] pointer-events-none"

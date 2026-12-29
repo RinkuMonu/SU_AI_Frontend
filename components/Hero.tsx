@@ -19,7 +19,7 @@ export function Hero() {
   const [demoOpen, setDemoOpen] = useState(false);
 
   return (
-    <section className="relative flex flex-col justify-start pt-[52px] sm:pt-[56px] lg:pt-[58px] pb-10 sm:pb-14 lg:pb-16 overflow-hidden bg-[#321367] isolate">
+    <section className="relative flex flex-col justify-start pt-[74px] sm:pt-[76px] lg:pt-[58px] pb-10 sm:pb-14 lg:pb-16 overflow-hidden bg-[#321367] isolate">
 
       {/* 3D Physics Bouncing Background */}
       <div className="absolute inset-0 z-0 pointer-events-none overflow-hidden">

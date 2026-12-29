@@ -89,6 +89,10 @@ export default function AiPostMakerPage() {
   const [loadingPhaseIdx, setLoadingPhaseIdx] = useState(0);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [copiedCaption, setCopiedCaption] = useState(false);
+  const [isEditingCaption, setIsEditingCaption] = useState(false);
+  const [draftHeadline, setDraftHeadline] = useState('');
+  const [draftCaption, setDraftCaption] = useState('');
+  const [draftHashtags, setDraftHashtags] = useState('');
   const [history, setHistory] = useState<PostHistoryItem[]>([]);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
   const promptRef = useRef<HTMLTextAreaElement>(null);
@@ -478,11 +482,24 @@ export default function AiPostMakerPage() {
             </div>
             <button
               type="button"
-              onClick={() => promptRef.current?.focus()}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 text-xs font-medium transition-colors cursor-pointer"
+              onClick={() => {
+                if (generatedMeta || generatedPost) {
+                  setDraftHeadline(generatedMeta?.headline || '');
+                  setDraftCaption(generatedMeta?.caption || '');
+                  setDraftHashtags((generatedMeta?.hashtags || []).join(' '));
+                  setIsEditingCaption((prev) => !prev);
+                } else {
+                  promptRef.current?.focus();
+                }
+              }}
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+                isEditingCaption
+                  ? 'bg-purple-600 text-white hover:bg-purple-700'
+                  : 'bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200'
+              }`}
             >
               <Pencil className="w-3 h-3" />
-              <span>Edit</span>
+              <span>{isEditingCaption ? 'Editing' : 'Edit'}</span>
             </button>
           </div>
 
@@ -525,34 +542,105 @@ export default function AiPostMakerPage() {
             )}
           </div>
 
-          {/* Generated Copy Preview */}
-          {(generatedMeta?.headline || generatedMeta?.caption) && !isGenerating && (
-            <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.03] p-3.5 space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold text-slate-900 dark:text-white line-clamp-1">
-                  {generatedMeta.headline || 'Generated Post Copy'}
-                </span>
-                <button
-                  type="button"
-                  onClick={handleCopyCaption}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-purple-50 dark:bg-purple-500/15 text-purple-700 dark:text-purple-200 text-[11px] font-medium cursor-pointer shrink-0"
-                >
-                  {copiedCaption ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                  <span>{copiedCaption ? 'Copied' : 'Copy Text'}</span>
-                </button>
-              </div>
-              {generatedMeta.caption && (
-                <p className="text-xs text-slate-600 dark:text-slate-300 whitespace-pre-line line-clamp-4">
-                  {generatedMeta.caption}
-                </p>
-              )}
-              {generatedMeta.hashtags && generatedMeta.hashtags.length > 0 && (
-                <p className="text-[11px] text-purple-600 dark:text-purple-300 line-clamp-2">
-                  {generatedMeta.hashtags.join(' ')}
-                </p>
+          {/* Generated Copy Preview / Inline Editor */}
+          {(generatedMeta?.headline || generatedMeta?.caption || isEditingCaption) && !isGenerating && (
+            <div className="rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/[0.03] p-3.5 space-y-2.5">
+              {isEditingCaption ? (
+                <div className="space-y-2.5">
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                      Headline
+                    </label>
+                    <input
+                      type="text"
+                      value={draftHeadline}
+                      onChange={(e) => setDraftHeadline(e.target.value)}
+                      placeholder="Post headline..."
+                      className="w-full px-3 py-1.5 rounded-xl bg-white dark:bg-[#090d1a] border border-slate-200 dark:border-white/15 text-xs text-slate-900 dark:text-white focus:border-purple-500 outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                      Caption
+                    </label>
+                    <textarea
+                      rows={4}
+                      value={draftCaption}
+                      onChange={(e) => setDraftCaption(e.target.value)}
+                      placeholder="Write or edit your post caption..."
+                      className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#090d1a] border border-slate-200 dark:border-white/15 text-xs text-slate-900 dark:text-white leading-relaxed focus:border-purple-500 outline-none resize-y"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                      Hashtags
+                    </label>
+                    <input
+                      type="text"
+                      value={draftHashtags}
+                      onChange={(e) => setDraftHashtags(e.target.value)}
+                      placeholder="#HappyBirthday #Celebration"
+                      className="w-full px-3 py-1.5 rounded-xl bg-white dark:bg-[#090d1a] border border-slate-200 dark:border-white/15 text-xs text-purple-600 dark:text-purple-300 focus:border-purple-500 outline-none"
+                    />
+                  </div>
+                  <div className="flex items-center justify-end gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setIsEditingCaption(false)}
+                      className="px-3 py-1.5 rounded-full bg-slate-200/80 dark:bg-white/10 text-slate-700 dark:text-slate-200 text-xs font-medium hover:bg-slate-300/80 dark:hover:bg-white/15 cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const parsedTags = draftHashtags
+                          .split(/\s+/)
+                          .map((t) => t.trim())
+                          .filter(Boolean);
+                        setGeneratedMeta((prev) => ({
+                          ...(prev || {}),
+                          headline: draftHeadline.trim() || prev?.headline,
+                          caption: draftCaption,
+                          hashtags: parsedTags,
+                        }));
+                        setIsEditingCaption(false);
+                      }}
+                      className="px-3.5 py-1.5 rounded-full bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold cursor-pointer"
+                    >
+                      Save Caption
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-slate-900 dark:text-white line-clamp-1">
+                      {generatedMeta?.headline || 'Generated Post Copy'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleCopyCaption}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-purple-50 dark:bg-purple-500/15 text-purple-700 dark:text-purple-200 text-[11px] font-medium cursor-pointer shrink-0"
+                    >
+                      {copiedCaption ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                      <span>{copiedCaption ? 'Copied' : 'Copy Text'}</span>
+                    </button>
+                  </div>
+                  {generatedMeta?.caption && (
+                    <p className="text-xs text-slate-600 dark:text-slate-300 whitespace-pre-line line-clamp-4">
+                      {generatedMeta.caption}
+                    </p>
+                  )}
+                  {generatedMeta?.hashtags && generatedMeta.hashtags.length > 0 && (
+                    <p className="text-[11px] text-purple-600 dark:text-purple-300 line-clamp-2">
+                      {generatedMeta.hashtags.join(' ')}
+                    </p>
+                  )}
+                </>
               )}
 
-              {(generatedMeta.creativeBrief || generatedMeta.qualityEvaluation) && (
+              {generatedMeta && (generatedMeta.creativeBrief || generatedMeta.qualityEvaluation) && (
                 <div className="pt-2 border-t border-slate-200/70 dark:border-white/10">
                   <button
                     type="button"
@@ -665,17 +753,33 @@ export default function AiPostMakerPage() {
 
       {/* History Modal */}
       {isHistoryOpen && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="w-full max-w-2xl rounded-3xl bg-white dark:bg-[#0f172a] border border-purple-200 dark:border-purple-500/30 p-5 sm:p-6 shadow-2xl space-y-4 max-h-[85vh] flex flex-col">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-base font-bold text-slate-900 dark:text-white">
-                <History className="w-5 h-5 text-purple-500" />
-                <span>Generated Post History</span>
+        <div
+          onClick={() => setIsHistoryOpen(false)}
+          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-3 sm:p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-2xl rounded-2xl sm:rounded-3xl bg-white dark:bg-[#0f172a] border border-purple-200/80 dark:border-purple-500/30 p-4 sm:p-6 shadow-2xl flex flex-col gap-4 max-h-[88vh] sm:max-h-[85vh]"
+          >
+            <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-200/80 dark:border-white/10">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center shrink-0">
+                  <History className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white truncate">
+                    Generated Post History
+                  </h3>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    {history.length} saved {history.length === 1 ? 'post' : 'posts'}
+                  </p>
+                </div>
               </div>
               <button
                 type="button"
                 onClick={() => setIsHistoryOpen(false)}
-                className="p-2 rounded-full bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/20 text-slate-700 dark:text-white transition-colors cursor-pointer"
+                aria-label="Close history modal"
+                className="p-2 rounded-full bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/20 text-slate-700 dark:text-white transition-colors cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -683,32 +787,43 @@ export default function AiPostMakerPage() {
 
             <div
               data-lenis-prevent
-              className="overflow-y-auto overscroll-contain space-y-3 pr-1 flex-1 custom-scrollbar"
+              className="overflow-y-auto overscroll-contain space-y-2.5 sm:space-y-3 pr-1.5 flex-1 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300 dark:[&::-webkit-scrollbar-thumb]:bg-white/15"
             >
               {history.length === 0 ? (
-                <div className="text-center py-10 text-xs sm:text-sm text-slate-400">
-                  No posts generated yet. Create your first post to see it here!
+                <div className="flex flex-col items-center justify-center text-center py-12 px-4 gap-3">
+                  <div className="w-12 h-12 rounded-2xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center">
+                    <History className="w-5 h-5 text-purple-500" />
+                  </div>
+                  <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-xs">
+                    No posts generated yet. Create your first post to see it here!
+                  </p>
                 </div>
               ) : (
                 history.map((item) => (
                   <div
                     key={item.id}
-                    className="flex items-center gap-3 p-3 rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.03] hover:border-purple-400/50 transition-colors"
+                    className="group flex flex-col sm:flex-row sm:items-center gap-3 p-3 sm:p-3.5 rounded-2xl border border-slate-200/80 dark:border-white/10 bg-slate-50/80 dark:bg-white/[0.03] hover:bg-white dark:hover:bg-white/[0.06] hover:border-purple-400/50 hover:shadow-md hover:shadow-purple-500/5 transition-all"
                   >
-                    <img
-                      src={item.imageUrl}
-                      alt="History post"
-                      className="w-16 h-16 rounded-xl object-cover shrink-0"
-                    />
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <p className="text-xs font-medium text-slate-800 dark:text-slate-100 line-clamp-2">
-                        {item.prompt}
-                      </p>
-                      <div className="text-[10px] text-slate-400">
-                        {item.aspectRatio} • {item.createdAt}
+                    <div className="flex items-start sm:items-center gap-3 flex-1 min-w-0">
+                      <img
+                        src={item.imageUrl}
+                        alt="History post"
+                        className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl object-cover shrink-0 border border-slate-200/80 dark:border-white/10 shadow-sm"
+                      />
+                      <div className="min-w-0 flex-1 space-y-1.5">
+                        <p className="text-xs sm:text-[13px] font-medium text-slate-800 dark:text-slate-100 line-clamp-2 leading-snug">
+                          {item.prompt}
+                        </p>
+                        <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                          <span className="px-2 py-0.5 rounded-md bg-purple-500/10 text-purple-600 dark:text-purple-300 font-semibold text-[10px]">
+                            {item.aspectRatio}
+                          </span>
+                          <span className="truncate">{item.createdAt}</span>
+                        </div>
                       </div>
                     </div>
-                    <div className="flex items-center gap-1.5 shrink-0">
+
+                    <div className="flex items-center justify-end gap-2 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-200/70 dark:border-white/10 shrink-0">
                       <button
                         type="button"
                         onClick={() => {
@@ -727,7 +842,8 @@ export default function AiPostMakerPage() {
                           });
                           setIsHistoryOpen(false);
                         }}
-                        className="px-3 py-1.5 rounded-full bg-purple-600 hover:bg-purple-500 text-white text-[11px] font-semibold cursor-pointer"
+                        style={{ background: 'linear-gradient(90deg, #7d36fa 0%, #be32ff 50%, #f0449b 100%)' }}
+                        className="flex-1 sm:flex-none px-4 py-1.5 rounded-full text-white text-xs font-semibold shadow-sm shadow-purple-500/20 hover:brightness-110 active:scale-95 transition-all cursor-pointer text-center"
                       >
                         Load
                       </button>
@@ -741,7 +857,7 @@ export default function AiPostMakerPage() {
                           });
                         }}
                         aria-label="Delete history item"
-                        className="p-1.5 rounded-full text-slate-400 hover:text-red-500 hover:bg-red-500/10 cursor-pointer"
+                        className="w-8 h-8 rounded-full border border-slate-200/80 dark:border-white/10 flex items-center justify-center text-slate-400 hover:text-red-500 hover:bg-red-500/10 hover:border-red-500/30 transition-colors cursor-pointer shrink-0"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>

@@ -8,6 +8,7 @@ import { creditService } from "@/services/credit.service";
 import { AnalyticsData } from "@/types/analytics";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { DashboardSkeleton } from "@/components/ui/DashboardSkeleton";
 import Link from "next/link";
 import {
   TrendingUp,
@@ -237,6 +238,10 @@ export default function AnalyticsPage() {
     return { label: "Getting Started", color: "text-blue-400", bg: "bg-blue-500/10", border: "border-blue-500/30" };
   }, [data?.marketing_score?.score]);
 
+  if (loading && !data) {
+    return <DashboardSkeleton route="/analytics" />;
+  }
+
   return (
     <div className="space-y-6 animate-in fade-in duration-500 pb-16 overflow-x-hidden">
       {/* Visual Header */}
@@ -453,13 +458,13 @@ export default function AnalyticsPage() {
           {/* ========================================================================= */}
           <div className="grid gap-4 md:grid-cols-12">
             {/* Score Projection Visual Meter */}
-            <Card className="projected-ai-growth-card md:col-span-4 border-brand-purple/30 p-5 flex flex-col justify-between">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-white flex items-center gap-1.5">
-                  <Gauge className="w-4 h-4 text-brand-purple" />
+            <Card className="projected-ai-growth-card md:col-span-5 lg:col-span-4 border-brand-purple/30 p-5 flex flex-col justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-bold text-white flex items-center gap-1.5 whitespace-nowrap">
+                  <Gauge className="w-4 h-4 text-brand-purple shrink-0" />
                   Projected AI Growth
                 </span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#8B5CF6]/15 text-[#C084FC] border border-[#8B5CF6]/30 [.light-theme_&]:bg-purple-100 [.light-theme_&]:text-purple-700 [.light-theme_&]:border-purple-200">
+                <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full whitespace-nowrap shrink-0 bg-[#8B5CF6]/15 text-[#C084FC] border border-[#8B5CF6]/30 [.light-theme_&]:bg-purple-100 [.light-theme_&]:text-purple-700 [.light-theme_&]:border-purple-200">
                   {aiVisual?.forecast.growthFactor || "+24% Surge"}
                 </span>
               </div>
@@ -490,13 +495,13 @@ export default function AnalyticsPage() {
             </Card>
 
             {/* 5-Pillar Visual Progress Gauge Breakdown */}
-            <Card className="md:col-span-8 bg-surface border-border p-5">
-              <div className="flex items-center justify-between mb-3">
+            <Card className="md:col-span-7 lg:col-span-8 bg-surface border-border p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <span className="text-xs font-bold text-white flex items-center gap-1.5">
-                  <Target className="w-4 h-4 text-brand-purple" />
+                  <Target className="w-4 h-4 text-brand-purple shrink-0" />
                   Core Marketing Pillars Health Breakdown
                 </span>
-                <span className="text-[11px] text-text-muted">Live 5-Dimension Radar</span>
+                <span className="text-[11px] text-text-muted whitespace-nowrap">Live 5-Dimension Radar</span>
               </div>
 
               <div className="grid sm:grid-cols-2 gap-3 pt-1">

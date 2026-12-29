@@ -762,9 +762,25 @@ export default function TransactionReportPage() {
       {/* Main Transactions Table (10 Columns) */}
       <Card className="bg-[#0f1015] border-white/10 overflow-hidden shadow-md">
         {loading ? (
-          <div className="py-20 flex flex-col items-center justify-center text-center space-y-3">
-            <Loader2 className="w-8 h-8 text-[#f0449b] animate-spin" />
-            <p className="text-sm text-text-muted">Loading transactions from backend database...</p>
+          <div className="p-4 sm:p-5 space-y-3">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <div
+                key={i}
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 py-2.5 border-b last:border-b-0 border-slate-200/60 dark:border-white/5"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-8 h-8 rounded-lg skeleton-shimmer shrink-0" />
+                  <div className="space-y-1.5">
+                    <div className="h-3.5 w-40 rounded skeleton-shimmer" />
+                    <div className="h-3 w-28 rounded skeleton-shimmer" />
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="h-6 w-20 rounded-full skeleton-shimmer" />
+                  <div className="h-4 w-16 rounded skeleton-shimmer" />
+                </div>
+              </div>
+            ))}
           </div>
         ) : error ? (
           <div className="py-16 px-4 text-center space-y-3">

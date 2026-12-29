@@ -221,7 +221,15 @@ export function Navbar({ isLightPage: propIsLightPage }: NavbarProps = {}) {
       >
 
         {/* Logo */}
-        <Link href="/" className="flex items-center gap-2 group">
+        <Link
+          href="/"
+          onClick={() => {
+            if (pathname === '/') {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+          }}
+          className="flex items-center gap-2 group outline-none focus:outline-none focus-visible:outline-none"
+        >
           <Image
             src="/images/dhandagrow.png"
             alt="DhandaGrow"

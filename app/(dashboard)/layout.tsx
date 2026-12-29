@@ -14,7 +14,42 @@ import { AutomaticSocialConnectivityModal } from "@/components/social/AutomaticS
 import { AutomaticPlansModal } from "@/components/plans/AutomaticPlansModal";
 import { DashboardPageBanner } from "@/components/layout/DashboardPageBanner";
 import { DashboardSkeleton } from "@/components/ui/DashboardSkeleton";
-import { isBusinessDashboardRoute } from "@/components/layout/GlobalPreloader";
+
+const DASHBOARD_PREFIXES = [
+  "/dashboard",
+  "/ai-calendar",
+  "/ai-image",
+  "/ai-photoshoot",
+  "/ai-post",
+  "/analytics",
+  "/brand",
+  "/campaigns",
+  "/content",
+  "/content-library",
+  "/create",
+  "/create-ad",
+  "/fashion-ai",
+  "/festivals",
+  "/influencers",
+  "/messages",
+  "/notifications",
+  "/ppt-maker",
+  "/reviews",
+  "/settings",
+  "/social-platforms",
+  "/subscription",
+  "/support",
+  "/team",
+  "/uni-ai",
+  "/website-builder",
+];
+
+function isBusinessDashboardRoute(path: string | null | undefined): boolean {
+  if (!path) return false;
+  return DASHBOARD_PREFIXES.some(
+    (prefix) => path === prefix || path.startsWith(`${prefix}/`)
+  );
+}
 
 export default function DashboardLayout({
   children,
@@ -27,12 +62,14 @@ export default function DashboardLayout({
   const [isTeamMember, setIsTeamMember] = useState(false);
   const [workspaceLoaded, setWorkspaceLoaded] = useState(false);
   const [isRouteTransitioning, setIsRouteTransitioning] = useState(false);
+  const [targetRoute, setTargetRoute] = useState<string | null>(null);
   const routeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isRestrictedForEmployee =
     pathname.startsWith("/subscription") || pathname.startsWith("/brand");
 
   useEffect(() => {
     setIsRouteTransitioning(false);
+    setTargetRoute(null);
     if (routeTimerRef.current) {
       clearTimeout(routeTimerRef.current);
       routeTimerRef.current = null;
@@ -63,9 +100,10 @@ export default function DashboardLayout({
         if (nextUrl.origin !== window.location.origin) return;
         if (nextUrl.pathname === window.location.pathname) return;
         if (!isBusinessDashboardRoute(nextUrl.pathname)) return;
+        setTargetRoute(nextUrl.pathname);
         setIsRouteTransitioning(true);
         if (routeTimerRef.current) clearTimeout(routeTimerRef.current);
-        routeTimerRef.current = setTimeout(() => setIsRouteTransitioning(false), 4000);
+        routeTimerRef.current = setTimeout(() => setIsRouteTransitioning(false), 1500);
       } catch {
         // Ignore malformed URLs
       }
@@ -140,10 +178,17 @@ export default function DashboardLayout({
               <OnboardingProvider>
                 <DashboardPageBanner />
                 {isRouteTransitioning || (isRestrictedForEmployee && (!workspaceLoaded || isTeamMember)) ? (
-                  <DashboardSkeleton />
-                ) : (
-                  children
-                )}
+                  <DashboardSkeleton route={targetRoute || pathname} />
+                ) : null}
+                <div
+                  className={
+                    isRouteTransitioning || (isRestrictedForEmployee && (!workspaceLoaded || isTeamMember))
+                      ? "hidden"
+                      : undefined
+                  }
+                >
+                  {isRestrictedForEmployee && (!workspaceLoaded || isTeamMember) ? null : children}
+                </div>
               </OnboardingProvider>
             </div>
           </main>

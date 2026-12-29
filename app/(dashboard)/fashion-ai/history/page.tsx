@@ -81,8 +81,19 @@ export default function FashionHistoryPage() {
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-12">
-          <Loader2 className="w-8 h-8 text-brand-purple animate-spin" />
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+            <div
+              key={i}
+              className="rounded-xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-[#0e1529]/60 overflow-hidden"
+            >
+              <div className="aspect-[3/4] w-full skeleton-shimmer" />
+              <div className="p-3.5 space-y-2">
+                <div className="h-4 w-3/4 rounded skeleton-shimmer" />
+                <div className="h-3 w-1/2 rounded skeleton-shimmer" />
+              </div>
+            </div>
+          ))}
         </div>
       ) : history.length === 0 ? (
         <div className="text-center py-12 bg-surface border border-border rounded-xl">

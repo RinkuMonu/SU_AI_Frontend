@@ -275,7 +275,17 @@ export default function InfluencerAnalyticsPage() {
           <h1 className="text-xl sm:text-2xl font-medium text-white tracking-tight flex items-center gap-2.5">
             <BarChart3 className="w-6 h-6 text-[#be32ff] drop-shadow-[0_0_8px_#be32ff]" />
             <span>
-              Influencer <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#f0449b] to-[#be32ff]">Analytics</span>
+              Influencer{" "}
+              <span
+                style={{
+                  backgroundImage: "linear-gradient(90deg, #f0449b 0%, #be32ff 100%)",
+                  WebkitBackgroundClip: "text",
+                  WebkitTextFillColor: "transparent",
+                }}
+                className="inline-block bg-clip-text text-transparent"
+              >
+                Analytics
+              </span>
             </span>
           </h1>
           <p className="text-xs sm:text-sm text-neutral-400 font-normal mt-0.5">
@@ -458,7 +468,7 @@ export default function InfluencerAnalyticsPage() {
                   <Icon className="w-4 h-4 stroke-[2.2]" />
                 </div>
                 <div className="min-w-0">
-                  <span className="text-xs text-neutral-300 font-medium truncate block">
+                  <span className="text-xs text-neutral-300 font-medium leading-snug block">
                     {card.label}
                   </span>
                   <span className="text-2xl font-medium text-white tracking-tight leading-tight block mt-0.5">
@@ -780,7 +790,7 @@ export default function InfluencerAnalyticsPage() {
             <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/5">
               <div className="flex items-center gap-2 min-w-0">
                 <Star className="w-4 h-4 text-amber-400 fill-amber-400 shrink-0" />
-                <h2 className="text-sm sm:text-base font-medium text-white truncate">
+                <h2 className="text-sm sm:text-base font-medium text-white">
                   Top Performing Content
                 </h2>
               </div>
@@ -1013,10 +1023,6 @@ export default function InfluencerAnalyticsPage() {
               <Bell className="w-4 h-4 text-pink-400" />
               <h2 className="text-sm font-medium text-white">Recent Activities</h2>
             </div>
-            <button type="button" className="text-xs font-medium text-[#be32ff] hover:text-[#d87aff] flex items-center gap-1 transition-colors">
-              <span>View All</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
           </div>
 
           <div className="space-y-3 pt-1 relative">
