@@ -53,7 +53,7 @@ export const supportService = {
     if (params.search?.trim()) qs.append("search", params.search.trim());
     const query = qs.toString() ? `?${qs.toString()}` : "";
 
-    const res = await api.get(`/api/v1/support/tickets${query}`);
+    const res = await api.get(`/api/v1/support/conversations${query}`);
     const payload = res.data;
     const items: SupportConversation[] = Array.isArray(payload)
       ? payload

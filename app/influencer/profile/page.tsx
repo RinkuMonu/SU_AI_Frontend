@@ -179,18 +179,21 @@ export default function InfluencerProfilePage() {
         if (res.success && res.data) {
           const d = res.data;
           setProfile(d);
-          const resolvedName = d.fullName || (d as any).full_name || (user?.fullName && !user.fullName.startsWith('User ') ? user.fullName : (user?.name && !user.name.startsWith('User ') ? user.name : 'Sejal Gupta'));
-          const resolvedUsername = d.username || (user as any)?.username || 'sejall1';
-          const resolvedBio = d.bio || 'Fashion and lifestyle creator';
+          const resolvedName =
+            d.fullName ||
+            (d as any).full_name ||
+            (user?.fullName && !user.fullName.startsWith('User ') ? user.fullName : (user?.name && !user.name.startsWith('User ') ? user.name : ''));
+          const resolvedUsername = d.username || (user as any)?.username || '';
+          const resolvedBio = d.bio || '';
           const resolvedCategory = d.category || (d as any).primary_niche || 'Fashion & Lifestyle';
-          const resolvedLocation = d.location || 'Jaipur, India';
+          const resolvedLocation = d.location || '';
           const resolvedInstagram = d.instagram_url || d.social_accounts?.instagram?.url || '';
           const resolvedFacebook = d.facebook_url || d.social_accounts?.facebook?.url || '';
           const resolvedLinkedin = d.linkedin_url || d.social_accounts?.linkedin?.url || '';
           const resolvedYoutube = (d as any).youtube_url || d.social_accounts?.youtube?.url || '';
-          const resolvedFollowers = d.follower_count || (d as any).followers || 25000;
-          const resolvedEngagement = d.engagement_rate || 4.2;
-          const resolvedRate = d.expectedPricePerPost || (d as any).expected_rate || 5000;
+          const resolvedFollowers = Number(d.follower_count ?? (d as any).followers ?? 0);
+          const resolvedEngagement = Number(d.engagement_rate ?? 0);
+          const resolvedRate = Number(d.expectedPricePerPost ?? (d as any).expected_rate ?? 0);
 
           setFullName(resolvedName);
           setUsername(resolvedUsername);
@@ -219,45 +222,57 @@ export default function InfluencerProfilePage() {
             expectedRate: resolvedRate,
           });
         } else if (!fullName) {
-          const defaultName = user?.fullName || user?.name || 'Sejal Gupta';
+          const defaultName =
+            (user?.fullName && !user.fullName.startsWith('User ') ? user.fullName : '') ||
+            (user?.name && !user.name.startsWith('User ') ? user.name : '') ||
+            '';
           setFullName(defaultName);
-          setUsername('sejall1');
-          setLocation('Jaipur, India');
+          setUsername((user as any)?.username || '');
+          setLocation('');
           setCategory('Fashion & Lifestyle');
+          setFollowerCount(0);
+          setEngagementRate(0);
+          setExpectedRate(0);
           setInitialFormState({
             fullName: defaultName,
-            username: 'sejall1',
+            username: (user as any)?.username || '',
             bio: '',
             category: 'Fashion & Lifestyle',
-            location: 'Jaipur, India',
+            location: '',
             instagramUrl: '',
             facebookUrl: '',
             linkedinUrl: '',
-            followerCount: 25000,
-            engagementRate: 4.2,
-            expectedRate: 5000,
+            followerCount: 0,
+            engagementRate: 0,
+            expectedRate: 0,
           });
         }
       })
       .catch(() => {
         if (!fullName) {
-          const defaultName = user?.fullName || user?.name || 'Sejal Gupta';
+          const defaultName =
+            (user?.fullName && !user.fullName.startsWith('User ') ? user.fullName : '') ||
+            (user?.name && !user.name.startsWith('User ') ? user.name : '') ||
+            '';
           setFullName(defaultName);
-          setUsername('sejall1');
-          setLocation('Jaipur, India');
+          setUsername((user as any)?.username || '');
+          setLocation('');
           setCategory('Fashion & Lifestyle');
+          setFollowerCount(0);
+          setEngagementRate(0);
+          setExpectedRate(0);
           setInitialFormState({
             fullName: defaultName,
-            username: 'sejall1',
+            username: (user as any)?.username || '',
             bio: '',
             category: 'Fashion & Lifestyle',
-            location: 'Jaipur, India',
+            location: '',
             instagramUrl: '',
             facebookUrl: '',
             linkedinUrl: '',
-            followerCount: 25000,
-            engagementRate: 4.2,
-            expectedRate: 5000,
+            followerCount: 0,
+            engagementRate: 0,
+            expectedRate: 0,
           });
         }
       })

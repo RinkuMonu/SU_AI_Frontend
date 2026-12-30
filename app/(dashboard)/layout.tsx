@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { normalizeRole } from "@/lib/role-routing";
 import teamService from "@/services/team.service";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Navbar } from "@/components/layout/Navbar";
@@ -136,15 +137,27 @@ export default function DashboardLayout({
   }, [workspaceLoaded, isTeamMember, isRestrictedForEmployee, router]);
 
   useEffect(() => {
-    if (!isLoading && !user) {
+    if (isLoading) return;
+    if (!user) {
       if (typeof window !== "undefined") {
         sessionStorage.setItem("auth_redirect_after", window.location.pathname + window.location.search);
       }
       router.replace("/login/user");
+      return;
+    }
+    const normRole = normalizeRole(user.role);
+    if (!normRole) {
+      router.replace("/select-role");
+      return;
+    }
+    if (normRole === "influencer") {
+      router.replace(user.onboardingCompleted ? "/influencer" : "/onboarding/influencer");
     }
   }, [user, isLoading, router]);
 
-  // While checking auth, do not render dashboard content
+  const normRole = normalizeRole(user?.role);
+
+  // While checking auth or redirecting role-less / influencer users, do not mount business dashboard APIs
   if (isLoading) {
     return (
       <div className="portal-shell portal-business h-screen w-full flex flex-col items-center justify-center bg-[#090b14] text-white">
@@ -154,12 +167,11 @@ export default function DashboardLayout({
     );
   }
 
-  // If not authenticated, block dashboard access completely and redirect
-  if (!user) {
+  if (!user || !normRole || normRole === "influencer") {
     return (
       <div className="portal-shell portal-business h-screen w-full flex flex-col items-center justify-center bg-[#090b14] text-white">
         <Loader2 className="w-8 h-8 animate-spin text-[#f0449b] mb-3" />
-        <p className="text-sm text-slate-400">Redirecting to login...</p>
+        <p className="text-sm text-slate-400">{!user ? "Redirecting to login..." : "Redirecting to your workspace..."}</p>
       </div>
     );
   }

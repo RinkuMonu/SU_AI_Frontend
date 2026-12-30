@@ -76,17 +76,16 @@ export const Step2Profile: React.FC<Step2ProfileProps> = ({
       setErrorMsg(null);
       setIsUploadingPhoto(true);
 
-      // Instant local preview
-      const localPreview = URL.createObjectURL(file);
-      onUpdate({ profileImage: localPreview });
-
       try {
         const uploadedUrl = await creatorOnboardingService.uploadAvatar(file);
-        if (uploadedUrl) {
+        if (uploadedUrl && !uploadedUrl.startsWith("blob:")) {
           onUpdate({ profileImage: uploadedUrl });
+        } else {
+          setErrorMsg("Photo upload failed. Please try another image or continue without a photo.");
         }
       } catch (err) {
-        console.warn("Avatar upload to backend failed, keeping local preview:", err);
+        console.warn("Avatar upload to backend failed:", err);
+        setErrorMsg("Photo upload failed. Please try again.");
       } finally {
         setIsUploadingPhoto(false);
       }
@@ -111,8 +110,8 @@ export const Step2Profile: React.FC<Step2ProfileProps> = ({
         return;
       }
       onNext();
-    } catch (_) {
-      onNext();
+    } catch (err: any) {
+      setErrorMsg(err?.response?.data?.detail || err?.message || "Could not verify username. Use letters, numbers, underscores or dots (3-30 chars).");
     } finally {
       setIsValidatingUsername(false);
     }

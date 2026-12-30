@@ -20,11 +20,16 @@ import {
   ChevronRight,
   ExternalLink,
   Settings2,
+  Smartphone,
+  Square,
+  Monitor,
 } from "lucide-react";
 
 interface SimpleReelResultProps {
   result: ReelJobStatus;
   aspectRatio?: "9:16" | "1:1" | "16:9";
+  onAspectRatioChange?: (ratio: "9:16" | "1:1" | "16:9") => void;
+  isReframing?: boolean;
   onRegenerate?: () => void;
   onNewReel?: () => void;
   isRegenerating?: boolean;
@@ -102,6 +107,8 @@ const PUBLISH_PLATFORMS: Array<{
 export function SimpleReelPlayer({
   result,
   aspectRatio = "9:16",
+  onAspectRatioChange,
+  isReframing = false,
   onRegenerate,
   onNewReel,
   isRegenerating = false,
@@ -213,10 +220,48 @@ export function SimpleReelPlayer({
 
   return (
     <div className="rounded-3xl border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-[#0d1123]/90 p-5 shadow-xl space-y-4">
+      {onAspectRatioChange && (
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+            Frame Format
+          </span>
+          <div
+            role="group"
+            aria-label="Switch reel aspect ratio"
+            className="inline-flex items-center gap-1 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.04] p-1"
+          >
+            {(
+              [
+                { value: "9:16", label: "Story 9:16", Icon: Smartphone },
+                { value: "1:1", label: "Square 1:1", Icon: Square },
+                { value: "16:9", label: "16:9", Icon: Monitor },
+              ] as const
+            ).map(({ value, label, Icon }) => (
+              <button
+                key={value}
+                type="button"
+                disabled={isReframing || isRegenerating}
+                aria-pressed={aspectRatio === value}
+                onClick={() => onAspectRatioChange(value)}
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer disabled:opacity-60 ${
+                  aspectRatio === value
+                    ? "bg-purple-600 text-white shadow-sm"
+                    : "text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-white/10"
+                }`}
+              >
+                <Icon className="w-3 h-3" />
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Clean Video Player */}
-      <div className={`mx-auto w-full ${aspectClass} rounded-2xl overflow-hidden bg-black border border-white/10 shadow-lg`}>
+      <div className={`relative mx-auto w-full ${aspectClass} rounded-2xl overflow-hidden bg-black border border-white/10 shadow-lg transition-all duration-300`}>
         {videoSrc ? (
           <video
+            key={videoSrc}
             src={videoSrc}
             controls
             autoPlay
@@ -227,6 +272,19 @@ export function SimpleReelPlayer({
         ) : (
           <div className="w-full h-full flex items-center justify-center text-xs text-slate-400 p-4 text-center">
             Video URL unavailable
+          </div>
+        )}
+
+        {isReframing && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-slate-950/75 backdrop-blur-sm p-4 text-center"
+          >
+            <progress aria-label="Adjusting video frame" className="loading-spinner" />
+            <p className="text-xs font-semibold text-white">
+              Adjusting video to {aspectRatio} frame...
+            </p>
           </div>
         )}
       </div>

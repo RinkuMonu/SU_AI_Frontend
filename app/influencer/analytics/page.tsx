@@ -43,6 +43,8 @@ export default function InfluencerAnalyticsPage() {
   const [notificationsLoading, setNotificationsLoading] = useState(true);
   const [serverNotifications, setServerNotifications] = useState<any[]>([]);
   const [readNotificationIds, setReadNotificationIds] = useState<Record<string, boolean>>({});
+  const [analyticsData, setAnalyticsData] = useState<any>(null);
+  const [topPortfolioItem, setTopPortfolioItem] = useState<any>(null);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -65,26 +67,39 @@ export default function InfluencerAnalyticsPage() {
 
   useEffect(() => {
     let active = true;
-    const loadNotifications = async () => {
+    const loadData = async () => {
       setNotificationsLoading(true);
       try {
-        const res = await influencerService.getNotifications(1, 15);
+        const [notifRes, analyticsRes, portfolioRes] = await Promise.allSettled([
+          influencerService.getNotifications(1, 15),
+          influencerService.getAnalytics(),
+          influencerService.getMyPortfolio(),
+        ]);
         if (!active) return;
-        if (Array.isArray(res?.notifications)) {
-          setServerNotifications(res.notifications);
+        if (notifRes.status === 'fulfilled' && Array.isArray(notifRes.value?.notifications)) {
+          setServerNotifications(notifRes.value.notifications);
           const serverReads: Record<string, boolean> = {};
-          for (const n of res.notifications) {
+          for (const n of notifRes.value.notifications) {
             if (n.is_read) serverReads[`srv-${n.id}`] = true;
           }
           setReadNotificationIds((prev) => ({ ...prev, ...serverReads }));
         }
+        if (analyticsRes.status === 'fulfilled' && analyticsRes.value?.data) {
+          setAnalyticsData(analyticsRes.value.data);
+        }
+        if (portfolioRes.status === 'fulfilled' && Array.isArray(portfolioRes.value?.items) && portfolioRes.value.items.length > 0) {
+          const sorted = [...portfolioRes.value.items].sort(
+            (a: any, b: any) => Number(b.views_count || b.likes_count || 0) - Number(a.views_count || a.likes_count || 0)
+          );
+          setTopPortfolioItem(sorted[0]);
+        }
       } catch {
-        // Silently handle notification fetch failure
+        // Silently handle fetch failure
       } finally {
         if (active) setNotificationsLoading(false);
       }
     };
-    loadNotifications();
+    void loadData();
     return () => {
       active = false;
     };
@@ -157,13 +172,21 @@ export default function InfluencerAnalyticsPage() {
     'All Time'
   ];
 
-  // 4 Top Stats matching Image 2
+  const totalFollowersVal = Number(analyticsData?.social_engagement?.total_followers ?? 0);
+  const avgEngagementVal = Number(analyticsData?.social_engagement?.engagement_rate ?? 0);
+  const profileViewsVal = Number(analyticsData?.profile_views ?? 0);
+  const totalEarningsVal = Number(analyticsData?.collaboration_performance?.total_earnings ?? 0);
+  const activeCollabsVal = Number(analyticsData?.collaboration_performance?.active_collaborations ?? 0);
+  const completedCollabsVal = Number(analyticsData?.collaboration_performance?.completed_collaborations ?? 0);
+  const connectedPlatsVal = Number(analyticsData?.social_engagement?.connected_platforms_count ?? 0);
+
+  // 4 Top Stats driven by live backend analytics
   const statCards = [
     {
       id: 'followers',
       label: 'Total Followers',
-      value: '25,000',
-      growth: '+12.5% vs last month',
+      value: totalFollowersVal.toLocaleString('en-IN'),
+      growth: `${connectedPlatsVal} connected platform${connectedPlatsVal === 1 ? '' : 's'}`,
       growthColor: 'text-[#38bdf8]',
       icon: Users,
       cardBg: 'bg-gradient-to-b from-[#2a0e54] via-[#1a0b36] to-[#0e0f19]',
@@ -176,8 +199,8 @@ export default function InfluencerAnalyticsPage() {
     {
       id: 'engagement',
       label: 'Avg Engagement Rate',
-      value: '4.2%',
-      growth: '+0.8% vs last month',
+      value: `${avgEngagementVal.toFixed(1)}%`,
+      growth: analyticsData?.audience_insights?.has_verified_metrics ? 'Verified creator metrics' : 'Connect social for live rate',
       growthColor: 'text-emerald-400',
       icon: Heart,
       cardBg: 'bg-gradient-to-b from-[#0c3666] via-[#092244] to-[#0e0f19]',
@@ -189,9 +212,9 @@ export default function InfluencerAnalyticsPage() {
     },
     {
       id: 'reach',
-      label: 'Total Reach',
-      value: '8,750',
-      growth: '+18.3% vs last month',
+      label: 'Profile & Portfolio Views',
+      value: (profileViewsVal + Number(analyticsData?.portfolio_views ?? 0)).toLocaleString('en-IN'),
+      growth: `${analyticsData?.portfolio_count ?? 0} portfolio items`,
       growthColor: 'text-emerald-400',
       icon: BarChart2,
       cardBg: 'bg-gradient-to-b from-[#552e0c] via-[#381d07] to-[#0e0f19]',
@@ -203,9 +226,9 @@ export default function InfluencerAnalyticsPage() {
     },
     {
       id: 'monthlyReach',
-      label: 'Estimated Monthly Reach',
-      value: '18,000',
-      growth: '+22.1% vs last month',
+      label: 'Total Deal Earnings',
+      value: `₹${totalEarningsVal.toLocaleString('en-IN')}`,
+      growth: `${completedCollabsVal} completed • ${activeCollabsVal} active`,
       growthColor: 'text-emerald-400',
       icon: Eye,
       cardBg: 'bg-gradient-to-b from-[#0b4832] via-[#082e20] to-[#0e0f19]',
@@ -217,24 +240,14 @@ export default function InfluencerAnalyticsPage() {
     },
   ];
 
-  // Activities timeline
-  const recentActivities = [
-    {
-      id: '1',
-      text: 'Your post got 12.5K likes',
-      time: '2h ago',
-    },
-    {
-      id: '2',
-      text: 'New collaboration opportunity',
-      time: '3h ago',
-    },
-    {
-      id: '3',
-      text: 'You reached 18K people',
-      time: '1 day ago',
-    },
-  ];
+  // Activities timeline from live notifications
+  const recentActivities = (notifications.length > 0
+    ? notifications.slice(0, 4).map((n) => ({
+        id: n.id,
+        text: n.title,
+        time: formatRelativeTime(n.timestamp),
+      }))
+    : [{ id: 'empty', text: 'No recent activity yet', time: 'Live' }]);
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-4 w-full min-w-0 overflow-x-hidden font-sans antialiased text-white">
@@ -585,201 +598,117 @@ export default function InfluencerAnalyticsPage() {
             </span>
           </div>
 
-          {/* Glowing SVG Multi-Line Chart (Exact Replica of dc4be9b9.jpg) */}
-          <div className="w-full pt-1">
-            <svg className="w-full h-56 sm:h-64 overflow-visible" viewBox="0 0 650 250" preserveAspectRatio="none">
-              <defs>
-                {/* Purple Area Gradient for Followers */}
-                <linearGradient id="analyticsPurpleArea" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#be32ff" stopOpacity="0.32" />
-                  <stop offset="100%" stopColor="#be32ff" stopOpacity="0.0" />
-                </linearGradient>
-                {/* Pink Area Gradient for Reach */}
-                <linearGradient id="analyticsPinkArea" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#f43f5e" stopOpacity="0.18" />
-                  <stop offset="100%" stopColor="#f43f5e" stopOpacity="0.0" />
-                </linearGradient>
-              </defs>
+          {/* Dynamic SVG Multi-Line Chart driven by live backend analyticsData.monthly_growth */}
+          {(() => {
+            const rawSeries: any[] = Array.isArray(analyticsData?.monthly_growth) ? analyticsData.monthly_growth : [];
+            const sliceCount = selectedTimeframe === '7D' ? 3 : selectedTimeframe === '30D' ? 4 : selectedTimeframe === '90D' ? 5 : 6;
+            const series = rawSeries.length > 0
+              ? rawSeries.slice(-sliceCount)
+              : [
+                  { month: 'Start', followers: 0, engagement: 0, earnings: 0 },
+                  { month: 'Current', followers: totalFollowersVal, engagement: avgEngagementVal, earnings: totalEarningsVal },
+                ];
+            const ptsCount = Math.max(2, series.length);
+            const xStart = 65;
+            const xEnd = 625;
+            const yTop = 45;
+            const yBot = 205;
+            const ySpan = yBot - yTop;
 
-              {/* Horizontal Grid Lines (Solid Faint Lines matching dc4be9b9.jpg) */}
-              <line x1="50" y1="45" x2="635" y2="45" stroke={siteDark ? 'rgba(255,255,255,0.07)' : 'rgba(15,23,42,0.08)'} strokeWidth="1" />
-              <line x1="50" y1="85" x2="635" y2="85" stroke={siteDark ? 'rgba(255,255,255,0.07)' : 'rgba(15,23,42,0.08)'} strokeWidth="1" />
-              <line x1="50" y1="125" x2="635" y2="125" stroke={siteDark ? 'rgba(255,255,255,0.07)' : 'rgba(15,23,42,0.08)'} strokeWidth="1" />
-              <line x1="50" y1="165" x2="635" y2="165" stroke={siteDark ? 'rgba(255,255,255,0.07)' : 'rgba(15,23,42,0.08)'} strokeWidth="1" />
-              <line x1="50" y1="205" x2="635" y2="205" stroke={siteDark ? 'rgba(255,255,255,0.07)' : 'rgba(15,23,42,0.08)'} strokeWidth="1" />
+            const folVals = series.map((s) => Number(s.followers ?? totalFollowersVal ?? 0));
+            const reachVals = series.map((s) => Number(s.earnings ?? s.reach ?? (Number(s.followers ?? 0) * (Number(s.engagement ?? avgEngagementVal) / 100))));
+            const engVals = series.map((s) => Number(s.engagement ?? avgEngagementVal ?? 0));
 
-              {/* Vertical Grid Lines at dates (matching dc4be9b9.jpg) */}
-              <line x1="205" y1="45" x2="205" y2="205" stroke={siteDark ? 'rgba(255,255,255,0.04)' : 'rgba(15,23,42,0.05)'} strokeWidth="1" />
-              <line x1="345" y1="45" x2="345" y2="205" stroke={siteDark ? 'rgba(255,255,255,0.04)' : 'rgba(15,23,42,0.05)'} strokeWidth="1" />
-              <line x1="485" y1="45" x2="485" y2="205" stroke={siteDark ? 'rgba(255,255,255,0.04)' : 'rgba(15,23,42,0.05)'} strokeWidth="1" />
-              <line x1="625" y1="45" x2="625" y2="205" stroke={siteDark ? 'rgba(255,255,255,0.04)' : 'rgba(15,23,42,0.05)'} strokeWidth="1" />
+            const maxPrimary = Math.max(10, ...folVals, ...reachVals);
+            const fmtAxis = (v: number) => (v >= 1000 ? `${(v / 1000).toFixed(v >= 10000 ? 0 : 1)}K` : String(Math.round(v)));
+            const toX = (idx: number) => xStart + ((xEnd - xStart) * idx) / Math.max(1, ptsCount - 1);
+            const toYPrimary = (val: number) => yBot - (Math.min(Math.max(0, val), maxPrimary) / maxPrimary) * ySpan;
+            const maxEng = Math.max(10, ...engVals);
+            const toYEng = (val: number) => yBot - (Math.min(Math.max(0, val), maxEng) / maxEng) * ySpan;
 
-              {/* Y-axis Labels on Left */}
-              <text x="42" y="49" textAnchor="end" fill={siteDark ? 'rgba(255,255,255,0.45)' : 'rgba(71,85,105,0.8)'} fontSize="11" fontFamily="var(--font-sora), 'Sora', sans-serif">20K</text>
-              <text x="42" y="89" textAnchor="end" fill={siteDark ? 'rgba(255,255,255,0.45)' : 'rgba(71,85,105,0.8)'} fontSize="11" fontFamily="var(--font-sora), 'Sora', sans-serif">15K</text>
-              <text x="42" y="129" textAnchor="end" fill={siteDark ? 'rgba(255,255,255,0.45)' : 'rgba(71,85,105,0.8)'} fontSize="11" fontFamily="var(--font-sora), 'Sora', sans-serif">10K</text>
-              <text x="42" y="169" textAnchor="end" fill={siteDark ? 'rgba(255,255,255,0.45)' : 'rgba(71,85,105,0.8)'} fontSize="11" fontFamily="var(--font-sora), 'Sora', sans-serif">5K</text>
-              <text x="42" y="209" textAnchor="end" fill={siteDark ? 'rgba(255,255,255,0.45)' : 'rgba(71,85,105,0.8)'} fontSize="11" fontFamily="var(--font-sora), 'Sora', sans-serif">0K</text>
+            const buildLine = (vals: number[], yFn: (v: number) => number) =>
+              vals.map((v, i) => `${i === 0 ? 'M' : 'L'} ${toX(i).toFixed(1)},${yFn(v).toFixed(1)}`).join(' ');
 
-              {/* Area Fills */}
-              {/* Followers Area */}
-              <path
-                d="M 65,153 C 110,135 160,121 205,117 C 250,113 300,97 345,93 C 395,89 445,71 485,65 C 525,59 575,75 625,53 L 625,205 L 65,205 Z"
-                fill="url(#analyticsPurpleArea)"
-                style={{ animation: 'areaBreatheAnalytics 3.5s ease-in-out infinite' }}
-              />
-              {/* Reach Area */}
-              <path
-                d="M 65,183 C 110,171 160,155 205,149 C 250,143 300,141 345,137 C 395,133 445,105 485,97 C 525,89 575,105 625,93 L 625,205 L 65,205 Z"
-                fill="url(#analyticsPinkArea)"
-                className="opacity-70"
-              />
+            const folPath = buildLine(folVals, toYPrimary);
+            const folArea = `${folPath} L ${toX(ptsCount - 1).toFixed(1)},${yBot} L ${toX(0).toFixed(1)},${yBot} Z`;
+            const reachPath = buildLine(reachVals, toYPrimary);
+            const reachArea = `${reachPath} L ${toX(ptsCount - 1).toFixed(1)},${yBot} L ${toX(0).toFixed(1)},${yBot} Z`;
+            const engPath = buildLine(engVals, toYEng);
 
-              {/* ================= Line 1: Followers (Purple) ================= */}
-              {/* Glow Blur Layer */}
-              <path
-                d="M 65,153 C 110,135 160,121 205,117 C 250,113 300,97 345,93 C 395,89 445,71 485,65 C 525,59 575,75 625,53"
-                fill="none"
-                stroke="#be32ff"
-                strokeWidth="6"
-                strokeLinecap="round"
-                className="opacity-40 blur-[3px]"
-              />
-              {/* Solid Line */}
-              <path
-                d="M 65,153 C 110,135 160,121 205,117 C 250,113 300,97 345,93 C 395,89 445,71 485,65 C 525,59 575,75 625,53"
-                fill="none"
-                stroke="#be32ff"
-                strokeWidth="2.8"
-                strokeLinecap="round"
-              />
-              {/* Running Neon Electric Laser Pulse */}
-              <path
-                d="M 65,153 C 110,135 160,121 205,117 C 250,113 300,97 345,93 C 395,89 445,71 485,65 C 525,59 575,75 625,53"
-                fill="none"
-                stroke="#ffffff"
-                strokeWidth="3.2"
-                strokeLinecap="round"
-                strokeDasharray="45 580"
-                style={{
-                  animation: 'chartLaserStream 2.8s linear infinite',
-                  filter: 'drop-shadow(0 0 7px #be32ff)'
-                }}
-              />
+            const lastIdx = ptsCount - 1;
+            const lastX = toX(lastIdx);
+            const lastFolY = toYPrimary(folVals[lastIdx]);
+            const lastReachY = toYPrimary(reachVals[lastIdx]);
+            const lastEngY = toYEng(engVals[lastIdx]);
 
-              {/* ================= Line 2: Reach (Pink) ================= */}
-              {/* Glow Blur Layer */}
-              <path
-                d="M 65,183 C 110,171 160,155 205,149 C 250,143 300,141 345,137 C 395,133 445,105 485,97 C 525,89 575,105 625,93"
-                fill="none"
-                stroke="#f43f5e"
-                strokeWidth="5"
-                strokeLinecap="round"
-                className="opacity-40 blur-[3px]"
-              />
-              {/* Solid Line */}
-              <path
-                d="M 65,183 C 110,171 160,155 205,149 C 250,143 300,141 345,137 C 395,133 445,105 485,97 C 525,89 575,105 625,93"
-                fill="none"
-                stroke="#f43f5e"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-              />
-              {/* Running Neon Electric Laser Pulse */}
-              <path
-                d="M 65,183 C 110,171 160,155 205,149 C 250,143 300,141 345,137 C 395,133 445,105 485,97 C 525,89 575,105 625,93"
-                fill="none"
-                stroke="#ffffff"
-                strokeWidth="3"
-                strokeLinecap="round"
-                strokeDasharray="40 580"
-                style={{
-                  animation: 'chartLaserStream 3.2s linear infinite',
-                  animationDelay: '0.6s',
-                  filter: 'drop-shadow(0 0 7px #f43f5e)'
-                }}
-              />
+            return (
+              <div className="w-full pt-1">
+                <svg className="w-full h-56 sm:h-64 overflow-visible" viewBox="0 0 650 250" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="analyticsPurpleArea" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#be32ff" stopOpacity="0.32" />
+                      <stop offset="100%" stopColor="#be32ff" stopOpacity="0.0" />
+                    </linearGradient>
+                    <linearGradient id="analyticsPinkArea" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#f43f5e" stopOpacity="0.18" />
+                      <stop offset="100%" stopColor="#f43f5e" stopOpacity="0.0" />
+                    </linearGradient>
+                  </defs>
 
-              {/* ================= Line 3: Engagement Rate (Cyan) ================= */}
-              {/* Glow Blur Layer */}
-              <path
-                d="M 65,198 C 105,192 145,188 175,177 C 190,171 200,167 210,169 C 235,177 265,181 295,173 C 320,165 335,159 355,163 C 385,175 415,175 445,161 C 465,151 475,145 495,147 C 525,157 555,155 585,143 C 605,137 615,135 625,135"
-                fill="none"
-                stroke="#00d2ff"
-                strokeWidth="4"
-                strokeLinecap="round"
-                className="opacity-40 blur-[3px]"
-              />
-              {/* Solid Line */}
-              <path
-                d="M 65,198 C 105,192 145,188 175,177 C 190,171 200,167 210,169 C 235,177 265,181 295,173 C 320,165 335,159 355,163 C 385,175 415,175 445,161 C 465,151 475,145 495,147 C 525,157 555,155 585,143 C 605,137 615,135 625,135"
-                fill="none"
-                stroke="#00d2ff"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-              />
-              {/* Running Neon Electric Laser Pulse */}
-              <path
-                d="M 65,198 C 105,192 145,188 175,177 C 190,171 200,167 210,169 C 235,177 265,181 295,173 C 320,165 335,159 355,163 C 385,175 415,175 445,161 C 465,151 475,145 495,147 C 525,157 555,155 585,143 C 605,137 615,135 625,135"
-                fill="none"
-                stroke="#ffffff"
-                strokeWidth="3"
-                strokeLinecap="round"
-                strokeDasharray="35 580"
-                style={{
-                  animation: 'chartLaserStream 2.6s linear infinite',
-                  animationDelay: '1.2s',
-                  filter: 'drop-shadow(0 0 6px #00d2ff)'
-                }}
-              />
+                  {[0, 0.25, 0.5, 0.75, 1].map((frac, idx) => {
+                    const y = yTop + ySpan * frac;
+                    const labelVal = maxPrimary * (1 - frac);
+                    return (
+                      <React.Fragment key={idx}>
+                        <line x1="50" y1={y} x2="635" y2={y} stroke={siteDark ? 'rgba(255,255,255,0.07)' : 'rgba(15,23,42,0.08)'} strokeWidth="1" />
+                        <text x="42" y={y + 4} textAnchor="end" fill={siteDark ? 'rgba(255,255,255,0.45)' : 'rgba(71,85,105,0.8)'} fontSize="11" fontFamily="var(--font-sora), 'Sora', sans-serif">
+                          {fmtAxis(labelVal)}
+                        </text>
+                      </React.Fragment>
+                    );
+                  })}
 
-              {/* Intermediate Data Point Dots matching dc4be9b9.jpg */}
-              {/* Oct 7 */}
-              <circle cx="205" cy="117" r="3.5" fill="#be32ff" stroke="#ffffff" strokeWidth="0.8" />
-              <circle cx="205" cy="149" r="3.5" fill="#f43f5e" stroke="#ffffff" strokeWidth="0.8" />
-              
-              {/* Oct 14 */}
-              <circle cx="345" cy="137" r="3.5" fill="#f43f5e" stroke="#ffffff" strokeWidth="0.8" />
+                  {series.map((_, idx) => (
+                    <line key={idx} x1={toX(idx)} y1={yTop} x2={toX(idx)} y2={yBot} stroke={siteDark ? 'rgba(255,255,255,0.04)' : 'rgba(15,23,42,0.05)'} strokeWidth="1" />
+                  ))}
 
-              {/* Oct 21 */}
-              <circle cx="485" cy="65" r="3.5" fill="#be32ff" stroke="#ffffff" strokeWidth="0.8" />
-              <circle cx="485" cy="97" r="3.5" fill="#f43f5e" stroke="#ffffff" strokeWidth="0.8" />
-              <circle cx="485" cy="145" r="3" fill="#00d2ff" stroke="#ffffff" strokeWidth="0.8" />
+                  <path d={folArea} fill="url(#analyticsPurpleArea)" style={{ animation: 'areaBreatheAnalytics 3.5s ease-in-out infinite' }} />
+                  <path d={reachArea} fill="url(#analyticsPinkArea)" className="opacity-70" />
 
-              {/* ================= Oct 30 Active Endpoints with Radar Rings ================= */}
-              {/* Followers Endpoint (Purple) */}
-              <circle cx="625" cy="53" r="6" fill="none" stroke="#be32ff" strokeWidth="2.5">
-                <animate attributeName="r" values="6;22" dur="2.2s" repeatCount="indefinite" />
-                <animate attributeName="opacity" values="0.9;0" dur="2.2s" repeatCount="indefinite" />
-              </circle>
-              <circle cx="625" cy="53" r="6" fill="none" stroke="#ffffff" strokeWidth="1.5">
-                <animate attributeName="r" values="6;22" dur="2.2s" begin="0.7s" repeatCount="indefinite" />
-                <animate attributeName="opacity" values="0.8;0" dur="2.2s" begin="0.7s" repeatCount="indefinite" />
-              </circle>
-              <circle cx="625" cy="53" r="6.5" fill="#be32ff" stroke="#ffffff" strokeWidth="2.5" className="filter drop-shadow-[0_0_10px_#be32ff]" />
+                  <path d={folPath} fill="none" stroke="#be32ff" strokeWidth="6" strokeLinecap="round" className="opacity-40 blur-[3px]" />
+                  <path d={folPath} fill="none" stroke="#be32ff" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
 
-              {/* Reach Endpoint (Pink) */}
-              <circle cx="625" cy="93" r="5.5" fill="none" stroke="#f43f5e" strokeWidth="2">
-                <animate attributeName="r" values="5.5;18" dur="2.5s" begin="0.4s" repeatCount="indefinite" />
-                <animate attributeName="opacity" values="0.85;0" dur="2.5s" begin="0.4s" repeatCount="indefinite" />
-              </circle>
-              <circle cx="625" cy="93" r="6" fill="#f43f5e" stroke="#ffffff" strokeWidth="2" className="filter drop-shadow-[0_0_8px_#f43f5e]" />
+                  <path d={reachPath} fill="none" stroke="#f43f5e" strokeWidth="5" strokeLinecap="round" className="opacity-40 blur-[3px]" />
+                  <path d={reachPath} fill="none" stroke="#f43f5e" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
 
-              {/* Engagement Rate Endpoint (Cyan) */}
-              <circle cx="625" cy="135" r="5.5" fill="none" stroke="#00d2ff" strokeWidth="2">
-                <animate attributeName="r" values="5.5;16" dur="2.7s" begin="0.8s" repeatCount="indefinite" />
-                <animate attributeName="opacity" values="0.85;0" dur="2.7s" begin="0.8s" repeatCount="indefinite" />
-              </circle>
-              <circle cx="625" cy="135" r="6" fill="#00d2ff" stroke="#ffffff" strokeWidth="2" className="filter drop-shadow-[0_0_8px_#00d2ff]" />
+                  <path d={engPath} fill="none" stroke="#00d2ff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
 
-              {/* X-axis Labels */}
-              <text x="65" y="228" textAnchor="middle" fill={siteDark ? 'rgba(255,255,255,0.5)' : 'rgba(71,85,105,0.85)'} fontSize="11" fontFamily="var(--font-sora), 'Sora', sans-serif">Oct 1</text>
-              <text x="205" y="228" textAnchor="middle" fill={siteDark ? 'rgba(255,255,255,0.5)' : 'rgba(71,85,105,0.85)'} fontSize="11" fontFamily="var(--font-sora), 'Sora', sans-serif">Oct 7</text>
-              <text x="345" y="228" textAnchor="middle" fill={siteDark ? 'rgba(255,255,255,0.5)' : 'rgba(71,85,105,0.85)'} fontSize="11" fontFamily="var(--font-sora), 'Sora', sans-serif">Oct 14</text>
-              <text x="485" y="228" textAnchor="middle" fill={siteDark ? 'rgba(255,255,255,0.5)' : 'rgba(71,85,105,0.85)'} fontSize="11" fontFamily="var(--font-sora), 'Sora', sans-serif">Oct 21</text>
-              <text x="625" y="228" textAnchor="middle" fill={siteDark ? 'rgba(255,255,255,0.9)' : '#0f172a'} fontSize="11" fontWeight="500" fontFamily="var(--font-sora), 'Sora', sans-serif">Oct 30</text>
-            </svg>
-          </div>
+                  {series.map((pt, idx) => (
+                    <React.Fragment key={idx}>
+                      <circle cx={toX(idx)} cy={toYPrimary(folVals[idx])} r="3.5" fill="#be32ff" stroke="#ffffff" strokeWidth="1" />
+                      <circle cx={toX(idx)} cy={toYPrimary(reachVals[idx])} r="3.5" fill="#f43f5e" stroke="#ffffff" strokeWidth="1" />
+                      <circle cx={toX(idx)} cy={toYEng(engVals[idx])} r="3" fill="#00d2ff" stroke="#ffffff" strokeWidth="1" />
+                      <text
+                        x={toX(idx)}
+                        y="228"
+                        textAnchor="middle"
+                        fill={idx === lastIdx ? (siteDark ? 'rgba(255,255,255,0.9)' : '#0f172a') : (siteDark ? 'rgba(255,255,255,0.5)' : 'rgba(71,85,105,0.85)')}
+                        fontSize="11"
+                        fontWeight={idx === lastIdx ? '600' : '400'}
+                        fontFamily="var(--font-sora), 'Sora', sans-serif"
+                      >
+                        {pt.month || `M${idx + 1}`}
+                      </text>
+                    </React.Fragment>
+                  ))}
+
+                  <circle cx={lastX} cy={lastFolY} r="6.5" fill="#be32ff" stroke="#ffffff" strokeWidth="2.5" className="filter drop-shadow-[0_0_10px_#be32ff]" />
+                  <circle cx={lastX} cy={lastReachY} r="6" fill="#f43f5e" stroke="#ffffff" strokeWidth="2" className="filter drop-shadow-[0_0_8px_#f43f5e]" />
+                  <circle cx={lastX} cy={lastEngY} r="6" fill="#00d2ff" stroke="#ffffff" strokeWidth="2" className="filter drop-shadow-[0_0_8px_#00d2ff]" />
+                </svg>
+              </div>
+            );
+          })()}
         </div>
 
         {/* Right Column (4 cols): Top Performing Content Card */}
@@ -795,7 +724,7 @@ export default function InfluencerAnalyticsPage() {
                 </h2>
               </div>
               <Link
-                href="/influencer/content"
+                href="/influencer/portfolio"
                 className="text-xs font-medium text-[#be32ff] hover:text-[#d87aff] flex items-center gap-1 transition-colors shrink-0 whitespace-nowrap"
               >
                 <span>View All</span>
@@ -803,73 +732,63 @@ export default function InfluencerAnalyticsPage() {
               </Link>
             </div>
 
-            {/* Split Content: Video Thumbnail + Metrics Details */}
-            <div className="flex items-start gap-3">
-              
-              {/* Creator Festive Look Thumbnail */}
-              <div className="relative w-24 sm:w-28 aspect-[4/5] rounded-2xl overflow-hidden bg-black/40 shrink-0 border border-white/10 shadow-lg group cursor-pointer">
-                <img
-                  src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80"
-                  alt="Diwali Special Look"
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none" />
+            {topPortfolioItem ? (
+              <div className="flex items-start gap-3">
+                <div className="relative w-24 sm:w-28 aspect-[4/5] rounded-2xl overflow-hidden bg-black/40 shrink-0 border border-white/10 shadow-lg group">
+                  <img
+                    src={topPortfolioItem.media_url || topPortfolioItem.thumbnail_url || 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80'}
+                    alt={topPortfolioItem.title || 'Top Portfolio Item'}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none" />
+                  <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-md bg-black/60 backdrop-blur-md text-[10px] font-medium text-white flex items-center gap-1">
+                    <Eye className="w-3 h-3 text-neutral-300" />
+                    <span>{Number(topPortfolioItem.views_count || 0).toLocaleString('en-IN')}</span>
+                  </span>
+                </div>
 
-                {/* Centered Play Button */}
-                <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                  <div className="w-9 h-9 rounded-full bg-white/25 backdrop-blur-md flex items-center justify-center text-white shadow-lg group-hover:scale-110 transition-transform">
-                    <Play className="w-4 h-4 fill-white ml-0.5" />
+                <div className="min-w-0 space-y-2 flex-1">
+                  <div>
+                    <h3 className="text-sm font-medium text-white line-clamp-2 leading-snug">
+                      {topPortfolioItem.title || topPortfolioItem.caption || 'Featured Creator Work'}
+                    </h3>
+                    <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-medium border border-emerald-500/30">
+                      {topPortfolioItem.platform || 'Portfolio'}
+                    </span>
                   </div>
-                </div>
 
-                {/* Bottom View Count Badge */}
-                <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-md bg-black/60 backdrop-blur-md text-[10px] font-medium text-white flex items-center gap-1">
-                  <Eye className="w-3 h-3 text-neutral-300" />
-                  <span>125K</span>
-                </span>
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-neutral-300 pt-1">
+                    <span className="flex items-center gap-1">
+                      <Heart className="w-3.5 h-3.5 text-rose-400 fill-rose-400" />
+                      <span>{Number(topPortfolioItem.likes_count || 0).toLocaleString('en-IN')}</span>
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <MessageCircle className="w-3.5 h-3.5 text-[#38bdf8]" />
+                      <span>{Number(topPortfolioItem.comments_count || 0).toLocaleString('en-IN')}</span>
+                    </span>
+                  </div>
+
+                  <p className="text-[10px] text-neutral-400 pt-1">
+                    Synced from Portfolio
+                  </p>
+                </div>
               </div>
-
-              {/* Right Post Stats */}
-              <div className="min-w-0 space-y-2 flex-1">
-                <div>
-                  <h3 className="text-sm font-medium text-white line-clamp-2 leading-snug">
-                    Diwali Special Look ✨
-                  </h3>
-                  <span className="inline-block mt-1 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-medium border border-emerald-500/30">
-                    +32.5% Reach
-                  </span>
-                </div>
-
-                {/* Likes, Comments, Shares */}
-                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-neutral-300 pt-1">
-                  <span className="flex items-center gap-1">
-                    <Heart className="w-3.5 h-3.5 text-rose-400 fill-rose-400" />
-                    <span>12.5K</span>
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <MessageCircle className="w-3.5 h-3.5 text-[#38bdf8]" />
-                    <span>542</span>
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <Send className="w-3.5 h-3.5 text-purple-400" />
-                    <span>1.2K</span>
-                  </span>
-                </div>
-
-                <p className="text-[10px] text-neutral-400 pt-1">
-                  Published • 2 days ago
+            ) : (
+              <div className="py-6 text-center space-y-2 rounded-2xl bg-white/[0.02] border border-white/5 px-3">
+                <p className="text-xs font-medium text-neutral-200">No portfolio content uploaded yet</p>
+                <p className="text-[11px] text-neutral-400">
+                  Add portfolio posts or deliverables to track your top-performing work here.
                 </p>
               </div>
-
-            </div>
+            )}
           </div>
 
           {/* View Details Button */}
           <Link
-            href="/influencer/content"
+            href="/influencer/portfolio"
             className="w-full py-2 px-4 rounded-xl bg-white/5 hover:bg-white/10 border border-purple-500/30 text-xs font-medium text-white text-center flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
           >
-            <span>View Details</span>
+            <span>Open Portfolio</span>
             <ArrowRight className="w-3.5 h-3.5 text-[#be32ff]" />
           </Link>
 
@@ -889,75 +808,89 @@ export default function InfluencerAnalyticsPage() {
               <Users className="w-4 h-4 text-[#be32ff]" />
               <h2 className="text-sm font-medium text-white">Audience Insights</h2>
             </div>
-            <button type="button" className="text-xs font-medium text-[#be32ff] hover:text-[#d87aff] flex items-center gap-1 transition-colors">
+            <Link href="/influencer/profile" className="text-xs font-medium text-[#be32ff] hover:text-[#d87aff] flex items-center gap-1 transition-colors">
               <span>View Details</span>
               <ArrowRight className="w-3.5 h-3.5" />
-            </button>
+            </Link>
           </div>
 
-          <div className="flex items-center justify-between gap-4 pt-1">
-            {/* SVG Donut Chart */}
-            <div className="relative w-28 h-28 flex items-center justify-center shrink-0">
-              <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
-                {/* Background Track */}
-                <circle cx="50" cy="50" r="38" stroke={siteDark ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.08)'} strokeWidth="12" fill="none" />
-                {/* Male Segment (Cyan 32%) */}
-                <circle
-                  cx="50"
-                  cy="50"
-                  r="38"
-                  stroke="#00d2ff"
-                  strokeWidth="12"
-                  strokeDasharray="76.5 162"
-                  strokeDashoffset="-162.5"
-                  fill="none"
-                  strokeLinecap="round"
-                />
-                {/* Female Segment (Pink 68%) */}
-                <circle
-                  cx="50"
-                  cy="50"
-                  r="38"
-                  stroke="#f0449b"
-                  strokeWidth="12"
-                  strokeDasharray="162.5 76.5"
-                  strokeDashoffset="0"
-                  fill="none"
-                  strokeLinecap="round"
-                />
-              </svg>
-              {/* Donut Center Label */}
-              <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span className="text-base font-medium text-white leading-tight">68%</span>
-                <span className="text-[10px] text-neutral-400">Female</span>
-              </div>
-            </div>
+          {(() => {
+            const demog = analyticsData?.audience_insights?.demographics || {};
+            const hasVerified = Boolean(analyticsData?.audience_insights?.has_verified_metrics);
+            const femalePct = Number(demog.female ?? 0);
+            const malePct = Number(demog.male ?? 0);
+            const otherPct = Math.max(0, 100 - femalePct - malePct);
+            const circumference = 2 * Math.PI * 38; // ~238.76
+            const femaleArc = hasVerified ? (femalePct / 100) * circumference : 0;
+            const maleArc = hasVerified ? (malePct / 100) * circumference : 0;
+            return (
+              <div className="flex items-center justify-between gap-4 pt-1">
+                <div className="relative w-28 h-28 flex items-center justify-center shrink-0">
+                  <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="38" stroke={siteDark ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.08)'} strokeWidth="12" fill="none" />
+                    {hasVerified && maleArc > 0 && (
+                      <circle
+                        cx="50"
+                        cy="50"
+                        r="38"
+                        stroke="#00d2ff"
+                        strokeWidth="12"
+                        strokeDasharray={`${maleArc} ${circumference - maleArc}`}
+                        strokeDashoffset={-femaleArc}
+                        fill="none"
+                        strokeLinecap="round"
+                      />
+                    )}
+                    {hasVerified && femaleArc > 0 && (
+                      <circle
+                        cx="50"
+                        cy="50"
+                        r="38"
+                        stroke="#f0449b"
+                        strokeWidth="12"
+                        strokeDasharray={`${femaleArc} ${circumference - femaleArc}`}
+                        strokeDashoffset="0"
+                        fill="none"
+                        strokeLinecap="round"
+                      />
+                    )}
+                  </svg>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+                    <span className="text-base font-medium text-white leading-tight">
+                      {hasVerified ? `${femalePct}%` : '—'}
+                    </span>
+                    <span className="text-[10px] text-neutral-400">
+                      {hasVerified ? 'Female' : 'No Sync'}
+                    </span>
+                  </div>
+                </div>
 
-            {/* Legend Stats Table */}
-            <div className="space-y-2 flex-1 text-xs">
-              <div className="flex items-center justify-between">
-                <span className="flex items-center gap-1.5 text-neutral-300">
-                  <span className="w-2 h-2 rounded-full bg-[#f0449b]" />
-                  <span>Female</span>
-                </span>
-                <span className="font-medium text-white">68%</span>
+                <div className="space-y-2 flex-1 text-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="flex items-center gap-1.5 text-neutral-300">
+                      <span className="w-2 h-2 rounded-full bg-[#f0449b]" />
+                      <span>Female</span>
+                    </span>
+                    <span className="font-medium text-white">{hasVerified ? `${femalePct}%` : '—'}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="flex items-center gap-1.5 text-neutral-300">
+                      <span className="w-2 h-2 rounded-full bg-[#00d2ff]" />
+                      <span>Male</span>
+                    </span>
+                    <span className="font-medium text-white">{hasVerified ? `${malePct}%` : '—'}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="flex items-center gap-1.5 text-neutral-300">
+                      <span className="w-2 h-2 rounded-full bg-[#be32ff]" />
+                      <span>Others</span>
+                    </span>
+                    <span className="font-medium text-white">{hasVerified ? `${otherPct}%` : '—'}</span>
+                  </div>
+                </div>
               </div>
-              <div className="flex items-center justify-between">
-                <span className="flex items-center gap-1.5 text-neutral-300">
-                  <span className="w-2 h-2 rounded-full bg-[#00d2ff]" />
-                  <span>Male</span>
-                </span>
-                <span className="font-medium text-white">32%</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="flex items-center gap-1.5 text-neutral-300">
-                  <span className="w-2 h-2 rounded-full bg-[#be32ff]" />
-                  <span>Others</span>
-                </span>
-                <span className="font-medium text-white">0%</span>
-              </div>
-            </div>
-          </div>
+            );
+          })()}
         </div>
 
         {/* Card 2 (4 cols): Growth Summary */}
@@ -965,52 +898,48 @@ export default function InfluencerAnalyticsPage() {
           <div className="flex items-center justify-between pb-2 border-b border-white/5">
             <div className="flex items-center gap-2">
               <TrendingUp className="w-4 h-4 text-[#f0449b]" />
-              <h2 className="text-sm font-medium text-white">Growth Summary</h2>
+              <h2 className="text-sm font-medium text-white">Performance Summary</h2>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-2.5 pt-1">
-            {/* Followers Growth */}
             <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5 flex items-center gap-2.5 min-w-0">
               <div className="w-8 h-8 rounded-lg bg-purple-500/10 text-[#be32ff] flex items-center justify-center shrink-0">
                 <Users className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs sm:text-sm font-medium text-white leading-tight">+12.5%</p>
+                <p className="text-xs sm:text-sm font-medium text-white leading-tight">{totalFollowersVal.toLocaleString('en-IN')}</p>
                 <p className="text-[11px] text-neutral-400 truncate">Followers</p>
               </div>
             </div>
 
-            {/* Reach Growth */}
             <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5 flex items-center gap-2.5 min-w-0">
               <div className="w-8 h-8 rounded-lg bg-pink-500/10 text-pink-400 flex items-center justify-center shrink-0">
                 <Heart className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs sm:text-sm font-medium text-white leading-tight">+18.3%</p>
-                <p className="text-[11px] text-neutral-400 truncate">Reach</p>
+                <p className="text-xs sm:text-sm font-medium text-white leading-tight">{avgEngagementVal.toFixed(1)}%</p>
+                <p className="text-[11px] text-neutral-400 truncate">Engagement</p>
               </div>
             </div>
 
-            {/* Video Views Growth */}
             <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5 flex items-center gap-2.5 min-w-0">
               <div className="w-8 h-8 rounded-lg bg-cyan-500/10 text-cyan-400 flex items-center justify-center shrink-0">
-                <Play className="w-4 h-4 fill-cyan-400" />
+                <Eye className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs sm:text-sm font-medium text-white leading-tight">+20.1%</p>
-                <p className="text-[11px] text-neutral-400 truncate">Video Views</p>
+                <p className="text-xs sm:text-sm font-medium text-white leading-tight">{(profileViewsVal + Number(analyticsData?.portfolio_views ?? 0)).toLocaleString('en-IN')}</p>
+                <p className="text-[11px] text-neutral-400 truncate">Total Views</p>
               </div>
             </div>
 
-            {/* Engagement Growth */}
             <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5 flex items-center gap-2.5 min-w-0">
               <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0">
                 <Share2 className="w-4 h-4" />
               </div>
               <div className="min-w-0">
-                <p className="text-xs sm:text-sm font-medium text-white leading-tight">+15.7%</p>
-                <p className="text-[11px] text-neutral-400 truncate">Engagement</p>
+                <p className="text-xs sm:text-sm font-medium text-white leading-tight">{completedCollabsVal} / {completedCollabsVal + activeCollabsVal}</p>
+                <p className="text-[11px] text-neutral-400 truncate">Deals Done</p>
               </div>
             </div>
           </div>

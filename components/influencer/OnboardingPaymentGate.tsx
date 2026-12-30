@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   AlertCircle,
   CheckCircle2,
@@ -24,10 +24,64 @@ export function OnboardingPaymentGate({ onSuccess }: OnboardingPaymentGateProps)
   const [loading, setLoading] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [pendingOrderId, setPendingOrderId] = useState<string | null>(null);
+
+  const verifyOrder = async (orderId: string) => {
+    setLoading(true);
+    setError(null);
+    setStatusMessage("Verifying payment with server...");
+    try {
+      const verifyRes = await api.post("/api/v1/payments/cashfree/order/verify", {
+        order_id: orderId,
+      });
+
+      if (verifyRes.data?.status === "success") {
+        setStatusMessage("Payment verified! Unlocking your Creator Dashboard...");
+        setPendingOrderId(null);
+        onSuccess();
+      } else if (verifyRes.data?.status === "pending") {
+        setPendingOrderId(orderId);
+        setError(
+          "Payment is still pending confirmation. Please wait a moment and click Retry Verification."
+        );
+        setStatusMessage(null);
+      } else {
+        setPendingOrderId(null);
+        setError(
+          verifyRes.data?.message || "Payment verification failed. No amount was charged."
+        );
+        setStatusMessage(null);
+      }
+    } catch (err: any) {
+      if (err?.response?.status === 409) {
+        onSuccess();
+        return;
+      }
+      setError(
+        err?.response?.data?.detail ||
+          err?.message ||
+          "Unable to verify payment status."
+      );
+      setStatusMessage(null);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const returnedOrderId = params.get("order_id");
+    if (returnedOrderId) {
+      window.history.replaceState({}, document.title, window.location.pathname);
+      void verifyOrder(returnedOrderId);
+    }
+  }, []);
 
   const handlePayNow = async () => {
     setLoading(true);
     setError(null);
+    setPendingOrderId(null);
     setStatusMessage("Creating secure Cashfree order...");
     try {
       const returnUrl =
@@ -39,6 +93,7 @@ export function OnboardingPaymentGate({ onSuccess }: OnboardingPaymentGateProps)
         plan_id: "INFLUENCER_ONBOARDING",
         billing_cycle: "monthly",
         return_url: returnUrl,
+        preferred_method: selectedMethod,
       });
 
       const orderId = createRes.data?.order_id;
@@ -65,25 +120,7 @@ export function OnboardingPaymentGate({ onSuccess }: OnboardingPaymentGateProps)
         return;
       }
 
-      setStatusMessage("Verifying payment with server...");
-      const verifyRes = await api.post("/api/v1/payments/cashfree/order/verify", {
-        order_id: orderId,
-      });
-
-      if (verifyRes.data?.status === "success") {
-        setStatusMessage("Payment verified! Unlocking your Creator Dashboard...");
-        onSuccess();
-      } else if (verifyRes.data?.status === "pending") {
-        setError(
-          "Payment is still pending confirmation. Please wait a moment and click Retry Verification."
-        );
-        setStatusMessage(null);
-      } else {
-        setError(
-          verifyRes.data?.message || "Payment verification failed. No amount was charged."
-        );
-        setStatusMessage(null);
-      }
+      await verifyOrder(orderId);
     } catch (err: any) {
       if (err?.response?.status === 409) {
         onSuccess();
@@ -158,9 +195,21 @@ export function OnboardingPaymentGate({ onSuccess }: OnboardingPaymentGateProps)
         </div>
 
         {error && (
-          <div className="rounded-xl bg-rose-500/10 border border-rose-500/30 px-3.5 py-2.5 text-xs text-rose-200 flex items-start gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-            <span>{error}</span>
+          <div className="rounded-xl bg-rose-500/10 border border-rose-500/30 px-3.5 py-2.5 text-xs text-rose-200 flex items-start justify-between gap-2">
+            <div className="flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>{error}</span>
+            </div>
+            {pendingOrderId && (
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => void verifyOrder(pendingOrderId)}
+                className="shrink-0 px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-white font-semibold cursor-pointer"
+              >
+                Retry Verification
+              </button>
+            )}
           </div>
         )}
 

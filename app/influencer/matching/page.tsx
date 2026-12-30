@@ -294,10 +294,21 @@ export default function SmartBusinessMatchingPage() {
               <div>
                 <label className="block text-xs text-slate-300 mb-1">Proposed Budget (INR)</label>
                 <input
-                  type="number"
-                  min={0}
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
                   value={proposedBudget}
-                  onChange={(e) => setProposedBudget(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (
+                      !/^[0-9]$/.test(e.key) &&
+                      !['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab', 'Home', 'End'].includes(e.key) &&
+                      !e.ctrlKey && !e.metaKey
+                    ) {
+                      e.preventDefault();
+                    }
+                  }}
+                  onChange={(e) => setProposedBudget(e.target.value.replace(/[^0-9]/g, ''))}
+                  placeholder="Enter amount in ₹ (numbers only)"
                   className="w-full rounded-xl bg-white/5 border border-white/10 px-3 py-2 text-sm text-white focus:outline-none focus:border-[#be32ff]"
                 />
               </div>

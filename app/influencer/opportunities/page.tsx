@@ -110,6 +110,7 @@ export default function InfluencerOpportunitiesPage() {
   const [showSavedOnly, setShowSavedOnly] = useState(false);
   const [savingBizId, setSavingBizId] = useState<string | null>(null);
   const [saveFeedbackError, setSaveFeedbackError] = useState<string | null>(null);
+  const [failedLogos, setFailedLogos] = useState<Record<string, boolean>>({});
 
   // Business Profile Detail Modal
   const [selectedBusiness, setSelectedBusiness] = useState<RecommendedBusinessItem | null>(null);
@@ -318,6 +319,7 @@ export default function InfluencerOpportunitiesPage() {
     setSubmittingResponse(true);
     setResponseError(null);
     try {
+      let updatedConvId = req.conversation_id;
       if (req.source === "opportunity" && confirmModal.action !== "decline") {
         await influencerService.applyForOpportunity(req.id, {
           pitch_message:
@@ -326,10 +328,14 @@ export default function InfluencerOpportunitiesPage() {
           deliverables: req.deliverables,
         });
       } else {
-        await influencerService.respondToCollaborationRequest(req.id, confirmModal.action, {
+        const res = await influencerService.respondToCollaborationRequest(req.id, confirmModal.action, {
           message: responseNote.trim() || undefined,
           proposed_price: counterBudget ? Number(counterBudget) : undefined,
+          source: req.source,
         });
+        if (res.data?.conversation_id) {
+          updatedConvId = String(res.data.conversation_id);
+        }
       }
 
       const nextStatus =
@@ -341,15 +347,26 @@ export default function InfluencerOpportunitiesPage() {
 
       setIncomingRequests((prev) =>
         prev.map((item) =>
-          item.id === req.id ? { ...item, status: nextStatus, is_applied: true } : item
+          item.id === req.id
+            ? {
+                ...item,
+                status: nextStatus,
+                is_applied: true,
+                conversation_id: updatedConvId || item.conversation_id,
+              }
+            : item
         )
       );
-      setResponseSuccess(`Request updated (${nextStatus}).`);
-      await loadIncomingRequests();
+      setResponseSuccess(
+        confirmModal.action === "accept"
+          ? "Accepted! Brand notified and chat message sent."
+          : `Request updated (${nextStatus}).`
+      );
+      await loadIncomingRequests(false);
       setTimeout(() => {
         setConfirmModal({ open: false, request: null, action: "accept" });
         setResponseSuccess(null);
-      }, 900);
+      }, 700);
     } catch (err: unknown) {
       const detail = (err as { response?: { data?: { detail?: string } } })?.response?.data
         ?.detail;
@@ -442,7 +459,7 @@ export default function InfluencerOpportunitiesPage() {
               className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                 requestTab === "received"
                   ? "!bg-white !text-purple-700"
-                  : "!bg-slate-100 dark:!bg-white/10 !text-slate-700 dark:!text-neutral-200"
+                  : "!bg-slate-100 dark:!bg-purple-500/15 !text-slate-700 dark:!text-purple-300"
               }`}
             >
               {incomingRequests.length}
@@ -462,7 +479,7 @@ export default function InfluencerOpportunitiesPage() {
               className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                 requestTab === "sent"
                   ? "!bg-white !text-purple-700"
-                  : "!bg-slate-100 dark:!bg-white/10 !text-slate-700 dark:!text-neutral-200"
+                  : "!bg-slate-100 dark:!bg-purple-500/15 !text-slate-700 dark:!text-purple-300"
               }`}
             >
               {sentRequests.length}
@@ -571,7 +588,19 @@ export default function InfluencerOpportunitiesPage() {
             {incomingRequests.map((req) => {
               const logo = resolveLogoUrl(req.business_logo);
               const s = String(req.status || "pending").toLowerCase();
-              const alreadyResponded = ["accepted", "declined", "rejected", "cancelled"].includes(s);
+              const isAcceptedState = [
+                "accepted",
+                "in_progress",
+                "completed",
+                "agreement_pending",
+                "ready_for_signature",
+                "awaiting_admin_approval",
+                "hirer_signed",
+                "payment_pending",
+                "work_submitted",
+                "revision_requested",
+              ].includes(s);
+              const isClosedNegative = ["declined", "rejected", "cancelled"].includes(s);
 
               return (
                 <Card
@@ -581,11 +610,12 @@ export default function InfluencerOpportunitiesPage() {
                   <div className="space-y-3">
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-11 h-11 rounded-xl bg-white/5 border border-white/10 overflow-hidden flex items-center justify-center shrink-0">
-                          {logo ? (
+                        <div className="w-11 h-11 rounded-xl bg-gradient-to-tr from-[#be32ff]/20 to-[#ec4899]/20 border border-white/10 overflow-hidden flex items-center justify-center shrink-0">
+                          {logo && !failedLogos[`req-${req.id}`] ? (
                             <img
                               src={logo}
                               alt={req.business_name}
+                              onError={() => setFailedLogos((p) => ({ ...p, [`req-${req.id}`]: true }))}
                               className="w-full h-full object-cover"
                             />
                           ) : (
@@ -668,10 +698,48 @@ export default function InfluencerOpportunitiesPage() {
                     >
                       <Eye className="w-3.5 h-3.5 mr-1" /> View Details
                     </Button>
-                    {!alreadyResponded && (
+                    {isAcceptedState ? (
                       <>
                         <Button
                           size="sm"
+                          variant="outline"
+                          disabled
+                          aria-disabled="true"
+                          className="bg-emerald-500/15 border-emerald-500/40 text-emerald-300 text-xs h-8 cursor-not-allowed pointer-events-none disabled:opacity-100 font-semibold"
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5 mr-1" /> Accepted
+                        </Button>
+                        <Link
+                          href={
+                            req.conversation_id
+                              ? `/influencer/chats?convId=${encodeURIComponent(req.conversation_id)}`
+                              : `/influencer/chats?brand=${encodeURIComponent(req.business_name)}`
+                          }
+                        >
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="border-[#be32ff]/40 bg-[#be32ff]/15 hover:bg-[#be32ff]/25 text-purple-200 text-xs h-8"
+                          >
+                            <MessageSquare className="w-3.5 h-3.5 mr-1" /> Open Chat
+                          </Button>
+                        </Link>
+                      </>
+                    ) : isClosedNegative ? (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled
+                        aria-disabled="true"
+                        className="bg-red-500/15 border-red-500/40 text-red-300 text-xs h-8 cursor-not-allowed pointer-events-none disabled:opacity-100 font-semibold capitalize"
+                      >
+                        <XCircle className="w-3.5 h-3.5 mr-1" /> {s}
+                      </Button>
+                    ) : (
+                      <>
+                        <Button
+                          size="sm"
+                          disabled={submittingResponse && confirmModal.request?.id === req.id}
                           onClick={() => openResponseConfirm(req, "accept")}
                           className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs h-8"
                         >
@@ -680,6 +748,7 @@ export default function InfluencerOpportunitiesPage() {
                         <Button
                           size="sm"
                           variant="outline"
+                          disabled={submittingResponse && confirmModal.request?.id === req.id}
                           onClick={() => openResponseConfirm(req, "negotiate")}
                           className="border-purple-500/30 bg-purple-500/10 hover:bg-purple-500/20 text-purple-200 text-xs h-8"
                         >
@@ -688,6 +757,7 @@ export default function InfluencerOpportunitiesPage() {
                         <Button
                           size="sm"
                           variant="outline"
+                          disabled={submittingResponse && confirmModal.request?.id === req.id}
                           onClick={() => openResponseConfirm(req, "decline")}
                           className="border-red-500/30 bg-red-500/10 hover:bg-red-500/20 text-red-200 text-xs h-8"
                         >
@@ -842,10 +912,11 @@ export default function InfluencerOpportunitiesPage() {
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
                         <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-[#be32ff]/20 to-[#ec4899]/20 border border-white/10 overflow-hidden flex items-center justify-center shrink-0">
-                          {logo ? (
+                          {logo && !failedLogos[`biz-${bizId}`] ? (
                             <img
                               src={logo}
                               alt={biz.business_name}
+                              onError={() => setFailedLogos((p) => ({ ...p, [`biz-${bizId}`]: true }))}
                               className="w-full h-full object-cover"
                             />
                           ) : (
@@ -951,11 +1022,17 @@ export default function InfluencerOpportunitiesPage() {
             <>
               <DialogHeader>
                 <div className="flex items-center gap-3">
-                  <div className="w-14 h-14 rounded-2xl bg-white/5 border border-white/10 overflow-hidden flex items-center justify-center shrink-0">
-                    {resolveLogoUrl(selectedBusiness.logo_url) ? (
+                  <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-[#be32ff]/20 to-[#ec4899]/20 border border-white/10 overflow-hidden flex items-center justify-center shrink-0">
+                    {resolveLogoUrl(selectedBusiness.logo_url) && !failedLogos[`modal-${selectedBusiness.business_id || selectedBusiness.id}`] ? (
                       <img
                         src={resolveLogoUrl(selectedBusiness.logo_url)}
                         alt={selectedBusiness.business_name}
+                        onError={() =>
+                          setFailedLogos((p) => ({
+                            ...p,
+                            [`modal-${selectedBusiness.business_id || selectedBusiness.id}`]: true,
+                          }))
+                        }
                         className="w-full h-full object-cover"
                       />
                     ) : (
@@ -1203,11 +1280,21 @@ export default function InfluencerOpportunitiesPage() {
                   Counter Proposed Budget (₹)
                 </label>
                 <Input
-                  type="number"
-                  min={0}
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
                   value={counterBudget}
-                  onChange={(e) => setCounterBudget(e.target.value)}
-                  placeholder="Enter proposed amount"
+                  onKeyDown={(e) => {
+                    if (
+                      !/^[0-9]$/.test(e.key) &&
+                      !['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab', 'Home', 'End'].includes(e.key) &&
+                      !e.ctrlKey && !e.metaKey
+                    ) {
+                      e.preventDefault();
+                    }
+                  }}
+                  onChange={(e) => setCounterBudget(e.target.value.replace(/[^0-9]/g, ''))}
+                  placeholder="Enter proposed amount (numbers only)"
                   className="bg-slate-50 dark:bg-[#151724] border-slate-200 dark:border-white/10 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-neutral-500 text-xs"
                 />
               </div>
@@ -1273,17 +1360,22 @@ export default function InfluencerOpportunitiesPage() {
       >
         <DialogContent
           data-lenis-prevent
-          className="!bg-white dark:!bg-[#0e0f17] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white max-w-lg max-h-[90vh] overflow-y-auto overscroll-contain custom-scrollbar"
+          className="!bg-white dark:!bg-[#0e0f17] border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white max-w-lg max-h-[90vh] overflow-y-auto overscroll-contain custom-scrollbar p-6 rounded-2xl"
         >
           {sendBizTarget && (
             <>
-              <DialogHeader>
-                <DialogTitle className="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                  <Send className="w-4 h-4 text-[#be32ff]" />
-                  Send Collaboration Request
+              <DialogHeader className="space-y-1.5 pb-3 border-b border-slate-200 dark:border-white/10">
+                <DialogTitle className="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <span className="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#be32ff] to-[#ec4899] flex items-center justify-center shrink-0 shadow-sm">
+                    <Send className="w-4 h-4 !text-white" />
+                  </span>
+                  <span>Send Collaboration Request</span>
                 </DialogTitle>
-                <DialogDescription className="text-xs text-[#ea580c] dark:text-[#fc9a5d]">
-                  To {sendBizTarget.business_name} • {sendBizTarget.category}
+                <DialogDescription className="text-xs text-slate-600 dark:text-neutral-400 flex items-center gap-1.5 pl-10">
+                  <span>To</span>
+                  <span className="font-semibold text-slate-900 dark:text-white">{sendBizTarget.business_name}</span>
+                  <span>•</span>
+                  <span className="text-[#be32ff] font-medium">{sendBizTarget.category}</span>
                 </DialogDescription>
               </DialogHeader>
 
@@ -1300,31 +1392,31 @@ export default function InfluencerOpportunitiesPage() {
                 </div>
               )}
 
-              <div className="space-y-3 py-1 text-xs">
+              <div className="space-y-4 py-1 text-xs">
                 <div className="space-y-1.5">
                   <label className="font-semibold !text-slate-700 dark:!text-neutral-300 block">
-                    Collaboration Title *
+                    Collaboration Title <span className="text-rose-500 dark:text-rose-400">*</span>
                   </label>
                   <Input
                     value={sendTitle}
                     onChange={(e) => setSendTitle(e.target.value)}
                     placeholder="e.g., Festive Product Showcase Reel"
-                    className="bg-slate-50 dark:bg-[#151724] border-slate-200 dark:border-white/10 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-neutral-500 text-xs"
+                    className="h-10 rounded-xl bg-slate-50 dark:bg-[#151724] border-slate-200 dark:border-white/10 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-neutral-500 text-xs focus-visible:ring-2 focus-visible:ring-[#be32ff]/25 focus-visible:border-[#be32ff]"
                   />
                 </div>
                 <div className="space-y-1.5">
                   <label className="font-semibold !text-slate-700 dark:!text-neutral-300 block">
-                    Introduction &amp; Proposal *
+                    Introduction &amp; Proposal <span className="text-rose-500 dark:text-rose-400">*</span>
                   </label>
                   <textarea
                     rows={3}
                     value={sendMessage}
                     onChange={(e) => setSendMessage(e.target.value)}
                     placeholder="Introduce your audience, creative concept, and why you fit this brand..."
-                    className="w-full rounded-xl bg-slate-50 dark:bg-[#151724] border border-slate-200 dark:border-white/10 px-3 py-2 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-[#be32ff]/50"
+                    className="w-full rounded-xl bg-slate-50 dark:bg-[#151724] border border-slate-200 dark:border-white/10 px-3.5 py-2.5 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-neutral-500 focus:outline-none focus:ring-2 focus:ring-[#be32ff]/25 focus:border-[#be32ff] resize-none leading-relaxed"
                   />
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div className="space-y-1.5">
                     <label className="font-semibold !text-slate-700 dark:!text-neutral-300 block">
                       Collaboration Type
@@ -1332,7 +1424,7 @@ export default function InfluencerOpportunitiesPage() {
                     <select
                       value={sendCollabType}
                       onChange={(e) => setSendCollabType(e.target.value)}
-                      className="w-full bg-slate-50 dark:bg-[#151724] border border-slate-200 dark:border-white/10 rounded-md px-2.5 py-2 text-xs text-slate-900 dark:text-white"
+                      className="w-full h-10 bg-slate-50 dark:bg-[#151724] border border-slate-200 dark:border-white/10 rounded-xl px-3 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#be32ff]/25 focus:border-[#be32ff] cursor-pointer"
                     >
                       <option value="Paid">Paid</option>
                       <option value="Barter">Barter</option>
@@ -1343,24 +1435,37 @@ export default function InfluencerOpportunitiesPage() {
                     <label className="font-semibold !text-slate-700 dark:!text-neutral-300 block">
                       Proposed Budget (₹)
                     </label>
-                    <Input
-                      type="number"
-                      min={0}
-                      value={sendBudget}
-                      onChange={(e) => setSendBudget(e.target.value)}
-                      placeholder="e.g., 10000"
-                      className="bg-slate-50 dark:bg-[#151724] border-slate-200 dark:border-white/10 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-neutral-500 text-xs"
-                    />
+                    <div className="relative">
+                      <IndianRupee className="w-3.5 h-3.5 text-slate-500 dark:text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <Input
+                        type="text"
+                        inputMode="numeric"
+                        pattern="[0-9]*"
+                        value={sendBudget}
+                        onKeyDown={(e) => {
+                          if (
+                            !/^[0-9]$/.test(e.key) &&
+                            !['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab', 'Home', 'End'].includes(e.key) &&
+                            !e.ctrlKey && !e.metaKey
+                          ) {
+                            e.preventDefault();
+                          }
+                        }}
+                        onChange={(e) => setSendBudget(e.target.value.replace(/[^0-9]/g, ''))}
+                        placeholder="e.g., 10000"
+                        className="h-10 pl-8 rounded-xl bg-slate-50 dark:bg-[#151724] border-slate-200 dark:border-white/10 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-neutral-500 text-xs focus-visible:ring-2 focus-visible:ring-[#be32ff]/25 focus-visible:border-[#be32ff]"
+                      />
+                    </div>
                   </div>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div className="space-y-1.5">
                     <label className="font-semibold !text-slate-700 dark:!text-neutral-300 block">Deliverables</label>
                     <Input
                       value={sendDeliverables}
                       onChange={(e) => setSendDeliverables(e.target.value)}
-                      placeholder="Comma-separated deliverables"
-                      className="bg-slate-50 dark:bg-[#151724] border-slate-200 dark:border-white/10 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-neutral-500 text-xs"
+                      placeholder="1 Instagram Reel, 2 Stories"
+                      className="h-10 rounded-xl bg-slate-50 dark:bg-[#151724] border-slate-200 dark:border-white/10 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-neutral-500 text-xs focus-visible:ring-2 focus-visible:ring-[#be32ff]/25 focus-visible:border-[#be32ff]"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -1371,30 +1476,30 @@ export default function InfluencerOpportunitiesPage() {
                       value={sendTimeline}
                       onChange={(e) => setSendTimeline(e.target.value)}
                       placeholder="e.g., Next 2 weeks"
-                      className="bg-slate-50 dark:bg-[#151724] border-slate-200 dark:border-white/10 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-neutral-500 text-xs"
+                      className="h-10 rounded-xl bg-slate-50 dark:bg-[#151724] border-slate-200 dark:border-white/10 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-neutral-500 text-xs focus-visible:ring-2 focus-visible:ring-[#be32ff]/25 focus-visible:border-[#be32ff]"
                     />
                   </div>
                 </div>
                 <div className="space-y-1.5">
                   <label className="font-semibold !text-slate-700 dark:!text-neutral-300 block">
-                    Additional Requirements (Optional)
+                    Additional Requirements <span className="text-slate-500 dark:text-neutral-500 font-normal">(Optional)</span>
                   </label>
                   <Input
                     value={sendAdditional}
                     onChange={(e) => setSendAdditional(e.target.value)}
-                    placeholder="Any specific notes..."
-                    className="bg-slate-50 dark:bg-[#151724] border-slate-200 dark:border-white/10 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-neutral-500 text-xs"
+                    placeholder="Any specific notes, deliverables, or brand guidelines..."
+                    className="h-10 rounded-xl bg-slate-50 dark:bg-[#151724] border-slate-200 dark:border-white/10 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-neutral-500 text-xs focus-visible:ring-2 focus-visible:ring-[#be32ff]/25 focus-visible:border-[#be32ff]"
                   />
                 </div>
               </div>
 
-              <DialogFooter className="gap-2">
+              <DialogFooter className="pt-4 mt-1 border-t border-slate-200 dark:border-white/10 gap-2 sm:gap-2">
                 <Button
                   type="button"
                   variant="outline"
                   disabled={sendingBizReq}
                   onClick={() => setSendBizTarget(null)}
-                  className="border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-white/5 !text-slate-700 dark:!text-white hover:bg-slate-200 dark:hover:bg-white/10 text-xs cursor-pointer"
+                  className="h-10 px-5 rounded-xl border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-white/5 !text-slate-700 dark:!text-white hover:bg-slate-200 dark:hover:bg-white/10 text-xs cursor-pointer"
                 >
                   Cancel
                 </Button>
@@ -1448,13 +1553,13 @@ export default function InfluencerOpportunitiesPage() {
                       )?.response?.data?.detail;
                       setSendBizError(
                         detail ||
-                          "Unable to submit direct request (endpoint may be pending on backend)."
+                          "Unable to submit collaboration request right now."
                       );
                     } finally {
                       setSendingBizReq(false);
                     }
                   }}
-                  className="bg-gradient-to-r from-[#be32ff] to-[#ec4899] !text-white text-xs border-0 cursor-pointer"
+                  className="h-10 px-5 rounded-xl bg-gradient-to-r from-[#be32ff] to-[#ec4899] !text-white text-xs font-semibold border-0 shadow-md shadow-purple-500/20 cursor-pointer"
                 >
                   {sendingBizReq ? (
                     <>

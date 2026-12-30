@@ -1922,21 +1922,107 @@ html[data-site-theme="light"] body:has(.portal-shell) [role="dialog"]:not(.fixed
   border-color: #e2e8f0 !important;
 }
 
-html[data-site-theme="light"] body:has(.portal-shell) [role="dialog"]:not(.fixed.inset-0) .text-white,
-html[data-site-theme="light"] body:has(.portal-shell) [role="dialog"]:not(.fixed.inset-0) .text-slate-200,
-html[data-site-theme="light"] body:has(.portal-shell) [role="dialog"]:not(.fixed.inset-0) .text-neutral-200 {
+html[data-site-theme="light"] body:has(.portal-shell) [role="dialog"]:not(.fixed.inset-0) :is(
+  [class*="bg-[#0"]:not([class*="bg-[#0A66C2]"]):not([class*="bg-[#00d2ff]"]):not([class*="bg-[#06b6d4]"]),
+  [class*="bg-[#1"]:not([class*="bg-[#10b981]"]):not([class*="bg-[#1877F2]"]),
+  [class*="bg-[#2"]:not([class*="bg-[#25D366]"]),
+  [class*="bg-zinc-9"],
+  [class*="bg-slate-9"],
+  [class*="bg-neutral-9"]
+):not(button):not(a):not(.chat-bubble-outgoing) {
+  background-color: #f8fafc !important;
+  background-image: none !important;
+  border-color: #e2e8f0 !important;
+}
+
+html[data-site-theme="light"] body:has(.portal-shell) [role="dialog"]:not(.fixed.inset-0) :is(
+  .bg-white\/\[0\.01\],
+  .bg-white\/\[0\.02\],
+  .bg-white\/\[0\.03\],
+  .bg-white\/\[0\.04\],
+  .bg-white\/\[0\.05\],
+  .bg-white\/\[0\.06\],
+  .bg-white\/5,
+  .bg-white\/10
+):not(button):not(a) {
+  background-color: rgba(15, 23, 42, 0.04) !important;
+  border-color: #e2e8f0 !important;
+}
+
+html[data-site-theme="light"] body:has(.portal-shell) [role="dialog"]:not(.fixed.inset-0) :is(button, a):is(.bg-white\/5, .bg-white\/10, .bg-white\/\[0\.04\]):not([class*="bg-gradient-"]) {
+  background-color: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
   color: #0f172a !important;
 }
 
-html[data-site-theme="light"] body:has(.portal-shell) [role="dialog"]:not(.fixed.inset-0) .text-slate-400,
-html[data-site-theme="light"] body:has(.portal-shell) [role="dialog"]:not(.fixed.inset-0) .text-neutral-400 {
+html[data-site-theme="light"] body:has(.portal-shell) [role="dialog"]:not(.fixed.inset-0) :is(
+  .border-white\/5,
+  .border-white\/10,
+  .border-white\/15,
+  .border-white\/20,
+  .border-zinc-800
+) {
+  border-color: #e2e8f0 !important;
+}
+
+html[data-site-theme="light"] body:has(.portal-shell) [role="dialog"]:not(.fixed.inset-0) :is(
+  .text-white,
+  [class*="text-white/"],
+  .text-slate-100,
+  .text-slate-200,
+  .text-neutral-100,
+  .text-neutral-200
+) {
+  color: #0f172a !important;
+}
+
+html[data-site-theme="light"] body:has(.portal-shell) [role="dialog"]:not(.fixed.inset-0) :is(.text-slate-300, .text-neutral-300) {
+  color: #334155 !important;
+}
+
+html[data-site-theme="light"] body:has(.portal-shell) [role="dialog"]:not(.fixed.inset-0) :is(.text-slate-400, .text-neutral-400, .text-slate-500, .text-neutral-500) {
   color: #475569 !important;
+}
+
+html[data-site-theme="light"] body:has(.portal-shell) [role="dialog"]:not(.fixed.inset-0) :is(.text-purple-200, .text-purple-300, .text-indigo-200, .text-indigo-300) {
+  color: #6d28d9 !important;
+}
+
+html[data-site-theme="light"] body:has(.portal-shell) [role="dialog"]:not(.fixed.inset-0) :is(.text-amber-200, .text-amber-300, .text-amber-400) {
+  color: #b45309 !important;
+}
+
+html[data-site-theme="light"] body:has(.portal-shell) [role="dialog"]:not(.fixed.inset-0) :is(.text-emerald-200, .text-emerald-300, .text-emerald-400) {
+  color: #059669 !important;
+}
+
+html[data-site-theme="light"] body:has(.portal-shell) [role="dialog"]:not(.fixed.inset-0) :is(
+  button[class*="bg-gradient-"],
+  a[class*="bg-gradient-"],
+  button[class*="from-[#"],
+  button[class*="from-emerald-"],
+  button[class*="from-indigo-"],
+  button[class*="from-purple-"],
+  button.bg-\[\#be32ff\],
+  .chat-bubble-outgoing
+),
+html[data-site-theme="light"] body:has(.portal-shell) [role="dialog"]:not(.fixed.inset-0) :is(
+  button[class*="bg-gradient-"],
+  a[class*="bg-gradient-"],
+  button[class*="from-[#"],
+  button[class*="from-emerald-"],
+  button[class*="from-indigo-"],
+  button[class*="from-purple-"],
+  button.bg-\[\#be32ff\],
+  .chat-bubble-outgoing
+) :is(.text-white, [class*="text-white/"], span, svg, p, div) {
+  color: #ffffff !important;
 }
 
 html[data-site-theme="light"] body:has(.portal-shell) [role="dialog"]:not(.fixed.inset-0) input:not([type="checkbox"]):not([type="radio"]),
 html[data-site-theme="light"] body:has(.portal-shell) [role="dialog"]:not(.fixed.inset-0) textarea,
 html[data-site-theme="light"] body:has(.portal-shell) [role="dialog"]:not(.fixed.inset-0) select {
-  background-color: #f8fafc !important;
+  background-color: #ffffff !important;
   color: #0f172a !important;
   border-color: #cbd5e1 !important;
 }
@@ -2231,4 +2317,145 @@ html[data-site-theme="dark"] .skeleton-shimmer {
     rgba(255, 255, 255, 0.05) 100%
   );
   background-size: 200% 100%;
+}
+
+/* Native <progress> styling for Reel Generation Progress */
+progress.reel-progress-bar {
+  appearance: none;
+  border: 0 solid;
+  overflow: clip;
+  border-radius: 9999px;
+  background: rgba(139, 92, 246, 0.14);
+  box-shadow: inset 0 1px 2px rgb(15 23 42 / 0.08);
+}
+
+html[data-site-theme="dark"] progress.reel-progress-bar,
+html.dark progress.reel-progress-bar {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+progress.reel-progress-bar::-webkit-progress-bar {
+  background: transparent;
+}
+
+progress.reel-progress-bar::-webkit-progress-value {
+  background: linear-gradient(90deg, #8b5cf6 0%, #c026d3 55%, #ec4899 100%);
+  border-radius: 9999px;
+  transition: inline-size 0.4s ease-out;
+}
+
+progress.reel-progress-bar::-moz-progress-bar {
+  background: linear-gradient(90deg, #8b5cf6 0%, #c026d3 55%, #ec4899 100%);
+  border-radius: 9999px;
+  transition: inline-size 0.4s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  progress.reel-progress-bar::-webkit-progress-value {
+    transition: none;
+  }
+  progress.reel-progress-bar::-moz-progress-bar {
+    transition: none;
+  }
+}
+
+@property --arc-start {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@property --arc-end {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@property --progress-dash-animation {
+  syntax: "*";
+  inherits: false;
+  initial-value: , progress-dash 3s ease-in-out infinite;
+}
+
+progress.loading-spinner:indeterminate::-webkit-progress-bar,
+progress.loading-spinner:indeterminate::-webkit-progress-value,
+progress.loading-spinner:indeterminate::-moz-progress-bar {
+  display: none;
+  background: none;
+}
+
+progress.loading-spinner:indeterminate {
+  --_from: calc(90deg + var(--arc-start, 0deg));
+  --_to: calc(90deg + var(--arc-end, 158deg));
+  --size: 36px;
+  --thickness: 3px;
+  --spinner-color: #a855f7;
+  --track-color: rgba(255, 255, 255, 0.2);
+  --_used-spinner-duration: 1.4s;
+
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  appearance: none;
+  background: conic-gradient(
+      from var(--_from),
+      var(--spinner-color) calc(var(--_to) - var(--_from)),
+      transparent 0
+    )
+    var(--track-color);
+  animation:
+    progress-spin var(--_used-spinner-duration) linear infinite
+    var(--progress-dash-animation, );
+
+  @supports (background-clip: border-area) {
+    background-clip: border-area;
+    border: var(--thickness) solid transparent;
+    background-origin: border-box;
+  }
+
+  @supports not (background-clip: border-area) {
+    --clip-boundary: calc(100% - var(--thickness));
+    mask-image: radial-gradient(
+      farthest-side,
+      transparent var(--clip-boundary),
+      black var(--clip-boundary)
+    );
+    border: 0;
+  }
+
+  @media (forced-colors: active) {
+    forced-color-adjust: none;
+    --spinner-color: CanvasText;
+    --track-color: Canvas;
+  }
+}
+
+@keyframes progress-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@keyframes progress-dash {
+  from {
+    --arc-start: 0deg;
+    --arc-end: 3deg;
+  }
+  50% {
+    --arc-start: 100deg;
+    --arc-end: 358deg;
+  }
+  to {
+    --arc-start: 360deg;
+    --arc-end: 363deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  progress.loading-spinner:indeterminate {
+    --_used-spinner-duration: 6s;
+    --progress-dash-animation: ;
+    --arc-end: 158deg;
+  }
 }

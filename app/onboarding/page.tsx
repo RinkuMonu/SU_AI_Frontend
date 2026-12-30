@@ -80,6 +80,7 @@ import {
   BACKEND_TO_PRESENCE_MAP,
 } from "@/services/onboarding.service";
 import { authService } from "@/services/auth.service";
+import { normalizeRole } from "@/lib/role-routing";
 import influencerService from "@/services/influencer.service";
 import { aiService, WebsiteAnalysisData } from "@/services/ai.service";
 import { getBrandKit, updateBrandKit, uploadBrandLogo } from "@/services/brand.service";
@@ -361,7 +362,12 @@ export default function OnboardingPage() {
 
   useEffect(() => {
     if (!user) return;
-    if (user.role === "influencer") {
+    const normRole = normalizeRole(user.role);
+    if (!normRole) {
+      router.replace("/select-role");
+      return;
+    }
+    if (normRole === "influencer") {
       router.replace("/onboarding/influencer");
       return;
     }

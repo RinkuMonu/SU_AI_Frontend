@@ -39,6 +39,10 @@ export type Subscription = {
   status: string;
   credits_remaining: number;
   credits_total?: number;
+  credit_costs?: {
+    ai_post?: number;
+    ai_reel?: number;
+  };
   usage: SubscriptionUsage;
   plan_details?: PlanConfig;
   current_period_end?: string;

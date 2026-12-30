@@ -55,14 +55,15 @@ export async function generatePortfolioPdf(data: PortfolioPdfData): Promise<void
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(18);
   doc.setTextColor(255, 255, 255);
-  doc.text(data.fullName || 'Sejal Sharma', marginX + 8, 33);
+  doc.text(data.fullName || 'Creator', marginX + 8, 33);
 
   // Subtitle / Bio info
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9.5);
   doc.setTextColor(203, 213, 225); // neutral-300
-  const cleanUser = (data.username || 'sejal').replace(/^@/, '');
-  doc.text(`Fashion & Lifestyle Creator  |  @${cleanUser}  |  ${data.location || 'India'}  |  250K+ Community`, marginX + 8, 41);
+  const cleanUser = (data.username || 'creator').replace(/^@/, '');
+  const categoryLabel = data.category || 'Content Creator';
+  doc.text(`${categoryLabel}  |  @${cleanUser}  |  ${data.location || 'India'}`, marginX + 8, 41);
 
   // Verified Creator Pill Badge
   doc.setFillColor(16, 185, 129); // emerald-500
@@ -76,7 +77,7 @@ export async function generatePortfolioPdf(data: PortfolioPdfData): Promise<void
   doc.setFontSize(7.5);
   doc.setFont('helvetica', 'normal');
   doc.setTextColor(190, 50, 255);
-  doc.text('Niches: Fashion  •  Beauty  •  Lifestyle  •  Travel  •  Self Care', marginX + 8, 50);
+  doc.text(`Niche: ${categoryLabel}`, marginX + 8, 50);
 
   // ----------------------------------------------------
   // 4 Top Stats Cards Grid (y = 61)
@@ -86,12 +87,23 @@ export async function generatePortfolioPdf(data: PortfolioPdfData): Promise<void
   const cardGap = 4;
   const startY = 61;
 
-  const cardAccents = [
-    { top: [190, 50, 255], border: [88, 28, 135], label: 'Total Followers', value: '85.4K', growth: '+12% vs last month' },
-    { top: [240, 68, 155], border: [157, 23, 77], label: 'Avg Engagement', value: '4.82%', growth: '+2.3% platform avg' },
-    { top: [0, 210, 255], border: [14, 116, 144], label: 'Monthly Reach', value: '320K', growth: '+84% organic' },
-    { top: [245, 158, 11], border: [180, 83, 9], label: 'Completed Deals', value: '28', growth: '100% 5-star rating' },
+  const paletteList = [
+    { top: [190, 50, 255], border: [88, 28, 135] },
+    { top: [240, 68, 155], border: [157, 23, 77] },
+    { top: [0, 210, 255], border: [14, 116, 144] },
+    { top: [245, 158, 11], border: [180, 83, 9] },
   ];
+  const cardAccents = (data.statCards?.length ? data.statCards.slice(0, 4) : [
+    { label: 'Total Followers', value: '0', growth: 'Synced from profile' },
+    { label: 'Avg Engagement', value: '0%', growth: 'Live rate' },
+    { label: 'Total Reach', value: '0', growth: 'Account reach' },
+    { label: 'Completed Deals', value: '0', growth: 'Campaigns completed' },
+  ]).map((c, idx) => ({
+    ...paletteList[idx % paletteList.length],
+    label: c.label,
+    value: c.value,
+    growth: c.growth,
+  }));
 
   cardAccents.forEach((item, idx) => {
     const cardX = marginX + idx * (cardW + cardGap);
@@ -234,11 +246,9 @@ export async function generatePortfolioPdf(data: PortfolioPdfData): Promise<void
   doc.setTextColor(255, 255, 255);
   doc.text('Verified Platform Achievements', rightX + 5, midY + 8);
 
-  const achievementsList = [
-    { title: 'Top Creator 2025', desc: 'Ranked in top 1% fashion influencers in India' },
-    { title: '100K+ Community Milestone', desc: 'Verified omni-channel high-trust following' },
-    { title: 'Top Performer Q3 2025', desc: '100% on-time deliverable rate & 5-star brand score' },
-  ];
+  const achievementsList = (data.achievements?.length ? data.achievements : [
+    { title: 'Verified Creator', subtitle: 'DhandaGrow AI Profile' },
+  ]).slice(0, 3).map((a) => ({ title: a.title, desc: a.subtitle }));
 
   achievementsList.forEach((ach, idx) => {
     const aY = midY + 16 + idx * 9;
@@ -266,19 +276,19 @@ export async function generatePortfolioPdf(data: PortfolioPdfData): Promise<void
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(9.5);
   doc.setTextColor(255, 255, 255);
-  doc.text('Recent Featured Content & Brand Deliverables', marginX + 6, postsY + 8);
+  doc.text('Recent Featured Content & Portfolio Deliverables', marginX + 6, postsY + 8);
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(7);
   doc.setTextColor(161, 161, 170);
-  doc.text('Audience engagement metrics verified by SevenUnique AI analytics engine', marginX + 6, postsY + 13);
+  doc.text('Creator deliverables & portfolio showcase from DhandaGrow AI', marginX + 6, postsY + 13);
 
-  const postsList = [
-    { title: 'Aesthetic Linen & Denim Edit', likes: '12.5K Likes', comments: '842 Comments', format: 'Instagram Reel' },
-    { title: 'Botanical Radiance Skincare Routine', likes: '18.7K Likes', comments: '1.1K Comments', format: 'Dedicated Video' },
-    { title: 'Parisian Trench Lookbook Edit', likes: '22.3K Likes', comments: '1.4K Comments', format: 'Carousel Post' },
-    { title: 'Heritage Travel Diaries: Seville', likes: '15.8K Likes', comments: '921 Comments', format: 'Reel + Story Set' },
-  ];
+  const postsList = (data.recentPosts || []).slice(0, 4).map((p) => ({
+    title: p.title,
+    likes: p.likes ? `${p.likes} Likes` : 'Featured',
+    comments: p.comments ? `${p.comments} Comments` : 'Portfolio',
+    format: data.category || 'Creator Content',
+  }));
 
   const postCardW = (pageWidth - marginX * 2 - 18) / 4;
   postsList.forEach((post, idx) => {

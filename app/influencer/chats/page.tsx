@@ -44,208 +44,6 @@ import influencerService, { InfluencerProfile } from '@/services/influencer.serv
 
 type FilterCategory = 'all' | 'brands' | 'collaborations' | 'unread';
 
-const DEFAULT_INFLUENCER_CONVERSATIONS: ChatConversation[] = [
-  {
-    id: 'conv-myntra',
-    business_user_id: 'biz-myntra',
-    creator_user_id: 'influencer',
-    business_id: 'biz-myntra',
-    business_name: 'Myntra',
-    business_logo: 'https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=200&q=80',
-    business_category: 'Fashion & Apparel',
-    is_verified: true,
-    is_online: true,
-    last_message: "Hi Sejal! We'd like to collaborate for our upcoming fashion campaign...",
-    last_message_at: '10:24 AM',
-    unread_count: 2,
-    campaign_id: 'camp-myntra-1',
-    campaign_name: 'Myntra Summer Fashion Reel Collab',
-    campaign_budget: 25000,
-    campaign_deliverables: ['1 Instagram Reel (60s)', '2 Story Slides with Sticker Link'],
-    campaign_status: 'In Progress',
-    category: 'collaborations',
-  },
-  {
-    id: 'conv-nykaa',
-    business_user_id: 'biz-nykaa',
-    creator_user_id: 'influencer',
-    business_id: 'biz-nykaa',
-    business_name: 'Nykaa',
-    business_logo: 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=200&q=80',
-    business_category: 'Beauty & Skincare',
-    is_verified: true,
-    is_online: true,
-    last_message: 'Please share your media kit and availability for next week.',
-    last_message_at: 'Yesterday',
-    unread_count: 1,
-    campaign_id: 'camp-nykaa-2',
-    campaign_name: 'Nykaa Festive Glow Product Review',
-    campaign_budget: 20000,
-    campaign_deliverables: ['1 Detailed Review Video', 'High-Res Product Photos'],
-    campaign_status: 'Pending Submission',
-    category: 'brands',
-  },
-  {
-    id: 'conv-zara',
-    business_user_id: 'biz-zara',
-    creator_user_id: 'influencer',
-    business_id: 'biz-zara',
-    business_name: 'ZARA',
-    business_logo: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=200&q=80',
-    business_category: 'Luxury & Lifestyle',
-    is_verified: true,
-    is_online: false,
-    last_message: 'Your deliverables have been received. Thanks for the great content!',
-    last_message_at: 'Oct 28',
-    unread_count: 0,
-    campaign_id: 'camp-zara-3',
-    campaign_name: 'ZARA Urban Lifestyle Autumn Shoot',
-    campaign_budget: 35000,
-    campaign_deliverables: ['1 Outfit Styling Reel', '3 Feed Carousel Posts'],
-    campaign_status: 'Completed',
-    category: 'collaborations',
-  },
-  {
-    id: 'conv-mamaearth',
-    business_user_id: 'biz-mamaearth',
-    creator_user_id: 'influencer',
-    business_id: 'biz-mamaearth',
-    business_name: 'Mamaearth',
-    business_logo: 'https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=200&q=80',
-    business_category: 'Natural Skincare',
-    is_verified: false,
-    is_online: false,
-    last_message: 'Are you interested in our new skincare campaign?',
-    last_message_at: 'Oct 25',
-    unread_count: 0,
-    campaign_id: 'camp-mamaearth-4',
-    campaign_name: 'Organic Vitamin C Serum Launch',
-    campaign_budget: 18000,
-    campaign_deliverables: ['1 Unboxing Reel', '1 Story Tag'],
-    campaign_status: 'Offer Received',
-    category: 'brands',
-  },
-];
-
-const DEFAULT_INFLUENCER_MESSAGES: Record<string, ChatMessageItem[]> = {
-  'conv-myntra': [
-    {
-      id: 'm1',
-      conversation_id: 'conv-myntra',
-      sender_id: 'biz-myntra',
-      sender_name: 'Myntra Brand Team',
-      sender_role: 'business',
-      text: "Hi Sejal! We'd like to collaborate for our upcoming summer fashion collection. Are you interested?",
-      created_at: '10:24 AM',
-      read: true,
-      status: 'read',
-    },
-    {
-      id: 'm2',
-      conversation_id: 'conv-myntra',
-      sender_id: 'influencer',
-      sender_name: 'Sejal Gupta',
-      sender_role: 'influencer',
-      text: "Hi! Yes, I'm interested. Please share the campaign brief and deliverables.",
-      created_at: '10:32 AM',
-      read: true,
-      status: 'read',
-    },
-    {
-      id: 'm3',
-      conversation_id: 'conv-myntra',
-      sender_id: 'biz-myntra',
-      sender_name: 'Myntra Brand Team',
-      sender_role: 'business',
-      text: 'Awesome! Here is the campaign brief for the summer reel. Deliverables are 1 reel & 2 stories.',
-      attachments: [
-        {
-          id: 'att-1',
-          name: 'Myntra_Summer2026_Brief.pdf',
-          url: '#',
-          type: 'campaign_brief',
-          size: '1.4 MB',
-        },
-      ],
-      created_at: '10:34 AM',
-      read: false,
-      status: 'delivered',
-    },
-    {
-      id: 'm4',
-      conversation_id: 'conv-myntra',
-      sender_id: 'biz-myntra',
-      sender_name: 'Myntra Brand Team',
-      sender_role: 'business',
-      text: 'Let us know if the proposed budget of ₹25,000 works for you!',
-      created_at: '10:35 AM',
-      read: false,
-      status: 'delivered',
-    },
-  ],
-  'conv-nykaa': [
-    {
-      id: 'n1',
-      conversation_id: 'conv-nykaa',
-      sender_id: 'biz-nykaa',
-      sender_name: 'Nykaa Partnerships',
-      sender_role: 'business',
-      text: 'Hey! We loved your recent skincare reel and would love to send over our new Festive Glow Kit.',
-      created_at: 'Yesterday',
-      read: true,
-      status: 'read',
-    },
-    {
-      id: 'n2',
-      conversation_id: 'conv-nykaa',
-      sender_id: 'biz-nykaa',
-      sender_name: 'Nykaa Partnerships',
-      sender_role: 'business',
-      text: 'Please share your media kit and availability for next week.',
-      created_at: 'Yesterday',
-      read: false,
-      status: 'delivered',
-    },
-  ],
-  'conv-zara': [
-    {
-      id: 'z1',
-      conversation_id: 'conv-zara',
-      sender_id: 'influencer',
-      sender_name: 'Sejal Gupta',
-      sender_role: 'influencer',
-      text: 'Hi ZARA team, I have uploaded the final high-res outfit shoot reel and carousel photos for approval.',
-      created_at: 'Oct 27',
-      read: true,
-      status: 'read',
-    },
-    {
-      id: 'z2',
-      conversation_id: 'conv-zara',
-      sender_id: 'biz-zara',
-      sender_name: 'ZARA Brand Lead',
-      sender_role: 'business',
-      text: 'Your deliverables have been received. Thanks for the great content!',
-      created_at: 'Oct 28',
-      read: true,
-      status: 'read',
-    },
-  ],
-  'conv-mamaearth': [
-    {
-      id: 'me1',
-      conversation_id: 'conv-mamaearth',
-      sender_id: 'biz-mamaearth',
-      sender_name: 'Mamaearth Outreach',
-      sender_role: 'business',
-      text: 'Are you interested in our new skincare campaign? Budget is ₹18,000.',
-      created_at: 'Oct 25',
-      read: true,
-      status: 'read',
-    },
-  ],
-};
-
 function InfluencerChatsContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -277,18 +75,12 @@ function InfluencerChatsContent() {
 
   // Call modal states
   const [showCallModal, setShowCallModal] = useState(false);
-  const [callStatus, setCallStatus] = useState<'ringing' | 'connected' | 'ended'>('ringing');
-  const [callDuration, setCallDuration] = useState(0);
-  const [isCallMuted, setIsCallMuted] = useState(false);
-  const [isSpeakerOn, setIsSpeakerOn] = useState(false);
-
   // Three-dots more menu states
   const [showMoreMenu, setShowMoreMenu] = useState(false);
   const [isMutedNotifications, setIsMutedNotifications] = useState(false);
   const [showBrandInfoModal, setShowBrandInfoModal] = useState(false);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const localDemoMessagesRef = useRef<Record<string, ChatMessageItem[]>>({ ...DEFAULT_INFLUENCER_MESSAGES });
   const chatInputRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const emojiPickerRef = useRef<HTMLDivElement>(null);
@@ -344,45 +136,6 @@ function InfluencerChatsContent() {
     };
   }, [showMoreMenu]);
 
-  // Handle call timer and ringing state
-  useEffect(() => {
-    let ringingTimer: NodeJS.Timeout;
-
-    if (showCallModal) {
-      setCallStatus('ringing');
-      setCallDuration(0);
-      setIsCallMuted(false);
-      setIsSpeakerOn(false);
-
-      ringingTimer = setTimeout(() => {
-        setCallStatus('connected');
-      }, 2400);
-    } else {
-      setCallStatus('ended');
-      setCallDuration(0);
-    }
-
-    return () => {
-      clearTimeout(ringingTimer);
-    };
-  }, [showCallModal]);
-
-  useEffect(() => {
-    let interval: NodeJS.Timeout;
-    if (showCallModal && callStatus === 'connected') {
-      interval = setInterval(() => {
-        setCallDuration((prev) => prev + 1);
-      }, 1000);
-    }
-    return () => clearInterval(interval);
-  }, [showCallModal, callStatus]);
-
-  const formatCallTime = (seconds: number) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-  };
-
   // Load profile and conversations on mount
   useEffect(() => {
     let isMounted = true;
@@ -401,7 +154,7 @@ function InfluencerChatsContent() {
           setCreatorProfile(profRes.data);
         }
 
-        const effectiveConvs = loadedConvs.length > 0 ? loadedConvs : DEFAULT_INFLUENCER_CONVERSATIONS;
+        const effectiveConvs = loadedConvs;
         setConversations(effectiveConvs);
 
         // Check if query params specify a conversation
@@ -428,36 +181,50 @@ function InfluencerChatsContent() {
     }
 
     loadInitial();
-    return () => { isMounted = false; };
+    const listPoll = window.setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      chatService.getConversations(userId).then((list) => {
+        if (isMounted) setConversations(list);
+      }).catch(() => {});
+    }, 4000);
+    const handleFocusRefresh = () => {
+      chatService.getConversations(userId).then((list) => {
+        if (isMounted) setConversations(list);
+      }).catch(() => {});
+    };
+    if (typeof window !== 'undefined') {
+      window.addEventListener('focus', handleFocusRefresh);
+      document.addEventListener('visibilitychange', handleFocusRefresh);
+    }
+    return () => {
+      isMounted = false;
+      window.clearInterval(listPoll);
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('focus', handleFocusRefresh);
+        document.removeEventListener('visibilitychange', handleFocusRefresh);
+      }
+    };
   }, [userId, searchParams]);
 
-  // Load messages whenever active conversation changes
+  // Load messages + live WebSocket + fast fallback polling whenever active conversation changes
   useEffect(() => {
     if (!activeConvId) return;
 
     let isMounted = true;
-    async function loadThread() {
-      setChatError(null);
-      if (activeConvId && activeConvId in localDemoMessagesRef.current) {
-        const demoMsgs = localDemoMessagesRef.current[activeConvId] || [];
-        if (isMounted) {
-          setMessages(demoMsgs);
-          setConversations(prev => prev.map(c => c.id === activeConvId ? { ...c, unread_count: 0 } : c));
-        }
-        return;
-      }
+    let ws: WebSocket | null = null;
+
+    async function loadThread(silent = false) {
+      if (!silent) setChatError(null);
 
       try {
         const msgs = await chatService.getMessages(activeConvId!, userId);
         if (isMounted) {
           setMessages(msgs);
-          // Mark conversation as read
           await chatService.markConversationAsRead(activeConvId!, userId).catch(() => {});
-          // Update local unread counter in list
           setConversations(prev => prev.map(c => c.id === activeConvId ? { ...c, unread_count: 0 } : c));
         }
       } catch (err: unknown) {
-        if (!isMounted) return;
+        if (!isMounted || silent) return;
         const status = (err as { response?: { status?: number } })?.response?.status;
         setChatError(
           status === 403
@@ -468,8 +235,60 @@ function InfluencerChatsContent() {
       }
     }
 
-    loadThread();
-    return () => { isMounted = false; };
+    void loadThread(false);
+
+    const token = chatService.getAuthTokenForWs();
+    if (token && typeof WebSocket !== 'undefined') {
+      try {
+        ws = new WebSocket(chatService.getConversationWebSocketUrl(activeConvId, token));
+        ws.onmessage = (ev) => {
+          try {
+            const payload = JSON.parse(ev.data || '{}');
+            if (payload?.event === 'new_message' && payload?.message && isMounted) {
+              const incoming = chatService.mapWebSocketMessage(payload.message);
+              setMessages(prev => (prev.some(m => m.id === incoming.id) ? prev : [...prev, incoming]));
+              setConversations(prev => prev.map(c =>
+                c.id === activeConvId
+                  ? { ...c, last_message: incoming.text || 'Attachment', last_message_at: incoming.created_at, unread_count: 0 }
+                  : c
+              ));
+              if (incoming.sender_id !== userId) {
+                void chatService.markConversationAsRead(activeConvId, userId).catch(() => {});
+              }
+            }
+          } catch {
+            // ignore malformed ws frame
+          }
+        };
+      } catch {
+        ws = null;
+      }
+    }
+
+    const poll = window.setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      void loadThread(true);
+    }, 2000);
+
+    const onWindowActive = () => {
+      if (typeof document === 'undefined' || !document.hidden) {
+        void loadThread(true);
+      }
+    };
+    if (typeof window !== 'undefined') {
+      window.addEventListener('focus', onWindowActive);
+      document.addEventListener('visibilitychange', onWindowActive);
+    }
+
+    return () => {
+      isMounted = false;
+      window.clearInterval(poll);
+      ws?.close();
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('focus', onWindowActive);
+        document.removeEventListener('visibilitychange', onWindowActive);
+      }
+    };
   }, [activeConvId, userId]);
 
   // Auto scroll to bottom
@@ -513,35 +332,15 @@ function InfluencerChatsContent() {
     const creatorName = creatorProfile?.fullName || creatorProfile?.full_name || user?.name || user?.fullName || 'Creator';
 
     try {
-      let sentMsg: ChatMessageItem;
-      if (activeConvId in localDemoMessagesRef.current) {
-        sentMsg = {
-          id: `msg-${Date.now()}`,
-          conversation_id: activeConvId,
-          sender_id: userId || 'influencer',
-          sender_name: creatorName,
-          sender_role: 'influencer',
-          text,
-          attachments: pendingAttachment ? [pendingAttachment] : undefined,
-          created_at: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          read: true,
-          status: 'sent',
-        };
-        localDemoMessagesRef.current[activeConvId] = [
-          ...(localDemoMessagesRef.current[activeConvId] || []),
-          sentMsg,
-        ];
-      } else {
-        sentMsg = await chatService.sendMessage(
-          activeConvId,
-          text,
-          creatorName,
-          userId,
-          pendingAttachment ? [pendingAttachment] : undefined
-        );
-      }
+      const sentMsg = await chatService.sendMessage(
+        activeConvId,
+        text,
+        creatorName,
+        userId,
+        pendingAttachment ? [pendingAttachment] : undefined
+      );
 
-      setMessages(prev => [...prev, sentMsg]);
+      setMessages(prev => (prev.some(m => m.id === sentMsg.id) ? prev : [...prev, sentMsg]));
       setMessageInput('');
       setPendingAttachment(null);
       setShowEmojiPicker(false);
@@ -552,7 +351,7 @@ function InfluencerChatsContent() {
           return {
             ...c,
             last_message: text || (pendingAttachment ? 'Sent an attachment' : ''),
-            last_message_at: 'Just now'
+            last_message_at: sentMsg.created_at || 'Just now'
           };
         }
         return c;
@@ -569,32 +368,21 @@ function InfluencerChatsContent() {
     }
   };
 
-  // Handle native file input selection (opens OS file explorer)
-  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Upload real attachment to backend storage before queuing in message composer
+  const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
-
-    const sizeFormatted = file.size > 1024 * 1024
-      ? `${(file.size / (1024 * 1024)).toFixed(1)} MB`
-      : `${Math.max(1, Math.round(file.size / 1024))} KB`;
-
-    let attType: 'file' | 'image' | 'audio' | 'campaign_brief' = 'file';
-    if (file.type.startsWith('image/')) {
-      attType = 'image';
-    } else if (file.type.startsWith('audio/')) {
-      attType = 'audio';
-    }
-
-    setPendingAttachment({
-      id: `att-${Date.now()}`,
-      name: file.name,
-      url: URL.createObjectURL(file),
-      type: attType,
-      size: sizeFormatted
-    });
-
-    // Reset input value so re-selecting the exact same file will still trigger onChange
     e.target.value = '';
+    if (!file || !activeConvId) return;
+
+    setChatError(null);
+    try {
+      const uploaded = await chatService.uploadAttachment(activeConvId, file);
+      setPendingAttachment(uploaded);
+    } catch (err: unknown) {
+      console.error('Attachment upload failed:', err);
+      const detail = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail;
+      setChatError(detail || 'Failed to upload attachment. Max 10 MB allowed.');
+    }
   };
 
   // Quick replies
@@ -663,7 +451,7 @@ function InfluencerChatsContent() {
                   <Search className="w-4 h-4" />
                 </button>
                 <Link
-                  href="/influencer/brand-deals"
+                  href="/influencer/opportunities"
                   className="p-2 rounded-xl hover:bg-white/10 text-neutral-400 hover:text-white transition-colors"
                   title="Explore new brand deals"
                 >
@@ -774,7 +562,7 @@ function InfluencerChatsContent() {
                   {searchQuery ? 'Try another search keyword' : 'Apply to brand deals to initiate conversations'}
                 </p>
                 <Link
-                  href="/influencer/brand-deals"
+                  href="/influencer/opportunities"
                   className="inline-block mt-2 px-3.5 py-1.5 rounded-full bg-[#be32ff]/20 hover:bg-[#be32ff]/30 text-[#d87aff] text-xs font-medium transition-colors"
                 >
                   Explore Brand Deals
@@ -1381,7 +1169,7 @@ function InfluencerChatsContent() {
                 </p>
               </div>
               <Link
-                href="/influencer/brand-deals"
+                href="/influencer/opportunities"
                 className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-white font-medium text-xs shadow-lg shadow-purple-500/30 hover:scale-105 transition-transform"
               >
                 Explore Brand Deals &rarr;
@@ -1411,23 +1199,14 @@ function InfluencerChatsContent() {
               <X className="w-4 h-4" />
             </button>
 
-            {/* Shield / Security header */}
-            <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[10px] font-medium text-emerald-400 mb-6">
+            {/* Call status header */}
+            <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[10px] font-medium text-amber-300 mb-5">
               <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Encrypted Voice Call</span>
+              <span>Voice Call Unavailable</span>
             </div>
 
-            {/* Brand Avatar with pulsating call rings */}
-            <div className="relative my-4 flex items-center justify-center">
-              {callStatus === 'ringing' && (
-                <>
-                  <div className="absolute w-28 h-28 rounded-full border border-purple-500/40 animate-ping opacity-75" />
-                  <div className="absolute w-36 h-36 rounded-full border border-pink-500/20 animate-pulse" />
-                </>
-              )}
-              {callStatus === 'connected' && (
-                <div className="absolute w-28 h-28 rounded-full bg-gradient-to-tr from-[#fc9a5d]/30 via-[#f0449b]/30 to-[#be32ff]/30 animate-pulse" />
-              )}
+            {/* Brand Avatar */}
+            <div className="relative my-3 flex items-center justify-center">
               <img
                 src={activeConversation.business_logo}
                 alt={activeConversation.business_name}
@@ -1443,51 +1222,18 @@ function InfluencerChatsContent() {
               {activeConversation.business_category || 'Brand Partner'}
             </p>
 
-            {/* Status & Timer */}
-            <div className="mt-3">
-              {callStatus === 'ringing' ? (
-                <span className="text-xs font-medium text-neutral-400 flex items-center gap-1.5 justify-center">
-                  <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
-                  Ringing...
-                </span>
-              ) : (
-                <span className="text-xs font-mono font-medium text-emerald-400 flex items-center gap-1.5 justify-center">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                  {formatCallTime(callDuration)}
-                </span>
-              )}
-            </div>
+            {/* Honest notice instead of simulated call */}
+            <p className="mt-4 text-xs text-neutral-300 leading-relaxed max-w-[260px]">
+              Direct in-app voice calling is not enabled yet. Please coordinate deliverables and call times directly via live chat messages.
+            </p>
 
-            {/* In-Call Controls */}
-            <div className="flex items-center justify-center gap-4 mt-8 w-full">
-              {/* Mute Button */}
-              <button
-                type="button"
-                onClick={() => setIsCallMuted(!isCallMuted)}
-                className={`w-12 h-12 rounded-full flex items-center justify-center transition-all cursor-pointer ${isCallMuted ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30' : 'bg-white/10 hover:bg-white/15 text-white'}`}
-                title={isCallMuted ? 'Unmute' : 'Mute'}
-              >
-                {isCallMuted ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
-              </button>
-
-              {/* End Call Button */}
+            <div className="flex items-center justify-center mt-6 w-full">
               <button
                 type="button"
                 onClick={() => setShowCallModal(false)}
-                className="w-14 h-14 rounded-full bg-rose-600 hover:bg-rose-500 text-white flex items-center justify-center shadow-lg shadow-rose-600/30 transition-transform active:scale-95 cursor-pointer"
-                title="End call"
+                className="px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/15 text-xs font-medium text-white transition-colors cursor-pointer"
               >
-                <Phone className="w-6 h-6 rotate-[135deg]" />
-              </button>
-
-              {/* Speaker Button */}
-              <button
-                type="button"
-                onClick={() => setIsSpeakerOn(!isSpeakerOn)}
-                className={`w-12 h-12 rounded-full flex items-center justify-center transition-all cursor-pointer ${isSpeakerOn ? 'bg-purple-500/20 text-[#be32ff] border border-purple-500/30' : 'bg-white/10 hover:bg-white/15 text-white'}`}
-                title={isSpeakerOn ? 'Speaker Off' : 'Speaker On'}
-              >
-                {isSpeakerOn ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
+                Back to Chat
               </button>
             </div>
           </div>

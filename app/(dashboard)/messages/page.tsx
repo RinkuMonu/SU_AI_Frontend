@@ -84,10 +84,45 @@ function BusinessMessagesContent() {
     const timer = window.setTimeout(() => {
       void loadConversations();
     }, 0);
-    return () => window.clearTimeout(timer);
-  }, [loadConversations]);
+    const listPoll = window.setInterval(() => {
+      if (typeof document !== "undefined" && document.hidden) return;
+      chatService.getConversations(currentUserId).then((list) => {
+        setConversations(list);
+      }).catch(() => {});
+    }, 4000);
+    const handleFocusRefresh = () => {
+      if (typeof document !== "undefined" && document.hidden) return;
+      chatService.getConversations(currentUserId).then((list) => {
+        setConversations(list);
+      }).catch(() => {});
+    };
+    if (typeof window !== "undefined") {
+      window.addEventListener("focus", handleFocusRefresh);
+      document.addEventListener("visibilitychange", handleFocusRefresh);
+    }
+    return () => {
+      window.clearTimeout(timer);
+      window.clearInterval(listPoll);
+      if (typeof window !== "undefined") {
+        window.removeEventListener("focus", handleFocusRefresh);
+        document.removeEventListener("visibilitychange", handleFocusRefresh);
+      }
+    };
+  }, [loadConversations, currentUserId]);
 
   const activeConversation = conversations.find((c) => c.id === selectedConvId) || null;
+  const participantNameMapRef = useRef<Record<string, string>>({});
+
+  useEffect(() => {
+    const map: Record<string, string> = {};
+    if (activeConversation?.other_participant) {
+      map[activeConversation.other_participant.user_id] = activeConversation.other_participant.name;
+    }
+    if (currentUserId) {
+      map[currentUserId] = user?.name || user?.fullName || "You";
+    }
+    participantNameMapRef.current = map;
+  }, [activeConversation?.other_participant, currentUserId, user?.name, user?.fullName]);
 
   useEffect(() => {
     if (!selectedConvId) {
@@ -95,25 +130,20 @@ function BusinessMessagesContent() {
     }
 
     let cancelled = false;
-    const loadThread = async () => {
-      setLoadingMsgs(true);
-      setMsgError(null);
+    let ws: WebSocket | null = null;
+
+    const loadThread = async (silent = false) => {
+      if (!silent) {
+        setLoadingMsgs(true);
+        setMsgError(null);
+      }
       try {
-        const nameMap: Record<string, string> = {};
-        if (activeConversation?.other_participant) {
-          nameMap[activeConversation.other_participant.user_id] =
-            activeConversation.other_participant.name;
-        }
-        if (currentUserId) {
-          nameMap[currentUserId] =
-            user?.name || user?.fullName || "You";
-        }
         const loaded = await chatService.getMessages(
           selectedConvId,
           currentUserId,
           50,
           undefined,
-          nameMap
+          participantNameMapRef.current
         );
         if (cancelled) return;
         setMessages(loaded);
@@ -122,7 +152,7 @@ function BusinessMessagesContent() {
           prev.map((c) => (c.id === selectedConvId ? { ...c, unread_count: 0 } : c))
         );
       } catch (err: unknown) {
-        if (cancelled) return;
+        if (cancelled || silent) return;
         const status = (err as { response?: { status?: number } })?.response?.status;
         if (status === 403) {
           setMsgError("You are not authorized to view this conversation.");
@@ -131,15 +161,77 @@ function BusinessMessagesContent() {
         }
         setMessages([]);
       } finally {
-        if (!cancelled) setLoadingMsgs(false);
+        if (!cancelled && !silent) setLoadingMsgs(false);
       }
     };
 
-    void loadThread();
+    void loadThread(false);
+
+    const token = chatService.getAuthTokenForWs();
+    if (token && typeof WebSocket !== "undefined") {
+      try {
+        ws = new WebSocket(chatService.getConversationWebSocketUrl(selectedConvId, token));
+        ws.onmessage = (ev) => {
+          try {
+            const payload = JSON.parse(ev.data || "{}");
+            if (payload?.event === "new_message" && payload?.message && !cancelled) {
+              const incoming = chatService.mapWebSocketMessage(
+                payload.message,
+                participantNameMapRef.current
+              );
+              setMessages((prev) =>
+                prev.some((m) => m.id === incoming.id) ? prev : [...prev, incoming]
+              );
+              setConversations((prev) =>
+                prev.map((c) =>
+                  c.id === selectedConvId
+                    ? {
+                        ...c,
+                        last_message: incoming.text || "Attachment",
+                        last_message_at: incoming.created_at,
+                        unread_count: 0,
+                      }
+                    : c
+                )
+              );
+              if (incoming.sender_id !== currentUserId) {
+                void chatService.markConversationAsRead(selectedConvId).catch(() => {});
+              }
+            }
+          } catch {
+            // ignore malformed ws payload
+          }
+        };
+      } catch {
+        ws = null;
+      }
+    }
+
+    const poll = window.setInterval(() => {
+      if (typeof document !== "undefined" && document.hidden) return;
+      void loadThread(true);
+    }, 2000);
+
+    const handleActiveRefresh = () => {
+      if (typeof document === "undefined" || !document.hidden) {
+        void loadThread(true);
+      }
+    };
+    if (typeof window !== "undefined") {
+      window.addEventListener("focus", handleActiveRefresh);
+      document.addEventListener("visibilitychange", handleActiveRefresh);
+    }
+
     return () => {
       cancelled = true;
+      window.clearInterval(poll);
+      ws?.close();
+      if (typeof window !== "undefined") {
+        window.removeEventListener("focus", handleActiveRefresh);
+        document.removeEventListener("visibilitychange", handleActiveRefresh);
+      }
     };
-  }, [selectedConvId, currentUserId, activeConversation?.other_participant, user?.name, user?.fullName]);
+  }, [selectedConvId, currentUserId]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -159,7 +251,7 @@ function BusinessMessagesContent() {
         user?.name || "Business",
         currentUserId
       );
-      setMessages((prev) => [...prev, sent]);
+      setMessages((prev) => (prev.some((m) => m.id === sent.id) ? prev : [...prev, sent]));
       setInputText("");
       setConversations((prev) =>
         prev.map((c) =>
@@ -416,7 +508,7 @@ function BusinessMessagesContent() {
                         <div
                           className={`max-w-[78%] rounded-2xl px-3.5 py-2.5 text-xs ${
                             isSelf
-                              ? "bg-gradient-to-r from-[#be32ff] to-[#ec4899] text-white"
+                              ? "chat-bubble-outgoing bg-gradient-to-r from-[#be32ff] to-[#ec4899] text-white"
                               : "bg-[#171a2d] border border-white/10 text-slate-100"
                           }`}
                         >

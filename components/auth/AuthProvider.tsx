@@ -205,8 +205,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       // Handle users with no selected role
       if (!role) {
-        if (!isSelectRoleRoute && !isAuthRoute && !isVerifyRoute && !isPublicRoute) {
-          router.replace('/select-role');
+        const isCompleting = typeof window !== 'undefined' && sessionStorage.getItem('auth_completing_profile') === '1';
+        if (!isSelectRoleRoute && !isVerifyRoute && !isPublicRoute && !isCompleting) {
+          if (isAuthRoute) {
+            const sp = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+            if (!sp?.get('code')) {
+              router.replace('/select-role');
+            }
+          } else {
+            router.replace('/select-role');
+          }
         }
         return;
       }
@@ -220,7 +228,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           if (role === 'influencer') {
             router.replace('/onboarding/influencer');
           } else {
-            router.replace('/select-role');
+            router.replace('/onboarding');
           }
         } else {
           let nextTarget = getDashboardRouteForRole(role);
@@ -238,8 +246,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       // If authenticated user is on verify-phone page, direct them forward
       if (isVerifyRoute) {
-        if (!isOnboardingComplete && role !== 'admin') {
+        if (!role) {
           router.replace('/select-role');
+        } else if (!isOnboardingComplete && role !== 'admin') {
+          router.replace(role === 'influencer' ? '/onboarding/influencer' : '/onboarding');
         } else {
           let nextTarget = getDashboardRouteForRole(role);
           if (typeof window !== 'undefined') {
@@ -267,18 +277,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         console.warn('Admin access rejected: user does not have admin role.');
         router.replace(getDashboardRouteForRole(role));
         return;
-      }
-
-      // 2e: Regular user who ALREADY HAS a role selected
-      const targetDashboard = getDashboardRouteForRole(role);
-
-      // Do not allow returning users with saved role to revisit auth screens
-      if (isAuthRoute) {
-        if (!isOnboardingComplete && role !== 'admin') {
-          router.replace('/select-role');
-        } else {
-          router.replace(targetDashboard);
-        }
       }
     }
   }, [user, isLoading, pathname, router]);

@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useSyncExternalStore } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { 
   LayoutDashboard, 
   Briefcase, 
@@ -20,9 +20,11 @@ import {
   Wallet,
   Star,
   Target,
-  FileText
+  FileText,
+  Loader2
 } from 'lucide-react';
 import { useAuth } from '@/components/auth/AuthProvider';
+import { normalizeRole } from '@/lib/role-routing';
 import influencerService, { InfluencerProfile } from '@/services/influencer.service';
 import { chatService } from '@/services/chat.service';
 import { influencerSocialService } from '@/services/influencer-social.service';
@@ -62,18 +64,44 @@ interface LayoutUserExtras {
 
 export default function InfluencerLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { logout, user } = useAuth();
+  const router = useRouter();
+  const { logout, user, isLoading } = useAuth();
   const { siteDark } = useSiteTheme();
   const userExtras = user as (typeof user & LayoutUserExtras) | null;
   const userId = userExtras?.id || userExtras?._id;
+  const normRole = normalizeRole(user?.role);
+  const canAccessInfluencer = Boolean(user && (normRole === 'influencer' || normRole === 'admin'));
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
   const [profile, setProfile] = useState<InfluencerProfile | null>(null);
   const [unreadChatCount, setUnreadChatCount] = useState<number>(0);
   const [needsOnboardingPayment, setNeedsOnboardingPayment] = useState(false);
+  const [checkingPayment, setCheckingPayment] = useState(true);
 
   useEffect(() => {
-    if (!userId) return;
+    if (isLoading) return;
+    if (!user) {
+      if (typeof window !== 'undefined') {
+        sessionStorage.setItem('auth_redirect_after', window.location.pathname + window.location.search);
+      }
+      router.replace('/login/user');
+      return;
+    }
+    if (!normRole) {
+      router.replace('/select-role');
+      return;
+    }
+    if (normRole !== 'influencer' && normRole !== 'admin') {
+      router.replace('/dashboard');
+    }
+  }, [user, normRole, isLoading, router]);
+
+  useEffect(() => {
+    if (isLoading || !canAccessInfluencer || !userId) {
+      setCheckingPayment(false);
+      return;
+    }
+    setCheckingPayment(true);
     api.get('/api/v1/influencer/onboarding/payment-status')
       .then((res) => {
         if (res.data?.required === true && res.data?.has_dashboard_access === false) {
@@ -82,12 +110,14 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
           setNeedsOnboardingPayment(false);
         }
       })
-      .catch(() => {});
-  }, [userId]);
+      .catch(() => {})
+      .finally(() => setCheckingPayment(false));
+  }, [userId, isLoading, canAccessInfluencer]);
   const [isVerified, setIsVerified] = useState(false);
   const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
 
   useEffect(() => {
+    if (isLoading || !canAccessInfluencer) return;
     // Instant fallback from local onboarding cache if available
     try {
       creatorOnboardingService.loadOnboardingData(user).then((local) => {
@@ -122,7 +152,7 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
         setUnreadChatCount(count || 0);
       }).catch(() => {});
     });
-  }, [user, userId, pathname]);
+  }, [user, userId, isLoading, canAccessInfluencer]);
 
   // STRICT NAVIGATION ITEMS
   const navigationItems: NavItem[] = [
@@ -162,6 +192,17 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
   const isPortfolio = pathname === '/influencer/portfolio';
 
   const logoSrc = siteDark ? '/images/dhandagrow-text-logo.png' : '/images/logo-horizontal-light.png';
+
+  if (isLoading || !canAccessInfluencer) {
+    return (
+      <div className="portal-shell portal-influencer h-screen w-full flex flex-col items-center justify-center bg-[#08090d] text-white">
+        <Loader2 className="w-8 h-8 animate-spin text-[#be32ff] mb-3" />
+        <p className="text-sm text-neutral-400">
+          {isLoading ? 'Verifying session...' : !user ? 'Redirecting to login...' : 'Redirecting to your workspace...'}
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className={`portal-shell portal-influencer min-h-screen bg-[#08090d] text-white antialiased selection:bg-[#be32ff]/30 relative ${isChats ? 'h-[100dvh] overflow-hidden md:h-auto md:overflow-visible' : ''}`}>
@@ -371,7 +412,11 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
         </header>
 
         <main className={`flex-1 w-full max-w-7xl mx-auto min-w-0 flex flex-col ${isChats ? 'p-0 sm:p-5 md:p-6 h-full' : isPortfolio ? 'p-3 sm:p-5 md:p-6 pb-1 sm:pb-2' : 'p-3 sm:p-5 md:p-6'}`}>
-          {needsOnboardingPayment ? (
+          {checkingPayment ? (
+            <div className="min-h-[60vh] flex items-center justify-center">
+              <Loader2 className="w-7 h-7 animate-spin text-purple-400" />
+            </div>
+          ) : needsOnboardingPayment ? (
             <OnboardingPaymentGate onSuccess={() => setNeedsOnboardingPayment(false)} />
           ) : (
             children

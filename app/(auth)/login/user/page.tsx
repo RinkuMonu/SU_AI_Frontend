@@ -236,10 +236,7 @@ async function navigateAfterAuth(user: any, router: any, explicitRoute?: string)
     return;
   }
 
-  if (typeof window !== "undefined") {
-    sessionStorage.setItem("show_onboarding_plan", "true");
-  }
-  router.replace("/select-role");
+  router.replace("/onboarding");
 }
 
 export default function LoginPage() {
@@ -265,12 +262,32 @@ export default function LoginPage() {
     const isCompletingProfile =
       step === "details" || sessionStorage.getItem("auth_completing_profile") === "1";
     if (user && !code && !isCompletingProfile) {
+      const normRole = normalizeRole(user?.role);
+      if (!normRole) {
+        try {
+          sessionStorage.removeItem("auth_entry_referrer");
+          sessionStorage.removeItem("auth_redirect_after");
+        } catch (_) {}
+        router.replace("/select-role");
+        return;
+      }
       const entryReferrer = sessionStorage.getItem("auth_entry_referrer");
       if (entryReferrer && !entryReferrer.startsWith("/login") && !entryReferrer.startsWith("/signup")) {
         sessionStorage.removeItem("auth_entry_referrer");
         router.replace(entryReferrer);
       } else {
-        const dest = getDashboardRouteForRole(user?.role);
+        let dest = getDashboardRouteForRole(user?.role);
+        const isDone = Boolean(
+          user?.onboardingCompleted ||
+          (user as any)?.onboarding_completed ||
+          (user as any)?.businessName ||
+          (user as any)?.business_name
+        );
+        if (normRole === "influencer") {
+          dest = isDone ? "/influencer" : "/onboarding/influencer";
+        } else if (normRole === "businessman" && !isDone) {
+          dest = "/onboarding";
+        }
         if (dest === "/influencer") {
           try {
             sessionStorage.setItem("dhandagrow_creator_login_snackbar", "1");
@@ -627,7 +644,20 @@ export default function LoginPage() {
             }
           }
           login(sanitizedFinalUser, token);
-          const dest = (response as any).dashboard_route || (isDone ? getDashboardRouteForRole(sanitizedFinalUser.role) : "/select-role");
+          const normRole = normalizeRole(sanitizedFinalUser.role || (response as any).role);
+          const rawBackendDest = (response as any).dashboard_route;
+          let dest = "/select-role";
+          if (!normRole) {
+            dest = "/select-role";
+          } else if (rawBackendDest) {
+            dest = mapBackendDashboardRoute(rawBackendDest, normRole);
+          } else if (normRole === "influencer") {
+            dest = isDone ? "/influencer" : "/onboarding/influencer";
+          } else if (normRole === "businessman") {
+            dest = isDone ? "/dashboard" : "/onboarding";
+          } else {
+            dest = getDashboardRouteForRole(normRole);
+          }
           router.replace(dest);
           return;
         }
@@ -980,10 +1010,15 @@ export default function LoginPage() {
           }
         } catch (err: any) {
           console.warn("Google authentication error:", err?.message || err);
-          // If session token was already set by a parallel flow, safely navigate to dashboard
+          // If session token was already set by a parallel flow, route based on stored user role
           const existingToken = typeof window !== "undefined" ? localStorage.getItem("access_token") : null;
           if (existingToken) {
-            router.push("/dashboard");
+            let storedRole: string | null = null;
+            try {
+              const rawUser = localStorage.getItem("user");
+              storedRole = rawUser ? JSON.parse(rawUser)?.role : null;
+            } catch (_) {}
+            router.push(getDashboardRouteForRole(storedRole));
             return;
           }
 

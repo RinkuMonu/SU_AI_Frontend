@@ -16,6 +16,7 @@ import {
 } from "./types";
 import { creatorOnboardingService } from "@/services/creator-onboarding.service";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { normalizeRole } from "@/lib/role-routing";
 import { Loader2, AlertCircle } from "lucide-react";
 
 export const CreatorOnboardingContainer: React.FC = () => {
@@ -33,6 +34,19 @@ export const CreatorOnboardingContainer: React.FC = () => {
     let isMounted = true;
 
     async function initialize() {
+      if (!user) {
+        router.replace("/login/user");
+        return;
+      }
+      const normRole = normalizeRole(user.role);
+      if (!normRole) {
+        router.replace("/select-role");
+        return;
+      }
+      if (normRole === "businessman" || normRole === "admin") {
+        router.replace("/dashboard");
+        return;
+      }
       try {
         const loaded = await creatorOnboardingService.loadOnboardingData(user);
         if (!isMounted) return;

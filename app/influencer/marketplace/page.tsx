@@ -76,8 +76,8 @@ export default function InfluencerMarketplacePage() {
               </div>
               <div className="pt-4 mt-4 border-t border-white/5 flex items-center justify-between">
                 <span className="text-[10px] text-neutral-400">Duration: {opp.campaign.duration}</span>
-                <Link href="/influencer">
-                  <Button size="sm" className="h-8 px-3 rounded-xl bg-gradient-to-r from-[#fc9a5d] to-[#be32ff] text-white text-xs font-semibold">
+                <Link href="/influencer/opportunities">
+                  <Button size="sm" className="h-8 px-3 rounded-xl bg-gradient-to-r from-[#fc9a5d] to-[#be32ff] text-white text-xs font-semibold cursor-pointer">
                     View &amp; Pitch &rarr;
                   </Button>
                 </Link>

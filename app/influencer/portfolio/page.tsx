@@ -43,12 +43,18 @@ export default function InfluencerPortfolioPage() {
   const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
   const [timeframe, setTimeframe] = useState('Last 6 Months');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [portfolioItems, setPortfolioItems] = useState<any[]>([]);
+  const [analyticsData, setAnalyticsData] = useState<any>(null);
   const timeframeOptions = ['Last 30 Days', 'Last 3 Months', 'Last 6 Months', 'Year to Date'];
 
   useEffect(() => {
-    influencerService.getMyProfile().then(res => {
-      if (res?.success && res.data) {
-        setProfile(res.data);
+    Promise.allSettled([
+      influencerService.getMyProfile(),
+      influencerService.getMyPortfolio(),
+      influencerService.getAnalytics(),
+    ]).then(([profRes, portRes, anaRes]) => {
+      if (profRes.status === 'fulfilled' && profRes.value?.success && profRes.value.data) {
+        setProfile(profRes.value.data);
       } else {
         creatorOnboardingService.loadOnboardingData(user).then((local) => {
           if (local) {
@@ -58,11 +64,18 @@ export default function InfluencerPortfolioPage() {
               bio: local.bio,
               location: local.location,
               category: local.niches?.[0],
-              follower_count: 85000,
-              engagement_rate: 4.8
+              niches: local.niches,
+              follower_count: 0,
+              engagement_rate: 0
             } as any);
           }
         }).catch(() => {});
+      }
+      if (portRes.status === 'fulfilled' && portRes.value?.success && Array.isArray(portRes.value.items)) {
+        setPortfolioItems(portRes.value.items);
+      }
+      if (anaRes.status === 'fulfilled' && anaRes.value?.data) {
+        setAnalyticsData(anaRes.value.data);
       }
     }).catch(() => {});
   }, [user]);
@@ -98,13 +111,25 @@ export default function InfluencerPortfolioPage() {
     }
   };
 
-  // 4 Top Stats with custom theme and animated dual-layer wavy sparklines matching Image 1
+  const fmtCount = (n: number) => {
+    if (!Number.isFinite(n) || n <= 0) return '0';
+    if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1).replace(/\.0$/, '')}M`;
+    if (n >= 1_000) return `${(n / 1_000).toFixed(1).replace(/\.0$/, '')}K`;
+    return n.toLocaleString('en-IN');
+  };
+  const liveFollowers = Number(analyticsData?.social_engagement?.total_followers ?? profile?.follower_count ?? 0);
+  const liveEngagement = Number(analyticsData?.social_engagement?.engagement_rate ?? profile?.engagement_rate ?? 0);
+  const liveViews = Number((analyticsData?.profile_views ?? 0) + (analyticsData?.portfolio_views ?? 0));
+  const liveDeals = Number(analyticsData?.collaboration_performance?.completed_collaborations ?? 0);
+  const connectedCount = Number(analyticsData?.social_engagement?.connected_platforms_count ?? 0);
+
+  // 4 Top Stats driven by real MongoDB profile & analytics
   const statCards = [
     {
       id: 'followers',
       label: 'Total Followers',
-      value: '85.4K',
-      growth: '+12% vs last month',
+      value: fmtCount(liveFollowers),
+      growth: `${connectedCount} social linked`,
       icon: Users,
       cardBg: 'bg-gradient-to-b from-[#1b1233] via-[#0f0d1e] to-[#0a0a14]',
       border: 'border-[#8b5cf6]/35 hover:border-[#8b5cf6]/70 shadow-purple-950/40',
@@ -121,8 +146,8 @@ export default function InfluencerPortfolioPage() {
     {
       id: 'engagement',
       label: 'Avg Engagement',
-      value: '4.82%',
-      growth: '+2.3% vs last month',
+      value: `${liveEngagement.toFixed(2)}%`,
+      growth: liveEngagement > 0 ? 'Live creator rate' : 'Add metrics in Profile',
       icon: Heart,
       cardBg: 'bg-gradient-to-b from-[#2a1027] via-[#140b17] to-[#0a0a14]',
       border: 'border-[#ec4899]/35 hover:border-[#ec4899]/70 shadow-pink-950/40',
@@ -138,9 +163,9 @@ export default function InfluencerPortfolioPage() {
     },
     {
       id: 'reach',
-      label: 'Monthly Reach',
-      value: '320K',
-      growth: '+84% vs last month',
+      label: 'Portfolio Views',
+      value: fmtCount(liveViews),
+      growth: `${portfolioItems.length} portfolio item${portfolioItems.length === 1 ? '' : 's'}`,
       icon: Play,
       cardBg: 'bg-gradient-to-b from-[#092233] via-[#08131e] to-[#0a0a14]',
       border: 'border-[#06b6d4]/35 hover:border-[#06b6d4]/70 shadow-cyan-950/40',
@@ -157,8 +182,8 @@ export default function InfluencerPortfolioPage() {
     {
       id: 'deals',
       label: 'Completed Deals',
-      value: '28',
-      growth: '100% success rate',
+      value: String(liveDeals),
+      growth: `${Number(analyticsData?.collaboration_performance?.active_collaborations ?? 0)} active deals`,
       icon: Star,
       cardBg: 'bg-gradient-to-b from-[#261c0d] via-[#141009] to-[#0a0a14]',
       border: 'border-[#f59e0b]/35 hover:border-[#f59e0b]/70 shadow-amber-950/40',
@@ -174,54 +199,29 @@ export default function InfluencerPortfolioPage() {
     },
   ];
 
-  // Recent Posts showcase matching Image 1
-  const recentPosts = [
-    {
-      id: '1',
-      title: 'Aesthetic Linen & Denim Edit',
-      image: 'https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?auto=format&fit=crop&w=600&q=80',
-      likes: '12.5K',
-      comments: '842',
-    },
-    {
-      id: '2',
-      title: 'Botanical Radiance Skincare Routine',
-      image: 'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=600&q=80',
-      likes: '18.7K',
-      comments: '1.1K',
-    },
-    {
-      id: '3',
-      title: 'Parisian Trench Lookbook',
-      image: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80',
-      likes: '22.3K',
-      comments: '1.4K',
-    },
-    {
-      id: '4',
-      title: 'Heritage Travel Diaries: Seville',
-      image: 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?auto=format&fit=crop&w=600&q=80',
-      likes: '15.8K',
-      comments: '921',
-    },
-  ];
+  // Recent Posts showcase from MongoDB creator_portfolio (real items only)
+  const recentPosts = portfolioItems.slice(0, 4).map((p, idx) => ({
+    id: String(p.id || p._id || idx),
+    title: p.title || p.caption || `Portfolio Deliverable ${idx + 1}`,
+    image: p.media_url || p.thumbnail_url || 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80',
+    likes: String(p.likes_count || p.views_count || '0'),
+    comments: String(p.comments_count || '0'),
+  }));
 
-  // Skills list matching Image 1
-  const skills = [
-    'Fashion & Beauty',
-    'Content Creation',
-    'Social Media Growth',
-    'Video Editing',
-    'Trend Analysis',
-    'Brand Collaboration',
-  ];
+  // Skills list derived from creator niches/category
+  const profileNiches: string[] = Array.isArray((profile as any)?.niches) && (profile as any).niches.length > 0
+    ? (profile as any).niches
+    : (profile?.category ? [profile.category] : []);
+  const skills = profileNiches.length > 0
+    ? profileNiches
+    : ['Content Creation', 'Brand Collaboration', 'Video Reels'];
 
-  // Achievements list matching Image 1
+  // Verified profile achievements based on real metrics
   const achievements = [
     {
       id: '1',
-      title: 'Top Creator',
-      subtitle: '2025',
+      title: connectedCount > 0 ? 'Connected' : 'Creator',
+      subtitle: `${connectedCount} Social${connectedCount === 1 ? '' : 's'}`,
       icon: Star,
       color: 'text-[#be32ff]',
       border: 'border-[#be32ff]/30',
@@ -229,7 +229,7 @@ export default function InfluencerPortfolioPage() {
     },
     {
       id: '2',
-      title: '100K+',
+      title: fmtCount(liveFollowers),
       subtitle: 'Followers',
       icon: Crown,
       color: 'text-[#fbbf24]',
@@ -238,8 +238,8 @@ export default function InfluencerPortfolioPage() {
     },
     {
       id: '3',
-      title: 'Top Performer',
-      subtitle: 'Q3 2025',
+      title: `${liveDeals} Deals`,
+      subtitle: 'Completed',
       icon: Rocket,
       color: 'text-[#10b981]',
       border: 'border-[#10b981]/30',
@@ -720,195 +720,97 @@ export default function InfluencerPortfolioPage() {
               </div>
             </div>
 
-            {/* Glowing SVG Multi-Line Chart with Live Animated Lasers & Pulsing Points */}
-            <div className="w-full pt-2">
-              <svg className="w-full h-52 sm:h-64 overflow-visible" viewBox="0 0 600 220" preserveAspectRatio="none">
-                <defs>
-                  {/* Gradients for glow */}
-                  <linearGradient id="purpleGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#be32ff" stopOpacity="0.32" />
-                    <stop offset="100%" stopColor="#be32ff" stopOpacity="0.0" />
-                  </linearGradient>
-                  <linearGradient id="reachGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#00d2ff" stopOpacity="0.2" />
-                    <stop offset="100%" stopColor="#00d2ff" stopOpacity="0.0" />
-                  </linearGradient>
-                </defs>
+            {/* Dynamic SVG Multi-Line Chart driven by live backend analyticsData */}
+            {(() => {
+              const rawSeries: any[] = Array.isArray(analyticsData?.monthly_growth) ? analyticsData.monthly_growth : [];
+              const series = rawSeries.length > 0
+                ? rawSeries.slice(-6)
+                : [
+                    { month: 'Start', followers: 0, earnings: 0, engagement: 0 },
+                    { month: 'Live', followers: liveFollowers, earnings: Number(analyticsData?.collaboration_performance?.total_earnings ?? 0), engagement: liveEngagement },
+                  ];
+              const ptsCount = Math.max(2, series.length);
+              const xStart = 60;
+              const xEnd = 570;
+              const yTop = 30;
+              const yBot = 180;
+              const ySpan = yBot - yTop;
 
-                {/* Dashed Horizontal Grid Lines */}
-                <line x1="40" y1="30" x2="590" y2="30" stroke={isLight ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.07)'} strokeDasharray="4 4" />
-                <line x1="40" y1="80" x2="590" y2="80" stroke={isLight ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.07)'} strokeDasharray="4 4" />
-                <line x1="40" y1="130" x2="590" y2="130" stroke={isLight ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.07)'} strokeDasharray="4 4" />
-                <line x1="40" y1="180" x2="590" y2="180" stroke={isLight ? 'rgba(15,23,42,0.12)' : 'rgba(255,255,255,0.07)'} />
+              const folVals = series.map((s) => Number(s.followers ?? liveFollowers ?? 0));
+              const reachVals = series.map((s) => Number(s.earnings ?? (Number(s.followers ?? 0) * (Number(s.engagement ?? liveEngagement) / 100))));
+              const engVals = series.map((s) => Number(s.engagement ?? liveEngagement ?? 0));
 
-                {/* Y-axis Labels */}
-                <text x="32" y="34" textAnchor="end" fill={isLight ? '#64748b' : 'rgba(255,255,255,0.4)'} fontSize="10">150K</text>
-                <text x="32" y="84" textAnchor="end" fill={isLight ? '#64748b' : 'rgba(255,255,255,0.4)'} fontSize="10">100K</text>
-                <text x="32" y="134" textAnchor="end" fill={isLight ? '#64748b' : 'rgba(255,255,255,0.4)'} fontSize="10">50K</text>
-                <text x="32" y="184" textAnchor="end" fill={isLight ? '#64748b' : 'rgba(255,255,255,0.4)'} fontSize="10">0K</text>
+              const maxPrimary = Math.max(10, ...folVals, ...reachVals);
+              const maxEng = Math.max(10, ...engVals);
+              const fmtAxis = (v: number) => (v >= 1000 ? `${(v / 1000).toFixed(v >= 10000 ? 0 : 1)}K` : String(Math.round(v)));
+              const toX = (idx: number) => xStart + ((xEnd - xStart) * idx) / Math.max(1, ptsCount - 1);
+              const toYPrimary = (val: number) => yBot - (Math.min(Math.max(0, val), maxPrimary) / maxPrimary) * ySpan;
+              const toYEng = (val: number) => yBot - (Math.min(Math.max(0, val), maxEng) / maxEng) * ySpan;
 
-                {/* Vertical Active Beacon Guide Line at November */}
-                <line
-                  x1="570"
-                  y1="25"
-                  x2="570"
-                  y2="180"
-                  stroke="#be32ff"
-                  strokeWidth="1.5"
-                  strokeDasharray="4 4"
-                  style={{ animation: 'verticalGuideShimmer 2.4s ease-in-out infinite' }}
-                />
+              const buildLine = (vals: number[], yFn: (v: number) => number) =>
+                vals.map((v, i) => `${i === 0 ? 'M' : 'L'}${toX(i).toFixed(1)},${yFn(v).toFixed(1)}`).join(' ');
 
-                {/* Area Fills with breathing glow */}
-                <path
-                  d="M60,140 C140,80 220,110 320,130 C420,150 500,100 570,95 L570,180 L60,180 Z"
-                  fill="url(#purpleGrad)"
-                  style={{ animation: 'chartAreaGlow 3.5s ease-in-out infinite' }}
-                />
+              const folPath = buildLine(folVals, toYPrimary);
+              const folArea = `${folPath} L${toX(ptsCount - 1).toFixed(1)},${yBot} L${toX(0).toFixed(1)},${yBot} Z`;
+              const reachPath = buildLine(reachVals, toYPrimary);
+              const engPath = buildLine(engVals, toYEng);
+              const lastIdx = ptsCount - 1;
+              const lastX = toX(lastIdx);
 
-                {/* ================= Line 1: Followers (Purple) ================= */}
-                {/* 1. Blur Glow Layer */}
-                <path
-                  d="M60,140 C140,80 220,110 320,130 C420,150 500,100 570,95"
-                  fill="none"
-                  stroke="#be32ff"
-                  strokeWidth="6"
-                  strokeLinecap="round"
-                  className="opacity-45 blur-[3px]"
-                />
-                {/* 2. Base Solid Line */}
-                <path
-                  d="M60,140 C140,80 220,110 320,130 C420,150 500,100 570,95"
-                  fill="none"
-                  stroke="#be32ff"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                />
-                {/* 3. Flowing Electric Neon Laser Pulse */}
-                <path
-                  d="M60,140 C140,80 220,110 320,130 C420,150 500,100 570,95"
-                  fill="none"
-                  stroke="#ffffff"
-                  strokeWidth="3.5"
-                  strokeLinecap="round"
-                  strokeDasharray="50 550"
-                  style={{
-                    animation: 'chartLaserFollowers 2.8s linear infinite',
-                    filter: 'drop-shadow(0 0 8px #be32ff)'
-                  }}
-                />
+              return (
+                <div className="w-full pt-2">
+                  <svg className="w-full h-52 sm:h-64 overflow-visible" viewBox="0 0 600 220" preserveAspectRatio="none">
+                    <defs>
+                      <linearGradient id="purpleGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#be32ff" stopOpacity="0.32" />
+                        <stop offset="100%" stopColor="#be32ff" stopOpacity="0.0" />
+                      </linearGradient>
+                    </defs>
 
-                {/* ================= Line 2: Reach (Cyan) ================= */}
-                {/* 1. Blur Glow Layer */}
-                <path
-                  d="M60,110 C150,135 240,115 340,145 C440,175 510,130 570,120"
-                  fill="none"
-                  stroke="#00d2ff"
-                  strokeWidth="6"
-                  strokeLinecap="round"
-                  className="opacity-40 blur-[3px]"
-                />
-                {/* 2. Base Solid Line */}
-                <path
-                  d="M60,110 C150,135 240,115 340,145 C440,175 510,130 570,120"
-                  fill="none"
-                  stroke="#00d2ff"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                />
-                {/* 3. Flowing Electric Neon Laser Pulse */}
-                <path
-                  d="M60,110 C150,135 240,115 340,145 C440,175 510,130 570,120"
-                  fill="none"
-                  stroke="#ffffff"
-                  strokeWidth="3.5"
-                  strokeLinecap="round"
-                  strokeDasharray="45 550"
-                  style={{
-                    animation: 'chartLaserReach 3.2s linear infinite',
-                    animationDelay: '0.6s',
-                    filter: 'drop-shadow(0 0 8px #00d2ff)'
-                  }}
-                />
+                    {[0, 0.33, 0.66, 1].map((frac, idx) => {
+                      const y = yTop + ySpan * frac;
+                      return (
+                        <React.Fragment key={idx}>
+                          <line x1="40" y1={y} x2="590" y2={y} stroke={isLight ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.07)'} strokeDasharray={idx < 3 ? '4 4' : undefined} />
+                          <text x="32" y={y + 4} textAnchor="end" fill={isLight ? '#64748b' : 'rgba(255,255,255,0.4)'} fontSize="10">
+                            {fmtAxis(maxPrimary * (1 - frac))}
+                          </text>
+                        </React.Fragment>
+                      );
+                    })}
 
-                {/* ================= Line 3: Engagement (Emerald) ================= */}
-                {/* 1. Blur Glow Layer */}
-                <path
-                  d="M60,165 C150,150 240,160 340,152 C440,145 510,155 570,148"
-                  fill="none"
-                  stroke="#10b981"
-                  strokeWidth="5"
-                  strokeLinecap="round"
-                  className="opacity-40 blur-[3px]"
-                />
-                {/* 2. Base Solid Line */}
-                <path
-                  d="M60,165 C150,150 240,160 340,152 C440,145 510,155 570,148"
-                  fill="none"
-                  stroke="#10b981"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                />
-                {/* 3. Flowing Electric Neon Laser Pulse */}
-                <path
-                  d="M60,165 C150,150 240,160 340,152 C440,145 510,155 570,148"
-                  fill="none"
-                  stroke="#ffffff"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                  strokeDasharray="40 550"
-                  style={{
-                    animation: 'chartLaserEngagement 2.6s linear infinite',
-                    animationDelay: '1.2s',
-                    filter: 'drop-shadow(0 0 7px #10b981)'
-                  }}
-                />
+                    <line x1={lastX} y1="25" x2={lastX} y2={yBot} stroke="#be32ff" strokeWidth="1.5" strokeDasharray="4 4" style={{ animation: 'verticalGuideShimmer 2.4s ease-in-out infinite' }} />
+                    <path d={folArea} fill="url(#purpleGrad)" style={{ animation: 'chartAreaGlow 3.5s ease-in-out infinite' }} />
 
-                {/* Intermediate Plot Circles on Followers Line */}
-                <circle cx="60" cy="140" r="4" fill="#be32ff" stroke="#0e0f19" strokeWidth="2" className="transition-transform hover:scale-125" />
-                <circle cx="170" cy="98" r="4" fill="#be32ff" stroke="#0e0f19" strokeWidth="2" className="transition-transform hover:scale-125" />
-                <circle cx="280" cy="120" r="4" fill="#be32ff" stroke="#0e0f19" strokeWidth="2" className="transition-transform hover:scale-125" />
-                <circle cx="390" cy="142" r="4" fill="#be32ff" stroke="#0e0f19" strokeWidth="2" className="transition-transform hover:scale-125" />
-                <circle cx="500" cy="100" r="4" fill="#be32ff" stroke="#0e0f19" strokeWidth="2" className="transition-transform hover:scale-125" />
+                    <path d={folPath} fill="none" stroke="#be32ff" strokeWidth="6" strokeLinecap="round" className="opacity-45 blur-[3px]" />
+                    <path d={folPath} fill="none" stroke="#be32ff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
 
-                {/* November Endpoint: Expanding Animated Radar Ripple Waves */}
-                {/* Followers Ripple 1 */}
-                <circle cx="570" cy="95" r="5" fill="none" stroke="#be32ff" strokeWidth="2">
-                  <animate attributeName="r" values="5;24" dur="2.2s" repeatCount="indefinite" />
-                  <animate attributeName="opacity" values="0.9;0" dur="2.2s" repeatCount="indefinite" />
-                </circle>
-                {/* Followers Ripple 2 */}
-                <circle cx="570" cy="95" r="5" fill="none" stroke="#ffffff" strokeWidth="1.5">
-                  <animate attributeName="r" values="5;24" dur="2.2s" begin="0.7s" repeatCount="indefinite" />
-                  <animate attributeName="opacity" values="0.8;0" dur="2.2s" begin="0.7s" repeatCount="indefinite" />
-                </circle>
+                    <path d={reachPath} fill="none" stroke="#00d2ff" strokeWidth="5" strokeLinecap="round" className="opacity-40 blur-[3px]" />
+                    <path d={reachPath} fill="none" stroke="#00d2ff" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
 
-                {/* Reach Ripple */}
-                <circle cx="570" cy="120" r="4" fill="none" stroke="#00d2ff" strokeWidth="2">
-                  <animate attributeName="r" values="4;18" dur="2.5s" begin="0.3s" repeatCount="indefinite" />
-                  <animate attributeName="opacity" values="0.85;0" dur="2.5s" begin="0.3s" repeatCount="indefinite" />
-                </circle>
+                    <path d={engPath} fill="none" stroke="#10b981" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
 
-                {/* Engagement Ripple */}
-                <circle cx="570" cy="148" r="4" fill="none" stroke="#10b981" strokeWidth="2">
-                  <animate attributeName="r" values="4;16" dur="2.7s" begin="0.9s" repeatCount="indefinite" />
-                  <animate attributeName="opacity" values="0.85;0" dur="2.7s" begin="0.9s" repeatCount="indefinite" />
-                </circle>
-
-                {/* November Center Solid Endpoints with Glowing Outer Rings */}
-                <circle cx="570" cy="95" r="5.5" fill="#be32ff" stroke="#ffffff" strokeWidth="2.5" className="filter drop-shadow-[0_0_8px_#be32ff]" />
-                <circle cx="570" cy="120" r="4" fill="#00d2ff" stroke="#0e0f19" strokeWidth="2" className="filter drop-shadow-[0_0_6px_#00d2ff]" />
-                <circle cx="570" cy="148" r="4" fill="#10b981" stroke="#0e0f19" strokeWidth="2" className="filter drop-shadow-[0_0_6px_#10b981]" />
-
-                {/* X-axis Labels */}
-                <text x="60" y="205" textAnchor="middle" fill={isLight ? '#64748b' : 'rgba(255,255,255,0.4)'} fontSize="10">Jun</text>
-                <text x="165" y="205" textAnchor="middle" fill={isLight ? '#64748b' : 'rgba(255,255,255,0.4)'} fontSize="10">Jul</text>
-                <text x="270" y="205" textAnchor="middle" fill={isLight ? '#64748b' : 'rgba(255,255,255,0.4)'} fontSize="10">Aug</text>
-                <text x="375" y="205" textAnchor="middle" fill={isLight ? '#64748b' : 'rgba(255,255,255,0.4)'} fontSize="10">Sep</text>
-                <text x="480" y="205" textAnchor="middle" fill={isLight ? '#64748b' : 'rgba(255,255,255,0.4)'} fontSize="10">Oct</text>
-                <text x="570" y="205" textAnchor="middle" fill={isLight ? '#0f172a' : 'rgba(255,255,255,0.9)'} fontSize="10" fontWeight="600">Nov</text>
-              </svg>
-            </div>
+                    {series.map((pt, idx) => (
+                      <React.Fragment key={idx}>
+                        <circle cx={toX(idx)} cy={toYPrimary(folVals[idx])} r="4" fill="#be32ff" stroke="#0e0f19" strokeWidth="2" />
+                        <circle cx={toX(idx)} cy={toYPrimary(reachVals[idx])} r="3.5" fill="#00d2ff" stroke="#0e0f19" strokeWidth="1.5" />
+                        <circle cx={toX(idx)} cy={toYEng(engVals[idx])} r="3.5" fill="#10b981" stroke="#0e0f19" strokeWidth="1.5" />
+                        <text
+                          x={toX(idx)}
+                          y="205"
+                          textAnchor="middle"
+                          fill={idx === lastIdx ? (isLight ? '#0f172a' : 'rgba(255,255,255,0.9)') : (isLight ? '#64748b' : 'rgba(255,255,255,0.4)')}
+                          fontSize="10"
+                          fontWeight={idx === lastIdx ? '600' : '400'}
+                        >
+                          {pt.month || `M${idx + 1}`}
+                        </text>
+                      </React.Fragment>
+                    ))}
+                  </svg>
+                </div>
+              );
+            })()}
           </div>
 
           {/* Recent Posts Card */}
@@ -920,9 +822,24 @@ export default function InfluencerPortfolioPage() {
                   Recent Posts
                 </h2>
               </div>
+              <Link
+                href="/influencer/analytics"
+                className="text-xs font-medium text-[#be32ff] hover:text-[#d87aff] flex items-center gap-1 transition-colors"
+              >
+                <span>Analytics</span>
+                <span>&rarr;</span>
+              </Link>
             </div>
 
-            {/* 4 Cards Grid */}
+            {/* 4 Cards Grid or Empty State */}
+            {recentPosts.length === 0 ? (
+              <div className="py-8 px-4 rounded-xl border border-white/5 bg-white/[0.02] text-center space-y-2">
+                <p className="text-xs font-medium text-neutral-200">No portfolio posts added yet</p>
+                <p className="text-[11px] text-neutral-400">
+                  Showcase your best campaign deliverables or add portfolio work from your collaborations.
+                </p>
+              </div>
+            ) : (
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {recentPosts.map((post) => (
                 <div
@@ -953,6 +870,7 @@ export default function InfluencerPortfolioPage() {
                 </div>
               ))}
             </div>
+            )}
           </div>
 
         </div>
@@ -969,13 +887,13 @@ export default function InfluencerPortfolioPage() {
                   My Skills
                 </h2>
               </div>
-              <button
-                type="button"
+              <Link
+                href="/influencer/profile"
                 className="text-xs font-medium text-neutral-400 hover:text-white flex items-center gap-1 transition-colors"
               >
                 <Edit3 className="w-3 h-3" />
                 <span>Edit</span>
-              </button>
+              </Link>
             </div>
 
             <div className="flex flex-wrap gap-2 pt-1">

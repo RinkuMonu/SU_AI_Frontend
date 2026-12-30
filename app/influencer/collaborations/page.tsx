@@ -721,10 +721,9 @@ export default function InfluencerCollaborationsPage() {
               {agreementDoc && (
                 <Button
                   size="sm"
-                  variant="outline"
                   onClick={() => void handleDownloadAgreementPdf()}
                   disabled={isDownloadingPdf}
-                  className="border-purple-300 dark:border-[#be32ff]/40 bg-purple-50 dark:bg-[#be32ff]/15 !text-purple-700 dark:!text-purple-200 hover:bg-purple-100 dark:hover:bg-[#be32ff]/25 text-xs h-8 cursor-pointer"
+                  className="border-purple-300 dark:border-[#be32ff]/40 bg-purple-50 dark:bg-[#be32ff]/15 !text-purple-700 dark:!text-purple-200 hover:bg-purple-100 dark:hover:bg-[#be32ff]/25 text-xs h-8 px-3 shrink-0 cursor-pointer"
                 >
                   {isDownloadingPdf ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" />
@@ -866,12 +865,12 @@ export default function InfluencerCollaborationsPage() {
             )}
           </div>
 
-          <DialogFooter className="p-4 border-t border-slate-200 dark:border-white/10 !bg-slate-50 dark:!bg-[#08090d] shrink-0">
+          <DialogFooter className="p-4 border-t border-slate-200 dark:border-white/10 !bg-slate-50 dark:!bg-[#08090d] shrink-0 gap-2">
             <Button
               size="sm"
-              variant="ghost"
+              variant="outline"
               onClick={() => setAgreementCollab(null)}
-              className="text-slate-700 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white text-xs cursor-pointer"
+              className="border-slate-200 dark:border-white/15 bg-white dark:bg-white/5 text-slate-700 dark:text-neutral-300 hover:text-slate-900 dark:hover:text-white text-xs cursor-pointer"
             >
               Close
             </Button>

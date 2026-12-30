@@ -27,6 +27,9 @@ export default function CreateReelPage() {
   const [hasInsufficientCredits, setHasInsufficientCredits] = useState(false);
   const [myReelsRefresh, setMyReelsRefresh] = useState(0);
   const [lastRequest, setLastRequest] = useState<GenerateReelRequest | null>(null);
+  const [baseVideoUrl, setBaseVideoUrl] = useState<string | null>(null);
+  const [ratioVariants, setRatioVariants] = useState<Partial<Record<AspectRatioOption, string>>>({});
+  const [isReframing, setIsReframing] = useState(false);
   const [hydrated, setHydrated] = useState(false);
 
   // Restore state on mount so navigating away and returning keeps the prompt/reel
@@ -40,6 +43,10 @@ export default function CreateReelPage() {
           setAspectRatio(saved.aspectRatio);
         }
         if (saved.lastRequest) setLastRequest(saved.lastRequest);
+        if (typeof saved.baseVideoUrl === "string") setBaseVideoUrl(saved.baseVideoUrl);
+        if (saved.ratioVariants && typeof saved.ratioVariants === "object") {
+          setRatioVariants(saved.ratioVariants);
+        }
         if (saved.pageState === "generating" && saved.activeJobId) {
           setActiveJobId(saved.activeJobId);
           setPageState("generating");
@@ -68,12 +75,14 @@ export default function CreateReelPage() {
           activeJobId,
           completedResult,
           lastRequest,
+          baseVideoUrl,
+          ratioVariants,
         })
       );
     } catch {
       // Ignore storage quota errors
     }
-  }, [hydrated, prompt, aspectRatio, pageState, activeJobId, completedResult, lastRequest]);
+  }, [hydrated, prompt, aspectRatio, pageState, activeJobId, completedResult, lastRequest, baseVideoUrl, ratioVariants]);
 
   const handleGenerate = async (request: GenerateReelRequest) => {
     setLastRequest(request);
@@ -106,10 +115,55 @@ export default function CreateReelPage() {
   const handleJobComplete = useCallback((status: ReelJobStatus) => {
     setActiveJobId(null);
     setCompletedResult(status);
+    const ratio = (status.aspect_ratio === "1:1" || status.aspect_ratio === "16:9" ? status.aspect_ratio : "9:16") as AspectRatioOption;
+    setAspectRatio(ratio);
+    if (status.video_url) {
+      setBaseVideoUrl(status.video_url);
+      setRatioVariants({ [ratio]: status.video_url });
+    } else {
+      setBaseVideoUrl(null);
+      setRatioVariants({});
+    }
     setPageState("result");
     setMyReelsRefresh((n) => n + 1);
     window.dispatchEvent(new Event("credit-update"));
   }, []);
+
+  const handleAspectRatioSelect = async (nextRatio: AspectRatioOption) => {
+    if (nextRatio === aspectRatio) return;
+    setAspectRatio(nextRatio);
+
+    if (pageState !== "result" || !completedResult?.video_url || isLoading) {
+      return;
+    }
+
+    const cached = ratioVariants[nextRatio];
+    if (cached) {
+      setCompletedResult((prev) => (prev ? { ...prev, video_url: cached, aspect_ratio: nextRatio } : prev));
+      return;
+    }
+
+    const sourceUrl = baseVideoUrl || completedResult.video_url;
+    setIsReframing(true);
+    setError(null);
+    try {
+      const reframed = await reelService.reframeReel({
+        video_url: sourceUrl,
+        target_aspect_ratio: nextRatio,
+        job_id: completedResult.job_id,
+      });
+      if (reframed?.video_url) {
+        setRatioVariants((prev) => ({ ...prev, [nextRatio]: reframed.video_url }));
+        setCompletedResult((prev) =>
+          prev ? { ...prev, video_url: reframed.video_url, aspect_ratio: nextRatio } : prev
+        );
+      }
+    } catch (err: any) {
+      setError(err?.response?.data?.detail || err?.message || "Failed to adjust reel frame.");
+    } finally {
+      setIsReframing(false);
+    }
+  };
 
   const handleJobError = useCallback((errMsg: string) => {
     setActiveJobId(null);
@@ -120,6 +174,9 @@ export default function CreateReelPage() {
   const handleReset = () => {
     setActiveJobId(null);
     setCompletedResult(null);
+    setBaseVideoUrl(null);
+    setRatioVariants({});
+    setIsReframing(false);
     setError(null);
     setHasInsufficientCredits(false);
     setPageState("form");
@@ -247,7 +304,7 @@ export default function CreateReelPage() {
                 prompt={prompt}
                 onPromptChange={setPrompt}
                 aspectRatio={aspectRatio}
-                onAspectRatioChange={setAspectRatio}
+                onAspectRatioChange={handleAspectRatioSelect}
                 onGenerate={handleGenerate}
                 isLoading={isLoading || pageState === "generating"}
               />
@@ -280,6 +337,8 @@ export default function CreateReelPage() {
                 <SimpleReelPlayer
                   result={completedResult}
                   aspectRatio={aspectRatio}
+                  onAspectRatioChange={handleAspectRatioSelect}
+                  isReframing={isReframing}
                   onRegenerate={lastRequest ? handleRegenerate : undefined}
                   onNewReel={handleNewReel}
                   isRegenerating={isLoading}

@@ -250,7 +250,7 @@ export const creatorOnboardingService = {
       }
     } catch {}
 
-    return URL.createObjectURL(file);
+    return '';
   },
 
   /**
