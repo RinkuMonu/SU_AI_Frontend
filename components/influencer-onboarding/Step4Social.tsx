@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { SocialAccountItem } from "./types";
 import { InstagramIcon, FacebookIcon, LinkedInIcon } from "@/components/social/SocialIcons";
+import { influencerSocialService } from "@/services/influencer-social.service";
 
 interface Step4SocialProps {
   socialAccounts: SocialAccountItem[];
@@ -104,12 +105,55 @@ export const Step4Social: React.FC<Step4SocialProps> = ({
     onUpdate({ socialAccounts: next });
   };
 
-  const handleToggle = (platformName: SocialAccountItem["platform"]) => {
+  const [connectingPlatform, setConnectingPlatform] = React.useState<string | null>(null);
+  const [oauthNote, setOauthNote] = React.useState<Record<string, string>>({});
+
+  const handleToggle = (platformName: SocialAccountItem["platform"], urlPrefix: string) => {
     const current = getAccount(platformName);
     const newConnected = !current.connected;
+    const cleanHandle = (current.handle || "").replace(/^@/, "").trim();
     updateAccount(platformName, {
       connected: newConnected,
+      isVerified: newConnected ? current.isVerified : false,
+      url: newConnected && cleanHandle ? `${urlPrefix}${cleanHandle}` : current.url,
     });
+  };
+
+  const handleHandleChange = (
+    platformName: SocialAccountItem["platform"],
+    urlPrefix: string,
+    rawVal: string
+  ) => {
+    const clean = rawVal.replace(/^@/, "").replace(/^https?:\/\/(www\.)?(instagram\.com|facebook\.com|linkedin\.com\/in)\//i, "").trim();
+    updateAccount(platformName, {
+      handle: clean,
+      url: clean ? `${urlPrefix}${clean}` : "",
+      connected: Boolean(clean) || getAccount(platformName).connected,
+      isVerified: false,
+    });
+  };
+
+  const handleOAuthConnect = async (platformName: SocialAccountItem["platform"]) => {
+    setConnectingPlatform(platformName);
+    setOauthNote((prev) => ({ ...prev, [platformName]: "" }));
+    try {
+      const authUrl = await influencerSocialService.getConnectUrl(platformName, typeof window !== "undefined" ? window.location.href : undefined);
+      if (authUrl) {
+        window.location.href = authUrl;
+        return;
+      }
+      setOauthNote((prev) => ({
+        ...prev,
+        [platformName]: "Enter your handle below — official OAuth verification is available on the Dashboard.",
+      }));
+    } catch (err: any) {
+      setOauthNote((prev) => ({
+        ...prev,
+        [platformName]: err?.message || "Enter your handle below — official OAuth verification is available on the Dashboard.",
+      }));
+    } finally {
+      setConnectingPlatform(null);
+    }
   };
 
   return (
@@ -188,8 +232,14 @@ export const Step4Social: React.FC<Step4SocialProps> = ({
                         {p.name}
                       </h3>
                       {isConnected && (
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-[10px] font-normal text-emerald-300">
-                          Connected
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-normal border ${
+                          account.isVerified
+                            ? "bg-emerald-500/15 border-emerald-400/35 text-emerald-300"
+                            : account.handle
+                              ? "bg-purple-500/15 border-purple-400/35 text-purple-300"
+                              : "bg-amber-500/15 border-amber-400/35 text-amber-300"
+                        }`}>
+                          {account.isVerified ? "Verified" : account.handle ? "Handle Linked" : "Enter Handle"}
                         </span>
                       )}
                     </div>
@@ -199,11 +249,12 @@ export const Step4Social: React.FC<Step4SocialProps> = ({
                   </div>
                 </div>
 
-                {/* Right: Green Connect / Connected Button & Toggle Switch */}
+                {/* Right: Connect / Edit Button & Toggle Switch */}
                 <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
                   <button
                     type="button"
-                    onClick={() => handleToggle(p.platform)}
+                    disabled={connectingPlatform === p.platform}
+                    onClick={() => handleToggle(p.platform, p.urlPrefix)}
                     className={`h-10 px-5 rounded-full text-xs sm:text-sm font-normal flex items-center justify-center gap-1.5 border transition-all duration-200 cursor-pointer active:scale-[0.98] ${
                       isConnected
                         ? "bg-gradient-to-r from-emerald-500 to-green-500 border-emerald-300/50 text-white hover:brightness-105"
@@ -213,7 +264,7 @@ export const Step4Social: React.FC<Step4SocialProps> = ({
                     {isConnected ? (
                       <>
                         <Check className="w-3.5 h-3.5 stroke-[2.5]" />
-                        <span>Connected</span>
+                        <span>{account.handle ? "Added" : "Selected"}</span>
                       </>
                     ) : (
                       <>
@@ -226,7 +277,7 @@ export const Step4Social: React.FC<Step4SocialProps> = ({
                   {/* Toggle Switch */}
                   <button
                     type="button"
-                    onClick={() => handleToggle(p.platform)}
+                    onClick={() => handleToggle(p.platform, p.urlPrefix)}
                     aria-label={`Toggle ${p.name}`}
                     className={`w-11 h-6 rounded-full transition-colors relative p-0.5 cursor-pointer shrink-0 ${
                       isConnected ? "bg-emerald-500" : "bg-slate-700/70"
@@ -241,16 +292,50 @@ export const Step4Social: React.FC<Step4SocialProps> = ({
                 </div>
               </div>
 
-              {/* Status Note when marked connected */}
+              {/* Handle input + Optional OAuth trigger when toggled on */}
               {isConnected && (
-                <div className="relative z-10 mt-3 pt-2.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] font-normal text-slate-400">
-                  <span className="flex items-center gap-1.5 text-emerald-300/90">
-                    <Check className="w-3 h-3 text-emerald-400 shrink-0" />
-                    <span>{p.name} selected for Creator Dashboard</span>
-                  </span>
-                  <span className="text-amber-300/90 font-normal shrink-0">
-                    OAuth verification pending
-                  </span>
+                <div className="relative z-10 mt-3 pt-3 border-t border-white/10 space-y-2.5 text-[11px] font-normal">
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <div className="flex-1 flex items-center rounded-xl border border-white/15 bg-[#070b1a]/80 px-3 py-2">
+                      <span className="text-slate-400 select-none mr-1 text-xs">@</span>
+                      <input
+                        type="text"
+                        value={account.handle || ""}
+                        onChange={(e) => handleHandleChange(p.platform, p.urlPrefix, e.target.value)}
+                        placeholder={p.placeholder}
+                        className="w-full bg-transparent text-xs text-white placeholder:text-slate-500 focus:outline-none"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      disabled={connectingPlatform === p.platform}
+                      onClick={() => handleOAuthConnect(p.platform)}
+                      className="px-3.5 py-2 rounded-xl border border-purple-400/35 bg-purple-500/15 hover:bg-purple-500/25 text-purple-200 text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors disabled:opacity-50 shrink-0"
+                    >
+                      {connectingPlatform === p.platform ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <ShieldCheck className="w-3.5 h-3.5" />
+                      )}
+                      Verify via OAuth
+                    </button>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-slate-400">
+                    <span className="flex items-center gap-1.5 text-emerald-300/90">
+                      <Check className="w-3 h-3 text-emerald-400 shrink-0" />
+                      <span>
+                        {account.handle
+                          ? `${p.name} (@${account.handle}) linked for onboarding`
+                          : `Enter your ${p.name} handle or click Verify via OAuth`}
+                      </span>
+                    </span>
+                    <span className="text-amber-300/90 font-normal shrink-0">
+                      {account.isVerified ? "OAuth Verified" : "OAuth verification optional"}
+                    </span>
+                  </div>
+                  {oauthNote[p.platform] && (
+                    <p className="text-[11px] text-amber-300/90">{oauthNote[p.platform]}</p>
+                  )}
                 </div>
               )}
             </div>

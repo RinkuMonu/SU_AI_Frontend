@@ -54,7 +54,7 @@ import marketplaceService, {
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/components/ui/dialog';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/auth/AuthProvider';
-import { chatService } from '@/services/chat.service';
+import { chatService, formatChatTimestamp } from '@/services/chat.service';
 import { CollaborationRequestModal, TargetCreatorSummary } from '@/components/influencers/CollaborationRequestModal';
 import { PortfolioPreviewModal } from '@/components/influencers/PortfolioPreviewModal';
 
@@ -235,6 +235,7 @@ export default function InfluencersPage() {
   const [showDetailModal, setShowDetailModal] = useState(false);
   const [selectedHiringDetail, setSelectedHiringDetail] = useState<HiringRequest | null>(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
+  const [respondingReqId, setRespondingReqId] = useState<string | null>(null);
 
   const openDetailModal = async (req: HiringRequest) => {
     setSelectedHiringDetail(req);
@@ -319,8 +320,14 @@ export default function InfluencersPage() {
     return () => clearTimeout(delayDebounceFn);
   }, [locationSearchTerm]);
 
-  // Initial Data Fetch
+  // Initial Data Fetch + URL tab sync
   useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const tabParam = new URLSearchParams(window.location.search).get('tab');
+      if (tabParam && ['discover', 'collaborations', 'shortlist', 'crm'].includes(tabParam)) {
+        setActiveTab(tabParam);
+      }
+    }
     fetchData();
     fetchPlatformFee();
   }, []);
@@ -336,11 +343,13 @@ export default function InfluencersPage() {
     }
   };
 
-  const fetchData = async (overrideFilters?: typeof filters) => {
+  const fetchData = async (overrideFilters?: typeof filters, silent: boolean = false) => {
     const activeFilters = overrideFilters || filters;
     try {
-      setLoading(true);
-      setDiscoverError(null);
+      if (!silent) {
+        setLoading(true);
+        setDiscoverError(null);
+      }
       const [infRes, hiringRes, colRes, appsRes, shortRes, crmRes, catRes] = await Promise.all([
         marketplaceService.discover({
           search: activeFilters.search,
@@ -377,9 +386,13 @@ export default function InfluencersPage() {
       }
     } catch (e) {
       console.error(e);
-      setDiscoverError('Unable to load influencer marketplace data.');
+      if (!silent) {
+        setDiscoverError('Unable to load influencer marketplace data.');
+      }
     } finally {
-      setLoading(false);
+      if (!silent) {
+        setLoading(false);
+      }
     }
   };
 
@@ -404,7 +417,7 @@ export default function InfluencersPage() {
   };
 
   useEffect(() => {
-    const intervalId = window.setInterval(() => {
+    const silentSync = () => {
       if (
         typeof document !== 'undefined' &&
         document.visibilityState === 'visible' &&
@@ -412,10 +425,15 @@ export default function InfluencersPage() {
         !refreshing &&
         !inviteModalOpen
       ) {
-        void fetchData(filters);
+        void fetchData(filters, true);
       }
-    }, 45000);
-    return () => window.clearInterval(intervalId);
+    };
+    const intervalId = window.setInterval(silentSync, 8000);
+    window.addEventListener('marketplace-updated', silentSync);
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener('marketplace-updated', silentSync);
+    };
   });
 
   const openInviteModal = (inf: MarketplaceInfluencer) => {
@@ -440,6 +458,24 @@ export default function InfluencersPage() {
       console.error('Failed to update application status:', err);
     } finally {
       setUpdatingAppId(null);
+    }
+  };
+
+  const handleBusinessDecision = async (req: HiringRequest, action: 'accept' | 'decline') => {
+    const reqId = req.hiring_request_id || req.id;
+    if (!reqId) return;
+    setRespondingReqId(reqId);
+    try {
+      const res = await marketplaceService.respondAsBusiness(reqId, action);
+      const updatedReq = res?.data || res?.hiring_request || { ...req, status: action === 'accept' ? 'ACCEPTED' : 'DECLINED', chat_active: action === 'accept' };
+      await fetchData();
+      if (action === 'accept') {
+        void openChatModal(updatedReq as HiringRequest);
+      }
+    } catch (err: any) {
+      alert(err?.response?.data?.detail || err?.message || `Failed to ${action} collaboration request.`);
+    } finally {
+      setRespondingReqId(null);
     }
   };
 
@@ -891,11 +927,13 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
     try {
       setVerifyingEscrowPayment(true);
       const reqId = paymentRequest.hiring_request_id || paymentRequest.id;
-      const orderId = zaakpayEscrowOrder?.order_id || `PAY_${Date.now()}`;
+      const orderId = zaakpayEscrowOrder?.order_id;
+      if (!orderId) {
+        throw new Error("Payment order ID missing. Please initiate Zaakpay checkout first.");
+      }
 
       const verifyRes = await marketplaceService.verifyPaymentOrder(reqId, {
         order_id: orderId,
-        payment_id: `TXN_ZAAKPAY_${Date.now()}`
       });
 
       if (verifyRes.success) {
@@ -1060,40 +1098,6 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
     };
     reader.readAsDataURL(file);
     e.target.value = '';
-  };
-
-  // Contextual smart creator response generator ("back to back revert")
-  const generateCreatorReply = (userMsg: string, campaignName: string, creatorName: string): string => {
-    const lower = userMsg.toLowerCase();
-    if (lower.includes('hi') || lower.includes('hello') || lower.includes('hey')) {
-      return `Hey! Excited to collaborate on "${campaignName}". I've received your brief and will ensure high-production value for the deliverable!`;
-    }
-    if (lower.includes('deliverable') || lower.includes('reel') || lower.includes('story') || lower.includes('video') || lower.includes('post')) {
-      return `Understood! I'm drafting the visual concept and script for the reel now. Will adhere strictly to the 9:16 vertical ratio and requested styling.`;
-    }
-    if (lower.includes('when') || lower.includes('time') || lower.includes('update') || lower.includes('status') || lower.includes('progress') || lower.includes('kav') || lower.includes('kab')) {
-      return `Production is progressing smoothly! You'll receive the first draft preview right here within 24-48 hours for review.`;
-    }
-    if (lower.includes('tag') || lower.includes('caption') || lower.includes('mention') || lower.includes('hashtag')) {
-      return `Noted! All required campaign hashtags (#ad, brand handles, and swipe links) will be included in the primary caption copy.`;
-    }
-    if (lower.includes('revision') || lower.includes('change') || lower.includes('edit') || lower.includes('modify')) {
-      return `Got your revision points! Implementing these specific edits right away and will update you as soon as the cut is updated.`;
-    }
-    if (lower.includes('payment') || lower.includes('fee') || lower.includes('escrow') || lower.includes('paisa') || lower.includes('money')) {
-      return `Platform escrow has safely secured the campaign funds. Once you review and approve the submitted deliverables, release is automatic.`;
-    }
-    if (chatAttachment) {
-      return `Thanks for the reference asset! This gives me clear guidance on the exact framing and tone you're looking for.`;
-    }
-
-    const defaultReplies = [
-      `Thanks for the details! Noted down these requirements for "${campaignName}". Moving forward with production.`,
-      `Awesome, sounds great! Making sure all deliverables align with the brand guidelines.`,
-      `Got it! Working on this directly. I will drop the draft preview here once it's ready for your eyes.`,
-      `Understood! Proceeding with this plan. Will keep you updated with real-time milestones here.`
-    ];
-    return defaultReplies[Math.floor(Math.random() * defaultReplies.length)];
   };
 
   // Create a brand new chat session (ChatGPT Style "+ New Chat")
@@ -1268,45 +1272,23 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
 
     try {
       const msgs = await marketplaceService.getMessages(reqId);
-      const incomingList = (msgs.success && Array.isArray(msgs.data)) ? msgs.data : [];
-      const combined = [...cached, ...incomingList];
+      const rawIncoming = (msgs.success && Array.isArray(msgs.data)) ? msgs.data : [];
+      const incomingList = rawIncoming.map((m: any) => ({
+        ...m,
+        message: m.message ?? m.text ?? '',
+        timestamp: m.timestamp ?? m.created_at ?? new Date().toISOString(),
+      }));
+      const combined = incomingList.length > 0 ? incomingList : cached.filter((m) => m.sender_id !== 'system');
 
-      let seenSystem = false;
       const deduplicated: ChatMessage[] = [];
-
       for (const m of combined) {
-        const isSys = m.sender_id === 'system' || m.sender_name?.toLowerCase().includes('assistant');
-        if (isSys) {
-          if (seenSystem) continue; // Deduplicate: ensure only 1 clean assistant intro message is kept
-          seenSystem = true;
-          deduplicated.push({
-            ...m,
-            sender_id: 'system',
-            sender_name: 'Dhandagrow AI Assistant',
-            message: `🎉 Collaboration activated! Platform fee of ₹200 verified via Zaakpay. Brand and ${req.influencer_name} can now discuss deliverables, briefs, and timelines directly in this private room.`
-          });
-        } else {
-          const isDuplicate = deduplicated.some(
-            existing => (m.id && existing.id === m.id) ||
-              (existing.message === m.message && Math.abs(new Date(existing.timestamp).getTime() - new Date(m.timestamp).getTime()) < 3000)
-          );
-          if (!isDuplicate) {
-            deduplicated.push(m);
-          }
+        const isDuplicate = deduplicated.some(
+          existing => (m.id && existing.id === m.id) ||
+            (existing.message === m.message && Math.abs(new Date(existing.timestamp).getTime() - new Date(m.timestamp).getTime()) < 3000)
+        );
+        if (!isDuplicate) {
+          deduplicated.push(m);
         }
-      }
-
-      if (!seenSystem) {
-        deduplicated.unshift({
-          id: `sys_intro_${reqId}`,
-          hiring_request_id: reqId,
-          sender_id: 'system',
-          sender_name: 'Dhandagrow AI Assistant',
-          message: `🎉 Collaboration activated! Platform fee of ₹200 verified via Zaakpay. Brand and ${req.influencer_name} can now discuss deliverables, briefs, and timelines directly in this private room.`,
-          attachments: [],
-          timestamp: req.created_at || new Date().toISOString(),
-          read: true
-        });
       }
 
       deduplicated.sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
@@ -1315,20 +1297,8 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
       saveChatToStorage(reqId, deduplicated);
     } catch (e: any) {
       console.warn("Chat loading error:", e);
-      if (cached.length === 0) {
-        const introMsg: ChatMessage = {
-          id: `sys_intro_${reqId}`,
-          hiring_request_id: reqId,
-          sender_id: 'system',
-          sender_name: 'Dhandagrow AI Assistant',
-          message: `🎉 Collaboration activated! Platform fee of ₹200 verified via Zaakpay. Brand and ${req.influencer_name} can now discuss deliverables, briefs, and timelines directly in this private room.`,
-          attachments: [],
-          timestamp: req.created_at || new Date().toISOString(),
-          read: true
-        };
-        setChatMessages([introMsg]);
-        saveChatToStorage(defaultSessionId, [introMsg]);
-        saveChatToStorage(reqId, [introMsg]);
+      if (cached.length > 0) {
+        setChatMessages(cached.filter((m) => m.sender_id !== 'system'));
       }
     } finally {
       setChatLoading(false);
@@ -1402,62 +1372,69 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
     }, 50);
 
     // Send to backend
+    const reqId = activeChatRequest.hiring_request_id || activeChatRequest.id;
     try {
       setSendingMessage(true);
-      await marketplaceService.sendMessage(activeChatRequest.hiring_request_id, messageText, attachmentsToSend);
-    } catch (err) {
-      console.warn("Backend chat persist notice:", err);
+      const res = await marketplaceService.sendMessage(reqId, messageText, attachmentsToSend);
+      if (res?.success && res.data) {
+        const d: any = res.data;
+        const syncedMsg: ChatMessage = {
+          ...d,
+          id: d.id || optimisticUserMsg.id,
+          hiring_request_id: reqId,
+          sender_id: d.sender_id || optimisticUserMsg.sender_id,
+          sender_name: d.sender_name || optimisticUserMsg.sender_name,
+          message: d.message ?? d.text ?? optimisticUserMsg.message,
+          attachments: d.attachments || optimisticUserMsg.attachments,
+          timestamp: d.timestamp ?? d.created_at ?? optimisticUserMsg.timestamp,
+          read: true,
+        };
+        setChatMessages(prev => {
+          const updated = prev.map(m => (m.id === optimisticUserMsg.id ? syncedMsg : m));
+          saveChatToStorage(storageKey, updated);
+          return updated;
+        });
+      }
+    } catch (err: any) {
+      setChatSecurityWarning(err?.response?.data?.detail || "Could not deliver message to backend.");
     } finally {
       setSendingMessage(false);
     }
-
-    // 2. Real-time Creator Back-to-Back Revert
-    setIsCreatorTyping(true);
-    setTimeout(() => {
-      if (!activeChatRequest) return;
-      const creatorReplyText = generateCreatorReply(messageText, activeChatRequest.campaign_name, activeChatRequest.influencer_name);
-
-      const creatorMsg: ChatMessage = {
-        id: `creator_${Date.now()}`,
-        hiring_request_id: activeChatRequest.hiring_request_id,
-        sender_id: activeChatRequest.influencer_user_id || 'creator',
-        sender_name: activeChatRequest.influencer_name,
-        message: creatorReplyText,
-        attachments: [],
-        timestamp: new Date().toISOString(),
-        read: true
-      };
-
-      setChatMessages(prev => {
-        const updated = [...prev, creatorMsg];
-        saveChatToStorage(storageKey, updated);
-        return updated;
-      });
-
-      setChatSessions(prev => {
-        const updated = prev.map(s => {
-          if (s.id === activeSessionId) {
-            return {
-              ...s,
-              lastMessage: creatorReplyText.slice(0, 36) + '...',
-              updatedAt: new Date().toISOString()
-            };
-          }
-          return s;
-        });
-        saveSessionsToStorage(updated);
-        return updated;
-      });
-
-      setIsCreatorTyping(false);
-
-      setTimeout(() => {
-        if (chatScrollRef.current) {
-          chatScrollRef.current.scrollTop = chatScrollRef.current.scrollHeight;
-        }
-      }, 50);
-    }, 1400);
   };
+
+  // Live 2s polling + focus sync for Business Collaboration Chat modal
+  useEffect(() => {
+    if (!showChatModal || !activeChatRequest) return;
+    const reqId = activeChatRequest.hiring_request_id || activeChatRequest.id;
+    if (!reqId) return;
+
+    const refreshMsgs = async () => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      try {
+        const msgs = await marketplaceService.getMessages(reqId);
+        if (msgs.success && Array.isArray(msgs.data)) {
+          const normalized = msgs.data.map((m: any) => ({
+            ...m,
+            message: m.message ?? m.text ?? '',
+            timestamp: m.timestamp ?? m.created_at ?? new Date().toISOString(),
+          }));
+          setChatMessages(normalized);
+        }
+      } catch {
+        // silent poll
+      }
+    };
+
+    const timer = window.setInterval(() => void refreshMsgs(), 2000);
+    window.addEventListener('focus', refreshMsgs);
+    document.addEventListener('visibilitychange', refreshMsgs);
+
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('focus', refreshMsgs);
+      document.removeEventListener('visibilitychange', refreshMsgs);
+    };
+  }, [showChatModal, activeChatRequest]);
 
   // PHASE 6: REVIEW DELIVERABLES
   const openReviewModal = (req: HiringRequest) => {
@@ -1585,7 +1562,10 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
 
   // Status Badge Helper
   const getStatusBadge = (status: string) => {
-    switch (status) {
+    const norm = (status || '').toLowerCase();
+    switch (norm) {
+      case 'pending':
+        return <Badge className="bg-amber-500/20 text-amber-300 border-amber-500/30 font-semibold">Pending Approval</Badge>;
       case 'pending_influencer_response':
         return <Badge className="bg-amber-500/20 text-amber-300 border-amber-500/30">Pending Creator Response</Badge>;
       case 'awaiting_admin_approval':
@@ -1599,6 +1579,7 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
       case 'hirer_signed':
         return <Badge className="bg-indigo-500/20 text-indigo-300 border-indigo-500/40 font-semibold">Brand Signed • Awaiting Creator</Badge>;
       case 'accepted':
+        return <Badge className="bg-emerald-500/20 text-emerald-300 border-emerald-500/30 font-semibold">Accepted by Creator ✓</Badge>;
       case 'agreement_pending':
         return <Badge className="bg-blue-500/20 text-blue-300 border-blue-500/30">Agreement Pending</Badge>;
       case 'payment_pending':
@@ -2223,7 +2204,19 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                     (camp as { campaign_title?: string }).campaign_title ||
                     (titleMatch ? titleMatch[1].trim() : 'Collaboration Request');
                   const cleanMsg = rawMsg.replace(/^\[Campaign:[^\]]+\]\s*/, '').trim();
-                  const statusLabel = String(camp.status || 'pending').replace(/_/g, ' ');
+                  const rawSt = String(camp.status || 'pending').toLowerCase();
+                  const statusLabel =
+                    rawSt === 'accepted'
+                      ? 'Accepted by Creator ✓'
+                      : rawSt === 'declined' || rawSt === 'rejected'
+                        ? rawSt
+                        : String((camp as { pipeline_status?: string }).pipeline_status || rawSt).replace(/_/g, ' ');
+                  const statusBadgeCls =
+                    rawSt === 'accepted'
+                      ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 font-semibold'
+                      : rawSt === 'declined' || rawSt === 'rejected'
+                        ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+                        : 'bg-purple-500/20 text-purple-300 border-purple-500/40';
 
                   return (
                     <div
@@ -2244,7 +2237,7 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                                 : camp.influencer_name || camp.influencer_id}
                             </p>
                           </div>
-                          <Badge className="bg-purple-500/20 text-purple-300 border-purple-500/40 capitalize text-xs font-medium animate-pulse">
+                          <Badge className={`${statusBadgeCls} capitalize text-xs font-medium`}>
                             {statusLabel}
                           </Badge>
                         </div>
@@ -2564,7 +2557,40 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                     </Button>
 
                     {/* Actions based on manual Admin Review, E-Sign & Final Payment lifecycle */}
-                    {(req.status || '').toLowerCase() === 'awaiting_admin_approval' || (req as any).agreement_status === 'awaiting_admin_approval' ? (
+                    {(req.status || '').toLowerCase() === 'pending' &&
+                    ((req as any).direction === 'INFLUENCER_TO_BUSINESS' ||
+                      (req as any).initiated_by === 'influencer' ||
+                      (req as any).awaiting_response_from === 'business') ? (
+                      <>
+                        <Button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            void handleBusinessDecision(req, 'accept');
+                          }}
+                          disabled={respondingReqId === (req.hiring_request_id || req.id)}
+                          className="bg-gradient-to-r from-emerald-500 to-teal-500 hover:opacity-95 text-white font-bold text-xs h-9 px-4 flex items-center justify-center gap-1.5 shadow-md shadow-emerald-500/25"
+                        >
+                          {respondingReqId === (req.hiring_request_id || req.id) ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          ) : (
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                          )}
+                          <span>Approve &amp; Unlock Chat</span>
+                        </Button>
+                        <Button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            void handleBusinessDecision(req, 'decline');
+                          }}
+                          disabled={respondingReqId === (req.hiring_request_id || req.id)}
+                          variant="outline"
+                          className="bg-rose-500/10 border-rose-500/30 hover:bg-rose-500/20 text-rose-300 text-xs h-9 px-3.5 flex items-center justify-center gap-1.5"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                          <span>Decline</span>
+                        </Button>
+                      </>
+                    ) : (req.status || '').toLowerCase() === 'awaiting_admin_approval' || (req as any).agreement_status === 'awaiting_admin_approval' ? (
                       <>
                         <Button
                           onClick={(e) => {
@@ -3865,7 +3891,7 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                           </div>
                           <p className="text-[11px] text-white/90 leading-relaxed">{msg.message}</p>
                           <span className="text-[9px] text-white/30 block mt-1.5">
-                            {new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                            {formatChatTimestamp(msg.timestamp)}
                           </span>
                         </div>
                       </div>
@@ -3877,7 +3903,7 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                       <div className="text-[10px] text-white/40 mb-1 px-1 flex items-center gap-1.5">
                         <span>{isMe ? 'You' : msg.sender_name}</span>
                         <span>•</span>
-                        <span>{new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
+                        <span>{formatChatTimestamp(msg.timestamp)}</span>
                       </div>
 
                       <div className={`p-3.5 rounded-2xl max-w-md text-xs shadow-md space-y-2 ${isMe
@@ -3899,8 +3925,8 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                           </div>
                         )}
 
-                        {msg.message && (
-                          <p className="leading-relaxed whitespace-pre-wrap">{msg.message}</p>
+                        {(msg.message || (msg as any).text) && (
+                          <p className="leading-relaxed whitespace-pre-wrap">{msg.message || (msg as any).text}</p>
                         )}
                       </div>
 

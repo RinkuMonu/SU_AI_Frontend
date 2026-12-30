@@ -109,22 +109,29 @@ interface RawConversation {
   other_participant?: ChatParticipant | null;
 }
 
+export const parseUtcTimestamp = (isoString?: string | null): Date | null => {
+  if (!isoString) return null;
+  const trimmed = String(isoString).trim();
+  if (!trimmed) return null;
+  const hasTz = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(trimmed);
+  const normalized = trimmed.includes('T') && !hasTz ? `${trimmed}Z` : trimmed;
+  const date = new Date(normalized);
+  return Number.isNaN(date.getTime()) ? null : date;
+};
+
 export const formatChatTimestamp = (isoString?: string | null): string => {
   if (!isoString) return '';
-  const date = new Date(isoString);
-  if (Number.isNaN(date.getTime())) return isoString;
+  const date = parseUtcTimestamp(isoString);
+  if (!date) return isoString;
 
   const now = new Date();
-  const sameDay =
-    date.getFullYear() === now.getFullYear() &&
-    date.getMonth() === now.getMonth() &&
-    date.getDate() === now.getDate();
+  const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const msgMidnight = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+  const diffDays = Math.round((todayMidnight - msgMidnight) / (1000 * 60 * 60 * 24));
 
-  if (sameDay) {
+  if (diffDays === 0) {
     return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   }
-
-  const diffDays = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
   if (diffDays === 1) return 'Yesterday';
   return date.toLocaleDateString([], { month: 'short', day: 'numeric' });
 };
@@ -167,7 +174,7 @@ const mapRawConversation = (raw: RawConversation): ChatConversation => {
   };
 };
 
-const mapRawMessage = (raw: RawMessage, participantNameMap?: Record<string, string>): ChatMessageItem => {
+export const mapRawMessage = (raw: RawMessage, participantNameMap?: Record<string, string>): ChatMessageItem => {
   const senderRole = raw.sender_role || 'user';
   const resolvedName =
     participantNameMap?.[raw.sender_id] ||
@@ -285,6 +292,40 @@ export const chatService = {
     await api.patch(`/api/v1/chats/conversations/${encodeURIComponent(conversationId)}/read`);
   },
 
+  async uploadAttachment(
+    conversationId: string,
+    file: File
+  ): Promise<ChatAttachment> {
+    const formData = new FormData();
+    formData.append('file', file);
+    const res = await api.post(
+      `/api/v1/chats/conversations/${encodeURIComponent(conversationId)}/attachments/upload`,
+      formData,
+      { headers: { 'Content-Type': 'multipart/form-data' } }
+    );
+    const uploaded = res.data?.data || res.data;
+    const mime = String(uploaded?.mime_type || file.type || 'application/octet-stream');
+    const bytes = Number(uploaded?.file_size ?? file.size ?? 0);
+    const sizeFormatted = bytes > 1024 * 1024
+      ? `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+      : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+    const attType: ChatAttachment['type'] = mime.startsWith('image/')
+      ? 'image'
+      : mime.startsWith('audio/')
+        ? 'audio'
+        : 'file';
+
+    return {
+      id: `att-${Date.now()}`,
+      name: uploaded?.file_name || file.name,
+      url: uploaded?.url || '',
+      type: attType,
+      size: sizeFormatted,
+      mime_type: mime,
+      file_size: bytes,
+    };
+  },
+
   async getTotalUnreadCount(_userId?: string): Promise<number> {
     try {
       const result = await this.listConversationsWithRecommendations();
@@ -326,9 +367,33 @@ export const chatService = {
     return conv.id;
   },
 
+  getAuthTokenForWs(): string {
+    if (typeof window === 'undefined') return '';
+    const lsToken = localStorage.getItem('access_token') || localStorage.getItem('token');
+    if (lsToken && lsToken !== 'null' && lsToken !== 'undefined') {
+      return lsToken.replace(/^Bearer\s+/i, '').trim();
+    }
+    if (typeof document !== 'undefined') {
+      const match = document.cookie.match(/(?:^|;\s*)(?:access_token|token)=([^;]*)/);
+      if (match?.[1]) {
+        return decodeURIComponent(match[1]).replace(/^Bearer\s+/i, '').trim();
+      }
+    }
+    return '';
+  },
+
   getConversationWebSocketUrl(conversationId: string, accessToken: string): string {
-    const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000';
+    const isLocal =
+      typeof window !== 'undefined' &&
+      ['localhost', '127.0.0.1', '0.0.0.0'].includes(window.location.hostname);
+    const baseUrl =
+      process.env.NEXT_PUBLIC_API_URL ||
+      (isLocal || typeof window === 'undefined' ? 'http://127.0.0.1:8000' : window.location.origin);
     const wsBase = baseUrl.replace(/^http/i, 'ws').replace(/\/+$/, '');
     return `${wsBase}/api/v1/chats/ws/${encodeURIComponent(conversationId)}?token=${encodeURIComponent(accessToken)}`;
+  },
+
+  mapWebSocketMessage(raw: any, participantNameMap?: Record<string, string>): ChatMessageItem {
+    return mapRawMessage(raw as RawMessage, participantNameMap);
   },
 };

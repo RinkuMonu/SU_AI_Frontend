@@ -22,14 +22,14 @@ export function normalizeRole(role?: string | null): UserRole | null {
 
 /**
  * Determines if an authenticated user must complete the role selection step.
- * Disabled post-login as role selection is already integrated into 'Use on Web'.
  */
 export function needsRoleSelection(user?: User | null): boolean {
-  return false;
+  return !normalizeRole(user?.role);
 }
 
 /**
  * Resolves the authoritative frontend dashboard route for a given user or role.
+ * Users without a chosen category always go to role selection (/select-role).
  */
 export function getDashboardRouteForRole(role?: string | null): string {
   const normalized = normalizeRole(role);
@@ -41,7 +41,7 @@ export function getDashboardRouteForRole(role?: string | null): string {
     case 'admin':
       return '/admin';
     default:
-      return '/dashboard';
+      return '/select-role';
   }
 }
 

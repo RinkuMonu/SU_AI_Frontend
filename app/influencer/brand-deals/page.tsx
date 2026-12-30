@@ -30,6 +30,8 @@ import influencerService, { InfluencerProfile } from '@/services/influencer.serv
 
 interface BrandDeal {
   id: string;
+  business_id?: string;
+  campaign_id?: string;
   brand_name: string;
   brand_logo: string;
   campaign_title: string;
@@ -46,111 +48,6 @@ interface BrandDeal {
   is_verified: boolean;
   saved?: boolean;
 }
-
-const BRAND_DEALS_CATALOG: BrandDeal[] = [
-  {
-    id: 'deal-myntra-fashion',
-    brand_name: 'Myntra',
-    brand_logo: 'https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=120&q=80',
-    campaign_title: 'Myntra Fashion Collab',
-    cover_image: 'https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?auto=format&fit=crop&w=600&q=80',
-    category: 'Fashion',
-    format: 'Reels',
-    payout_min: 15000,
-    payout_max: 30000,
-    payout_range: '₹15,000 – ₹30,000',
-    deliverables: ['1 High-energy Fashion Styling Reel (45-60s)', '2 Instagram Stories with product swipe-up link'],
-    slots_left: 4,
-    deadline: 'In 5 days',
-    description: 'Showcase 3 stylish looks from the new Myntra Summer Fest collection with engaging transitions and seasonal styling tips.',
-    is_verified: true
-  },
-  {
-    id: 'deal-nykaa-beauty',
-    brand_name: 'Nykaa',
-    brand_logo: 'https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=120&q=80',
-    campaign_title: 'Nykaa Beauty Campaign',
-    cover_image: 'https://images.unsplash.com/photo-1527799820374-dcf8d9d4a388?auto=format&fit=crop&w=600&q=80',
-    category: 'Beauty',
-    format: 'Instagram',
-    payout_min: 10000,
-    payout_max: 25000,
-    payout_range: '₹10,000 – ₹25,000',
-    deliverables: ['1 Authentic Skincare Routine Video', '3 High-resolution product showcase photos'],
-    slots_left: 6,
-    deadline: 'In 7 days',
-    description: 'Authentic 7-day before-and-after experience using the Nykaa Glow serum with real close-up skin texture and honest feedback.',
-    is_verified: true
-  },
-  {
-    id: 'deal-zara-lifestyle',
-    brand_name: 'ZARA',
-    brand_logo: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=120&q=80',
-    campaign_title: 'ZARA Lifestyle Campaign',
-    cover_image: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=600&q=80',
-    category: 'Lifestyle',
-    format: 'Content',
-    payout_min: 20000,
-    payout_max: 40000,
-    payout_range: '₹20,000 – ₹40,000',
-    deliverables: ['1 Cinematic Aesthetic Reel', '1 Carousel Post (5 slides) featuring the Autumn capsule'],
-    slots_left: 2,
-    deadline: 'In 3 days',
-    description: 'Clean, European street-style aesthetic capturing the ZARA Monochrome autumn collection in vibrant urban locations.',
-    is_verified: true
-  },
-  {
-    id: 'deal-puma-fitness',
-    brand_name: 'PUMA',
-    brand_logo: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=120&q=80',
-    campaign_title: 'Puma Nitro Running Collab',
-    cover_image: 'https://images.unsplash.com/photo-1517838277536-f5f99be501cd?auto=format&fit=crop&w=600&q=80',
-    category: 'Fitness',
-    format: 'Reels',
-    payout_min: 25000,
-    payout_max: 45000,
-    payout_range: '₹25,000 – ₹45,000',
-    deliverables: ['1 High-intensity workout / running reel with shoe feature', '1 Story Q&A session'],
-    slots_left: 5,
-    deadline: 'In 10 days',
-    description: 'Runners and fitness enthusiasts testing Puma Nitro foam responsiveness during outdoor city runs or training sessions.',
-    is_verified: true
-  },
-  {
-    id: 'deal-boat-audio',
-    brand_name: 'boAt',
-    brand_logo: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=120&q=80',
-    campaign_title: 'boAt Nirvana ANC Earbuds Launch',
-    cover_image: 'https://images.unsplash.com/photo-1546435770-a3e426bf472b?auto=format&fit=crop&w=600&q=80',
-    category: 'Tech',
-    format: 'Reels',
-    payout_min: 18000,
-    payout_max: 35000,
-    payout_range: '₹18,000 – ₹35,000',
-    deliverables: ['1 Noise Cancellation testing reel in noisy surroundings', '2 Stories with coupon link'],
-    slots_left: 8,
-    deadline: 'In 8 days',
-    description: 'Fun, relatable creators demonstrating active noise cancellation in bustling cafes, trains, or noisy gyms.',
-    is_verified: true
-  },
-  {
-    id: 'deal-hm-sustainability',
-    brand_name: 'H&M',
-    brand_logo: 'https://images.unsplash.com/photo-1534452203293-494d7ddbf7e0?auto=format&fit=crop&w=120&q=80',
-    campaign_title: 'H&M Conscious Denim Fest',
-    cover_image: 'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?auto=format&fit=crop&w=600&q=80',
-    category: 'Fashion',
-    format: 'Content',
-    payout_min: 20000,
-    payout_max: 32000,
-    payout_range: '₹20,000 – ₹32,000',
-    deliverables: ['1 Denim styling lookbook reel', '3 Feed photo posts'],
-    slots_left: 3,
-    deadline: 'In 4 days',
-    description: 'Promote eco-conscious recycled denim styling with creative everyday wear outfit combinations.',
-    is_verified: true
-  }
-];
 
 const CATEGORIES = ['All', 'Fashion', 'Beauty', 'Lifestyle', 'Fitness', 'Tech'];
 
@@ -172,57 +69,132 @@ export default function BrandDealsPage() {
   const [submittingPitch, setSubmittingPitch] = useState(false);
   const [pitchSuccess, setPitchSuccess] = useState(false);
 
+  const [dealsCatalog, setDealsCatalog] = useState<BrandDeal[]>([]);
+  const [loadingDeals, setLoadingDeals] = useState(true);
+  const [pitchError, setPitchError] = useState<string | null>(null);
+
   useEffect(() => {
-    influencerService.getMyProfile().then(res => {
-      if (res?.success && res.data) setProfile(res.data);
-    }).catch(() => {});
+    setLoadingDeals(true);
+    Promise.allSettled([
+      influencerService.getMyProfile(),
+      influencerService.getOpportunities({ limit: 20 }),
+      influencerService.getRecommendedBusinesses({ limit: 12 }),
+    ]).then(([profRes, oppRes, bizRes]) => {
+      if (profRes.status === 'fulfilled' && profRes.value?.success && profRes.value.data) {
+        setProfile(profRes.value.data);
+      }
+      const mapped: BrandDeal[] = [];
+      const saved: string[] = [];
+      if (oppRes.status === 'fulfilled' && Array.isArray(oppRes.value?.data?.items)) {
+        for (const item of oppRes.value.data.items) {
+          const budget = Number(item.campaign?.budget || 0);
+          const oppId = item.id;
+          mapped.push({
+            id: oppId,
+            business_id: item.business?.id,
+            campaign_id: item.campaign?.id || item.id,
+            brand_name: item.business?.name || 'Business Partner',
+            brand_logo: item.business?.logo || '',
+            campaign_title: item.campaign?.title || 'Collaboration Campaign',
+            cover_image: item.business?.logo || 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=600&q=80',
+            category: item.business?.category || item.campaign?.niche?.[0] || 'Lifestyle',
+            format: (item.campaign?.platforms || ['Instagram']).join(', '),
+            payout_min: budget,
+            payout_max: budget,
+            payout_range: item.campaign?.budget_display || (budget > 0 ? `₹${budget.toLocaleString('en-IN')}` : 'Open Brief'),
+            deliverables: item.campaign?.deliverables?.length ? item.campaign.deliverables : ['1 Dedicated Deliverable'],
+            slots_left: 1,
+            deadline: item.campaign?.duration || 'Open',
+            description: item.campaign?.description || item.business?.description || 'Brand collaboration opportunity.',
+            is_verified: true,
+          });
+        }
+      }
+      if (bizRes.status === 'fulfilled' && Array.isArray(bizRes.value?.data?.businesses)) {
+        for (const biz of bizRes.value.data.businesses) {
+          const bId = biz.business_id || biz.id;
+          if (biz.is_saved && bId) saved.push(bId);
+          if (!mapped.some((m) => m.id === bId || m.business_id === bId)) {
+            mapped.push({
+              id: bId,
+              business_id: bId,
+              brand_name: biz.business_name,
+              brand_logo: biz.logo_url || '',
+              campaign_title: biz.tagline || `${biz.business_name} Partnership`,
+              cover_image: biz.logo_url || 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=600&q=80',
+              category: biz.category || 'Lifestyle',
+              format: 'Collaboration',
+              payout_min: 0,
+              payout_max: 0,
+              payout_range: 'Open Brief',
+              deliverables: ['1 Dedicated Deliverable'],
+              slots_left: 1,
+              deadline: 'Open',
+              description: biz.description || `Collaborate with ${biz.business_name}.`,
+              is_verified: Boolean(biz.is_verified),
+              saved: Boolean(biz.is_saved),
+            });
+          }
+        }
+      }
+      if (saved.length > 0) setSavedDealIds(saved);
+      setDealsCatalog(mapped);
+    }).finally(() => setLoadingDeals(false));
   }, []);
 
-  const toggleSave = (dealId: string) => {
-    setSavedDealIds(prev => 
-      prev.includes(dealId) ? prev.filter(id => id !== dealId) : [...prev, dealId]
+  const toggleSave = async (dealId: string) => {
+    const isSaved = savedDealIds.includes(dealId);
+    setSavedDealIds(prev =>
+      isSaved ? prev.filter(id => id !== dealId) : [...prev, dealId]
     );
+    try {
+      if (isSaved) {
+        await influencerService.unsaveBusiness(dealId);
+      } else {
+        await influencerService.saveBusiness(dealId);
+      }
+    } catch {}
   };
 
   const handleOpenPitch = (deal: BrandDeal) => {
     setPitchDeal(deal);
     setProposedBudget(deal.payout_min.toString());
-    setPitchMessage(`Hi ${deal.brand_name} Team! I love your campaign for "${deal.campaign_title}". My audience engages deeply with this content style and I would love to create an authentic, high-converting showcase for you.`);
+    setPitchMessage(`Hi ${deal.brand_name} Team! I love your campaign for "${deal.campaign_title}". My audience engages deeply with this content style and I would love to create an authentic showcase for you.`);
     setPitchSuccess(false);
+    setPitchError(null);
   };
 
   const handleSubmitPitch = async () => {
     if (!pitchDeal || submittingPitch) return;
     setSubmittingPitch(true);
+    setPitchError(null);
 
     try {
-      const budgetNum = parseInt(proposedBudget.replace(/[^0-9]/g, '')) || pitchDeal.payout_min;
-      
-      // Connect pitch directly to Chat Service!
-      const newConvId = await chatService.connectDealToChat({
-        id: pitchDeal.id,
-        business_name: pitchDeal.brand_name,
-        business_logo: pitchDeal.brand_logo,
-        campaign_name: pitchDeal.campaign_title,
-        budget: budgetNum,
+      const budgetNum = parseInt(proposedBudget.replace(/[^0-9]/g, '')) || pitchDeal.payout_min || 0;
+      await influencerService.sendInfluencerCollaborationRequest({
+        business_id: pitchDeal.business_id || pitchDeal.id,
+        campaign_id: pitchDeal.campaign_id,
+        collaboration_title: pitchDeal.campaign_title,
+        message: pitchMessage.trim(),
+        collaboration_type: 'Paid Collaboration',
+        proposed_budget: budgetNum,
         deliverables: pitchDeal.deliverables,
-        initial_pitch: pitchMessage
-      }, userId);
+      });
 
       setPitchSuccess(true);
       setTimeout(() => {
         setPitchDeal(null);
-        router.push(`/influencer/chats?id=${newConvId}`);
+        router.push('/influencer/collaborations');
       }, 1200);
-    } catch (err) {
-      console.error('Failed to submit pitch:', err);
+    } catch (err: any) {
+      setPitchError(err?.response?.data?.detail || err?.message || 'Failed to submit pitch.');
     } finally {
       setSubmittingPitch(false);
     }
   };
 
-  // Filtered Deals
-  const filteredDeals = BRAND_DEALS_CATALOG.filter(deal => {
+  // Filtered Deals from live backend
+  const filteredDeals = dealsCatalog.filter(deal => {
     if (selectedCategory !== 'All' && deal.category.toLowerCase() !== selectedCategory.toLowerCase()) {
       return false;
     }
@@ -339,7 +311,12 @@ export default function BrandDealsPage() {
 
       {/* Grid of Deals */}
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5 w-full min-w-0">
-        {filteredDeals.length === 0 ? (
+        {loadingDeals ? (
+          <div className="col-span-full py-16 text-center space-y-2 rounded-2xl bg-[#0c0d15] border border-white/10">
+            <p className="text-sm font-medium text-white">Loading brand deals...</p>
+            <p className="text-xs text-neutral-400">Fetching live campaign opportunities and verified partners.</p>
+          </div>
+        ) : filteredDeals.length === 0 ? (
           <div className="col-span-full py-16 text-center space-y-3 rounded-2xl bg-[#0c0d15] border border-white/10">
             <Briefcase className="w-12 h-12 text-neutral-600 mx-auto" />
             <h3 className="text-base font-medium text-white">No Brand Deals Found</h3>
@@ -492,20 +469,25 @@ export default function BrandDealsPage() {
                     Your Proposed Fee (₹ INR)
                   </label>
                   <input
-                    type="number"
-                    min={0}
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
                     value={proposedBudget}
                     onKeyDown={(e) => {
-                      if (e.key === '-' || e.key === 'e' || e.key === 'E' || e.key === '+') {
+                      if (
+                        !/^[0-9]$/.test(e.key) &&
+                        !['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab', 'Home', 'End'].includes(e.key) &&
+                        !e.ctrlKey && !e.metaKey
+                      ) {
                         e.preventDefault();
                       }
                     }}
                     onChange={(e) => {
-                      const clean = e.target.value.replace(/[-+eE]/g, '');
+                      const clean = e.target.value.replace(/[^0-9]/g, '');
                       setProposedBudget(clean);
                     }}
                     className="w-full h-11 px-4 rounded-xl bg-white/5 border border-white/10 text-xs sm:text-sm text-white focus:outline-none focus:border-[#be32ff]"
-                    placeholder="Enter amount in ₹"
+                    placeholder="Enter amount in ₹ (numbers only)"
                   />
                   <span className="text-[10px] text-neutral-500 mt-1.5 block font-normal">
                     Recommended range: {pitchDeal.payout_range}
@@ -536,6 +518,12 @@ export default function BrandDealsPage() {
                     </div>
                   ))}
                 </div>
+
+                {pitchError && (
+                  <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300">
+                    {pitchError}
+                  </div>
+                )}
 
                 {/* Submit button */}
                 <button

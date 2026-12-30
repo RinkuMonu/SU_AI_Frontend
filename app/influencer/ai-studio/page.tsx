@@ -1,7 +1,9 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import api from '@/lib/api';
+import influencerService from '@/services/influencer.service';
 import { 
   Sparkles, 
   ArrowLeft, 
@@ -57,6 +59,24 @@ export default function InfluencerAIStudioPage() {
   const [downloadedId, setDownloadedId] = useState<string | null>(null);
   const [quickTemplatesOpen, setQuickTemplatesOpen] = useState(false);
   const [nicheDropdownOpen, setNicheDropdownOpen] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [genError, setGenError] = useState<string | null>(null);
+  const creatorDisplayName = user?.fullName || user?.name || 'Creator';
+
+  useEffect(() => {
+    influencerService.getUnreadNotificationCount()
+      .then((c) => setUnreadCount(Number(c || 0)))
+      .catch(() => {});
+    influencerService.getMyProfile()
+      .then((res) => {
+        const pNiche = res?.data?.primary_niche || res?.data?.category;
+        if (pNiche) {
+          const match = nicheOptions.find((opt) => opt.toLowerCase().includes(String(pNiche).toLowerCase().split(' ')[0]));
+          if (match) setNiche(match);
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const quickCategories = [
     'Fashion',
@@ -75,98 +95,67 @@ export default function InfluencerAIStudioPage() {
     'Tech & Digital Tools (Insightful & Direct)'
   ];
 
-  // 4 Default Output Cards matching Image 2 exactly
-  const [outputs, setOutputs] = useState<OutputItem[]>([
-    {
-      id: '1',
-      type: 'Reel Script',
-      typeBadgeColor: 'bg-[#f0449b]/25 text-[#ff6fb5] border border-[#f0449b]/40',
-      title: 'Skincare Routine in 30 Seconds!',
-      description: 'Get glowing skin with these simple steps...',
-      tags: ['#Skincare', '#Beauty', '#SelfCare'],
-      image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80',
-      duration: '0:30',
-      fullContent: `🎬 30-SECOND REEL SCRIPT: Glowing Skin Routine\n[0:00 - 0:05] HOOK: "Stop buying 10-step skincare routines. Here are the ONLY 3 ingredients my dermatologist told me to use for glass skin."\n[0:06 - 0:20] BODY: Step 1: Gentle Ceramide Cleanser. Step 2: Hyaluronic Acid on damp skin. Step 3: Lightweight SPF 50.\n[0:21 - 0:30] CTA: "Save this for your next morning routine & comment 'GLOW' for product links!"\n#Skincare #Beauty #SelfCare`
-    },
-    {
-      id: '2',
-      type: 'Instagram Post',
-      typeBadgeColor: 'bg-[#be32ff]/25 text-[#d87aff] border border-[#be32ff]/40',
-      title: 'Glow Naturally ✨',
-      description: 'Healthy skin, happy you!',
-      tags: ['#Beauty', '#Skincare', '#SelfCare'],
-      image: 'https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=600&q=80',
-      fullContent: `Glow Naturally ✨ Healthy skin, happy you!\n\nWhen your skincare routine prioritizes barrier repair over harsh actives, magic happens. Here is what I learned after 30 days of mindful hydration: hydration beats exfoliation every single time.\n\nDrop a 🤍 if you are focusing on simple, clean beauty this season!\n\n#Beauty #Skincare #SelfCare #CleanBeauty #GlowFromWithin`
-    },
-    {
-      id: '3',
-      type: 'Brand Pitch',
-      typeBadgeColor: 'bg-[#7c3aed]/25 text-[#c4b5fd] border border-[#7c3aed]/40',
-      title: 'Collab Proposal – Skincare Brand',
-      description: "Let's create something amazing together!",
-      image: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80',
-      fullContent: `Subject: Collaboration Proposal: Authentic Summer Beauty Campaign x Sejal Sharma\n\nHi Brand Partnerships Team,\n\nI’ve been using your botanical barrier serum for the past month and genuinely love the formulation. My 85.4K community is highly engaged (4.82% ER) with a dedicated focus on tier-1 Indian beauty & lifestyle lovers.\n\nI’d love to pitch a dedicated high-production 30s Reel and 2 Story frames showcasing real results. Attached is my verified Media Kit. Let's create something amazing together!\n\nBest,\nSejal Sharma`
-    },
-    {
-      id: '4',
-      type: 'Content Idea',
-      typeBadgeColor: 'bg-[#9333ea]/25 text-[#e9d5ff] border border-[#9333ea]/40',
-      title: 'Top 5 Skincare Tips You Must Know!',
-      description: 'Engage your audience with these tips...',
-      image: 'https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&w=600&q=80',
-      fullContent: `💡 CONTENT CONCEPT: 5 Skincare Truths That Save Money\n1. You don't need a ₹3,000 cleanser—it sits on your face for 60 seconds.\n2. Sunscreen indoors is mandatory if you sit next to big windows.\n3. Niacinamide + Vitamin C together is no longer a myth—they work wonders together.\n4. Apply moisturizer to damp skin to lock in 3x hydration.\n5. Consistency beats expensive salon facials every time.`
-    }
-  ]);
+  const [outputs, setOutputs] = useState<OutputItem[]>([]);
 
-  const handleGenerate = () => {
-    if (!promptInput.trim()) return;
+  const handleGenerate = async () => {
+    if (!promptInput.trim() || generating) return;
     setGenerating(true);
+    setGenError(null);
 
-    setTimeout(() => {
-      const topic = promptInput.trim();
+    try {
+      const res = await api.post('/api/v1/influencer/ai-studio/generate', {
+        topic: promptInput.trim(),
+        niche,
+        tool: activeTool,
+        content_type: contentType,
+      });
+      const data = res.data?.data || {};
       setOutputs([
         {
           id: '1',
           type: 'Reel Script',
           typeBadgeColor: 'bg-[#f0449b]/25 text-[#ff6fb5] border border-[#f0449b]/40',
-          title: `${topic} in 30 Seconds!`,
-          description: `Viral 3-act script tailored for ${niche.split(' ')[0]}...`,
-          tags: ['#Trending', '#ViralReels', '#CreatorHacks'],
+          title: data.reel_script?.title || `${promptInput.trim()} in 30 Seconds!`,
+          description: data.reel_script?.description || `Viral 3-act script tailored for ${niche.split(' ')[0]}...`,
+          tags: Array.isArray(data.reel_script?.tags) ? data.reel_script.tags : ['#Trending', '#ViralReels', '#CreatorTips'],
           image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80',
-          duration: '0:30',
-          fullContent: `🎬 30-SECOND REEL SCRIPT: ${topic}\n[0:00 - 0:04] HOOK: "If you're still doing ${topic.toLowerCase()} the old way, you are wasting so much time..."\n[0:05 - 0:22] ACTION: Fast aesthetic cuts revealing the 3 key tips.\n[0:23 - 0:30] CTA: "Save this reel and tap link in bio for the exact breakdown!"`
+          duration: data.reel_script?.duration || '0:30',
+          fullContent: data.reel_script?.fullContent || `30-second script for ${promptInput.trim()}`,
         },
         {
           id: '2',
           type: 'Instagram Post',
           typeBadgeColor: 'bg-[#be32ff]/25 text-[#d87aff] border border-[#be32ff]/40',
-          title: `${topic} ✨`,
-          description: 'High-converting aesthetic caption & tags...',
-          tags: ['#Aesthetic', '#Lifestyle', '#CreatorGrowth'],
+          title: data.instagram_post?.title || `${promptInput.trim()} ✨`,
+          description: data.instagram_post?.description || 'Engaging caption & hashtags...',
+          tags: Array.isArray(data.instagram_post?.tags) ? data.instagram_post.tags : ['#CreatorGrowth', '#Lifestyle'],
           image: 'https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=600&q=80',
-          fullContent: `Mastering ${topic} ✨\n\nWhen you focus on quality over quantity, your results compound. Here is everything you need to know about ${topic.toLowerCase()} broken down simply.\n\nSave this for your next planning session! 🤍`
+          fullContent: data.instagram_post?.fullContent || `${promptInput.trim()} caption ready to publish.`,
         },
         {
           id: '3',
           type: 'Brand Pitch',
           typeBadgeColor: 'bg-[#7c3aed]/25 text-[#c4b5fd] border border-[#7c3aed]/40',
-          title: `Collab Proposal – ${topic}`,
-          description: 'Persuasive sponsorship proposal template...',
+          title: data.brand_pitch?.title || `Collab Proposal – ${promptInput.trim()}`,
+          description: data.brand_pitch?.description || `Outreach proposal by ${creatorDisplayName}`,
           image: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80',
-          fullContent: `Subject: High-Impact Partnership Concept: ${topic} Campaign\n\nHi Partnerships Team,\n\nI’ve developed a 3-part aesthetic video concept centered around ${topic.toLowerCase()} that aligns seamlessly with your brand identity.\n\nLet's connect to discuss deliverables and rate packages!`
+          fullContent: data.brand_pitch?.fullContent || `Partnership proposal for ${promptInput.trim()}`,
         },
         {
           id: '4',
           type: 'Content Idea',
           typeBadgeColor: 'bg-[#9333ea]/25 text-[#e9d5ff] border border-[#9333ea]/40',
-          title: `Top 5 Tips for ${topic}!`,
-          description: 'Interactive carousel hook and bullet points...',
+          title: data.content_idea?.title || `Top 5 Tips for ${promptInput.trim()}`,
+          description: data.content_idea?.description || 'Carousel & video content hooks...',
           image: 'https://images.unsplash.com/photo-1550684848-fac1c5b4e853?auto=format&fit=crop&w=600&q=80',
-          fullContent: `💡 CAROUSEL OUTLINE: 5 Things Nobody Tells You About ${topic}\nSlide 1: The Harsh Truth\nSlide 2: Mistake #1 to avoid\nSlide 3: The step-by-step fix\nSlide 4: Recommended tools\nSlide 5: Summary & Save CTA`
-        }
+          fullContent: data.content_idea?.fullContent || `5 content ideas for ${promptInput.trim()}`,
+        },
       ]);
+    } catch (err: any) {
+      setGenError(err?.response?.data?.detail || err?.message || 'Unable to generate AI content right now.');
+    } finally {
       setGenerating(false);
-    }, 750);
+    }
   };
 
   const handleCopy = (text: string, id: string) => {
@@ -262,9 +251,11 @@ export default function InfluencerAIStudioPage() {
             className="w-9 h-9 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-neutral-300 hover:text-white relative transition-colors cursor-pointer"
           >
             <Bell className="w-4 h-4" />
-            <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-[#f0449b] text-white text-[9px] font-medium flex items-center justify-center">
-              2
-            </span>
+            {unreadCount > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-[#f0449b] text-white text-[9px] font-medium flex items-center justify-center">
+                {unreadCount > 9 ? '9+' : unreadCount}
+              </span>
+            )}
           </Link>
 
           {/* User Profile Avatar */}
@@ -688,15 +679,31 @@ export default function InfluencerAIStudioPage() {
 
             <button
               type="button"
+              disabled={generating}
               onClick={handleGenerate}
-              className="text-xs font-medium text-[#be32ff] hover:text-[#d87aff] flex items-center gap-1 transition-colors cursor-pointer"
+              className="text-xs font-medium text-[#be32ff] hover:text-[#d87aff] disabled:opacity-50 flex items-center gap-1 transition-colors cursor-pointer"
             >
-              <span>View All</span>
+              <span>Regenerate</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
 
-          {/* 4 Rich Output Cards (2x2 Grid - Exact Image 2) */}
+          {genError && (
+            <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300">
+              {genError}
+            </div>
+          )}
+
+          {/* Dynamic AI Outputs or Clean Prompt State */}
+          {outputs.length === 0 ? (
+            <div className="py-16 px-6 rounded-2xl bg-[#121320] border border-white/10 text-center space-y-3">
+              <Sparkles className="w-8 h-8 text-[#be32ff] mx-auto" />
+              <h3 className="text-sm font-medium text-white">Ready to Generate Custom Content</h3>
+              <p className="text-xs text-neutral-400 max-w-sm mx-auto">
+                Enter your topic or campaign concept on the left and click Generate Creative Content to get tailored scripts, captions, pitches, and ideas.
+              </p>
+            </div>
+          ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             {outputs.map((card) => (
               <div
@@ -800,6 +807,7 @@ export default function InfluencerAIStudioPage() {
               </div>
             ))}
           </div>
+          )}
 
         </div>
 

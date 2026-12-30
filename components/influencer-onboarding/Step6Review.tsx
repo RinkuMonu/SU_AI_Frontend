@@ -42,6 +42,7 @@ export const Step6Review: React.FC<Step6ReviewProps> = ({
           err?.message ||
           "Failed to save your creator profile. Please try again."
       );
+    } finally {
       setIsSubmitting(false);
     }
   };

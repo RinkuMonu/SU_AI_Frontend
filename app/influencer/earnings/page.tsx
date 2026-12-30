@@ -211,8 +211,8 @@ export default function InfluencerEarningsPage() {
               <p className="text-xl sm:text-2xl font-bold text-white mt-0.5 tracking-tight whitespace-nowrap">
                 {formatINR(summary.total_earned)}
               </p>
-              <p className="text-[11px] text-emerald-400 mt-1 font-medium whitespace-nowrap">
-                ↑ 12.5% <span className="text-slate-400 font-normal">vs last month</span>
+              <p className="text-[11px] text-slate-400 mt-1 font-medium whitespace-nowrap">
+                {summary.completed_collaborations} completed collab{summary.completed_collaborations === 1 ? "" : "s"}
               </p>
             </div>
           </div>
@@ -249,7 +249,8 @@ export default function InfluencerEarningsPage() {
                 {formatINR(summary.total_paid)}
               </p>
               <p className="text-[11px] text-emerald-400 mt-1 font-medium whitespace-nowrap">
-                ↑ 10.2% <span className="text-slate-400 font-normal">vs last month</span>
+                {earnings.filter((e) => String(e.status || "").toLowerCase() === "paid").length}{" "}
+                <span className="text-slate-400 font-normal">settled payouts</span>
               </p>
             </div>
           </div>
@@ -285,8 +286,9 @@ export default function InfluencerEarningsPage() {
               <p className="text-xl sm:text-2xl font-bold text-white mt-0.5 tracking-tight whitespace-nowrap">
                 {formatINR(summary.total_pending)}
               </p>
-              <p className="text-[11px] text-emerald-400 mt-1 font-medium whitespace-nowrap">
-                ↑ 8.7% <span className="text-slate-400 font-normal">vs last month</span>
+              <p className="text-[11px] text-amber-300 mt-1 font-medium whitespace-nowrap">
+                {earnings.filter((e) => String(e.status || "").toLowerCase() !== "paid").length}{" "}
+                <span className="text-slate-400 font-normal">pending items</span>
               </p>
             </div>
           </div>
@@ -353,59 +355,112 @@ export default function InfluencerEarningsPage() {
             </span>
           </div>
 
-          {/* Area Chart */}
-          <div className="relative w-full h-44 mt-1">
-            <div className="absolute right-3 top-1 z-10 rounded-lg bg-[#1a1d36] border border-purple-500/40 px-2.5 py-1 shadow-lg text-right">
-              <p className="text-[11px] font-bold text-white">{formatINR(summary.total_earned)}</p>
-              <p className="text-[10px] text-slate-400">{timeframe} Overview</p>
-            </div>
+          {/* Dynamic Area Chart computed from live earnings records */}
+          {(() => {
+            const nowMs = Date.now();
+            const bucketDefs: { label: string; startMs: number; endMs: number }[] = [];
+            if (timeframe === "7D") {
+              for (let i = 6; i >= 0; i--) {
+                const d = new Date(nowMs - i * 86400000);
+                const start = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+                bucketDefs.push({
+                  label: d.toLocaleDateString("en-IN", { weekday: "short" }),
+                  startMs: start,
+                  endMs: start + 86400000,
+                });
+              }
+            } else if (timeframe === "30D") {
+              for (let i = 3; i >= 0; i--) {
+                const end = nowMs - i * 7 * 86400000;
+                bucketDefs.push({ label: `Wk ${4 - i}`, startMs: end - 7 * 86400000, endMs: end });
+              }
+            } else if (timeframe === "3M") {
+              for (let i = 3; i >= 0; i--) {
+                const d = new Date();
+                d.setMonth(d.getMonth() - i, 1);
+                d.setHours(0, 0, 0, 0);
+                const nextD = new Date(d.getFullYear(), d.getMonth() + 1, 1);
+                bucketDefs.push({
+                  label: d.toLocaleDateString("en-IN", { month: "short" }),
+                  startMs: d.getTime(),
+                  endMs: nextD.getTime(),
+                });
+              }
+            } else {
+              for (let i = 3; i >= 0; i--) {
+                const end = nowMs - i * 90 * 86400000;
+                bucketDefs.push({ label: `Q${4 - i}`, startMs: end - 90 * 86400000, endMs: end });
+              }
+            }
 
-            <svg viewBox="0 0 500 180" className="w-full h-full overflow-visible">
-              <defs>
-                <linearGradient id="overviewArea" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#9333ea" stopOpacity="0.5" />
-                  <stop offset="100%" stopColor="#9333ea" stopOpacity="0.02" />
-                </linearGradient>
-              </defs>
+            const bucketVals = bucketDefs.map((b) =>
+              earnings
+                .filter((e) => {
+                  const ts = e.created_at ? new Date(e.created_at).getTime() : 0;
+                  return ts >= b.startMs && ts < b.endMs;
+                })
+                .reduce((acc, e) => acc + Number(e.amount || 0), 0)
+            );
+            const periodTotal = bucketVals.reduce((a, b) => a + b, 0);
+            const maxVal = Math.max(100, ...bucketVals);
+            const xStart = 12;
+            const xEnd = 485;
+            const yTop = 32;
+            const yBot = 160;
+            const pts = bucketVals.map((val, idx) => ({
+              x: xStart + ((xEnd - xStart) * idx) / Math.max(1, bucketVals.length - 1),
+              y: yBot - (Math.max(0, val) / maxVal) * (yBot - yTop),
+              label: bucketDefs[idx].label,
+              val,
+            }));
+            const linePath = pts.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ");
+            const areaPath = `${linePath} L ${pts[pts.length - 1].x.toFixed(1)} ${yBot} L ${pts[0].x.toFixed(1)} ${yBot} Z`;
 
-              {/* Horizontal Grid Lines */}
-              {[30, 75, 120, 160].map((y) => (
-                <line
-                  key={y}
-                  x1="0"
-                  y1={y}
-                  x2="500"
-                  y2={y}
-                  stroke={siteDark ? "rgba(255,255,255,0.06)" : "rgba(15,23,42,0.08)"}
-                  strokeDasharray="4 4"
-                />
-              ))}
+            return (
+              <>
+                <div className="relative w-full h-44 mt-1">
+                  <div className="absolute right-3 top-1 z-10 rounded-lg bg-[#1a1d36] border border-purple-500/40 px-2.5 py-1 shadow-lg text-right">
+                    <p className="text-[11px] font-bold text-white">{formatINR(periodTotal)}</p>
+                    <p className="text-[10px] text-slate-400">{timeframe} Earnings</p>
+                  </div>
 
-              {/* Area + Line */}
-              <path
-                d="M 10 120 C 90 85, 160 75, 220 88 C 290 102, 340 50, 485 52 L 485 160 L 10 160 Z"
-                fill="url(#overviewArea)"
-              />
-              <path
-                d="M 10 120 C 90 85, 160 75, 220 88 C 290 102, 340 50, 485 52"
-                fill="none"
-                stroke="#c084fc"
-                strokeWidth="3"
-                strokeLinecap="round"
-              />
+                  <svg viewBox="0 0 500 180" className="w-full h-full overflow-visible">
+                    <defs>
+                      <linearGradient id="overviewArea" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#9333ea" stopOpacity="0.5" />
+                        <stop offset="100%" stopColor="#9333ea" stopOpacity="0.02" />
+                      </linearGradient>
+                    </defs>
 
-              {/* Data Points */}
-              <circle cx="10" cy="120" r="4.5" fill="#fff" stroke="#a855f7" strokeWidth="2.5" />
-              <circle cx="205" cy="84" r="4.5" fill="#fff" stroke="#a855f7" strokeWidth="2.5" />
-              <circle cx="485" cy="52" r="5.5" fill="#fff" stroke="#c084fc" strokeWidth="3" />
-            </svg>
-          </div>
+                    {[30, 75, 120, 160].map((y) => (
+                      <line
+                        key={y}
+                        x1="0"
+                        y1={y}
+                        x2="500"
+                        y2={y}
+                        stroke={siteDark ? "rgba(255,255,255,0.06)" : "rgba(15,23,42,0.08)"}
+                        strokeDasharray="4 4"
+                      />
+                    ))}
 
-          <div className="flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-white/5 px-2">
-            {chartLabels[timeframe].map((lbl) => (
-              <span key={lbl}>{lbl}</span>
-            ))}
-          </div>
+                    <path d={areaPath} fill="url(#overviewArea)" />
+                    <path d={linePath} fill="none" stroke="#c084fc" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+
+                    {pts.map((p, idx) => (
+                      <circle key={idx} cx={p.x} cy={p.y} r={idx === pts.length - 1 ? 5 : 4} fill="#fff" stroke="#a855f7" strokeWidth="2.5" />
+                    ))}
+                  </svg>
+                </div>
+
+                <div className="flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-white/5 px-2">
+                  {pts.map((p) => (
+                    <span key={p.label}>{p.label}</span>
+                  ))}
+                </div>
+              </>
+            );
+          })()}
         </div>
 
         {/* Right: Transaction Reports */}

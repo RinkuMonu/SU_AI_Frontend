@@ -283,13 +283,24 @@ export function Navbar() {
     );
   }, [unreadCount]);
 
+  const lastNotifIdsRef = useRef<Set<string>>(new Set());
+
   const loadNotifications = async () => {
     if (!user) return;
     try {
       setNotifLoading(true);
       const res = await notificationsService.getNotifications(1, 10);
-      setNotifications(res.notifications);
+      const incomingList = Array.isArray(res.notifications) ? res.notifications : [];
+      const prevIds = lastNotifIdsRef.current;
+      const hasNewCollab = incomingList.some(
+        (n) => n.id && !prevIds.has(n.id) && String(n.type || "").startsWith("collaboration_")
+      );
+      lastNotifIdsRef.current = new Set(incomingList.map((n) => n.id).filter(Boolean));
+      setNotifications(incomingList);
       setUnreadCount(res.unread_count);
+      if (prevIds.size > 0 && hasNewCollab && typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("marketplace-updated"));
+      }
     } catch {
       // Silently ignore if backend is temporarily unreachable
     } finally {
@@ -308,7 +319,14 @@ export function Navbar() {
     window.addEventListener("notifications-updated", refreshNotifications);
     window.addEventListener("credit-update", refreshNotifications);
 
-    // Real-time Server-Sent Events (SSE) for instant notifications (zero polling)
+    // Background polling fallback so business notifications update immediately without SSE stream
+    const pollInterval = window.setInterval(() => {
+      if (typeof document !== "undefined" && document.visibilityState === "visible") {
+        void loadNotifications();
+      }
+    }, 10000);
+
+    // Real-time Server-Sent Events (SSE) for instant notifications when stream endpoint is enabled
     let eventSource: EventSource | null = null;
     let cancelled = false;
 
@@ -340,6 +358,10 @@ export function Navbar() {
 
       try {
         eventSource = new EventSource(streamUrl, { withCredentials: true });
+        eventSource.onerror = () => {
+          eventSource?.close();
+          eventSource = null;
+        };
         eventSource.addEventListener("new_notification", (ev: MessageEvent) => {
           try {
             const parsed = JSON.parse(ev.data || "{}");
@@ -353,6 +375,7 @@ export function Navbar() {
               setUnreadCount((c) => c + (incoming.is_read ? 0 : 1));
               return [incoming, ...prev].slice(0, 10);
             });
+            window.dispatchEvent(new CustomEvent("marketplace-updated"));
           } catch {
             void loadNotifications();
           }
@@ -366,6 +389,7 @@ export function Navbar() {
 
     return () => {
       cancelled = true;
+      window.clearInterval(pollInterval);
       window.removeEventListener("notifications-updated", refreshNotifications);
       window.removeEventListener("credit-update", refreshNotifications);
       eventSource?.close();

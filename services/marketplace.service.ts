@@ -378,6 +378,18 @@ export const marketplaceService = {
     return res.data;
   },
 
+  respondAsBusiness: async (
+    requestId: string,
+    action: 'accept' | 'decline' | 'negotiate',
+    payload?: { proposed_budget?: number; note?: string; proposed_terms?: string }
+  ): Promise<{ success: boolean; message: string; data?: HiringRequest; hiring_request?: HiringRequest }> => {
+    const res = await api.put(`/api/v1/marketplace/hiring/${requestId}/business-respond`, {
+      action,
+      ...payload,
+    });
+    return res.data;
+  },
+
   makeAgreement: async (requestId: string): Promise<{ success: boolean; message: string; hiring_request?: HiringRequest; agreement?: AgreementDocument }> => {
     const res = await api.post(`/api/v1/marketplace/hiring/${requestId}/make-agreement`);
     return res.data;

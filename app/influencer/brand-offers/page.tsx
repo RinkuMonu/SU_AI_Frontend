@@ -318,6 +318,13 @@ export default function BrandOffersPage() {
   };
 
   // 6. Chat with Business
+  const normalizeMarketplaceMsgs = (rawList: any[]) =>
+    rawList.map((m: any) => ({
+      ...m,
+      message: m.message ?? m.text ?? '',
+      timestamp: m.timestamp ?? m.created_at ?? new Date().toISOString(),
+    }));
+
   const handleOpenChat = async (offer: HiringRequest) => {
     setChatCampaign(offer);
     const reqId = offer.hiring_request_id || offer.id;
@@ -326,7 +333,7 @@ export default function BrandOffersPage() {
     try {
       const res = await marketplaceService.getMessages(reqId);
       if (res.success && Array.isArray(res.data)) {
-        setChatMessages(res.data);
+        setChatMessages(normalizeMarketplaceMsgs(res.data));
       } else {
         setChatMessages([]);
       }
@@ -352,7 +359,8 @@ export default function BrandOffersPage() {
       try {
         const res = await marketplaceService.getMessages(reqId);
         if (res.success && Array.isArray(res.data)) {
-          setChatMessages(res.data);
+          setChatMessages(normalizeMarketplaceMsgs(res.data));
+          setChatGated(false);
         }
       } catch {
         // silent poll catch
@@ -370,7 +378,8 @@ export default function BrandOffersPage() {
       setChatSending(true);
       const res = await marketplaceService.sendMessage(reqId, chatText.trim());
       if (res.success && res.data) {
-        setChatMessages(prev => [...prev, res.data]);
+        const [normalized] = normalizeMarketplaceMsgs([res.data]);
+        setChatMessages(prev => [...prev, normalized]);
         setChatText('');
         setTimeout(() => messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' }), 100);
       }
@@ -1048,17 +1057,18 @@ export default function BrandOffersPage() {
                     </div>
                   ) : (
                     chatMessages.map((m, idx) => {
+                      const msgText = (m as any).message ?? (m as any).text ?? '';
                       const isSystem = 
                         m.sender_id === 'system' || 
                         m.sender_role === 'system' || 
                         m.sender_name?.toLowerCase().includes('assistant') || 
                         m.sender_name?.toLowerCase().includes('system') || 
-                        m.message?.startsWith('🎉') || 
-                        m.message?.toLowerCase().includes('collaboration activated') ||
-                        m.message?.toLowerCase().includes('platform fee');
+                        msgText.startsWith('🎉') || 
+                        msgText.toLowerCase().includes('collaboration activated') ||
+                        msgText.toLowerCase().includes('platform fee');
 
                       const isMe = m.sender_id === (user?.id || user?._id) || m.sender_role === 'influencer';
-                      const timeStr = m.timestamp;
+                      const timeStr = (m as any).timestamp ?? (m as any).created_at;
                       const timeFormatted = timeStr ? new Date(timeStr).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
 
                       if (isSystem) {
@@ -1069,7 +1079,7 @@ export default function BrandOffersPage() {
                                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
                                 <span>Collaboration Security Verified</span>
                               </div>
-                              <p className="text-xs text-white/90 leading-relaxed font-normal">{m.message}</p>
+                              <p className="text-xs text-white/90 leading-relaxed font-normal">{msgText}</p>
                               <div className="flex items-center justify-center gap-2 mt-2 text-[10px] text-neutral-400">
                                 <span>Room unlocked via Zaakpay Escrow</span>
                                 {timeFormatted && (
@@ -1107,10 +1117,10 @@ export default function BrandOffersPage() {
 
                             <div className={`p-3 rounded-2xl text-xs leading-relaxed shadow-md ${
                               isMe
-                                ? 'bg-gradient-to-r from-[#7d36fa] to-[#be32ff] text-white rounded-br-xs shadow-[#7d36fa]/20'
+                                ? 'chat-bubble-outgoing bg-gradient-to-r from-[#7d36fa] to-[#be32ff] text-white rounded-br-xs shadow-[#7d36fa]/20'
                                 : 'bg-[#181926] border border-white/10 text-neutral-100 rounded-bl-xs'
                             }`}>
-                              <p className="whitespace-pre-wrap">{m.message}</p>
+                              <p className="whitespace-pre-wrap">{msgText}</p>
                             </div>
                           </div>
 

@@ -300,6 +300,7 @@ export interface CollaborationInvitePayload {
 export interface IncomingCollaborationRequest {
   id: string;
   campaign_id?: string;
+  conversation_id?: string;
   business_id?: string;
   business_user_id?: string;
   business_name: string;
@@ -316,7 +317,7 @@ export interface IncomingCollaborationRequest {
   status: string;
   created_at?: string;
   is_applied?: boolean;
-  source?: 'marketplace_campaign' | 'opportunity';
+  source?: 'marketplace_campaign' | 'opportunity' | 'hiring_request';
 }
 
 export interface SentCollaborationRequest {
@@ -640,6 +641,11 @@ const influencerService = {
     return res.data;
   },
 
+  getAnalytics: async (): Promise<{ success: boolean; data?: any }> => {
+    const res = await api.get('/api/v1/influencer/analytics');
+    return res.data;
+  },
+
   getMyContentSubmissions: async (): Promise<{ success: boolean; data: any[] }> => {
     try {
       const res = await api.get('/api/v1/influencer/content');
@@ -798,7 +804,8 @@ const influencerService = {
   },
 
   getIncomingCollaborationRequests: async (): Promise<{ success: boolean; data: IncomingCollaborationRequest[] }> => {
-    const [campRes, appsRes] = await Promise.allSettled([
+    const [hiringRes, campRes, appsRes] = await Promise.allSettled([
+      api.get('/api/v1/marketplace/hiring/incoming'),
       api.get('/api/v1/influencer/marketplace/campaigns'),
       api.get('/api/v1/influencer/marketplace/applications'),
     ]);
@@ -812,13 +819,57 @@ const influencerService = {
       }
     }
 
-    if (campRes.status === 'rejected') {
-      throw campRes.reason;
+    if (hiringRes.status === 'rejected' && campRes.status === 'rejected') {
+      throw hiringRes.reason || campRes.reason;
     }
 
-    const rawList = Array.isArray(campRes.value.data?.data) ? campRes.value.data.data : [];
-    const mapped: IncomingCollaborationRequest[] = rawList.map((item: any) => {
+    const mapped: IncomingCollaborationRequest[] = [];
+    const seen = new Set<string>();
+
+    if (hiringRes.status === 'fulfilled') {
+      const hrList = Array.isArray(hiringRes.value.data?.data)
+        ? hiringRes.value.data.data
+        : Array.isArray(hiringRes.value.data?.items)
+          ? hiringRes.value.data.items
+          : [];
+      for (const item of hrList) {
+        const id = String(item.hiring_request_id || item.id || item._id || '');
+        if (!id || seen.has(id)) continue;
+        seen.add(id);
+        const rawBusinessName = String(item.business_name || item.hirer_name || '').trim();
+        mapped.push({
+          id,
+          campaign_id: item.campaign_id ? String(item.campaign_id) : undefined,
+          conversation_id: item.conversation_id ? String(item.conversation_id) : undefined,
+          business_id: item.business_id ? String(item.business_id) : undefined,
+          business_user_id: item.hirer_id || item.business_user_id ? String(item.hirer_id || item.business_user_id) : undefined,
+          business_name:
+            rawBusinessName && rawBusinessName.toLowerCase() !== 'unknown business'
+              ? rawBusinessName
+              : 'Registered Business Partner',
+          business_category: item.business_category || undefined,
+          business_logo: item.business_logo || undefined,
+          business_verified: Boolean(item.business_verified ?? true),
+          campaign_title: item.campaign_title || item.campaign_name || 'Brand Collaboration Invite',
+          description: String(item.campaign_description || item.campaign_objectives || ''),
+          budget: Number(item.agreed_budget ?? item.proposed_compensation ?? item.proposed_budget ?? 0),
+          deliverables: Array.isArray(item.deliverables) ? item.deliverables : [],
+          start_date: item.start_date || undefined,
+          end_date: item.end_date || undefined,
+          additional_requirements: item.additional_requirements || undefined,
+          status: String(item.canonical_status || item.status || 'pending'),
+          created_at: item.created_at || undefined,
+          is_applied: !['pending', 'negotiation', 'pending_influencer_response'].includes(String(item.status || '').toLowerCase()),
+          source: 'hiring_request',
+        });
+      }
+    }
+
+    const rawList = campRes.status === 'fulfilled' && Array.isArray(campRes.value.data?.data) ? campRes.value.data.data : [];
+    for (const item of rawList) {
       const id = String(item.id || item._id || '');
+      if (!id || seen.has(id)) continue;
+      seen.add(id);
       const rawBrief = String(item.description || item.ai_pitch_message || '');
       let title = item.campaign_title || item.title || '';
       if (!title) {
@@ -834,9 +885,18 @@ const influencerService = {
           ? rawBusinessName
           : 'Registered Business Partner';
 
-      return {
+      const campStatus = String(item.status || 'pending').toLowerCase();
+      const resolvedStatus =
+        appliedStatus && appliedStatus !== 'pending'
+          ? appliedStatus
+          : campStatus === 'applied'
+            ? 'applied'
+            : (campStatus !== 'pending' ? campStatus : (appliedStatus || 'pending'));
+
+      mapped.push({
         id,
         campaign_id: id,
+        conversation_id: item.conversation_id ? String(item.conversation_id) : undefined,
         business_id: item.business_id ? String(item.business_id) : undefined,
         business_user_id: item.business_user_id ? String(item.business_user_id) : undefined,
         business_name: safeBusinessName,
@@ -850,23 +910,68 @@ const influencerService = {
         start_date: item.start_date || undefined,
         end_date: item.end_date || undefined,
         additional_requirements: item.additional_requirements || undefined,
-        status: appliedStatus || item.status || 'pending',
+        status: resolvedStatus,
         created_at: item.created_at || undefined,
-        is_applied: Boolean(appliedStatus),
+        is_applied: Boolean(appliedStatus || campStatus !== 'pending'),
         source: 'marketplace_campaign',
-      };
-    });
+      });
+    }
 
     return { success: true, data: mapped };
   },
 
   getSentCollaborationRequests: async (): Promise<{ success: boolean; data: SentCollaborationRequest[] }> => {
-    const res = await api.get('/api/v1/influencer/marketplace/applications');
-    const rawList = Array.isArray(res.data?.data) ? res.data.data : [];
-    const mapped: SentCollaborationRequest[] = rawList.map((app: any) => {
+    const [hiringSentRes, appsRes] = await Promise.allSettled([
+      api.get('/api/v1/marketplace/hiring/sent'),
+      api.get('/api/v1/influencer/marketplace/applications'),
+    ]);
+
+    if (hiringSentRes.status === 'rejected' && appsRes.status === 'rejected') {
+      throw hiringSentRes.reason || appsRes.reason;
+    }
+
+    const mapped: SentCollaborationRequest[] = [];
+    const seen = new Set<string>();
+
+    if (hiringSentRes.status === 'fulfilled') {
+      const hrSent = Array.isArray(hiringSentRes.value.data?.data)
+        ? hiringSentRes.value.data.data
+        : Array.isArray(hiringSentRes.value.data?.items)
+          ? hiringSentRes.value.data.items
+          : [];
+      for (const hr of hrSent) {
+        const id = String(hr.hiring_request_id || hr.id || hr._id || '');
+        if (!id || seen.has(id)) continue;
+        seen.add(id);
+        const rawBizName = String(hr.business_name || '').trim();
+        mapped.push({
+          id,
+          campaign_id: hr.campaign_id ? String(hr.campaign_id) : undefined,
+          business_id: hr.business_id ? String(hr.business_id) : undefined,
+          business_name:
+            rawBizName && rawBizName.toLowerCase() !== 'unknown business'
+              ? rawBizName
+              : 'Registered Business Partner',
+          business_logo: hr.business_logo || undefined,
+          campaign_title: hr.campaign_title || hr.campaign_name || 'Collaboration Proposal',
+          message: String(hr.campaign_description || hr.campaign_objectives || ''),
+          proposed_budget: Number(hr.agreed_budget ?? hr.proposed_budget ?? hr.proposed_compensation ?? 0),
+          deliverables: Array.isArray(hr.deliverables) ? hr.deliverables : [],
+          timeline: hr.expected_timeline || undefined,
+          status: String(hr.canonical_status || hr.status || 'pending'),
+          created_at: hr.created_at || undefined,
+        });
+      }
+    }
+
+    const rawList = appsRes.status === 'fulfilled' && Array.isArray(appsRes.value.data?.data) ? appsRes.value.data.data : [];
+    for (const app of rawList) {
+      const id = String(app.id || app._id || '');
+      if (!id || seen.has(id)) continue;
+      seen.add(id);
       const rawBizName = String(app.business_name || '').trim();
-      return {
-        id: String(app.id || app._id || ''),
+      mapped.push({
+        id,
         campaign_id: app.campaign_id ? String(app.campaign_id) : undefined,
         business_id: app.business_id ? String(app.business_id) : undefined,
         business_name:
@@ -881,8 +986,8 @@ const influencerService = {
         timeline: app.timeline || undefined,
         status: String(app.status || 'pending'),
         created_at: app.created_at || undefined,
-      };
-    });
+      });
+    }
     return { success: true, data: mapped };
   },
 
@@ -903,17 +1008,16 @@ const influencerService = {
       };
     }
 
-    const res = await api.post('/api/v1/influencer/collaborations/request', {
+    const res = await api.post('/api/v1/marketplace/hiring/to-business', {
       business_id: payload.business_id,
-      title: payload.collaboration_title,
+      campaign_id: payload.campaign_id || undefined,
       campaign_title: payload.collaboration_title,
-      message: payload.message,
+      campaign_description: payload.message,
       collaboration_type: payload.collaboration_type,
-      proposed_budget: payload.proposed_budget,
-      proposed_price: payload.proposed_budget,
-      deliverables: payload.deliverables,
-      timeline: payload.timeline,
-      additional_requirements: payload.additional_requirements,
+      proposed_budget: payload.proposed_budget ?? 0,
+      deliverables: payload.deliverables || [],
+      expected_timeline: payload.timeline || undefined,
+      additional_notes: payload.additional_requirements || undefined,
     });
     return {
       success: Boolean(res.data?.success ?? true),
@@ -924,9 +1028,23 @@ const influencerService = {
   respondToCollaborationRequest: async (
     campaignId: string,
     action: 'accept' | 'decline' | 'negotiate',
-    payload: { message?: string; proposed_price?: number } = {}
-  ): Promise<{ success: boolean; message: string }> => {
+    payload: { message?: string; proposed_price?: number; source?: string } = {}
+  ): Promise<{ success: boolean; message: string; data?: any }> => {
     const cleanId = encodeURIComponent(campaignId);
+    if (payload.source === 'hiring_request') {
+      const res = await api.put(`/api/v1/marketplace/hiring/${cleanId}/respond`, {
+        action,
+        note: payload.message?.trim() || undefined,
+        proposed_terms: action === 'negotiate' ? (payload.message?.trim() || undefined) : undefined,
+        proposed_budget: payload.proposed_price,
+      });
+      return {
+        success: Boolean(res.data?.success ?? true),
+        message: res.data?.message || 'Response submitted successfully.',
+        data: res.data?.data || res.data?.hiring_request,
+      };
+    }
+
     if (action === 'accept' || action === 'negotiate') {
       const msg =
         payload.message?.trim() ||
@@ -934,12 +1052,14 @@ const influencerService = {
           ? 'Accepted collaboration invitation and ready to begin.'
           : 'Proposed revised terms for collaboration.');
       const res = await api.post(`/api/v1/influencer/marketplace/campaigns/${cleanId}/apply`, {
+        action,
         message: action === 'negotiate' ? `[Negotiation Proposal] ${msg}` : msg,
         proposed_price: payload.proposed_price,
       });
       return {
         success: Boolean(res.data?.success ?? true),
         message: res.data?.message || 'Response submitted successfully.',
+        data: res.data?.data,
       };
     }
 

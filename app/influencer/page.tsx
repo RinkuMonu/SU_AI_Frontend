@@ -39,6 +39,7 @@ import {
 } from 'lucide-react';
 
 import { InfluencerSocialConnectionModal } from '@/components/influencer/InfluencerSocialConnectionModal';
+import { normalizeRole } from '@/lib/role-routing';
 import { influencerSocialService, InfluencerSocialStatus } from '@/services/influencer-social.service';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import marketplaceService, { HiringRequest } from '@/services/marketplace.service';
@@ -57,6 +58,8 @@ import { chatService } from '@/services/chat.service';
 export interface BusinessOpportunity {
   id: string;
   business_id?: string;
+  business_user_id?: string;
+  campaign_id?: string;
   business_name: string;
   business_logo: string;
   campaign_title: string;
@@ -242,6 +245,8 @@ const mapDashboardOfferToCard = (offer: DashboardBrandOffer): BusinessOpportunit
   return {
     id: offer.id,
     business_id: offer.business_id || undefined,
+    business_user_id: (offer as any).business_user_id || undefined,
+    campaign_id: (offer as any).campaign_id || (offer.business_id && offer.id !== offer.business_id ? offer.id : undefined),
     business_name: offer.business_name || 'Business Partner',
     business_logo: resolveAssetUrl(offer.business_logo),
     campaign_title: offer.title || 'Collaboration Opportunity',
@@ -266,6 +271,8 @@ const mapOpportunityItemToCard = (item: OpportunityItem): BusinessOpportunity =>
   return {
     id: item.id,
     business_id: item.business?.id,
+    business_user_id: (item.business as any)?.user_id || undefined,
+    campaign_id: item.campaign?.id || undefined,
     business_name: item.business?.name || 'Business Partner',
     business_logo: resolveAssetUrl(item.business?.logo),
     campaign_title: item.campaign?.title || 'Collaboration Opportunity',
@@ -307,11 +314,17 @@ export default function InfluencerDashboard() {
   const [uploadedAvatarUrl, setUploadedAvatarUrl] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!userId) {
+      setUploadedAvatarUrl('');
+      return;
+    }
     try {
-      const saved = localStorage.getItem("dhandagrow_profile_avatar");
-      if (saved) setUploadedAvatarUrl(saved);
-    } catch {}
-  }, []);
+      const saved = localStorage.getItem(`creator_avatar_${userId}`);
+      setUploadedAvatarUrl(saved || '');
+    } catch {
+      setUploadedAvatarUrl('');
+    }
+  }, [userId]);
   const notificationRef = useRef<HTMLDivElement>(null);
 
   // Backend Data States
@@ -462,23 +475,6 @@ export default function InfluencerDashboard() {
           p.banner_image ||
           (typeof window !== 'undefined' && userId ? localStorage.getItem(`creator_banner_${userId}`) || '' : '');
         if (savedBanner) setBannerImage(savedBanner);
-      } else {
-        try {
-          const local = await creatorOnboardingService.loadOnboardingData(user);
-          if (local && (local.fullName || local.username)) {
-            setProfile({
-              fullName: local.fullName,
-              username: local.username,
-              bio: local.bio,
-              location: local.location,
-              category: local.niches?.[0],
-              niches: local.niches,
-              profile_image: local.profileImage
-            } as InfluencerProfile);
-          }
-        } catch {
-          // Ignore local cache miss
-        }
         if (typeof window !== 'undefined' && userId) {
           const savedBanner = localStorage.getItem(`creator_banner_${userId}`);
           if (savedBanner) setBannerImage(savedBanner);
@@ -487,6 +483,9 @@ export default function InfluencerDashboard() {
 
       if (socialRes.status === 'fulfilled') {
         setSocialStatus(socialRes.value);
+        if (socialRes.value?.should_show_prompt) {
+          setShowSocialModal(true);
+        }
       }
 
       if (hiringRes.status === 'fulfilled' && hiringRes.value?.success && Array.isArray(hiringRes.value.data)) {
@@ -578,22 +577,26 @@ export default function InfluencerDashboard() {
 
   useEffect(() => {
     if (isAuthLoading) return;
+    const normRole = normalizeRole(user?.role);
+    if (!user || (normRole !== 'influencer' && normRole !== 'admin')) return;
     const timer = window.setTimeout(() => {
       void loadDashboardData(false);
     }, 0);
     return () => window.clearTimeout(timer);
-  }, [isAuthLoading, loadDashboardData]);
+  }, [isAuthLoading, user, loadDashboardData]);
 
   // Controlled background polling for live two-way updates when tab is visible
   useEffect(() => {
     if (isAuthLoading) return;
+    const normRole = normalizeRole(user?.role);
+    if (!user || (normRole !== 'influencer' && normRole !== 'admin')) return;
     const intervalId = window.setInterval(() => {
       if (typeof document !== 'undefined' && document.visibilityState === 'visible' && !loading && !refreshing && !refreshingBusinesses) {
         void loadDashboardData(true);
       }
     }, 45000);
     return () => window.clearInterval(intervalId);
-  }, [isAuthLoading, loading, refreshing, refreshingBusinesses, loadDashboardData]);
+  }, [isAuthLoading, user, loading, refreshing, refreshingBusinesses, loadDashboardData]);
 
   const handleRefreshBusinesses = async () => {
     if (refreshingBusinesses) return;
@@ -791,27 +794,35 @@ export default function InfluencerDashboard() {
       setSubmittingPitch(true);
       setPitchError(null);
 
-      await chatService.connectDealToChat(
-        {
-          id: selectedOpp.id,
-          business_name: selectedOpp.business_name,
-          business_logo: selectedOpp.business_logo,
-          campaign_name: selectedOpp.campaign_title,
-          budget: typeof proposedBudget === 'number' ? proposedBudget : selectedOpp.budget_num,
+      const finalBudget = typeof proposedBudget === 'number' ? proposedBudget : (selectedOpp.budget_num || 0);
+      const targetBizId = selectedOpp.business_id || selectedOpp.id;
+
+      // Persist the collaboration proposal in MongoDB
+      if (selectedOpp.campaign_id && selectedOpp.campaign_id !== targetBizId) {
+        await influencerService.applyForOpportunity(selectedOpp.campaign_id, {
+          pitch_message: pitchMessage.trim(),
+          proposed_budget: finalBudget > 0 ? finalBudget : undefined,
           deliverables: selectedOpp.deliverables,
-          initial_pitch: pitchMessage.trim()
-        },
-        userId
-      );
+        });
+      } else {
+        await influencerService.sendInfluencerCollaborationRequest({
+          business_id: targetBizId,
+          collaboration_title: selectedOpp.campaign_title || `${selectedOpp.business_name} Collaboration`,
+          message: pitchMessage.trim(),
+          collaboration_type: selectedOpp.collaboration_type || 'Paid Collaboration',
+          proposed_budget: finalBudget,
+          deliverables: selectedOpp.deliverables || ['1 Reel'],
+        });
+      }
 
       setPitchSuccess(true);
       await loadDashboardData(true);
       setTimeout(() => {
         setShowPitchModal(false);
-        router.push(`/influencer/chats?brand=${encodeURIComponent(selectedOpp.business_name)}`);
+        router.push('/influencer/opportunities');
       }, 1200);
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to submit proposal.';
+    } catch (err: any) {
+      const msg = err?.response?.data?.detail || (err instanceof Error ? err.message : 'Failed to submit proposal.');
       setPitchError(msg);
     } finally {
       setSubmittingPitch(false);
@@ -1544,20 +1555,27 @@ export default function InfluencerDashboard() {
                     type="file"
                     accept="image/png,image/jpeg,image/webp"
                     className="hidden"
-                    onChange={(e) => {
+                    onChange={async (e) => {
                       const file = e.target.files?.[0];
                       if (!file) return;
-                      const reader = new FileReader();
-                      reader.onload = () => {
-                        const result = typeof reader.result === "string" ? reader.result : "";
-                        if (!result) return;
-                        setUploadedAvatarUrl(result);
-                        setAvatarLoadError(false);
-                        try {
-                          localStorage.setItem("dhandagrow_profile_avatar", result);
-                        } catch {}
-                      };
-                      reader.readAsDataURL(file);
+                      const localPreview = URL.createObjectURL(file);
+                      setUploadedAvatarUrl(localPreview);
+                      setAvatarLoadError(false);
+                      try {
+                        const persistedUrl = await creatorOnboardingService.uploadAvatar(file);
+                        if (persistedUrl && !persistedUrl.startsWith("blob:")) {
+                          setUploadedAvatarUrl(persistedUrl);
+                          await influencerService.updateMyProfile({
+                            profile_image: persistedUrl,
+                            profileImageUrl: persistedUrl,
+                          }).catch(() => {});
+                          if (userId) {
+                            try {
+                              localStorage.setItem(`creator_avatar_${userId}`, persistedUrl);
+                            } catch {}
+                          }
+                        }
+                      } catch {}
                     }}
                   />
                 </label>
@@ -2551,7 +2569,7 @@ export default function InfluencerDashboard() {
                 </div>
                 <h3 className="text-sm font-medium text-white">Proposal Submitted!</h3>
                 <p className="text-xs text-neutral-400">
-                  Opening your chat thread with {selectedOpp.business_name}...
+                  Sent to {selectedOpp.business_name}. Chat unlocks automatically as soon as they approve!
                 </p>
               </div>
             ) : (
@@ -2568,20 +2586,25 @@ export default function InfluencerDashboard() {
                     Your Proposed Compensation (₹ INR)
                   </label>
                   <input
-                    type="number"
-                    min={0}
+                    type="text"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
                     value={proposedBudget}
                     onKeyDown={(e) => {
-                      if (e.key === '-' || e.key === 'e' || e.key === 'E' || e.key === '+') {
+                      if (
+                        !/^[0-9]$/.test(e.key) &&
+                        !['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab', 'Home', 'End'].includes(e.key) &&
+                        !e.ctrlKey && !e.metaKey
+                      ) {
                         e.preventDefault();
                       }
                     }}
                     onChange={(e) => {
-                      const clean = e.target.value.replace(/[-+eE]/g, '');
-                      setProposedBudget(clean ? Math.max(0, Number(clean)) : '');
+                      const clean = e.target.value.replace(/[^0-9]/g, '');
+                      setProposedBudget(clean ? Number(clean) : '');
                     }}
                     className="w-full h-10 px-3.5 rounded-xl bg-white/5 border border-white/10 text-xs sm:text-sm text-white focus:outline-none focus:border-[#be32ff]"
-                    placeholder="Enter amount in ₹"
+                    placeholder="Enter amount in ₹ (numbers only)"
                   />
                   <span className="text-[10px] text-neutral-500 mt-1 block">
                     Recommended range: {selectedOpp.compensation_range}

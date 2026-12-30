@@ -303,6 +303,13 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
     }
   };
 
+  const normalizeChatMsgs = (list: any[]) =>
+    list.map((m: any) => ({
+      ...m,
+      message: m.message ?? m.text ?? '',
+      timestamp: m.timestamp ?? m.created_at ?? new Date().toISOString(),
+    }));
+
   // Chat
   const openChat = async (deal: HiringRequest) => {
     setActiveDeal(deal);
@@ -310,9 +317,10 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
     setChatLoading(true);
     setNewChatMessage('');
     try {
-      const res = await marketplaceService.getMessages(deal.hiring_request_id);
+      const reqId = deal.hiring_request_id || deal.id;
+      const res = await marketplaceService.getMessages(reqId);
       if (res.success) {
-        setChatMessages(res.data || []);
+        setChatMessages(normalizeChatMsgs(res.data || []));
       }
     } catch (e) {
       console.error(e);
@@ -321,14 +329,34 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
     }
   };
 
+  useEffect(() => {
+    if (!showChatModal || !activeDeal) return;
+    const reqId = activeDeal.hiring_request_id || activeDeal.id;
+    if (!reqId) return;
+    const timer = window.setInterval(async () => {
+      if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return;
+      try {
+        const res = await marketplaceService.getMessages(reqId);
+        if (res.success && Array.isArray(res.data)) {
+          setChatMessages(normalizeChatMsgs(res.data));
+        }
+      } catch {
+        // silent poll
+      }
+    }, 3500);
+    return () => window.clearInterval(timer);
+  }, [showChatModal, activeDeal]);
+
   const handleSendChatMessage = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newChatMessage.trim() || !activeDeal) return;
     try {
       setSendingMessage(true);
-      const res = await marketplaceService.sendMessage(activeDeal.hiring_request_id, newChatMessage.trim());
+      const reqId = activeDeal.hiring_request_id || activeDeal.id;
+      const res = await marketplaceService.sendMessage(reqId, newChatMessage.trim());
       if (res.success && res.data) {
-        setChatMessages(prev => [...prev, res.data]);
+        const [normalized] = normalizeChatMsgs([res.data]);
+        setChatMessages(prev => [...prev, normalized]);
         setNewChatMessage('');
       }
     } catch (e: any) {
@@ -1048,12 +1076,13 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
               <div className="text-center py-16 text-white/40 text-xs">No messages yet. Send a greeting to the brand!</div>
             ) : (
               chatMessages.map(msg => {
-                const isMe = msg.sender_id === user?.id;
+                const isMe = msg.sender_id === user?.id || (msg as any).sender_role === 'influencer';
+                const textVal = (msg as any).message ?? (msg as any).text ?? '';
                 return (
                   <div key={msg.id} className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}>
                     <span className="text-[10px] text-white/40 mb-1">{msg.sender_name}</span>
-                    <div className={`p-3 rounded-2xl max-w-sm text-xs ${isMe ? 'bg-brand-purple text-white rounded-br-none' : 'bg-white/10 text-white rounded-bl-none'}`}>
-                      {msg.message}
+                    <div className={`p-3 rounded-2xl max-w-sm text-xs ${isMe ? 'chat-bubble-outgoing bg-brand-purple text-white rounded-br-none' : 'bg-white/10 text-white rounded-bl-none'}`}>
+                      {textVal}
                     </div>
                   </div>
                 );

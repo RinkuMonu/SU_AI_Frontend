@@ -719,10 +719,9 @@ export default function InfluencerCollaborationsPage() {
               {agreementDoc && (
                 <Button
                   size="sm"
-                  variant="outline"
                   onClick={() => void handleDownloadAgreementPdf()}
                   disabled={isDownloadingPdf}
-                  className="border-[#be32ff]/40 bg-[#be32ff]/15 text-purple-200 text-xs h-8"
+                  className="bg-[#be32ff] hover:bg-[#a821ea] text-white text-xs h-8 px-3 shadow-sm shrink-0"
                 >
                   {isDownloadingPdf ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" />
@@ -864,12 +863,12 @@ export default function InfluencerCollaborationsPage() {
             )}
           </div>
 
-          <DialogFooter className="p-4 border-t border-white/10 bg-[#08090d] shrink-0">
+          <DialogFooter className="p-4 border-t border-white/10 bg-[#08090d] shrink-0 gap-2">
             <Button
               size="sm"
-              variant="ghost"
+              variant="outline"
               onClick={() => setAgreementCollab(null)}
-              className="text-neutral-400 hover:text-white text-xs"
+              className="border-white/15 bg-white/5 text-neutral-300 hover:text-white text-xs"
             >
               Close
             </Button>

@@ -3,7 +3,7 @@
 import React from "react";
 import { ArrowLeft, Check, LogOut } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthProvider";
-import { SiteThemeToggle } from "@/components/theme/SiteThemeToggle";
+import { SiteThemeToggle, useSiteTheme } from "@/components/theme/SiteThemeToggle";
 import { Logo } from "@/components/ui/Logo";
 
 interface CreatorStepperProps {
@@ -20,6 +20,7 @@ export const CreatorStepper: React.FC<CreatorStepperProps> = ({
   onBack,
 }) => {
   const { logout } = useAuth();
+  const { siteDark } = useSiteTheme();
   const steps = [1, 2, 3, 4, 5, 6, 7];
 
   return (
@@ -38,7 +39,7 @@ export const CreatorStepper: React.FC<CreatorStepperProps> = ({
               <ArrowLeft className="w-4 h-4" />
             </button>
           )}
-          <Logo size="default" variant="horizontal" theme="dark" />
+          <Logo size="default" variant="horizontal" theme={currentStep === 1 || siteDark ? "dark" : "light"} />
         </div>
 
         <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
