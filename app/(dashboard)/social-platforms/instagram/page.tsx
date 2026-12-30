@@ -82,6 +82,7 @@ export default function InstagramIntegrationPage() {
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   
   const [igAccountId, setIgAccountId] = useState("");
+  const [igUsername, setIgUsername] = useState("");
   const [igToken, setIgToken] = useState("");
   const [isConnected, setIsConnected] = useState(false);
 
@@ -134,6 +135,8 @@ export default function InstagramIntegrationPage() {
         (!isJwtToken ? rawTokenParam : null);
 
       accIdFromUrl = params.get('ig_account_id') || params.get('ig_user_id') || params.get('account_id');
+      const usernameFromUrl = params.get('ig_username') || params.get('username') || "";
+      if (usernameFromUrl) setIgUsername(usernameFromUrl.replace(/^@/, ''));
       const isIgExplicit = params.get('instagram_connected') === 'true' || Boolean(accIdFromUrl);
       const isFbSuccess = params.get('facebook_connected') === 'true';
       
@@ -171,13 +174,14 @@ export default function InstagramIntegrationPage() {
         // Clean URL to hide token
         window.history.replaceState({}, document.title, window.location.pathname);
         
-        if (finalToken || finalAccId) {
+        if (finalToken && finalAccId) {
           InstagramService.saveInstagramCredentials({
-            accountId: finalAccId || "",
-            accessToken: finalToken || "",
+            accountId: finalAccId,
+            accessToken: finalToken,
             syncBackend: true
           });
-
+        }
+        if (finalToken || finalAccId) {
           ActivityService.logActivity({
             title: "Instagram Account Connected",
             description: `Connected Instagram Professional account (ID: ${finalAccId || "Active"}).`,
@@ -188,8 +192,11 @@ export default function InstagramIntegrationPage() {
           });
         }
       } else if (isFbSuccess) {
-        // Facebook connected, clean up URL bar
+        // Facebook OAuth returned without an Instagram account; show clear guidance
         window.history.replaceState({}, document.title, window.location.pathname);
+        if (!errorFromUrl) {
+          setErrorMessage("Meta login completed, but no Instagram Business/Creator account was returned. Please select your Business Portfolio containing your Instagram account in the Meta popup (or link your IG account to a Facebook Page).");
+        }
       } 
       // If code is returned, exchange it with backend
       else if (codeFromUrl) {
@@ -243,11 +250,13 @@ export default function InstagramIntegrationPage() {
           const statusRes = await api.get('/api/v1/instagram/status');
           if (statusRes.data && statusRes.data.connected) {
             const accId = statusRes.data.ig_account_id || statusRes.data.instagram_user_id || "";
+            const uname = statusRes.data.ig_username || statusRes.data.username || "";
             const tok = statusRes.data.ig_access_token || "";
             if (accId) {
               setIgAccountId(accId);
               localStorage.setItem("ig_account_id", accId);
             }
+            if (uname) setIgUsername(String(uname).replace(/^@/, ''));
             if (tok) {
               setIgToken(tok);
               localStorage.setItem("ig_access_token", tok);
@@ -260,11 +269,15 @@ export default function InstagramIntegrationPage() {
         const res = await api.get('/api/v1/businesses/me');
         if (res.data) {
           const backendAccountId = res.data.ig_account_id || res.data.instagram_account_id || "";
+          const backendUsername = res.data.ig_username || res.data.instagram_username || "";
           const backendToken = res.data.ig_access_token || res.data.instagram_token || "";
 
           if (backendAccountId && !accIdFromUrl) {
             setIgAccountId(backendAccountId);
             localStorage.setItem("ig_account_id", backendAccountId);
+          }
+          if (backendUsername) {
+            setIgUsername((prev) => prev || String(backendUsername).replace(/^@/, ''));
           }
           if (backendToken && !tokenFromUrl) {
             setIgToken(backendToken);
@@ -474,6 +487,7 @@ export default function InstagramIntegrationPage() {
     try {
       await InstagramService.clearStoredCredentials(true);
       setIgAccountId("");
+      setIgUsername("");
       setIgToken("");
       setIsConnected(false);
       setSuccessMessage("Instagram disconnected successfully.");
@@ -513,7 +527,7 @@ export default function InstagramIntegrationPage() {
             {isActuallyConnected ? (
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-normal shadow-sm whitespace-nowrap">
-                  <ShieldCheck className="w-3.5 h-3.5 shrink-0" /> Connected {igAccountId ? `• ID: ${igAccountId}` : ""}
+                  <ShieldCheck className="w-3.5 h-3.5 shrink-0" /> Connected {igUsername ? `• @${igUsername}` : igAccountId ? `• ID: ${igAccountId}` : ""}
                 </span>
                 <Button
                   variant="outline"
@@ -584,13 +598,21 @@ export default function InstagramIntegrationPage() {
                   <p className="text-xs sm:text-sm text-slate-300 font-normal tracking-wide sm:pl-11">
                     Your Instagram Business account is active and ready for automated social media posting.
                   </p>
-                  {igAccountId && (
-                    <div className="pt-1 sm:pl-11">
-                      <span className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-[#081226] border border-[#1e2a4a] text-xs font-mono text-emerald-400 max-w-full overflow-x-auto">
-                        <UserCheck className="w-3.5 h-3.5 text-slate-400" />
-                        <span className="text-xs text-slate-400 font-sans">ACCOUNT ID:</span>
-                        {igAccountId}
-                      </span>
+                  {(igUsername || igAccountId) && (
+                    <div className="pt-1 sm:pl-11 flex flex-wrap items-center gap-2">
+                      {igUsername && (
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-pink-500/10 border border-pink-500/30 text-xs font-medium text-pink-300">
+                          <InstagramIcon className="w-3.5 h-3.5" />
+                          @{igUsername}
+                        </span>
+                      )}
+                      {igAccountId && (
+                        <span className="inline-flex items-center gap-2 px-3 py-1 rounded-xl bg-[#081226] border border-[#1e2a4a] text-xs font-mono text-emerald-400 max-w-full overflow-x-auto">
+                          <UserCheck className="w-3.5 h-3.5 text-slate-400" />
+                          <span className="text-xs text-slate-400 font-sans">ACCOUNT ID:</span>
+                          {igAccountId}
+                        </span>
+                      )}
                     </div>
                   )}
                 </div>
