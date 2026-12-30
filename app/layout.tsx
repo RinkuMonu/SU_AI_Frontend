@@ -12,14 +12,14 @@ import { MaintenanceScreen } from "@/components/layout/MaintenanceScreen";
 
 const sora = Sora({
   variable: "--font-sora",
-  weight: ["300", "400", "500", "600", "700", "800"],
   subsets: ["latin"],
+  display: "swap",
 });
 
 const nunitoSans = Nunito_Sans({
   variable: "--font-nunito-sans",
-  weight: ["300", "400", "500", "600", "700", "800", "900"],
   subsets: ["latin"],
+  display: "swap",
 });
 
 export const viewport: Viewport = {
