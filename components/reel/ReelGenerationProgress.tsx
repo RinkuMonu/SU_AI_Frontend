@@ -1,21 +1,65 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { reelService } from "@/services/reel.service";
 import { ReelJobStatus } from "@/types/reel";
-import { Check, Loader2, Sparkles } from "lucide-react";
+import {
+  AudioLines,
+  Check,
+  CheckCircle2,
+  Clapperboard,
+  Clock,
+  Loader2,
+  Mic,
+  ShieldCheck,
+  SlidersHorizontal,
+  Sparkles,
+  Video,
+} from "lucide-react";
 
-const PIPELINE_STEPS = [
-  "Understanding Prompt",
-  "Planning Scenes",
-  "Generating AI Videos",
-  "Generating Voices",
-  "Synchronizing Lip-Sync",
-  "Composing Audio",
-  "Applying FFmpeg Effects",
-  "Final Quality Check",
-  "Completed",
-] as const;
+interface StepConfig {
+  key: string;
+  label: string;
+  optional?: boolean;
+  Icon: typeof Sparkles;
+}
+
+const PIPELINE_STEPS: StepConfig[] = [
+  { key: "Understanding Prompt", label: "Understanding your brief", Icon: Sparkles },
+  { key: "Planning Scenes", label: "Storyboarding scenes", Icon: Clapperboard },
+  { key: "Generating AI Videos", label: "Creating AI visuals", Icon: Video },
+  { key: "Generating Voices", label: "Generating AI voiceover", Icon: Mic },
+  {
+    key: "Synchronizing Lip-Sync",
+    label: "Syncing character speech",
+    optional: true,
+    Icon: AudioLines,
+  },
+  { key: "Composing Audio", label: "Mixing voice & music", Icon: AudioLines },
+  {
+    key: "Applying FFmpeg Effects",
+    label: "Polishing video & transitions",
+    Icon: SlidersHorizontal,
+  },
+  { key: "Final Quality Check", label: "Final quality check", Icon: ShieldCheck },
+  { key: "Completed", label: "Reel ready", Icon: CheckCircle2 },
+];
+
+function formatStageSubtitle(rawStage?: string): string {
+  const s = (rawStage || "").trim();
+  if (!s) return "Setting up your reel production pipeline...";
+  return s
+    .replace(/Applying FFmpeg Effects,\s*transitions\s*&\s*1080x1920 render/gi, "Polishing transitions & HD render...")
+    .replace(/Applying FFmpeg Effects/gi, "Polishing video & transitions")
+    .replace(/\bffprobe\b/gi, "quality check")
+    .replace(/\bFFmpeg\b/gi, "video engine");
+}
+
+function formatElapsed(seconds: number): string {
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  return `${mins}:${secs.toString().padStart(2, "0")}`;
+}
 
 interface ReelGenerationProgressProps {
   jobId: string;
@@ -31,6 +75,15 @@ export function ReelGenerationProgress({
   onError,
 }: ReelGenerationProgressProps) {
   const [status, setStatus] = useState<ReelJobStatus | null>(null);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+
+  useEffect(() => {
+    setElapsedSeconds(0);
+    const timer = setInterval(() => {
+      setElapsedSeconds((prev) => prev + 1);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [jobId]);
 
   useEffect(() => {
     let interval: NodeJS.Timeout;
@@ -58,71 +111,145 @@ export function ReelGenerationProgress({
     return () => clearInterval(interval);
   }, [jobId, onComplete, onError]);
 
-  const progress = Math.min(100, Math.max(0, status?.progress ?? 0));
+  const progress = Math.min(100, Math.max(0, Math.round(status?.progress ?? 0)));
   const currentStep = status?.pipeline_step || "Understanding Prompt";
-  const completedSet = new Set(status?.completed_steps ?? []);
+  const completedSet = useMemo(
+    () => new Set(status?.completed_steps ?? []),
+    [status?.completed_steps]
+  );
+
+  // Compute the visible steps cleanly so skipped optional stages (like Lip-Sync) never show as broken dots
+  const visibleSteps = useMemo(() => {
+    const lipSyncNeeded =
+      completedSet.has("Synchronizing Lip-Sync") ||
+      currentStep === "Synchronizing Lip-Sync" ||
+      Number(status?.execution_validation?.lipsync_scenes_required || 0) > 0;
+
+    return PIPELINE_STEPS.filter((step) => !step.optional || lipSyncNeeded);
+  }, [completedSet, currentStep, status?.execution_validation]);
+
+  const activeIdx = useMemo(() => {
+    const directIdx = visibleSteps.findIndex((s) => s.key === currentStep);
+    let highestDoneIdx = -1;
+    visibleSteps.forEach((s, idx) => {
+      if (completedSet.has(s.key)) highestDoneIdx = idx;
+    });
+    if (directIdx >= 0) return Math.max(directIdx, highestDoneIdx);
+    return Math.max(0, highestDoneIdx);
+  }, [visibleSteps, currentStep, completedSet]);
+
+  const stageSubtitle = formatStageSubtitle(status?.stage);
   const aspectClass =
     aspectRatio === "1:1"
-      ? "max-w-[360px] min-h-[380px]"
+      ? "max-w-[400px]"
       : aspectRatio === "16:9"
-        ? "max-w-full min-h-[340px]"
-        : "max-w-[320px] min-h-[460px]";
+        ? "max-w-full"
+        : "max-w-[380px]";
 
   return (
-    <div className="rounded-3xl border border-slate-200 dark:border-white/10 bg-white/80 dark:bg-[#0d1123]/90 p-5 flex flex-col items-center justify-center shadow-xl">
-      <div className={`w-full ${aspectClass} rounded-2xl border border-purple-500/25 bg-gradient-to-b from-[#13102b] via-[#0b0f22] to-[#070b18] p-5 flex flex-col items-center justify-between text-center relative overflow-hidden`}>
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-purple-600/10 via-transparent to-pink-600/10 animate-pulse" />
+    <div className="rounded-3xl border border-slate-200/90 dark:border-white/10 bg-white/90 dark:bg-[#0d1123]/95 p-4 sm:p-5 flex flex-col items-center justify-center shadow-xl">
+      <div
+        role="status"
+        aria-live="polite"
+        className={`w-full ${aspectClass} rounded-2xl border border-slate-200/90 dark:border-white/12 bg-slate-50/70 dark:bg-[#130d26] overflow-hidden shadow-inner`}
+      >
+        {/* Top Brand Gradient Accent */}
+        <div className="h-1 w-full bg-gradient-to-r from-[#8b5cf6] via-[#d946ef] to-[#fc9a5d]" />
 
-        <div className="relative z-10 w-full flex flex-col items-center">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#8b5cf6] to-[#ec4899] p-[1px] shadow-[0_8px_24px_rgba(168,85,247,0.35)] mb-3">
-            <div className="w-full h-full rounded-[15px] bg-[#0b0f22] flex items-center justify-center">
-              <Sparkles className="w-5 h-5 text-fuchsia-400 animate-pulse" />
+        <div className="p-5 sm:p-6 space-y-5">
+          {/* Header: Icon + Title + Elapsed Time */}
+          <div className="flex flex-col items-center text-center">
+            <div className="relative mb-3.5">
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#8b5cf6] via-[#c026d3] to-[#ec4899] p-[1.5px] shadow-lg shadow-purple-500/25">
+                <div className="w-full h-full rounded-[14px] bg-white dark:bg-[#140d26] flex items-center justify-center">
+                  <Sparkles className="w-5 h-5 text-purple-600 dark:text-fuchsia-400 animate-pulse motion-reduce:animate-none" />
+                </div>
+              </div>
             </div>
+
+            <div className="flex items-center gap-2">
+              <h3 className="text-base font-bold tracking-tight text-slate-900 dark:text-white">
+                Creating your reel
+              </h3>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-200/75 dark:bg-white/10 text-slate-600 dark:text-slate-300 tabular-nums">
+                <Clock className="w-3 h-3" />
+                {formatElapsed(elapsedSeconds)}
+              </span>
+            </div>
+
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 line-clamp-2 max-w-[300px]">
+              {stageSubtitle}
+            </p>
           </div>
 
-          <p className="text-sm font-semibold text-white">
-            Creating your reel...
-          </p>
-          <p className="text-[11px] text-slate-400 mt-1 line-clamp-2">
-            {progress}% · {status?.stage || "Connecting to generation pipeline..."}
-          </p>
-
-          <div className="w-full mt-3.5 h-1.5 rounded-full bg-white/10 overflow-hidden">
-            <div
-              style={{ width: `${progress}%` }}
-              className="h-full rounded-full bg-gradient-to-r from-[#8b5cf6] via-[#d946ef] to-[#ec4899] transition-all duration-500 ease-out"
+          {/* Native Progress Bar + Percentage */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-xs font-semibold">
+              <span className="text-slate-600 dark:text-slate-300">
+                {visibleSteps[activeIdx]?.label || "Preparing..."}
+              </span>
+              <span className="text-purple-600 dark:text-fuchsia-400 tabular-nums">
+                {progress}%
+              </span>
+            </div>
+            <progress
+              value={progress}
+              max={100}
+              aria-label="Reel generation progress"
+              className="reel-progress-bar block w-full h-2"
             />
           </div>
-        </div>
 
-        <div className="relative z-10 w-full mt-4 space-y-1.5 text-left">
-          {PIPELINE_STEPS.map((step) => {
-            const isDone = completedSet.has(step);
-            const isCurrent = !isDone && currentStep === step;
-            return (
-              <div
-                key={step}
-                className={`flex items-center gap-2 px-2.5 py-1 rounded-lg text-[11px] transition-colors ${
-                  isCurrent
-                    ? "bg-purple-500/20 text-white border border-purple-400/30 font-medium"
-                    : isDone
-                      ? "text-emerald-300/90"
-                      : "text-slate-500"
-                }`}
-              >
-                <span className="w-3.5 h-3.5 flex items-center justify-center shrink-0">
-                  {isDone ? (
-                    <Check className="w-3.5 h-3.5 text-emerald-400" />
-                  ) : isCurrent ? (
-                    <Loader2 className="w-3.5 h-3.5 text-fuchsia-400 animate-spin" />
-                  ) : (
-                    <span className="w-1.5 h-1.5 rounded-full bg-slate-600" />
+          {/* Clean Timeline Checklist */}
+          <div className="space-y-1.5 pt-1">
+            {visibleSteps.map((step, idx) => {
+              const isExplicitDone = completedSet.has(step.key);
+              const isImplicitlyPassed = idx < activeIdx && currentStep !== step.key;
+              const isDone = isExplicitDone || isImplicitlyPassed;
+              const isCurrent = !isDone && (currentStep === step.key || idx === activeIdx);
+              const StepIcon = step.Icon;
+
+              return (
+                <div
+                  key={step.key}
+                  className={`flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-xs transition-all duration-200 ${
+                    isCurrent
+                      ? "bg-purple-500/12 dark:bg-purple-500/20 text-purple-950 dark:text-white border border-purple-400/45 shadow-sm font-semibold"
+                      : isDone
+                        ? "text-emerald-700 dark:text-emerald-300/95 bg-emerald-500/[0.06] dark:bg-emerald-500/[0.08]"
+                        : "text-slate-400 dark:text-slate-500"
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span
+                      className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition-colors ${
+                        isDone
+                          ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                          : isCurrent
+                            ? "bg-gradient-to-br from-[#8b5cf6] to-[#ec4899] text-white shadow-sm"
+                            : "bg-slate-200/80 dark:bg-white/10 text-slate-400 dark:text-slate-500"
+                      }`}
+                    >
+                      {isDone ? (
+                        <Check className="w-3 h-3 stroke-[2.5]" />
+                      ) : isCurrent ? (
+                        <Loader2 className="w-3 h-3 animate-spin motion-reduce:animate-none" />
+                      ) : (
+                        <StepIcon className="w-3 h-3" />
+                      )}
+                    </span>
+                    <span className="truncate">{step.label}</span>
+                  </div>
+
+                  {isCurrent && (
+                    <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wider text-purple-600 dark:text-fuchsia-300">
+                      In progress
+                    </span>
                   )}
-                </span>
-                <span className="truncate">{step}</span>
-              </div>
-            );
-          })}
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
     </div>

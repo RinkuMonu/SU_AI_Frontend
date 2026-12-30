@@ -322,6 +322,17 @@ export default function SubscriptionPage() {
   const currentPlanId = normalizePlanId(subscription.plan_id || "FREE");
   const currentPlanName =
     mergedPlans.find((plan) => plan.id === currentPlanId)?.name || currentPlanId;
+  const creditsRemaining = Math.max(0, subscription.credits_remaining ?? 0);
+  const creditsTotal = Math.max(
+    creditsRemaining,
+    subscription.credits_total ?? subscription.plan_details?.credits ?? 0
+  );
+  const postCreditCost = Math.max(1, subscription.credit_costs?.ai_post ?? 20);
+  const reelCreditCost = Math.max(1, subscription.credit_costs?.ai_reel ?? 40);
+  const postsRemainingPossible = Math.floor(creditsRemaining / postCreditCost);
+  const postsTotalPossible = Math.floor(creditsTotal / postCreditCost);
+  const reelsRemainingPossible = Math.floor(creditsRemaining / reelCreditCost);
+  const reelsTotalPossible = Math.floor(creditsTotal / reelCreditCost);
 
   return (
     <div className="max-w-[1650px] w-full mx-auto space-y-8 animate-in fade-in duration-500 py-6 px-2 sm:px-4 lg:px-6">
@@ -452,40 +463,34 @@ export default function SubscriptionPage() {
 
         <Card className="bg-[#0B1630] border-white/10 shadow-md">
           <CardHeader className="pb-2">
-            <CardTitle className="text-xs font-medium text-slate-400 uppercase tracking-wider">Posts Generated</CardTitle>
+            <CardTitle className="text-xs font-medium text-slate-400 uppercase tracking-wider">Posts Possible</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-white">
-              {subscription.usage?.posts_created ?? 0}
+              {postsRemainingPossible}
               <span className="text-sm text-slate-400 font-normal ml-1">
-                /{" "}
-                {subscription.plan_details?.post_limit === -1
-                  ? "∞"
-                  : (subscription.plan_details?.post_limit ?? 0)}
+                / {postsTotalPossible}
               </span>
             </div>
             <p className="text-xs text-slate-400 mt-1.5">
-              Available this monthly cycle
+              1 post = {postCreditCost} credits • {subscription.usage?.posts_created ?? 0} created
             </p>
           </CardContent>
         </Card>
 
         <Card className="bg-[#0B1630] border-white/10 shadow-md">
           <CardHeader className="pb-2">
-            <CardTitle className="text-xs font-medium text-slate-400 uppercase tracking-wider">Reels Generated</CardTitle>
+            <CardTitle className="text-xs font-medium text-slate-400 uppercase tracking-wider">Reels Possible</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-white">
-              {subscription.usage?.reels_created ?? 0}
+              {reelsRemainingPossible}
               <span className="text-sm text-slate-400 font-normal ml-1">
-                /{" "}
-                {subscription.plan_details?.reel_limit === -1
-                  ? "∞"
-                  : (subscription.plan_details?.reel_limit ?? 0)}
+                / {reelsTotalPossible}
               </span>
             </div>
             <p className="text-xs text-slate-400 mt-1.5">
-              AI videos created
+              1 reel = {reelCreditCost} credits • {subscription.usage?.reels_created ?? 0} created
             </p>
           </CardContent>
         </Card>

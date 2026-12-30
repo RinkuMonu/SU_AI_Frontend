@@ -184,6 +184,21 @@ export const reelService = {
     return response.data;
   },
 
+  async reframeReel(payload: {
+    video_url: string;
+    target_aspect_ratio: "9:16" | "1:1" | "16:9" | "4:5";
+    job_id?: string;
+  }): Promise<{
+    video_url: string;
+    media_url: string;
+    aspect_ratio: string;
+    width: number;
+    height: number;
+  }> {
+    const response = await api.post("/api/v1/content/reframe-reel", payload);
+    return response.data?.data || response.data;
+  },
+
   async getReels(): Promise<{ data: Reel[] }> {
     const response = await api.get("/api/v1/content/reels");
     return response.data;
