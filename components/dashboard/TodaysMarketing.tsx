@@ -69,7 +69,7 @@ export function TodaysMarketing() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {/* Card 1: Today's Post & Reel */}
-        <Link href="/content?type=post" className="block group">
+        <Link href="/festivals" className="block group">
           <div
             className="relative rounded-2xl overflow-hidden border border-emerald-400/40 aspect-[16/9] sm:aspect-auto sm:h-44 shadow-[0_10px_30px_rgba(16,185,129,0.2)] hover:border-emerald-300/80 hover:shadow-[0_18px_45px_rgba(16,185,129,0.4)] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-2 hover:scale-[1.02] active:scale-[0.99] bg-no-repeat"
             style={{

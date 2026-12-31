@@ -242,8 +242,8 @@ export default function AiPostMakerPage() {
       });
 
       const resolvedUrl = resolveImageUrl(res?.image_url, activePrompt);
-      const postId = res?.id || res?._id || Date.now().toString();
       const savedId = res?.id || res?._id || null;
+      const postId = savedId || Date.now().toString();
       setGeneratedPost(resolvedUrl);
       setBasePostImage(resolvedUrl);
       setCurrentPostId(postId);

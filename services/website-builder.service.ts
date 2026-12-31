@@ -211,6 +211,37 @@ export const websiteBuilderService = {
     }
   },
 
+  getPublicSite: async (siteId: string): Promise<SiteDetailsResponse> => {
+    try {
+      const response = await api.get(`/api/v1/website-builder/public-site/${siteId}`);
+      return response.data;
+    } catch (error) {
+      return websiteBuilderService.getSite(siteId);
+    }
+  },
+
+  getHistory: async (): Promise<{
+    success: boolean;
+    items: {
+      id: string;
+      session_id: string;
+      business_name: string;
+      business_category: string;
+      template_id: string;
+      status: string;
+      pages_count: number;
+      created_at: string;
+    }[];
+  }> => {
+    const response = await api.get("/api/v1/website-builder/history");
+    return response.data;
+  },
+
+  deleteSite: async (siteId: string): Promise<{ success: boolean }> => {
+    const response = await api.delete(`/api/v1/website-builder/site/${siteId}`);
+    return response.data;
+  },
+
   editWebsite: async (
     sessionId: string,
     userInstruction: string,

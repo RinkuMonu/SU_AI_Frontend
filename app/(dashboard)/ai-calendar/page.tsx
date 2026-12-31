@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useMemo, useRef } from "react";
+import api from "@/lib/api";
 import festivalService, { UpcomingFestival } from "@/services/festival.service";
 import { generateCalendar, DayPlan } from "@/services/calendar.service";
 import { contentService } from "@/services/content.service";
@@ -8,6 +9,7 @@ import { socialService } from "@/services/social.service";
 import { InstagramService } from "@/services/instagram.service";
 import { ActivityService } from "@/services/activity.service";
 import { GeneratedContent } from "@/types/content";
+import { usePublishPermission } from "@/hooks/usePublishPermission";
 import {
   Calendar as CalendarIcon,
   Clock,
@@ -169,6 +171,7 @@ function formatTimeString(isoString?: string): string {
 // ─── Main AI Calendar Component ──────────────────────────────────────────────────
 
 export default function AICalendarPage() {
+  const { canPublish } = usePublishPermission();
   const [currentDate, setCurrentDate] = useState<Date>(new Date());
   const [contents, setContents] = useState<GeneratedContent[]>([]);
   const [festivals, setFestivals] = useState<any[]>([]);
@@ -206,6 +209,7 @@ export default function AICalendarPage() {
   const [showUrlInput, setShowUrlInput] = useState(false);
   const scheduleFileInputRef = useRef<HTMLInputElement>(null);
   const [isSavingSchedule, setIsSavingSchedule] = useState(false);
+  const [editingContentId, setEditingContentId] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<{ text: string; type: "success" | "error" } | null>(null);
 
   // 30-Day Plan State
@@ -224,6 +228,16 @@ export default function AICalendarPage() {
       const contentRes = await contentService.getContents();
       const loadedContents = Array.isArray(contentRes.data) ? contentRes.data : [];
       setContents(loadedContents);
+
+      if (typeof window !== "undefined") {
+        const editId = new URLSearchParams(window.location.search).get("editContentId");
+        if (editId) {
+          const target = loadedContents.find((c: GeneratedContent) => c._id === editId);
+          if (target) {
+            handleEditContent(target);
+          }
+        }
+      }
 
       // 2. Fetch festivals from backend
       try {
@@ -334,9 +348,44 @@ export default function AICalendarPage() {
   const handleOpenScheduleForDay = (dayNum: number) => {
     const monthStr = String(currentMonth + 1).padStart(2, "0");
     const dayStr = String(dayNum).padStart(2, "0");
+    setEditingContentId(null);
     setScheduleDate(`${currentYear}-${monthStr}-${dayStr}`);
     setScheduleTitle(`Trending ${scheduleType} #${dayNum}`);
     setSelectedDay(dayNum);
+    setIsScheduleModalOpen(true);
+  };
+
+  // Open schedule modal pre-filled for editing an existing scheduled post
+  const handleEditContent = (item: GeneratedContent) => {
+    setEditingContentId(item._id);
+    setScheduleType(isReelContent(item) ? "Reel" : "Post");
+    setSchedulePlatform(
+      item.platform
+        ? item.platform.charAt(0).toUpperCase() + item.platform.slice(1).toLowerCase()
+        : "Instagram"
+    );
+    const dt = new Date(item.scheduledAt || item.updatedAt || Date.now());
+    if (!Number.isNaN(dt.getTime())) {
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, "0");
+      const d = String(dt.getDate()).padStart(2, "0");
+      const hh = String(dt.getHours()).padStart(2, "0");
+      const mm = String(dt.getMinutes()).padStart(2, "0");
+      setScheduleDate(`${y}-${m}-${d}`);
+      setScheduleTime(`${hh}:${mm}`);
+    }
+    setScheduleTitle(item.title || "");
+    setScheduleCaption(item.caption || "");
+    setScheduleHashtags(
+      Array.isArray(item.hashtags) && item.hashtags.length > 0
+        ? item.hashtags.join(" ")
+        : "#reels #trending #viral #fyp"
+    );
+    const media = item.media_url || item.imageUrl || item.image_url || "";
+    setScheduleMediaUrl(media);
+    setScheduleMediaPreview(media || null);
+    setMediaUploadError(null);
+    setSelectedItem(null);
     setIsScheduleModalOpen(true);
   };
 
@@ -373,36 +422,42 @@ export default function AICalendarPage() {
     setMediaUploadProgress(15);
 
     const progressTimer = setInterval(() => {
-      setMediaUploadProgress((prev) => {
-        if (prev >= 90) {
-          clearInterval(progressTimer);
-          return 90;
-        }
-        return prev + 25;
-      });
-    }, 80);
+      setMediaUploadProgress((prev) => (prev >= 90 ? 90 : prev + 20));
+    }, 120);
 
-    const reader = new FileReader();
-    reader.onload = () => {
-      clearInterval(progressTimer);
-      setMediaUploadProgress(100);
-      setTimeout(() => {
-        const resultUrl = reader.result as string;
-        setScheduleMediaFile(file);
-        setScheduleMediaPreview(resultUrl);
-        setScheduleMediaUrl(resultUrl);
+    const previewObjectUrl = URL.createObjectURL(file);
+    setScheduleMediaFile(file);
+    setScheduleMediaPreview(previewObjectUrl);
+
+    const formData = new FormData();
+    formData.append("file", file);
+
+    api
+      .post("/api/v1/content/upload-media", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
+      })
+      .then((res) => {
+        clearInterval(progressTimer);
+        setMediaUploadProgress(100);
+        const uploadedUrl = res.data?.url || "";
+        if (!uploadedUrl) {
+          throw new Error("Upload did not return a valid URL.");
+        }
+        setScheduleMediaUrl(uploadedUrl);
+        setTimeout(() => {
+          setIsUploadingMedia(false);
+          setMediaUploadProgress(0);
+        }, 200);
+      })
+      .catch((err) => {
+        clearInterval(progressTimer);
         setIsUploadingMedia(false);
         setMediaUploadProgress(0);
-      }, 200);
-    };
-
-    reader.onerror = () => {
-      clearInterval(progressTimer);
-      setIsUploadingMedia(false);
-      setMediaUploadError("Failed to read file. Please try again.");
-    };
-
-    reader.readAsDataURL(file);
+        setScheduleMediaFile(null);
+        setScheduleMediaPreview(null);
+        setScheduleMediaUrl("");
+        setMediaUploadError(err?.response?.data?.detail || err?.message || "Failed to upload media. Please try again.");
+      });
   };
 
   const handleRemoveMedia = () => {
@@ -430,7 +485,7 @@ export default function AICalendarPage() {
         .filter(Boolean);
 
       const newContent: GeneratedContent = {
-        _id: `sched_${Date.now()}_${Math.random().toString(36).substring(7)}`,
+        _id: editingContentId || `sched_${Date.now()}_${Math.random().toString(36).substring(7)}`,
         title: scheduleTitle,
         type: isReel ? "Reel Script" : "Instagram Post",
         platform: schedulePlatform,
@@ -452,7 +507,12 @@ export default function AICalendarPage() {
 
       setContents(prev => [saved, ...prev.filter(c => c._id !== saved._id)]);
       setIsScheduleModalOpen(false);
-      showToast(`${isReel ? "🎬 Reel" : "📸 Post"} scheduled successfully for ${scheduleDate} at ${scheduleTime}!`);
+      showToast(
+        editingContentId
+          ? `${isReel ? "🎬 Reel" : "📸 Post"} updated for ${scheduleDate} at ${scheduleTime}!`
+          : `${isReel ? "🎬 Reel" : "📸 Post"} scheduled successfully for ${scheduleDate} at ${scheduleTime}!`
+      );
+      setEditingContentId(null);
 
       ActivityService.logActivity({
         title: `Scheduled ${isReel ? "Reel" : "Post"}`,
@@ -673,8 +733,9 @@ export default function AICalendarPage() {
         media_url: isReel ? "https://www.w3schools.com/html/mov_bbb.mp4" : `https://image.pollinations.ai/prompt/${encodeURIComponent(dp.visual_direction || "commercial photo")}?width=1080&height=1080&nologo=true`,
       };
 
-      await contentService.saveContent(newContent);
-      setContents(prev => [newContent, ...prev]);
+      const savedRes = await contentService.saveContent(newContent);
+      const savedItem = savedRes.data || newContent;
+      setContents(prev => [savedItem, ...prev.filter(c => c._id !== savedItem._id)]);
       showToast(`Added Day ${dp.day_number} (${dp.content_type}) to calendar!`);
     } catch (e) {
       console.error(e);
@@ -985,7 +1046,24 @@ export default function AICalendarPage() {
               </div>
               <div>
                 <h4 className="text-xs sm:text-sm font-medium text-white">AI Suggests:</h4>
-                <p className="text-[11px] sm:text-xs text-slate-300">You haven't posted a reel in 3 days.</p>
+                <p className="text-[11px] sm:text-xs text-slate-300">
+                  {(() => {
+                    const publishedReels = contents
+                      .filter(c => (c.status || "").toLowerCase() === "published" && isReelContent(c))
+                      .map(c => new Date(c.publishedAt || c.scheduledAt || c.updatedAt || c.createdAt || "").getTime())
+                      .filter(t => !Number.isNaN(t))
+                      .sort((a, b) => b - a);
+                    if (publishedReels.length === 0) {
+                      return contents.length === 0
+                        ? "Create your first post or reel to start your AI calendar."
+                        : "You haven't published a reel yet — create one to boost reach!";
+                    }
+                    const diffDays = Math.floor((Date.now() - publishedReels[0]) / (1000 * 60 * 60 * 24));
+                    if (diffDays <= 0) return "Great job! You posted a reel today — schedule your next post.";
+                    if (diffDays === 1) return "You haven't posted a reel since yesterday.";
+                    return `You haven't posted a reel in ${diffDays} days.`;
+                  })()}
+                </p>
               </div>
             </div>
             <Button
@@ -1005,10 +1083,19 @@ export default function AICalendarPage() {
                 <RotateCcw className="w-5 h-5" />
               </div>
               <div>
-                <h4 className="text-xs sm:text-sm font-medium text-white">
-                  {scheduledItemsInMonth.length || 2} Posts are scheduled for today
-                </h4>
-                <p className="text-[11px] sm:text-xs text-slate-300">Keep your momentum going!</p>
+                {(() => {
+                  const activeScheduledCount = scheduledItemsInMonth.filter(
+                    item => (item.status || "").toLowerCase() === "scheduled"
+                  ).length;
+                  return (
+                    <>
+                      <h4 className="text-xs sm:text-sm font-medium text-white">
+                        {activeScheduledCount} {activeScheduledCount === 1 ? "Post is" : "Posts are"} scheduled in {currentDate.toLocaleDateString("en-US", { month: "short", year: "numeric" })}
+                      </h4>
+                      <p className="text-[11px] sm:text-xs text-slate-300">Keep your momentum going!</p>
+                    </>
+                  );
+                })()}
               </div>
             </div>
             <button
@@ -1034,9 +1121,17 @@ export default function AICalendarPage() {
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-xs font-medium text-white pt-2 sm:pt-0 border-t sm:border-t-0 border-white/5">
-              <span className="flex items-center gap-1.5"><InstagramIcon className="w-4 h-4" /> 14 Post</span>
-              <span className="flex items-center gap-1.5 text-blue-400"><Play className="w-3.5 h-3.5 fill-current" /> 14 Post</span>
-              <span className="flex items-center gap-1.5 text-emerald-400"><Eye className="w-4 h-4" /> 20.9k Total reach</span>
+              <span className="flex items-center gap-1.5">
+                <InstagramIcon className="w-4 h-4" />{" "}
+                {contents.filter((c) => (c.status || "").toLowerCase() === "published" && (c.platform || "").toLowerCase().includes("instagram")).length} Post
+              </span>
+              <span className="flex items-center gap-1.5 text-blue-400">
+                <FacebookIcon className="w-3.5 h-3.5" />{" "}
+                {contents.filter((c) => (c.status || "").toLowerCase() === "published" && (c.platform || "").toLowerCase().includes("facebook")).length} Post
+              </span>
+              <span className="flex items-center gap-1.5 text-emerald-400">
+                <Eye className="w-4 h-4" /> {contents.filter((c) => (c.status || "").toLowerCase() === "published").length} Published Total
+              </span>
             </div>
           </div>
         )}
@@ -1071,326 +1166,160 @@ export default function AICalendarPage() {
               title="Toggle Calendar"
             >
               <CalendarDays className="w-4 h-4 text-slate-400" />
-              <span>{activeContentTab === "scheduled" ? "28 Sep 2026" : "28 - 30Sep 2026"}</span>
+              <span>
+                {selectedDay
+                  ? `${selectedDay} ${currentDate.toLocaleDateString("en-US", { month: "short", year: "numeric" })}`
+                  : currentDate.toLocaleDateString("en-US", { month: "short", year: "numeric" })}
+              </span>
               <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform duration-300 ${isCalendarOpen ? "rotate-180" : ""}`} />
             </button>
           )}
         </div>
 
-        {/* 5. Dynamic Content Cards matching Images 1, 2, 3, 4 */}
+        {/* 5. Dynamic Content Cards from Database */}
         <div className="space-y-3.5">
-          {activeContentTab === "all" && (
-            // Image 1 Cards
-            <>
-              {/* Card 1: Today's Post - Flat 50% / New Winter Collection */}
-              <div className="rounded-2xl bg-[#131728] border border-white/10 hover:border-purple-500/30 p-3 sm:p-4 transition-all duration-300 flex items-center gap-3.5 sm:gap-4 shadow-sm hover:shadow-lg hover:shadow-purple-500/10 group cursor-pointer">
-                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden bg-black/40 shrink-0 border border-white/10 relative">
-                  <img
-                    src="/images/dashboard/quick-action-post.jpg"
-                    alt="thumb"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    onError={(e: any) => { e.target.src = "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=300&q=80"; }}
-                  />
-                </div>
-                <div className="flex-1 min-w-0 space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <span className="px-3 py-0.5 rounded-full bg-[#7c3aed] text-white text-[10px] sm:text-[11px] font-medium shadow-sm">
-                      Today&apos;s Post
-                    </span>
-                    <div className="flex items-center gap-2 text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                      <button type="button" onClick={() => handleOpenScheduleForDay(selectedDay || 4)} className="hover:text-white hover:bg-white/10 rounded-lg cursor-pointer p-1.5 transition-all duration-200 hover:scale-110" title="Edit">
-                        <Pencil className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                  <h3 className="text-sm sm:text-base font-medium text-white truncate">New Winter Collection</h3>
-                  <div className="flex items-center gap-2 text-[11px] text-slate-400">
-                    <InstagramIcon className="w-3.5 h-3.5 shrink-0" />
-                    <span>Instagram</span>
-                    <span>•</span>
-                    <span>Sep 29</span>
-                    <span>•</span>
-                    <span className="text-purple-300">Schedule 3 pm</span>
-                  </div>
-                </div>
-              </div>
+          {(() => {
+            const tabItems = contents.filter((item) => {
+              const st = (item.status || "Draft").toLowerCase();
+              if (activeContentTab === "all") return true;
+              return st === activeContentTab;
+            });
 
-              {/* Card 2: Reel - New Winter Collection */}
-              <div className="rounded-2xl bg-[#131728] border border-white/10 hover:border-purple-500/30 p-3 sm:p-4 transition-all duration-300 flex items-center gap-3.5 sm:gap-4 shadow-sm hover:shadow-lg hover:shadow-purple-500/10 group cursor-pointer">
-                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden bg-black/40 shrink-0 border border-white/10 relative">
-                  <img
-                    src="/images/dashboard/quick-action-reel.jpg"
-                    alt="thumb"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    onError={(e: any) => { e.target.src = "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=300&q=80"; }}
-                  />
+            if (isLoading) {
+              return (
+                <div className="rounded-2xl bg-[#131728] border border-white/10 p-8 text-center text-xs text-slate-400">
+                  Loading content...
                 </div>
-                <div className="flex-1 min-w-0 space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <span className="px-3 py-0.5 rounded-full bg-[#9333ea] text-white text-[10px] sm:text-[11px] font-medium shadow-sm">
-                      Reel
-                    </span>
-                    <div className="flex items-center gap-2 text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                      <button type="button" onClick={() => handleOpenScheduleForDay(selectedDay || 4)} className="hover:text-white hover:bg-white/10 rounded-lg cursor-pointer p-1.5 transition-all duration-200 hover:scale-110" title="Edit">
-                        <Pencil className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                  <h3 className="text-sm sm:text-base font-medium text-white truncate">New Winter Collection</h3>
-                  <div className="flex items-center gap-2 text-[11px] text-slate-400">
-                    <FacebookIcon className="w-3.5 h-3.5 shrink-0" />
-                    <span>Facebook</span>
-                    <span>•</span>
-                    <span>8 Aug</span>
-                    <span>•</span>
-                    <span className="text-slate-300">Draft</span>
-                  </div>
-                </div>
-              </div>
+              );
+            }
 
-              {/* Card 3: Post - New Winter Collection */}
-              <div className="rounded-2xl bg-[#131728] border border-white/10 hover:border-purple-500/30 p-3 sm:p-4 transition-all duration-300 flex items-center gap-3.5 sm:gap-4 shadow-sm hover:shadow-lg hover:shadow-purple-500/10 group cursor-pointer">
-                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden bg-black/40 shrink-0 border border-white/10 relative">
-                  <img
-                    src="/images/dashboard/quick-action-ai-avatar.jpg"
-                    alt="thumb"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    onError={(e: any) => { e.target.src = "https://images.unsplash.com/photo-1496747611176-843222e1e57c?w=300&q=80"; }}
-                  />
+            if (tabItems.length === 0) {
+              return (
+                <div className="rounded-2xl bg-[#131728] border border-white/10 p-8 text-center space-y-3">
+                  <p className="text-sm font-medium text-slate-200">
+                    No {activeContentTab === "all" ? "" : activeContentTab} content found yet.
+                  </p>
+                  <p className="text-xs text-slate-400">
+                    Schedule a post or reel from here or AI Content Generation to see it live.
+                  </p>
+                  <Button
+                    type="button"
+                    onClick={() => handleOpenScheduleForDay(selectedDay || new Date().getDate())}
+                    className="bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-white text-xs h-9 px-4 rounded-xl cursor-pointer"
+                  >
+                    + Schedule Content
+                  </Button>
                 </div>
-                <div className="flex-1 min-w-0 space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <span className="px-3 py-0.5 rounded-full bg-[#db2777] text-white text-[10px] sm:text-[11px] font-medium shadow-sm">
-                      Post
-                    </span>
-                    <div className="flex items-center gap-2 text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                      <button type="button" onClick={() => handleOpenScheduleForDay(selectedDay || 4)} className="hover:text-white hover:bg-white/10 rounded-lg cursor-pointer p-1.5 transition-all duration-200 hover:scale-110" title="Edit">
-                        <Pencil className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                  <h3 className="text-sm sm:text-base font-medium text-white truncate">New Winter Collection</h3>
-                  <div className="flex items-center gap-2 text-[11px] text-slate-400">
-                    <InstagramIcon className="w-3.5 h-3.5 shrink-0" />
-                    <span>Instagram</span>
-                    <span>•</span>
-                    <span>18 Sep</span>
-                    <span>•</span>
-                    <span className="text-emerald-400 font-medium">Published</span>
-                  </div>
-                </div>
-              </div>
-            </>
-          )}
+              );
+            }
 
-          {activeContentTab === "scheduled" && (
-            // Image 2 & 5 Cards
-            <>
-              {/* Card 1: Today's Post - Flat 50% Off */}
-              <div className="rounded-2xl bg-[#131728] border border-white/10 hover:border-purple-500/30 p-3 sm:p-4 transition-all duration-300 flex items-center gap-3.5 sm:gap-4 shadow-sm hover:shadow-lg hover:shadow-purple-500/10 group cursor-pointer">
-                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden bg-black/40 shrink-0 border border-white/10 relative">
-                  <img
-                    src="/images/dashboard/quick-action-post.jpg"
-                    alt="thumb"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    onError={(e: any) => { e.target.src = "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=300&q=80"; }}
-                  />
-                </div>
-                <div className="flex-1 min-w-0 space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <span className="px-3 py-0.5 rounded-full bg-[#7c3aed] text-white text-[10px] sm:text-[11px] font-medium shadow-sm">
-                      Today&apos;s Post
-                    </span>
-                    <div className="flex items-center gap-2 text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                      <button type="button" onClick={() => handleOpenScheduleForDay(selectedDay || 4)} className="hover:text-white hover:bg-white/10 rounded-lg cursor-pointer p-1.5 transition-all duration-200 hover:scale-110" title="Edit">
-                        <Pencil className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                  <h3 className="text-sm sm:text-base font-medium text-white truncate">Flat 50% Off</h3>
-                  <div className="flex items-center gap-2 text-[11px] text-slate-400">
-                    <InstagramIcon className="w-3.5 h-3.5 shrink-0" />
-                    <span>Instagram</span>
-                    <span>•</span>
-                    <span>Nov 14</span>
-                    <span>•</span>
-                    <span className="text-purple-300">Schedule 10 am</span>
-                  </div>
-                </div>
-              </div>
+            return tabItems.map((item) => {
+              const itemIsReel = isReelContent(item);
+              const plat = (item.platform || "Instagram").toLowerCase();
+              const rawMedia = item.media_url || item.imageUrl || item.image_url || "";
+              const isVid = rawMedia.toLowerCase().match(/\.(mp4|mov|webm|mkv)(\?|$)/i);
+              const dateVal = item.scheduledAt || item.scheduled_date || item.updatedAt || item.createdAt;
+              const parsedDate = dateVal ? new Date(dateVal) : null;
+              const dateLabel = parsedDate && !isNaN(parsedDate.getTime())
+                ? parsedDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })
+                : "Recent";
+              const timeLabel = item.status === "Scheduled" && parsedDate && !isNaN(parsedDate.getTime())
+                ? `Schedule ${parsedDate.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", hour12: true })}`
+                : item.status || "Draft";
 
-              {/* Card 2: Reel - New Winter Collection */}
-              <div className="rounded-2xl bg-[#131728] border border-white/10 hover:border-purple-500/30 p-3 sm:p-4 transition-all duration-300 flex items-center gap-3.5 sm:gap-4 shadow-sm hover:shadow-lg hover:shadow-purple-500/10 group cursor-pointer">
-                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden bg-black/40 shrink-0 border border-white/10 relative">
-                  <img
-                    src="/images/dashboard/quick-action-reel.jpg"
-                    alt="thumb"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    onError={(e: any) => { e.target.src = "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?w=300&q=80"; }}
-                  />
-                </div>
-                <div className="flex-1 min-w-0 space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <span className="px-3 py-0.5 rounded-full bg-[#9333ea] text-white text-[10px] sm:text-[11px] font-medium shadow-sm">
-                      Reel
-                    </span>
-                    <div className="flex items-center gap-2 text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                      <button type="button" onClick={() => handleOpenScheduleForDay(selectedDay || 4)} className="hover:text-white hover:bg-white/10 rounded-lg cursor-pointer p-1.5 transition-all duration-200 hover:scale-110" title="Edit">
-                        <Pencil className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                  <h3 className="text-sm sm:text-base font-medium text-white truncate">New Winter Collection</h3>
-                  <div className="flex items-center gap-2 text-[11px] text-slate-400">
-                    <FacebookIcon className="w-3.5 h-3.5 shrink-0" />
-                    <span>Facebook</span>
-                    <span>•</span>
-                    <span>8 Oct</span>
-                    <span>•</span>
-                    <span className="text-purple-300">Schedule 2 pm</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Card 3: Post - New Summer Collection */}
-              <div className="rounded-2xl bg-[#131728] border border-white/10 hover:border-purple-500/30 p-3 sm:p-4 transition-all duration-300 flex items-center gap-3.5 sm:gap-4 shadow-sm hover:shadow-lg hover:shadow-purple-500/10 group cursor-pointer">
-                <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden bg-black/40 shrink-0 border border-white/10 relative">
-                  <img
-                    src="/images/dashboard/quick-action-ai-avatar.jpg"
-                    alt="thumb"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                    onError={(e: any) => { e.target.src = "https://images.unsplash.com/photo-1496747611176-843222e1e57c?w=300&q=80"; }}
-                  />
-                </div>
-                <div className="flex-1 min-w-0 space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <span className="px-3 py-0.5 rounded-full bg-[#db2777] text-white text-[10px] sm:text-[11px] font-medium shadow-sm">
-                      Post
-                    </span>
-                    <div className="flex items-center gap-2 text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                      <button type="button" onClick={() => handleOpenScheduleForDay(selectedDay || 4)} className="hover:text-white cursor-pointer p-1">
-                        <Pencil className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                  <h3 className="text-sm sm:text-base font-medium text-white truncate">New Summer Collection</h3>
-                  <div className="flex items-center gap-2 text-[11px] text-slate-400">
-                    <InstagramIcon className="w-3.5 h-3.5 shrink-0" />
-                    <span>Instagram</span>
-                    <span>•</span>
-                    <span>28 Sep</span>
-                    <span>•</span>
-                    <span className="text-purple-300">Schedule 12 pm</span>
-                  </div>
-                </div>
-              </div>
-            </>
-          )}
-
-          {activeContentTab === "published" && (
-            // Image 3 Cards with Verified Published Badge & Engagement Stats
-            <>
-              {[1, 2, 3, 4].map((itemNum) => (
+              return (
                 <div
-                  key={`pub-item-${itemNum}`}
-                  className="rounded-2xl bg-[#131728] border border-white/10 hover:border-white/20 p-3 sm:p-4 transition-all flex items-center gap-3.5 sm:gap-4 shadow-sm group"
+                  key={item._id}
+                  onClick={() => setSelectedItem(item)}
+                  className="rounded-2xl bg-[#131728] border border-white/10 hover:border-purple-500/30 p-3 sm:p-4 transition-all duration-300 flex items-center gap-3.5 sm:gap-4 shadow-sm hover:shadow-lg hover:shadow-purple-500/10 group cursor-pointer"
                 >
-                  <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden bg-black/40 shrink-0 border border-white/10 relative">
-                    <img
-                      src="/images/dashboard/quick-action-post.jpg"
-                      alt="thumb"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      onError={(e: any) => { e.target.src = "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=300&q=80"; }}
-                    />
-                    <span className="absolute top-1.5 left-1.5 p-1 rounded-lg bg-black/60 backdrop-blur-sm">
-                      <InstagramIcon className="w-3 h-3" />
-                    </span>
-                  </div>
-                  <div className="flex-1 min-w-0 space-y-1.5">
-                    <div className="flex items-center justify-between">
-                      <span className="px-3 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 dark:bg-emerald-950/70 dark:border-emerald-500/40 dark:text-emerald-400 text-[10px] sm:text-[11px] font-semibold flex items-center gap-1.5 shadow-sm">
-                        <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" /> Published
-                      </span>
-                      <div className="flex items-center gap-1.5 text-slate-400 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-x-1 group-hover:translate-x-0">
-                        <button type="button" onClick={() => handleOpenScheduleForDay(selectedDay || 4)} className="hover:text-white hover:bg-white/10 rounded-lg cursor-pointer p-1.5 transition-all duration-200 hover:scale-110" title="Edit">
-                          <Pencil className="w-3.5 h-3.5" />
-                        </button>
-                        <button type="button" className="hover:text-white hover:bg-white/10 rounded-lg cursor-pointer p-1.5 transition-all duration-200 hover:scale-110" title="More options">
-                          <MoreVertical className="w-3.5 h-3.5" />
-                        </button>
+                  <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden bg-black/40 shrink-0 border border-white/10 relative flex items-center justify-center">
+                    {rawMedia && !isVid ? (
+                      <img
+                        src={rawMedia}
+                        alt={item.title || "thumb"}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        onError={(e: any) => {
+                          e.target.style.display = "none";
+                        }}
+                      />
+                    ) : isVid ? (
+                      <div className="flex flex-col items-center justify-center text-purple-300 gap-1">
+                        <Video className="w-6 h-6" />
+                        <span className="text-[9px] uppercase font-bold">Video</span>
                       </div>
-                    </div>
-                    <h3 className="text-sm sm:text-base font-medium text-white truncate">New Summer Collection</h3>
-                    <div className="flex items-center gap-2 text-[11px] text-slate-400">
-                      <CalendarDays className="w-3 h-3" />
-                      <span>28 - 30Sep 2026</span>
-                      <span>•</span>
-                      <span>Nov 14</span>
-                    </div>
-                    {/* Engagement Stats: Hearts, Comments, Shares */}
-                    <div className="flex items-center gap-4 pt-1 text-[11px] text-slate-300">
-                      <span className="flex items-center gap-1 text-pink-400 font-medium">
-                        <Heart className="w-3.5 h-3.5 fill-current" /> 914
+                    ) : (
+                      <Sparkles className="w-6 h-6 text-purple-400" />
+                    )}
+                    {item.status === "Draft" && (
+                      <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-md bg-black/70 backdrop-blur-sm text-[9px] font-semibold text-slate-300 border border-white/10">
+                        DRAFT
                       </span>
-                      <span className="flex items-center gap-1 text-sky-400 font-medium">
-                        <MessageSquare className="w-3.5 h-3.5" /> 45
-                      </span>
-                      <span className="flex items-center gap-1 text-purple-300 font-medium">
-                        <Send className="w-3.5 h-3.5" /> 56
-                      </span>
-                    </div>
+                    )}
                   </div>
-                </div>
-              ))}
-            </>
-          )}
 
-          {activeContentTab === "draft" && (
-            // Image 4 Cards — with hover animation matching other tabs
-            <>
-              {[1, 2, 3].map((draftNum) => (
-                <div
-                  key={`draft-item-${draftNum}`}
-                  className="rounded-2xl bg-[#131728] border border-white/10 hover:border-purple-500/30 p-3 sm:p-4 transition-all duration-300 flex items-center gap-3.5 sm:gap-4 shadow-sm hover:shadow-lg hover:shadow-purple-500/10 hover:bg-[#161b30] hover:scale-[1.01] group cursor-pointer"
-                >
-                  <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden bg-black/40 shrink-0 border border-white/10 relative">
-                    <img
-                      src="/images/dashboard/quick-action-post.jpg"
-                      alt="thumb"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      onError={(e: any) => { e.target.src = "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=300&q=80"; }}
-                    />
-                    {/* Draft badge overlay on thumbnail */}
-                    <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-md bg-black/70 backdrop-blur-sm text-[9px] font-semibold text-slate-300 border border-white/10">
-                      DRAFT
-                    </span>
-                  </div>
                   <div className="flex-1 min-w-0 space-y-1.5">
-                    <div className="flex items-center justify-between">
-                      <h3 className="text-sm sm:text-base font-medium text-white truncate group-hover:text-purple-100 transition-colors duration-300">Flat 50% Off</h3>
-                      <div className="flex items-center gap-1.5 text-slate-400 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-x-1 group-hover:translate-x-0">
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`px-3 py-0.5 rounded-full text-white text-[10px] sm:text-[11px] font-medium shadow-sm ${
+                          itemIsReel
+                            ? "bg-[#9333ea]"
+                            : item.status === "Published"
+                              ? "bg-emerald-600"
+                              : "bg-[#7c3aed]"
+                        }`}
+                      >
+                        {itemIsReel ? "Reel" : item.type || "Post"}
+                      </span>
+                      <div className="flex items-center gap-1.5 text-slate-400 sm:opacity-0 group-hover:opacity-100 transition-opacity duration-200">
                         <button
                           type="button"
-                          onClick={() => handleOpenScheduleForDay(selectedDay || 4)}
-                          className="hover:text-white hover:bg-white/10 rounded-lg cursor-pointer p-1.5 transition-all duration-200 hover:scale-110"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleEditContent(item);
+                          }}
+                          className="hover:text-purple-300 hover:bg-white/10 rounded-lg cursor-pointer p-1.5 transition-colors"
                           title="Edit"
                         >
                           <Pencil className="w-3.5 h-3.5" />
                         </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            void handleDeleteContent(item._id);
+                          }}
+                          className="hover:text-rose-400 hover:bg-white/10 rounded-lg cursor-pointer p-1.5 transition-colors"
+                          title="Delete"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
                       </div>
                     </div>
-                    <p className="text-[11px] text-slate-400 group-hover:text-slate-300 transition-colors duration-300">Edited Sep 24, • 9:30 PM</p>
-                    <div className="flex items-center gap-2 text-[11px] text-slate-400 pt-0.5">
-                      <InstagramIcon className="w-3.5 h-3.5 shrink-0" />
-                      <span>Instagram</span>
+
+                    <h3 className="text-sm sm:text-base font-medium text-white truncate">
+                      {item.title || "Untitled Content"}
+                    </h3>
+
+                    <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
+                      {plat.includes("facebook") ? (
+                        <FacebookIcon className="w-3.5 h-3.5 shrink-0" />
+                      ) : (
+                        <InstagramIcon className="w-3.5 h-3.5 shrink-0" />
+                      )}
+                      <span>{item.platform || "Instagram"}</span>
                       <span>•</span>
-                      <span>0:15</span>
+                      <span>{dateLabel}</span>
+                      <span>•</span>
+                      <span className={item.status === "Scheduled" ? "text-purple-300" : item.status === "Published" ? "text-emerald-300" : "text-slate-300"}>
+                        {timeLabel}
+                      </span>
                     </div>
                   </div>
                 </div>
-              ))}
-            </>
-          )}
+              );
+            });
+          })()}
         </div>
 
         
@@ -1416,14 +1345,19 @@ export default function AICalendarPage() {
                   <CalendarIcon className="w-5 h-5 !text-white" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-normal text-white">Schedule New Content</h3>
+                  <h3 className="text-lg font-normal text-white">
+                    {editingContentId ? "Edit Scheduled Content" : "Schedule New Content"}
+                  </h3>
                   <p className="text-xs text-text-muted">Set up a post or reel to auto-publish on the AI calendar</p>
                 </div>
               </div>
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => setIsScheduleModalOpen(false)}
+                onClick={() => {
+                  setEditingContentId(null);
+                  setIsScheduleModalOpen(false);
+                }}
                 className="rounded-full w-8 h-8 p-0 text-text-muted hover:text-white"
               >
                 <X className="w-4 h-4" />
@@ -1751,26 +1685,30 @@ export default function AICalendarPage() {
             <div className="p-4 sm:p-6 border-t border-white/10 flex items-center justify-end gap-3.5 bg-[#081226]">
               <Button
                 variant="outline"
-                onClick={() => setIsScheduleModalOpen(false)}
+                onClick={() => {
+                  setEditingContentId(null);
+                  setIsScheduleModalOpen(false);
+                }}
                 className="border-white/10 bg-[#0e172e] hover:bg-white/10 text-white/80 hover:text-white text-sm sm:text-base font-normal h-12 px-6 rounded-full cursor-pointer transition-all"
               >
                 Cancel
               </Button>
               <Button
                 onClick={handleSaveScheduledContent}
-                disabled={isSavingSchedule}
+                disabled={isSavingSchedule || !canPublish}
+                title={!canPublish ? "Draft-Only mode: Ask your Business Owner to enable publishing permission" : undefined}
                 style={{
                   background: "linear-gradient(90deg, #fc9a5d 0%, #f0449b 33%, #be32ff 66%, #7d36fa 100%)",
                 }}
-                className="text-white text-sm sm:text-base font-normal h-12 px-8 rounded-full shadow-xl shadow-purple-600/30 cursor-pointer hover:opacity-95 transition-all flex items-center gap-2 border-0"
+                className="text-white text-sm sm:text-base font-normal h-12 px-8 rounded-full shadow-xl shadow-purple-600/30 cursor-pointer hover:opacity-95 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center gap-2 border-0"
               >
                 {isSavingSchedule ? (
                   <>
-                    <Loader2 className="w-5 h-5 mr-2 animate-spin" /> Scheduling...
+                    <Loader2 className="w-5 h-5 mr-2 animate-spin" /> {editingContentId ? "Saving..." : "Scheduling..."}
                   </>
                 ) : (
                   <>
-                    <CheckCircle2 className="w-5 h-5 stroke-[2.2]" /> Confirm & Schedule
+                    <CheckCircle2 className="w-5 h-5 stroke-[2.2]" /> {editingContentId ? "Save Changes" : "Confirm & Schedule"}
                   </>
                 )}
               </Button>
@@ -1806,6 +1744,15 @@ export default function AICalendarPage() {
               </div>
 
               <div className="flex items-center gap-2">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => handleEditContent(selectedItem)}
+                  className="text-purple-300 hover:bg-purple-500/15 h-8 px-2"
+                  title="Edit scheduled content"
+                >
+                  <Pencil className="w-4 h-4" />
+                </Button>
                 <Button
                   variant="ghost"
                   size="sm"
@@ -1917,8 +1864,9 @@ export default function AICalendarPage() {
               <div className="flex items-center gap-2">
                 <Button
                   onClick={() => handlePublishNow(selectedItem)}
-                  disabled={isPublishing}
-                  className="bg-gradient-to-r from-emerald-600 to-teal-600 hover:opacity-90 text-white font-bold text-xs h-10 px-5 shadow-lg shadow-emerald-600/20"
+                  disabled={isPublishing || !canPublish}
+                  title={!canPublish ? "Draft-Only mode: Ask your Business Owner to enable publishing permission" : undefined}
+                  className="bg-gradient-to-r from-emerald-600 to-teal-600 hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-xs h-10 px-5 shadow-lg shadow-emerald-600/20"
                 >
                   {isPublishing ? (
                     <>

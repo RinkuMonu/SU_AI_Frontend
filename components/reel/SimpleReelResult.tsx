@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ReelJobStatus } from "@/types/reel";
 import { getBaseUrl } from "@/lib/api";
 import { socialService, SocialPlatformStatusItem } from "@/services/social.service";
+import { usePublishPermission } from "@/hooks/usePublishPermission";
 import {
   Download,
   Send,
@@ -130,6 +131,8 @@ export function SimpleReelPlayer({
   >(null);
   const [loadingPlatforms, setLoadingPlatforms] = useState(false);
   const publishDialogRef = useRef<HTMLDialogElement>(null);
+
+  const { canPublish } = usePublishPermission();
 
   useEffect(() => {
     const dialog = publishDialogRef.current;
@@ -446,10 +449,11 @@ export function SimpleReelPlayer({
                 const isCurrentPublishing = publishing === id;
 
                 return (
-                  <button
+                    <button
                     key={id}
                     type="button"
-                    disabled={publishing !== null}
+                    disabled={publishing !== null || !canPublish}
+                    title={!canPublish ? "Draft-Only mode: Ask your Business Owner to enable publishing permission" : undefined}
                     onClick={() => handlePublish(id)}
                     className="group w-full flex items-center justify-between gap-3 p-3.5 rounded-2xl border border-slate-200/90 dark:border-white/10 bg-slate-50/75 dark:bg-white/[0.04] hover:bg-white dark:hover:bg-white/[0.08] hover:border-purple-400/60 dark:hover:border-purple-400/40 hover:shadow-md hover:shadow-purple-500/10 transition-all duration-200 text-left disabled:opacity-55 disabled:cursor-not-allowed cursor-pointer"
                   >

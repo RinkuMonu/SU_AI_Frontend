@@ -61,6 +61,7 @@ interface ContentTypeItem {
   icon: any;
   defaultPlatform: string;
   desc: string;
+  comingSoon?: boolean;
 }
 
 const CONTENT_TYPES: ContentTypeItem[] = [
@@ -72,9 +73,9 @@ const CONTENT_TYPES: ContentTypeItem[] = [
   { id: "Instagram Caption", label: "Instagram Caption", category: "caption", icon: FileText, defaultPlatform: "Instagram", desc: "Catchy caption with emojis & hashtags" },
   { id: "Ad Copy", label: "Short & Punchy Copy", category: "caption", icon: Zap, defaultPlatform: "Instagram", desc: "High conversion micro-copy" },
   // Advertisements
-  { id: "Product Advertisement", label: "Product Advertisement", category: "ad", icon: Megaphone, defaultPlatform: "Instagram", desc: "Conversion-optimized commercial ad copy" },
+  { id: "Product Advertisement", label: "Product Advertisement", category: "ad", icon: Megaphone, defaultPlatform: "Instagram", desc: "Conversion-optimized commercial ad copy", comingSoon: true },
   // Promotional
-  { id: "Promotional Content", label: "Promotional Content", category: "promo", icon: Tag, defaultPlatform: "Instagram", desc: "Flash sale, offer & discount launch" },
+  { id: "Promotional Content", label: "Promotional Content", category: "promo", icon: Tag, defaultPlatform: "Instagram", desc: "Flash sale, offer & discount launch", comingSoon: true },
   { id: "Festival Post", label: "Festival Post", category: "promo", icon: Sparkles, defaultPlatform: "Instagram", desc: "Cultural festive greeting & holiday special" },
   // Reels
   { id: "Reel Script", label: "Reel / Video Script", category: "reel", icon: Film, defaultPlatform: "Instagram", desc: "Multi-scene script with hook, visual cue & CTA" },
@@ -901,19 +902,25 @@ export function ContentGenerator({ initialType, initialProductId, onGenerate, is
             <div className="grid grid-cols-1 min-[425px]:grid-cols-2 md:grid-cols-3 gap-2.5 sm:gap-3">
               {CONTENT_TYPES.map((type) => {
                 const Icon = type.icon;
-                const isSelected = selectedType === type.id;
+                const isComingSoon = Boolean(type.comingSoon);
+                const isSelected = !isComingSoon && selectedType === type.id;
                 return (
                   <button
                     key={type.id}
                     type="button"
+                    disabled={isComingSoon}
+                    aria-disabled={isComingSoon}
                     onClick={() => {
+                      if (isComingSoon) return;
                       setSelectedType(type.id);
                       setPlatform(type.defaultPlatform);
                     }}
-                    className={`p-3 rounded-xl border text-left transition-all duration-200 cursor-pointer flex flex-col justify-between group ${
-                      isSelected
-                        ? "bg-brand-purple/15 border-brand-purple ring-1 ring-brand-purple"
-                        : "bg-surface border-border hover:border-border/80"
+                    className={`p-3 rounded-xl border text-left transition-all duration-200 flex flex-col justify-between group ${
+                      isComingSoon
+                        ? "bg-surface/60 border-border/50 opacity-65 cursor-not-allowed"
+                        : isSelected
+                          ? "bg-brand-purple/15 border-brand-purple ring-1 ring-brand-purple cursor-pointer"
+                          : "bg-surface border-border hover:border-border/80 cursor-pointer"
                     }`}
                   >
                     <div className="flex items-center justify-between mb-1.5">
@@ -922,9 +929,13 @@ export function ContentGenerator({ initialType, initialProductId, onGenerate, is
                       }`}>
                         <Icon className="w-3.5 h-3.5" />
                       </div>
-                      {isSelected && (
+                      {isComingSoon ? (
+                        <span className="text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                          Coming Soon
+                        </span>
+                      ) : isSelected ? (
                         <Check className="w-3.5 h-3.5 text-brand-purple" />
-                      )}
+                      ) : null}
                     </div>
                     <div>
                       <h4 className="text-xs font-bold text-white tracking-tight">{type.label}</h4>

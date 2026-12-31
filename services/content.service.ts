@@ -51,7 +51,25 @@ export const contentService = {
   removeFromLocalCache,
 
   async generateContent(request: GenerateContentRequest): Promise<{ data: GeneratedContent }> {
+    const typeLower = (request.type || "").toLowerCase();
+    const resolvedContentType = typeLower.includes("reel")
+      ? "reel_script"
+      : (typeLower.includes("ad copy") || typeLower.includes("punchy"))
+        ? "micro_copy"
+        : typeLower.includes("caption")
+          ? "caption"
+          : "social_copy";
+
+    const formatHint = typeLower.includes("reel")
+      ? "Format as a multi-scene Instagram Reel script with 0-3s Hook, Scene-by-Scene Visuals, Voiceover, and CTA."
+      : typeLower.includes("ad copy") || typeLower.includes("punchy")
+        ? "Format as crisp, high-conversion 1-2 line micro-copy with a strong CTA."
+        : typeLower.includes("festival")
+          ? "Format as a warm, culturally resonant festival greeting & promotional post."
+          : "";
+
     const compiledInstructions = [
+      formatHint,
       request.productName ? `Product: ${request.productName}` : "",
       request.productDescription ? `Description: ${request.productDescription}` : "",
       request.features ? `Key Features: ${request.features}` : "",
@@ -69,6 +87,7 @@ export const contentService = {
     let response;
     try {
       response = await api.post("/api/v1/content/generate-post", {
+        content_type: resolvedContentType,
         product_id: request.productId || "",
         product_name: request.productName,
         platform: (request.platform || "instagram").toLowerCase(),
@@ -132,6 +151,9 @@ export const contentService = {
       caption: apiData.caption || apiData.text || "",
       hashtags: formattedHashtags,
       suggestions: apiData.creative_direction ? [apiData.creative_direction] : (apiData.suggestions || []),
+      copy_variants: Array.isArray(apiData.copy_variants) ? apiData.copy_variants : undefined,
+      hook: apiData.hook || undefined,
+      scenes: Array.isArray(apiData.scenes) ? apiData.scenes : undefined,
 
       status: 'Draft',
       createdAt: new Date().toISOString(),
@@ -189,15 +211,14 @@ export const contentService = {
         scheduledAt: payload.scheduledAt,
         updatedAt: new Date().toISOString(),
       };
-    } catch (error) {
-      console.warn("Backend /api/v1/content/update failed, storing in persistent local store:", error);
-      savedItem = {
-        ...content,
-        _id: content._id && !content._id.startsWith("temp_") ? content._id : `saved_${Date.now()}`,
-        status: payload.status,
-        scheduledAt: payload.scheduledAt,
-        updatedAt: new Date().toISOString(),
-      };
+    } catch (error: any) {
+      const serverDetail = error?.response?.data?.detail || error?.response?.data?.message;
+      const msg = serverDetail
+        ? (typeof serverDetail === "string" ? serverDetail : JSON.stringify(serverDetail))
+        : (error?.message || "Failed to save content to server.");
+      const customErr: any = new Error(msg);
+      customErr.response = error?.response;
+      throw customErr;
     }
 
     // Mirror to persistent local storage so it is guaranteed to show up in Content Library
