@@ -21,6 +21,7 @@ import {
 import api from "@/lib/api";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useSiteTheme } from "@/components/theme/SiteThemeToggle";
+import { parseUtcTimestamp } from "@/services/chat.service";
 
 interface EarningRow {
   id: string;
@@ -29,6 +30,7 @@ interface EarningRow {
   business_name: string;
   amount: number;
   status: string;
+  stage_label?: string;
   created_at?: string;
 }
 
@@ -47,6 +49,20 @@ interface CashfreeTxRow {
 }
 
 type Timeframe = "7D" | "30D" | "3M" | "1Y";
+type TxFilter = "all" | "pending" | "settled";
+
+function buildMiniSparkPath(values: number[]): { line: string; area: string } {
+  const pts = values.length >= 2 ? values : [0, 0, 0, 0];
+  const max = Math.max(1, ...pts);
+  const coords = pts.map((v, idx) => {
+    const x = (100 * idx) / Math.max(1, pts.length - 1);
+    const y = pts.every((n) => n === 0) ? 32 : 34 - (Math.max(0, v) / max) * 26;
+    return { x, y };
+  });
+  const line = coords.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ");
+  const area = `${line} L 100 40 L 0 40 Z`;
+  return { line, area };
+}
 
 export default function InfluencerEarningsPage() {
   const { user } = useAuth();
@@ -57,12 +73,18 @@ export default function InfluencerEarningsPage() {
     total_earned: 0,
     total_paid: 0,
     total_pending: 0,
+    escrow_held: 0,
+    wallet_balance: 0,
+    settled_count: 0,
+    pending_count: 0,
     completed_collaborations: 0,
   });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [timeframe, setTimeframe] = useState<Timeframe>("3M");
+  const [txFilter, setTxFilter] = useState<TxFilter>("all");
   const [showAllTx, setShowAllTx] = useState(false);
+  const [hoverIdx, setHoverIdx] = useState<number | null>(null);
 
   const loadEarnings = useCallback(async () => {
     setLoading(true);
@@ -73,14 +95,16 @@ export default function InfluencerEarningsPage() {
       if (d) {
         setEarnings(d.collaboration_earnings || d.earnings || []);
         setCashfreeTxs(d.cashfree_transactions || []);
-        setSummary(
-          d.summary || {
-            total_earned: 0,
-            total_paid: 0,
-            total_pending: 0,
-            completed_collaborations: 0,
-          }
-        );
+        setSummary({
+          total_earned: Number(d.summary?.total_earned || 0),
+          total_paid: Number(d.summary?.total_paid || 0),
+          total_pending: Number(d.summary?.total_pending || 0),
+          escrow_held: Number(d.summary?.escrow_held || 0),
+          wallet_balance: Number(d.summary?.wallet_balance || 0),
+          settled_count: Number(d.summary?.settled_count || 0),
+          pending_count: Number(d.summary?.pending_count || 0),
+          completed_collaborations: Number(d.summary?.completed_collaborations || 0),
+        });
       }
     } catch (err: any) {
       setError(err?.response?.data?.detail || "Failed to load earnings & payment history.");
@@ -103,71 +127,139 @@ export default function InfluencerEarningsPage() {
 
   // Combine collaboration earnings & Cashfree transactions into unified Transaction Reports rows
   const transactions = useMemo(() => {
-    const collabRows = earnings.map((e) => ({
-      id: `earn-${e.id}`,
-      date: e.created_at
-        ? new Date(e.created_at).toLocaleDateString("en-GB", {
-            day: "2-digit",
-            month: "short",
-            year: "numeric",
-          })
-        : "Recent",
-      rawDate: e.created_at ? new Date(e.created_at).getTime() : 0,
-      description: e.campaign_name || e.business_name || "Collaboration Payout",
-      amount: Number(e.amount || 0),
-      isDeduction: false,
-      status: e.status || "Pending",
-      receiptUrl: "",
-    }));
+    const collabRows = earnings.map((e) => {
+      const parsed = e.created_at ? parseUtcTimestamp(e.created_at) : null;
+      return {
+        id: `earn-${e.id}`,
+        date: parsed
+          ? parsed.toLocaleDateString("en-GB", {
+              day: "2-digit",
+              month: "short",
+              year: "numeric",
+            })
+          : "Recent",
+        rawDate: parsed ? parsed.getTime() : 0,
+        description: e.campaign_name || "Collaboration Payout",
+        brandName: e.business_name || "Brand Partner",
+        amount: Number(e.amount || 0),
+        isDeduction: false,
+        status: e.status || "pending",
+        stageLabel: e.stage_label || e.status || "Pending",
+        receiptUrl: "",
+      };
+    });
 
-    const txRows = cashfreeTxs.map((t) => ({
-      id: `tx-${t.id}`,
-      date: t.created_at
-        ? new Date(t.created_at).toLocaleDateString("en-GB", {
-            day: "2-digit",
-            month: "short",
-            year: "numeric",
-          })
-        : "Recent",
-      rawDate: t.created_at ? new Date(t.created_at).getTime() : 0,
-      description: t.plan_name || "Platform Fee",
-      amount: Number(t.amount || 0),
-      isDeduction: true,
-      status: t.status || "Completed",
-      receiptUrl: t.receipt_url || "",
-    }));
+    const txRows = cashfreeTxs.map((t) => {
+      const parsed = t.created_at ? parseUtcTimestamp(t.created_at) : null;
+      return {
+        id: `tx-${t.id}`,
+        date: parsed
+          ? parsed.toLocaleDateString("en-GB", {
+              day: "2-digit",
+              month: "short",
+              year: "numeric",
+            })
+          : "Recent",
+        rawDate: parsed ? parsed.getTime() : 0,
+        description: t.plan_name || "Platform Fee",
+        brandName: t.payment_mode || "Cashfree",
+        amount: Number(t.amount || 0),
+        isDeduction: true,
+        status: t.status || "completed",
+        stageLabel: "Deducted",
+        receiptUrl: t.receipt_url || "",
+      };
+    });
 
     return [...collabRows, ...txRows].sort((a, b) => b.rawDate - a.rawDate);
   }, [earnings, cashfreeTxs]);
 
-  const visibleTransactions = showAllTx ? transactions : transactions.slice(0, 5);
+  const filteredTransactions = useMemo(() => {
+    if (txFilter === "all") return transactions;
+    return transactions.filter((t) => {
+      const st = String(t.status || "").toLowerCase();
+      const isSettled = st === "paid" || st === "completed" || st === "success" || st === "released";
+      return txFilter === "settled" ? isSettled : !isSettled;
+    });
+  }, [transactions, txFilter]);
 
-  const chartLabels: Record<Timeframe, string[]> = {
-    "7D": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
-    "30D": ["Wk 1", "Wk 2", "Wk 3", "Wk 4"],
-    "3M": ["Sep", "Oct", "Nov", "Dec"],
-    "1Y": ["Q1", "Q2", "Q3", "Q4"],
+  const visibleTransactions = showAllTx ? filteredTransactions : filteredTransactions.slice(0, 5);
+
+  const exportTransactionsCsv = () => {
+    if (!filteredTransactions.length) return;
+    const headers = ["Date", "Campaign / Plan", "Brand / Mode", "Type", "Amount (INR)", "Status"];
+    const rows = filteredTransactions.map((t) => [
+      t.date,
+      `"${String(t.description || "").replace(/"/g, '""')}"`,
+      `"${String(t.brandName || "").replace(/"/g, '""')}"`,
+      t.isDeduction ? "Debit" : "Credit",
+      String(t.amount || 0),
+      `"${String(t.stageLabel || t.status || "").replace(/"/g, '""')}"`,
+    ]);
+    const csv = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `dhandhagrow-earnings-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
   };
+
+  // Dynamic 6-month series for top KPI sparklines
+  const kpiSparklines = useMemo(() => {
+    const now = new Date();
+    const totalSeries: number[] = [];
+    const paidSeries: number[] = [];
+    const pendingSeries: number[] = [];
+    for (let i = 5; i >= 0; i--) {
+      const start = new Date(now.getFullYear(), now.getMonth() - i, 1).getTime();
+      const end = new Date(now.getFullYear(), now.getMonth() - i + 1, 1).getTime();
+      const inMonth = earnings.filter((e) => {
+        const ts = e.created_at ? (parseUtcTimestamp(e.created_at)?.getTime() || 0) : 0;
+        return ts >= start && ts < end;
+      });
+      const paidVal = inMonth
+        .filter((e) => ["paid", "completed", "settled", "released", "success"].includes(String(e.status || "").toLowerCase()))
+        .reduce((acc, e) => acc + Number(e.amount || 0), 0);
+      const pendVal = inMonth
+        .filter((e) => !["paid", "completed", "settled", "released", "success", "cancelled", "failed"].includes(String(e.status || "").toLowerCase()))
+        .reduce((acc, e) => acc + Number(e.amount || 0), 0);
+      paidSeries.push(paidVal);
+      pendingSeries.push(pendVal);
+      totalSeries.push(paidVal + pendVal);
+    }
+    return {
+      total: buildMiniSparkPath(totalSeries),
+      paid: buildMiniSparkPath(paidSeries),
+      pending: buildMiniSparkPath(pendingSeries),
+    };
+  }, [earnings]);
 
   const formatINR = (val: number) => `₹${Number(val || 0).toLocaleString("en-IN")}`;
 
   return (
-    <div className="space-y-5 max-w-7xl mx-auto pb-8 w-full min-w-0 font-sans antialiased text-white">
+    <div className="space-y-5 max-w-7xl mx-auto pb-8 w-full min-w-0 font-sans antialiased text-slate-900 dark:text-white">
       {/* Welcome Banner */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#1a0f35] via-[#2c1557] to-[#4c1d95] border border-purple-500/30 p-5 sm:p-6 shadow-xl">
-        <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-fuchsia-500/20 blur-3xl" />
-        <div className="pointer-events-none absolute left-1/3 -bottom-20 h-56 w-56 rounded-full bg-violet-500/20 blur-3xl" />
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-purple-50 via-fuchsia-50 to-indigo-50 dark:from-[#1a0f35] dark:via-[#2c1557] dark:to-[#4c1d95] border border-purple-200 dark:border-purple-500/30 p-5 sm:p-6 shadow-xl">
+        <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-fuchsia-500/15 dark:bg-fuchsia-500/20 blur-3xl" />
+        <div className="pointer-events-none absolute left-1/3 -bottom-20 h-56 w-56 rounded-full bg-violet-500/15 dark:bg-violet-500/20 blur-3xl" />
 
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2.5 max-w-xl">
-            <div className="flex items-center gap-2 text-sm text-purple-200/90 font-medium">
+            <div className="flex flex-wrap items-center gap-2 text-sm text-purple-700 dark:text-purple-200/90 font-medium">
               <span className="text-lg">👋</span>
               <span>Welcome back,</span>
+              {summary.escrow_held > 0 && (
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+                  Escrow Protected: {formatINR(summary.escrow_held)}
+                </span>
+              )}
             </div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
               {displayName}!
             </h1>
-            <p className="text-xs sm:text-sm text-purple-100/80">
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-purple-100/80">
               Keep creating amazing content and grow your earnings with DhandhaGrow.
             </p>
             <div className="pt-2 flex flex-wrap items-center gap-3">
@@ -182,7 +274,7 @@ export default function InfluencerEarningsPage() {
                 type="button"
                 onClick={() => void loadEarnings()}
                 disabled={loading}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-medium text-white transition disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white/80 dark:bg-white/10 hover:bg-white dark:hover:bg-white/15 border border-purple-200 dark:border-white/15 text-xs font-medium text-slate-800 dark:text-white transition disabled:opacity-50 cursor-pointer"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
                 Refresh
@@ -224,11 +316,11 @@ export default function InfluencerEarningsPage() {
               </linearGradient>
             </defs>
             <path
-              d="M0 35 C 20 30, 35 18, 55 24 C 75 28, 85 10, 100 4 L 100 40 L 0 40 Z"
+              d={kpiSparklines.total.area}
               fill="url(#earnSpark)"
             />
             <path
-              d="M0 35 C 20 30, 35 18, 55 24 C 75 28, 85 10, 100 4"
+              d={kpiSparklines.total.line}
               fill="none"
               stroke="#a855f7"
               strokeWidth="2.5"
@@ -248,8 +340,8 @@ export default function InfluencerEarningsPage() {
               <p className="text-xl sm:text-2xl font-bold text-white mt-0.5 tracking-tight whitespace-nowrap">
                 {formatINR(summary.total_paid)}
               </p>
-              <p className="text-[11px] text-emerald-400 mt-1 font-medium whitespace-nowrap">
-                {earnings.filter((e) => String(e.status || "").toLowerCase() === "paid").length}{" "}
+              <p className="text-[11px] text-emerald-600 dark:text-emerald-400 mt-1 font-medium whitespace-nowrap">
+                {summary.settled_count || earnings.filter((e) => ["paid", "completed", "settled", "released", "success"].includes(String(e.status || "").toLowerCase())).length}{" "}
                 <span className="text-slate-400 font-normal">settled payouts</span>
               </p>
             </div>
@@ -262,11 +354,11 @@ export default function InfluencerEarningsPage() {
               </linearGradient>
             </defs>
             <path
-              d="M0 34 C 25 28, 40 16, 60 22 C 78 26, 86 8, 100 6 L 100 40 L 0 40 Z"
+              d={kpiSparklines.paid.area}
               fill="url(#paidSpark)"
             />
             <path
-              d="M0 34 C 25 28, 40 16, 60 22 C 78 26, 86 8, 100 6"
+              d={kpiSparklines.paid.line}
               fill="none"
               stroke="#10b981"
               strokeWidth="2.5"
@@ -286,8 +378,8 @@ export default function InfluencerEarningsPage() {
               <p className="text-xl sm:text-2xl font-bold text-white mt-0.5 tracking-tight whitespace-nowrap">
                 {formatINR(summary.total_pending)}
               </p>
-              <p className="text-[11px] text-amber-300 mt-1 font-medium whitespace-nowrap">
-                {earnings.filter((e) => String(e.status || "").toLowerCase() !== "paid").length}{" "}
+              <p className="text-[11px] text-amber-600 dark:text-amber-300 mt-1 font-medium whitespace-nowrap">
+                {summary.pending_count || earnings.filter((e) => !["paid", "completed", "settled", "released", "success", "cancelled", "failed"].includes(String(e.status || "").toLowerCase())).length}{" "}
                 <span className="text-slate-400 font-normal">pending items</span>
               </p>
             </div>
@@ -300,11 +392,11 @@ export default function InfluencerEarningsPage() {
               </linearGradient>
             </defs>
             <path
-              d="M0 36 C 22 32, 38 24, 58 18 C 76 12, 88 20, 100 10 L 100 40 L 0 40 Z"
+              d={kpiSparklines.pending.area}
               fill="url(#pendSpark)"
             />
             <path
-              d="M0 36 C 22 32, 38 24, 58 18 C 76 12, 88 20, 100 10"
+              d={kpiSparklines.pending.line}
               fill="none"
               stroke="#f59e0b"
               strokeWidth="2.5"
@@ -355,7 +447,7 @@ export default function InfluencerEarningsPage() {
             </span>
           </div>
 
-          {/* Dynamic Area Chart computed from live earnings records */}
+          {/* Dynamic Area + Collaboration Dual-Series Chart computed from live earnings records */}
           {(() => {
             const nowMs = Date.now();
             const bucketDefs: { label: string; startMs: number; endMs: number }[] = [];
@@ -375,11 +467,10 @@ export default function InfluencerEarningsPage() {
                 bucketDefs.push({ label: `Wk ${4 - i}`, startMs: end - 7 * 86400000, endMs: end });
               }
             } else if (timeframe === "3M") {
+              const now = new Date();
               for (let i = 3; i >= 0; i--) {
-                const d = new Date();
-                d.setMonth(d.getMonth() - i, 1);
-                d.setHours(0, 0, 0, 0);
-                const nextD = new Date(d.getFullYear(), d.getMonth() + 1, 1);
+                const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+                const nextD = new Date(now.getFullYear(), now.getMonth() - i + 1, 1);
                 bucketDefs.push({
                   label: d.toLocaleDateString("en-IN", { month: "short" }),
                   startMs: d.getTime(),
@@ -387,47 +478,69 @@ export default function InfluencerEarningsPage() {
                 });
               }
             } else {
-              for (let i = 3; i >= 0; i--) {
-                const end = nowMs - i * 90 * 86400000;
-                bucketDefs.push({ label: `Q${4 - i}`, startMs: end - 90 * 86400000, endMs: end });
+              const now = new Date();
+              for (let i = 5; i >= 0; i--) {
+                const d = new Date(now.getFullYear(), now.getMonth() - i * 2, 1);
+                const nextD = new Date(now.getFullYear(), now.getMonth() - i * 2 + 2, 1);
+                bucketDefs.push({
+                  label: d.toLocaleDateString("en-IN", { month: "short" }),
+                  startMs: d.getTime(),
+                  endMs: nextD.getTime(),
+                });
               }
             }
 
-            const bucketVals = bucketDefs.map((b) =>
-              earnings
-                .filter((e) => {
-                  const ts = e.created_at ? new Date(e.created_at).getTime() : 0;
-                  return ts >= b.startMs && ts < b.endMs;
-                })
-                .reduce((acc, e) => acc + Number(e.amount || 0), 0)
-            );
-            const periodTotal = bucketVals.reduce((a, b) => a + b, 0);
-            const maxVal = Math.max(100, ...bucketVals);
-            const xStart = 12;
-            const xEnd = 485;
+            const buckets = bucketDefs.map((b) => {
+              const matching = earnings.filter((e) => {
+                const ts = e.created_at ? (parseUtcTimestamp(e.created_at)?.getTime() || 0) : 0;
+                return ts >= b.startMs && ts < b.endMs;
+              });
+              return {
+                label: b.label,
+                amount: matching.reduce((acc, e) => acc + Number(e.amount || 0), 0),
+                collabs: matching.length,
+              };
+            });
+
+            const periodTotal = buckets.reduce((a, b) => a + b.amount, 0);
+            const periodCollabs = buckets.reduce((a, b) => a + b.collabs, 0);
+            const maxVal = Math.max(100, ...buckets.map((b) => b.amount));
+            const maxCollabs = Math.max(1, ...buckets.map((b) => b.collabs));
+            const xStart = 18;
+            const xEnd = 482;
             const yTop = 32;
             const yBot = 160;
-            const pts = bucketVals.map((val, idx) => ({
-              x: xStart + ((xEnd - xStart) * idx) / Math.max(1, bucketVals.length - 1),
-              y: yBot - (Math.max(0, val) / maxVal) * (yBot - yTop),
-              label: bucketDefs[idx].label,
-              val,
+            const pts = buckets.map((b, idx) => ({
+              x: xStart + ((xEnd - xStart) * idx) / Math.max(1, buckets.length - 1),
+              y: yBot - (Math.max(0, b.amount) / maxVal) * (yBot - yTop),
+              yCollab: yBot - (Math.max(0, b.collabs) / maxCollabs) * ((yBot - yTop) * 0.72),
+              label: b.label,
+              val: b.amount,
+              collabs: b.collabs,
             }));
             const linePath = pts.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(" ");
+            const collabPath = pts.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x.toFixed(1)} ${p.yCollab.toFixed(1)}`).join(" ");
             const areaPath = `${linePath} L ${pts[pts.length - 1].x.toFixed(1)} ${yBot} L ${pts[0].x.toFixed(1)} ${yBot} Z`;
+            const activePt = hoverIdx !== null && pts[hoverIdx] ? pts[hoverIdx] : pts[pts.length - 1];
 
             return (
               <>
                 <div className="relative w-full h-44 mt-1">
-                  <div className="absolute right-3 top-1 z-10 rounded-lg bg-[#1a1d36] border border-purple-500/40 px-2.5 py-1 shadow-lg text-right">
-                    <p className="text-[11px] font-bold text-white">{formatINR(periodTotal)}</p>
-                    <p className="text-[10px] text-slate-400">{timeframe} Earnings</p>
+                  <div className="absolute right-3 top-1 z-10 rounded-lg bg-white dark:bg-[#1a1d36] border border-purple-200 dark:border-purple-500/40 px-2.5 py-1.5 shadow-lg text-right">
+                    <p className="text-[11px] font-bold text-slate-900 dark:text-white">
+                      {hoverIdx !== null && activePt ? formatINR(activePt.val) : formatINR(periodTotal)}
+                    </p>
+                    <p className="text-[10px] text-slate-500 dark:text-slate-400">
+                      {hoverIdx !== null && activePt
+                        ? `${activePt.label} · ${activePt.collabs} collab${activePt.collabs === 1 ? "" : "s"}`
+                        : `${timeframe} · ${periodCollabs} collab${periodCollabs === 1 ? "" : "s"}`}
+                    </p>
                   </div>
 
                   <svg viewBox="0 0 500 180" className="w-full h-full overflow-visible">
                     <defs>
                       <linearGradient id="overviewArea" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#9333ea" stopOpacity="0.5" />
+                        <stop offset="0%" stopColor="#9333ea" stopOpacity="0.45" />
                         <stop offset="100%" stopColor="#9333ea" stopOpacity="0.02" />
                       </linearGradient>
                     </defs>
@@ -445,15 +558,32 @@ export default function InfluencerEarningsPage() {
                     ))}
 
                     <path d={areaPath} fill="url(#overviewArea)" />
+                    <path d={collabPath} fill="none" stroke="#6366f1" strokeWidth="2" strokeDasharray="5 4" strokeLinecap="round" />
                     <path d={linePath} fill="none" stroke="#c084fc" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
 
                     {pts.map((p, idx) => (
-                      <circle key={idx} cx={p.x} cy={p.y} r={idx === pts.length - 1 ? 5 : 4} fill="#fff" stroke="#a855f7" strokeWidth="2.5" />
+                      <g
+                        key={p.label}
+                        className="cursor-pointer"
+                        onMouseEnter={() => setHoverIdx(idx)}
+                        onMouseLeave={() => setHoverIdx(null)}
+                      >
+                        <circle cx={p.x} cy={p.y} r="14" fill="transparent" />
+                        <circle cx={p.x} cy={p.yCollab} r={hoverIdx === idx ? 4.5 : 3} fill="#6366f1" />
+                        <circle
+                          cx={p.x}
+                          cy={p.y}
+                          r={hoverIdx === idx || (hoverIdx === null && idx === pts.length - 1) ? 5.5 : 4}
+                          fill="#fff"
+                          stroke="#a855f7"
+                          strokeWidth="2.5"
+                        />
+                      </g>
                     ))}
                   </svg>
                 </div>
 
-                <div className="flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-white/5 px-2">
+                <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 pt-2 border-t border-white/5 px-2">
                   {pts.map((p) => (
                     <span key={p.label}>{p.label}</span>
                   ))}
@@ -465,23 +595,57 @@ export default function InfluencerEarningsPage() {
 
         {/* Right: Transaction Reports */}
         <div className="lg:col-span-5 rounded-2xl bg-[#101223] border border-white/10 p-4 flex flex-col">
-          <div className="flex items-center justify-between gap-2 mb-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div className="flex items-center gap-2">
               <div className="w-7 h-7 rounded-lg bg-fuchsia-500/20 border border-fuchsia-500/30 flex items-center justify-center">
                 <FileText className="w-3.5 h-3.5 text-fuchsia-400" />
               </div>
               <h2 className="text-sm font-semibold text-white">Transaction Reports</h2>
             </div>
-            {transactions.length > 5 && (
+            <div className="flex items-center gap-2">
+              {filteredTransactions.length > 0 && (
+                <button
+                  type="button"
+                  onClick={exportTransactionsCsv}
+                  title="Export CSV"
+                  className="text-[11px] font-medium text-slate-600 dark:text-slate-300 hover:text-purple-600 dark:hover:text-white inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white/5 border border-white/10 cursor-pointer"
+                >
+                  <Download className="w-3 h-3" />
+                  CSV
+                </button>
+              )}
+              {filteredTransactions.length > 5 && (
+                <button
+                  type="button"
+                  onClick={() => setShowAllTx((prev) => !prev)}
+                  className="text-[11px] font-medium text-purple-600 dark:text-purple-300 hover:underline inline-flex items-center gap-1 cursor-pointer"
+                >
+                  {showAllTx ? "Show Less" : "View All"}
+                  <ArrowRight className="w-3 h-3" />
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1.5 mb-3">
+            {([
+              { id: "all", label: "All" },
+              { id: "pending", label: "Pending" },
+              { id: "settled", label: "Settled" },
+            ] as const).map((pill) => (
               <button
+                key={pill.id}
                 type="button"
-                onClick={() => setShowAllTx((prev) => !prev)}
-                className="text-[11px] font-medium text-purple-300 hover:text-white inline-flex items-center gap-1 cursor-pointer"
+                onClick={() => setTxFilter(pill.id)}
+                className={`px-2.5 py-1 rounded-full text-[10px] font-semibold border transition cursor-pointer ${
+                  txFilter === pill.id
+                    ? "bg-[#6366f1] text-white border-transparent"
+                    : "bg-white/5 text-slate-500 dark:text-slate-400 border-white/10 hover:text-slate-900 dark:hover:text-white"
+                }`}
               >
-                {showAllTx ? "Show Less" : "View All"}
-                <ArrowRight className="w-3 h-3" />
+                {pill.label}
               </button>
-            )}
+            ))}
           </div>
 
           {visibleTransactions.length === 0 ? (
@@ -489,7 +653,7 @@ export default function InfluencerEarningsPage() {
               <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center mb-2">
                 <Wallet className="w-5 h-5 text-slate-500" />
               </div>
-              No transactions recorded yet.
+              {txFilter === "all" ? "No transactions recorded yet." : `No ${txFilter} transactions yet.`}
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -504,18 +668,24 @@ export default function InfluencerEarningsPage() {
                 </thead>
                 <tbody className="divide-y divide-white/5">
                   {visibleTransactions.map((tx) => {
+                    const st = tx.status.toLowerCase();
                     const isCompleted =
-                      tx.status.toLowerCase() === "completed" ||
-                      tx.status.toLowerCase() === "paid" ||
-                      tx.status.toLowerCase() === "success";
+                      st === "completed" ||
+                      st === "paid" ||
+                      st === "settled" ||
+                      st === "released" ||
+                      st === "success";
                     const isDeducted = tx.isDeduction;
 
                     return (
                       <tr key={tx.id} className="hover:bg-white/[0.02] transition">
                         <td className="py-3 text-slate-300 whitespace-nowrap pr-2">{tx.date}</td>
-                        <td className="py-3 text-slate-200 max-w-[140px] truncate pr-2">
+                        <td className="py-3 text-slate-200 max-w-[155px] pr-2">
                           <div className="flex items-center gap-1.5">
-                            <span className="truncate">{tx.description}</span>
+                            <div className="min-w-0">
+                              <p className="truncate font-medium text-slate-900 dark:text-white">{tx.description}</p>
+                              <p className="truncate text-[10px] text-slate-500 dark:text-slate-400">{tx.brandName}</p>
+                            </div>
                             {tx.receiptUrl && (
                               <button
                                 type="button"
@@ -530,7 +700,7 @@ export default function InfluencerEarningsPage() {
                         </td>
                         <td
                           className={`py-3 font-semibold whitespace-nowrap pr-2 ${
-                            isDeducted ? "text-rose-400" : "text-emerald-400"
+                            isDeducted ? "text-rose-500 dark:text-rose-400" : "text-emerald-600 dark:text-emerald-400"
                           }`}
                         >
                           {isDeducted ? `- ${formatINR(tx.amount)}` : `+ ${formatINR(tx.amount)}`}
@@ -539,13 +709,13 @@ export default function InfluencerEarningsPage() {
                           <span
                             className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold ${
                               isDeducted
-                                ? "bg-rose-500/15 text-rose-300 border border-rose-500/25"
+                                ? "bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/25"
                                 : isCompleted
-                                ? "bg-emerald-500/15 text-emerald-300 border border-emerald-500/25"
-                                : "bg-amber-500/15 text-amber-300 border border-amber-500/25"
+                                ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25"
+                                : "bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25"
                             }`}
                           >
-                            {isDeducted ? "Deducted" : tx.status}
+                            {isDeducted ? "Deducted" : tx.stageLabel}
                           </span>
                         </td>
                       </tr>

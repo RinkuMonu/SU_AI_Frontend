@@ -16,6 +16,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import api from "@/lib/api";
+import { parseUtcTimestamp } from "@/services/chat.service";
 
 interface ReviewItem {
   id: string;
@@ -28,21 +29,57 @@ interface ReviewItem {
   created_at?: string;
 }
 
+interface CompletedDealItem {
+  id: string;
+  status: string;
+  campaign_title: string;
+  business_name: string;
+  agreed_budget: number;
+  completed_at?: string;
+  reviewed: boolean;
+}
+
+interface ReputationBreakdown {
+  rating_points: number;
+  rating_max: number;
+  review_volume_points: number;
+  review_volume_max: number;
+  completion_points: number;
+  completion_max: number;
+  profile_points: number;
+  profile_max: number;
+}
+
 const STAR_FILTERS = ["all", "5", "4", "3-below"] as const;
 type StarFilter = (typeof STAR_FILTERS)[number];
 
 function getReputationTier(score: number) {
-  if (score >= 90) return { label: "Elite Creator", color: "text-emerald-300 bg-emerald-500/15 border-emerald-500/30" };
-  if (score >= 75) return { label: "Top Rated", color: "text-purple-300 bg-purple-500/15 border-purple-500/30" };
-  if (score >= 50) return { label: "Trusted Partner", color: "text-sky-300 bg-sky-500/15 border-sky-500/30" };
-  if (score > 0) return { label: "Rising Creator", color: "text-amber-300 bg-amber-500/15 border-amber-500/30" };
-  return { label: "New Profile", color: "text-neutral-300 bg-white/5 border-white/10" };
+  if (score >= 90) return { label: "Elite Creator", color: "text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 border-emerald-500/30" };
+  if (score >= 75) return { label: "Top Rated", color: "text-purple-700 dark:text-purple-300 bg-purple-500/15 border-purple-500/30" };
+  if (score >= 50) return { label: "Trusted Partner", color: "text-sky-700 dark:text-sky-300 bg-sky-500/15 border-sky-500/30" };
+  if (score > 0) return { label: "Rising Creator", color: "text-amber-700 dark:text-amber-300 bg-amber-500/15 border-amber-500/30" };
+  return { label: "New Profile", color: "text-slate-700 dark:text-neutral-300 bg-white/5 border-white/10" };
 }
 
 export default function InfluencerReviewsPage() {
   const [averageRating, setAverageRating] = useState(0);
   const [totalReviews, setTotalReviews] = useState(0);
   const [reputationScore, setReputationScore] = useState(0);
+  const [completedCollaborations, setCompletedCollaborations] = useState(0);
+  const [activeCollaborations, setActiveCollaborations] = useState(0);
+  const [profileCompletion, setProfileCompletion] = useState(0);
+  const [socialVerifiedCount, setSocialVerifiedCount] = useState(0);
+  const [completedDeals, setCompletedDeals] = useState<CompletedDealItem[]>([]);
+  const [reputationBreakdown, setReputationBreakdown] = useState<ReputationBreakdown>({
+    rating_points: 0,
+    rating_max: 60,
+    review_volume_points: 0,
+    review_volume_max: 10,
+    completion_points: 0,
+    completion_max: 15,
+    profile_points: 0,
+    profile_max: 15,
+  });
   const [reviews, setReviews] = useState<ReviewItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -59,6 +96,23 @@ export default function InfluencerReviewsPage() {
         setAverageRating(Number(d.average_rating || 0));
         setTotalReviews(Number(d.total_reviews || 0));
         setReputationScore(Number(d.reputation_score || 0));
+        setCompletedCollaborations(Number(d.completed_collaborations || 0));
+        setActiveCollaborations(Number(d.active_collaborations || 0));
+        setProfileCompletion(Number(d.profile_completion || 0));
+        setSocialVerifiedCount(Number(d.social_verified_count || 0));
+        setCompletedDeals(Array.isArray(d.completed_deals) ? d.completed_deals : []);
+        if (d.reputation_breakdown) {
+          setReputationBreakdown({
+            rating_points: Number(d.reputation_breakdown.rating_points || 0),
+            rating_max: Number(d.reputation_breakdown.rating_max || 60),
+            review_volume_points: Number(d.reputation_breakdown.review_volume_points || 0),
+            review_volume_max: Number(d.reputation_breakdown.review_volume_max || 10),
+            completion_points: Number(d.reputation_breakdown.completion_points || 0),
+            completion_max: Number(d.reputation_breakdown.completion_max || 15),
+            profile_points: Number(d.reputation_breakdown.profile_points || 0),
+            profile_max: Number(d.reputation_breakdown.profile_max || 15),
+          });
+        }
         setReviews(Array.isArray(d.reviews) ? d.reviews : []);
       }
     } catch (err: unknown) {
@@ -211,9 +265,11 @@ export default function InfluencerReviewsPage() {
                 <span className="text-3xl font-bold tracking-tight text-white">{clampedScore}</span>
                 <span className="text-xs text-neutral-400">/ 100</span>
               </div>
-              <p className="text-[11px] text-purple-200/80 mt-2 flex items-center gap-1">
+              <p className="text-[11px] text-purple-700 dark:text-purple-200/80 mt-2 flex items-center gap-1">
                 <TrendingUp className="w-3 h-3 text-[#f0449b]" />
-                Boosted by verified brand completions
+                {completedCollaborations > 0 || activeCollaborations > 0
+                  ? `${completedCollaborations} completed · ${activeCollaborations} active deal${activeCollaborations === 1 ? "" : "s"}`
+                  : "Boosted by verified brand completions"}
               </p>
             </div>
 
@@ -269,8 +325,137 @@ export default function InfluencerReviewsPage() {
           </div>
           <p className="text-[11px] text-neutral-400 mt-3 flex items-center gap-1.5">
             <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-            100% tied to completed collaborations
+            {completedCollaborations > 0
+              ? `${completedCollaborations} completed collaboration${completedCollaborations === 1 ? "" : "s"} verified`
+              : "100% tied to completed collaborations"}
           </p>
+        </div>
+      </div>
+
+      {/* Live Reputation Breakdown & Completed Deals Tracker */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div className="lg:col-span-6 rounded-2xl bg-[#0e0f19] border border-white/10 p-5 space-y-3.5 shadow-lg">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-semibold text-white flex items-center gap-1.5">
+                <Award className="w-4 h-4 text-[#be32ff]" />
+                Live Reputation Pillars
+              </h2>
+              <p className="text-[11px] text-neutral-400 mt-0.5">
+                Calculated dynamically from verified brand reviews, completed campaigns, and profile trust.
+              </p>
+            </div>
+            <span className="text-xs font-bold text-[#f0449b] shrink-0">{clampedScore} / 100</span>
+          </div>
+
+          <div className="space-y-3">
+            {[
+              {
+                label: "Verified Brand Ratings",
+                detail: totalReviews > 0 ? `${averageRating.toFixed(1)} avg star score` : "Awaiting first brand rating",
+                pts: reputationBreakdown.rating_points,
+                max: reputationBreakdown.rating_max,
+                barClass: "from-amber-500 to-orange-500",
+              },
+              {
+                label: "Review Volume",
+                detail: `${totalReviews} verified review${totalReviews === 1 ? "" : "s"}`,
+                pts: reputationBreakdown.review_volume_points,
+                max: reputationBreakdown.review_volume_max,
+                barClass: "from-[#f0449b] to-[#be32ff]",
+              },
+              {
+                label: "Completed Collaborations",
+                detail: `${completedCollaborations} completed · ${activeCollaborations} active`,
+                pts: reputationBreakdown.completion_points,
+                max: reputationBreakdown.completion_max,
+                barClass: "from-emerald-500 to-teal-500",
+              },
+              {
+                label: "Profile & Social Verification",
+                detail: `${profileCompletion}% profile · ${socialVerifiedCount} social linked`,
+                pts: reputationBreakdown.profile_points,
+                max: reputationBreakdown.profile_max,
+                barClass: "from-sky-500 to-indigo-500",
+              },
+            ].map((item) => {
+              const pct = item.max > 0 ? Math.min(100, Math.round((item.pts / item.max) * 100)) : 0;
+              return (
+                <div key={item.label} className="space-y-1">
+                  <div className="flex items-center justify-between text-xs gap-2">
+                    <span className="font-medium text-white">{item.label}</span>
+                    <span className="text-[11px] text-neutral-400">
+                      {item.detail} <strong className="text-white ml-1">({item.pts}/{item.max})</strong>
+                    </span>
+                  </div>
+                  <div className="h-2 rounded-full bg-white/5 overflow-hidden">
+                    <div
+                      className={`h-full rounded-full bg-gradient-to-r ${item.barClass} transition-all duration-500`}
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="lg:col-span-6 rounded-2xl bg-[#0e0f19] border border-white/10 p-5 flex flex-col justify-between gap-3 shadow-lg">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-semibold text-white flex items-center gap-1.5">
+                <Briefcase className="w-4 h-4 text-emerald-400" />
+                Completed Brand Deals
+              </h2>
+              <p className="text-[11px] text-neutral-400 mt-0.5">
+                Brands can publish a verified rating right after marking a collaboration completed.
+              </p>
+            </div>
+            <Link
+              href="/influencer/collaborations"
+              className="text-[11px] font-medium text-[#be32ff] hover:underline shrink-0"
+            >
+              View Pipeline →
+            </Link>
+          </div>
+
+          {completedDeals.length === 0 ? (
+            <div className="rounded-xl bg-white/[0.02] border border-white/5 p-5 text-center space-y-1.5 my-auto">
+              <p className="text-xs font-medium text-white">
+                {activeCollaborations > 0
+                  ? `${activeCollaborations} active collaboration${activeCollaborations === 1 ? "" : "s"} currently in progress`
+                  : "No completed collaborations yet"}
+              </p>
+              <p className="text-[11px] text-neutral-400">
+                Finish deliverables and get brand approval to unlock verified brand ratings here.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-2 max-h-52 overflow-y-auto pr-1">
+              {completedDeals.map((deal) => (
+                <div
+                  key={deal.id}
+                  className="flex items-center justify-between gap-3 rounded-xl bg-white/[0.03] border border-white/10 px-3.5 py-2.5"
+                >
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-white truncate">{deal.campaign_title}</p>
+                    <p className="text-[11px] text-neutral-400 truncate">
+                      {deal.business_name} · ₹{Number(deal.agreed_budget || 0).toLocaleString("en-IN")}
+                    </p>
+                  </div>
+                  <span
+                    className={`shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold border ${
+                      deal.reviewed
+                        ? "bg-emerald-500/15 border-emerald-500/30 text-emerald-700 dark:text-emerald-300"
+                        : "bg-amber-500/15 border-amber-500/30 text-amber-700 dark:text-amber-300"
+                    }`}
+                  >
+                    {deal.reviewed ? "Reviewed" : "Awaiting Review"}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
@@ -440,7 +625,13 @@ export default function InfluencerReviewsPage() {
                     Verified Collaboration
                   </span>
                   {rev.created_at && (
-                    <span>{new Date(rev.created_at).toLocaleDateString()}</span>
+                    <span>
+                      {(parseUtcTimestamp(rev.created_at) || new Date(rev.created_at)).toLocaleDateString("en-IN", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                      })}
+                    </span>
                   )}
                 </div>
               </div>
