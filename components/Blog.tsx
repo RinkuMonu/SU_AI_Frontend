@@ -1,12 +1,36 @@
-import React from 'react';
-import { blogPosts } from '@/data/blog';
-import { SectionHeading } from './ui/SectionHeading';
+'use client';
+
+import React, { useEffect, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { CurrentDateText } from '@/components/blog/CurrentDateText';
+import {
+  PublicBlogPost,
+  fetchPublishedBlogsClient,
+  getFallbackStaticBlogs,
+} from '@/lib/blogs';
 
-export function Blog() {
+interface BlogProps {
+  initialPosts?: PublicBlogPost[];
+}
+
+export function Blog({ initialPosts }: BlogProps) {
+  const [posts, setPosts] = useState<PublicBlogPost[]>(
+    () => (initialPosts && initialPosts.length > 0 ? initialPosts : getFallbackStaticBlogs())
+  );
+
+  useEffect(() => {
+    let active = true;
+    fetchPublishedBlogsClient().then((livePosts) => {
+      if (active && livePosts && livePosts.length > 0) {
+        setPosts(livePosts);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <section id="blog" className="w-full max-w-full pt-6 pb-8 sm:pt-9 sm:pb-14 bg-[#f8f9fc] dark:bg-[#0b1120] overflow-hidden scroll-mt-24">
       <div className="w-full max-w-7xl mx-auto px-3 min-[375px]:px-4 sm:px-6 lg:px-8">
@@ -18,14 +42,15 @@ export function Blog() {
             Learn how the best brands are using AI to scale.
           </p>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2  lg:grid-cols-3 gap-5 sm:gap-6 lg:gap-8 w-full ">
-          {blogPosts.map((post) => (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 lg:gap-8 w-full">
+          {posts.map((post) => (
             <Link href={`/blog/${post.slug}`} key={post.id} className="group cursor-pointer block w-full min-w-0">
-              <div className="relative w-full  aspect-[16/10] sm:aspect-[16/10] rounded-xl rounded-2xl overflow-hidden mb-3 sm:mb-3.5">
+              <div className="relative w-full aspect-[16/10] sm:aspect-[16/10] rounded-2xl overflow-hidden mb-3 sm:mb-3.5 bg-slate-200 dark:bg-slate-800">
                 <Image
                   src={post.image}
                   alt={post.title}
                   fill
+                  unoptimized
                   sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
                   className="object-cover transition-transform duration-700 group-hover:scale-105"
                 />
@@ -36,8 +61,8 @@ export function Blog() {
                 <span className="text-[#7d36fa] dark:text-purple-300 text-[10px] sm:text-xs font-semibold bg-[#f0449b]/10 dark:bg-purple-500/20 px-2 sm:px-2.5 py-1 rounded-full max-w-full">
                   {post.category}
                 </span>
-                <span className="text-slate-400 dark:text-slate-500 text-[10px] sm:text-xs ">
-                  <CurrentDateText fallback={post.date} />
+                <span suppressHydrationWarning className="text-slate-400 dark:text-slate-500 text-[10px] sm:text-xs">
+                  {post.date}
                 </span>
               </div>
 

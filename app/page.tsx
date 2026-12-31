@@ -8,18 +8,21 @@ import { Features } from '@/components/Features';
 import { AIPostMaker } from '@/components/AIPostMaker';
 import { AIPhotoshoot } from '@/components/AIPhotoshoot';
 import { AIAvatar } from '@/components/AIAvatar';
-import { AISection } from '@/components/AISection';
 import { Automation } from '@/components/Automation';
 import { HowItWorks } from '@/components/HowItWorks';
 import { Testimonials } from '@/components/Testimonials';
-import { Examples } from '@/components/Examples';
 import { Pricing } from '@/components/Pricing';
 import { Blog } from '@/components/Blog';
 import { Contact } from '@/components/Contact';
 import { Footer } from '@/components/Footer';
 import { ScrollToHash } from '@/components/ScrollToHash';
+import { fetchPublishedBlogsServer } from '@/lib/blogs';
 
-export default function Home() {
+export const dynamic = 'force-dynamic';
+
+export default async function Home() {
+  const initialBlogPosts = await fetchPublishedBlogsServer();
+
   return (
     <main className="min-h-screen bg-background selection:bg-primary/30 selection:text-white overflow-x-clip">
       <ScrollToHash />
@@ -36,9 +39,8 @@ export default function Home() {
       <HowItWorks />
       <Testimonials />
       <Automation />
-      {/* <Examples /> */}
       <Pricing />
-      <Blog />
+      <Blog initialPosts={initialBlogPosts} />
       <Contact />
       <Footer />
     </main>
