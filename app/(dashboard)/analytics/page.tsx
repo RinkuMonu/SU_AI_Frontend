@@ -252,12 +252,17 @@ export default function AnalyticsPage() {
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
                 Marketing Visual Analytics
               </h1>
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold bg-brand-gradient text-white shadow-sm whitespace-nowrap shrink-0">
                 <Sparkles className="w-3 h-3" /> AI Visual Engine
               </span>
+              {scoreInfo && (
+                <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border whitespace-nowrap shrink-0 ${scoreInfo.bg} ${scoreInfo.color} border-current/20`}>
+                  Score {data?.marketing_score.score ?? 0}/100 · {scoreInfo.label}
+                </span>
+              )}
             </div>
             <p className="text-text-muted text-xs sm:text-sm mt-0.5">
               Live generation trends, asset breakdown, and predictive marketing health gauges.
@@ -316,12 +321,12 @@ export default function AnalyticsPage() {
                     <Video className="h-4 w-4" />
                   </div>
                 </div>
-                <div className="text-2xl sm:text-3xl font-bold text-white mt-2">
+                <div className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-2">
                   {data.content.reels}
                 </div>
                 <div className="mt-2 flex items-center justify-between text-[11px] text-text-muted">
                   <span>Short-form Video</span>
-                  <span className="text-[#BE32FF] font-semibold">Active</span>
+                  <span className="text-[#BE32FF] font-semibold">{data.content.reels > 0 ? "Active" : "None yet"}</span>
                 </div>
               </CardContent>
             </Card>
@@ -335,7 +340,7 @@ export default function AnalyticsPage() {
                     <ImageIcon className="h-4 w-4" />
                   </div>
                 </div>
-                <div className="text-2xl sm:text-3xl font-bold text-white mt-2">
+                <div className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-2">
                   {data.content.posts}
                 </div>
                 <div className="mt-2 flex items-center justify-between text-[11px] text-text-muted">
@@ -354,7 +359,7 @@ export default function AnalyticsPage() {
                     <Camera className="h-4 w-4" />
                   </div>
                 </div>
-                <div className="text-2xl sm:text-3xl font-bold text-white mt-2">
+                <div className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-2">
                   {data.content.photoshoots}
                 </div>
                 <div className="mt-2 flex items-center justify-between text-[11px] text-text-muted">
@@ -373,7 +378,7 @@ export default function AnalyticsPage() {
                     <Sparkles className="h-4 w-4" />
                   </div>
                 </div>
-                <div className="text-2xl sm:text-3xl font-bold text-white mt-2">
+                <div className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-2">
                   {data.content.images}
                 </div>
                 <div className="mt-2 flex items-center justify-between text-[11px] text-text-muted">
@@ -392,7 +397,7 @@ export default function AnalyticsPage() {
                     <Layers className="h-4 w-4" />
                   </div>
                 </div>
-                <div className="text-2xl sm:text-3xl font-bold text-white mt-2">
+                <div className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white mt-2">
                   {data.content.captions}
                 </div>
                 <div className="mt-2 flex items-center justify-between text-[11px] text-text-muted">
@@ -409,7 +414,7 @@ export default function AnalyticsPage() {
               <CardContent className="p-4 flex items-center justify-between">
                 <div>
                   <p className="text-xs text-text-muted font-medium">Total AI Computations</p>
-                  <div className="text-xl font-bold text-white mt-1">{data.ai_usage.total_generations}</div>
+                  <div className="text-xl font-bold text-slate-900 dark:text-white mt-1">{data.ai_usage.total_generations}</div>
                 </div>
                 <div className="p-2.5 rounded-xl bg-[#BE32FF]/15 text-[#BE32FF] border border-[#BE32FF]/25">
                   <Zap className="h-5 w-5" />
@@ -421,7 +426,7 @@ export default function AnalyticsPage() {
               <CardContent className="p-4 flex items-center justify-between">
                 <div>
                   <p className="text-xs text-text-muted font-medium">Credits Consumed ({range}d)</p>
-                  <div className="text-xl font-bold text-white mt-1">{data.ai_usage.credits_used}</div>
+                  <div className="text-xl font-bold text-slate-900 dark:text-white mt-1">{data.ai_usage.credits_used}</div>
                 </div>
                 <div className="p-2.5 rounded-xl bg-[#A855F7]/15 text-[#A855F7] border border-[#A855F7]/25">
                   <Sparkles className="h-5 w-5" />
@@ -433,7 +438,7 @@ export default function AnalyticsPage() {
               <CardContent className="p-4 flex items-center justify-between">
                 <div>
                   <p className="text-xs text-text-muted font-medium">Catalog Products</p>
-                  <div className="text-xl font-bold text-white mt-1">{data.business.products}</div>
+                  <div className="text-xl font-bold text-slate-900 dark:text-white mt-1">{data.business.products}</div>
                 </div>
                 <div className="p-2.5 rounded-xl bg-[#7C3AED]/15 text-[#7C3AED] border border-[#7C3AED]/25">
                   <Package className="h-5 w-5" />
@@ -445,7 +450,7 @@ export default function AnalyticsPage() {
               <CardContent className="p-4 flex items-center justify-between">
                 <div>
                   <p className="text-xs text-text-muted font-medium">Content Calendars</p>
-                  <div className="text-xl font-bold text-white mt-1">{data.business.calendars}</div>
+                  <div className="text-xl font-bold text-slate-900 dark:text-white mt-1">{data.business.calendars}</div>
                 </div>
                 <div className="p-2.5 rounded-xl bg-[#C084FC]/15 text-[#C084FC] border border-[#C084FC]/25">
                   <CalendarDays className="h-5 w-5" />
@@ -460,7 +465,7 @@ export default function AnalyticsPage() {
             {/* Score Projection Visual Meter */}
             <Card className="projected-ai-growth-card md:col-span-5 lg:col-span-4 border-brand-purple/30 p-5 flex flex-col justify-between">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-bold text-white flex items-center gap-1.5 whitespace-nowrap">
+                <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5 whitespace-nowrap">
                   <Gauge className="w-4 h-4 text-brand-purple shrink-0" />
                   Projected AI Growth
                 </span>
@@ -470,7 +475,7 @@ export default function AnalyticsPage() {
               </div>
 
               <div className="flex items-center justify-center my-3 relative">
-                <div className="w-28 h-28 rounded-full border-4 border-white/10 [.light-theme_&]:border-slate-200 flex items-center justify-center relative">
+                <div className="w-28 h-28 rounded-full border-4 border-slate-200 dark:border-white/10 flex items-center justify-center relative">
                   <div
                     className="absolute inset-0 rounded-full border-4 border-transparent border-t-[#BE32FF] border-r-[#8B5CF6] border-b-[#7C3AED]/50 transition-all duration-1000"
                     style={{
@@ -478,7 +483,7 @@ export default function AnalyticsPage() {
                     }}
                   />
                   <div className="text-center">
-                    <span className="text-3xl font-black text-white">
+                    <span className="text-3xl font-black text-slate-900 dark:text-white">
                       {aiVisual?.forecast.projectedScore ?? Math.min(100, data.marketing_score.score + 24)}
                     </span>
                     <span className="block text-[10px] text-text-muted">/ 100 Target</span>
@@ -497,7 +502,7 @@ export default function AnalyticsPage() {
             {/* 5-Pillar Visual Progress Gauge Breakdown */}
             <Card className="md:col-span-7 lg:col-span-8 bg-surface border-border p-5">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <span className="text-xs font-bold text-white flex items-center gap-1.5">
+                <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                   <Target className="w-4 h-4 text-brand-purple shrink-0" />
                   Core Marketing Pillars Health Breakdown
                 </span>
@@ -516,12 +521,12 @@ export default function AnalyticsPage() {
                   return (
                     <div key={idx} className="p-3 rounded-xl bg-surface-secondary/70 border border-border space-y-1.5">
                       <div className="flex items-center justify-between text-xs">
-                        <span className="font-semibold text-white">{pil.pillar}</span>
+                        <span className="font-semibold text-slate-900 dark:text-white">{pil.pillar}</span>
                         <span className="font-bold tabular-nums" style={{ color: pil.color }}>
                           {pil.score} / {pil.maxScore}
                         </span>
                       </div>
-                      <div className="h-2 bg-white/10 rounded-full overflow-hidden">
+                      <div className="h-2 bg-slate-200 dark:bg-white/10 rounded-full overflow-hidden">
                         <div
                           className="h-full rounded-full transition-all duration-700"
                           style={{ width: `${pct}%`, backgroundColor: pil.color }}
@@ -534,8 +539,10 @@ export default function AnalyticsPage() {
                 {/* Quick Action Navigation */}
                 <div className="p-3 rounded-xl bg-gradient-to-r from-[#7C3AED]/15 via-[#8B5CF6]/10 to-[#BE32FF]/15 border border-[#8B5CF6]/30 flex items-center justify-between">
                   <div>
-                    <span className="text-[11px] font-bold text-white block">Top Velocity Format</span>
-                    <span className="text-xs text-[#C084FC] font-semibold">Short-Form Reels (43 Active)</span>
+                    <span className="text-[11px] font-bold text-slate-900 dark:text-white block">Top Velocity Format</span>
+                    <span className="text-xs text-[#C084FC] font-semibold">
+                      {aiVisual?.forecast.topFormat || (data.content.reels >= data.content.posts ? "Short-Form Reels" : "Visual Social Posts")} ({totalContentCount} Assets)
+                    </span>
                   </div>
                   <Button size="sm" className="h-7 text-xs bg-gradient-to-r from-[#7C3AED] via-[#9333EA] to-[#BE32FF] hover:from-[#8B5CF6] hover:to-[#D946EF] text-white shadow-[0_0_15px_rgba(147,51,234,0.5)] hover:shadow-[0_0_25px_rgba(190,50,255,0.8)] hover:scale-110 hover:-translate-y-0.5 active:scale-95 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] font-medium cursor-pointer animate-pulse hover:animate-none" asChild>
                     <Link href="/create/reel">Launch</Link>
@@ -553,7 +560,7 @@ export default function AnalyticsPage() {
             <Card className="lg:col-span-8 bg-surface border-border">
               <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2">
                 <div>
-                  <CardTitle className="text-white text-base font-semibold flex items-center gap-2">
+                  <CardTitle className="text-slate-900 dark:text-white text-base font-semibold flex items-center gap-2">
                     <BarChart3 className="h-4 w-4 text-brand-purple" />
                     Generation Trend & Velocity Graph
                   </CardTitle>
@@ -605,8 +612,8 @@ export default function AnalyticsPage() {
 
               <CardContent className="pt-4">
                 {mounted && chartData.length > 0 ? (
-                  <div className="h-[290px] w-full">
-                    <ResponsiveContainer width="100%" height="100%">
+                  <div className="h-[290px] w-full min-w-0">
+                    <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={200}>
                       <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                         <defs>
                           <linearGradient id="colorGenerations" x1="0" y1="0" x2="0" y2="1">
@@ -687,7 +694,7 @@ export default function AnalyticsPage() {
             {/* 2. Content Distribution Donut Chart (4 Columns) */}
             <Card className="lg:col-span-4 bg-surface border-border flex flex-col">
               <CardHeader className="pb-2">
-                <CardTitle className="text-white text-base font-semibold flex items-center gap-2">
+                <CardTitle className="text-slate-900 dark:text-white text-base font-semibold flex items-center gap-2">
                   <PieChartIcon className="h-4 w-4 text-brand-purple" />
                   Asset Share Distribution
                 </CardTitle>
@@ -699,8 +706,8 @@ export default function AnalyticsPage() {
               <CardContent className="flex-1 flex flex-col justify-between pt-0">
                 {mounted && contentDistribution.length > 0 ? (
                   <>
-                    <div className="h-[180px] w-full relative flex items-center justify-center">
-                      <ResponsiveContainer width="100%" height="100%">
+                    <div className="h-[180px] w-full min-w-0 relative flex items-center justify-center">
+                      <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={160}>
                         <PieChart>
                           <Pie
                             data={contentDistribution}
@@ -722,7 +729,7 @@ export default function AnalyticsPage() {
 
                       {/* Center Stats overlay */}
                       <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                        <span className="text-2xl font-black text-white leading-none">
+                        <span className="text-2xl font-black text-slate-900 dark:text-white leading-none">
                           {totalContentCount}
                         </span>
                         <span className="text-[10px] text-text-muted uppercase tracking-wider mt-0.5">
@@ -746,7 +753,7 @@ export default function AnalyticsPage() {
                               </span>
                             </div>
                             <div className="flex items-center gap-2 font-medium">
-                              <span className="text-white font-semibold">{item.value}</span>
+                              <span className="text-slate-900 dark:text-white font-semibold">{item.value}</span>
                               <span className="text-text-muted/70 text-[10px] w-8 text-right">{pct}%</span>
                             </div>
                           </div>
@@ -771,7 +778,7 @@ export default function AnalyticsPage() {
             {/* Horizontal / Channel Comparison Bar Chart (5 Columns) */}
             <Card className="lg:col-span-5 bg-surface border-border">
               <CardHeader className="pb-2">
-                <CardTitle className="text-white text-base font-semibold flex items-center gap-2">
+                <CardTitle className="text-slate-900 dark:text-white text-base font-semibold flex items-center gap-2">
                   <BarChart3 className="h-4 w-4 text-brand-purple" />
                   Format Production Comparison
                 </CardTitle>
@@ -782,8 +789,8 @@ export default function AnalyticsPage() {
 
               <CardContent className="pt-2">
                 {mounted && (
-                  <div className="h-[240px] w-full">
-                    <ResponsiveContainer width="100%" height="100%">
+                  <div className="h-[240px] w-full min-w-0">
+                    <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={200}>
                       <BarChart data={channelBarData} layout="vertical" margin={{ top: 5, right: 20, left: 10, bottom: 5 }}>
                         <CartesianGrid strokeDasharray="3 3" stroke={siteDark ? "rgba(255,255,255,0.06)" : "rgba(15,23,42,0.08)"} horizontal={false} />
                         <XAxis type="number" stroke={siteDark ? "#64748B" : "#475569"} fontSize={11} tickLine={false} axisLine={false} />
@@ -818,7 +825,7 @@ export default function AnalyticsPage() {
             <Card className="lg:col-span-7 bg-surface border-border">
               <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2">
                 <div>
-                  <CardTitle className="text-white text-base font-semibold flex items-center gap-2">
+                  <CardTitle className="text-slate-900 dark:text-white text-base font-semibold flex items-center gap-2">
                     <Activity className="h-4 w-4 text-brand-purple" />
                     Daily Output Matrix
                   </CardTitle>
@@ -842,14 +849,25 @@ export default function AnalyticsPage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border/40">
-                      {[...data.activity]
-                        .reverse()
-                        .slice(0, 7)
-                        .map((day) => {
+                      {(() => {
+                        const activeDays = [...data.activity]
+                          .filter((day) => day.posts + day.reels + day.ai_generations > 0)
+                          .reverse()
+                          .slice(0, 10);
+                        if (activeDays.length === 0) {
+                          return (
+                            <tr>
+                              <td colSpan={5} className="py-8 text-center text-text-muted">
+                                No active output recorded in this range yet.
+                              </td>
+                            </tr>
+                          );
+                        }
+                        return activeDays.map((day) => {
                           const totalDay = day.posts + day.reels + day.ai_generations;
                           return (
-                            <tr key={day.date} className="hover:bg-white/[0.02] transition-colors">
-                              <td className="py-2.5 text-white font-medium flex items-center gap-1.5">
+                            <tr key={day.date} className="hover:bg-slate-100/70 dark:hover:bg-white/[0.02] transition-colors">
+                              <td className="py-2.5 text-slate-900 dark:text-white font-medium flex items-center gap-1.5">
                                 <Calendar className="w-3.5 h-3.5 text-text-muted" />
                                 {day.date}
                               </td>
@@ -882,7 +900,7 @@ export default function AnalyticsPage() {
                               </td>
                               <td className="py-2.5 text-right">
                                 <div className="inline-flex items-center gap-2">
-                                  <div className="w-16 bg-white/10 h-1.5 rounded-full overflow-hidden">
+                                  <div className="w-16 bg-slate-200 dark:bg-white/10 h-1.5 rounded-full overflow-hidden">
                                     <div
                                       className="bg-brand-gradient h-full rounded-full"
                                       style={{
@@ -890,12 +908,13 @@ export default function AnalyticsPage() {
                                       }}
                                     />
                                   </div>
-                                  <span className="font-bold text-white tabular-nums">{totalDay}</span>
+                                  <span className="font-bold text-slate-900 dark:text-white tabular-nums">{totalDay}</span>
                                 </div>
                               </td>
                             </tr>
                           );
-                        })}
+                        });
+                      })()}
                     </tbody>
                   </table>
                 </div>

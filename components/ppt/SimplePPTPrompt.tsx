@@ -15,13 +15,17 @@ import {
   Monitor,
   ChevronDown,
   Check,
+  Briefcase,
 } from "lucide-react";
 
 export interface PPTOptionalSettings {
+  presentationType: string;
   theme: string;
   slides: string; // "Auto" | "5" | "8" | "10" | "12" | "15"
   designStyle: string;
   ratio: string;
+  includeSpeakerNotes: boolean;
+  useBrandKit: boolean;
   mediaUrls: string[];
 }
 
@@ -40,6 +44,18 @@ interface SelectOption {
   label: string;
   dotColor?: string;
 }
+
+const PPT_TYPE_OPTIONS: SelectOption[] = [
+  { value: "Auto", label: "Auto Detect" },
+  { value: "Professional / Corporate", label: "Professional / Corporate" },
+  { value: "Education / Academic", label: "Education / Academic" },
+  { value: "Startup Pitch Deck", label: "Startup Pitch Deck" },
+  { value: "Sales & Marketing", label: "Sales & Marketing" },
+  { value: "Training / Workshop", label: "Training / Workshop" },
+  { value: "Product Launch", label: "Product Launch" },
+  { value: "Research / Case Study", label: "Research / Case Study" },
+  { value: "Creative / Portfolio", label: "Creative / Portfolio" },
+];
 
 const THEME_OPTIONS: SelectOption[] = [
   { value: "Auto", label: "Auto", dotColor: "linear-gradient(135deg,#8b5cf6,#ec4899)" },
@@ -245,10 +261,13 @@ export function SimplePPTPrompt({
     const payload: PPTGeneratePayload = {
       topic: cleanPrompt.slice(0, 180),
       description: cleanPrompt,
+      presentation_type: settings.presentationType || "Auto",
       number_of_slides: parsedSlides,
       design_theme: settings.theme,
       layout_style: settings.designStyle,
       aspect_ratio: settings.ratio,
+      include_speaker_notes: settings.includeSpeakerNotes,
+      include_brand_logo: settings.useBrandKit,
       media_urls: settings.mediaUrls,
       llm_provider: "auto",
     };
@@ -279,7 +298,7 @@ export function SimplePPTPrompt({
           maxLength={800}
           value={prompt}
           onChange={(e) => onPromptChange(e.target.value)}
-          placeholder="Describe your presentation... e.g. Create a dark minimal 8-slide investor pitch deck in 16:9 for DhandhaGrow AI marketing platform"
+          placeholder="Describe your presentation... e.g. Create an 8-slide deck on Renewable Energy for college students with real-world examples"
           className="w-full resize-none rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#070b18] px-4 py-3.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-purple-500/40 focus:border-purple-500 transition-all"
         />
       </div>
@@ -307,6 +326,17 @@ export function SimplePPTPrompt({
           ))}
         </div>
       )}
+
+      {/* PPT Type Dropdown */}
+      <div>
+        <CustomSelect
+          label="PPT Type"
+          icon={<Briefcase className="w-3.5 h-3.5 text-purple-400" />}
+          value={settings.presentationType}
+          options={PPT_TYPE_OPTIONS}
+          onChange={(presentationType) => onSettingsChange({ ...settings, presentationType })}
+        />
+      </div>
 
       {/* 4 Custom Styled Optional Dropdowns */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -343,8 +373,8 @@ export function SimplePPTPrompt({
         />
       </div>
 
-      {/* Add Media (Optional) */}
-      <div>
+      {/* Add Media + Speaker Notes Toggle */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <input
           ref={fileInputRef}
           type="file"
@@ -365,6 +395,52 @@ export function SimplePPTPrompt({
           )}
           {uploading ? "Uploading..." : "Add Media (Optional)"}
         </button>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() =>
+              onSettingsChange({
+                ...settings,
+                useBrandKit: !settings.useBrandKit,
+              })
+            }
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-medium transition-colors cursor-pointer ${
+              settings.useBrandKit
+                ? "border-purple-500/50 bg-purple-500/15 text-purple-700 dark:text-purple-200"
+                : "border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.03] text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10"
+            }`}
+          >
+            <span
+              className={`w-2 h-2 rounded-full ${
+                settings.useBrandKit ? "bg-purple-500" : "bg-slate-400"
+              }`}
+            />
+            Brand Kit: {settings.useBrandKit ? "On" : "Off"}
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              onSettingsChange({
+                ...settings,
+                includeSpeakerNotes: !settings.includeSpeakerNotes,
+              })
+            }
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-medium transition-colors cursor-pointer ${
+              settings.includeSpeakerNotes
+                ? "border-purple-500/50 bg-purple-500/15 text-purple-700 dark:text-purple-200"
+                : "border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/[0.03] text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10"
+            }`}
+          >
+            <span
+              className={`w-2 h-2 rounded-full ${
+                settings.includeSpeakerNotes ? "bg-purple-500" : "bg-slate-400"
+              }`}
+            />
+            Speaker Notes: {settings.includeSpeakerNotes ? "On" : "Off"}
+          </button>
+        </div>
       </div>
 
       {/* Primary Generate Button */}

@@ -1,8 +1,8 @@
 "use client";
 
-import { PhotoshootWorkflowContainer } from "@/components/photoshoot/PhotoshootWorkflowContainer";
+import { AIAvatarStudio } from "@/components/photoshoot/AIAvatarStudio";
 
 export default function AIAvatarPhotoshootPage() {
-  return <PhotoshootWorkflowContainer mode="avatar" />;
+  return <AIAvatarStudio />;
 }
 

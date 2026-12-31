@@ -1,9 +1,11 @@
 "use client";
 
 import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { GeneratedContent } from '@/types/content';
+import { usePublishPermission } from '@/hooks/usePublishPermission';
 import { 
   Copy, 
   RefreshCw, 
@@ -32,6 +34,7 @@ interface ContentPreviewProps {
 }
 
 export function ContentPreview({ content, onRegenerate, onSave, isGenerating = false }: ContentPreviewProps) {
+  const { canPublish } = usePublishPermission();
   const [isEditing, setIsEditing] = useState(false);
   const [editedContent, setEditedContent] = useState<GeneratedContent>(content);
   const [copiedAll, setCopiedAll] = useState(false);
@@ -73,8 +76,20 @@ export function ContentPreview({ content, onRegenerate, onSave, isGenerating = f
     setTimeout(() => setNotification(null), 4500);
   };
 
+  const typeLower = (editedContent.type || "").toLowerCase();
+  const isReelScript = typeLower.includes("reel");
+  const isMicroCopy = typeLower.includes("ad copy") || typeLower.includes("punchy");
+
   const handleCopyAll = () => {
-    const textToCopy = `${editedContent.title}\n\n${editedContent.caption}\n\n${(editedContent.hashtags || []).join(' ')}`;
+    let textToCopy = `${editedContent.title}\n\n${editedContent.caption}\n\n${(editedContent.hashtags || []).join(' ')}`;
+    if (isReelScript) {
+      const scenesText = (editedContent.scenes || [])
+        .map((s, i) => `Scene ${s.scene_number || i + 1}${s.duration_seconds ? ` (${s.duration_seconds}s)` : ''}:\nVisual: ${s.visual || ''}\nVoiceover: ${s.voiceover || ''}${s.on_screen_text ? `\nText: ${s.on_screen_text}` : ''}`)
+        .join('\n\n');
+      textToCopy = `${editedContent.title || 'Reel Script'}\n\n0-3s Hook: ${editedContent.hook || ''}\n\n${scenesText}\n\nCTA: ${editedContent.callToAction || ''}`.trim();
+    } else if (isMicroCopy && Array.isArray(editedContent.copy_variants) && editedContent.copy_variants.length > 0) {
+      textToCopy = `${editedContent.title || 'Short & Punchy Copy'}\n\n${editedContent.copy_variants.map(v => `${v.label}: ${v.text}`).join('\n')}`.trim();
+    }
     navigator.clipboard?.writeText(textToCopy);
     setCopiedAll(true);
     showNotification("Full content copied to clipboard!");
@@ -330,6 +345,84 @@ export function ContentPreview({ content, onRegenerate, onSave, isGenerating = f
             </div>
           )}
 
+          {/* Short & Punchy Copy Variants */}
+          {Array.isArray(editedContent.copy_variants) && editedContent.copy_variants.length > 0 && (
+            <div className="space-y-2.5">
+              <h3 className="text-xs font-bold text-text-muted uppercase tracking-wider">
+                Short &amp; Punchy Copy Options
+              </h3>
+              <div className="space-y-2">
+                {editedContent.copy_variants.map((variant, idx) => (
+                  <div
+                    key={idx}
+                    className="rounded-xl border border-border/70 bg-surface-elevated/60 p-3 flex items-start justify-between gap-3"
+                  >
+                    <div className="space-y-0.5 min-w-0">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-brand-pink">
+                        {variant.label}
+                      </span>
+                      <p className="text-sm text-white leading-snug">{variant.text}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard.writeText(variant.text);
+                        showNotification(`Copied ${variant.label}!`, 'success');
+                      }}
+                      className="shrink-0 px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-xs text-slate-200 flex items-center gap-1 cursor-pointer"
+                    >
+                      <Copy className="w-3 h-3" />
+                      <span>Copy</span>
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Reel / Video Script Hook & Scenes */}
+          {(editedContent.hook || (Array.isArray(editedContent.scenes) && editedContent.scenes.length > 0)) && (
+            <div className="space-y-3">
+              {editedContent.hook && (
+                <div className="rounded-xl border-l-4 border-amber-500 bg-amber-500/10 p-3 space-y-1">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-400">
+                    0-3s Thumb-Stopping Hook
+                  </span>
+                  <p className="text-sm font-semibold text-white">&ldquo;{editedContent.hook}&rdquo;</p>
+                </div>
+              )}
+              {Array.isArray(editedContent.scenes) && editedContent.scenes.length > 0 && (
+                <div className="space-y-2">
+                  <h3 className="text-xs font-bold text-text-muted uppercase tracking-wider">
+                    Scene-by-Scene Script ({editedContent.scenes.length} Scenes)
+                  </h3>
+                  <div className="space-y-2">
+                    {editedContent.scenes.map((scene, idx) => (
+                      <div
+                        key={idx}
+                        className="rounded-xl border border-border/70 bg-surface-elevated/60 p-3 space-y-1 text-xs"
+                      >
+                        <div className="flex items-center justify-between text-[10px] font-bold text-brand-purple">
+                          <span>Scene {scene.scene_number || idx + 1}</span>
+                          {scene.duration_seconds && <span>{scene.duration_seconds}s</span>}
+                        </div>
+                        {scene.visual && (
+                          <p className="text-slate-300"><span className="text-text-muted font-medium">Visual:</span> {scene.visual}</p>
+                        )}
+                        {scene.voiceover && (
+                          <p className="text-purple-200"><span className="text-text-muted font-medium">Voiceover:</span> &ldquo;{scene.voiceover}&rdquo;</p>
+                        )}
+                        {scene.on_screen_text && (
+                          <p className="text-emerald-400 font-medium">On-Screen Text: {scene.on_screen_text}</p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Title / Headline */}
           <div className="space-y-2">
             <h3 className="text-xs font-bold text-text-muted uppercase tracking-wider">Headline / Title</h3>
@@ -346,8 +439,10 @@ export function ContentPreview({ content, onRegenerate, onSave, isGenerating = f
             )}
           </div>
 
-          {/* Caption Card */}
-          <div className="space-y-2">
+          {/* Caption Card & Hashtags (hidden for Reel Script & Short Micro-Copy) */}
+          {!isReelScript && !isMicroCopy && (
+            <>
+              <div className="space-y-2">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold text-text-muted uppercase tracking-wider">Social Caption</h3>
               <button
@@ -403,6 +498,8 @@ export function ContentPreview({ content, onRegenerate, onSave, isGenerating = f
               </div>
             )}
           </div>
+            </>
+          )}
 
           {/* AI Suggestions / Recommendations */}
           {editedContent.suggestions && editedContent.suggestions.length > 0 && !isEditing && (
@@ -423,23 +520,14 @@ export function ContentPreview({ content, onRegenerate, onSave, isGenerating = f
           )}
         </CardContent>
 
-        <CardFooter className="bg-surface-elevated/40 border-t border-border/60 p-4 flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
-          <Button 
-            variant="ghost" 
-            onClick={handleRegenerateClick} 
-            disabled={busy}
-            className="text-text-muted hover:text-white hover:bg-surface-secondary text-xs h-10 transition-all font-medium disabled:opacity-50"
-          >
-            <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${(isRegenerating || isGenerating) ? 'animate-spin text-brand-purple' : ''}`} />
-            {isRegenerating || isGenerating ? "Generating Variation..." : "Regenerate Variation"}
-          </Button>
-
-          <div className="flex items-center gap-2.5">
+        <CardFooter className="bg-surface-elevated/40 border-t border-border/60 p-4 flex flex-col items-center gap-2.5">
+          <div className="w-full flex items-center justify-between gap-2.5">
             <Button 
               variant="outline" 
               onClick={() => setShowScheduleModal(true)} 
-              disabled={busy}
-              className="border-border text-slate-200 hover:text-white hover:bg-surface-secondary text-xs h-10 font-medium"
+              disabled={busy || !canPublish}
+              title={!canPublish ? "Draft-Only mode: Ask your Business Owner to enable publishing permission" : undefined}
+              className="border-border text-slate-200 hover:text-white hover:bg-surface-secondary text-xs h-9 px-3.5 font-medium whitespace-nowrap flex-1 sm:flex-initial disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Calendar className="h-3.5 w-3.5 mr-1.5 text-sky-400" />
               <span>Schedule Post</span>
@@ -448,7 +536,7 @@ export function ContentPreview({ content, onRegenerate, onSave, isGenerating = f
             <Button 
               onClick={handleSave} 
               disabled={busy}
-              className="bg-brand-gradient hover:opacity-95 text-white font-semibold text-xs h-10 shadow-md shadow-brand-purple/20 min-w-[125px] transition-all"
+              className="bg-brand-gradient hover:opacity-95 text-white font-semibold text-xs h-9 px-4 shadow-md shadow-brand-purple/20 transition-all whitespace-nowrap flex-1 sm:flex-initial"
             >
               {isSaving ? (
                 <>
@@ -463,13 +551,23 @@ export function ContentPreview({ content, onRegenerate, onSave, isGenerating = f
               )}
             </Button>
           </div>
+
+          <Button 
+            variant="ghost" 
+            onClick={handleRegenerateClick} 
+            disabled={busy}
+            className="text-text-muted hover:text-white hover:bg-surface-secondary text-xs h-8 px-4 transition-all font-medium disabled:opacity-50"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${(isRegenerating || isGenerating) ? 'animate-spin text-brand-purple' : ''}`} />
+            {isRegenerating || isGenerating ? "Generating..." : "Regenerate"}
+          </Button>
         </CardFooter>
       </Card>
 
-      {/* Schedule Post Modal */}
-      {showScheduleModal && (
+      {/* Schedule Post Modal rendered via Portal above Navbar & Sidebar */}
+      {showScheduleModal && typeof document !== "undefined" && createPortal(
         <div 
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 animate-in fade-in duration-200"
+          className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/80 backdrop-blur-md p-4 animate-in fade-in duration-200"
           onClick={(e) => {
             if (e.target === e.currentTarget && !isScheduling) {
               setShowScheduleModal(false);
@@ -484,15 +582,15 @@ export function ContentPreview({ content, onRegenerate, onSave, isGenerating = f
                   <Calendar className="h-5 w-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-white">Schedule AI Post</h3>
-                  <p className="text-xs text-text-muted">Choose when to automatically publish this post.</p>
+                  <h3 className="text-base font-bold text-slate-900 dark:text-white">Schedule AI Post</h3>
+                  <p className="text-xs text-slate-600 dark:text-slate-400">Choose when to automatically publish this post.</p>
                 </div>
               </div>
               <button 
                 type="button" 
                 disabled={isScheduling}
                 onClick={() => setShowScheduleModal(false)}
-                className="text-text-muted hover:text-white p-1 rounded-lg hover:bg-surface-secondary transition-colors"
+                className="text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-surface-secondary transition-colors cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -501,38 +599,53 @@ export function ContentPreview({ content, onRegenerate, onSave, isGenerating = f
             {/* Modal Content */}
             <div className="p-6 space-y-5">
               {/* Post Preview Snippet */}
-              <div className="p-3.5 rounded-xl bg-surface border border-border/70 space-y-1">
+              <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-surface border border-slate-200 dark:border-border/70 space-y-1">
                 <span className="text-[10px] font-bold text-brand-pink uppercase tracking-wider">Post Preview</span>
-                <p className="text-sm font-semibold text-white line-clamp-1">{editedContent.title}</p>
-                <p className="text-xs text-text-muted line-clamp-2">{editedContent.caption}</p>
+                <p className="text-sm font-semibold text-slate-900 dark:text-white line-clamp-1">{editedContent.title}</p>
+                <p className="text-xs text-slate-600 dark:text-slate-300 line-clamp-2">{editedContent.caption}</p>
               </div>
 
               {/* Target Platform */}
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-300">Target Social Platform</label>
-                <div className="grid grid-cols-4 gap-2">
-                  {['Instagram', 'Facebook', 'LinkedIn', 'YouTube'].map((plat) => (
-                    <button
-                      key={plat}
-                      type="button"
-                      onClick={() => setSchedulePlatform(plat)}
-                      className={`py-2 px-2 rounded-xl text-xs font-semibold border transition-all text-center ${
-                        schedulePlatform.toLowerCase() === plat.toLowerCase()
-                          ? 'bg-brand-purple/20 border-brand-purple text-white shadow-sm'
-                          : 'bg-surface border-border text-text-muted hover:text-white hover:border-border/80'
-                      }`}
-                    >
-                      {plat}
-                    </button>
-                  ))}
+                <label className="text-xs font-semibold text-slate-700 dark:text-slate-200">Target Social Platform</label>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {[
+                    { name: 'Instagram', enabled: true },
+                    { name: 'Facebook', enabled: true },
+                    { name: 'LinkedIn', enabled: false },
+                    { name: 'YouTube', enabled: false },
+                  ].map(({ name: plat, enabled }) => {
+                    const isSelected = enabled && schedulePlatform.toLowerCase() === plat.toLowerCase();
+                    return (
+                      <button
+                        key={plat}
+                        type="button"
+                        disabled={!enabled}
+                        aria-disabled={!enabled}
+                        onClick={() => {
+                          if (enabled) setSchedulePlatform(plat);
+                        }}
+                        title={enabled ? `Schedule to ${plat}` : `${plat} coming soon`}
+                        className={`py-2 px-2 rounded-xl text-xs font-semibold border transition-all text-center flex items-center justify-center gap-1 ${
+                          !enabled
+                            ? 'bg-slate-100 dark:bg-white/[0.03] border-slate-200 dark:border-white/10 text-slate-400 dark:text-slate-500 opacity-60 cursor-not-allowed'
+                            : isSelected
+                              ? 'bg-purple-600/15 dark:bg-brand-purple/25 border-purple-600 dark:border-brand-purple text-purple-700 dark:text-white shadow-sm cursor-pointer'
+                              : 'bg-white dark:bg-surface border-slate-300 dark:border-border text-slate-700 dark:text-slate-200 hover:border-purple-500 hover:text-purple-700 dark:hover:text-white cursor-pointer'
+                        }`}
+                      >
+                        <span>{plat}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
               {/* Date & Time Selection */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-sky-400" />
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                    <Calendar className="w-3.5 h-3.5 text-sky-500 dark:text-sky-400" />
                     <span>Publish Date</span>
                   </label>
                   <input
@@ -540,39 +653,39 @@ export function ContentPreview({ content, onRegenerate, onSave, isGenerating = f
                     min={new Date().toISOString().split('T')[0]}
                     value={scheduleDate}
                     onChange={(e) => setScheduleDate(e.target.value)}
-                    className="w-full h-10 px-3 rounded-xl border border-border bg-surface text-white text-xs font-medium focus:outline-none focus:ring-2 focus:ring-sky-500/40"
+                    className="w-full h-10 px-3 rounded-xl border border-slate-300 dark:border-border bg-white dark:bg-surface text-slate-900 dark:text-white text-xs font-medium focus:outline-none focus:ring-2 focus:ring-sky-500/40"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-slate-300 flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-brand-purple" />
+                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5 text-purple-600 dark:text-brand-purple" />
                     <span>Publish Time</span>
                   </label>
                   <input
                     type="time"
                     value={scheduleTime}
                     onChange={(e) => setScheduleTime(e.target.value)}
-                    className="w-full h-10 px-3 rounded-xl border border-border bg-surface text-white text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand-purple/40"
+                    className="w-full h-10 px-3 rounded-xl border border-slate-300 dark:border-border bg-white dark:bg-surface text-slate-900 dark:text-white text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand-purple/40"
                   />
                 </div>
               </div>
 
               {/* Recommended Timing Info */}
-              <div className="flex items-center gap-2 p-3 rounded-xl bg-sky-500/5 border border-sky-500/20 text-xs text-sky-300">
-                <Sparkles className="w-4 h-4 text-sky-400 shrink-0" />
+              <div className="flex items-center gap-2 p-3 rounded-xl bg-sky-50 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-500/25 text-xs text-sky-700 dark:text-sky-300 font-medium">
+                <Sparkles className="w-4 h-4 text-sky-500 dark:text-sky-400 shrink-0" />
                 <span>Peak engagement window: 10:00 AM – 1:00 PM for {schedulePlatform}.</span>
               </div>
             </div>
 
             {/* Modal Footer */}
-            <div className="p-4 bg-surface/80 border-t border-border/60 flex items-center justify-end gap-2.5">
+            <div className="p-4 bg-slate-50 dark:bg-surface/80 border-t border-slate-200 dark:border-border/60 flex items-center justify-end gap-2.5">
               <Button
                 variant="outline"
                 type="button"
                 disabled={isScheduling}
                 onClick={() => setShowScheduleModal(false)}
-                className="border-border text-slate-300 hover:text-white h-9 text-xs"
+                className="border-slate-300 dark:border-border text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white h-9 text-xs font-medium cursor-pointer"
               >
                 Cancel
               </Button>
@@ -596,7 +709,8 @@ export function ContentPreview({ content, onRegenerate, onSave, isGenerating = f
               </Button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </>
   );

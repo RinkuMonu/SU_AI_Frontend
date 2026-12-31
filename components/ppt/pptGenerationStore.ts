@@ -21,6 +21,7 @@ export interface PPTSlidePreviewItem {
   subtitle?: string;
   image_url: string;
   speaker_notes?: string;
+  content?: Record<string, any>;
 }
 
 export interface PPTGenerationResponse {
@@ -28,12 +29,18 @@ export interface PPTGenerationResponse {
   filename: string;
   created_at: string;
   llm_provider?: string;
+  llm_model?: string;
+  llm_notice?: string | null;
   model_name?: string;
   download_url?: string;
+  pdf_url?: string;
   preview_url?: string;
+  request?: Record<string, any>;
   context?: {
     deck_title?: string;
+    deck_subtitle?: string;
     subtitle?: string;
+    summary?: string;
     slides?: any[];
   };
   previews: PPTSlidePreviewItem[];
@@ -42,10 +49,18 @@ export interface PPTGenerationResponse {
 export interface PPTGeneratePayload {
   topic: string;
   description?: string;
+  presentation_type?: string;
+  category?: string;
+  tone?: string;
+  cta_text?: string;
+  include_cta?: boolean;
+  brand_name?: string;
   number_of_slides?: number | null;
   design_theme?: string;
   layout_style?: string;
   aspect_ratio?: string;
+  include_speaker_notes?: boolean;
+  include_brand_logo?: boolean;
   media_urls?: string[];
   llm_provider?: "auto" | "openai" | "groq";
 }
@@ -196,6 +211,36 @@ export const pptGenerationStore = {
       };
       notify();
     }
+  },
+
+  async rebuildPresentation(
+    presentationId: string,
+    request: Record<string, any>,
+    context: Record<string, any>
+  ): Promise<PPTGenerationResponse> {
+    const res = await api.post<PPTGenerationResponse>(
+      `/api/v1/ppt/${encodeURIComponent(presentationId)}/rebuild`,
+      { request, context },
+      { timeout: 120000 }
+    );
+    const cacheBust = Date.now();
+    const updated: PPTGenerationResponse = {
+      ...res.data,
+      previews: (res.data.previews || []).map((p) => ({
+        ...p,
+        image_url: p.image_url
+          ? `${p.image_url}${p.image_url.includes("?") ? "&" : "?"}t=${cacheBust}`
+          : p.image_url,
+      })),
+    };
+    state = {
+      ...state,
+      status: "result",
+      result: updated,
+      error: null,
+    };
+    notify();
+    return updated;
   },
 
   clearError() {

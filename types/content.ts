@@ -17,6 +17,15 @@ export interface GeneratedContent {
   caption: string;
   hashtags: string[];
   suggestions: string[];
+  copy_variants?: Array<{ label: string; text: string }>;
+  hook?: string;
+  scenes?: Array<{
+    scene_number?: number;
+    duration_seconds?: number;
+    visual?: string;
+    voiceover?: string;
+    on_screen_text?: string;
+  }>;
   
   status: 'Draft' | 'Scheduled' | 'Published';
   scheduledAt?: string;

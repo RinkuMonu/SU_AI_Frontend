@@ -31,7 +31,7 @@ export default function PreviewWebsite() {
   useEffect(() => {
     async function fetchSite() {
       try {
-        const data = await websiteBuilderService.getSite(siteId);
+        const data = await websiteBuilderService.getPublicSite(siteId);
         setSiteData(data);
       } catch (e: any) {
         console.error("Failed to load site preview", e);

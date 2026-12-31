@@ -16,10 +16,13 @@ type ActiveTab = "create" | "my-ppts";
 const INPUTS_STORAGE_KEY = "create_ppt_inputs_v1";
 
 const DEFAULT_SETTINGS: PPTOptionalSettings = {
+  presentationType: "Auto",
   theme: "Auto",
   slides: "Auto",
   designStyle: "Auto",
   ratio: "Auto",
+  includeSpeakerNotes: false,
+  useBrandKit: false,
   mediaUrls: [],
 };
 
@@ -211,7 +214,7 @@ export default function PPTMakerPage() {
                       Creating your presentation...
                     </p>
                     <p className="relative z-10 text-xs text-slate-400 mt-1.5">
-                      {genState.progress}% complete · Extracting structure &amp; building slides
+                      {genState.progress}% complete · Extracting structure, generating visuals &amp; building slides
                     </p>
                     <div className="relative z-10 w-full max-w-sm mt-6 h-2 rounded-full bg-white/10 overflow-hidden">
                       <div
