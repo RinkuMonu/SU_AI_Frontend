@@ -1956,8 +1956,8 @@ export default function WebsiteBuilderPage() {
         saveStateToStorage(data.sessionId, initialCtx, initialMsgs, null);
         return data;
       }
-    } catch (e) {
-      console.error("Backend startSession error, using fallback", e);
+    } catch (e: any) {
+      console.warn("Backend startSession unavailable, using local fallback:", e?.message || e);
       const localId = "local-" + Date.now();
       setSessionId(localId);
       const initialCtx: BusinessContext = { onboardingStep: "step1_category_products" };

@@ -140,7 +140,11 @@ export interface SiteDetailsResponse {
 export const websiteBuilderService = {
   startSession: async (language: string): Promise<WebsiteSession> => {
     try {
-      const response = await api.post("/api/v1/website-builder/session", { language });
+      const response = await api.post(
+        "/api/v1/website-builder/session",
+        { language },
+        { timeout: 60000 }
+      );
       return response.data;
     } catch (error) {
       throw error;
@@ -169,10 +173,14 @@ export const websiteBuilderService = {
     data?: any
   ): Promise<FrontendMessageResponse> => {
     try {
-      const response = await api.post(`/api/v1/website-builder/session/${sessionId}/message`, {
-        message,
-        data,
-      });
+      const response = await api.post(
+        `/api/v1/website-builder/session/${sessionId}/message`,
+        {
+          message,
+          data,
+        },
+        { timeout: 180000 }
+      );
       return response.data;
     } catch (error) {
       throw error;
@@ -184,9 +192,13 @@ export const websiteBuilderService = {
     instructions: string
   ): Promise<{ generatedSiteData: GeneratedSiteData }> => {
     try {
-      const response = await api.post(`/api/v1/website-builder/site/${siteId}/revise`, {
-        instructions,
-      });
+      const response = await api.post(
+        `/api/v1/website-builder/site/${siteId}/revise`,
+        {
+          instructions,
+        },
+        { timeout: 180000 }
+      );
       return response.data;
     } catch (error) {
       throw error;
@@ -248,10 +260,14 @@ export const websiteBuilderService = {
     currentState: any
   ): Promise<EditWebsiteResponse> => {
     try {
-      const response = await api.post(`/api/v1/website-builder/session/${sessionId}/edit`, {
-        user_instruction: userInstruction,
-        current_state: currentState,
-      });
+      const response = await api.post(
+        `/api/v1/website-builder/session/${sessionId}/edit`,
+        {
+          user_instruction: userInstruction,
+          current_state: currentState,
+        },
+        { timeout: 180000 }
+      );
       return response.data;
     } catch (error) {
       throw error;
@@ -281,7 +297,11 @@ export const websiteBuilderService = {
 
   exportPdf: async (sessionId: string): Promise<ExportWebsiteResponse> => {
     try {
-      const response = await api.post(`/api/v1/website-builder/session/${sessionId}/export/pdf`);
+      const response = await api.post(
+        `/api/v1/website-builder/session/${sessionId}/export/pdf`,
+        undefined,
+        { timeout: 180000 }
+      );
       return response.data;
     } catch (error) {
       throw error;
@@ -290,7 +310,11 @@ export const websiteBuilderService = {
 
   exportZip: async (sessionId: string): Promise<ExportWebsiteResponse> => {
     try {
-      const response = await api.post(`/api/v1/website-builder/session/${sessionId}/export/zip`);
+      const response = await api.post(
+        `/api/v1/website-builder/session/${sessionId}/export/zip`,
+        undefined,
+        { timeout: 180000 }
+      );
       return response.data;
     } catch (error) {
       throw error;
