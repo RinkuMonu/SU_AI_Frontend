@@ -32,7 +32,7 @@ export const getBaseUrl = () => {
 
 const api = axios.create({
   baseURL: getBaseUrl(),
-  timeout: 180000,
+  timeout: 30000,
   withCredentials: true,
   headers: {
     "Content-Type": "application/json",
@@ -250,8 +250,13 @@ api.interceptors.response.use(
     }
 
     // Handle transient network errors: if direct backend URL failed (e.g. uvicorn reload or socket reset), retry once
+    // Do NOT retry request timeouts (ECONNABORTED) so they don't hang twice.
     const rawConfig = error.config as any;
+    const isTimeout =
+      error.code === "ECONNABORTED" ||
+      (typeof error.message === "string" && error.message.toLowerCase().includes("timeout"));
     if (
+      !isTimeout &&
       (!error.response || error.code === "ERR_NETWORK" || error.message === "Network Error") &&
       rawConfig &&
       !rawConfig._retry
