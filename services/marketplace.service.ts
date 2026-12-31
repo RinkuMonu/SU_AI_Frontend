@@ -373,7 +373,7 @@ export const marketplaceService = {
     return res.data;
   },
 
-  respondToHiringRequest: async (requestId: string, action: 'accept' | 'reject', note?: string): Promise<{ success: boolean; message: string; hiring_request?: HiringRequest }> => {
+  respondToHiringRequest: async (requestId: string, action: 'accept' | 'reject' | 'cancel', note?: string): Promise<{ success: boolean; message: string; hiring_request?: HiringRequest }> => {
     const res = await api.put(`/api/v1/marketplace/hiring/${requestId}/respond`, { action, note });
     return res.data;
   },
@@ -567,7 +567,20 @@ export const marketplaceService = {
   adminReleasePayoutToWallet: async (requestId: string, notes?: string): Promise<{ success: boolean; message: string; credited_amount?: number; wallet_balance?: number; transaction_id?: string }> => {
     const res = await api.post(`/api/v1/marketplace/admin/hiring-requests/${requestId}/release-payout-to-wallet${notes ? `?notes=${encodeURIComponent(notes)}` : ''}`);
     return res.data;
-  }
+  },
+
+  createCollaborationReview: async (collabId: string, rating: number, reviewText: string): Promise<{ success: boolean; message: string; data: any }> => {
+    const res = await api.post(`/api/v1/marketplace/collaborations/${collabId}/reviews`, {
+      rating,
+      review_text: reviewText,
+    });
+    return res.data;
+  },
+
+  getInfluencerReviews: async (influencerId: string): Promise<{ success: boolean; data: any }> => {
+    const res = await api.get(`/api/v1/marketplace/influencers/${influencerId}/reviews`);
+    return res.data;
+  },
 };
 
 export default marketplaceService;
