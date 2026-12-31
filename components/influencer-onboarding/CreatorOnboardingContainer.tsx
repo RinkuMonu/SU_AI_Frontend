@@ -269,10 +269,10 @@ export const CreatorOnboardingContainer: React.FC = () => {
 
   if (isAuthLoading || isInitializing) {
     return (
-      <div className="portal-shell portal-onboarding min-h-screen bg-[#071023] flex items-center justify-center text-white">
+      <div className="portal-shell portal-onboarding min-h-screen bg-slate-50 dark:bg-[#071023] flex items-center justify-center text-slate-900 dark:text-white">
         <div className="flex flex-col items-center gap-3">
           <Loader2 className="w-8 h-8 animate-spin text-[#BE32FF]" />
-          <p className="text-xs text-slate-400 font-medium">
+          <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
             Loading Creator Onboarding...
           </p>
         </div>
@@ -283,7 +283,7 @@ export const CreatorOnboardingContainer: React.FC = () => {
   return (
     <div
       ref={containerRef}
-      className="portal-shell portal-onboarding min-h-screen relative overflow-x-clip bg-[#071023] text-white flex flex-col justify-between selection:bg-[#BE32FF] selection:text-white"
+      className="portal-shell portal-onboarding min-h-screen relative overflow-x-clip bg-slate-50 dark:bg-[#071023] text-slate-900 dark:text-white flex flex-col justify-between selection:bg-[#BE32FF] selection:text-white"
     >
       {currentStep === 1 ? (
         <>
@@ -293,12 +293,12 @@ export const CreatorOnboardingContainer: React.FC = () => {
               src="/images/creator-onboarding-studio.jpg"
               alt=""
               aria-hidden="true"
-              className="h-full w-full object-cover object-[75%_center] sm:object-right opacity-90"
+              className="h-full w-full object-cover object-[75%_center] sm:object-right opacity-25 dark:opacity-90"
             />
-            {/* Seamless midnight-navy gradient blend on the left & top/bottom */}
-            <div className="absolute inset-0 bg-[#071023]/70 sm:bg-transparent" />
-            <div className="absolute inset-0 bg-gradient-to-r from-[#071023] via-[#071023]/90 via-[44%] to-transparent" />
-            <div className="absolute inset-0 bg-gradient-to-b from-[#071023]/75 via-transparent to-[#071023]/70" />
+            {/* Seamless gradient blend on the left & top/bottom for both light & dark modes */}
+            <div className="absolute inset-0 bg-slate-50/75 dark:bg-[#071023]/70 sm:bg-transparent sm:dark:bg-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-r from-slate-50 via-slate-50/92 via-[46%] to-slate-50/15 dark:from-[#071023] dark:via-[#071023]/90 dark:via-[44%] dark:to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-b from-slate-50/80 via-transparent to-slate-50/75 dark:from-[#071023]/75 dark:via-transparent dark:to-[#071023]/70" />
           </div>
         </>
       ) : (

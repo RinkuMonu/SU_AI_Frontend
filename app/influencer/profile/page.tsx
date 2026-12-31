@@ -514,10 +514,10 @@ export default function InfluencerProfilePage() {
   return (
     <div className="max-w-4xl mx-auto space-y-6 animate-in fade-in duration-300">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-white/10 gap-3">
-        <div>
+        <div className="min-w-0 flex-1">
           <h1 className="text-xl sm:text-2xl font-medium text-white tracking-tight flex items-center gap-2">
-            <User className="w-6 h-6 text-[#be32ff]" />
-            Creator Media Kit &amp; Profile
+            <User className="w-6 h-6 text-[#be32ff] shrink-0" />
+            <span>Creator Media Kit &amp; Profile</span>
           </h1>
           <p className="text-xs sm:text-sm text-neutral-400 mt-1">
             Keep your media kit up to date. Verified brands look at these details before sending paid deals.
@@ -526,11 +526,11 @@ export default function InfluencerProfilePage() {
 
         <Link
           href="/influencer/social-accounts"
-          className="h-10 px-4 rounded-xl bg-white/5 hover:bg-white/10 text-neutral-200 hover:text-white border border-white/10 text-xs font-medium inline-flex items-center gap-1.5 transition-all self-start sm:self-auto cursor-pointer"
+          className="h-10 px-4 rounded-xl bg-white/5 hover:bg-white/10 text-neutral-200 hover:text-white border border-white/10 text-xs font-medium inline-flex items-center gap-1.5 transition-all self-start sm:self-auto cursor-pointer !whitespace-nowrap shrink-0 w-fit"
         >
-          <ShieldCheck className="w-4 h-4 text-emerald-400" />
-          <span>Social Accounts &amp; OAuth</span>
-          <ArrowUpRight className="w-3.5 h-3.5" />
+          <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+          <span className="!whitespace-nowrap">Social Accounts &amp; OAuth</span>
+          <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
         </Link>
       </div>
 

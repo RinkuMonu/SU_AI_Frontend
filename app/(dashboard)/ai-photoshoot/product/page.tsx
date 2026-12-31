@@ -1,8 +1,8 @@
 "use client";
 
-import { PhotoshootWorkflowContainer } from "@/components/photoshoot/PhotoshootWorkflowContainer";
+import { VirtualTryOnStudio } from "@/components/photoshoot/VirtualTryOnStudio";
 
-export default function AIProductPhotographyPage() {
-  return <PhotoshootWorkflowContainer mode="product" />;
+export default function VirtualTryOnPage() {
+  return <VirtualTryOnStudio />;
 }
 

@@ -13,6 +13,7 @@ import {
   X,
   ChevronLeft,
   ChevronRight,
+  FileText,
 } from "lucide-react";
 
 interface PresentationSummary {
@@ -166,8 +167,9 @@ export function MyPPTsTab({ onCreateNew, refreshTrigger = 0 }: MyPPTsTabProps) {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {items.map((item) => {
+            const cacheTag = encodeURIComponent(item.created_at || "");
             const firstSlideImg = resolvePPTUrl(
-              `/api/v1/ppt/${encodeURIComponent(item.presentation_id)}/slides/1.png`
+              `/api/v1/ppt/${encodeURIComponent(item.presentation_id)}/slides/1.png${cacheTag ? `?t=${cacheTag}` : ""}`
             );
             const downloadHref = resolvePPTUrl(item.download_url);
 
@@ -259,17 +261,17 @@ export function MyPPTsTab({ onCreateNew, refreshTrigger = 0 }: MyPPTsTabProps) {
           onClick={() => setPreviewDeck(null)}
         >
           <div
-            className="relative w-full max-w-2xl rounded-3xl bg-[#0d1123] border border-white/15 overflow-hidden shadow-2xl"
+            className="relative w-full max-w-2xl rounded-3xl bg-white dark:bg-[#0d1123] border border-slate-200 dark:border-white/15 overflow-hidden shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between px-4 py-3 border-b border-white/10">
-              <p className="text-sm font-semibold text-white truncate pr-4">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-white/10">
+              <p className="text-sm font-semibold text-slate-900 dark:text-white truncate pr-4">
                 {previewDeck.context?.deck_title || previewDeck.filename}
               </p>
               <button
                 type="button"
                 onClick={() => setPreviewDeck(null)}
-                className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 cursor-pointer"
+                className="p-1 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -278,7 +280,11 @@ export function MyPPTsTab({ onCreateNew, refreshTrigger = 0 }: MyPPTsTabProps) {
             <div className="relative aspect-video bg-black flex items-center justify-center">
               {previewDeck.previews?.[previewSlideIdx]?.image_url && (
                 <img
-                  src={resolvePPTUrl(previewDeck.previews[previewSlideIdx].image_url)}
+                  src={resolvePPTUrl(
+                    `${previewDeck.previews[previewSlideIdx].image_url}${
+                      previewDeck.previews[previewSlideIdx].image_url.includes("?") ? "&" : "?"
+                    }t=${encodeURIComponent(previewDeck.created_at || "")}`
+                  )}
                   alt={`Slide ${previewSlideIdx + 1}`}
                   className="w-full h-full object-contain"
                 />
@@ -312,7 +318,21 @@ export function MyPPTsTab({ onCreateNew, refreshTrigger = 0 }: MyPPTsTabProps) {
               )}
             </div>
 
-            <div className="p-3 flex items-center justify-end gap-2 border-t border-white/10">
+            <div className="p-3 flex items-center justify-end gap-2 border-t border-slate-200 dark:border-white/10">
+              <a
+                href={resolvePPTUrl(
+                  `/api/v1/ppt/${encodeURIComponent(
+                    previewDeck.presentation_id
+                  )}/download?format=pdf`
+                )}
+                download={(previewDeck.filename || "presentation.pptx").replace(/\.pptx$/i, ".pdf")}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-purple-500/35 bg-purple-500/10 text-purple-700 dark:text-purple-200 text-xs font-semibold hover:bg-purple-500/20"
+              >
+                <FileText className="w-3.5 h-3.5" />
+                Download PDF
+              </a>
               <a
                 href={resolvePPTUrl(
                   previewDeck.download_url ||

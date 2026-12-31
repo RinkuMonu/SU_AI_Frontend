@@ -407,12 +407,12 @@ export default function PhotoshootPage() {
             transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
             className="lg:col-span-6 flex flex-col items-center lg:items-start text-center lg:text-left"
           >
-            <div className="inline-flex flex-wrap items-center justify-center gap-2 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-purple-50 dark:bg-white/5 border border-purple-200 dark:border-purple-500/20 mb-5 backdrop-blur-md shadow-sm dark:shadow-lg dark:shadow-purple-950/20 max-w-full">
+            <div className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 rounded-full bg-purple-50 dark:bg-white/5 border border-purple-200 dark:border-purple-500/20 mb-5 backdrop-blur-md shadow-sm dark:shadow-lg dark:shadow-purple-950/20 max-w-full">
               <Sparkles className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
-              <span className="text-[11px] font-bold tracking-wider uppercase text-slate-800 dark:text-slate-200">
+              <span className="text-[10px] sm:text-[11px] font-bold tracking-wider uppercase text-slate-800 dark:text-slate-200 truncate">
                 AI Photoshoot Studio • Virtual Model Photography
               </span>
-              <span className="bg-purple-100 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 text-[10px] font-black uppercase px-2 py-0.5 rounded-full border border-purple-200 dark:border-purple-500/30 shrink-0">
+              <span className="hidden sm:inline-flex bg-purple-100 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 text-[10px] font-black uppercase px-2 py-0.5 rounded-full border border-purple-200 dark:border-purple-500/30 shrink-0">
                 v2.0 Active
               </span>
             </div>

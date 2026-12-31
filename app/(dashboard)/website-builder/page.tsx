@@ -36,7 +36,8 @@ import {
   Smartphone,
   MessageSquare,
   X,
-  Type
+  Type,
+  History
 } from "lucide-react";
 import {
   websiteBuilderService,
@@ -1735,6 +1736,78 @@ export default function WebsiteBuilderPage() {
   const [showVersionDropdown, setShowVersionDropdown] = useState(false);
   const [exportLoading, setExportLoading] = useState<"pdf" | "zip" | null>(null);
 
+  // Saved Websites History Modal State
+  const [showHistoryModal, setShowHistoryModal] = useState(false);
+  const [isRefreshingHistory, setIsRefreshingHistory] = useState(false);
+  const [siteHistory, setSiteHistory] = useState<
+    {
+      id: string;
+      session_id: string;
+      business_name: string;
+      business_category: string;
+      template_id: string;
+      status: string;
+      pages_count: number;
+      created_at: string;
+    }[]
+  >([]);
+
+  const loadSiteHistory = useCallback(async (showSpinner = false) => {
+    if (showSpinner) setIsRefreshingHistory(true);
+    const start = Date.now();
+    try {
+      const res = await websiteBuilderService.getHistory();
+      if (res.success && Array.isArray(res.items)) {
+        setSiteHistory(res.items);
+      }
+    } catch (_) {
+    } finally {
+      if (showSpinner) {
+        const elapsed = Date.now() - start;
+        if (elapsed < 450) {
+          await new Promise((r) => setTimeout(r, 450 - elapsed));
+        }
+        setIsRefreshingHistory(false);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadSiteHistory(false);
+  }, [loadSiteHistory]);
+
+  const handleOpenHistorySite = async (item: { id: string; session_id: string }) => {
+    try {
+      setLoading(true);
+      const siteData = await websiteBuilderService.getSite(item.id);
+      if (siteData && Array.isArray(siteData.pages) && siteData.pages.length > 0) {
+        setSiteId(item.id);
+        if (item.session_id) setSessionId(item.session_id);
+        setGeneratedSiteData(siteData);
+        setIsFinalized((item as any).status === "finalized");
+        setShowHistoryModal(false);
+        setActiveMobileView("preview");
+      }
+    } catch (e) {
+      console.error("Failed to open site from history", e);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDeleteHistorySite = async (targetSiteId: string) => {
+    try {
+      await websiteBuilderService.deleteSite(targetSiteId);
+      setSiteHistory((prev) => prev.filter((s) => s.id !== targetSiteId));
+      if (siteId === targetSiteId) {
+        setSiteId(null);
+        setGeneratedSiteData(null);
+      }
+    } catch (e) {
+      console.error("Failed to delete website from history", e);
+    }
+  };
+
   const endRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
@@ -3228,11 +3301,14 @@ Shall I generate your custom website draft now?`;
         await websiteBuilderService.finalizeWebsite(sessionId);
       }
       setIsFinalized(true);
+      void loadSiteHistory(false);
       setCreditDeductionToast("🎉 Website Finalized! All sections locked and ready for export.");
       window.dispatchEvent(new Event("credit-update"));
       setTimeout(() => setCreditDeductionToast(null), 5000);
-    } catch (e) {
-      setIsFinalized(true);
+    } catch (e: any) {
+      const msg = e?.response?.data?.detail || "Could not finalize website. Please try again.";
+      setCreditDeductionToast(`⚠️ ${msg}`);
+      setTimeout(() => setCreditDeductionToast(null), 5000);
     } finally {
       setLoading(false);
     }
@@ -3360,6 +3436,23 @@ Shall I generate your custom website draft now?`;
               <span>Preview</span>
               {generatedSiteData && (
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setShowHistoryModal(true);
+                void loadSiteHistory(true);
+              }}
+              title="View generated websites history"
+              className="text-xs px-2 sm:px-2.5 py-1 sm:py-1.5 bg-white/10 hover:bg-white/20 rounded-md text-purple-200 transition-all duration-300 cursor-pointer flex items-center gap-1 whitespace-nowrap"
+            >
+              <History className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">History</span>
+              {siteHistory.length > 0 && (
+                <span className="px-1.5 py-0.2 rounded-full bg-purple-600/40 text-[10px] text-white">
+                  {siteHistory.length}
+                </span>
               )}
             </button>
             <button
@@ -3631,15 +3724,15 @@ Shall I generate your custom website draft now?`;
               <MessageSquare className="w-3.5 h-3.5" />
               <span>Chat & AI</span>
             </button>
-            <span className="text-[11px] sm:text-xs px-2 sm:px-2.5 py-1 bg-teal-500/10 border border-teal-500/30 text-teal-300 rounded-lg font-bold flex items-center gap-1 shrink-0">
-              <Zap className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-teal-400 shrink-0" />
+            <span className="text-[11px] sm:text-xs px-2 sm:px-2.5 py-1 bg-teal-50 border border-teal-300 text-teal-800 dark:bg-teal-500/10 dark:border-teal-500/30 dark:text-teal-300 rounded-lg font-bold flex items-center gap-1 shrink-0">
+              <Zap className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-teal-600 dark:text-teal-400 shrink-0" />
               <span className="hidden xl:inline">10 Credits / Generation</span>
               <span className="xl:hidden">10 Credits</span>
             </span>
 
             {isFinalized && (
-              <span className="text-[11px] sm:text-xs px-2 sm:px-2.5 py-1 bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 rounded-lg font-bold flex items-center gap-1 shrink-0">
-                <Lock className="w-3 h-3 text-emerald-400" />
+              <span className="text-[11px] sm:text-xs px-2 sm:px-2.5 py-1 bg-emerald-50 border border-emerald-300 text-emerald-800 dark:bg-emerald-500/10 dark:border-emerald-500/30 dark:text-emerald-300 rounded-lg font-bold flex items-center gap-1 shrink-0">
+                <Lock className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                 <span>Finalized</span>
               </span>
             )}
@@ -4093,6 +4186,112 @@ Shall I generate your custom website draft now?`;
           )}
         </div>
       </div>
+      {/* WEBSITE HISTORY MODAL */}
+      {showHistoryModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setShowHistoryModal(false);
+          }}
+        >
+          <div className="w-full max-w-3xl bg-[#111827] border border-white/15 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[82vh]">
+            <div className="p-4 sm:p-5 border-b border-white/10 flex items-center justify-between bg-[#0B0F19]">
+              <div className="flex items-center gap-2.5">
+                <History className="w-5 h-5 text-purple-400" />
+                <div>
+                  <h3 className="text-sm sm:text-base font-semibold text-white">
+                    Website History ({siteHistory.length})
+                  </h3>
+                  <p className="text-xs text-gray-400">Open, preview, or delete your generated websites</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={isRefreshingHistory}
+                  onClick={() => void loadSiteHistory(true)}
+                  className="px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 active:scale-95 border border-white/10 text-xs text-gray-200 flex items-center gap-1.5 cursor-pointer transition-all disabled:opacity-70"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${isRefreshingHistory ? "animate-spin text-purple-300" : ""}`} />
+                  <span>{isRefreshingHistory ? "Refreshing..." : "Refresh"}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowHistoryModal(false)}
+                  className="w-8 h-8 rounded-full hover:bg-white/10 text-gray-400 hover:text-white flex items-center justify-center cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+
+            <div className="p-4 sm:p-5 overflow-y-auto space-y-3">
+              {siteHistory.length === 0 ? (
+                <div className="py-12 text-center text-gray-400 space-y-2">
+                  <Globe className="w-10 h-10 mx-auto text-purple-400/50" />
+                  <p className="text-sm text-gray-300">No websites generated yet</p>
+                  <p className="text-xs text-gray-500">Create your first website in the chat to see it here.</p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {siteHistory.map((item) => (
+                    <div
+                      key={item.id}
+                      className={`p-4 rounded-xl border transition-all bg-[#0B0F19] flex flex-col justify-between gap-3 ${
+                        siteId === item.id ? "border-purple-500/60" : "border-white/10 hover:border-purple-500/35"
+                      }`}
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <h4 className="text-sm font-semibold text-white truncate">{item.business_name}</h4>
+                          <span
+                            className={`text-[10px] px-2 py-0.5 rounded-full font-medium uppercase ${
+                              item.status === "finalized"
+                                ? "bg-emerald-500/20 text-emerald-300"
+                                : "bg-purple-500/20 text-purple-300"
+                            }`}
+                          >
+                            {item.status || "draft"}
+                          </span>
+                        </div>
+                        <p className="text-xs text-gray-400 mt-1">
+                          {item.business_category || "Business"} · {item.pages_count} pages
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => void handleOpenHistorySite(item)}
+                          className="flex-1 h-8 rounded-lg bg-purple-600/25 hover:bg-purple-600/40 border border-purple-500/40 text-xs text-purple-100 font-medium cursor-pointer"
+                        >
+                          Open
+                        </button>
+                        <a
+                          href={`/preview/${item.id}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="h-8 px-3 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-gray-200 flex items-center gap-1"
+                        >
+                          <ExternalLink className="w-3 h-3 text-blue-400" /> Preview
+                        </a>
+                        <button
+                          type="button"
+                          onClick={() => void handleDeleteHistorySite(item.id)}
+                          className="h-8 w-8 rounded-lg bg-rose-500/10 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 flex items-center justify-center cursor-pointer"
+                          title="Delete website"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

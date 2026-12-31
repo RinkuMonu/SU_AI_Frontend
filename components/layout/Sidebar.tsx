@@ -101,11 +101,11 @@ export const navigation = [
   },
   {
     id: "tour-nav-photoshoot",
-    name: "AI Photoshoot Studio",
+    name: "AI Avatar & Try-On",
     icon: Camera,
     children: [
-      { id: "tour-nav-avatar", name: "AI Avatar Photoshoot", href: "/ai-photoshoot/avatar", icon: UserCheck },
-      { id: "tour-nav-product-photo", name: "AI Product Photography", href: "/ai-photoshoot/product", icon: Box },
+      { id: "tour-nav-avatar", name: "AI Avatar", href: "/ai-photoshoot/avatar", icon: UserCheck },
+      { id: "tour-nav-product-photo", name: "Virtual Try-On", href: "/ai-photoshoot/product", icon: Box },
     ]
   },
   { id: "tour-nav-website-builder", name: "Website Builder", href: "/website-builder", icon: Globe },
@@ -149,7 +149,7 @@ export function Sidebar() {
 
   const [openDropdowns, setOpenDropdowns] = useState<Record<string, boolean>>({
     "Image and Reel Generation": ["/create/reel", "/ai-post", "/ai-calendar"].some(p => pathname.startsWith(p)),
-    "AI Photoshoot Studio": ["/ai-photoshoot"].some(p => pathname.startsWith(p)),
+    "AI Avatar & Try-On": ["/ai-photoshoot"].some(p => pathname.startsWith(p)),
     "Social Platforms": ["/social-platforms"].some(p => pathname.startsWith(p)),
     "Billing & Plans": pathname.startsWith("/subscription"),
   });
@@ -188,7 +188,7 @@ export function Sidebar() {
       setOpenDropdowns((prev) => ({ ...prev, "Billing & Plans": true }));
     }
     if (pathname.startsWith("/ai-photoshoot")) {
-      setOpenDropdowns((prev) => ({ ...prev, "AI Photoshoot Studio": true }));
+      setOpenDropdowns((prev) => ({ ...prev, "AI Avatar & Try-On": true }));
     }
     if (["/create/reel", "/ai-post", "/ai-calendar"].some((p) => pathname.startsWith(p))) {
       setOpenDropdowns((prev) => ({ ...prev, "Image and Reel Generation": true }));

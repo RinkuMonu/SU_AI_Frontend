@@ -225,11 +225,11 @@ export default function WebsiteBuilderPage() {
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45 }}
-              className="inline-flex flex-wrap items-center justify-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-700 dark:text-blue-400 text-[11px] sm:text-xs font-medium uppercase tracking-wider mb-4 sm:mb-5 shadow-sm"
+              className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 rounded-full bg-blue-500/10 border border-blue-500/30 text-blue-700 dark:text-blue-400 text-[10px] sm:text-xs font-medium uppercase tracking-wider mb-4 sm:mb-5 shadow-sm max-w-full"
             >
-              <Globe className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0 animate-pulse" />
-              <span>Conversational AI Website Builder</span>
-              <span className="bg-blue-600 text-white text-[10px] font-medium px-2 py-0.5 rounded-full">
+              <Globe className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-blue-600 dark:text-blue-400 shrink-0 animate-pulse" />
+              <span className="truncate">Conversational AI Website Builder</span>
+              <span className="hidden sm:inline-flex bg-blue-600 text-white text-[10px] font-medium px-2 py-0.5 rounded-full shrink-0 whitespace-nowrap">
                 60s Setup
               </span>
             </motion.div>
@@ -412,24 +412,24 @@ export default function WebsiteBuilderPage() {
             <div className="lg:col-span-5 border-b lg:border-b-0 lg:border-r border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#111827] flex flex-col text-left">
               
               {/* Chat Header */}
-              <div className="p-4 border-b border-slate-200 dark:border-slate-800/80 bg-white dark:bg-gradient-to-r dark:from-slate-900 dark:via-slate-900 dark:to-slate-950 flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-blue-500/10 dark:bg-blue-600/20 border border-blue-500/20 dark:border-blue-500/30 flex items-center justify-center text-blue-600 dark:text-blue-400 shadow-xs">
+              <div className="p-4 border-b border-slate-200 dark:border-slate-800/80 bg-white dark:bg-gradient-to-r dark:from-slate-900 dark:via-slate-900 dark:to-slate-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-8 h-8 rounded-xl bg-blue-500/10 dark:bg-blue-600/20 border border-blue-500/20 dark:border-blue-500/30 flex items-center justify-center text-blue-600 dark:text-blue-400 shadow-xs shrink-0">
                     <Globe className="w-4 h-4" />
                   </div>
-                  <div>
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                  <div className="min-w-0">
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2 whitespace-nowrap">
                       AI Website Editor
-                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[9px] font-bold border border-emerald-500/20">
+                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[9px] font-bold border border-emerald-500/20 shrink-0">
                         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" /> Active
                       </span>
                     </h3>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">Conversational site generator</p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">Conversational site generator</p>
                   </div>
                 </div>
                 
                 {/* Language Pills */}
-                <div className="flex gap-1 bg-slate-100 dark:bg-slate-950/80 p-1 rounded-xl border border-slate-200 dark:border-slate-800 text-[10px]">
+                <div className="flex gap-1 bg-slate-100 dark:bg-slate-950/80 p-1 rounded-xl border border-slate-200 dark:border-slate-800 text-[10px] self-start sm:self-auto shrink-0">
                   {(['English', 'Hindi', 'Hinglish'] as const).map((lang) => (
                     <button
                       key={lang}

@@ -5274,12 +5274,30 @@ export default function OnboardingPage() {
                       )}
 
                       {opt.logos && (
-                        <div className="mt-2 flex items-center">
-                          <img
-                            src={opt.logos}
-                            alt={opt.logosAlt}
-                            className="h-5.5 sm:h-6 w-auto object-contain select-none"
-                          />
+                        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                          {(opt.id === "marketplace_seller"
+                            ? [
+                                { label: "a", title: "Amazon", bg: "bg-[#232F3E]", text: "text-[#FF9900]" },
+                                { label: "M", title: "Myntra", bg: "bg-white", text: "text-[#FF3F6C]" },
+                                { label: "m", title: "Meesho", bg: "bg-[#570D48]", text: "text-[#F4A62A]" },
+                                { label: "blinkit", title: "Blinkit", bg: "bg-[#F8CB46]", text: "text-[#1A1A1A] text-[7px]" },
+                                { label: "f", title: "Flipkart", bg: "bg-[#FFE500]", text: "text-[#2874F0]" },
+                              ]
+                            : [
+                                { label: "M", title: "Moglix", bg: "bg-[#D9232D]", text: "text-white" },
+                                { label: "S", title: "Sulekha", bg: "bg-[#F7941D]", text: "text-white" },
+                                { label: "ti", title: "TradeIndia", bg: "bg-[#E32619]", text: "text-white" },
+                                { label: "Jd", title: "Justdial", bg: "bg-white", text: "text-[#0076D7]" },
+                              ]
+                          ).map((b) => (
+                            <span
+                              key={b.title}
+                              title={b.title}
+                              className={`inline-flex items-center justify-center w-6 h-6 rounded-md border border-slate-200/80 dark:border-white/15 shadow-2xs font-extrabold text-[11px] leading-none select-none ${b.bg} ${b.text}`}
+                            >
+                              {b.label}
+                            </span>
+                          ))}
                         </div>
                       )}
                     </div>
@@ -9154,7 +9172,7 @@ export default function OnboardingPage() {
                  STAGE 2: YOU JUST TOOK THE FIRST STEP (Image 2)
               ══════════════════════════════════════════════════════════════════════ */}
               {generationStage === "first_step" && (
-                <div className="flex-1 flex flex-col items-center justify-center text-center my-auto py-10 animate-in fade-in zoom-in-95 duration-400 max-w-2xl mx-auto">
+                <div className="w-full min-h-[calc(100dvh-140px)] flex flex-col items-center justify-center text-center px-4 py-10 animate-in fade-in zoom-in-95 duration-400 max-w-2xl mx-auto">
                   <h2 className="text-xl sm:text-2xl lg:text-3xl font-normal text-white tracking-tight">
                     You just took the first step.
                   </h2>
@@ -9178,7 +9196,7 @@ export default function OnboardingPage() {
                  STAGE 3: YOUR DAILY POSTS ARE BEING MADE (Image 3)
               ══════════════════════════════════════════════════════════════════════ */}
               {generationStage === "daily_posts" && (
-                <div className="flex-1 flex flex-col items-center justify-center text-center my-auto py-10 animate-in fade-in zoom-in-95 duration-400 max-w-2xl mx-auto">
+                <div className="w-full min-h-[calc(100dvh-140px)] flex flex-col items-center justify-center text-center px-4 py-10 animate-in fade-in zoom-in-95 duration-400 max-w-2xl mx-auto">
                   <h2 className="text-xl sm:text-2xl lg:text-3xl font-normal text-white tracking-tight">
                     Your daily posts are being made.
                   </h2>
@@ -9188,7 +9206,7 @@ export default function OnboardingPage() {
                   </p>
 
                   {/* Button with exact Image 5 color gradient */}
-                  <div className="mt-8 sm:mt-10 w-full max-w-md mx-auto">
+                  <div className="mt-7 sm:mt-10 w-full max-w-sm sm:max-w-md mx-auto">
                     <button
                       type="button"
                       onClick={() => {
@@ -9200,7 +9218,7 @@ export default function OnboardingPage() {
                           sessionStorage.setItem("onboarding_step", String(target));
                         }
                       }}
-                      className="w-full h-14 rounded-full font-normal text-white flex items-center justify-center gap-3 transition-all cursor-pointer bg-gradient-to-r from-[#7d36fa] via-[#be32ff] via-[#f0449b] to-[#fc9a5d] shadow-[0_8px_30px_rgba(190,50,255,0.35)] hover:opacity-95 active:scale-[0.98] px-6"
+                      className="w-full min-h-[52px] sm:h-14 py-2.5 rounded-full font-normal text-white flex items-center justify-center gap-3 transition-all cursor-pointer bg-gradient-to-r from-[#7d36fa] via-[#be32ff] via-[#f0449b] to-[#fc9a5d] shadow-[0_8px_30px_rgba(190,50,255,0.35)] hover:opacity-95 active:scale-[0.98] px-5 sm:px-6"
                     >
                       <Lock className="w-5 h-5 text-white shrink-0" />
                       <div className="flex flex-col items-start text-left">

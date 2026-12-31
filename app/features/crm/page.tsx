@@ -411,10 +411,10 @@ export default function LeadsCRMPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0 }}
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-teal-500/10 border border-teal-500/30 text-teal-700 dark:text-teal-300 mb-4 backdrop-blur-md shadow-[0_0_20px_rgba(20,184,166,0.12)] dark:shadow-[0_0_20px_rgba(20,184,166,0.2)] max-w-full"
+              className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1.5 rounded-full bg-teal-500/10 border border-teal-500/30 text-teal-700 dark:text-teal-300 mb-4 backdrop-blur-md shadow-[0_0_20px_rgba(20,184,166,0.12)] dark:shadow-[0_0_20px_rgba(20,184,166,0.2)] max-w-full"
             >
-              <Bot className="w-4 h-4 text-teal-600 dark:text-teal-400 animate-pulse shrink-0" />
-              <span className="text-xs font-medium uppercase tracking-wider">
+              <Bot className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-teal-600 dark:text-teal-400 animate-pulse shrink-0" />
+              <span className="text-[10px] sm:text-xs font-medium uppercase tracking-wider truncate">
                 DhandaGrow AI • Omnichannel Leads CRM
               </span>
               <span className="hidden sm:inline-block w-1 h-1 rounded-full bg-teal-600 dark:bg-teal-400" />

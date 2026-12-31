@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
+import { DashboardSkeleton } from "@/components/ui/DashboardSkeleton";
 import {
   Sparkles,
   Store,
@@ -147,6 +148,9 @@ export default function BrandKitPage() {
         return true;
       });
       setBrandKits(deduped);
+      if (typeof window !== "undefined") {
+        sessionStorage.setItem("dhandagrow_has_brands", deduped.length > 0 ? "1" : "0");
+      }
 
       if (deduped.length > 0) {
         if (mode === "initial" || mode === "reset-new") {
@@ -366,12 +370,7 @@ export default function BrandKitPage() {
   };
 
   if (loading) {
-    return (
-      <div className="flex flex-col items-center justify-center min-h-[380px] space-y-3">
-        <Loader2 className="w-8 h-8 animate-spin text-brand-purple" />
-        <p className="text-xs text-slate-400">Loading your Brand Kits...</p>
-      </div>
-    );
+    return <DashboardSkeleton route="/brand" hasBrands={brandKits.length > 0} />;
   }
 
   // Drawer helper values

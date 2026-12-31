@@ -549,6 +549,107 @@ export class ProductPhotoshootService {
     window.URL.revokeObjectURL(url);
     document.body.removeChild(a);
   }
+
+  /**
+   * Generate face-locked AI Avatar from selfie + prompt
+   */
+  async generateAvatar(params: {
+    personImage: File;
+    prompt: string;
+    aspectRatio?: string;
+    styleMode?: string;
+  }): Promise<{ success: boolean; image_id: string; url: string; prompt_used: string; message: string }> {
+    const formData = new FormData();
+    formData.append("person_image", params.personImage);
+    formData.append("prompt", params.prompt);
+    formData.append("aspect_ratio", params.aspectRatio || "1:1");
+    formData.append("style_mode", params.styleMode || "realistic");
+    const response = await api.post(`${this.baseRoute}/avatar/generate`, formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+      timeout: 180000,
+    });
+    return response.data;
+  }
+
+  /**
+   * Validate uploaded garment image is clothing/apparel (0 credits)
+   */
+  async validateGarment(garmentImage: File): Promise<{
+    success: boolean;
+    is_clothing: boolean;
+    garment_category: string;
+    garment_type: string;
+    garment_summary: string;
+  }> {
+    const formData = new FormData();
+    formData.append("garment_image", garmentImage);
+    const response = await api.post(`${this.baseRoute}/try-on/validate-garment`, formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+      timeout: 45000,
+    });
+    return response.data;
+  }
+
+  /**
+   * Generate Virtual Try-On from user photo + clothing photo
+   */
+  async generateTryOn(params: {
+    personImage: File;
+    garmentImage: File;
+    customPrompt?: string;
+  }): Promise<{
+    success: boolean;
+    image_id: string;
+    url: string;
+    person_framing: string;
+    garment_type: string;
+    garment_summary: string;
+    message: string;
+  }> {
+    const formData = new FormData();
+    formData.append("person_image", params.personImage);
+    formData.append("garment_image", params.garmentImage);
+    if (params.customPrompt) {
+      formData.append("custom_prompt", params.customPrompt);
+    }
+    const response = await api.post(`${this.baseRoute}/try-on/generate`, formData, {
+      headers: { "Content-Type": "multipart/form-data" },
+      timeout: 180000,
+    });
+    return response.data;
+  }
+
+  /**
+   * Save generated AI Avatar / Virtual Try-On image directly to Content Library
+   */
+  async saveToLibrary(params: {
+    imageId: string;
+    title?: string;
+    caption?: string;
+  }): Promise<{ success: boolean; content_id: string; image_url: string; message: string }> {
+    const response = await api.post(`${this.baseRoute}/save-to-library`, {
+      image_id: params.imageId,
+      title: params.title,
+      caption: params.caption,
+    });
+    return response.data;
+  }
+
+  /**
+   * Fetch recent AI Avatar or Virtual Try-On history for the user
+   */
+  async getStudioHistory(
+    imageType: "ai_avatar" | "virtual_tryon",
+    limit = 12
+  ): Promise<{
+    success: boolean;
+    items: { image_id: string; url: string; style_applied: string; is_saved: boolean; created_at: string }[];
+  }> {
+    const response = await api.get(`${this.baseRoute}/studio-history`, {
+      params: { image_type: imageType, limit },
+    });
+    return response.data;
+  }
 }
 
 export const productPhotoshootService = new ProductPhotoshootService();

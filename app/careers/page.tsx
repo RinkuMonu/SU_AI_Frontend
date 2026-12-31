@@ -184,7 +184,7 @@ export default function CareersPage() {
                         e.stopPropagation();
                         openApplyModal(pos.title);
                       }}
-                      className="rounded-full dark:border-white/20 dark:text-slate-200 group-hover:bg-indigo-600 group-hover:text-white group-hover:border-indigo-600 transition-all"
+                      className="rounded-full text-slate-900 border-slate-200 dark:border-white/20 dark:text-slate-200 group-hover:bg-indigo-600 group-hover:text-white group-hover:border-indigo-600 transition-all"
                     >
                       Apply Now <ArrowRight className="w-4 h-4 ml-2" />
                     </Button>

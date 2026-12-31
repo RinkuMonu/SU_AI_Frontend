@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { DashboardSkeleton } from "@/components/ui/DashboardSkeleton";
 import { Badge } from "@/components/ui/badge";
 import influencerService, {
   Campaign,
@@ -159,16 +160,7 @@ export default function InfluencerProfileDetailPage({
   };
 
   if (loading) {
-    return (
-      <div className="space-y-6 animate-pulse">
-        <div className="h-9 w-44 rounded-xl bg-white/5" />
-        <div className="h-64 rounded-3xl bg-[#0e101c] border border-white/10" />
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="h-56 lg:col-span-2 rounded-2xl bg-[#0e101c] border border-white/10" />
-          <div className="h-56 rounded-2xl bg-[#0e101c] border border-white/10" />
-        </div>
-      </div>
-    );
+    return <DashboardSkeleton route="/influencers/detail" />;
   }
 
   if (error || !creator) {

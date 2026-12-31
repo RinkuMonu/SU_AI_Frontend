@@ -43,7 +43,7 @@ export interface FestivalCampaign {
   festival_date: string;
   days_left: number;
   status: "draft" | "approved" | "active";
-  media_status?: "generating" | "completed";
+  media_status?: "generating" | "completed" | "failed";
   offer_strategy: string;
   assets: FestivalAsset[];
   created_at: string;

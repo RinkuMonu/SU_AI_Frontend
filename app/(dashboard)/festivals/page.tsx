@@ -1,5 +1,9 @@
 "use client";
 import { useState, useEffect, useCallback } from "react";
+import { History, X } from "lucide-react";
+import { getBaseUrl } from "@/lib/api";
+import { usePublishPermission } from "@/hooks/usePublishPermission";
+import { DashboardSkeleton } from "@/components/ui/DashboardSkeleton";
 import FestivalReelPlayer from "@/components/festivals/FestivalReelPlayer";
 import festivalService, {
   FestivalCampaign,
@@ -30,7 +34,7 @@ const FESTIVAL_IMAGE_MAP: Record<string, string> = {
   "new year": "/images/festivals/new_year.png",
 };
 
-export function getFestivalImage(name: string): string {
+function getFestivalImage(name: string): string {
   const lower = (name || "").toLowerCase().trim();
   for (const [key, url] of Object.entries(FESTIVAL_IMAGE_MAP)) {
     if (lower.includes(key)) {
@@ -143,6 +147,7 @@ function AssetCard({ asset }: { asset: FestivalAsset }) {
 
 const getFestivalPrompt = (festivalName: string) => {
   const name = festivalName.toLowerCase();
+  if (name.includes("new year")) return "New Year celebration with festive fireworks, golden lights, champagne/celebration mood, joyful new beginnings";
   if (name.includes("holi")) return "Holi festival celebration with vibrant colors, gulal, and water splashes";
   if (name.includes("diwali") || name.includes("deepavali")) return "Diwali festival celebration with bright fireworks, crackers, diyas, and beautiful rangoli";
   if (name.includes("republic") || name.includes("independence")) return "Indian national holiday celebration with tricolor flag, patriotic theme, and diverse culture";
@@ -247,14 +252,64 @@ function CampaignModal({
     }
   };
 
-  const copyToClipboard = (text: string, label: string) => {
-    navigator.clipboard.writeText(text || "");
-    alert(`${label} copied!`);
+  const { canPublish } = usePublishPermission();
+  const [publishingKey, setPublishingKey] = useState<string | null>(null);
+
+  const handlePublishAsset = async (assetType: 'reel' | 'post', platform: 'facebook' | 'instagram') => {
+    const key = `${assetType}-${platform}`;
+    if (publishingKey) return;
+    setPublishingKey(key);
+    try {
+      const r = await festivalService.publishContent(campaign.id, {
+        asset_type: assetType,
+        platforms: [platform],
+      });
+      onNotify(r?.message || `Published to ${platform}!`);
+    } catch (e: any) {
+      onNotify(e?.response?.data?.detail || `Failed to publish to ${platform}.`, 'error');
+    } finally {
+      setPublishingKey(null);
+    }
   };
 
-  const reelContentStr = reel ? `🎬 INSTAGRAM REEL\n\nReel Concept:\n${reel.concept}\n\nScript:\n${reel.script}\n\nScenes:\n${reel.scenes?.join('\n')}\n\nOn-Screen Text:\n${reel.on_screen_text}\n\nCaption:\n${reel.caption}\n\nDescription:\n${reel.description}\n\nHashtags:\n${reel.hashtags}\n\nCTA:\n${reel.cta}` : "";
-  const postContentStr = post ? `📱 INSTAGRAM POST\n\nPost Concept:\n${post.concept}\n\nPost Copy:\n${post.post_copy}\n\nCaption:\n${post.caption}\n\nDescription:\n${post.description}\n\nHashtags:\n${post.hashtags}\n\nCTA:\n${post.cta}` : "";
-  const fullContentStr = `✨ ${campaign.festival_name.toUpperCase()} CONTENT\n\n-----------------------------------\n\n${reelContentStr}\n\n-----------------------------------\n\n${postContentStr}`;
+  const copyToClipboard = (text: string, label: string) => {
+    navigator.clipboard.writeText(text || "");
+    onNotify(`${label} copied!`);
+  };
+
+  const resolveAssetUrl = (url: string) => {
+    if (!url) return "";
+    if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("data:") || url.startsWith("blob:")) {
+      return url;
+    }
+    if (url.startsWith("/uploads/")) {
+      return `${getBaseUrl()}${url}`;
+    }
+    return url;
+  };
+
+  const handleDownloadMedia = async (url: string, filename: string) => {
+    try {
+      const res = await fetch(resolveAssetUrl(url));
+      if (!res.ok) throw new Error("Download failed");
+      const blob = await res.blob();
+      const objUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = objUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(objUrl);
+    } catch {
+      onNotify("Failed to download media.", "error");
+    }
+  };
+
+  const formatTags = (tags: any) =>
+    Array.isArray(tags)
+      ? tags.map((h: string) => (String(h).startsWith("#") ? h : `#${h}`)).join(" ")
+      : String(tags || "");
 
   return (
     <div
@@ -293,23 +348,55 @@ function CampaignModal({
         >
           {campaign.media_status === "generating" && (
             <div className="mb-4 px-3.5 py-2.5 rounded-[10px] bg-purple-50 border border-purple-200 text-purple-900 dark:bg-[#7C3AED]/20 dark:border-[#7C3AED]/40 dark:text-[#E9D5FF] text-[13px] font-semibold">
-              ⏳ Runway AI is generating your custom festival video &amp; bespoke image in the background — preview will auto-refresh once ready...
+              ⏳ Create Reel pipeline is generating your 9:16 {campaign.festival_name} video &amp; caption — preview will auto-refresh once ready...
             </div>
           )}
           {reel && (
             <div style={{ marginBottom: 32 }}>
               <div className="flex justify-between items-center border-b border-slate-200 dark:border-[#444] pb-2.5 mb-4">
                 <h3 className="text-slate-900 dark:text-white text-lg m-0 flex items-center gap-2 font-semibold">
-                  🎬 INSTAGRAM REEL • {reel.video_url ? "RUNWAY AI VIDEO" : "MOTION & AUDIO PREVIEW"}
+                  🎬 INSTAGRAM REEL •{" "}
+                  {reel.video_url
+                    ? "VIDEO READY"
+                    : campaign.media_status === "failed"
+                      ? "MOTION PREVIEW"
+                      : "GENERATING REEL"}
                 </h3>
-                <span style={{ fontSize: 12, background: reel.video_url ? "rgba(16,185,129,0.18)" : "rgba(236,72,153,0.2)", color: reel.video_url ? "#34D399" : "#EC4899", border: `1px solid ${reel.video_url ? "rgba(16,185,129,0.4)" : "rgba(236,72,153,0.4)"}`, padding: "3px 8px", borderRadius: 12, fontWeight: 600 }}>
-                  {reel.video_url ? "✨ Runway AI Video Ready" : "Live Motion & Audio Synced"}
+                <span
+                  style={{
+                    fontSize: 12,
+                    background: reel.video_url
+                      ? "rgba(16,185,129,0.18)"
+                      : campaign.media_status === "failed"
+                        ? "rgba(245,158,11,0.18)"
+                        : "rgba(236,72,153,0.2)",
+                    color: reel.video_url
+                      ? "#34D399"
+                      : campaign.media_status === "failed"
+                        ? "#F59E0B"
+                        : "#EC4899",
+                    border: `1px solid ${
+                      reel.video_url
+                        ? "rgba(16,185,129,0.4)"
+                        : campaign.media_status === "failed"
+                          ? "rgba(245,158,11,0.4)"
+                          : "rgba(236,72,153,0.4)"
+                    }`,
+                    padding: "3px 8px",
+                    borderRadius: 12,
+                    fontWeight: 600,
+                  }}
+                >
+                  {reel.video_url
+                    ? "✨ 9:16 Reel Ready"
+                    : campaign.media_status === "failed"
+                      ? "AI Video Credits Low"
+                      : "Generating..."}
                 </span>
               </div>
 
-              {/* Grid: Reel Video Player (Left) + Storyboard Details (Right) */}
+              {/* Clean 2-column Create Reel style: 9:16 Video Player (Left) + Caption & Actions (Right) */}
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: 24, alignItems: "start" }}>
-                {/* Left: Dynamic 9:16 Reel Player with Real Runway Video or Motion & Audio */}
                 <div style={{ display: "flex", justifyContent: "center" }}>
                   <FestivalReelPlayer
                     festivalName={campaign.festival_name}
@@ -317,80 +404,65 @@ function CampaignModal({
                     imageUrl={reel.image_url || getFestivalImage(campaign.festival_name)}
                     videoUrl={reel.video_url}
                     title={reel.title || `${campaign.festival_name} Reel`}
-                    hook={reel.hook}
                     music={reel.music}
                     duration={reel.duration}
-                    scenes={reel.scenes}
-                    activeSceneIndex={activeSceneIdx}
-                    onSceneSelect={setActiveSceneIdx}
+                    scenes={[]}
                   />
                 </div>
 
-                {/* Right: Storyboard Scenes & Interactive Director Controls */}
                 <div className="flex flex-col gap-3.5">
-                  <div className="bg-slate-50 dark:bg-white/[0.04] p-3.5 rounded-xl border border-slate-200 dark:border-white/10">
-                    <p className="m-0 mb-1.5 text-sm text-slate-900 dark:text-white"><b>Title:</b> {reel.title}</p>
-                    <p className="m-0 mb-1.5 text-[13px] text-amber-600 dark:text-[#FBBF24]"><b>Hook (0-3s):</b> {reel.hook}</p>
-                    <p className="m-0 text-xs text-slate-500 dark:text-[#aaa]"><b>Duration:</b> {reel.duration || '30 seconds'} • <b>Music:</b> {reel.music || 'Trending Festive Audio'}</p>
+                  <div className="bg-slate-50 dark:bg-white/[0.04] p-4 rounded-xl border border-slate-200 dark:border-white/10 space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-semibold text-slate-900 dark:text-white">
+                        Caption &amp; Hashtags
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          copyToClipboard(
+                            [reel.caption, formatTags(reel.hashtags)].filter(Boolean).join("\n\n"),
+                            "Reel caption & hashtags"
+                          )
+                        }
+                        className="px-2.5 py-1 rounded-lg bg-purple-500/10 border border-purple-500/20 text-xs font-semibold text-purple-700 dark:text-purple-300 hover:bg-purple-500/20 cursor-pointer"
+                      >
+                        Copy All
+                      </button>
+                    </div>
+                    <p className="m-0 text-[13px] text-slate-700 dark:text-[#ddd] whitespace-pre-line leading-relaxed">
+                      {reel.caption}
+                    </p>
+                    {reel.hashtags && (
+                      <p className="m-0 text-xs text-pink-600 dark:text-[#EC4899] font-medium">
+                        {formatTags(reel.hashtags)}
+                      </p>
+                    )}
                   </div>
 
-                  <div className="bg-slate-50 dark:bg-white/[0.04] p-3.5 rounded-xl border border-slate-200 dark:border-white/10">
-                    <div className="flex justify-between items-center mb-2.5">
-                      <b className="text-slate-900 dark:text-white text-[13px]">Storyboard Scenes (Click scene to preview):</b>
-                      <span className="text-[11px] text-slate-500 dark:text-[#aaa]">Interactive Timeline</span>
-                    </div>
-
-                    <div className="flex flex-col gap-2">
-                      {Array.isArray(reel.scenes) ? reel.scenes.map((s: any, idx: number) => {
-                        const isCurrent = activeSceneIdx === idx;
-                        return (
-                          <div 
-                            key={idx} 
-                            onClick={() => setActiveSceneIdx(idx)}
-                            className={`px-3 py-2.5 rounded-r-lg cursor-pointer transition-all ${
-                              isCurrent
-                                ? "bg-pink-50 dark:bg-[#EC4899]/15 border-l-[3px] border-l-[#EC4899] shadow-sm"
-                                : "bg-white dark:bg-white/[0.02] border-l-2 border-l-[#7C3AED]"
-                            }`}
-                          >
-                            <div className="flex justify-between items-center">
-                              <p className={`m-0 font-bold text-[13px] ${isCurrent ? "text-[#EC4899]" : "text-slate-900 dark:text-white"}`}>
-                                {isCurrent ? "▶ " : ""}Scene {s.scene_number || idx + 1}: <span className="font-normal text-slate-500 dark:text-[#aaa] text-xs">({s.duration})</span>
-                              </p>
-                              {isCurrent && (
-                                <span style={{ fontSize: 10, background: "#EC4899", color: "#fff", padding: "2px 6px", borderRadius: 4, fontWeight: 700 }}>
-                                  PLAYING
-                                </span>
-                              )}
-                            </div>
-                            <p className="mt-1 mb-0.5 text-xs text-slate-600 dark:text-[#bbb]"><i>Visual:</i> {s.visual}</p>
-                            {s.on_screen_text && <p className="my-0.5 text-xs text-amber-700 dark:text-[#FEF08A]"><b>On-screen:</b> {s.on_screen_text}</p>}
-                            {s.voiceover && <p className="mt-0.5 mb-0 text-xs text-blue-700 dark:text-[#93C5FD]"><i>Audio / Voiceover:</i> {s.voiceover}</p>}
-                          </div>
-                        );
-                      }) : <p>{JSON.stringify(reel.scenes)}</p>}
-                    </div>
-                  </div>
-
-                  <div className="bg-slate-50 dark:bg-white/[0.04] p-3.5 rounded-xl border border-slate-200 dark:border-white/10">
-                    <p className="m-0 mb-2 text-[13px] text-slate-900 dark:text-white"><b>Caption:</b><br/><span className="text-slate-700 dark:text-[#ddd]">{reel.caption}</span></p>
-                    <p className="m-0 text-xs text-pink-600 dark:text-[#EC4899]"><b>Hashtags:</b> {Array.isArray(reel.hashtags) ? reel.hashtags.join(' ') : reel.hashtags}</p>
+                  {/* Action Buttons right below Caption on Right Side */}
+                  <div className="flex flex-wrap gap-2.5 pt-1">
+                    <button onClick={() => onRegenerate(campaign)} disabled={loading} className="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white dark:border-transparent cursor-pointer text-[13px] font-semibold transition-colors">Regenerate</button>
+                    {reel.video_url && (
+                      <button
+                        type="button"
+                        onClick={() => handleDownloadMedia(reel.video_url!, `${campaign.festival_name.toLowerCase().replace(/\s+/g, "_")}_reel.mp4`)}
+                        className="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white dark:border-transparent cursor-pointer text-[13px] font-semibold transition-colors"
+                      >
+                        ⬇ Download MP4
+                      </button>
+                    )}
+                    <button onClick={() => editingMode === "reel" ? setEditingMode("none") : startEdit("reel")} className="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white dark:border-transparent cursor-pointer text-[13px] font-semibold transition-colors">
+                      {editingMode === "reel" ? "Cancel Edit" : "Edit"}
+                    </button>
+                    <button disabled={!canPublish} title={!canPublish ? "Draft-Only mode: Ask your Business Owner to enable publishing permission" : undefined} onClick={async () => { try { const r = await festivalService.scheduleContent(campaign.id); onNotify(r?.message || 'Content scheduled!'); } catch(e: any) { onNotify(e?.response?.data?.detail || 'Schedule failed.', 'error'); } }} style={{ padding: '8px 14px', background: '#EC4899', borderRadius: 8, color: '#fff', border: 'none', cursor: !canPublish ? 'not-allowed' : 'pointer', fontSize: 13, fontWeight: 600, opacity: !canPublish ? 0.5 : 1 }}>Schedule</button>
+                    <button disabled={!canPublish || publishingKey !== null} title={!canPublish ? "Draft-Only mode: Ask your Business Owner to enable publishing permission" : undefined} onClick={() => handlePublishAsset('reel', 'instagram')} style={{ padding: '8px 14px', background: 'linear-gradient(135deg, #EC4899, #F59E0B)', borderRadius: 8, color: '#fff', border: 'none', cursor: !canPublish ? 'not-allowed' : publishingKey ? 'wait' : 'pointer', fontSize: 13, fontWeight: 600, opacity: !canPublish ? 0.5 : publishingKey && publishingKey !== 'reel-instagram' ? 0.6 : 1 }}>
+                      {publishingKey === 'reel-instagram' ? 'Publishing...' : 'Publish Instagram'}
+                    </button>
+                    <button disabled={!canPublish || publishingKey !== null} title={!canPublish ? "Draft-Only mode: Ask your Business Owner to enable publishing permission" : undefined} onClick={() => handlePublishAsset('reel', 'facebook')} style={{ padding: '8px 14px', background: '#1877F2', borderRadius: 8, color: '#fff', border: 'none', cursor: !canPublish ? 'not-allowed' : publishingKey ? 'wait' : 'pointer', fontSize: 13, fontWeight: 600, opacity: !canPublish ? 0.5 : publishingKey && publishingKey !== 'reel-facebook' ? 0.6 : 1 }}>
+                      {publishingKey === 'reel-facebook' ? 'Publishing...' : 'Publish Facebook'}
+                    </button>
                   </div>
                 </div>
-              </div>
-
-              {/* Action Buttons */}
-              <div style={{ marginTop: 20, display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                <button onClick={() => onRegenerate(campaign)} disabled={loading} className="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white dark:border-transparent cursor-pointer text-[13px] font-semibold transition-colors">Regenerate</button>
-                <button onClick={handleGenerateVideo} disabled={generatingVid} style={{ padding: '8px 14px', background: 'linear-gradient(135deg, #7C3AED, #EC4899)', borderRadius: 8, color: '#fff', border: 'none', cursor: generatingVid ? 'wait' : 'pointer', fontSize: 13, fontWeight: 600 }}>
-                  {generatingVid ? "⏳ Generating Video..." : (reel.video_url ? "🎬 Regenerate AI Video" : "🎬 Generate AI Video")}
-                </button>
-                <button onClick={() => editingMode === "reel" ? setEditingMode("none") : startEdit("reel")} className="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white dark:border-transparent cursor-pointer text-[13px] font-semibold transition-colors">
-                  {editingMode === "reel" ? "Cancel Edit" : "Edit"}
-                </button>
-                <button onClick={async () => { try { await festivalService.saveDraft(campaign.id); onNotify('Draft saved successfully!'); } catch(e: any) { onNotify(e?.response?.data?.detail || 'Failed to save draft.', 'error'); } }} className="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white dark:border-transparent cursor-pointer text-[13px] font-semibold transition-colors">Save Draft</button>
-                <button onClick={async () => { try { const r = await festivalService.scheduleContent(campaign.id); onNotify(r?.message || 'Content scheduled!'); } catch(e: any) { onNotify(e?.response?.data?.detail || 'Schedule failed.', 'error'); } }} style={{ padding: '8px 14px', background: '#EC4899', borderRadius: 8, color: '#fff', border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>Schedule</button>
-                <button onClick={async () => { try { const r = await festivalService.publishContent(campaign.id); onNotify(r?.message || 'Published to Content Library!'); } catch(e: any) { onNotify(e?.response?.data?.detail || 'Publish failed.', 'error'); } }} style={{ padding: '8px 14px', background: '#10B981', borderRadius: 8, color: '#fff', border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 600 }}>Publish</button>
               </div>
               {editingMode === "reel" && (
                 <div className="mt-3.5 p-3.5 rounded-xl bg-slate-50 dark:bg-white/[0.06] border border-slate-200 dark:border-white/15 flex flex-col gap-2.5">
@@ -409,7 +481,7 @@ function CampaignModal({
             <div style={{ marginBottom: 30 }}>
               <h3 className="text-slate-900 dark:text-white text-lg border-b border-slate-200 dark:border-[#444] pb-2 mt-0 font-semibold">📱 INSTAGRAM POST</h3>
               <div style={{ marginBottom: 16, marginTop: 12 }}>
-                <img src={post.image_url || getFestivalImage(campaign.festival_name)} alt="Post Image" className="w-full max-w-[400px] max-h-[400px] object-cover rounded-xl border border-slate-200 dark:border-white/10" />
+                <img src={resolveAssetUrl(post.image_url || getFestivalImage(campaign.festival_name))} alt="Post Image" className="w-full max-w-[400px] max-h-[400px] object-cover rounded-xl border border-slate-200 dark:border-white/10" />
               </div>
 
               <p className="text-slate-900 dark:text-white"><b>Headline:</b> {post.headline || post.title}</p>
@@ -421,15 +493,40 @@ function CampaignModal({
               
               <div style={{ marginTop: 16, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 <button onClick={() => onRegenerate(campaign)} disabled={loading} className="px-3 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white dark:border-transparent cursor-pointer font-medium transition-colors">Regenerate</button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    copyToClipboard(
+                      [post.headline || post.title, post.caption, formatTags(post.hashtags)].filter(Boolean).join("\n\n"),
+                      "Post caption & hashtags"
+                    )
+                  }
+                  className="px-3 py-1.5 rounded-md bg-purple-500/10 hover:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/20 cursor-pointer font-medium transition-colors"
+                >
+                  Copy Caption
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleDownloadMedia(
+                      post.image_url || getFestivalImage(campaign.festival_name),
+                      `${campaign.festival_name.toLowerCase().replace(/\s+/g, "_")}_post.png`
+                    )
+                  }
+                  className="px-3 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white dark:border-transparent cursor-pointer font-medium transition-colors"
+                >
+                  ⬇ Download Image
+                </button>
                 <button onClick={() => editingMode === "post" ? setEditingMode("none") : startEdit("post")} className="px-3 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white dark:border-transparent cursor-pointer font-medium transition-colors">
                   {editingMode === "post" ? "Cancel Edit" : "Edit"}
                 </button>
-                <button onClick={handleGenerateImage} disabled={generatingImg} style={{ padding: '6px 12px', background: 'linear-gradient(135deg, #7C3AED, #EC4899)', borderRadius: 6, color: '#fff', border: 'none', cursor: generatingImg ? 'wait' : 'pointer', fontWeight: 600 }}>
-                  {generatingImg ? "⏳ Generating Image..." : "✨ Generate AI Image"}
+                <button disabled={!canPublish} title={!canPublish ? "Draft-Only mode: Ask your Business Owner to enable publishing permission" : undefined} onClick={async () => { try { const r = await festivalService.scheduleContent(campaign.id); onNotify(r?.message || 'Content scheduled!'); } catch(e: any) { onNotify(e?.response?.data?.detail || 'Schedule failed.', 'error'); } }} style={{ padding: '6px 12px', background: '#EC4899', borderRadius: 6, color: '#fff', border: 'none', cursor: !canPublish ? 'not-allowed' : 'pointer', opacity: !canPublish ? 0.5 : 1 }}>Schedule</button>
+                <button disabled={!canPublish || publishingKey !== null} title={!canPublish ? "Draft-Only mode: Ask your Business Owner to enable publishing permission" : undefined} onClick={() => handlePublishAsset('post', 'instagram')} style={{ padding: '6px 12px', background: 'linear-gradient(135deg, #EC4899, #F59E0B)', borderRadius: 6, color: '#fff', border: 'none', cursor: !canPublish ? 'not-allowed' : publishingKey ? 'wait' : 'pointer', fontWeight: 600, opacity: !canPublish ? 0.5 : publishingKey && publishingKey !== 'post-instagram' ? 0.6 : 1 }}>
+                  {publishingKey === 'post-instagram' ? 'Publishing...' : 'Publish Instagram'}
                 </button>
-                <button onClick={async () => { try { await festivalService.saveDraft(campaign.id); onNotify('Draft saved successfully!'); } catch(e: any) { onNotify(e?.response?.data?.detail || 'Failed to save draft.', 'error'); } }} className="px-3 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white dark:border-transparent cursor-pointer font-medium transition-colors">Save Draft</button>
-                <button onClick={async () => { try { const r = await festivalService.scheduleContent(campaign.id); onNotify(r?.message || 'Content scheduled!'); } catch(e: any) { onNotify(e?.response?.data?.detail || 'Schedule failed.', 'error'); } }} style={{ padding: '6px 12px', background: '#EC4899', borderRadius: 6, color: '#fff', border: 'none', cursor: 'pointer' }}>Schedule</button>
-                <button onClick={async () => { try { const r = await festivalService.publishContent(campaign.id); onNotify(r?.message || 'Published to Content Library!'); } catch(e: any) { onNotify(e?.response?.data?.detail || 'Publish failed.', 'error'); } }} style={{ padding: '6px 12px', background: '#10B981', borderRadius: 6, color: '#fff', border: 'none', cursor: 'pointer' }}>Publish</button>
+                <button disabled={!canPublish || publishingKey !== null} title={!canPublish ? "Draft-Only mode: Ask your Business Owner to enable publishing permission" : undefined} onClick={() => handlePublishAsset('post', 'facebook')} style={{ padding: '6px 12px', background: '#1877F2', borderRadius: 6, color: '#fff', border: 'none', cursor: !canPublish ? 'not-allowed' : publishingKey ? 'wait' : 'pointer', fontWeight: 600, opacity: !canPublish ? 0.5 : publishingKey && publishingKey !== 'post-facebook' ? 0.6 : 1 }}>
+                  {publishingKey === 'post-facebook' ? 'Publishing...' : 'Publish Facebook'}
+                </button>
               </div>
               {editingMode === "post" && (
                 <div className="mt-3.5 p-3.5 rounded-xl bg-slate-50 dark:bg-white/[0.06] border border-slate-200 dark:border-white/15 flex flex-col gap-2.5">
@@ -484,6 +581,7 @@ function CampaignModal({
 export default function FestivalsPage() {
   const [upcomingFestivals, setUpcomingFestivals] = useState<UpcomingFestival[]>([]);
   const [campaigns, setCampaigns] = useState<FestivalCampaign[]>([]);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const [selected, setSelected] = useState<FestivalCampaign | null>(null);
   const [generating, setGenerating] = useState<string | null>(null);
   const [actioning, setActioning] = useState(false);
@@ -645,12 +743,23 @@ export default function FestivalsPage() {
     setActioning(true);
     setGenerating(campaign.festival_name);
     try {
-      // First delete the old one
+      const cType = (campaign as any).content_type || (
+        campaign.assets?.some((a) => a.type === "reel") && campaign.assets?.some((a) => a.type === "post")
+          ? "all"
+          : campaign.assets?.some((a) => a.type === "reel")
+            ? "reel"
+            : "post"
+      );
       await festivalService.deleteCampaign(campaign.id);
       setCampaigns((prev) => prev.filter((c) => c.id !== campaign.id));
-      
-      // Then generate a new one
-      const newCampaign = await festivalService.generateCampaign(campaign.festival_name);
+
+      const newCampaign =
+        cType === "reel"
+          ? await festivalService.generateReel(campaign.festival_name)
+          : cType === "post"
+            ? await festivalService.generatePost(campaign.festival_name)
+            : await festivalService.generateAllContent(campaign.festival_name);
+
       if (newCampaign) {
         setCampaigns((prev) => [newCampaign, ...prev]);
         setSelected(newCampaign);
@@ -671,13 +780,7 @@ export default function FestivalsPage() {
     campaigns.find((c) => c.festival_name === name && c.festival_date === date) ?? null;
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        background: "#0f0f1a",
-        padding: "28px 24px",
-      }}
-    >
+    <div className="min-h-screen bg-slate-50 dark:bg-[#0f0f1a] px-6 py-7 transition-colors">
       {/* Toast */}
       {toast && (
         <div
@@ -717,24 +820,117 @@ export default function FestivalsPage() {
       )}
 
       {/* Hero */}
-      <div style={{ marginBottom: 32 }}>
-        <h1 className="m-0 text-[28px] font-normal text-slate-900 dark:text-white">
-          🎉 Indian Festival Engine
-        </h1>
-        <p className="text-slate-500 dark:text-[#888] mt-1.5 mb-0 text-sm">
-          AI detects upcoming festivals and generates complete 10-day marketing campaigns for your business.
-        </p>
+      <div className="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="m-0 text-[28px] font-normal text-slate-900 dark:text-white">
+            🎉 Indian Festival Engine
+          </h1>
+          <p className="text-slate-500 dark:text-[#888] mt-1.5 mb-0 text-sm">
+            AI detects upcoming festivals and generates complete 10-day marketing campaigns for your business.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setHistoryOpen(true)}
+          className="inline-flex items-center gap-2 self-start sm:self-auto px-4 py-2 rounded-full bg-white dark:bg-white/10 hover:bg-purple-50 dark:hover:bg-white/15 border border-purple-200/80 dark:border-purple-500/30 text-xs sm:text-sm font-medium text-slate-800 dark:text-white shadow-xs transition-all cursor-pointer shrink-0"
+        >
+          <History className="w-4 h-4 !text-[#7d36fa] dark:!text-purple-400" />
+          <span>History{campaigns.length > 0 ? ` (${campaigns.length})` : ""}</span>
+        </button>
       </div>
 
-      {loading ? (
-        <div className="text-slate-500 dark:text-[#888] text-center mt-16">
-          Loading festivals...
+      {/* History Modal (Your Festival Campaigns) */}
+      {historyOpen && (
+        <div
+          onClick={() => setHistoryOpen(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-2xl max-h-[80vh] flex flex-col rounded-2xl bg-white dark:bg-[#0e1526] border border-slate-200 dark:border-white/15 shadow-2xl overflow-hidden"
+          >
+            <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-white/10">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-purple-100 dark:bg-purple-500/20 flex items-center justify-center text-purple-600 dark:text-purple-300">
+                  <History className="w-4 h-4" />
+                </div>
+                <div>
+                  <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                    Your Festival Campaigns
+                  </h2>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Click any campaign to view, edit, or publish
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setHistoryOpen(false)}
+                aria-label="Close history"
+                className="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/10 hover:bg-slate-200 dark:hover:bg-white/20 flex items-center justify-center text-slate-600 dark:text-slate-300 cursor-pointer transition-colors"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-5 overflow-y-auto space-y-2.5">
+              {campaigns.length === 0 ? (
+                <div className="py-10 text-center text-sm text-slate-500 dark:text-slate-400">
+                  No festival campaigns generated yet.
+                </div>
+              ) : (
+                campaigns.map((c, i) => (
+                  <div
+                    key={c.id + "-" + i}
+                    onClick={() => {
+                      setHistoryOpen(false);
+                      setSelected(c);
+                    }}
+                    className="bg-slate-50/70 dark:bg-white/5 hover:bg-purple-50 dark:hover:bg-[#7C3AED]/15 border border-slate-200 dark:border-white/10 rounded-[14px] px-[18px] py-3.5 flex items-center justify-between cursor-pointer transition-colors"
+                  >
+                    <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                      <span style={{ fontSize: 24 }}>{c.festival_emoji || "🎉"}</span>
+                      <div>
+                        <div className="font-bold text-slate-900 dark:text-white text-[15px]">
+                          {c.festival_name}
+                        </div>
+                        <div className="text-slate-500 dark:text-[#888] text-xs">
+                          {c.assets?.length || 0} assets · {c.festival_date}
+                        </div>
+                      </div>
+                    </div>
+                    <div
+                      style={{
+                        fontSize: 11,
+                        fontWeight: 700,
+                        padding: "4px 10px",
+                        borderRadius: 20,
+                        background:
+                          c.status === "approved"
+                            ? "rgba(34,197,94,0.15)"
+                            : "rgba(249,115,22,0.15)",
+                        color: c.status === "approved" ? "#22C55E" : "#F97316",
+                        border: `1px solid ${c.status === "approved" ? "#22C55E44" : "#F9731644"}`,
+                      }}
+                    >
+                      {c.status === "approved" ? "✅ Approved" : "📝 Draft"}
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
         </div>
+      )}
+
+      {loading ? (
+        <DashboardSkeleton route="/festivals" />
       ) : (
         <>
           {/* Upcoming festivals grid */}
           <h2 className="text-slate-900 dark:text-white text-base font-bold mb-3.5">
-            📅 Festivals ({new Date().getFullYear()})
+            📅 Upcoming Festivals
           </h2>
           {upcomingFestivals.length === 0 ? (
             <div
@@ -883,52 +1079,6 @@ export default function FestivalsPage() {
                 );
               })}
             </div>
-          )}
-
-          {/* Existing campaigns */}
-          {campaigns.length > 0 && (
-            <>
-              <h2 className="text-slate-900 dark:text-white text-base font-bold mb-3.5">
-                🗂️ Your Festival Campaigns
-              </h2>
-              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                {campaigns.map((c, i) => (
-                  <div
-                    key={c.id + "-" + i}
-                    onClick={() => setSelected(c)}
-                    className="bg-white dark:bg-white/5 hover:bg-purple-50 dark:hover:bg-[#7C3AED]/15 border border-slate-200 dark:border-white/10 rounded-[14px] px-[18px] py-3.5 flex items-center justify-between cursor-pointer transition-colors"
-                  >
-                    <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                      <span style={{ fontSize: 24 }}>{c.festival_emoji || "🎉"}</span>
-                      <div>
-                        <div className="font-bold text-slate-900 dark:text-white text-[15px]">
-                          {c.festival_name}
-                        </div>
-                        <div className="text-slate-500 dark:text-[#888] text-xs">
-                          {c.assets?.length || 0} assets · {c.festival_date}
-                        </div>
-                      </div>
-                    </div>
-                    <div
-                      style={{
-                        fontSize: 11,
-                        fontWeight: 700,
-                        padding: "4px 10px",
-                        borderRadius: 20,
-                        background:
-                          c.status === "approved"
-                            ? "rgba(34,197,94,0.15)"
-                            : "rgba(249,115,22,0.15)",
-                        color: c.status === "approved" ? "#22C55E" : "#F97316",
-                        border: `1px solid ${c.status === "approved" ? "#22C55E44" : "#F9731644"}`,
-                      }}
-                    >
-                      {c.status === "approved" ? "✅ Approved" : "📝 Draft"}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </>
           )}
         </>
       )}

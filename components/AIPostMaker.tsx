@@ -418,17 +418,17 @@ export function AIPostMaker() {
                                         <div className="w-full max-w-[360px] h-full flex flex-col justify-start items-center pt-2 text-center animate-fadeIn">
 
                                             {/* Top Canvas Header Bar */}
-                                            <div className="w-full bg-slate-900/90 border border-white/10 rounded-2xl p-3 mb-2 flex items-center justify-between shadow-lg">
-                                                <div className="flex items-center gap-2">
-                                                    <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center">
-                                                        <Sparkles className="w-4 h-4 text-white" />
+                                            <div className="w-full bg-slate-900/90 border border-white/10 rounded-2xl p-2.5 mb-2 flex items-center justify-between gap-2 shadow-lg">
+                                                <div className="flex items-center gap-2 min-w-0 flex-1">
+                                                    <div className="w-7 h-7 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center shrink-0">
+                                                        <Sparkles className="w-3.5 h-3.5 text-white" />
                                                     </div>
-                                                    <div className="text-left">
-                                                        <p className="text-xs font-bold text-white leading-tight">AI Ad Studio Canvas</p>
-                                                        <p className="text-[10px] text-cyan-300 font-medium">1:1 Square Creative • Ready</p>
+                                                    <div className="text-left min-w-0">
+                                                        <p className="text-[11px] font-bold text-white leading-tight truncate">AI Ad Studio Canvas</p>
+                                                        <p className="text-[9px] text-cyan-300 font-medium truncate">1:1 Square • Ready</p>
                                                     </div>
                                                 </div>
-                                                <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">
+                                                <span className="text-[9px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-400/30 shrink-0 max-w-[92px] truncate">
                                                     {activePreset.tag}
                                                 </span>
                                             </div>
@@ -836,14 +836,14 @@ export function AIPostMaker() {
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: false, amount: 0.2 }}
                             transition={{ duration: 0.45, ease: "easeOut" }}
-                            className="inline-flex flex-wrap items-center gap-2 px-3 py-1 rounded-full bg-white border border-orange-200/80 shadow-xs mb-2.5 max-w-full"
+                            className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1 rounded-full bg-white border border-orange-200/80 shadow-xs mb-2.5 max-w-full"
                         >
-                            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                            <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
                             <Sparkles className="w-3.5 h-3.5 text-orange-500 shrink-0" />
-                            <span className="text-[11px] sm:text-xs font-semibold text-orange-600">
+                            <span className="text-[11px] sm:text-xs font-semibold text-orange-600 truncate">
                                 AI-Powered Creative Studio for Bharat
                             </span>
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-100 text-orange-700 uppercase tracking-wider">
+                            <span className="hidden sm:inline-flex text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-100 text-orange-700 uppercase tracking-wider shrink-0">
                                 V2.0 ACTIVE
                             </span>
                         </motion.div>
@@ -854,7 +854,7 @@ export function AIPostMaker() {
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: false, amount: 0.2 }}
                             transition={{ duration: 0.5, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-                            className="text-2xl sm:text-3xl lg:text-[34px] xl:text-[38px] font-black text-slate-900 leading-[1.12] mb-2 tracking-tight max-w-[520px]"
+                            className="text-2xl sm:text-3xl lg:text-[34px] xl:text-[38px] font-black text-slate-900 leading-[1.12] mb-2 tracking-tight w-full lg:max-w-[520px]"
                         >
                             AI Postmaker for <br />
                             <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-600 via-fuchsia-500 to-orange-500">
@@ -868,7 +868,7 @@ export function AIPostMaker() {
                             whileInView={{ opacity: 1, y: 0 }}
                             viewport={{ once: false, amount: 0.2 }}
                             transition={{ duration: 0.5, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
-                            className="text-xs sm:text-[13.5px] text-slate-600 mb-4 leading-snug font-normal max-w-[520px]"
+                            className="text-xs sm:text-[13.5px] text-slate-600 mb-4 leading-snug font-normal w-full lg:max-w-[520px]"
                         >
                             Generate studio-grade festive posters, flash sale flyers, and engaging social posts in seconds. Zero design skills required — automatic brand logo sync, regional Hinglish copywriting, and 1-click Social &amp; Instagram publishing.
                         </motion.p>
@@ -879,7 +879,7 @@ export function AIPostMaker() {
                             whileInView={{ opacity: 1, y: 0, scale: 1 }}
                             viewport={{ once: false, amount: 0.15 }}
                             transition={{ duration: 0.55, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
-                            className="w-full max-w-[520px] bg-white border border-slate-200/90 rounded-2xl p-3.5 sm:p-4 shadow-[0_12px_40px_rgba(14,165,233,0.06),0_2px_8px_rgba(0,0,0,0.02)] transition-all"
+                            className="w-full lg:max-w-[520px] bg-white border border-slate-200/90 rounded-2xl p-3.5 sm:p-4 shadow-[0_12px_40px_rgba(14,165,233,0.06),0_2px_8px_rgba(0,0,0,0.02)] transition-all"
                         >
 
                             {/* Studio Card Header */}
@@ -908,7 +908,7 @@ export function AIPostMaker() {
                             </div>
 
                             {/* Preset Selector Chips */}
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mb-3">
+                            <div className="grid grid-cols-2 gap-1.5 mb-3">
                                 {POST_PRESETS.map((preset, index) => {
                                     const isActive = index === activePresetIndex;
                                     return (

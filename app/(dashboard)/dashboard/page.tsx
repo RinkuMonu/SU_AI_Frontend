@@ -321,14 +321,6 @@ export default function DashboardPage() {
               </p>
             </div>
           </div>
-
-          <Link
-            href="/ai-post"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/5 hover:bg-white/10 border border-purple-400/35 hover:border-purple-300/60 text-xs font-semibold text-white transition-all hover:scale-105"
-          >
-            <span>View All</span>
-            <span>→</span>
-          </Link>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

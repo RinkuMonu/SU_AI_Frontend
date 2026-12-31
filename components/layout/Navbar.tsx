@@ -84,6 +84,7 @@ export function Navbar() {
   // Global Search State
   const [searchQuery, setSearchQuery] = useState("");
   const [showSearchDropdown, setShowSearchDropdown] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [activeSearchIdx, setActiveSearchIdx] = useState(0);
   const [cachedBrands, setCachedBrands] = useState<BrandKit[]>([]);
   const brandsFetchedRef = useRef(false);
@@ -151,6 +152,7 @@ export function Navbar() {
       }
       if (searchContainerRef.current && !searchContainerRef.current.contains(target)) {
         setShowSearchDropdown(false);
+        setMobileSearchOpen(false);
       }
     }
     
@@ -271,6 +273,7 @@ export function Navbar() {
 
   const handleSelectSearchItem = (item: SearchResultItem) => {
     setShowSearchDropdown(false);
+    setMobileSearchOpen(false);
     setSearchQuery("");
     router.push(item.href);
   };
@@ -532,9 +535,32 @@ export function Navbar() {
           ref={searchContainerRef}
           className="relative flex flex-1 items-center justify-start gap-2 sm:gap-3 pr-0 sm:pr-4 min-w-0"
         >
+          {/* Mobile Search Icon Button (< sm) */}
+          {!mobileSearchOpen && (
+            <button
+              type="button"
+              onClick={() => {
+                setMobileSearchOpen(true);
+                ensureBrandsLoaded();
+                setShowSearchDropdown(true);
+                setTimeout(() => searchInputRef.current?.focus(), 0);
+              }}
+              aria-label="Open search"
+              className="sm:hidden w-9 h-9 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 flex items-center justify-center text-slate-300 hover:text-white transition-colors cursor-pointer shrink-0"
+            >
+              <Search className="w-4 h-4" />
+            </button>
+          )}
+
           {/* Search Input Box */}
-          <div className="relative flex flex-1 min-w-0 max-w-2xl lg:max-w-3xl xl:max-w-4xl items-center">
-            <Search className="absolute left-2.5 sm:left-3.5 w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400 pointer-events-none shrink-0" />
+          <div
+            className={`${
+              mobileSearchOpen
+                ? "fixed inset-x-3 top-3.5 z-50 flex bg-[#0d1123] p-1 rounded-2xl border border-white/15 shadow-2xl sm:static sm:inset-auto sm:z-auto sm:bg-transparent sm:p-0 sm:rounded-none sm:border-0 sm:shadow-none"
+                : "hidden sm:flex"
+            } relative flex-1 min-w-0 max-w-2xl lg:max-w-3xl xl:max-w-4xl items-center`}
+          >
+            <Search className="absolute left-3.5 w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400 pointer-events-none shrink-0" />
             <input
               ref={searchInputRef}
               type="text"
@@ -572,11 +598,12 @@ export function Navbar() {
                   }
                 } else if (e.key === "Escape") {
                   setShowSearchDropdown(false);
+                  setMobileSearchOpen(false);
                 }
               }}
               placeholder="Search tools, brand kit, reels..."
               aria-label="Search dashboard tools and pages"
-              className="w-full min-w-0 h-9 sm:h-9.5 pl-8 sm:pl-9 pr-7 sm:pr-16 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-brand-purple transition-all"
+              className="w-full min-w-0 h-9 sm:h-9.5 pl-9 pr-9 sm:pr-16 rounded-xl bg-white/[0.04] border border-white/10 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-brand-purple transition-all"
             />
             {searchQuery ? (
               <button
@@ -587,7 +614,19 @@ export function Navbar() {
                   searchInputRef.current?.focus();
                 }}
                 aria-label="Clear search"
-                className="absolute right-2 p-1 rounded-md text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+                className="absolute right-2.5 p-1 rounded-md text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            ) : mobileSearchOpen ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileSearchOpen(false);
+                  setShowSearchDropdown(false);
+                }}
+                aria-label="Close search"
+                className="sm:hidden absolute right-2.5 p-1 rounded-md text-slate-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>

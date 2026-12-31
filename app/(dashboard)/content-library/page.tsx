@@ -10,6 +10,7 @@ import { ContentFilters } from '@/components/content/ContentFilters';
 import { Library, Sparkles, Send, Camera, Share2, Briefcase, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
+import { DashboardSkeleton } from '@/components/ui/DashboardSkeleton';
 import { Loader2 } from 'lucide-react';
 import { ContentPreview } from '@/components/content/ContentPreview';
 import { Input } from '@/components/ui/input';
@@ -253,9 +254,7 @@ export default function ContentLibraryPage() {
       </div>
 
       {isLoading ? (
-        <div className="flex items-center justify-center h-64">
-          <Loader2 className="h-8 w-8 animate-spin text-brand-purple" />
-        </div>
+        <DashboardSkeleton route="/content-library" />
       ) : filteredContents.length === 0 ? (
         <div className="flex flex-col items-center justify-center p-12 text-center text-text-muted border rounded-lg bg-surface-elevated border-dashed border-border">
           <Library className="h-12 w-12 text-text-muted mb-4" />

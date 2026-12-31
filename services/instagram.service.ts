@@ -103,9 +103,9 @@ export class InstagramService {
 
     if (syncBackend) {
       try {
-        await api.post("/api/instagram/disconnect");
+        await api.post("/api/v1/instagram/disconnect");
       } catch (err) {
-        console.warn("Notice: /api/instagram/disconnect failed:", err);
+        console.warn("Notice: /api/v1/instagram/disconnect failed:", err);
       }
     }
   }

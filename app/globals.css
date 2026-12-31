@@ -2152,6 +2152,54 @@ html.light-theme button.social-continue-btn * {
   border-color: rgba(168, 85, 247, 0.45) !important;
 }
 
+/* Light mode overrides for dashboard pills/tabs/buttons (html.light / data-site-theme="light") */
+html:is(.light, [data-site-theme="light"]) .schedule-upload-box {
+  background-color: #faf5ff !important;
+  border: 1.5px dashed #a855f7 !important;
+  box-shadow: none !important;
+  color: #1e293b !important;
+}
+html:is(.light, [data-site-theme="light"]) .schedule-upload-box span {
+  color: #334155 !important;
+}
+html:is(.light, [data-site-theme="light"]) .schedule-header-icon,
+html:is(.light, [data-site-theme="light"]) .schedule-active-pill,
+html:is(.light, [data-site-theme="light"]) .calendar-tab-active,
+html:is(.light, [data-site-theme="light"]) .calendar-day-pill,
+html:is(.light, [data-site-theme="light"]) .uni-session-active,
+html:is(.light, [data-site-theme="light"]) .uni-send-btn,
+html:is(.light, [data-site-theme="light"]) .notif-filter-active {
+  background: linear-gradient(90deg, #fc9a5d 0%, #f0449b 50%, #7d36fa 100%) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 18px rgba(240, 68, 155, 0.28) !important;
+}
+html:is(.light, [data-site-theme="light"]) .schedule-active-pill span,
+html:is(.light, [data-site-theme="light"]) .schedule-header-icon svg,
+html:is(.light, [data-site-theme="light"]) .calendar-tab-active *,
+html:is(.light, [data-site-theme="light"]) .uni-session-active span,
+html:is(.light, [data-site-theme="light"]) .uni-session-active svg,
+html:is(.light, [data-site-theme="light"]) .uni-send-btn svg {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+html:is(.light, [data-site-theme="light"]) .notif-unread-card {
+  background: #ffffff !important;
+  border-color: rgba(168, 85, 247, 0.32) !important;
+}
+
+.schedule-upload-box {
+  background-color: rgba(177, 177, 177, 0.12);
+  border-color: #693780;
+  box-shadow: inset 0px 4px 22.3px -2px #693780;
+}
+.calendar-tab-active {
+  background: linear-gradient(180deg, #38156d 0%, #2c1056 65%, #180830 85%, #0a0314 100%);
+}
+.uni-session-active {
+  background-color: rgba(40, 18, 77, 0.55);
+}
+
 /* Influencer Dashboard text visibility in light theme */
 html.light-theme .influencer-dashboard-root div,
 html.light-theme .influencer-dashboard-root h1,

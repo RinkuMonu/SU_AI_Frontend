@@ -651,7 +651,7 @@ export default function FacebookIntegrationPage() {
             {isActuallyConnected ? (
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:text-emerald-400 text-xs font-medium shadow-sm">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> Connected {fbPageName ? `• ${fbPageName}` : ""}
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> Connected {fbPageName ? `• ${fbPageName}` : fbPageId ? `• Page ID: ${fbPageId}` : ""}
                 </span>
                 <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 dark:bg-blue-500/15 dark:border-blue-500/30 dark:text-blue-300 text-xs font-medium shadow-sm font-mono">
                   <Clock className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" /> {remainingTime ? `Expires in ${remainingTime}` : "24h Auto-Expiry"}

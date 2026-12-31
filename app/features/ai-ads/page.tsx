@@ -189,13 +189,13 @@ export default function AIAdsPage() {
               transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
               className="lg:col-span-6 flex flex-col items-start"
             >
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 mb-6 backdrop-blur-md">
-                <span className="flex h-2 w-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse" />
-                <Sparkles className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider">
+              <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 mb-5 sm:mb-6 backdrop-blur-md max-w-full">
+                <span className="flex h-2 w-2 rounded-full bg-emerald-500 dark:bg-emerald-400 animate-pulse shrink-0" />
+                <Sparkles className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <span className="text-[10px] sm:text-xs font-bold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider truncate">
                   AI Advertisement Maker for Bharat
                 </span>
-                <span className="bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-200 text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full border border-emerald-500/30">
+                <span className="hidden sm:inline-flex whitespace-nowrap shrink-0 bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-200 text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full border border-emerald-500/30">
                   v2.0 Active
                 </span>
               </div>
