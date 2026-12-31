@@ -53,7 +53,8 @@ import influencerService, {
 } from '@/services/influencer.service';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { creatorOnboardingService } from '@/services/creator-onboarding.service';
-import { chatService } from '@/services/chat.service';
+import api from '@/lib/api';
+import { chatService, parseUtcTimestamp } from '@/services/chat.service';
 
 export interface BusinessOpportunity {
   id: string;
@@ -201,8 +202,8 @@ const formatCompactNumber = (num?: number | null): string => {
 
 const formatRelativeTime = (ts?: string | null): string => {
   if (!ts) return 'Recently';
-  const date = new Date(ts);
-  if (Number.isNaN(date.getTime())) return ts;
+  const date = parseUtcTimestamp(ts);
+  if (!date || Number.isNaN(date.getTime())) return ts;
   const diffMs = Date.now() - date.getTime();
   if (diffMs < 60_000) return 'Just now';
   const mins = Math.floor(diffMs / 60_000);
@@ -474,11 +475,7 @@ export default function InfluencerDashboard() {
           p.coverImageUrl ||
           p.banner_image ||
           (typeof window !== 'undefined' && userId ? localStorage.getItem(`creator_banner_${userId}`) || '' : '');
-        if (savedBanner) setBannerImage(savedBanner);
-        if (typeof window !== 'undefined' && userId) {
-          const savedBanner = localStorage.getItem(`creator_banner_${userId}`);
-          if (savedBanner) setBannerImage(savedBanner);
-        }
+        if (savedBanner) setBannerImage(resolveAssetUrl(savedBanner));
       }
 
       if (socialRes.status === 'fulfilled') {
@@ -662,8 +659,8 @@ export default function InfluencerDashboard() {
     }
   };
 
-  // Banner Upload
-  const handleBannerFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Banner Upload (uploads real File via FormData so base64 doesn't get truncated)
+  const handleBannerFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setBannerError(null);
@@ -678,35 +675,30 @@ export default function InfluencerDashboard() {
     }
 
     setUploadingBanner(true);
-    const reader = new FileReader();
-    reader.onload = async (event) => {
-      const dataUrl = event.target?.result as string;
-      if (dataUrl) {
-        setBannerImage(dataUrl);
+    const localPreview = URL.createObjectURL(file);
+    setBannerImage(localPreview);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      const res = await api.post('/api/v1/influencer/profile/banner', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      const uploadedPath = res.data?.banner_url || res.data?.cover_image || res.data?.url || '';
+      if (uploadedPath) {
+        const resolved = resolveAssetUrl(uploadedPath);
+        setBannerImage(resolved);
         if (typeof window !== 'undefined' && userId) {
           try {
-            localStorage.setItem(`creator_banner_${userId}`, dataUrl);
-          } catch {
-            // Quota fallback
-          }
-        }
-        try {
-          await influencerService.updateMyProfile({
-            cover_image: dataUrl,
-            banner_image: dataUrl
-          });
-        } catch {
-          setBannerError('Saved locally, but could not sync banner with server.');
+            localStorage.setItem(`creator_banner_${userId}`, resolved);
+          } catch {}
         }
       }
-      setUploadingBanner(false);
       setShowBannerModal(false);
-    };
-    reader.onerror = () => {
-      setBannerError('Could not read the selected file.');
+    } catch {
+      setBannerError('Could not upload banner image. Please try again.');
+    } finally {
       setUploadingBanner(false);
-    };
-    reader.readAsDataURL(file);
+    }
   };
 
   const handleSelectPresetBanner = async (presetUrl: string) => {
@@ -734,10 +726,7 @@ export default function InfluencerDashboard() {
     }
     setShowBannerModal(false);
     try {
-      await influencerService.updateMyProfile({
-        cover_image: '',
-        banner_image: ''
-      });
+      await api.delete('/api/v1/influencer/profile/banner');
     } catch {
       // Keep reset state
     }
@@ -795,7 +784,7 @@ export default function InfluencerDashboard() {
       setPitchError(null);
 
       const finalBudget = typeof proposedBudget === 'number' ? proposedBudget : (selectedOpp.budget_num || 0);
-      const targetBizId = selectedOpp.business_id || selectedOpp.id;
+      const targetBizId = selectedOpp.business_id || '';
 
       // Persist the collaboration proposal in MongoDB
       if (selectedOpp.campaign_id && selectedOpp.campaign_id !== targetBizId) {
@@ -804,7 +793,7 @@ export default function InfluencerDashboard() {
           proposed_budget: finalBudget > 0 ? finalBudget : undefined,
           deliverables: selectedOpp.deliverables,
         });
-      } else {
+      } else if (targetBizId) {
         await influencerService.sendInfluencerCollaborationRequest({
           business_id: targetBizId,
           collaboration_title: selectedOpp.campaign_title || `${selectedOpp.business_name} Collaboration`,
@@ -813,6 +802,8 @@ export default function InfluencerDashboard() {
           proposed_budget: finalBudget,
           deliverables: selectedOpp.deliverables || ['1 Reel'],
         });
+      } else {
+        throw new Error('Target business profile unavailable for this opportunity.');
       }
 
       setPitchSuccess(true);
@@ -952,8 +943,12 @@ export default function InfluencerDashboard() {
       missing.push('Social Connection');
     }
 
+    const backendCompletion = dashboard?.profile_completion ?? profile?.profile_completion;
     return {
-      completionPercent: Math.min(100, Math.max(0, score)),
+      completionPercent:
+        typeof backendCompletion === 'number' && backendCompletion >= 0
+          ? Math.min(100, Math.max(0, Math.round(backendCompletion)))
+          : Math.min(100, Math.max(0, score)),
       missingProfileFields: missing
     };
   }, [rawName, rawUsername, resolvedAvatarUrl, profile, dashboard, creatorNiches, rawLocation, isVerified, connectedPlatformsList]);
@@ -1495,16 +1490,16 @@ export default function InfluencerDashboard() {
               className="w-8 h-8 sm:w-9 sm:h-9 rounded-full p-0.5 bg-gradient-to-tr from-[#fc9a5d] via-[#f0449b] to-[#be32ff] shadow-md shrink-0 cursor-pointer hover:scale-105 transition-transform"
               title="Edit Profile"
             >
-              <div className="w-full h-full rounded-full bg-[#0b0c13] overflow-hidden flex items-center justify-center">
+              <div className="w-full h-full rounded-full bg-slate-900 overflow-hidden flex items-center justify-center">
                 {(uploadedAvatarUrl || (resolvedAvatarUrl && !avatarLoadError)) ? (
                   <img
-                    src={uploadedAvatarUrl || resolvedAvatarUrl || ""}
+                    src={resolveAssetUrl(uploadedAvatarUrl || resolvedAvatarUrl || "")}
                     alt={displayName || 'Creator avatar'}
                     className="w-full h-full object-cover"
                     onError={() => setAvatarLoadError(true)}
                   />
                 ) : (
-                  <span className="text-[11px] font-semibold text-white">
+                  <span className="text-[11px] font-semibold" style={{ color: '#ffffff' }}>
                     {(displayName || 'C').charAt(0).toUpperCase()}
                   </span>
                 )}
@@ -1536,16 +1531,16 @@ export default function InfluencerDashboard() {
                   title="Upload / Change Profile Photo"
                   className="block w-18 h-18 sm:w-22 sm:h-22 rounded-full p-1 bg-gradient-to-tr from-[#fc9a5d] via-[#f0449b] to-[#be32ff] shadow-[0_0_25px_rgba(190,50,255,0.5)] cursor-pointer hover:scale-105 transition-transform"
                 >
-                  <div className="w-full h-full rounded-full bg-[#0b0c13] overflow-hidden flex items-center justify-center">
+                  <div className="w-full h-full rounded-full bg-slate-900 overflow-hidden flex items-center justify-center">
                     {(uploadedAvatarUrl || (resolvedAvatarUrl && !avatarLoadError)) ? (
                       <img
-                        src={uploadedAvatarUrl || resolvedAvatarUrl || ""}
+                        src={resolveAssetUrl(uploadedAvatarUrl || resolvedAvatarUrl || "")}
                         alt={displayName || 'Creator'}
                         className="w-full h-full object-cover"
                         onError={() => setAvatarLoadError(true)}
                       />
                     ) : (
-                      <span className="text-xl sm:text-2xl font-semibold text-white">
+                      <span className="text-xl sm:text-2xl font-semibold" style={{ color: '#ffffff' }}>
                         {(displayName || 'C').charAt(0).toUpperCase()}
                       </span>
                     )}
@@ -1564,14 +1559,15 @@ export default function InfluencerDashboard() {
                       try {
                         const persistedUrl = await creatorOnboardingService.uploadAvatar(file);
                         if (persistedUrl && !persistedUrl.startsWith("blob:")) {
-                          setUploadedAvatarUrl(persistedUrl);
+                          const resolvedPersisted = resolveAssetUrl(persistedUrl);
+                          setUploadedAvatarUrl(resolvedPersisted);
                           await influencerService.updateMyProfile({
                             profile_image: persistedUrl,
                             profileImageUrl: persistedUrl,
                           }).catch(() => {});
                           if (userId) {
                             try {
-                              localStorage.setItem(`creator_avatar_${userId}`, persistedUrl);
+                              localStorage.setItem(`creator_avatar_${userId}`, resolvedPersisted);
                             } catch {}
                           }
                         }
@@ -1986,12 +1982,13 @@ export default function InfluencerDashboard() {
                 ? 'Check back soon or browse the Opportunities marketplace.'
                 : 'Switch categories or clear your search filter to see available businesses.'}
             </p>
-            {(selectedCategory !== 'All' || searchQuery.trim()) && (
+            {(selectedCategory !== 'All' || searchQuery.trim() || locationFilter.trim()) && (
               <button
                 type="button"
                 onClick={() => {
                   setSelectedCategory('All');
                   setSearchQuery('');
+                  setLocationFilter('');
                 }}
                 className="mt-1 px-4 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-medium text-white cursor-pointer"
               >
@@ -2512,7 +2509,7 @@ export default function InfluencerDashboard() {
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent flex items-end p-2">
-                      <span className="text-[10px] font-medium text-white truncate">{preset.name}</span>
+                      <span className="text-[10px] font-medium truncate" style={{ color: '#ffffff' }}>{preset.name}</span>
                     </div>
                   </button>
                 ))}

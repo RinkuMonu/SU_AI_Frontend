@@ -44,6 +44,7 @@ import influencerService, {
   RecommendedBusinessItem,
   OpportunityItem,
 } from "@/services/influencer.service";
+import { parseUtcTimestamp } from "@/services/chat.service";
 
 const resolveLogoUrl = (url?: string | null) => {
   if (!url || typeof url !== "string" || url === "null" || url === "undefined") return "";
@@ -158,12 +159,14 @@ export default function InfluencerOpportunitiesPage() {
       }
 
       if (oppRes.status === "fulfilled" && Array.isArray(oppRes.value?.data?.items)) {
-        for (const opp of oppRes.value.data.items as OpportunityItem[]) {
-          if (seenIds.has(opp.id)) continue;
-          seenIds.add(opp.id);
+        for (const opp of oppRes.value.data.items as (OpportunityItem & { source?: string; hiring_request_id?: string })[]) {
+          const resolvedId = opp.hiring_request_id || opp.id;
+          if (seenIds.has(resolvedId) || seenIds.has(opp.id)) continue;
+          seenIds.add(resolvedId);
           const rawBizName = String(opp.business?.name || "").trim();
+          const isHiringReq = Boolean(opp.hiring_request_id || opp.source === "collaboration_request" || opp.source === "hiring_request");
           merged.push({
-            id: opp.id,
+            id: resolvedId,
             campaign_id: opp.campaign?.id || opp.id,
             business_id: opp.business?.id,
             business_name:
@@ -179,7 +182,7 @@ export default function InfluencerOpportunitiesPage() {
             status: opp.application_status || opp.campaign?.status || "pending",
             created_at: opp.campaign?.created_at,
             is_applied: opp.is_applied,
-            source: "opportunity",
+            source: isHiringReq ? "hiring_request" : "opportunity",
           });
         }
       }
@@ -557,7 +560,7 @@ export default function InfluencerOpportunitiesPage() {
                         <span className="block text-[10px] text-neutral-500">Sent</span>
                         <span className="text-neutral-200">
                           {sReq.created_at
-                            ? new Date(sReq.created_at).toLocaleDateString()
+                            ? (parseUtcTimestamp(sReq.created_at) || new Date(sReq.created_at)).toLocaleDateString()
                             : "Recently"}
                         </span>
                       </div>
@@ -590,6 +593,10 @@ export default function InfluencerOpportunitiesPage() {
                 "hirer_signed",
                 "payment_pending",
                 "work_submitted",
+                "submitted",
+                "under_review",
+                "approved",
+                "content_pending",
                 "revision_requested",
               ].includes(s);
               const isClosedNegative = ["declined", "rejected", "cancelled"].includes(s);
@@ -661,7 +668,7 @@ export default function InfluencerOpportunitiesPage() {
                         </span>
                         <span className="text-neutral-200">
                           {req.created_at
-                            ? new Date(req.created_at).toLocaleDateString()
+                            ? (parseUtcTimestamp(req.created_at) || new Date(req.created_at)).toLocaleDateString()
                             : "Recently"}
                         </span>
                       </div>
@@ -981,6 +988,10 @@ export default function InfluencerOpportunitiesPage() {
                     <Button
                       size="sm"
                       onClick={() => {
+                        if (matchingReq && ["pending", "negotiation"].includes(String(matchingReq.status || "").toLowerCase())) {
+                          setDetailRequest(matchingReq);
+                          return;
+                        }
                         setSendBizError(null);
                         setSendBizSuccess(null);
                         setSendTitle("");
@@ -991,7 +1002,7 @@ export default function InfluencerOpportunitiesPage() {
                       className="flex-1 bg-gradient-to-r from-[#be32ff] to-[#ec4899] text-white text-xs h-8 border-0"
                     >
                       <Send className="w-3.5 h-3.5 mr-1.5" />
-                      {matchingReq ? "Respond" : "Send Request"}
+                      {matchingReq && ["pending", "negotiation"].includes(String(matchingReq.status || "").toLowerCase()) ? "Respond" : "Send Request"}
                     </Button>
                   </div>
                 </Card>
@@ -1212,17 +1223,20 @@ export default function InfluencerOpportunitiesPage() {
                 >
                   Close
                 </Button>
-                <Button
-                  size="sm"
-                  onClick={() => {
-                    const target = detailRequest;
-                    setDetailRequest(null);
-                    openResponseConfirm(target, "accept");
-                  }}
-                  className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs"
-                >
-                  Respond / Accept
-                </Button>
+                {["pending", "negotiation"].includes(String(detailRequest.status || "pending").toLowerCase()) && (
+                  <Button
+                    size="sm"
+                    onClick={() => {
+                      const target = detailRequest;
+                      setDetailRequest(null);
+                      openResponseConfirm(target, "accept");
+                    }}
+                    className="bg-emerald-600 hover:bg-emerald-500 text-xs"
+                    style={{ color: "#ffffff" }}
+                  >
+                    Respond / Accept
+                  </Button>
+                )}
               </DialogFooter>
             </>
           )}

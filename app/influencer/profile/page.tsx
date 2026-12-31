@@ -47,6 +47,7 @@ export default function InfluencerProfilePage() {
     instagramUrl: string;
     facebookUrl: string;
     linkedinUrl: string;
+    youtubeUrl: string;
     followerCount: number | '';
     engagementRate: number | '';
     expectedRate: number | '';
@@ -88,7 +89,14 @@ export default function InfluencerProfilePage() {
     }
 
     // 2. Empty or only '@'
-    if (trimmed === '@' || !clean) {
+    if (!trimmed && !initialClean) {
+      setUsernameChecking(false);
+      setUsernameStatus({ available: null, message: '', suggestions: [] });
+      setFieldErrors(prev => ({ ...prev, username: '' }));
+      return;
+    }
+
+    if (trimmed === '@') {
       setUsernameChecking(false);
       setUsernameStatus({
         available: false,
@@ -98,6 +106,20 @@ export default function InfluencerProfilePage() {
       setFieldErrors(prev => ({
         ...prev,
         username: "Username cannot be just '@'. Please enter a valid handle.",
+      }));
+      return;
+    }
+
+    if (!clean) {
+      setUsernameChecking(false);
+      setUsernameStatus({
+        available: false,
+        message: 'Username is required.',
+        suggestions: [],
+      });
+      setFieldErrors(prev => ({
+        ...prev,
+        username: 'Username is required.',
       }));
       return;
     }
@@ -154,28 +176,11 @@ export default function InfluencerProfilePage() {
   }, [username, initialFormState]);
 
   useEffect(() => {
-    // 1. Instant load from local onboarding data if available
-    try {
-      creatorOnboardingService.loadOnboardingData(user).then((local) => {
-        if (local) {
-          if (local.fullName) setFullName(local.fullName);
-          if (local.username) setUsername(local.username);
-          if (local.bio) setBio(local.bio);
-          if (local.location) setLocation(local.location);
-          if (local.niches?.[0]) setCategory(local.niches[0]);
-          const ig = local.socialAccounts?.find(s => s.platform === 'instagram')?.url;
-          if (ig) setInstagramUrl(ig);
-          const fb = local.socialAccounts?.find(s => s.platform === 'facebook')?.url;
-          if (fb) setFacebookUrl(fb);
-          const li = local.socialAccounts?.find(s => s.platform === 'linkedin')?.url;
-          if (li) setLinkedinUrl(li);
-        }
-      }).catch(() => {});
-    } catch {}
-
-    // 2. Authoritative load from backend profile API
+    let ignore = false;
+    // Authoritative load from backend profile API first; fallback to onboarding only when empty
     influencerService.getMyProfile()
       .then(res => {
+        if (ignore) return;
         if (res.success && res.data) {
           const d = res.data;
           setProfile(d);
@@ -217,66 +222,85 @@ export default function InfluencerProfilePage() {
             instagramUrl: resolvedInstagram,
             facebookUrl: resolvedFacebook,
             linkedinUrl: resolvedLinkedin,
+            youtubeUrl: resolvedYoutube,
             followerCount: resolvedFollowers,
             engagementRate: resolvedEngagement,
             expectedRate: resolvedRate,
           });
-        } else if (!fullName) {
-          const defaultName =
-            (user?.fullName && !user.fullName.startsWith('User ') ? user.fullName : '') ||
-            (user?.name && !user.name.startsWith('User ') ? user.name : '') ||
-            '';
-          setFullName(defaultName);
-          setUsername((user as any)?.username || '');
-          setLocation('');
-          setCategory('Fashion & Lifestyle');
-          setFollowerCount(0);
-          setEngagementRate(0);
-          setExpectedRate(0);
-          setInitialFormState({
-            fullName: defaultName,
-            username: (user as any)?.username || '',
-            bio: '',
-            category: 'Fashion & Lifestyle',
-            location: '',
-            instagramUrl: '',
-            facebookUrl: '',
-            linkedinUrl: '',
-            followerCount: 0,
-            engagementRate: 0,
-            expectedRate: 0,
-          });
+        } else {
+          void creatorOnboardingService.loadOnboardingData(user).then((local) => {
+            if (ignore) return;
+            const defaultName =
+              local?.fullName ||
+              (user?.fullName && !user.fullName.startsWith('User ') ? user.fullName : '') ||
+              (user?.name && !user.name.startsWith('User ') ? user.name : '') ||
+              '';
+            const uName = local?.username || (user as any)?.username || '';
+            const lBio = local?.bio || '';
+            const lCat = local?.niches?.[0] || 'Fashion & Lifestyle';
+            const lLoc = local?.location || '';
+            const ig = local?.socialAccounts?.find(s => s.platform === 'instagram')?.url || '';
+            const fb = local?.socialAccounts?.find(s => s.platform === 'facebook')?.url || '';
+            const li = local?.socialAccounts?.find(s => s.platform === 'linkedin')?.url || '';
+            setFullName(defaultName);
+            setUsername(uName);
+            setBio(lBio);
+            setCategory(lCat);
+            setLocation(lLoc);
+            setInstagramUrl(ig);
+            setFacebookUrl(fb);
+            setLinkedinUrl(li);
+            setYoutubeUrl('');
+            setFollowerCount(0);
+            setEngagementRate(0);
+            setExpectedRate(0);
+            setInitialFormState({
+              fullName: defaultName,
+              username: uName,
+              bio: lBio,
+              category: lCat,
+              location: lLoc,
+              instagramUrl: ig,
+              facebookUrl: fb,
+              linkedinUrl: li,
+              youtubeUrl: '',
+              followerCount: 0,
+              engagementRate: 0,
+              expectedRate: 0,
+            });
+          }).catch(() => {});
         }
       })
       .catch(() => {
-        if (!fullName) {
-          const defaultName =
-            (user?.fullName && !user.fullName.startsWith('User ') ? user.fullName : '') ||
-            (user?.name && !user.name.startsWith('User ') ? user.name : '') ||
-            '';
-          setFullName(defaultName);
-          setUsername((user as any)?.username || '');
-          setLocation('');
-          setCategory('Fashion & Lifestyle');
-          setFollowerCount(0);
-          setEngagementRate(0);
-          setExpectedRate(0);
-          setInitialFormState({
-            fullName: defaultName,
-            username: (user as any)?.username || '',
-            bio: '',
-            category: 'Fashion & Lifestyle',
-            location: '',
-            instagramUrl: '',
-            facebookUrl: '',
-            linkedinUrl: '',
-            followerCount: 0,
-            engagementRate: 0,
-            expectedRate: 0,
-          });
-        }
+        if (ignore) return;
+        const defaultName =
+          (user?.fullName && !user.fullName.startsWith('User ') ? user.fullName : '') ||
+          (user?.name && !user.name.startsWith('User ') ? user.name : '') ||
+          '';
+        setFullName(defaultName);
+        setUsername((user as any)?.username || '');
+        setLocation('');
+        setCategory('Fashion & Lifestyle');
+        setFollowerCount(0);
+        setEngagementRate(0);
+        setExpectedRate(0);
+        setInitialFormState({
+          fullName: defaultName,
+          username: (user as any)?.username || '',
+          bio: '',
+          category: 'Fashion & Lifestyle',
+          location: '',
+          instagramUrl: '',
+          facebookUrl: '',
+          linkedinUrl: '',
+          youtubeUrl: '',
+          followerCount: 0,
+          engagementRate: 0,
+          expectedRate: 0,
+        });
       })
-      .finally(() => setLoading(false));
+      .finally(() => { if (!ignore) setLoading(false); });
+    return () => { ignore = true; };
   }, [user]);
 
   // Compute whether any field has actually changed from the baseline
@@ -291,6 +315,7 @@ export default function InfluencerProfilePage() {
       instagramUrl.trim() !== initialFormState.instagramUrl.trim() ||
       facebookUrl.trim() !== initialFormState.facebookUrl.trim() ||
       linkedinUrl.trim() !== initialFormState.linkedinUrl.trim() ||
+      youtubeUrl.trim() !== initialFormState.youtubeUrl.trim() ||
       String(followerCount) !== String(initialFormState.followerCount) ||
       String(engagementRate) !== String(initialFormState.engagementRate) ||
       String(expectedRate) !== String(initialFormState.expectedRate)
@@ -305,6 +330,7 @@ export default function InfluencerProfilePage() {
     instagramUrl,
     facebookUrl,
     linkedinUrl,
+    youtubeUrl,
     followerCount,
     engagementRate,
     expectedRate,
@@ -449,6 +475,7 @@ export default function InfluencerProfilePage() {
         facebook_url: facebookUrl.trim(),
         linkedin_url: linkedinUrl.trim(),
         youtube_url: youtubeUrl.trim(),
+        niches: category ? [category] : undefined,
         follower_count: cleanFollowers,
         engagement_rate: cleanEngagement,
         expectedPricePerPost: cleanRate
@@ -467,6 +494,7 @@ export default function InfluencerProfilePage() {
           instagramUrl: instagramUrl.trim(),
           facebookUrl: facebookUrl.trim(),
           linkedinUrl: linkedinUrl.trim(),
+          youtubeUrl: youtubeUrl.trim(),
           followerCount: cleanFollowers,
           engagementRate: cleanEngagement,
           expectedRate: cleanRate,
@@ -689,11 +717,32 @@ export default function InfluencerProfilePage() {
                   onChange={(e) => setCategory(e.target.value)}
                   className="w-full h-11 rounded-xl bg-black/40 border border-white/10 pl-3.5 pr-10 text-xs text-neutral-200 cursor-pointer appearance-none focus:outline-none focus:border-[#be32ff] transition-colors"
                 >
+                  {![
+                    'Fashion & Lifestyle',
+                    'Fashion & Style',
+                    'Beauty & Skincare',
+                    'Beauty & Personal Care',
+                    'Food & Travel',
+                    'Food & Recipes',
+                    'Tech & Gaming',
+                    'Tech & Gadgets',
+                    'Fitness & Health',
+                    'Travel & Lifestyle',
+                    'Education & Learning',
+                  ].includes(category) && category && (
+                    <option value={category}>{category}</option>
+                  )}
                   <option value="Fashion & Lifestyle">Fashion &amp; Lifestyle</option>
+                  <option value="Fashion & Style">Fashion &amp; Style</option>
                   <option value="Beauty & Skincare">Beauty &amp; Skincare</option>
+                  <option value="Beauty & Personal Care">Beauty &amp; Personal Care</option>
                   <option value="Food & Travel">Food &amp; Travel</option>
+                  <option value="Food & Recipes">Food &amp; Recipes</option>
                   <option value="Tech & Gaming">Tech &amp; Gaming</option>
+                  <option value="Tech & Gadgets">Tech &amp; Gadgets</option>
                   <option value="Fitness & Health">Fitness &amp; Health</option>
+                  <option value="Travel & Lifestyle">Travel &amp; Lifestyle</option>
+                  <option value="Education & Learning">Education &amp; Learning</option>
                 </select>
                 <ChevronDown className="w-4 h-4 text-neutral-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>

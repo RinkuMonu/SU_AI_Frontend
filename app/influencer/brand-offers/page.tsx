@@ -60,6 +60,7 @@ export default function BrandOffersPage() {
   const [selectedOffer, setSelectedOffer] = useState<HiringRequest | null>(null);
   const [actionType, setActionType] = useState<'accept' | 'negotiate' | 'decline' | 'cancel' | null>(null);
   const [notes, setNotes] = useState('');
+  const [negotiateBudget, setNegotiateBudget] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [respondError, setRespondError] = useState<string | null>(null);
 
@@ -116,10 +117,10 @@ export default function BrandOffersPage() {
   const getStatusCategory = (status: string): CampaignTab => {
     const s = (status || '').toLowerCase();
     if (['pending', 'negotiation', 'pending_influencer', 'pending_influencer_response'].includes(s)) return 'pending';
-    if (['agreement_pending', 'partially_signed', 'pending_signatures', 'awaiting_admin_approval', 'ready_for_signature'].includes(s)) return 'agreement_pending';
+    if (['accepted', 'agreement_pending', 'partially_signed', 'pending_signatures', 'awaiting_admin_approval', 'ready_for_signature'].includes(s)) return 'agreement_pending';
     if (['awaiting_payment', 'payment_pending', 'signed'].includes(s)) return 'awaiting_payment';
-    if (['active', 'in_progress', 'paid'].includes(s)) return 'active';
-    if (['content_under_review', 'deliverable_submitted', 'submitted'].includes(s)) return 'in_review';
+    if (['active', 'in_progress', 'content_pending', 'paid'].includes(s)) return 'active';
+    if (['content_under_review', 'deliverable_submitted', 'submitted', 'under_review'].includes(s)) return 'in_review';
     if (['revision_requested', 'revision_required', 'revision'].includes(s)) return 'revision';
     if (['approved', 'deliverable_approved'].includes(s)) return 'approved';
     if (['completed', 'payout_processing', 'paid_out'].includes(s)) return 'completed';
@@ -213,17 +214,28 @@ export default function BrandOffersPage() {
     try {
       setIsSubmitting(true);
       setRespondError(null);
-      const action = actionType === 'decline' ? 'reject' : actionType === 'cancel' ? 'cancel' : 'accept';
-      const res = await marketplaceService.respondToHiringRequest(reqId, action, notes);
+      let res;
+      if (actionType === 'negotiate') {
+        const parsedBudget = negotiateBudget.trim() ? Number(negotiateBudget) : undefined;
+        res = await marketplaceService.respondAsInfluencer(reqId, {
+          action: 'negotiate',
+          proposed_budget: parsedBudget && Number.isFinite(parsedBudget) ? parsedBudget : undefined,
+          note: notes.trim() || undefined,
+        });
+      } else {
+        const action = actionType === 'decline' ? 'reject' : actionType === 'cancel' ? 'cancel' : 'accept';
+        res = await marketplaceService.respondToHiringRequest(reqId, action, notes);
+      }
       if (res.success) {
         toast.success(
           actionType === 'cancel'
             ? 'Collaboration pitch withdrawn.'
-            : `Offer successfully ${actionType}ed!`
+            : `Offer successfully ${actionType === 'negotiate' ? 'countered' : actionType + 'ed'}!`
         );
         setSelectedOffer(null);
         setActionType(null);
         setNotes('');
+        setNegotiateBudget('');
         await fetchOffers();
       }
     } catch (err: any) {
@@ -651,7 +663,7 @@ export default function BrandOffersPage() {
                     <span className="font-semibold text-white capitalize flex items-center gap-1.5 mt-0.5">
                       {offer.payment_status ? (
                         offer.payment_status.replace(/_/g, ' ')
-                      ) : ['active', 'paid'].includes(offer.status) ? (
+                      ) : ['active', 'in_progress', 'paid'].includes(normStatus) ? (
                         <span className="text-emerald-400 flex items-center gap-1">
                           <ShieldCheck className="w-3.5 h-3.5" /> Escrow Funded
                         </span>
@@ -680,21 +692,28 @@ export default function BrandOffersPage() {
                               setSelectedOffer(offer);
                               setActionType('accept');
                               setNotes('');
+                            } else if (nextAction.action === 'deliverables') {
+                              setLiveLinks('');
+                              setDeliverableNotes('');
+                              setDeliverableCampaign(offer);
+                            } else if (nextAction.action === 'download_pdf') {
+                              void handleDownloadPdf(offer);
                             } else {
-                              handleOpenAgreement(offer);
+                              void handleOpenAgreement(offer);
                             }
                           }}
                           className={`text-xs font-bold h-7 px-3 rounded-lg shadow-sm cursor-pointer ${
                             isAwaitingAdmin 
-                              ? "bg-amber-500/25 hover:bg-amber-500/35 text-amber-300 border border-amber-500/40" 
+                              ? "bg-amber-500/25 hover:bg-amber-500/35 text-amber-700 dark:text-amber-300 border border-amber-500/40" 
                               : isPendingOffer
-                              ? "bg-emerald-500 hover:bg-emerald-600 text-white"
-                              : "bg-gradient-to-r from-[#fc9a5d] to-[#be32ff] text-white"
+                              ? "bg-emerald-600 hover:bg-emerald-700"
+                              : "bg-gradient-to-r from-[#fc9a5d] to-[#be32ff]"
                           }`}
+                          style={isAwaitingAdmin ? undefined : { color: '#ffffff' }}
                         >
                           {isAwaitingAdmin ? (
                             <>
-                              <Clock className="w-3.5 h-3.5 mr-1 text-amber-300" /> Awaiting Admin Approval
+                              <Clock className="w-3.5 h-3.5 mr-1 text-amber-600 dark:text-amber-300" /> Awaiting Admin Approval
                             </>
                           ) : isPendingOffer ? (
                             <>
@@ -714,18 +733,48 @@ export default function BrandOffersPage() {
                 {/* Bottom Action Buttons Row */}
                 <div className="flex items-center gap-2 pt-2 border-t border-white/5 flex-wrap">
                   {isPendingOffer ? (
-                    <Button 
-                      size="sm" 
-                      onClick={() => {
-                        setRespondError(null);
-                        setSelectedOffer(offer);
-                        setActionType('accept');
-                        setNotes('');
-                      }}
-                      className="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold h-8 px-3.5 rounded-lg shadow-md shadow-emerald-500/25 cursor-pointer"
-                    >
-                      <Check className="w-3.5 h-3.5 mr-1" /> Approve Offer
-                    </Button>
+                    <>
+                      <Button 
+                        size="sm" 
+                        onClick={() => {
+                          setRespondError(null);
+                          setSelectedOffer(offer);
+                          setActionType('accept');
+                          setNotes('');
+                        }}
+                        className="bg-emerald-600 hover:bg-emerald-700 text-xs font-bold h-8 px-3.5 rounded-lg shadow-md shadow-emerald-500/25 cursor-pointer"
+                        style={{ color: '#ffffff' }}
+                      >
+                        <Check className="w-3.5 h-3.5 mr-1" /> Approve Offer
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          setRespondError(null);
+                          setSelectedOffer(offer);
+                          setActionType('negotiate');
+                          setNegotiateBudget(offer.proposed_compensation ? String(offer.proposed_compensation) : '');
+                          setNotes('');
+                        }}
+                        className="border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 text-xs h-8 px-3 rounded-lg cursor-pointer"
+                      >
+                        <Clock className="w-3.5 h-3.5 mr-1" /> Negotiate
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          setRespondError(null);
+                          setSelectedOffer(offer);
+                          setActionType('decline');
+                          setNotes('');
+                        }}
+                        className="border-rose-500/30 bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-300 text-xs h-8 px-3 rounded-lg cursor-pointer"
+                      >
+                        <XCircle className="w-3.5 h-3.5 mr-1" /> Decline
+                      </Button>
+                    </>
                   ) : outgoingPending ? (
                     <Button
                       size="sm"
@@ -740,37 +789,40 @@ export default function BrandOffersPage() {
                     >
                       <XCircle className="w-3.5 h-3.5 mr-1" /> Withdraw Pitch
                     </Button>
-                  ) : (
+                  ) : ['declined', 'cancelled', 'rejected'].includes(normStatus) ? null : (
                     <Button 
                       size="sm" 
                       onClick={() => handleOpenAgreement(offer)}
-                      className="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold h-8 px-3.5 rounded-lg shadow-md shadow-emerald-500/25 cursor-pointer"
+                      className="bg-emerald-600 hover:bg-emerald-700 text-xs font-bold h-8 px-3.5 rounded-lg shadow-md shadow-emerald-500/25 cursor-pointer"
+                      style={{ color: '#ffffff' }}
                     >
                       <CheckCircle2 className="w-3.5 h-3.5 mr-1" /> View Agreement
                     </Button>
                   )}
 
-                  {/* Make an Agreement button (in place of Agreement & E-Sign) */}
-                  <Button 
-                    size="sm" 
-                    variant="outline" 
-                    onClick={() => {
-                      if (!isAwaitingAdmin) {
-                        handleMakeAgreement(offer);
-                      } else {
-                        handleOpenAgreement(offer);
-                      }
-                    }}
-                    disabled={makingAgreementId === reqId}
-                    className="border-[#be32ff]/30 bg-[#be32ff]/10 hover:bg-[#be32ff]/20 text-[#be32ff] hover:text-white text-xs h-8 rounded-lg font-medium cursor-pointer"
-                  >
-                    {makingAgreementId === reqId ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin mr-1" />
-                    ) : (
-                      <FileText className="w-3.5 h-3.5 mr-1" />
-                    )}
-                    Make an Agreement
-                  </Button>
+                  {/* Make an Agreement button (hidden on declined/cancelled offers) */}
+                  {!['declined', 'cancelled', 'rejected'].includes(normStatus) && (
+                    <Button 
+                      size="sm" 
+                      variant="outline" 
+                      onClick={() => {
+                        if (!isAwaitingAdmin) {
+                          handleMakeAgreement(offer);
+                        } else {
+                          handleOpenAgreement(offer);
+                        }
+                      }}
+                      disabled={makingAgreementId === reqId}
+                      className="border-[#be32ff]/30 bg-[#be32ff]/10 hover:bg-[#be32ff]/20 text-[#be32ff] hover:text-white text-xs h-8 rounded-lg font-medium cursor-pointer"
+                    >
+                      {makingAgreementId === reqId ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin mr-1" />
+                      ) : (
+                        <FileText className="w-3.5 h-3.5 mr-1" />
+                      )}
+                      Make an Agreement
+                    </Button>
+                  )}
 
                   {/* Download PDF button */}
                   <Button 
@@ -834,14 +886,27 @@ export default function BrandOffersPage() {
               )}
 
               {actionType === 'negotiate' && (
-                <div className="space-y-2">
-                  <label className="text-neutral-300 font-semibold block">Proposed Counter-Terms or Deliverables</label>
-                  <textarea
-                    value={notes}
-                    onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setNotes(e.target.value)}
-                    placeholder="Enter revised compensation request or deliverables adjustment..."
-                    className="w-full bg-white/5 border border-white/10 text-white text-xs p-3 min-h-[90px] rounded-xl focus:outline-none focus:border-[#be32ff]"
-                  />
+                <div className="space-y-3">
+                  <div>
+                    <label className="text-neutral-300 font-semibold block mb-1">Counter-Offer Budget (₹)</label>
+                    <input
+                      type="number"
+                      min={0}
+                      value={negotiateBudget}
+                      onChange={(e) => setNegotiateBudget(e.target.value)}
+                      placeholder="e.g. 12000"
+                      className="w-full bg-white/5 border border-white/10 text-white text-xs px-3 py-2 rounded-xl focus:outline-none focus:border-[#be32ff]"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-neutral-300 font-semibold block mb-1">Proposed Counter-Terms or Deliverables</label>
+                    <textarea
+                      value={notes}
+                      onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setNotes(e.target.value)}
+                      placeholder="Enter revised compensation request or deliverables adjustment..."
+                      className="w-full bg-white/5 border border-white/10 text-white text-xs p-3 min-h-[90px] rounded-xl focus:outline-none focus:border-[#be32ff]"
+                    />
+                  </div>
                 </div>
               )}
 
@@ -881,11 +946,12 @@ export default function BrandOffersPage() {
                 onClick={handleRespond}
                 className={`text-xs font-bold ${
                   actionType === 'accept'
-                    ? "bg-emerald-500 hover:bg-emerald-600 text-white"
+                    ? "bg-emerald-600 hover:bg-emerald-700"
                     : actionType === 'negotiate'
                     ? "bg-amber-500 hover:bg-amber-600 text-black"
-                    : "bg-rose-500 hover:bg-rose-600 text-white"
+                    : "bg-rose-600 hover:bg-rose-700"
                 }`}
+                style={actionType === 'negotiate' ? undefined : { color: '#ffffff' }}
               >
                 {isSubmitting ? <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" /> : null}
                 {actionType === 'cancel' ? 'Confirm Withdraw' : `Confirm ${actionType.toUpperCase()}`}

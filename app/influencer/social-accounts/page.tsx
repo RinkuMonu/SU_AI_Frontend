@@ -414,7 +414,7 @@ function SocialAccountsContent() {
                           <ExternalLink className="w-3 h-3 shrink-0" />
                         </a>
                       </div>
-                      <p className="text-[10px] text-amber-400/80 leading-relaxed">
+                      <p className="text-[10px] text-amber-700 dark:text-amber-400/80 leading-relaxed">
                         ⚠️ Not verified via OAuth. Brands require verified channels to offer higher payouts.
                       </p>
                     </div>
@@ -513,7 +513,7 @@ function SocialAccountsContent() {
                 }
                 className="bg-white/5 border-white/10 text-white text-xs h-11 rounded-xl"
               />
-              <p className="text-[11px] text-amber-300/80 bg-amber-500/10 p-2.5 rounded-xl border border-amber-500/20">
+              <p className="text-[11px] text-amber-800 dark:text-amber-300/80 bg-amber-500/10 p-2.5 rounded-xl border border-amber-500/20">
                 ⚠️ Notice: Manually entered links will be marked &quot;Unverified&quot;. Official verification requires direct OAuth authorization.
               </p>
             </div>

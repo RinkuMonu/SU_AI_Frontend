@@ -144,10 +144,18 @@ const inferAttachmentType = (mimeType?: string | null, fileName?: string | null)
   return 'file';
 };
 
+const resolveMediaUrl = (url?: string | null): string => {
+  if (!url || typeof url !== 'string' || url === 'null' || url === 'undefined') return '';
+  const t = url.trim();
+  if (t.startsWith('http://') || t.startsWith('https://') || t.startsWith('data:') || t.startsWith('blob:')) return t;
+  const base = (process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000').replace(/\/+$/, '');
+  return `${base}${t.startsWith('/') ? '' : '/'}${t}`;
+};
+
 const mapRawConversation = (raw: RawConversation): ChatConversation => {
   const participant = raw.other_participant;
   const partnerName = participant?.name || (participant?.username ? `@${participant.username}` : 'Marketplace Partner');
-  const partnerAvatar = participant?.avatar || '';
+  const partnerAvatar = resolveMediaUrl(participant?.avatar || '');
   const timestamp = raw.last_message_at || raw.updated_at || raw.created_at;
 
   return {
@@ -159,7 +167,7 @@ const mapRawConversation = (raw: RawConversation): ChatConversation => {
     business_logo: partnerAvatar,
     business_category: participant?.role === 'influencer' ? 'Creator' : 'Business Partner',
     other_participant: participant || null,
-    is_verified: Boolean(participant?.user_id),
+    is_verified: Boolean(participant?.user_id && participant?.name),
     is_online: false,
     last_message: raw.last_message || (raw.collaboration_id ? 'Collaboration chat opened' : 'No messages yet'),
     last_message_at: formatChatTimestamp(timestamp),

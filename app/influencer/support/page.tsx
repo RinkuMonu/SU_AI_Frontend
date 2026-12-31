@@ -27,6 +27,7 @@ import {
   SupportMessageItem,
   SupportAttachment,
 } from "@/services/support.service";
+import { parseUtcTimestamp } from "@/services/chat.service";
 
 const SUPPORT_CATEGORIES = [
   "Account & Verification",
@@ -39,8 +40,8 @@ const SUPPORT_CATEGORIES = [
 
 const formatSupportTime = (iso?: string) => {
   if (!iso) return "";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
+  const d = parseUtcTimestamp(iso);
+  if (!d || Number.isNaN(d.getTime())) return iso;
   return d.toLocaleString([], {
     month: "short",
     day: "numeric",
@@ -94,8 +95,14 @@ export default function InfluencerSupportPage() {
       const res = await supportService.listConversations({ limit: 50 });
       setConversations(res.items);
       setTotalCount(res.total);
-      if (!selectedId && res.items.length > 0) {
-        setSelectedId(res.items[0].id);
+      const urlId =
+        typeof window !== "undefined"
+          ? new URLSearchParams(window.location.search).get("id")
+          : null;
+      if (urlId && res.items.some((i) => i.id === urlId)) {
+        setSelectedId(urlId);
+      } else if (res.items.length > 0) {
+        setSelectedId((prev) => prev ?? res.items[0].id);
       }
     } catch (err: unknown) {
       const detail = (err as { response?: { data?: { detail?: string } } })?.response?.data
@@ -105,7 +112,7 @@ export default function InfluencerSupportPage() {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [selectedId]);
+  }, []);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -124,8 +131,7 @@ export default function InfluencerSupportPage() {
         if (!cancelled) setActiveDetail(conv);
       } catch {
         if (!cancelled) {
-          const fallback = conversations.find((c) => c.id === selectedId) || null;
-          setActiveDetail(fallback);
+          setActiveDetail(null);
         }
       } finally {
         if (!cancelled) setLoadingDetail(false);
@@ -135,7 +141,7 @@ export default function InfluencerSupportPage() {
     return () => {
       cancelled = true;
     };
-  }, [selectedId, conversations]);
+  }, [selectedId]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -247,9 +253,10 @@ export default function InfluencerSupportPage() {
   const filteredConversations = conversations.filter((c) => {
     if (!searchQuery.trim()) return true;
     const q = searchQuery.toLowerCase();
+    const refVal = String((c as any).ticket_number || c.reference_id || c.id).toLowerCase();
     return (
       c.subject.toLowerCase().includes(q) ||
-      (c.reference_id || c.id).toLowerCase().includes(q) ||
+      refVal.includes(q) ||
       (c.related_feature || "").toLowerCase().includes(q)
     );
   });
@@ -264,9 +271,9 @@ export default function InfluencerSupportPage() {
         <div>
           <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="text-xl sm:text-2xl font-bold text-white tracking-tight flex items-center gap-2.5">
-              <span className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#fc9a5d] via-[#f0449b] to-[#be32ff] flex items-center justify-center shadow-lg shadow-purple-500/25 shrink-0">
-                <Headphones className="w-4 h-4 text-white" />
-              </span>
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#fc9a5d] via-[#f0449b] to-[#be32ff] flex items-center justify-center shadow-lg shadow-purple-500/25 shrink-0">
+                <Headphones className="w-4 h-4" style={{ color: "#ffffff" }} />
+              </div>
               Support &amp; Help Center
             </h1>
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-[11px] font-medium text-emerald-300">
@@ -296,13 +303,14 @@ export default function InfluencerSupportPage() {
           <Button
             type="button"
             size="sm"
+            variant={activeMode === "chat" ? "default" : "outline"}
             onClick={() => setActiveMode("chat")}
-            className={`text-xs h-9 border-0 transition-all active:scale-95 ${
+            className={`text-xs h-9 transition-all active:scale-95 ${
               activeMode === "chat"
-                ? "bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-white shadow-md shadow-purple-500/20"
+                ? "border-0 bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-white shadow-md shadow-purple-500/20"
                 : isLight
-                  ? "bg-slate-100 !text-slate-800 hover:!text-slate-900 hover:bg-slate-200 border border-slate-300"
-                  : "bg-white/5 text-neutral-300 hover:text-white hover:bg-white/10 [.light-theme_&]:!bg-slate-100 [.light-theme_&]:!text-slate-800 [.light-theme_&]:hover:!bg-slate-200 [.light-theme_&]:!border [.light-theme_&]:!border-slate-300"
+                  ? "bg-none bg-slate-100 !text-slate-800 hover:!text-slate-900 hover:bg-slate-200 border border-slate-300"
+                  : "bg-none bg-white/5 text-neutral-300 hover:text-white hover:bg-white/10 border border-white/10"
             }`}
           >
             <MessageSquare className="w-3.5 h-3.5 mr-1.5" />
@@ -311,20 +319,21 @@ export default function InfluencerSupportPage() {
           <Button
             type="button"
             size="sm"
+            variant={activeMode === "contact" ? "default" : "outline"}
             onClick={() => {
               setTicketError(null);
               setTicketSuccess(null);
               setActiveMode("contact");
             }}
-            className={`text-xs h-9 border-0 transition-all active:scale-95 ${
+            className={`text-xs h-9 transition-all active:scale-95 ${
               activeMode === "contact"
-                ? "bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-white shadow-md shadow-purple-500/20"
+                ? "border-0 bg-gradient-to-r from-[#fc9a5d] via-[#f0449b] to-[#be32ff] text-white shadow-md shadow-purple-500/20"
                 : isLight
-                  ? "bg-slate-100 !text-slate-800 hover:!text-slate-900 hover:bg-slate-200 border border-slate-300"
-                  : "bg-white/5 text-neutral-300 hover:text-white hover:bg-white/10 [.light-theme_&]:!bg-slate-100 [.light-theme_&]:!text-slate-800 [.light-theme_&]:hover:!bg-slate-200 [.light-theme_&]:!border [.light-theme_&]:!border-slate-300"
+                  ? "bg-none bg-slate-100 !text-slate-800 hover:!text-slate-900 hover:bg-slate-200 border border-slate-300"
+                  : "bg-none bg-white/5 text-neutral-300 hover:text-white hover:bg-white/10 border border-white/10"
             }`}
           >
-            <Plus className={`w-3.5 h-3.5 mr-1.5 ${activeMode === "contact" ? "text-white" : "[.light-theme_&]:!text-slate-800"}`} />
+            <Plus className="w-3.5 h-3.5 mr-1.5" />
             Contact Support
           </Button>
         </div>
@@ -473,8 +482,8 @@ export default function InfluencerSupportPage() {
                       }`}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[10px] font-mono text-[#d877ff]">
-                          {conv.reference_id || conv.id.slice(-8).toUpperCase()}
+                        <span className="text-[10px] font-mono text-purple-700 dark:text-[#d877ff]">
+                          {(conv as any).ticket_number || conv.reference_id || conv.id.slice(-8).toUpperCase()}
                         </span>
                         <Badge className="text-[10px] capitalize bg-white/5 border-white/10 text-neutral-200">
                           {conv.status}
@@ -567,7 +576,7 @@ export default function InfluencerSupportPage() {
                       </Badge>
                     </div>
                     <p className="text-[11px] text-neutral-400">
-                      Ref: {activeDetail.reference_id || activeDetail.id}
+                      Ref: {(activeDetail as any).ticket_number || activeDetail.reference_id || activeDetail.id.slice(-8).toUpperCase()}
                       {activeDetail.assigned_agent?.name
                         ? ` • Agent: ${activeDetail.assigned_agent.name}${
                             activeDetail.assigned_agent.role

@@ -23,7 +23,8 @@ import {
   FileText,
   Loader2,
   Search,
-  ArrowRight
+  ArrowRight,
+  Bell
 } from 'lucide-react';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { normalizeRole } from '@/lib/role-routing';
@@ -201,7 +202,18 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
         setUnreadChatCount(count || 0);
       }).catch(() => {});
     });
-  }, [user, userId, isLoading, canAccessInfluencer]);
+  }, [user, userId, isLoading, canAccessInfluencer, pathname]);
+
+  useEffect(() => {
+    if (!canAccessInfluencer || !userId) return;
+    const onFocus = () => {
+      chatService.getTotalUnreadCount(userId).then((count) => {
+        setUnreadChatCount(count || 0);
+      }).catch(() => {});
+    };
+    window.addEventListener('focus', onFocus);
+    return () => window.removeEventListener('focus', onFocus);
+  }, [canAccessInfluencer, userId]);
 
   // STRICT NAVIGATION ITEMS
   const navigationItems: NavItem[] = useMemo(() => [
@@ -223,6 +235,7 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
   const hubSearchResults = useMemo(() => {
     const allItems = [
       ...navigationItems,
+      { name: 'Notifications', href: '/influencer/notifications', icon: Bell },
       { name: 'Account Settings', href: '/influencer/settings', icon: Settings },
     ];
     const q = hubSearchQuery.trim().toLowerCase();
@@ -439,7 +452,9 @@ export default function InfluencerLayout({ children }: { children: React.ReactNo
                       <span className="tracking-[0.035em]">{item.name}</span>
                     </div>
                     {item.badge !== undefined && item.badge !== null && Number(item.badge) > 0 && (
-                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white text-[#be32ff]">
+                      <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                        isActive ? "bg-white text-[#be32ff]" : "bg-[#f0449b] text-white"
+                      }`}>
                         {item.badge}
                       </span>
                     )}

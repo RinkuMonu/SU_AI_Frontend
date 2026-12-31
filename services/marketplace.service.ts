@@ -378,6 +378,14 @@ export const marketplaceService = {
     return res.data;
   },
 
+  respondAsInfluencer: async (
+    requestId: string,
+    payload: { action: 'accept' | 'decline' | 'reject' | 'negotiate' | 'cancel'; proposed_budget?: number; note?: string }
+  ): Promise<{ success: boolean; message?: string; data?: HiringRequest }> => {
+    const res = await api.put(`/api/v1/marketplace/hiring/${requestId}/respond`, payload);
+    return res.data;
+  },
+
   respondAsBusiness: async (
     requestId: string,
     action: 'accept' | 'decline' | 'negotiate',

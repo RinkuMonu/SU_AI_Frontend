@@ -166,7 +166,7 @@ export default function SmartBusinessMatchingPage() {
           <button
             type="button"
             onClick={() => void loadMatches()}
-            className="px-3 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-100 font-medium transition shrink-0"
+            className="px-3 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-700 dark:text-rose-100 font-medium transition shrink-0"
           >
             Retry
           </button>

@@ -38,7 +38,7 @@ import {
   Trash2
 } from 'lucide-react';
 import { useAuth } from '@/components/auth/AuthProvider';
-import { chatService, ChatConversation, ChatMessageItem, ChatAttachment } from '@/services/chat.service';
+import { chatService, ChatConversation, ChatMessageItem, ChatAttachment, parseUtcTimestamp } from '@/services/chat.service';
 import { useSiteTheme } from '@/components/theme/SiteThemeToggle';
 import influencerService, { InfluencerProfile } from '@/services/influencer.service';
 
@@ -217,7 +217,11 @@ function InfluencerChatsContent() {
       if (!silent) setChatError(null);
 
       try {
-        const msgs = await chatService.getMessages(activeConvId!, userId);
+        const nameMap: Record<string, string> = {};
+        if (activeConversation?.business_user_id && activeConversation?.business_name) {
+          nameMap[activeConversation.business_user_id] = activeConversation.business_name;
+        }
+        const msgs = await chatService.getMessages(activeConvId!, userId, 50, undefined, nameMap);
         if (isMounted) {
           setMessages(msgs);
           await chatService.markConversationAsRead(activeConvId!, userId).catch(() => {});
@@ -245,7 +249,11 @@ function InfluencerChatsContent() {
           try {
             const payload = JSON.parse(ev.data || '{}');
             if (payload?.event === 'new_message' && payload?.message && isMounted) {
-              const incoming = chatService.mapWebSocketMessage(payload.message);
+              const nameMap: Record<string, string> = {};
+              if (activeConversation?.business_user_id && activeConversation?.business_name) {
+                nameMap[activeConversation.business_user_id] = activeConversation.business_name;
+              }
+              const incoming = chatService.mapWebSocketMessage(payload.message, nameMap);
               setMessages(prev => (prev.some(m => m.id === incoming.id) ? prev : [...prev, incoming]));
               setConversations(prev => prev.map(c =>
                 c.id === activeConvId
@@ -604,8 +612,8 @@ function InfluencerChatsContent() {
                       ) : null}
                       {/* Fallback avatar initial if image missing */}
                       <div
-                        style={{ display: conv.business_logo ? 'none' : 'flex' }}
-                        className="w-11 h-11 rounded-full bg-gradient-to-tr from-purple-700 to-pink-600 items-center justify-center font-medium text-sm text-white border border-white/10"
+                        style={{ display: conv.business_logo ? 'none' : 'flex', color: '#ffffff' }}
+                        className="w-11 h-11 rounded-full bg-gradient-to-tr from-purple-700 to-pink-600 items-center justify-center font-medium text-sm border border-white/10"
                       >
                         {conv.business_name.charAt(0)}
                       </div>
@@ -707,7 +715,8 @@ function InfluencerChatsContent() {
                       )}
                     </div>
                     <p className="text-[10px] text-neutral-400 truncate font-normal">
-                      {activeConversation.business_category || 'Brand Partner'} &bull; Active Now
+                      {activeConversation.business_category || 'Brand Partner'}
+                      {activeConversation.is_online ? ' • Active Now' : ''}
                     </p>
                   </div>
                 </div>
@@ -789,49 +798,12 @@ function InfluencerChatsContent() {
                             type="button"
                             onClick={() => {
                               setShowMoreMenu(false);
-                              setIsMutedNotifications((prev) => !prev);
-                            }}
-                            className="w-full px-3.5 py-2 flex items-center gap-2.5 text-xs text-neutral-200 hover:text-white hover:bg-white/5 transition-colors cursor-pointer text-left"
-                          >
-                            {isMutedNotifications ? (
-                              <>
-                                <Bell className="w-4 h-4 text-emerald-400 shrink-0" />
-                                <span>Unmute Notifications</span>
-                              </>
-                            ) : (
-                              <>
-                                <BellOff className="w-4 h-4 text-neutral-400 shrink-0" />
-                                <span>Mute Notifications</span>
-                              </>
-                            )}
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setShowMoreMenu(false);
                               setShowCallModal(true);
                             }}
                             className="w-full px-3.5 py-2 flex items-center gap-2.5 text-xs text-neutral-200 hover:text-white hover:bg-white/5 transition-colors cursor-pointer text-left"
                           >
                             <Phone className="w-4 h-4 text-emerald-400 shrink-0" />
-                            <span>Audio Call</span>
-                          </button>
-                        </div>
-
-                        <div className="py-1">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setShowMoreMenu(false);
-                              if (window.confirm("Clear this conversation's messages?")) {
-                                setMessages([]);
-                              }
-                            }}
-                            className="w-full px-3.5 py-2 flex items-center gap-2.5 text-xs text-rose-400 hover:text-rose-300 hover:bg-rose-500/10 transition-colors cursor-pointer text-left"
-                          >
-                            <Trash2 className="w-4 h-4 shrink-0" />
-                            <span>Clear Chat Messages</span>
+                            <span>Audio Call Info</span>
                           </button>
                         </div>
                       </div>
@@ -899,16 +871,24 @@ function InfluencerChatsContent() {
                   isLight ? 'bg-slate-50/70' : ''
                 }`}
               >
-                {/* Date separator */}
-                <div className="flex items-center justify-center my-2">
-                  <span className={`px-3 py-1 rounded-full text-[10px] font-medium border ${
-                    isLight
-                      ? 'bg-white text-slate-600 border-slate-200 shadow-xs'
-                      : 'bg-white/5 text-neutral-400 border-white/5'
-                  }`}>
-                    Today
-                  </span>
-                </div>
+                {messages.length > 0 && (
+                  <div className="flex justify-center my-2 pb-1">
+                    <span className={`px-3 py-1 rounded-full border text-[10px] font-medium ${
+                      isLight
+                        ? 'bg-white text-slate-600 border-slate-200 shadow-xs'
+                        : 'bg-white/5 text-neutral-400 border-white/5'
+                    }`}>
+                      {(() => {
+                        const first = messages[0];
+                        const d = first?.created_at_iso ? parseUtcTimestamp(first.created_at_iso) : null;
+                        if (!d) return first?.created_at || 'Conversation';
+                        const today = new Date();
+                        if (d.toDateString() === today.toDateString()) return 'Today';
+                        return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+                      })()}
+                    </span>
+                  </div>
+                )}
 
                 {chatError && (
                   <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-xs text-red-200 mb-2">
@@ -943,7 +923,10 @@ function InfluencerChatsContent() {
                               className="w-7 h-7 rounded-full object-cover shrink-0 mb-1 border border-white/10"
                             />
                           ) : (
-                            <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-purple-700 to-pink-600 flex items-center justify-center text-[11px] font-bold text-white shrink-0 mb-1 border border-white/10">
+                            <div
+                              className="w-7 h-7 rounded-full bg-gradient-to-tr from-purple-700 to-pink-600 flex items-center justify-center text-[11px] font-bold shrink-0 mb-1 border border-white/10"
+                              style={{ color: '#ffffff' }}
+                            >
                               {activeConversation.business_name.charAt(0).toUpperCase()}
                             </div>
                           )
@@ -1255,24 +1238,36 @@ function InfluencerChatsContent() {
             </button>
 
             <div className="flex items-center gap-3.5 mb-5">
-              <img
-                src={activeConversation.business_logo}
-                alt={activeConversation.business_name}
-                className="w-14 h-14 rounded-full object-cover border border-white/10"
-              />
+              {activeConversation.business_logo ? (
+                <img
+                  src={activeConversation.business_logo}
+                  alt={activeConversation.business_name}
+                  className="w-14 h-14 rounded-full object-cover border border-white/10"
+                />
+              ) : (
+                <div
+                  className="w-14 h-14 rounded-full bg-gradient-to-tr from-purple-700 to-pink-600 flex items-center justify-center text-lg font-bold border border-white/10 shrink-0"
+                  style={{ color: '#ffffff' }}
+                >
+                  {activeConversation.business_name.charAt(0).toUpperCase()}
+                </div>
+              )}
               <div>
                 <div className="flex items-center gap-1.5">
                   <h3 className="text-base font-medium text-white">{activeConversation.business_name}</h3>
                   {activeConversation.is_verified && <CheckCircle2 className="w-4 h-4 text-[#38bdf8]" />}
                 </div>
-                <p className="text-xs text-neutral-400">{activeConversation.business_category || 'Verified Brand'}</p>
+                <p className="text-xs text-neutral-400">{activeConversation.business_category || 'Brand Partner'}</p>
               </div>
             </div>
 
             <div className="space-y-3 text-xs bg-white/5 p-4 rounded-2xl border border-white/5">
               <div className="flex justify-between items-center py-1 border-b border-white/5">
                 <span className="text-neutral-400">Partner Status</span>
-                <span className="font-medium text-emerald-400">Active &bull; Verified Partner</span>
+                <span className="font-medium text-emerald-400 capitalize">
+                  {activeConversation.status || 'Active'}
+                  {activeConversation.is_verified ? ' • Verified Partner' : ''}
+                </span>
               </div>
               {activeConversation.campaign_name && (
                 <div className="flex justify-between items-center py-1 border-b border-white/5">

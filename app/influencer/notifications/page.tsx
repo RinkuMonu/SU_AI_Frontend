@@ -21,6 +21,17 @@ import { Badge } from "@/components/ui/badge";
 import influencerService, {
   InfluencerNotificationItem,
 } from "@/services/influencer.service";
+import { parseUtcTimestamp } from "@/services/chat.service";
+
+const normalizeNotifTargetUrl = (rawUrl?: string | null): string | null => {
+  if (!rawUrl) return null;
+  const trimmed = rawUrl.trim();
+  const supMatch = trimmed.match(/^\/influencer\/support\/([^/?#]+)$/);
+  if (supMatch) return `/influencer/support?id=${encodeURIComponent(supMatch[1])}`;
+  const colMatch = trimmed.match(/^\/influencer\/collaborations\/([^/?#]+)$/);
+  if (colMatch) return `/influencer/collaborations?id=${encodeURIComponent(colMatch[1])}`;
+  return trimmed;
+};
 
 const getNotificationIcon = (type: string) => {
   const t = type.toLowerCase();
@@ -77,8 +88,9 @@ export default function InfluencerNotificationsPage() {
         // Keep current state if backend call fails
       }
     }
-    if (notif.action_url) {
-      router.push(notif.action_url);
+    const targetUrl = normalizeNotifTargetUrl(notif.action_url);
+    if (targetUrl) {
+      router.push(targetUrl);
     }
   };
 
@@ -218,7 +230,10 @@ export default function InfluencerNotificationsPage() {
                     {notif.message}
                   </p>
                   <span className="text-[10px] text-neutral-500 block">
-                    {new Date(notif.created_at).toLocaleString()}
+                    {(() => {
+                      const d = parseUtcTimestamp(notif.created_at);
+                      return d && !Number.isNaN(d.getTime()) ? d.toLocaleString("en-IN") : "Recently";
+                    })()}
                   </span>
                 </div>
               </div>

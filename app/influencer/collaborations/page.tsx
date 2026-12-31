@@ -39,8 +39,16 @@ import {
 } from "@/components/ui/dialog";
 import influencerService from "@/services/influencer.service";
 import marketplaceService, { AgreementDocument } from "@/services/marketplace.service";
-import { chatService } from "@/services/chat.service";
+import { chatService, parseUtcTimestamp } from "@/services/chat.service";
 import { useAuth } from "@/components/auth/AuthProvider";
+
+const resolveLogoUrl = (url?: string | null): string => {
+  if (!url || typeof url !== "string" || url === "null" || url === "undefined") return "";
+  const t = url.trim();
+  if (t.startsWith("http://") || t.startsWith("https://") || t.startsWith("data:") || t.startsWith("blob:")) return t;
+  const base = (process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000").replace(/\/+$/, "");
+  return `${base}${t.startsWith("/") ? "" : "/"}${t}`;
+};
 
 interface CollaborationRecord {
   id: string;
@@ -86,7 +94,7 @@ const normalizeDisplayStatus = (raw?: string | null): string => {
   if (s === "REQUESTED" || s === "PENDING" || s === "APPLIED") return "Pending";
   if (s === "ACCEPTED" || s === "APPROVED") return "Accepted";
   if (s === "NEGOTIATION") return "Negotiation";
-  if (s === "IN_PROGRESS" || s === "ACTIVE" || s === "PENDING_REVIEW") return "In Progress";
+  if (["IN_PROGRESS", "ACTIVE", "PENDING_REVIEW", "SUBMITTED", "CONTENT_SUBMITTED", "UNDER_REVIEW", "REVISION_REQUESTED", "CONTENT_PENDING"].includes(s)) return "In Progress";
   if (s === "COMPLETED") return "Completed";
   if (s === "REJECTED" || s === "DECLINED") return "Declined";
   if (s === "CANCELLED") return "Cancelled";
@@ -120,6 +128,7 @@ export default function InfluencerCollaborationsPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCollab, setSelectedCollab] = useState<CollaborationRecord | null>(null);
   const [openingChatId, setOpeningChatId] = useState<string | null>(null);
+  const [failedLogos, setFailedLogos] = useState<Record<string, boolean>>({});
 
   // Agreement modal state
   const [agreementCollab, setAgreementCollab] = useState<CollaborationRecord | null>(null);
@@ -146,11 +155,14 @@ export default function InfluencerCollaborationsPage() {
           collaboration_id: c.collaboration_id ? String(c.collaboration_id) : undefined,
           campaign_id: c.campaign_id ? String(c.campaign_id) : undefined,
           business_id: c.business_id ? String(c.business_id) : undefined,
-          business_user_id: c.business_user_id ? String(c.business_user_id) : undefined,
+          business_user_id:
+            (c.business_user_id || c.hirer_id || biz.owner_id || biz.user_id)
+              ? String(c.business_user_id || c.hirer_id || biz.owner_id || biz.user_id)
+              : undefined,
           business_name: String(c.business_name || biz.name || biz.business_name || "Business Partner"),
           business_category: (c.business_category || biz.category) as string | undefined,
           business_location: (c.business_location || biz.location) as string | undefined,
-          business_logo: (c.business_logo || biz.logo || biz.logo_url) as string | undefined,
+          business_logo: resolveLogoUrl((c.business_logo || biz.logo || biz.logo_url) as string | undefined),
           campaign_title: String(c.campaign_title || c.campaign_name || "Business Collaboration"),
           agreed_price: Number(c.agreed_price ?? c.proposed_compensation ?? c.budget ?? 0),
           budget_display: c.budget_display as string | undefined,
@@ -166,8 +178,9 @@ export default function InfluencerCollaborationsPage() {
           deadline: (c.deadline as string | null | undefined) || null,
           created_at: c.created_at as string | undefined,
           direction:
-            String(c.initiated_by || c.direction || c.origin || "").toLowerCase() === "influencer" ||
-            Boolean(c.application_id && !c.collaboration_id)
+            String(c.initiator_role || c.initiated_by || "").toLowerCase() === "influencer" ||
+            String(c.direction || c.origin || "").toUpperCase() === "INFLUENCER_TO_BUSINESS" ||
+            String(c.direction || "").toLowerCase() === "influencer"
               ? "influencer"
               : "business",
         };
@@ -473,10 +486,11 @@ export default function InfluencerCollaborationsPage() {
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="w-11 h-11 rounded-xl bg-white/5 border border-white/10 overflow-hidden flex items-center justify-center shrink-0">
-                        {col.business_logo ? (
+                        {col.business_logo && !failedLogos[col.id] ? (
                           <img
                             src={col.business_logo}
                             alt={col.business_name}
+                            onError={() => setFailedLogos((p) => ({ ...p, [col.id]: true }))}
                             className="w-full h-full object-cover"
                           />
                         ) : (
@@ -528,11 +542,11 @@ export default function InfluencerCollaborationsPage() {
                       <span className="text-neutral-200 flex items-center gap-1 mt-0.5">
                         <Calendar className="w-3.5 h-3.5 text-neutral-400" />
                         {col.deadline
-                          ? new Date(col.deadline).toLocaleDateString()
+                          ? (parseUtcTimestamp(col.deadline) || new Date(col.deadline)).toLocaleDateString()
                           : col.start_date || col.end_date
                           ? `${col.start_date || "TBD"} – ${col.end_date || "TBD"}`
                           : col.created_at
-                          ? new Date(col.created_at).toLocaleDateString()
+                          ? (parseUtcTimestamp(col.created_at) || new Date(col.created_at)).toLocaleDateString()
                           : "Scheduled"}
                       </span>
                     </div>
@@ -641,7 +655,7 @@ export default function InfluencerCollaborationsPage() {
                     <span className="text-neutral-200 flex items-center gap-1 mt-0.5">
                       <Clock className="w-3 h-3" />
                       {selectedCollab.created_at
-                        ? new Date(selectedCollab.created_at).toLocaleDateString()
+                        ? (parseUtcTimestamp(selectedCollab.created_at) || new Date(selectedCollab.created_at)).toLocaleDateString()
                         : "—"}
                     </span>
                   </div>
