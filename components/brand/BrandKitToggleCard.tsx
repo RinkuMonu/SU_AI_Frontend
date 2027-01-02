@@ -15,7 +15,7 @@ import {
   ShieldCheck,
   Building2
 } from "lucide-react";
-import { getBrandKit } from "@/services/brand.service";
+import { listBrandKits } from "@/services/brand.service";
 import { businessService } from "@/services/business.service";
 import { BrandKit } from "@/types/brand";
 import { Business } from "@/types";
@@ -140,6 +140,7 @@ export function BrandKitToggleCard({
   className = "",
 }: BrandKitToggleCardProps) {
   const { user } = useAuth();
+  const [brandKits, setBrandKits] = useState<BrandKit[]>([]);
   const [brandKit, setBrandKit] = useState<BrandKit | null>(null);
   const [business, setBusiness] = useState<Business | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -161,6 +162,7 @@ export function BrandKitToggleCard({
     // Reset if user changed
     if (user?.id !== lastUserIdRef.current) {
       lastUserIdRef.current = user?.id;
+      setBrandKits([]);
       setBrandKit(null);
       setBusiness(null);
       setHasLoaded(false);
@@ -176,16 +178,22 @@ export function BrandKitToggleCard({
       setIsLoading(true);
       setFetchError(null);
       try {
-        const [brandRes, bizRes] = await Promise.allSettled([
-          getBrandKit(),
+        const [kitsRes, bizRes] = await Promise.allSettled([
+          listBrandKits(),
           businessService.getMyBusiness(),
         ]);
 
         if (!isSubscribed || !mountedRef.current) return;
 
-        const loadedBrand = brandRes.status === "fulfilled" ? brandRes.value : null;
+        const kitsList = kitsRes.status === "fulfilled" && Array.isArray(kitsRes.value) ? kitsRes.value : [];
+        const savedId = typeof window !== "undefined" ? localStorage.getItem("su_selected_brand_kit_id") : null;
+        const matchedKit = savedId
+          ? kitsList.find((k) => String(k.id || (k as any)._id || "") === savedId)
+          : undefined;
+        const loadedBrand = matchedKit || kitsList[0] || null;
         const loadedBiz = bizRes.status === "fulfilled" ? bizRes.value : null;
 
+        setBrandKits(kitsList);
         setBrandKit(loadedBrand);
         setBusiness(loadedBiz);
         setHasLoaded(true);
@@ -252,6 +260,18 @@ export function BrandKitToggleCard({
     Boolean(business?.website) ||
     Boolean((user as any)?.google_maps_url) ||
     Boolean((business as any)?.google_maps_url);
+
+  const handleSelectBrandKit = (kitId: string) => {
+    const selected = brandKits.find((k) => String(k.id || (k as any)._id || "") === kitId) || null;
+    setBrandKit(selected);
+    if (typeof window !== "undefined" && kitId) {
+      localStorage.setItem("su_selected_brand_kit_id", kitId);
+    }
+    const nextComplete = isBrandKitComplete(selected, business) || isOnlinePresenceLinked;
+    if (onBrandKitLoaded) {
+      onBrandKitLoaded(selected, nextComplete);
+    }
+  };
 
   // Fallbacks from business profile / user / onboarding cached data
   const cachedBrandPrefs = typeof window !== "undefined" ? (() => {
@@ -404,7 +424,31 @@ export function BrandKitToggleCard({
 
       {/* Expanded Details when Enabled */}
       {enabled && (
-        <div className="border-t border-border/60 bg-[#081125]/90 px-4 py-4 sm:px-5 sm:py-4 transition-all animate-in fade-in slide-in-from-top-2 duration-300">
+        <div className="border-t border-border/60 bg-[#081125]/90 px-4 py-4 sm:px-5 sm:py-4 transition-all animate-in fade-in slide-in-from-top-2 duration-300 space-y-3">
+          {brandKits.length > 1 && (
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-surface/50 border border-brand-purple/25 rounded-xl px-3 py-2.5">
+              <div className="flex items-center gap-2 text-xs font-medium text-purple-200">
+                <Building2 className="w-3.5 h-3.5 text-brand-purple shrink-0" />
+                <span>Choose Brand Kit ({brandKits.length})</span>
+              </div>
+              <select
+                value={String(brandKit?.id || (brandKit as any)?._id || "")}
+                onChange={(e) => handleSelectBrandKit(e.target.value)}
+                className="w-full sm:w-auto min-w-[210px] rounded-lg bg-[#0b1630] border border-brand-purple/35 px-3 py-1.5 text-xs text-white focus:outline-none focus:border-brand-purple cursor-pointer"
+              >
+                {brandKits.map((kit, idx) => {
+                  const kid = String(kit.id || (kit as any)._id || idx);
+                  const label = kit.business_name || `Brand Kit ${idx + 1}`;
+                  const sub = kit.business_category || kit.tone || "";
+                  return (
+                    <option key={kid} value={kid}>
+                      {sub ? `${label} (${sub})` : label}
+                    </option>
+                  );
+                })}
+              </select>
+            </div>
+          )}
           {isLoading && !hasLoaded ? (
             <div className="flex items-center justify-center py-4 gap-3 text-text-muted text-xs">
               <Loader2 className="w-4 h-4 animate-spin text-brand-purple" />
@@ -421,6 +465,9 @@ export function BrandKitToggleCard({
                         src={effectiveLogoUrl}
                         alt={effectiveBusinessName}
                         className="w-full h-full object-contain"
+                        onError={(e) => {
+                          e.currentTarget.style.display = "none";
+                        }}
                       />
                     </div>
                   ) : (
