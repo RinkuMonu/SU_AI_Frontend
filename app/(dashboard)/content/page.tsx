@@ -51,7 +51,14 @@ function ContentStudioContent() {
 
     try {
       const response = await contentService.generateContent(data);
-      setGeneratedContent(response.data);
+      let finalContent = response.data;
+      try {
+        const saved = await contentService.saveContent(response.data);
+        if (saved?.data) finalContent = saved.data;
+      } catch (saveErr) {
+        console.warn("Auto-save generated content to history failed:", saveErr);
+      }
+      setGeneratedContent(finalContent);
       window.dispatchEvent(new Event("credit-update"));
 
       ActivityService.logActivity({
@@ -124,7 +131,7 @@ function ContentStudioContent() {
               </span>
             </div>
             <p className="text-xs sm:text-sm text-text-muted mt-0.5">
-              Turn your product images &amp; details into high-converting posts, captions, ads, and reels.
+              Turn your product details into high-converting captions and hashtags.
             </p>
           </div>
         </div>
@@ -162,7 +169,7 @@ function ContentStudioContent() {
                     Content History
                   </h2>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Your previously generated posts, captions, and reels
+                    Your previously generated captions and content
                   </p>
                 </div>
               </div>
@@ -199,12 +206,17 @@ function ContentStudioContent() {
                       className="bg-slate-50/70 dark:bg-white/5 hover:bg-purple-50 dark:hover:bg-[#7C3AED]/15 border border-slate-200 dark:border-white/10 rounded-xl p-3 flex items-center gap-3.5 cursor-pointer transition-colors"
                     >
                       {thumb ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={thumb}
-                          alt={item.title || "Generated content"}
-                          className="w-14 h-14 rounded-lg object-cover shrink-0 border border-slate-200 dark:border-white/10"
-                        />
+                        <div className="w-14 h-14 rounded-lg bg-purple-100 dark:bg-purple-500/20 flex items-center justify-center text-purple-600 dark:text-purple-300 shrink-0 overflow-hidden border border-slate-200 dark:border-white/10">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={thumb}
+                            alt={item.title || "Generated content"}
+                            className="w-full h-full object-cover"
+                            onError={(e) => {
+                              e.currentTarget.style.display = "none";
+                            }}
+                          />
+                        </div>
                       ) : (
                         <div className="w-14 h-14 rounded-lg bg-purple-100 dark:bg-purple-500/20 flex items-center justify-center text-purple-600 dark:text-purple-300 shrink-0">
                           <Layers className="w-5 h-5" />

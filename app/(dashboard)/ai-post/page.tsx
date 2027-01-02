@@ -62,6 +62,14 @@ function formatIntentLabel(raw?: string): string {
     .join(' ');
 }
 
+const normalizeHistoryImageUrl = (rawUrl?: string): string => {
+  if (!rawUrl || typeof rawUrl !== 'string') return '';
+  if (rawUrl.includes('ngrok') && /\/(uploads|media|assets|static)\//.test(rawUrl)) {
+    return rawUrl.replace(/^https?:\/\/[^/]+/, '');
+  }
+  return rawUrl;
+};
+
 const HISTORY_KEY = 'dhandagrow_ai_post_history';
 const LEGACY_MOCK_URL = 'photo-1523381210434-271e8be1f52b';
 
@@ -111,11 +119,16 @@ export default function AiPostMakerPage() {
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed)) {
-          const cleaned = parsed.filter(
-            (item: PostHistoryItem) => item?.imageUrl && !item.imageUrl.includes(LEGACY_MOCK_URL)
-          );
+          let changed = false;
+          const cleaned = parsed
+            .filter((item: PostHistoryItem) => item?.imageUrl && !item.imageUrl.includes(LEGACY_MOCK_URL))
+            .map((item: PostHistoryItem) => {
+              const normalized = normalizeHistoryImageUrl(item.imageUrl);
+              if (normalized !== item.imageUrl) changed = true;
+              return { ...item, imageUrl: normalized };
+            });
           setHistory(cleaned);
-          if (cleaned.length !== parsed.length) {
+          if (changed || cleaned.length !== parsed.length) {
             localStorage.setItem(HISTORY_KEY, JSON.stringify(cleaned));
           }
         }
@@ -887,11 +900,16 @@ export default function AiPostMakerPage() {
                     className="group flex flex-col sm:flex-row sm:items-center gap-3 p-3 sm:p-3.5 rounded-2xl border border-slate-200/80 dark:border-white/10 bg-slate-50/80 dark:bg-white/[0.03] hover:bg-white dark:hover:bg-white/[0.06] hover:border-purple-400/50 hover:shadow-md hover:shadow-purple-500/5 transition-all"
                   >
                     <div className="flex items-start sm:items-center gap-3 flex-1 min-w-0">
-                      <img
-                        src={item.imageUrl}
-                        alt="History post"
-                        className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl object-cover shrink-0 border border-slate-200/80 dark:border-white/10 shadow-sm"
-                      />
+                      <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-purple-500/10 border border-slate-200/80 dark:border-white/10 shadow-sm shrink-0 overflow-hidden flex items-center justify-center">
+                        <img
+                          src={normalizeHistoryImageUrl(item.imageUrl)}
+                          alt="History post"
+                          className="w-full h-full object-cover"
+                          onError={(e) => {
+                            e.currentTarget.style.display = 'none';
+                          }}
+                        />
+                      </div>
                       <div className="min-w-0 flex-1 space-y-1.5">
                         <p className="text-xs sm:text-[13px] font-medium text-slate-800 dark:text-slate-100 line-clamp-2 leading-snug">
                           {item.prompt}
