@@ -464,11 +464,28 @@ function CampaignModal({
                     <button onClick={() => editingMode === "reel" ? setEditingMode("none") : startEdit("reel")} className="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white dark:border-transparent cursor-pointer text-[13px] font-semibold transition-colors">
                       {editingMode === "reel" ? "Cancel Edit" : "Edit"}
                     </button>
-                    <button disabled={!canPublish} title={!canPublish ? "Draft-Only mode: Ask your Business Owner to enable publishing permission" : undefined} onClick={async () => { try { const r = await festivalService.scheduleContent(campaign.id); onNotify(r?.message || 'Content scheduled!'); } catch(e: any) { onNotify(e?.response?.data?.detail || 'Schedule failed.', 'error'); } }} style={{ padding: '8px 14px', background: '#EC4899', borderRadius: 8, color: '#fff', border: 'none', cursor: !canPublish ? 'not-allowed' : 'pointer', fontSize: 13, fontWeight: 600, opacity: !canPublish ? 0.5 : 1 }}>Schedule</button>
-                    <button disabled={!canPublish || publishingKey !== null} title={!canPublish ? "Draft-Only mode: Ask your Business Owner to enable publishing permission" : undefined} onClick={() => handlePublishAsset('reel', 'instagram')} style={{ padding: '8px 14px', background: 'linear-gradient(135deg, #EC4899, #F59E0B)', borderRadius: 8, color: '#fff', border: 'none', cursor: !canPublish ? 'not-allowed' : publishingKey ? 'wait' : 'pointer', fontSize: 13, fontWeight: 600, opacity: !canPublish ? 0.5 : publishingKey && publishingKey !== 'reel-instagram' ? 0.6 : 1 }}>
+                    <button
+                      disabled={!canPublish}
+                      title={!canPublish ? "Draft-Only mode: Ask your Business Owner to enable publishing permission" : undefined}
+                      onClick={async () => { try { const r = await festivalService.scheduleContent(campaign.id); onNotify(r?.message || 'Content scheduled!'); } catch(e: any) { onNotify(e?.response?.data?.detail || 'Schedule failed.', 'error'); } }}
+                      className="px-3.5 py-2 rounded-lg bg-[#EC4899] hover:bg-[#db2777] text-white text-[13px] font-semibold border-0 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                    >
+                      Schedule
+                    </button>
+                    <button
+                      disabled={!canPublish || publishingKey !== null}
+                      title={!canPublish ? "Draft-Only mode: Ask your Business Owner to enable publishing permission" : undefined}
+                      onClick={() => handlePublishAsset('reel', 'instagram')}
+                      className="px-3.5 py-2 rounded-lg bg-gradient-to-r from-[#EC4899] to-[#F59E0B] text-white text-[13px] font-semibold border-0 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                    >
                       {publishingKey === 'reel-instagram' ? 'Publishing...' : 'Publish Instagram'}
                     </button>
-                    <button disabled={!canPublish || publishingKey !== null} title={!canPublish ? "Draft-Only mode: Ask your Business Owner to enable publishing permission" : undefined} onClick={() => handlePublishAsset('reel', 'facebook')} style={{ padding: '8px 14px', background: '#1877F2', borderRadius: 8, color: '#fff', border: 'none', cursor: !canPublish ? 'not-allowed' : publishingKey ? 'wait' : 'pointer', fontSize: 13, fontWeight: 600, opacity: !canPublish ? 0.5 : publishingKey && publishingKey !== 'reel-facebook' ? 0.6 : 1 }}>
+                    <button
+                      disabled={!canPublish || publishingKey !== null}
+                      title={!canPublish ? "Draft-Only mode: Ask your Business Owner to enable publishing permission" : undefined}
+                      onClick={() => handlePublishAsset('reel', 'facebook')}
+                      className="px-3.5 py-2 rounded-lg bg-[#1877F2] hover:bg-[#166FE5] text-white text-[13px] font-semibold border-0 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                    >
                       {publishingKey === 'reel-facebook' ? 'Publishing...' : 'Publish Facebook'}
                     </button>
                   </div>
@@ -537,11 +554,28 @@ function CampaignModal({
                 <button onClick={() => editingMode === "post" ? setEditingMode("none") : startEdit("post")} className="px-3 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white dark:border-transparent cursor-pointer font-medium transition-colors">
                   {editingMode === "post" ? "Cancel Edit" : "Edit"}
                 </button>
-                <button disabled={!canPublish} title={!canPublish ? "Draft-Only mode: Ask your Business Owner to enable publishing permission" : undefined} onClick={async () => { try { const r = await festivalService.scheduleContent(campaign.id); onNotify(r?.message || 'Content scheduled!'); } catch(e: any) { onNotify(e?.response?.data?.detail || 'Schedule failed.', 'error'); } }} style={{ padding: '6px 12px', background: '#EC4899', borderRadius: 6, color: '#fff', border: 'none', cursor: !canPublish ? 'not-allowed' : 'pointer', opacity: !canPublish ? 0.5 : 1 }}>Schedule</button>
-                <button disabled={!canPublish || publishingKey !== null} title={!canPublish ? "Draft-Only mode: Ask your Business Owner to enable publishing permission" : undefined} onClick={() => handlePublishAsset('post', 'instagram')} style={{ padding: '6px 12px', background: 'linear-gradient(135deg, #EC4899, #F59E0B)', borderRadius: 6, color: '#fff', border: 'none', cursor: !canPublish ? 'not-allowed' : publishingKey ? 'wait' : 'pointer', fontWeight: 600, opacity: !canPublish ? 0.5 : publishingKey && publishingKey !== 'post-instagram' ? 0.6 : 1 }}>
+                <button
+                  disabled={!canPublish}
+                  title={!canPublish ? "Draft-Only mode: Ask your Business Owner to enable publishing permission" : undefined}
+                  onClick={async () => { try { const r = await festivalService.scheduleContent(campaign.id); onNotify(r?.message || 'Content scheduled!'); } catch(e: any) { onNotify(e?.response?.data?.detail || 'Schedule failed.', 'error'); } }}
+                  className="px-3 py-1.5 rounded-md bg-[#EC4899] hover:bg-[#db2777] text-white font-semibold border-0 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                >
+                  Schedule
+                </button>
+                <button
+                  disabled={!canPublish || publishingKey !== null}
+                  title={!canPublish ? "Draft-Only mode: Ask your Business Owner to enable publishing permission" : undefined}
+                  onClick={() => handlePublishAsset('post', 'instagram')}
+                  className="px-3 py-1.5 rounded-md bg-gradient-to-r from-[#EC4899] to-[#F59E0B] text-white font-semibold border-0 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                >
                   {publishingKey === 'post-instagram' ? 'Publishing...' : 'Publish Instagram'}
                 </button>
-                <button disabled={!canPublish || publishingKey !== null} title={!canPublish ? "Draft-Only mode: Ask your Business Owner to enable publishing permission" : undefined} onClick={() => handlePublishAsset('post', 'facebook')} style={{ padding: '6px 12px', background: '#1877F2', borderRadius: 6, color: '#fff', border: 'none', cursor: !canPublish ? 'not-allowed' : publishingKey ? 'wait' : 'pointer', fontWeight: 600, opacity: !canPublish ? 0.5 : publishingKey && publishingKey !== 'post-facebook' ? 0.6 : 1 }}>
+                <button
+                  disabled={!canPublish || publishingKey !== null}
+                  title={!canPublish ? "Draft-Only mode: Ask your Business Owner to enable publishing permission" : undefined}
+                  onClick={() => handlePublishAsset('post', 'facebook')}
+                  className="px-3 py-1.5 rounded-md bg-[#1877F2] hover:bg-[#166FE5] text-white font-semibold border-0 transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                >
                   {publishingKey === 'post-facebook' ? 'Publishing...' : 'Publish Facebook'}
                 </button>
               </div>

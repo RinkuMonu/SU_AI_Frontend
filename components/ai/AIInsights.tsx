@@ -22,7 +22,9 @@ export function AIInsights({ insights }: AIInsightsProps) {
   };
 
   const handleAction = () => {
-    if (currentInsight.actionType === "Create Reel" || currentInsight.actionTarget === "reel") {
+    if (currentInsight.actionTarget?.startsWith("/")) {
+      router.push(currentInsight.actionTarget);
+    } else if (currentInsight.actionType === "Create Reel" || currentInsight.actionTarget === "reel") {
       router.push("/create/reel");
     } else if (currentInsight.actionType === "Create Post") {
       router.push("/ai-post");

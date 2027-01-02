@@ -41,14 +41,10 @@ export function resolveImageUrl(
     return trimmed;
   }
 
-  // Handle ngrok tunnels - ngrok free tier returns an HTML warning interstitial page
-  // unless ngrok-skip-browser-warning=true is appended as a query param.
-  if (trimmed.includes("ngrok-free.dev") || trimmed.includes("ngrok.io")) {
-    const separator = trimmed.includes("?") ? "&" : "?";
-    if (!trimmed.includes("ngrok-skip-browser-warning")) {
-      return `${trimmed}${separator}ngrok-skip-browser-warning=true`;
-    }
-    return trimmed;
+  // Strip ngrok origin for local media paths so browser <img> tags load via Next.js proxy
+  // without hitting ngrok's HTML interstitial warning page.
+  if (trimmed.includes("ngrok") && /\/(uploads|media|assets|static)\//.test(trimmed)) {
+    return trimmed.replace(/^https?:\/\/[^/]+/, "");
   }
 
   // Handle relative uploads or backend full URLs with /uploads/

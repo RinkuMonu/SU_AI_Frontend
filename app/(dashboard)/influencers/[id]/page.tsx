@@ -82,6 +82,7 @@ export default function InfluencerProfileDetailPage({
 
   const [existingCampaigns, setExistingCampaigns] = useState<Campaign[]>([]);
   const [inviteOpen, setInviteOpen] = useState(false);
+  const [avatarFailed, setAvatarFailed] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -344,19 +345,18 @@ export default function InfluencerProfileDetailPage({
         <CardContent className="px-6 pb-6 -mt-14 relative z-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="flex flex-col sm:flex-row sm:items-end gap-4">
-              <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-[#16192a] border-4 border-[#0e101c] overflow-hidden flex items-center justify-center shadow-xl shrink-0 relative">
-                <span className="text-3xl font-bold text-white select-none">
-                  {displayName.charAt(0).toUpperCase()}
-                </span>
-                {avatarUrl && (
+              <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-purple-100 dark:bg-[#16192a] border-4 border-white dark:border-[#0e101c] overflow-hidden flex items-center justify-center shadow-xl shrink-0">
+                {avatarUrl && !avatarFailed ? (
                   <img
                     src={avatarUrl}
                     alt={displayName}
-                    className="absolute inset-0 w-full h-full object-cover"
-                    onError={(e) => {
-                      e.currentTarget.style.display = "none";
-                    }}
+                    className="w-full h-full object-cover"
+                    onError={() => setAvatarFailed(true)}
                   />
+                ) : (
+                  <span className="text-3xl font-bold text-purple-700 dark:text-white select-none">
+                    {displayName.charAt(0).toUpperCase()}
+                  </span>
                 )}
               </div>
 

@@ -12,6 +12,7 @@ export interface TeamMember {
   used_credits: number;
   remaining_credits: number;
   can_publish: boolean;
+  allowed_brand_kit_ids?: string[];
   created_at?: string | null;
 }
 
@@ -32,6 +33,7 @@ export interface WorkspaceInfo {
   can_manage_billing: boolean;
   can_manage_team: boolean;
   can_publish: boolean;
+  allowed_brand_kit_ids?: string[];
   allocated_credits: number;
   used_credits: number;
   remaining_credits: number;
@@ -100,6 +102,7 @@ const teamService = {
     name: string;
     allocated_credits: number;
     can_publish: boolean;
+    allowed_brand_kit_ids?: string[];
   }): Promise<TeamMember> {
     const res = await api.post("/api/v1/team/members", payload);
     clearTeamCache();
@@ -113,6 +116,7 @@ const teamService = {
       add_credits?: number;
       status?: "active" | "paused";
       can_publish?: boolean;
+      allowed_brand_kit_ids?: string[];
     }
   ): Promise<TeamMember> {
     const res = await api.patch(`/api/v1/team/members/${encodeURIComponent(memberId)}`, payload);

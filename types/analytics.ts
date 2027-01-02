@@ -72,6 +72,12 @@ export interface AnalyticsData {
   external: ExternalMetrics;
   marketing_score: MarketingScore;
   recommendation: Recommendation;
+  top_tool?: {
+    key: string;
+    label: string;
+    route: string;
+    count: number;
+  };
 }
 
 // This is the full API response wrapper

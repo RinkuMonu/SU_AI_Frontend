@@ -91,15 +91,33 @@ export default function DashboardPage() {
     }
   }, []);
 
+  const topTool = analytics?.top_tool;
+  const recType = analytics?.recommendation?.type;
+  const recFallbackMap: Record<string, { label: string; route: string }> = {
+    products: { label: "Open Brand Kit", route: "/brand" },
+    content: { label: "Open AI Content", route: "/content" },
+    reels: { label: "Create Reel", route: "/create/reel" },
+    photoshoots: { label: "Open AI Avatar", route: "/ai-photoshoot/avatar" },
+    images: { label: "Open AI Post", route: "/ai-post" },
+    calendar: { label: "Open AI Calendar", route: "/ai-calendar" },
+  };
+  const resolvedAction =
+    topTool && topTool.count > 0
+      ? { label: topTool.label, route: topTool.route }
+      : recFallbackMap[recType || ""] || { label: "Open AI Post", route: "/ai-post" };
+
   const insights: Insight[] = [
     {
       _id: "rec-1",
       title: "AI Recommendation",
-      description: analytics?.recommendation?.text || "Create a new reel or festive post today to boost your weekly engagement.",
+      description: analytics?.recommendation?.text || "Create a new reel or post today to boost your weekly engagement.",
       priority: "High",
-      recommendedAction: "Take action now to improve your marketing score.",
-      actionType: "Create Reel",
-      actionTarget: "reel",
+      recommendedAction:
+        topTool && topTool.count > 0
+          ? `Continue with your most-used tool (${topTool.label.replace(/^Open |^Create /, "")}) to improve your marketing score.`
+          : "Take action now to improve your marketing score.",
+      actionType: resolvedAction.label,
+      actionTarget: resolvedAction.route,
     },
   ];
 

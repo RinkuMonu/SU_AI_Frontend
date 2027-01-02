@@ -57,6 +57,7 @@ function BusinessMessagesContent() {
   const [msgError, setMsgError] = useState<string | null>(null);
   const [inputText, setInputText] = useState("");
   const [sending, setSending] = useState(false);
+  const [failedAvatars, setFailedAvatars] = useState<Record<string, boolean>>({});
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -280,19 +281,20 @@ function BusinessMessagesContent() {
                         : "hover:bg-white/[0.03]"
                     }`}
                   >
-                    <div className="w-10 h-10 rounded-full bg-[#1a1e33] border border-white/10 overflow-hidden flex items-center justify-center shrink-0 relative">
-                      <span className="text-sm font-bold text-white select-none">
-                        {conv.business_name.charAt(0).toUpperCase()}
-                      </span>
-                      {avatar && (
+                    <div className="w-10 h-10 rounded-full bg-purple-100 dark:bg-[#1a1e33] border border-purple-200 dark:border-white/10 overflow-hidden flex items-center justify-center shrink-0">
+                      {avatar && !failedAvatars[conv.id] ? (
                         <img
                           src={avatar}
                           alt={conv.business_name}
-                          className="absolute inset-0 w-full h-full object-cover"
-                          onError={(e) => {
-                            e.currentTarget.style.display = "none";
-                          }}
+                          className="w-full h-full object-cover"
+                          onError={() =>
+                            setFailedAvatars((prev) => ({ ...prev, [conv.id]: true }))
+                          }
                         />
+                      ) : (
+                        <span className="text-sm font-bold text-purple-700 dark:text-white select-none">
+                          {conv.business_name.charAt(0).toUpperCase()}
+                        </span>
                       )}
                     </div>
                     <div className="min-w-0 flex-1">
@@ -341,19 +343,23 @@ function BusinessMessagesContent() {
             <>
               <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between gap-3 bg-[#111424]">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-9 h-9 rounded-full bg-[#1a1e33] border border-white/10 overflow-hidden flex items-center justify-center shrink-0 relative">
-                    <span className="text-xs font-bold text-white select-none">
-                      {activeConversation.business_name.charAt(0).toUpperCase()}
-                    </span>
-                    {resolveAvatar(activeConversation.business_logo) && (
+                  <div className="w-9 h-9 rounded-full bg-purple-100 dark:bg-[#1a1e33] border border-purple-200 dark:border-white/10 overflow-hidden flex items-center justify-center shrink-0">
+                    {resolveAvatar(activeConversation.business_logo) && !failedAvatars[activeConversation.id] ? (
                       <img
                         src={resolveAvatar(activeConversation.business_logo)}
                         alt={activeConversation.business_name}
-                        className="absolute inset-0 w-full h-full object-cover"
-                        onError={(e) => {
-                          e.currentTarget.style.display = "none";
-                        }}
+                        className="w-full h-full object-cover"
+                        onError={() =>
+                          setFailedAvatars((prev) => ({
+                            ...prev,
+                            [activeConversation.id]: true,
+                          }))
+                        }
                       />
+                    ) : (
+                      <span className="text-xs font-bold text-purple-700 dark:text-white select-none">
+                        {activeConversation.business_name.charAt(0).toUpperCase()}
+                      </span>
                     )}
                   </div>
                   <div className="min-w-0">

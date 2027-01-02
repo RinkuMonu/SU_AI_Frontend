@@ -108,6 +108,7 @@ export default function InfluencersPage() {
   const [portfolioPreviewOpen, setPortfolioPreviewOpen] = useState(false);
   const [portfolioPreviewCreator, setPortfolioPreviewCreator] = useState<MarketplaceInfluencer | null>(null);
   const [inviteTargetCreator, setInviteTargetCreator] = useState<TargetCreatorSummary | null>(null);
+  const [failedAvatars, setFailedAvatars] = useState<Record<string, boolean>>({});
   const [updatingAppId, setUpdatingAppId] = useState<string | null>(null);
   const [openingChatId, setOpeningChatId] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -1982,21 +1983,22 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                         {/* Top Row: Avatar & Actions */}
                         <div className="flex justify-between items-start mb-4">
                           <Link href={detailHref} className="relative block">
-                            <div className="w-16 h-16 rounded-full bg-white/10 overflow-hidden border-2 border-brand-purple/40 flex items-center justify-center relative">
-                              <span className="text-xl font-bold text-white select-none">
-                                {(inf.fullName || inf.username || 'C').charAt(0).toUpperCase()}
-                              </span>
-                              {inf.profile_image && (
+                            <div className="w-16 h-16 rounded-full bg-purple-100 dark:bg-white/10 overflow-hidden border-2 border-brand-purple/40 flex items-center justify-center relative">
+                              {inf.profile_image && !failedAvatars[inf.id] ? (
                                 <img
                                   src={inf.profile_image}
                                   alt={inf.fullName}
                                   loading="lazy"
                                   decoding="async"
-                                  className="absolute inset-0 w-full h-full object-cover"
-                                  onError={(e) => {
-                                    e.currentTarget.style.display = 'none';
+                                  className="w-full h-full object-cover"
+                                  onError={() => {
+                                    setFailedAvatars((prev) => ({ ...prev, [inf.id]: true }));
                                   }}
                                 />
+                              ) : (
+                                <span className="text-xl font-bold text-purple-700 dark:text-white select-none">
+                                  {(inf.fullName || inf.username || 'C').charAt(0).toUpperCase()}
+                                </span>
                               )}
                             </div>
                             {inf.is_verified && (
