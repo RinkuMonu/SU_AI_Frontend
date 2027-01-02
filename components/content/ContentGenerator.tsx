@@ -396,14 +396,33 @@ export function ContentGenerator({ initialType, initialProductId, onGenerate, is
     }
   };
 
-  const handleAddFeatureChip = (chip: string) => {
-    if (features.includes(chip)) return;
-    setFeatures(prev => (prev ? `${prev} • ${chip}` : chip));
+  const splitDelimitedValues = (value: string, delimiter: string) =>
+    value
+      .split(delimiter.trim() === "•" ? /\s*•\s*/ : /\s*,\s*/)
+      .map((item) => item.trim())
+      .filter(Boolean);
+
+  const toggleDelimitedChip = (
+    currentValue: string,
+    setValue: React.Dispatch<React.SetStateAction<string>>,
+    chip: string,
+    delimiter: string
+  ) => {
+    setValue((prev) => {
+      const parts = splitDelimitedValues(prev, delimiter);
+      if (parts.includes(chip)) {
+        return parts.filter((item) => item !== chip).join(delimiter);
+      }
+      return parts.length > 0 ? `${parts.join(delimiter)}${delimiter}${chip}` : chip;
+    });
   };
 
-  const handleAddAudienceChip = (chip: string) => {
-    if (targetAudience.includes(chip)) return;
-    setTargetAudience(prev => (prev ? `${prev}, ${chip}` : chip));
+  const handleToggleFeatureChip = (chip: string) => {
+    toggleDelimitedChip(features, setFeatures, chip, " • ");
+  };
+
+  const handleToggleAudienceChip = (chip: string) => {
+    toggleDelimitedChip(targetAudience, setTargetAudience, chip, ", ");
   };
 
   // Submission validation
@@ -812,16 +831,31 @@ export function ContentGenerator({ initialType, initialProductId, onGenerate, is
               </div>
               <div className="flex flex-wrap items-center gap-1 pt-0.5">
                 <span className="text-[10px] text-text-muted mr-0.5">Suggestions:</span>
-                {QUICK_FEATURE_SUGGESTIONS.map((feat) => (
-                  <button
-                    key={feat}
-                    type="button"
-                    onClick={() => handleAddFeatureChip(feat)}
-                    className="text-[10px] px-2 py-0.5 rounded-full bg-surface border border-border/80 text-text-muted hover:text-white hover:border-brand-purple transition-colors cursor-pointer leading-tight"
-                  >
-                    + {feat}
-                  </button>
-                ))}
+                {QUICK_FEATURE_SUGGESTIONS.map((feat) => {
+                  const isSelected = splitDelimitedValues(features, " • ").includes(feat);
+                  return (
+                    <button
+                      key={feat}
+                      type="button"
+                      onClick={() => handleToggleFeatureChip(feat)}
+                      aria-pressed={isSelected}
+                      className={`inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full border transition-colors cursor-pointer leading-tight ${
+                        isSelected
+                          ? "bg-brand-purple/10 border-brand-purple text-brand-purple font-medium"
+                          : "bg-surface border-border/80 text-text-muted hover:text-white hover:border-brand-purple"
+                      }`}
+                    >
+                      {isSelected ? (
+                        <>
+                          <span>{feat}</span>
+                          <X className="w-2.5 h-2.5 shrink-0" />
+                        </>
+                      ) : (
+                        <>+ {feat}</>
+                      )}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -851,16 +885,31 @@ export function ContentGenerator({ initialType, initialProductId, onGenerate, is
                   )}
                 </div>
                 <div className="flex flex-wrap gap-1 pt-0.5">
-                  {QUICK_AUDIENCES.map((aud) => (
-                    <button
-                      key={aud}
-                      type="button"
-                      onClick={() => handleAddAudienceChip(aud)}
-                      className="text-[10px] px-2 py-0.5 rounded-full bg-surface border border-border/80 text-text-muted hover:text-white hover:border-brand-purple transition-colors cursor-pointer leading-tight"
-                    >
-                      + {aud}
-                    </button>
-                  ))}
+                  {QUICK_AUDIENCES.map((aud) => {
+                    const isSelected = splitDelimitedValues(targetAudience, ", ").includes(aud);
+                    return (
+                      <button
+                        key={aud}
+                        type="button"
+                        onClick={() => handleToggleAudienceChip(aud)}
+                        aria-pressed={isSelected}
+                        className={`inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full border transition-colors cursor-pointer leading-tight ${
+                          isSelected
+                            ? "bg-brand-purple/10 border-brand-purple text-brand-purple font-medium"
+                            : "bg-surface border-border/80 text-text-muted hover:text-white hover:border-brand-purple"
+                        }`}
+                      >
+                        {isSelected ? (
+                          <>
+                            <span>{aud}</span>
+                            <X className="w-2.5 h-2.5 shrink-0" />
+                          </>
+                        ) : (
+                          <>+ {aud}</>
+                        )}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -1096,16 +1145,31 @@ export function ContentGenerator({ initialType, initialProductId, onGenerate, is
                 className="h-10 rounded-xl bg-surface border-border text-white text-xs placeholder:text-text-muted/60 focus:border-brand-purple"
               />
               <div className="flex flex-wrap gap-1 pt-1">
-                {QUICK_CTAS.map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    onClick={() => setCallToAction(c)}
-                    className="text-[10px] px-2 py-0.5 rounded-full bg-surface border border-border/80 text-text-muted hover:text-white hover:border-brand-purple transition-colors cursor-pointer"
-                  >
-                    + {c}
-                  </button>
-                ))}
+                {QUICK_CTAS.map((c) => {
+                  const isSelected = callToAction.trim() === c;
+                  return (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => setCallToAction(isSelected ? "" : c)}
+                      aria-pressed={isSelected}
+                      className={`inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full border transition-colors cursor-pointer ${
+                        isSelected
+                          ? "bg-brand-purple/10 border-brand-purple text-brand-purple font-medium"
+                          : "bg-surface border-border/80 text-text-muted hover:text-white hover:border-brand-purple"
+                      }`}
+                    >
+                      {isSelected ? (
+                        <>
+                          <span>{c}</span>
+                          <X className="w-2.5 h-2.5 shrink-0" />
+                        </>
+                      ) : (
+                        <>+ {c}</>
+                      )}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 

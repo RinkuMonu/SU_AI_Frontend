@@ -698,28 +698,34 @@ export default function SubscriptionPage() {
                   </button>
 
                   {isCurrent ? (
-                    <Button
+                    <button
                       type="button"
                       title="You are currently on this plan"
-                      className={`w-full py-2 border cursor-pointer flex items-center justify-center gap-1.5 text-xs font-bold rounded-full ${
+                      className={`w-full h-10 px-4 py-2 border cursor-default flex items-center justify-center gap-1.5 text-xs font-bold rounded-full shadow-none transition-colors ${
                         isLight
-                          ? "bg-slate-100 !text-slate-700 border-slate-200 !opacity-100"
+                          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                           : "bg-white/10 text-gray-300 border-white/10"
                       }`}
                     >
-                      <Check className="w-3.5 h-3.5 text-emerald-500" />
-                      Active Plan
-                    </Button>
+                      <Check
+                        className={`w-3.5 h-3.5 shrink-0 ${
+                          isLight ? "text-emerald-600" : "text-emerald-400"
+                        }`}
+                        strokeWidth={2.5}
+                      />
+                      <span>Active Plan</span>
+                    </button>
                   ) : (
                     <Button
+                      variant={plan.isPopular ? "default" : "outline"}
                       onClick={() => handleSelectPlan(plan)}
                       disabled={isProcessing}
-                      className={`w-full py-2 rounded-full text-xs font-bold transition-all shadow-md active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer ${
+                      className={`w-full py-2 rounded-full text-xs font-bold transition-all active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer ${
                         plan.isPopular
-                          ? "bg-gradient-to-r from-[#C026D3] to-[#9333EA] hover:opacity-90 text-white [&_*]:!text-white"
+                          ? "bg-gradient-to-r from-[#C026D3] to-[#9333EA] hover:opacity-90 text-white [&_*]:!text-white shadow-md border-0"
                           : isLight
-                            ? "bg-slate-100 hover:bg-slate-200 !text-slate-800 [&_*]:!text-slate-800 border border-slate-200"
-                            : "bg-white/10 hover:bg-white/20 text-white"
+                            ? "bg-slate-100 hover:bg-slate-200 !text-slate-800 [&_*]:!text-slate-800 border border-slate-200 shadow-sm"
+                            : "bg-white/10 hover:bg-white/20 text-white border-white/10 shadow-none"
                       }`}
                     >
                       {isProcessing ? (

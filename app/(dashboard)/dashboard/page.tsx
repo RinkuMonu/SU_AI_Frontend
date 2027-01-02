@@ -152,9 +152,9 @@ export default function DashboardPage() {
       )}
 
       {/* Top Welcome Header with Gradient Name & Billing / Credits Pills */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 dash-fade-up">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-normal tracking-tight text-white">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 dash-fade-up">
+        <div className="min-w-0">
+          <h1 className="text-lg min-[375px]:text-xl sm:text-2xl min-[1920px]:text-3xl font-normal tracking-tight text-white break-words">
             {greeting},{" "}
             <span className="bg-gradient-to-r from-[#7d36fa] via-[#be32ff] via-[#f0449b] to-[#fc9a5d] bg-[length:200%_auto] dash-gradient-shift bg-clip-text text-transparent font-normal">
               {
@@ -182,21 +182,21 @@ export default function DashboardPage() {
           <button
             type="button"
             onClick={() => setShowReportModal(true)}
-            className="group relative overflow-hidden inline-flex items-center gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full bg-[#181132] hover:bg-[#201742] border border-[#5b21b6]/40 text-white text-xs sm:text-sm font-normal shadow-md hover:-translate-y-0.5 active:scale-95 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] cursor-pointer whitespace-nowrap shrink-0"
+            className="group relative overflow-hidden inline-flex items-center gap-1.5 sm:gap-2 px-3 min-[375px]:px-3.5 sm:px-5 py-1.5 sm:py-2.5 rounded-full bg-[#181132] hover:bg-[#201742] border border-[#5b21b6]/40 text-white text-[11px] min-[375px]:text-xs sm:text-sm font-normal shadow-md hover:-translate-y-0.5 active:scale-95 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] cursor-pointer whitespace-nowrap shrink-0"
             title="View & Download Billing & Payment Report"
           >
             <span
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/15 to-transparent"
             />
-            <ReceiptFilledIcon className="relative z-10 w-4 h-4 text-[#c084fc] shrink-0 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6" />
+            <ReceiptFilledIcon className="relative z-10 w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#c084fc] shrink-0 transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6" />
             <span className="relative z-10">Billing report</span>
           </button>
 
           {/* Plan - GROWTH | 1331 Credits pill matching Image 1 */}
           <Link
             href="/subscription"
-            className="relative overflow-hidden inline-flex items-center gap-2 sm:gap-2.5 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full bg-[#181132] hover:bg-[#201742] border border-[#5b21b6]/40 shadow-md hover:-translate-y-0.5 active:scale-95 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group cursor-pointer text-xs sm:text-sm font-normal whitespace-nowrap shrink-0"
+            className="relative overflow-hidden inline-flex flex-wrap min-[375px]:flex-nowrap items-center gap-1.5 sm:gap-2.5 px-3 min-[375px]:px-3.5 sm:px-5 py-1.5 sm:py-2.5 rounded-full bg-[#181132] hover:bg-[#201742] border border-[#5b21b6]/40 shadow-md hover:-translate-y-0.5 active:scale-95 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group cursor-pointer text-[11px] min-[375px]:text-xs sm:text-sm font-normal min-[375px]:whitespace-nowrap max-w-full"
             title="View Plan Details & Upgrade"
           >
             <span
@@ -313,7 +313,7 @@ export default function DashboardPage() {
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-2xl sm:text-3xl font-semibold tracking-tight text-white">
+              <h2 className="text-xl min-[375px]:text-2xl sm:text-3xl min-[1920px]:text-4xl font-semibold tracking-tight text-white">
                 Quick <span className="text-purple-400">Actions</span>
               </h2>
               <p className="text-xs sm:text-sm text-slate-300 mt-0.5">
@@ -323,7 +323,7 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 min-[600px]:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 min-[1920px]:gap-6">
           {/* Card 1: Post Created */}
           <Link href="/ai-post" style={{ animationDelay: "300ms" }} className="block group dash-fade-up">
             <div className="relative rounded-2xl overflow-hidden border border-purple-400/40 aspect-[16/9] sm:aspect-auto sm:h-44 shadow-[0_10px_30px_rgba(124,58,237,0.25)] hover:border-purple-300/80 hover:shadow-[0_18px_45px_rgba(190,50,255,0.45)] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-2 hover:scale-[1.02] active:scale-[0.99]">

@@ -59,15 +59,15 @@ export function TodaysMarketing() {
   return (
     <div className="space-y-3.5">
       <div>
-        <h2 className="text-2xl sm:text-3xl font-normal tracking-tight text-white">
+        <h2 className="text-xl min-[375px]:text-2xl sm:text-3xl min-[1920px]:text-4xl font-normal tracking-tight text-white">
           Today&apos;s Marketing
         </h2>
-        <p className="text-sm sm:text-base text-slate-300 mt-1">
+        <p className="text-xs sm:text-sm md:text-base text-slate-300 mt-1">
           Track today&apos;s posts, customer enquiries, and active campaigns at a glance.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 min-[600px]:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 min-[1920px]:gap-6">
         {/* Card 1: Today's Post & Reel */}
         <Link href="/festivals" className="block group">
           <div
@@ -115,27 +115,26 @@ export function TodaysMarketing() {
         </Link>
 
         {/* Card 3: Campaign Running */}
-        <Link href="/campaigns" className="block group">
+        <div className="block cursor-default" aria-disabled="true">
           <div
-            className="relative rounded-2xl overflow-hidden border border-indigo-400/40 aspect-[16/9] sm:aspect-auto sm:h-44 shadow-[0_10px_30px_rgba(59,130,246,0.2)] hover:border-indigo-300/80 hover:shadow-[0_18px_45px_rgba(59,130,246,0.4)] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-2 hover:scale-[1.02] active:scale-[0.99] bg-no-repeat"
+            className="relative rounded-2xl overflow-hidden border border-indigo-400/40 aspect-[16/9] sm:aspect-auto sm:h-44 shadow-[0_10px_30px_rgba(59,130,246,0.2)] bg-no-repeat"
             style={{
               backgroundImage: "url('/images/dashboard/marketing-campaign-v3.webp')",
               backgroundSize: 'cover',
               backgroundPosition: 'center',
             }}
           >
+            <div className="absolute top-3 right-3 z-20 rounded-full bg-white/95 dark:bg-black/75 backdrop-blur-sm border border-indigo-200 dark:border-white/25 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider !text-indigo-700 dark:!text-white shadow-sm">
+              Coming Soon
+            </div>
             <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-3.5 pt-8">
               <h3 className="text-sm sm:text-base font-semibold text-white !text-white leading-tight">Campaign Running</h3>
               <p className="text-[11px] sm:text-xs text-slate-200 !text-slate-200 mt-0.5 line-clamp-1">
-                {data.campaigns > 0 ? `${data.campaigns} Active Campaigns Running` : "No active campaigns"}
+                Coming Soon
               </p>
             </div>
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 z-20 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/20 to-transparent"
-            />
           </div>
-        </Link>
+        </div>
       </div>
     </div>
   );

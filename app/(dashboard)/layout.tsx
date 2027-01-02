@@ -186,7 +186,7 @@ export default function DashboardLayout({
             data-lenis-prevent
             className="flex-1 relative overflow-y-auto overflow-x-hidden focus:outline-none custom-scrollbar overscroll-contain scroll-smooth"
           >
-            <div className="py-4 sm:py-6 pb-10 px-3 min-[375px]:px-4 sm:px-6 lg:px-8 max-w-[1600px] 2xl:max-w-[1840px] min-[1920px]:max-w-[2160px] mx-auto w-full">
+            <div className="py-3 min-[375px]:py-4 sm:py-6 min-[1920px]:py-8 pb-10 px-2.5 min-[375px]:px-4 min-[430px]:px-5 sm:px-6 lg:px-8 min-[1440px]:px-10 min-[1920px]:px-12 max-w-[1600px] min-[1440px]:max-w-[1760px] 2xl:max-w-[1920px] min-[1920px]:max-w-[2360px] mx-auto w-full min-w-0">
               <OnboardingProvider>
                 <DashboardPageBanner />
                 {isRouteTransitioning || (isRestrictedForEmployee && (!workspaceLoaded || isTeamMember)) ? (

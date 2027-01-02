@@ -230,7 +230,7 @@ export default function CreateReelPage() {
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2.5 flex-wrap">
-              <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
+              <h1 className="text-xl min-[375px]:text-2xl sm:text-3xl min-[1920px]:text-4xl font-semibold tracking-tight text-slate-900 dark:text-white">
                 Create{" "}
                 <span className="bg-gradient-to-r from-[#8b5cf6] via-[#d946ef] to-[#f0449b] bg-clip-text text-transparent">
                   Reel

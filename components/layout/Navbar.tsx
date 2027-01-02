@@ -516,7 +516,7 @@ export function Navbar() {
   const initials = getInitials(displayName, user?.email);
 
   return (
-    <header className="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-x-2.5 border-b border-white/5 bg-[#071023] px-3 shadow-sm sm:gap-x-6 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 flex h-14 min-[375px]:h-16 min-[1920px]:h-[72px] shrink-0 items-center gap-x-1.5 min-[375px]:gap-x-2.5 border-b border-white/5 bg-[#071023] px-2.5 min-[375px]:px-3.5 shadow-sm sm:gap-x-6 sm:px-6 lg:px-8 min-[1920px]:px-12">
       <button 
         type="button" 
         onClick={toggleSidebar}
@@ -853,8 +853,8 @@ export function Navbar() {
                 </div>
               </div>
 
-              <div className="hidden sm:flex sm:flex-col sm:items-start text-left">
-                <span className="text-sm sm:text-base font-normal leading-tight text-white group-hover:text-purple-300 transition-colors line-clamp-1 max-w-[150px]">
+              <div className="hidden sm:flex sm:flex-col sm:items-start text-left min-w-0">
+                <span className="text-xs sm:text-sm lg:text-base min-[1920px]:text-[17px] font-normal leading-tight text-white group-hover:text-purple-300 transition-colors line-clamp-1 max-w-[120px] lg:max-w-[150px] xl:max-w-[190px]">
                   {displayName}
                 </span>
                 <span className="text-xs text-slate-300 leading-tight font-normal mt-0.5">

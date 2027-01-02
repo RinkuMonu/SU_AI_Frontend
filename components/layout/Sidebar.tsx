@@ -224,25 +224,25 @@ export function Sidebar() {
       className="flex-1 space-y-1.5 px-3 py-4 overflow-y-auto custom-scrollbar overscroll-contain"
     >
       {workspace?.pending_invite && (
-        <div className="mb-3 px-3 py-2.5 rounded-2xl bg-indigo-500/15 border border-indigo-500/40 space-y-2">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-indigo-300">
+        <div className="mb-3 px-3 py-2.5 rounded-2xl border space-y-2 bg-indigo-50 border-indigo-200 shadow-xs dark:bg-indigo-500/15 dark:border-indigo-500/40 dark:shadow-none">
+          <div className="text-[11px] font-semibold uppercase tracking-wider truncate text-indigo-700 dark:text-indigo-300">
             Team Invite: {workspace.pending_invite.brand_name}
           </div>
-          <div className="text-xs text-slate-300">
+          <div className="text-xs font-medium text-slate-700 dark:text-slate-300">
             {workspace.pending_invite.allocated_credits} AI Credits offered
           </div>
           <div className="flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => void handleSidebarInviteRespond(true)}
-              className="flex-1 px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold cursor-pointer"
+              className="flex-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 !text-white [&_*]:!text-white text-[11px] font-semibold cursor-pointer transition-colors"
             >
               Accept
             </button>
             <button
               type="button"
               onClick={() => void handleSidebarInviteRespond(false)}
-              className="flex-1 px-2 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-[11px] font-semibold cursor-pointer"
+              className="flex-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold cursor-pointer transition-colors bg-white hover:bg-slate-100 !text-slate-700 border border-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600 dark:!text-slate-200 dark:border-transparent"
             >
               Decline
             </button>
@@ -253,15 +253,23 @@ export function Sidebar() {
         <Link
           href="/team"
           onClick={() => onItemClick && onItemClick()}
-          className="block mb-3 px-3 py-2.5 rounded-2xl bg-purple-500/10 hover:bg-purple-500/15 border border-purple-500/30 space-y-1 transition-colors"
+          className="block mb-3 px-3 py-2.5 rounded-2xl border space-y-1 transition-colors bg-purple-50 hover:bg-purple-100/80 border-purple-200 dark:bg-purple-500/10 dark:hover:bg-purple-500/15 dark:border-purple-500/30"
         >
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-purple-300 truncate">
+          <div className="text-[11px] font-semibold uppercase tracking-wider truncate text-purple-700 dark:text-purple-300">
             Business: {workspace.brand_name}
           </div>
-          <div className={`text-xs font-medium ${workspace.low_credit_warning ? "text-amber-300" : "text-slate-300"}`}>
+          <div
+            className={`text-xs font-medium ${
+              workspace.low_credit_warning
+                ? "text-amber-700 dark:text-amber-300"
+                : "text-slate-700 dark:text-slate-300"
+            }`}
+          >
             Credits Left: <strong>{workspace.remaining_credits}</strong> / {workspace.allocated_credits}
           </div>
-          <div className="text-[10px] text-slate-400">Employee Mode • View Profile →</div>
+          <div className="text-[10px] text-slate-600 dark:text-slate-400">
+            Employee Mode • View Profile →
+          </div>
         </Link>
       )}
       {visibleNavigation.map((item: any, index: number) => {
@@ -334,7 +342,7 @@ export function Sidebar() {
                     toggleDropdown(item.name);
                   }}
                   className="relative z-10 p-1 rounded hover:bg-transparent dark:hover:bg-slate-800/70 text-[#8b5cf6] dark:text-[#94a3b8] hover:text-purple-700 dark:hover:text-white transition-colors cursor-pointer shrink-0"
-                  title={`Toggle ${item.name}`}
+                  aria-label={`Toggle ${item.name}`}
                   aria-expanded={isOpen}
                 >
                   <ChevronRight
@@ -362,7 +370,6 @@ export function Sidebar() {
                         return (
                           <div
                             key={child.name}
-                            title={`${child.name} (Coming Soon)`}
                             aria-disabled="true"
                             className="group flex items-center justify-between px-3 py-2 text-xs font-medium rounded-2xl text-slate-400/60 bg-white/[0.02] cursor-not-allowed select-none leading-tight opacity-75 border border-dashed border-white/5"
                           >
@@ -387,7 +394,6 @@ export function Sidebar() {
                           key={child.name}
                           id={child.id}
                           href={child.href}
-                          title={child.name}
                           onClick={() => onItemClick && onItemClick()}
                           className={cn(
                             "group relative overflow-hidden flex items-center px-3 py-2 text-sm font-medium rounded-2xl transition-all duration-200 ease-out active:scale-[0.98]",
@@ -408,7 +414,7 @@ export function Sidebar() {
                               aria-hidden="true"
                             />
                           )}
-                          <span className="relative z-10 truncate" title={child.name}>{child.name}</span>
+                          <span className="relative z-10 truncate">{child.name}</span>
                         </Link>
                       );
                     })}
@@ -428,7 +434,6 @@ export function Sidebar() {
             <div
               key={item.name}
               id={item.id}
-              title={`${item.name} (Coming Soon)`}
               aria-disabled="true"
               style={{ animationDelay: staggerDelay }}
               className="group flex items-center justify-between px-3.5 py-2.5 text-sm font-medium rounded-2xl text-slate-400/60 bg-white/[0.02] cursor-not-allowed select-none opacity-80 border border-dashed border-white/5 animate-in fade-in slide-in-from-left-2 duration-300 fill-mode-both"
@@ -500,8 +505,8 @@ export function Sidebar() {
   return (
     <>
       {/* Desktop & Laptop Sidebar (md+ screens) */}
-      <div className="hidden md:flex h-full w-64 flex-col bg-[#071023] border-r border-white/5 shrink-0">
-        <div className="flex h-16 items-center px-6 border-b border-white/5 min-w-0">
+      <div className="hidden md:flex h-full w-60 lg:w-64 xl:w-[272px] min-[1920px]:w-72 flex-col bg-[#071023] border-r border-white/5 shrink-0">
+        <div className="flex h-16 items-center px-5 lg:px-6 border-b border-white/5 min-w-0">
           <Link href="/dashboard" className="flex items-center gap-2 overflow-hidden min-w-0 flex-1 transition-transform duration-200 hover:scale-[1.02]">
             <Logo size="sm" theme={siteDark ? "dark" : "light"} />
           </Link>
@@ -522,8 +527,8 @@ export function Sidebar() {
           />
 
           {/* Slide-in Drawer */}
-          <div className="relative flex flex-col w-72 max-w-[85vw] h-full bg-[#071023] border-r border-white/5 shadow-2xl z-10 animate-in slide-in-from-left duration-300">
-            <div className="flex h-16 items-center justify-between px-6 border-b border-white/5 min-w-0">
+          <div className="relative flex flex-col w-72 max-w-[88vw] min-[375px]:max-w-[85vw] h-full bg-[#071023] border-r border-white/5 shadow-2xl z-10 animate-in slide-in-from-left duration-300">
+            <div className="flex h-14 min-[375px]:h-16 items-center justify-between px-4 min-[375px]:px-6 border-b border-white/5 min-w-0">
               <Link
                 href="/dashboard"
                 onClick={() => setSidebarOpen(false)}
