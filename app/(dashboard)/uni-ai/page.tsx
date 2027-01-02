@@ -210,6 +210,9 @@ export default function UniAIPage() {
 
   useEffect(() => {
     setMounted(true);
+    if (typeof window !== "undefined" && window.innerWidth < 768) {
+      setSidebarOpen(false);
+    }
   }, []);
 
   const isMongoId = (id: string) => /^[0-9a-fA-F]{24}$/.test(id || "");
@@ -256,10 +259,16 @@ export default function UniAIPage() {
     setSessions((prev) => [session, ...prev]);
     setActiveId(session.id);
     setInput("");
+    if (typeof window !== "undefined" && window.innerWidth < 768) {
+      setSidebarOpen(false);
+    }
   };
 
   const selectSession = async (id: string) => {
     setActiveId(id);
+    if (typeof window !== "undefined" && window.innerWidth < 768) {
+      setSidebarOpen(false);
+    }
     if (!isMongoId(id)) return;
     try {
       const full = await agentService.getSession(id);
@@ -800,11 +809,23 @@ export default function UniAIPage() {
       style={{ backgroundColor: "#081226", fontFamily: "'Roboto', sans-serif" }}
       className="w-full max-w-none h-[calc(100vh-11rem)] min-h-[560px] rounded-2xl border border-white/10 flex relative overflow-hidden"
     >
-      {/* ── Sidebar: Image 1 UI with Image 3 #081226 Color Code ── */}
+      {/* Mobile Backdrop when History Drawer is open */}
+      {sidebarOpen && (
+        <div
+          onClick={() => setSidebarOpen(false)}
+          className="md:hidden absolute inset-0 z-20 bg-black/50 backdrop-blur-[1px]"
+          aria-hidden="true"
+        />
+      )}
+
+      {/* ── Sidebar: Overlay drawer on mobile (< md), inline collapsible on md+ ── */}
       <div
         style={{ backgroundColor: "#081226" }}
-        className={`transition-all duration-300 ease-in-out overflow-hidden border-r border-[#1e2a4a] flex flex-col shrink-0 ${sidebarOpen ? "w-64 min-w-[16rem]" : "w-0 min-w-0"
-          }`}
+        className={`transition-all duration-300 ease-in-out overflow-hidden border-r border-[#1e2a4a] flex flex-col shrink-0 absolute md:relative inset-y-0 left-0 z-30 shadow-2xl md:shadow-none ${
+          sidebarOpen
+            ? "w-64 min-w-[16rem] max-w-[82vw] translate-x-0"
+            : "w-0 min-w-0 -translate-x-full md:translate-x-0"
+        }`}
       >
         {/* Sidebar Header matching Image 1: [Bot] UNI AI Assistant / Speaks Hindi & English (font-normal, larger text) */}
         <div className="p-4 border-b border-[#1e2a4a]">
@@ -875,8 +896,10 @@ export default function UniAIPage() {
       <button
         onClick={() => setSidebarOpen((v) => !v)}
         title={sidebarOpen ? "Hide sidebar" : "Show sidebar"}
-        className="absolute top-1/2 z-10 -translate-y-1/2 border border-[#1e2a4a] text-slate-400 hover:text-white py-2 px-1 rounded-r-lg transition-all duration-300 cursor-pointer shadow-lg"
-        style={{ left: sidebarOpen ? 256 : 0, backgroundColor: "#081226" }}
+        className={`absolute top-1/2 z-40 -translate-y-1/2 border border-[#1e2a4a] text-slate-400 hover:text-white py-2 px-1 rounded-r-lg transition-all duration-300 cursor-pointer shadow-lg ${
+          sidebarOpen ? "left-[min(16rem,82vw)] md:left-64" : "left-0"
+        }`}
+        style={{ backgroundColor: "#081226" }}
       >
         {sidebarOpen ? <ChevronLeft size={14} /> : <ChevronRight size={14} />}
       </button>

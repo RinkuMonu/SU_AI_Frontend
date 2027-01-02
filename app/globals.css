@@ -2461,8 +2461,36 @@ progress.loading-spinner:indeterminate {
 }
 
 /* ==========================================================================
-   Business Dashboard Multi-Breakpoint Responsiveness (320px -> 2560px)
+   Business Dashboard Typography & Multi-Breakpoint Responsiveness (320px -> 2560px)
+   - Headings (h1-h6, CardTitle): Nunito Sans
+   - Body, buttons, cards, inputs, nav: Sora
    ========================================================================== */
+.portal-business {
+  font-family: var(--font-sora), "Sora", ui-sans-serif, system-ui, sans-serif;
+}
+
+.portal-business :is(
+  p,
+  span,
+  a,
+  button,
+  input,
+  textarea,
+  select,
+  label,
+  li,
+  td,
+  th,
+  [data-slot="card-description"]
+) {
+  font-family: var(--font-sora), "Sora", ui-sans-serif, system-ui, sans-serif;
+}
+
+.portal-business :is(h1, h2, h3, h4, h5, h6, [data-slot="card-title"], .font-heading, .font-display),
+.portal-business :is(h1, h2, h3, h4, h5, h6, [data-slot="card-title"], .font-heading, .font-display) * {
+  font-family: var(--font-nunito-sans), "Nunito Sans", ui-sans-serif, system-ui, sans-serif !important;
+}
+
 .portal-business main,
 .portal-business main > div {
   min-width: 0;

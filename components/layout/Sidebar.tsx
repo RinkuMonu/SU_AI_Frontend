@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useState, useEffect, useId } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useState, useEffect, useId, useCallback } from "react";
 import teamService, { WorkspaceInfo } from "@/services/team.service";
 import {
   LayoutDashboard,
@@ -143,6 +143,7 @@ export const navigation = [
 
 export function Sidebar() {
   const pathname = usePathname();
+  const router = useRouter();
   const { user, logout } = useAuth();
   const { sidebarOpen, setSidebarOpen } = useSidebar();
   const { siteDark } = useSiteTheme();
@@ -194,6 +195,36 @@ export function Sidebar() {
       setOpenDropdowns((prev) => ({ ...prev, "Image and Reel Generation": true }));
     }
   }, [pathname]);
+
+  const prefetchHref = useCallback(
+    (href?: string) => {
+      if (!href || !href.startsWith("/")) return;
+      router.prefetch(href);
+    },
+    [router]
+  );
+
+  useEffect(() => {
+    if (!user || typeof window === "undefined") return;
+    const routesToPrefetch: string[] = [];
+    for (const item of navigation as any[]) {
+      if (item.comingSoon) continue;
+      if (item.href) routesToPrefetch.push(item.href);
+      if (Array.isArray(item.children)) {
+        for (const child of item.children) {
+          if (!child.comingSoon && child.href) routesToPrefetch.push(child.href);
+        }
+      }
+    }
+    const timer = window.setTimeout(() => {
+      for (const route of routesToPrefetch) {
+        if (route !== pathname) {
+          router.prefetch(route);
+        }
+      }
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [user, pathname, router]);
 
   const toggleDropdown = (name: string) => {
     setOpenDropdowns(prev => ({ ...prev, [name]: !prev[name] }));
@@ -293,24 +324,32 @@ export function Sidebar() {
             >
               <div
                 className={cn(
-                  "group relative overflow-hidden w-full flex items-center justify-between px-3 py-2 text-sm font-medium rounded-2xl transition-all duration-200 ease-out",
+                  "group relative overflow-hidden w-full flex items-center justify-between px-3 py-2 text-sm font-semibold tracking-[-0.01em] rounded-2xl transition-all duration-200 ease-out",
                   isHighlighted
-                    ? "bg-gradient-to-b from-[#2F1262] to-[#000000] border border-[#4c1d95]/40 text-white dark:shadow-[0_4px_20px_rgba(47,18,98,0.4)]"
-                    : "text-[#475569] dark:text-[#94a3b8] hover:bg-transparent dark:hover:bg-slate-800/60 hover:text-purple-700 dark:hover:text-white"
+                    ? "bg-purple-50 border border-purple-200 text-purple-900 dark:bg-gradient-to-b dark:from-[#2F1262] dark:to-[#000000] dark:border-[#4c1d95]/40 dark:text-white dark:shadow-[0_4px_20px_rgba(47,18,98,0.4)]"
+                    : "text-slate-800 dark:text-[#94a3b8] hover:bg-transparent dark:hover:bg-slate-800/60 hover:text-purple-700 dark:hover:text-white"
                 )}
               >
                 <span className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/[0.05] to-transparent" />
                 {item.href ? (
                   <Link
                     href={item.href}
+                    prefetch={true}
+                    onMouseEnter={() => prefetchHref(item.href)}
+                    onFocus={() => prefetchHref(item.href)}
                     onClick={() => onItemClick && onItemClick()}
-                    className="relative z-10 flex items-center flex-1 min-w-0"
+                    className={cn(
+                      "relative z-10 flex items-center flex-1 min-w-0",
+                      isHighlighted ? "text-purple-900 dark:text-white" : ""
+                    )}
                   >
                     <item.icon
                       className={cn(
                         "mr-3 h-5 w-5 flex-shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:rotate-3",
                         isHighlighted
-                          ? ((item as any).filled ? "fill-white text-white" : "text-white")
+                          ? ((item as any).filled
+                              ? "fill-purple-700 text-purple-700 dark:fill-white dark:text-white"
+                              : "text-purple-700 dark:text-white")
                           : "text-[#8b5cf6] dark:text-[#94a3b8] group-hover:text-purple-700 dark:group-hover:text-white"
                       )}
                       aria-hidden="true"
@@ -341,13 +380,21 @@ export function Sidebar() {
                     e.stopPropagation();
                     toggleDropdown(item.name);
                   }}
-                  className="relative z-10 p-1 rounded hover:bg-transparent dark:hover:bg-slate-800/70 text-[#8b5cf6] dark:text-[#94a3b8] hover:text-purple-700 dark:hover:text-white transition-colors cursor-pointer shrink-0"
+                  className={cn(
+                    "relative z-10 p-1 rounded hover:bg-transparent dark:hover:bg-slate-800/70 transition-colors cursor-pointer shrink-0",
+                    isHighlighted
+                      ? "text-purple-700 dark:text-white"
+                      : "text-[#8b5cf6] dark:text-[#94a3b8] hover:text-purple-700 dark:hover:text-white"
+                  )}
                   aria-label={`Toggle ${item.name}`}
                   aria-expanded={isOpen}
                 >
                   <ChevronRight
                     className={cn(
-                      "h-4 w-4 text-[#8b5cf6] dark:text-[#94a3b8] group-hover:text-purple-700 dark:group-hover:text-white transition-transform duration-200 ease-out",
+                      "h-4 w-4 transition-transform duration-200 ease-out",
+                      isHighlighted
+                        ? "text-purple-700 dark:text-white"
+                        : "text-[#8b5cf6] dark:text-[#94a3b8] group-hover:text-purple-700 dark:group-hover:text-white",
                       isOpen && "rotate-90"
                     )}
                   />
@@ -394,12 +441,15 @@ export function Sidebar() {
                           key={child.name}
                           id={child.id}
                           href={child.href}
+                          prefetch={true}
+                          onMouseEnter={() => prefetchHref(child.href)}
+                          onFocus={() => prefetchHref(child.href)}
                           onClick={() => onItemClick && onItemClick()}
                           className={cn(
-                            "group relative overflow-hidden flex items-center px-3 py-2 text-sm font-medium rounded-2xl transition-all duration-200 ease-out active:scale-[0.98]",
+                            "group relative overflow-hidden flex items-center px-3 py-2 text-sm font-semibold tracking-[-0.01em] rounded-2xl transition-all duration-200 ease-out active:scale-[0.98]",
                             isExactActive
                               ? "bg-gradient-to-b from-[#2F1262] to-[#000000] border border-[#4c1d95]/40 text-white dark:shadow-[0_4px_20px_rgba(47,18,98,0.4)]"
-                              : "text-[#475569] dark:text-[#94a3b8] hover:bg-transparent dark:hover:bg-slate-800/60 hover:text-purple-700 dark:hover:text-white"
+                              : "text-slate-700 dark:text-[#94a3b8] hover:bg-transparent dark:hover:bg-slate-800/60 hover:text-purple-700 dark:hover:text-white"
                           )}
                         >
                           <span className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/[0.05] to-transparent" />
@@ -457,13 +507,16 @@ export function Sidebar() {
             key={item.name}
             id={item.id}
             href={item.href as string}
+            prefetch={true}
+            onMouseEnter={() => prefetchHref(item.href)}
+            onFocus={() => prefetchHref(item.href)}
             onClick={() => onItemClick && onItemClick()}
             style={{ animationDelay: staggerDelay }}
             className={cn(
-              "group relative overflow-hidden flex items-center px-3.5 py-2.5 text-sm font-medium rounded-2xl transition-all duration-200 ease-out active:scale-[0.98] animate-in fade-in slide-in-from-left-2 fill-mode-both",
+              "group relative overflow-hidden flex items-center px-3.5 py-2.5 text-sm font-semibold tracking-[-0.01em] rounded-2xl transition-all duration-200 ease-out active:scale-[0.98] animate-in fade-in slide-in-from-left-2 fill-mode-both",
               isActive
                 ? "bg-gradient-to-b from-[#2F1262] to-[#000000] border border-[#4c1d95]/40 text-white dark:shadow-[0_4px_20px_rgba(47,18,98,0.4)]"
-                : "text-[#475569] dark:text-[#94a3b8] hover:bg-transparent dark:hover:bg-slate-800/60 hover:text-purple-700 dark:hover:text-white hover:translate-x-1"
+                : "text-slate-800 dark:text-[#94a3b8] hover:bg-transparent dark:hover:bg-slate-800/60 hover:text-purple-700 dark:hover:text-white hover:translate-x-1"
             )}
           >
             <span className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/[0.05] to-transparent" />
@@ -494,7 +547,7 @@ export function Sidebar() {
       <button
         type="button"
         onClick={onLogoutClick || logout}
-        className="group relative overflow-hidden w-full flex items-center px-3 py-2 text-sm font-medium rounded-2xl text-slate-400 hover:bg-red-500/10 hover:text-red-500 transition-all duration-200 ease-out cursor-pointer active:scale-[0.98]"
+        className="group relative overflow-hidden w-full flex items-center px-3 py-2 text-sm font-semibold tracking-[-0.01em] rounded-2xl text-slate-700 dark:text-slate-400 hover:bg-red-500/10 hover:text-red-500 transition-all duration-200 ease-out cursor-pointer active:scale-[0.98]"
       >
         <LogOut className="mr-3 h-4 w-4 text-text-muted group-hover:text-red-500 transition-transform duration-200 group-hover:-translate-x-0.5 group-hover:scale-110 shrink-0" />
         <span>Logout</span>

@@ -139,7 +139,7 @@ export function RecentActivityList() {
         </div>
 
         {/* Filter Pills matching Reference Image 2 */}
-        <div className="flex items-center gap-2 pt-3 overflow-x-auto custom-scrollbar pb-1">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 pt-3">
           {(
             [
               { id: "all", label: "All Activity" },
@@ -154,7 +154,7 @@ export function RecentActivityList() {
                 key={tab.id}
                 type="button"
                 onClick={() => setFilter(tab.id)}
-                className={`group relative overflow-hidden px-3.5 py-1.5 rounded-full text-xs font-medium transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-0.5 active:scale-95 cursor-pointer whitespace-nowrap ${
+                className={`group relative overflow-hidden px-3 sm:px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-medium transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:-translate-y-0.5 active:scale-95 cursor-pointer whitespace-nowrap shrink-0 ${
                   isActive
                     ? "bg-[#be32ff] text-white shadow-md shadow-[#be32ff]/25"
                     : "bg-white/5 text-slate-400 hover:text-white hover:bg-white/10 border border-white/5"
@@ -172,7 +172,7 @@ export function RecentActivityList() {
       </CardHeader>
 
       {/* Activity List Content */}
-      <CardContent className="p-4 sm:p-6 pt-1 flex-1">
+      <CardContent className="p-3.5 sm:p-6 pt-1 flex-1">
         {loading ? (
           <div className="space-y-2.5">
             {[1, 2, 3].map((i) => (
@@ -190,27 +190,27 @@ export function RecentActivityList() {
                 key={item.id}
                 href={item.actionUrl || "/content"}
                 style={{ animationDelay: `${idx * 45}ms` }}
-                className="group p-3 sm:p-3.5 rounded-xl bg-white/[0.02] hover:bg-white/[0.05] border border-white/5 hover:border-purple-500/30 hover:-translate-y-0.5 active:scale-[0.99] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] flex items-center justify-between gap-3 animate-in fade-in slide-in-from-bottom-2"
+                className="group p-3 sm:p-3.5 rounded-xl bg-white/[0.02] hover:bg-white/[0.05] border border-white/5 hover:border-purple-500/30 hover:-translate-y-0.5 active:scale-[0.99] transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] flex items-center justify-between gap-2.5 sm:gap-3 animate-in fade-in slide-in-from-bottom-2"
               >
-                <div className="flex items-center gap-3 min-w-0 flex-1">
-                  <div className="transition-transform duration-300 group-hover:scale-110">
+                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+                  <div className="transition-transform duration-300 group-hover:scale-110 shrink-0">
                     {renderIcon(item.title, item.category)}
                   </div>
 
-                  <div className="truncate flex-1">
-                    <div className="flex items-center gap-2">
-                      <span className="font-semibold text-sm text-white group-hover:text-purple-300 transition-colors truncate">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                      <span className="font-semibold text-xs sm:text-sm text-white group-hover:text-purple-300 transition-colors truncate max-w-full">
                         {item.title}
                       </span>
                       {renderStatusBadge(item.status)}
                     </div>
-                    <p className="text-xs text-slate-400 truncate mt-0.5">
+                    <p className="text-[11px] sm:text-xs text-slate-400 truncate mt-0.5">
                       {item.description}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0 text-slate-500 text-xs font-mono">
+                <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 text-slate-500 text-[11px] sm:text-xs font-mono">
                   <span>{formatActivityTime(item.timestamp)}</span>
                   <div className="w-6 h-6 rounded-full bg-white/5 flex items-center justify-center text-slate-400 group-hover:text-white group-hover:bg-purple-600/30 transition-all duration-300">
                     <ChevronRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />

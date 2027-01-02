@@ -836,16 +836,16 @@ export default function AnalyticsPage() {
                 <span className="text-xs text-text-muted">Total: {totalContentCount} items</span>
               </CardHeader>
 
-              <CardContent className="pt-2">
-                <div className="overflow-x-auto custom-scrollbar">
-                  <table className="w-full text-xs text-left">
+              <CardContent className="p-3.5 sm:p-6 pt-2">
+                <div className="overflow-x-auto custom-scrollbar pb-1">
+                  <table className="w-full min-w-[460px] text-xs text-left">
                     <thead>
                       <tr className="border-b border-border text-text-muted uppercase tracking-wider">
-                        <th className="pb-2 font-semibold">Date</th>
-                        <th className="pb-2 font-semibold text-center">Posts</th>
-                        <th className="pb-2 font-semibold text-center">Reels</th>
-                        <th className="pb-2 font-semibold text-center">AI Gen</th>
-                        <th className="pb-2 font-semibold text-right">Intensity</th>
+                        <th className="pb-2.5 pr-3 font-semibold whitespace-nowrap">Date</th>
+                        <th className="pb-2.5 px-3 font-semibold text-center whitespace-nowrap">Posts</th>
+                        <th className="pb-2.5 px-3 font-semibold text-center whitespace-nowrap">Reels</th>
+                        <th className="pb-2.5 px-3 font-semibold text-center whitespace-nowrap">AI Gen</th>
+                        <th className="pb-2.5 pl-3 font-semibold text-right whitespace-nowrap">Intensity</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-border/40">
@@ -867,11 +867,13 @@ export default function AnalyticsPage() {
                           const totalDay = day.posts + day.reels + day.ai_generations;
                           return (
                             <tr key={day.date} className="hover:bg-slate-100/70 dark:hover:bg-white/[0.02] transition-colors">
-                              <td className="py-2.5 text-slate-900 dark:text-white font-medium flex items-center gap-1.5">
-                                <Calendar className="w-3.5 h-3.5 text-text-muted" />
-                                {day.date}
+                              <td className="py-2.5 pr-3 text-slate-900 dark:text-white font-medium whitespace-nowrap">
+                                <span className="inline-flex items-center gap-1.5">
+                                  <Calendar className="w-3.5 h-3.5 text-text-muted shrink-0" />
+                                  <span>{day.date}</span>
+                                </span>
                               </td>
-                              <td className="py-2.5 text-center">
+                              <td className="py-2.5 px-3 text-center whitespace-nowrap">
                                 {day.posts > 0 ? (
                                   <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-brand-purple/15 text-brand-purple">
                                     {day.posts}
@@ -880,7 +882,7 @@ export default function AnalyticsPage() {
                                   <span className="text-slate-400/50">—</span>
                                 )}
                               </td>
-                              <td className="py-2.5 text-center">
+                              <td className="py-2.5 px-3 text-center whitespace-nowrap">
                                 {day.reels > 0 ? (
                                   <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-brand-purple/15 text-brand-purple">
                                     {day.reels}
@@ -889,7 +891,7 @@ export default function AnalyticsPage() {
                                   <span className="text-slate-400/50">—</span>
                                 )}
                               </td>
-                              <td className="py-2.5 text-center">
+                              <td className="py-2.5 px-3 text-center whitespace-nowrap">
                                 {day.ai_generations > 0 ? (
                                   <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-brand-purple/15 text-brand-purple">
                                     {day.ai_generations}
@@ -898,7 +900,7 @@ export default function AnalyticsPage() {
                                   <span className="text-slate-400/50">—</span>
                                 )}
                               </td>
-                              <td className="py-2.5 text-right">
+                              <td className="py-2.5 pl-3 text-right whitespace-nowrap">
                                 <div className="inline-flex items-center gap-2">
                                   <div className="w-16 bg-slate-200 dark:bg-white/10 h-1.5 rounded-full overflow-hidden">
                                     <div

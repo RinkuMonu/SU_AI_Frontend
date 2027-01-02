@@ -1366,17 +1366,18 @@ export default function AICalendarPage() {
 
             <div
               data-lenis-prevent
-              className="p-5 sm:p-6 space-y-4 max-h-[75vh] overflow-y-auto overscroll-contain custom-scrollbar bg-[#081226]"
+              className="p-4 sm:p-6 space-y-4 max-h-[75vh] overflow-y-auto overscroll-contain custom-scrollbar bg-[#081226]"
             >
               {/* Quick Import from Library & Type Switcher */}
               <div>
                 {contents.length > 0 && (
-                  <div className="mb-4 p-3.5 rounded-xl bg-[#071023] border border-white/10">
-                    <Label className="text-xs font-medium text-purple-300 mb-2 flex items-center justify-between">
-                      <span className="flex items-center gap-1.5">
-                        <Sparkles className="w-4 h-4 fill-[#be32ff] text-[#be32ff]" /> Quick Autofill from Content Library
+                  <div className="mb-4 p-3 sm:p-3.5 rounded-xl bg-[#071023] border border-white/10">
+                    <Label className="text-xs font-medium text-purple-300 mb-2 flex flex-col min-[440px]:flex-row min-[440px]:items-center justify-between gap-1">
+                      <span className="flex items-center gap-1.5 min-w-0">
+                        <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-[#be32ff] text-[#be32ff] shrink-0" />
+                        <span className="leading-snug">Quick Autofill from Content Library</span>
                       </span>
-                      <span className="text-[11px] text-text-muted">{contents.length} items available</span>
+                      <span className="text-[11px] text-text-muted whitespace-nowrap shrink-0">{contents.length} items available</span>
                     </Label>
                     <select
                       className="w-full bg-[#081226] border border-white/10 text-white text-xs rounded-lg p-2.5 focus:border-[#a855f7] outline-none"
@@ -1408,17 +1409,17 @@ export default function AICalendarPage() {
                 <Label className="text-sm font-medium text-slate-200 mb-2.5 block">
                   Select Content Type
                 </Label>
-                <div className="grid grid-cols-1 min-[375px]:grid-cols-2 gap-2.5 sm:gap-3.5">
+                <div className="grid grid-cols-1 min-[340px]:grid-cols-2 gap-2.5 sm:gap-3.5">
                   <button
                     type="button"
                     onClick={() => setScheduleType("Post")}
-                    className={`h-12 px-4 rounded-xl border text-sm font-medium flex items-center justify-center gap-2.5 transition-all cursor-pointer ${
+                    className={`h-11 sm:h-12 px-2.5 sm:px-4 rounded-xl border text-xs sm:text-sm font-medium flex items-center justify-center gap-1.5 sm:gap-2.5 transition-all cursor-pointer whitespace-nowrap ${
                       scheduleType === "Post"
                         ? "schedule-active-pill bg-gradient-to-r from-[#2F1262] to-[#071023] border-[#a855f7] text-white shadow-lg shadow-[#2F1262]/40"
                         : "bg-[#071023] border-white/10 text-slate-300 hover:text-white hover:border-white/20"
                     }`}
                   >
-                    <svg className={`w-5 h-5 ${scheduleType === "Post" ? "text-white fill-white" : "text-slate-400 fill-slate-400"}`} viewBox="0 0 24 24">
+                    <svg className={`w-4 h-4 sm:w-5 sm:h-5 shrink-0 ${scheduleType === "Post" ? "text-white fill-white" : "text-slate-400 fill-slate-400"}`} viewBox="0 0 24 24">
                       <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
                     </svg>
                     <span>Social Post</span>
@@ -1427,13 +1428,13 @@ export default function AICalendarPage() {
                   <button
                     type="button"
                     onClick={() => setScheduleType("Reel")}
-                    className={`h-12 px-4 rounded-xl border text-sm font-medium flex items-center justify-center gap-2.5 transition-all cursor-pointer ${
+                    className={`h-11 sm:h-12 px-2.5 sm:px-4 rounded-xl border text-xs sm:text-sm font-medium flex items-center justify-center gap-1.5 sm:gap-2.5 transition-all cursor-pointer whitespace-nowrap ${
                       scheduleType === "Reel"
                         ? "schedule-active-pill bg-gradient-to-r from-[#2F1262] to-[#071023] border-[#a855f7] text-white shadow-lg shadow-[#2F1262]/40"
                         : "bg-[#071023] border-white/10 text-slate-300 hover:text-white hover:border-white/20"
                     }`}
                   >
-                    <svg className={`w-5 h-5 ${scheduleType === "Reel" ? "text-white fill-white" : "text-slate-400 fill-slate-400"}`} viewBox="0 0 24 24">
+                    <svg className={`w-4 h-4 sm:w-5 sm:h-5 shrink-0 ${scheduleType === "Reel" ? "text-white fill-white" : "text-slate-400 fill-slate-400"}`} viewBox="0 0 24 24">
                       <path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/>
                     </svg>
                     <span>Instagram Reel</span>
@@ -1446,17 +1447,17 @@ export default function AICalendarPage() {
                 <Label className="text-sm font-medium text-slate-200 mb-2.5 block">
                   Target Platform
                 </Label>
-                <div className="grid grid-cols-1 min-[375px]:grid-cols-3 gap-2.5 sm:gap-3.5">
+                <div className="grid grid-cols-3 gap-2 sm:gap-3.5">
                   {[
-                    { id: "Instagram", name: "Instagram", icon: <InstagramIcon className="w-5 h-5" /> },
-                    { id: "Facebook", name: "Facebook", icon: <FacebookIcon className="w-5 h-5" /> },
-                    { id: "LinkedIn", name: "LinkedIn", icon: <LinkedinIcon className="w-5 h-5" /> },
+                    { id: "Instagram", name: "Instagram", icon: <InstagramIcon className="w-4 h-4 sm:w-5 sm:h-5" /> },
+                    { id: "Facebook", name: "Facebook", icon: <FacebookIcon className="w-4 h-4 sm:w-5 sm:h-5" /> },
+                    { id: "LinkedIn", name: "LinkedIn", icon: <LinkedinIcon className="w-4 h-4 sm:w-5 sm:h-5" /> },
                   ].map(plat => (
                     <button
                       key={plat.id}
                       type="button"
                       onClick={() => setSchedulePlatform(plat.id)}
-                      className={`py-3.5 px-3 rounded-xl border text-xs font-medium flex flex-col items-center justify-center gap-2 transition-all cursor-pointer ${
+                      className={`py-3 px-2 sm:px-3 rounded-xl border text-[11px] sm:text-xs font-medium flex flex-col items-center justify-center gap-1.5 sm:gap-2 transition-all cursor-pointer ${
                         schedulePlatform === plat.id
                           ? "schedule-active-pill bg-gradient-to-br from-[#2F1262] to-[#071023] border-[#a855f7] text-white shadow-lg shadow-[#2F1262]/40"
                           : "bg-[#071023] border-white/10 text-slate-300 hover:text-white hover:border-white/20"
@@ -1535,25 +1536,25 @@ export default function AICalendarPage() {
 
               {/* Upload Post / Reel & Media Preview */}
               <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <Label className="text-sm font-medium text-slate-200 flex items-center gap-2 mb-2">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                  <Label className="text-sm font-medium text-slate-200 flex items-center gap-2">
                     {scheduleType === "Reel" ? (
                       <>
-                        <svg className="w-4 h-4 text-[#be32ff] fill-[#be32ff]" viewBox="0 0 24 24">
+                        <svg className="w-4 h-4 text-[#be32ff] fill-[#be32ff] shrink-0" viewBox="0 0 24 24">
                           <path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/>
                         </svg>
                         <span>Reel Video Content</span>
                       </>
                     ) : (
                       <>
-                        <svg className="w-4 h-4 text-[#be32ff] fill-[#be32ff]" viewBox="0 0 24 24">
+                        <svg className="w-4 h-4 text-[#be32ff] fill-[#be32ff] shrink-0" viewBox="0 0 24 24">
                           <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/>
                         </svg>
                         <span>Post Image Content</span>
                       </>
                     )}
                   </Label>
-                  <span className="text-xs text-text-muted font-normal">
+                  <span className="text-[11px] sm:text-xs text-text-muted font-normal">
                     {scheduleType === "Reel" ? "MP4, MOV, WebM (Max 60MB)" : "PNG, JPG, WebP (Max 15MB)"}
                   </span>
                 </div>
@@ -1594,7 +1595,7 @@ export default function AICalendarPage() {
                           controls
                           className="w-full h-full object-contain"
                         />
-                        <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-purple-600/80 text-white text-[10px] font-medium uppercase tracking-wider shadow">
+                        <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-purple-600/90 !text-white text-[10px] font-semibold uppercase tracking-wider shadow">
                           Reel Video
                         </span>
                       </div>
@@ -1605,16 +1606,17 @@ export default function AICalendarPage() {
                           alt="Scheduled media preview"
                           className="w-full h-full object-contain"
                         />
-                        <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-[#693780]/90 text-white text-[10px] font-medium uppercase tracking-wider shadow">
+                        <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-[#693780] !text-white text-[10px] font-semibold uppercase tracking-wider shadow">
                           Post Image
                         </span>
                       </div>
                     )}
 
                     {/* Preview Toolbar */}
-                    <div className="p-2.5 bg-white dark:bg-surface/90 border-t border-slate-200 dark:border-white/10 flex items-center justify-between gap-2">
-                      <span className="text-[11px] text-slate-600 dark:text-slate-300 truncate max-w-[200px]">
-                        {scheduleMediaFile?.name || (scheduleMediaUrl.length > 35 ? scheduleMediaUrl.substring(0, 32) + "..." : scheduleMediaUrl)}
+                    <div className="p-2.5 bg-white dark:bg-surface/90 border-t border-slate-200 dark:border-white/10 flex items-center justify-between gap-2 min-w-0">
+                      <span className="text-[11px] text-slate-600 dark:text-slate-300 truncate min-w-0 flex-1">
+                        {scheduleMediaFile?.name ||
+                          (scheduleMediaUrl ? scheduleMediaUrl.split("/").pop()?.split("?")[0] || "Attached media" : "Attached media")}
                       </span>
                       <div className="flex items-center gap-2 shrink-0">
                         <Button

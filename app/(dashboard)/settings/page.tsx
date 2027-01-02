@@ -593,36 +593,36 @@ export default function SettingsPage() {
 
       {/* Account Type Selector Tabs */}
       <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5 md:gap-4 p-2 rounded-2xl bg-surface border border-border">
-        <div className="flex items-center gap-1.5 p-1 bg-surface-elevated/70 rounded-xl border border-border/50 w-full md:w-auto overflow-x-auto no-scrollbar">
+        <div className="grid grid-cols-1 min-[440px]:grid-cols-2 md:flex md:items-center gap-1.5 p-1 bg-surface-elevated/70 rounded-xl border border-border/50 w-full md:w-auto">
           <button
             type="button"
             onClick={() => setActiveTab('user')}
-            className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 sm:gap-2.5 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-normal tracking-wide whitespace-nowrap transition-all cursor-pointer ${
+            className={`w-full md:w-auto flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-normal tracking-wide whitespace-nowrap transition-all cursor-pointer ${
               activeTab === 'user'
                 ? 'bg-brand-gradient !text-white shadow-md'
                 : 'text-slate-600 dark:text-text-muted hover:text-purple-700 dark:hover:text-white hover:bg-surface-secondary'
             }`}
           >
-            <UserIcon className={`w-4 h-4 ${activeTab === 'user' ? '!text-white' : 'text-[#8b5cf6] dark:text-purple-400'}`} />
+            <UserIcon className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${activeTab === 'user' ? '!text-white' : 'text-[#8b5cf6] dark:text-purple-400'}`} />
             <span>User Details</span>
             {user?.role !== 'business' && (
-              <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-white/20 text-white font-normal ml-0.5">Current</span>
+              <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-white/20 text-white font-normal ml-0.5 shrink-0">Current</span>
             )}
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab('business')}
-            className={`flex-1 sm:flex-initial flex items-center justify-center gap-1.5 sm:gap-2.5 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-normal tracking-wide whitespace-nowrap transition-all cursor-pointer ${
+            className={`w-full md:w-auto flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-normal tracking-wide whitespace-nowrap transition-all cursor-pointer ${
               activeTab === 'business'
                 ? 'bg-brand-gradient !text-white shadow-md'
                 : 'text-slate-600 dark:text-text-muted hover:text-purple-700 dark:hover:text-white hover:bg-surface-secondary'
             }`}
           >
-            <Building2 className={`w-4 h-4 ${activeTab === 'business' ? '!text-white' : 'text-[#8b5cf6] dark:text-purple-400'}`} />
+            <Building2 className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${activeTab === 'business' ? '!text-white' : 'text-[#8b5cf6] dark:text-purple-400'}`} />
             <span>Business Details</span>
             {user?.role === 'business' && (
-              <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-white/20 text-white font-normal ml-0.5">Current</span>
+              <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-white/20 text-white font-normal ml-0.5 shrink-0">Current</span>
             )}
           </button>
         </div>
@@ -911,9 +911,12 @@ export default function SettingsPage() {
                       <Pencil className="w-4 h-4" />
                       <span>Edit Profile</span>
                     </Button>
-                    <span className="text-xs text-text-muted flex items-center gap-1.5">
-                      <Lock className="w-3.5 h-3.5 text-text-muted" /> Locked in view mode. Click <span className="text-slate-200 font-normal">Edit Profile</span> to modify your details.
-                    </span>
+                    <div className="text-xs text-text-muted flex items-start sm:items-center gap-2">
+                      <Lock className="w-3.5 h-3.5 text-text-muted shrink-0 mt-0.5 sm:mt-0" />
+                      <span>
+                        Locked in view mode. Click <strong className="text-slate-900 dark:text-slate-200 font-semibold">Edit Profile</strong> to modify your details.
+                      </span>
+                    </div>
                   </div>
                 )}
               </div>

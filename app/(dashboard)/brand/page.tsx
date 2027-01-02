@@ -740,20 +740,21 @@ export default function BrandKitPage() {
             />
 
             {/* Drawer Header */}
-            <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-white/10 bg-[#0D1123]">
-              <div className="flex items-center gap-2 min-w-0">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-brand-purple/20 text-purple-300 border border-brand-purple/30">
-                  <Sparkles className="w-3 h-3 text-fuchsia-400" />
-                  Brand Kit Details
+            <div className="flex items-center justify-between gap-2 px-3.5 sm:px-5 py-3 sm:py-4 border-b border-white/10 bg-[#0D1123] shrink-0">
+              <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap min-w-0">
+                <span className="inline-flex items-center gap-1 sm:gap-1.5 text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-brand-purple/20 text-purple-300 border border-brand-purple/30 whitespace-nowrap shrink-0">
+                  <Sparkles className="w-3 h-3 text-fuchsia-400 shrink-0" />
+                  <span>Brand Kit</span>
+                  <span className="hidden min-[380px]:inline">Details</span>
                 </span>
                 <span
-                  className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full border ${
+                  className={`inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-semibold px-2.5 py-1 rounded-full border whitespace-nowrap shrink-0 ${
                     drawerDone
                       ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
                       : "bg-amber-500/15 text-amber-300 border-amber-500/30"
                   }`}
                 >
-                  <CheckCircle2 className="w-3 h-3" />
+                  <CheckCircle2 className="w-3 h-3 shrink-0" />
                   {drawerDone ? `Completed (${drawerPct}%)` : `${drawerPct}% Complete`}
                 </span>
               </div>
@@ -762,7 +763,7 @@ export default function BrandKitPage() {
                 type="button"
                 onClick={() => setDrawerBrandKit(null)}
                 aria-label="Close brand details"
-                className="w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/[0.14] flex items-center justify-center text-slate-300 hover:text-white transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/[0.14] flex items-center justify-center text-slate-300 hover:text-white transition-colors cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -771,11 +772,11 @@ export default function BrandKitPage() {
             {/* Drawer Scrollable Body */}
             <div
               data-lenis-prevent
-              className="flex-1 overflow-y-auto overscroll-contain p-5 space-y-5 custom-scrollbar"
+              className="flex-1 overflow-y-auto overscroll-contain p-3.5 sm:p-5 space-y-4 sm:space-y-5 custom-scrollbar"
             >
               {/* Brand Hero */}
-              <div className="flex items-start gap-4 p-4 rounded-2xl bg-white/[0.03] border border-white/10">
-                <div className="w-20 h-20 rounded-2xl bg-[#060812] border border-white/15 flex items-center justify-center overflow-hidden shrink-0 p-1.5 shadow-md">
+              <div className="flex flex-col min-[380px]:flex-row items-start gap-3 sm:gap-4 p-3.5 sm:p-4 rounded-2xl bg-white/[0.03] border border-white/10">
+                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-[#060812] border border-white/15 flex items-center justify-center overflow-hidden shrink-0 p-1.5 shadow-md">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={drawerLogo}
@@ -829,7 +830,7 @@ export default function BrandKitPage() {
                   <span>Color Palette, Typography &amp; Voice</span>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2.5">
+                <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
                   {[
                     { label: "Primary", hex: drawerPrimary },
                     { label: "Secondary", hex: drawerSecondary },
@@ -837,14 +838,14 @@ export default function BrandKitPage() {
                   ].map((c) => (
                     <div
                       key={c.label}
-                      className="p-2.5 rounded-xl bg-[#060914] border border-white/10 flex items-center gap-2.5"
+                      className="p-2 sm:p-2.5 rounded-xl bg-[#060914] border border-white/10 flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1.5 sm:gap-2.5 min-w-0"
                     >
                       <span
                         className="w-7 h-7 rounded-full border border-white/25 shrink-0 shadow-sm"
                         style={{ backgroundColor: c.hex }}
                       />
-                      <div className="min-w-0">
-                        <span className="text-xs font-medium text-slate-200 block">{c.label}</span>
+                      <div className="min-w-0 max-w-full text-center sm:text-left">
+                        <span className="text-[11px] sm:text-xs font-medium text-slate-200 block truncate">{c.label}</span>
                       </div>
                     </div>
                   ))}
@@ -954,7 +955,7 @@ export default function BrandKitPage() {
                   <span>Business, Market &amp; Contact</span>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 text-xs">
+                <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-2.5 sm:gap-3 text-xs">
                   <div className="p-3 rounded-xl bg-[#060914] border border-white/10">
                     <span className="text-[10px] text-slate-400 flex items-center gap-1">
                       <Layers className="w-3 h-3 text-indigo-400" />
@@ -986,7 +987,7 @@ export default function BrandKitPage() {
                     </span>
                   </div>
                   {drawerBrandKit.online_presence && (
-                    <div className="p-3 rounded-xl bg-[#060914] border border-white/10 col-span-2 flex items-center justify-between gap-2">
+                    <div className="p-3 rounded-xl bg-[#060914] border border-white/10 min-[420px]:col-span-2 flex items-center justify-between gap-2">
                       <span className="text-[10px] text-slate-400">Online Presence</span>
                       <span className="text-xs font-medium text-emerald-300 capitalize">
                         {drawerBrandKit.online_presence}

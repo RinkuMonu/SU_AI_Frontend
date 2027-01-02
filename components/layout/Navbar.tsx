@@ -528,7 +528,7 @@ export function Navbar() {
       </button>
 
       {/* Separator */}
-      <div className="h-5 w-px bg-border md:hidden shrink-0" aria-hidden="true" />
+      <div className="hidden min-[375px]:block h-5 w-px bg-border md:hidden shrink-0" aria-hidden="true" />
 
       <div className="flex flex-1 items-center gap-x-2 sm:gap-x-4 self-stretch lg:gap-x-6 min-w-0">
         <div
@@ -742,7 +742,7 @@ export function Navbar() {
             </button>
             
             {showNotifications && (
-              <div className="absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] origin-top-right rounded-xl bg-surface-elevated py-1 shadow-2xl border border-border ring-1 ring-black/20 focus:outline-none animate-in fade-in slide-in-from-top-2 z-50">
+              <div className="fixed inset-x-3 top-[60px] min-[375px]:top-[68px] sm:absolute sm:inset-auto sm:right-0 sm:top-auto sm:mt-2 w-auto sm:w-80 md:w-96 origin-top sm:origin-top-right rounded-2xl sm:rounded-xl bg-surface-elevated py-1 shadow-2xl border border-border ring-1 ring-black/20 focus:outline-none animate-in fade-in slide-in-from-top-2 z-50">
                 <div className="px-4 py-3 border-b border-border flex justify-between items-center gap-2 bg-white/[0.02]">
                   <h3 className="text-sm font-semibold text-white">Notifications</h3>
                   <div className="flex items-center gap-3">

@@ -275,38 +275,42 @@ export function SocialConnectivityModal({
       </div>
 
       {/* Top Header Bar (Pinned, never scrolls out of view) */}
-      <div className="flex items-center justify-between px-4 sm:px-6 pt-4 pb-3 lg:pt-3.5 lg:pb-2.5 border-b border-white/10 relative z-10 shrink-0">
-        <div className="flex items-center gap-3">
+      <div className="flex items-center justify-between gap-2 px-3 sm:px-6 pt-3 pb-2.5 lg:pt-3.5 lg:pb-2.5 border-b border-white/10 relative z-10 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
           <button
             onClick={onClose}
             type="button"
             aria-label="Back / Close"
-            className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/[0.06] hover:bg-white/[0.14] active:scale-95 flex items-center justify-center text-white/90 hover:text-white transition-all border border-white/10 shadow-sm cursor-pointer"
+            className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/[0.06] hover:bg-white/[0.14] active:scale-95 flex items-center justify-center text-white/90 hover:text-white transition-all border border-white/10 shadow-sm cursor-pointer shrink-0"
             title="Decline for now"
           >
             <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5" />
           </button>
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-normal uppercase tracking-wider px-3 py-1 rounded-full bg-gradient-to-r from-[#7d36fa]/25 via-[#be32ff]/20 to-[#f0449b]/20 text-purple-200 border border-[#be32ff]/35 shadow-[0_0_16px_rgba(190,50,255,0.18)]">
-              <Sparkles className="w-3 h-3 text-[#fc9a5d]" />
-              Social Onboarding Hub
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="inline-flex items-center gap-1 sm:gap-1.5 text-[10px] sm:text-[11px] font-normal uppercase tracking-wider px-2.5 sm:px-3 py-1 rounded-full bg-gradient-to-r from-[#7d36fa]/25 via-[#be32ff]/20 to-[#f0449b]/20 text-purple-200 border border-[#be32ff]/35 shadow-[0_0_16px_rgba(190,50,255,0.18)] whitespace-nowrap shrink-0">
+              <Sparkles className="w-3 h-3 text-[#fc9a5d] shrink-0" />
+              <span>Social Hub</span>
+              <span className="hidden min-[430px]:inline">• Onboarding</span>
             </span>
-            <span className="text-xs text-slate-400 font-normal hidden sm:inline">
+            <span className="text-xs text-slate-400 font-normal hidden md:inline whitespace-nowrap">
               Step 2 of 3 • Platform Integration
             </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           {isLoadingStatus ? (
-            <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs text-purple-200 font-normal">
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              <span>Checking status...</span>
+            <div className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] sm:text-xs text-purple-200 font-normal whitespace-nowrap">
+              <Loader2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 animate-spin shrink-0" />
+              <span className="hidden min-[375px]:inline">Checking...</span>
             </div>
           ) : (
-            <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-xs text-emerald-300 font-normal shadow-[0_0_15px_rgba(16,185,129,0.12)]">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span>{connectionState.connectedCount} of 3 Connected</span>
+            <div className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-[11px] sm:text-xs text-emerald-300 font-normal shadow-[0_0_15px_rgba(16,185,129,0.12)] whitespace-nowrap">
+              <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+              <span>
+                {connectionState.connectedCount}/3
+                <span className="hidden min-[400px]:inline"> Connected</span>
+              </span>
             </div>
           )}
 
@@ -314,7 +318,7 @@ export function SocialConnectivityModal({
             onClick={onClose}
             type="button"
             aria-label="Close"
-            className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/[0.05] hover:bg-white/[0.14] active:scale-95 flex items-center justify-center text-slate-300 hover:text-white transition-all border border-white/10 cursor-pointer"
+            className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/[0.05] hover:bg-white/[0.14] active:scale-95 flex items-center justify-center text-slate-300 hover:text-white transition-all border border-white/10 cursor-pointer shrink-0"
             title="Dismiss"
           >
             <X className="w-4 h-4 sm:w-5 sm:h-5" />

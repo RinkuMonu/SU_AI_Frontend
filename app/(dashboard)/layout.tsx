@@ -13,7 +13,6 @@ import { SidebarProvider } from "@/components/layout/SidebarContext";
 import { AutomaticBrandKitModal } from "@/components/brand/AutomaticBrandKitModal";
 import { AutomaticSocialConnectivityModal } from "@/components/social/AutomaticSocialConnectivityModal";
 import { AutomaticPlansModal } from "@/components/plans/AutomaticPlansModal";
-import { DashboardPageBanner } from "@/components/layout/DashboardPageBanner";
 import { DashboardSkeleton } from "@/components/ui/DashboardSkeleton";
 
 const DASHBOARD_PREFIXES = [
@@ -65,12 +64,17 @@ export default function DashboardLayout({
   const [isRouteTransitioning, setIsRouteTransitioning] = useState(false);
   const [targetRoute, setTargetRoute] = useState<string | null>(null);
   const routeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const routeDelayTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isRestrictedForEmployee =
     pathname.startsWith("/subscription") || pathname.startsWith("/brand");
 
   useEffect(() => {
     setIsRouteTransitioning(false);
     setTargetRoute(null);
+    if (routeDelayTimerRef.current) {
+      clearTimeout(routeDelayTimerRef.current);
+      routeDelayTimerRef.current = null;
+    }
     if (routeTimerRef.current) {
       clearTimeout(routeTimerRef.current);
       routeTimerRef.current = null;
@@ -102,8 +106,10 @@ export default function DashboardLayout({
         if (nextUrl.pathname === window.location.pathname) return;
         if (!isBusinessDashboardRoute(nextUrl.pathname)) return;
         setTargetRoute(nextUrl.pathname);
-        setIsRouteTransitioning(true);
+        if (routeDelayTimerRef.current) clearTimeout(routeDelayTimerRef.current);
         if (routeTimerRef.current) clearTimeout(routeTimerRef.current);
+        // Only show skeleton if route transition takes longer than 160ms (prefetched routes switch immediately)
+        routeDelayTimerRef.current = setTimeout(() => setIsRouteTransitioning(true), 160);
         routeTimerRef.current = setTimeout(() => setIsRouteTransitioning(false), 1500);
       } catch {
         // Ignore malformed URLs
@@ -112,6 +118,7 @@ export default function DashboardLayout({
     document.addEventListener("click", handleClick, true);
     return () => {
       document.removeEventListener("click", handleClick, true);
+      if (routeDelayTimerRef.current) clearTimeout(routeDelayTimerRef.current);
       if (routeTimerRef.current) clearTimeout(routeTimerRef.current);
     };
   }, []);
@@ -188,7 +195,6 @@ export default function DashboardLayout({
           >
             <div className="py-3 min-[375px]:py-4 sm:py-6 min-[1920px]:py-8 pb-10 px-2.5 min-[375px]:px-4 min-[430px]:px-5 sm:px-6 lg:px-8 min-[1440px]:px-10 min-[1920px]:px-12 max-w-[1600px] min-[1440px]:max-w-[1760px] 2xl:max-w-[1920px] min-[1920px]:max-w-[2360px] mx-auto w-full min-w-0">
               <OnboardingProvider>
-                <DashboardPageBanner />
                 {isRouteTransitioning || (isRestrictedForEmployee && (!workspaceLoaded || isTeamMember)) ? (
                   <DashboardSkeleton route={targetRoute || pathname} />
                 ) : null}

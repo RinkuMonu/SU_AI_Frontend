@@ -372,8 +372,8 @@ export function BrandKitToggleCard({
       } ${className}`}
     >
       {/* Top Banner Row */}
-      <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-start sm:items-center gap-3.5">
+      <div className="p-3.5 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+        <div className="flex items-start sm:items-center gap-3 sm:gap-3.5 min-w-0">
           <div
             className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] shadow-inner ${
               enabled
@@ -424,17 +424,17 @@ export function BrandKitToggleCard({
 
       {/* Expanded Details when Enabled */}
       {enabled && (
-        <div className="border-t border-border/60 bg-[#081125]/90 px-4 py-4 sm:px-5 sm:py-4 transition-all animate-in fade-in slide-in-from-top-2 duration-300 space-y-3">
+        <div className="border-t border-border/60 bg-[#081125]/90 px-3.5 py-3.5 sm:px-5 sm:py-4 transition-all animate-in fade-in slide-in-from-top-2 duration-300 space-y-3">
           {brandKits.length > 1 && (
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-surface/50 border border-brand-purple/25 rounded-xl px-3 py-2.5">
-              <div className="flex items-center gap-2 text-xs font-medium text-purple-200">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-surface/50 border border-brand-purple/25 rounded-xl px-3 py-2.5 min-w-0">
+              <div className="flex items-center gap-2 text-xs font-medium text-purple-200 min-w-0">
                 <Building2 className="w-3.5 h-3.5 text-brand-purple shrink-0" />
-                <span>Choose Brand Kit ({brandKits.length})</span>
+                <span className="truncate">Choose Brand Kit ({brandKits.length})</span>
               </div>
               <select
                 value={String(brandKit?.id || (brandKit as any)?._id || "")}
                 onChange={(e) => handleSelectBrandKit(e.target.value)}
-                className="w-full sm:w-auto min-w-[210px] rounded-lg bg-[#0b1630] border border-brand-purple/35 px-3 py-1.5 text-xs text-white focus:outline-none focus:border-brand-purple cursor-pointer"
+                className="w-full sm:w-auto sm:min-w-[210px] max-w-full rounded-lg bg-[#0b1630] border border-brand-purple/35 px-3 py-1.5 text-xs text-white focus:outline-none focus:border-brand-purple cursor-pointer truncate"
               >
                 {brandKits.map((kit, idx) => {
                   const kid = String(kit.id || (kit as any)._id || idx);

@@ -481,14 +481,14 @@ export function ContentGenerator({ initialType, initialProductId, onGenerate, is
           BOX 1: Product-Based AI Studio & Brand Kit
          ══════════════════════════════════════════ */}
       <Card className="border border-border/80 bg-surface/90 backdrop-blur-xl shadow-lg rounded-2xl relative overflow-hidden transition-all">
-        <CardHeader className="pb-4 border-b border-border/60">
+        <CardHeader className="p-3.5 sm:p-6 pb-3.5 sm:pb-4 border-b border-border/60">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-xl bg-brand-purple/20 flex items-center justify-center text-brand-purple border border-brand-purple/30 shadow-inner shrink-0">
-                <ShoppingBag className="h-5 w-5" />
+            <div className="flex items-start sm:items-center gap-3 min-w-0">
+              <div className="h-9 w-9 sm:h-10 sm:w-10 rounded-xl bg-brand-purple/20 flex items-center justify-center text-brand-purple border border-brand-purple/30 shadow-inner shrink-0">
+                <ShoppingBag className="h-4 w-4 sm:h-5 sm:w-5" />
               </div>
-              <div>
-                <CardTitle className="text-xl font-normal text-white tracking-tight flex items-center gap-2">
+              <div className="min-w-0">
+                <CardTitle className="text-lg sm:text-xl font-normal text-white tracking-tight flex items-center gap-2">
                   Product-Based AI Studio
                 </CardTitle>
                 <CardDescription className="text-xs text-text-muted mt-0.5">
@@ -515,7 +515,7 @@ export function ContentGenerator({ initialType, initialProductId, onGenerate, is
           </div>
         </CardHeader>
 
-        <CardContent className="pt-5 space-y-4">
+        <CardContent className="p-3.5 sm:p-6 pt-4 sm:pt-5 space-y-4">
           {/* Prominent Use My Brand Kit Toggle */}
           <BrandKitToggleCard
             enabled={useBrandKit}

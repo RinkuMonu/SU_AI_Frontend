@@ -32,9 +32,9 @@ const AVATAR_PRESETS = [
 ];
 
 const ASPECT_RATIOS = [
-  { id: "1:1", label: "1:1 (DP / Post)" },
-  { id: "4:5", label: "4:5 (Instagram)" },
-  { id: "9:16", label: "9:16 (Story / Reel)" },
+  { id: "1:1", title: "1:1", subtitle: "DP / Post" },
+  { id: "4:5", title: "4:5", subtitle: "Instagram" },
+  { id: "9:16", title: "9:16", subtitle: "Story / Reel" },
 ];
 
 const STYLE_MODES = [
@@ -527,13 +527,20 @@ export const AIAvatarStudio: React.FC = () => {
                   key={ar.id}
                   type="button"
                   onClick={() => setAspectRatio(ar.id)}
-                  className={`py-2 px-3 rounded-xl border text-xs font-medium cursor-pointer transition-all ${
+                  className={`py-2.5 px-2 sm:px-3 rounded-xl border text-center cursor-pointer transition-all flex flex-col items-center justify-center gap-0.5 ${
                     aspectRatio === ar.id
                       ? "bg-purple-600 border-purple-600 text-white shadow-sm dark:bg-purple-600/35 dark:border-purple-400"
                       : "bg-slate-100 border-slate-200 text-slate-700 hover:border-purple-300 dark:bg-[#0c1630] dark:border-white/10 dark:text-slate-300 dark:hover:border-white/25"
                   }`}
                 >
-                  {ar.label}
+                  <span className="text-xs sm:text-sm font-semibold leading-tight">{ar.title}</span>
+                  <span
+                    className={`text-[10px] sm:text-[11px] leading-tight whitespace-nowrap ${
+                      aspectRatio === ar.id ? "text-purple-100" : "text-slate-500 dark:text-slate-400"
+                    }`}
+                  >
+                    {ar.subtitle}
+                  </span>
                 </button>
               ))}
             </div>

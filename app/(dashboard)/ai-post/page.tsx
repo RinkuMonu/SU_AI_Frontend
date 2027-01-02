@@ -464,15 +464,15 @@ export default function AiPostMakerPage() {
                       type="button"
                       disabled={isGenerating || isReframing}
                       onClick={() => handleAspectRatioSelect(r.id)}
-                      className={`rounded-2xl px-2 sm:px-3 py-2.5 border flex items-center justify-center gap-1.5 sm:gap-2 transition-all duration-200 hover:-translate-y-0.5 cursor-pointer disabled:opacity-60 min-w-0 ${
+                      className={`rounded-2xl px-1.5 sm:px-3 py-2.5 border flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 transition-all duration-200 hover:-translate-y-0.5 cursor-pointer disabled:opacity-60 min-w-0 ${
                         isActive
                           ? 'border-purple-500 bg-purple-50/80 dark:bg-purple-500/15 text-purple-700 dark:text-purple-200 shadow-sm'
                           : 'border-slate-200 dark:border-white/10 bg-white dark:bg-white/[0.02] text-slate-600 dark:text-slate-300 hover:border-purple-300'
                       }`}
                     >
                       <Icon className="w-4 h-4 shrink-0" />
-                      <div className="text-left leading-tight min-w-0">
-                        <div className="text-xs font-semibold truncate">{r.label}</div>
+                      <div className="text-center sm:text-left leading-tight min-w-0 max-w-full">
+                        <div className="text-[11px] sm:text-xs font-semibold truncate">{r.label}</div>
                         <div className="text-[10px] opacity-75 truncate">{r.sub}</div>
                       </div>
                     </button>
