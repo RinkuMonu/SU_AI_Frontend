@@ -37,7 +37,9 @@ import {
   MessageSquare,
   X,
   Type,
-  History
+  History,
+  Upload,
+  ImagePlus
 } from "lucide-react";
 import {
   websiteBuilderService,
@@ -1810,18 +1812,126 @@ export default function WebsiteBuilderPage() {
 
   const endRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const uploadedLogoRef = useRef<string | null>(null);
   const iframeRef = useRef<HTMLIFrameElement>(null);
   const isInitializingRef = useRef(false);
 
-  // File Upload for Logo
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
+  // Logo optimization & helpers
+  const optimizeLogoFile = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      if (!file.type.startsWith("image/")) {
+        reject(new Error("Please upload a valid image file (PNG, JPG, WebP, or SVG)."));
+        return;
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        reject(new Error("Logo file size must be under 10 MB."));
+        return;
+      }
+
       const reader = new FileReader();
-      reader.onloadend = () => {
-        handleSend("I uploaded my logo", { action: "upload_logo", base64: reader.result });
+      reader.onerror = () => reject(new Error("Failed to read logo file."));
+      reader.onload = () => {
+        const result = String(reader.result || "");
+        if (file.type === "image/svg+xml" || result.startsWith("data:image/svg+xml")) {
+          resolve(result);
+          return;
+        }
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 512;
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            const scale = Math.min(maxDim / width, maxDim / height);
+            width = Math.max(1, Math.round(width * scale));
+            height = Math.max(1, Math.round(height * scale));
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) {
+            resolve(result);
+            return;
+          }
+          ctx.drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL("image/png"));
+        };
+        img.onerror = () => resolve(result);
+        img.src = result;
       };
       reader.readAsDataURL(file);
+    });
+  };
+
+  const applyLogoToSiteData = (siteData: GeneratedSiteData, logoUrl: string): GeneratedSiteData => {
+    const cloned: GeneratedSiteData = JSON.parse(JSON.stringify(siteData));
+    cloned.logo = logoUrl;
+    if (Array.isArray(cloned.pages)) {
+      cloned.pages = cloned.pages.map((p: any) => ({
+        ...p,
+        sections: Array.isArray(p?.sections)
+          ? p.sections.map((s: any) =>
+              s?.type === "navbar" || s?.type === "footer" ? { ...s, logo: logoUrl } : s
+            )
+          : p?.sections,
+      }));
+    }
+    return cloned;
+  };
+
+  // File Upload for Logo (works before, during, and after website generation)
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    try {
+      const logoDataUrl = await optimizeLogoFile(file);
+      uploadedLogoRef.current = logoDataUrl;
+      const updatedCtx: BusinessContext = {
+        ...businessContext,
+        logo: logoDataUrl,
+        logoStatus: "uploaded",
+      };
+      setBusinessContext(updatedCtx);
+
+      if (hasValidSiteContent(generatedSiteData)) {
+        const updatedSite = applyLogoToSiteData(generatedSiteData!, logoDataUrl);
+        setGeneratedSiteData(updatedSite);
+        recordVersion(updatedSite, "Applied Uploaded Logo");
+        saveStateToStorage(sessionId, updatedCtx, messages, updatedSite);
+        setCreditDeductionToast("✅ Logo uploaded & auto-applied to your website!");
+        setTimeout(() => setCreditDeductionToast(null), 5000);
+      } else {
+        saveStateToStorage(sessionId, updatedCtx, messages, generatedSiteData);
+      }
+
+      await handleSend(`I uploaded my logo (${file.name})`, {
+        action: "upload_logo",
+        base64: logoDataUrl,
+        siteId: siteId || undefined,
+      });
+    } catch (err: any) {
+      setCreditDeductionToast(`⚠️ ${err?.message || "Could not process logo image"}`);
+      setTimeout(() => setCreditDeductionToast(null), 5000);
+    }
+  };
+
+  const handleRemoveUploadedLogo = async () => {
+    uploadedLogoRef.current = null;
+    const updatedCtx: BusinessContext = {
+      ...businessContext,
+      logo: undefined,
+      logoStatus: undefined,
+    };
+    setBusinessContext(updatedCtx);
+    saveStateToStorage(sessionId, updatedCtx, messages, generatedSiteData);
+    if (sessionId && /^[0-9a-fA-F]{24}$/.test(sessionId)) {
+      try {
+        await websiteBuilderService.sendMessage(sessionId, "Remove custom logo", {
+          action: "remove_logo",
+        });
+      } catch {}
     }
   };
 
@@ -1984,7 +2094,11 @@ export default function WebsiteBuilderPage() {
 
       if (storedCtx) {
         try {
-          setBusinessContext(JSON.parse(storedCtx));
+          const parsedCtx: BusinessContext = JSON.parse(storedCtx);
+          if (parsedCtx?.logoStatus === "uploaded" && parsedCtx?.logo) {
+            uploadedLogoRef.current = parsedCtx.logo;
+          }
+          setBusinessContext(parsedCtx);
         } catch {}
       }
 
@@ -2032,6 +2146,13 @@ export default function WebsiteBuilderPage() {
       }
 
       if (hasValidSiteContent(siteToUse)) {
+        const activeUploaded = uploadedLogoRef.current;
+        if (
+          activeUploaded &&
+          (!siteToUse!.logo || (typeof siteToUse!.logo === "string" && siteToUse!.logo.startsWith("data:image/svg+xml")))
+        ) {
+          siteToUse = applyLogoToSiteData(siteToUse!, activeUploaded);
+        }
         setGeneratedSiteData(siteToUse!);
         localStorage.setItem("website_builder_site_data", JSON.stringify(siteToUse));
         setVersionHistory([
@@ -2141,6 +2262,7 @@ export default function WebsiteBuilderPage() {
       setVersionHistory([]);
       setCurrentVersion(1);
 
+      uploadedLogoRef.current = null;
       const resetCtx: BusinessContext = {
         onboardingStep: "step1_category_products"
       };
@@ -2171,6 +2293,23 @@ export default function WebsiteBuilderPage() {
   const advanceOnboarding = async (userText: string, actionData?: any) => {
     const currentStep = businessContext.onboardingStep;
     const lower = userText.trim().toLowerCase();
+
+    if (actionData?.action === "upload_logo" && actionData?.base64 && currentStep !== "step5_logo_check") {
+      const updatedCtx: BusinessContext = {
+        ...businessContext,
+        logo: actionData.base64,
+        logoStatus: "uploaded",
+      };
+      setBusinessContext(updatedCtx);
+      const aiReply: ChatMessage = {
+        id: `logo-early-${Date.now()}`,
+        role: "ai",
+        content: "Great! Your logo has been attached and will automatically be placed on your website header and footer once generated.",
+      };
+      setMessages((prev) => [...prev, aiReply]);
+      saveStateToStorage(sessionId, updatedCtx, [...messages, { id: `${Date.now()}`, role: "user", content: userText }, aiReply], generatedSiteData);
+      return;
+    }
 
     // STEP 1: Ask business type & products/services -> Got answer -> Transition to Step 2
     if (currentStep === "step1_category_products") {
@@ -2705,24 +2844,39 @@ Shall I generate your custom website draft now?`;
             business_name: bName,
             business_category: category,
             products_services: offerings,
-            industry_details: details
+            industry_details: details,
+            logo: businessContext.logoStatus === "uploaded" ? businessContext.logo : undefined,
           });
           if (res?.generatedSiteData && hasValidSiteContent(res.generatedSiteData)) {
-            const merged: GeneratedSiteData = {
+            let merged: GeneratedSiteData = {
               ...generatedSite,
               ...res.generatedSiteData,
               pages: res.generatedSiteData.pages && res.generatedSiteData.pages.length > 0 ? res.generatedSiteData.pages : generatedSite.pages
             };
+            if (businessContext.logoStatus === "uploaded" && businessContext.logo) {
+              merged = applyLogoToSiteData(merged, businessContext.logo);
+            }
             setGeneratedSiteData(merged);
             saveStateToStorage(sessionId, { ...businessContext, onboardingStep: "step7_generated" }, messages, merged);
             recordVersion(merged, "Generated Website");
             setSiteId(res.siteId || null);
+            window.dispatchEvent(new Event("credit-update"));
+            setCreditDeductionToast("⚡ 15 Credits deducted for AI Website Generation");
+            setTimeout(() => setCreditDeductionToast(null), 5000);
             setIsGenerating(false);
             setLoading(false);
             setActiveMobileView("preview");
             return;
           }
-        } catch (apiErr) {
+        } catch (apiErr: any) {
+          if (apiErr?.response?.status === 402) {
+            window.dispatchEvent(new CustomEvent("insufficient-credits", { detail: { action: "website_builder" } }));
+            const creditMsg = apiErr?.response?.data?.detail || "Insufficient credits! 15 Credits are required to generate a website.";
+            setMessages((prev) => [...prev, { id: `credits-${Date.now()}`, role: "ai", content: `⚠️ ${creditMsg}` }]);
+            setCreditDeductionToast("⚠️ Insufficient Credits (15 Credits required)");
+            setTimeout(() => setCreditDeductionToast(null), 5000);
+            return;
+          }
           console.warn("Backend generate API fallback to frontend engine", apiErr);
         }
       }
@@ -2741,7 +2895,7 @@ Shall I generate your custom website draft now?`;
       saveStateToStorage(sessionId, updatedCtx, [...messages, successMsg], generatedSite);
       recordVersion(generatedSite, "Initial Generated Website");
       window.dispatchEvent(new Event("credit-update"));
-      setCreditDeductionToast("⚡ 10 Credits deducted for AI Website Generation");
+      setCreditDeductionToast("⚡ 15 Credits deducted for AI Website Generation");
       setTimeout(() => setCreditDeductionToast(null), 5000);
       setActiveMobileView("preview");
     } finally {
@@ -3113,12 +3267,14 @@ Shall I generate your custom website draft now?`;
     setInput("");
     setLoading(true);
 
-    // If website is already generated, route instructions to edit engine
+    // If website is already generated, route instructions to edit engine (except upload/remove logo actions)
     if (
       generatedSiteData &&
       businessContext.onboardingStep === "step7_generated" &&
       !dataPayload?.action?.startsWith("step") &&
-      dataPayload?.action !== "edit_details"
+      dataPayload?.action !== "edit_details" &&
+      dataPayload?.action !== "upload_logo" &&
+      dataPayload?.action !== "remove_logo"
     ) {
       if (dataPayload?.action === "force_edit") {
         await handleWebsiteModification(dataPayload.instruction || textToSend, true);
@@ -3143,7 +3299,19 @@ Shall I generate your custom website draft now?`;
           setIsGenerating(true);
         }
 
-        const res = await websiteBuilderService.sendMessage(sessionId, textToSend, dataPayload);
+        const activeUploadedLogo =
+          dataPayload?.action === "remove_logo"
+            ? null
+            : (dataPayload?.action === "upload_logo" ? dataPayload?.base64 : null) ||
+              uploadedLogoRef.current ||
+              (businessContext.logoStatus === "uploaded" ? businessContext.logo : null);
+
+        const effectivePayload =
+          activeUploadedLogo && dataPayload?.action !== "remove_logo"
+            ? { ...(dataPayload || {}), logo: dataPayload?.logo || activeUploadedLogo }
+            : dataPayload;
+
+        const res = await websiteBuilderService.sendMessage(sessionId, textToSend, effectivePayload);
 
         if (res) {
           if (res.siteId) {
@@ -3161,16 +3329,23 @@ Shall I generate your custom website draft now?`;
           }
 
           if (hasValidSiteContent(resolvedSiteData)) {
+            if (activeUploadedLogo && effectivePayload?.action !== "remove_logo") {
+              resolvedSiteData = applyLogoToSiteData(resolvedSiteData!, activeUploadedLogo);
+            }
+            const isLogoActionOnly = effectivePayload?.action === "upload_logo" || effectivePayload?.action === "remove_logo";
             setGeneratedSiteData(resolvedSiteData!);
-            recordVersion(resolvedSiteData!, "Generated Website");
-            setActiveMobileView("preview");
-            window.dispatchEvent(new Event("credit-update"));
-            setCreditDeductionToast("⚡ 10 Credits deducted for AI Website Generation");
-            setTimeout(() => setCreditDeductionToast(null), 5000);
+            if (!isLogoActionOnly) {
+              recordVersion(resolvedSiteData!, "Generated Website");
+              setActiveMobileView("preview");
+              window.dispatchEvent(new Event("credit-update"));
+              setCreditDeductionToast("⚡ 15 Credits deducted for AI Website Generation");
+              setTimeout(() => setCreditDeductionToast(null), 5000);
+            }
 
             if (resolvedSiteData?.business_name) {
               setBusinessContext((prev) => ({
                 ...prev,
+                ...(activeUploadedLogo ? { logo: activeUploadedLogo, logoStatus: "uploaded" as const } : {}),
                 businessName: resolvedSiteData?.business_name,
                 businessCategory: resolvedSiteData?.business_category,
                 selectedTemplateId: resolvedSiteData?.template_id,
@@ -3180,11 +3355,29 @@ Shall I generate your custom website draft now?`;
             }
           }
 
+          const latestCtxForStorage: BusinessContext = {
+            ...businessContext,
+            ...(activeUploadedLogo ? { logo: activeUploadedLogo, logoStatus: "uploaded" as const } : {}),
+            ...(resolvedSiteData?.business_name
+              ? {
+                  businessName: resolvedSiteData.business_name,
+                  businessCategory: resolvedSiteData.business_category,
+                  selectedTemplateId: resolvedSiteData.template_id,
+                  selectedTemplateName: resolvedSiteData.template_name,
+                  onboardingStep: "step7_generated" as const,
+                }
+              : {}),
+            ...(res.data?.category || res.data?.business_category
+              ? { businessCategory: res.data.category || res.data.business_category }
+              : {}),
+            ...(res.data?.business_name ? { businessName: res.data.business_name } : {}),
+          };
+
           if (res.messages && res.messages.length > 0) {
             setMessages(res.messages);
             saveStateToStorage(
               sessionId,
-              businessContext,
+              latestCtxForStorage,
               res.messages,
               hasValidSiteContent(resolvedSiteData)
                 ? resolvedSiteData!
@@ -3220,6 +3413,14 @@ Shall I generate your custom website draft now?`;
         await advanceOnboarding(textToSend, dataPayload);
       }
     } catch (err: any) {
+      if (err?.response?.status === 402) {
+        window.dispatchEvent(new CustomEvent("insufficient-credits", { detail: { action: "website_builder" } }));
+        const creditMsg = err?.response?.data?.detail || "Insufficient credits! 15 Credits are required for AI Website Generation.";
+        setMessages((prev) => [...prev, { id: `credits-${Date.now()}`, role: "ai", content: `⚠️ ${creditMsg}` }]);
+        setCreditDeductionToast("⚠️ Insufficient Credits (15 Credits required)");
+        setTimeout(() => setCreditDeductionToast(null), 5000);
+        return;
+      }
       console.warn("Website builder sendMessage backend error, using local advance fallback:", err);
       if (dataPayload?.action === "build_directly" || dataPayload?.action === "generate" || dataPayload?.action === "confirm_and_generate") {
         await triggerWebsiteGeneration();
@@ -3412,7 +3613,16 @@ Shall I generate your custom website draft now?`;
           activeMobileView === "chat" ? "flex" : "hidden"
         } lg:flex w-full lg:w-[420px] xl:w-[460px] lg:min-w-[380px] lg:max-w-[490px] flex-col border-r border-white/10 bg-[#111827] z-10 relative shadow-2xl flex-1 min-h-0 lg:flex-none lg:h-full overflow-hidden`}
       >
-        <input type="file" ref={fileInputRef} className="hidden" accept="image/*" onChange={handleFileChange} />
+        <input
+          type="file"
+          id="website-logo-upload"
+          name="website_logo"
+          ref={fileInputRef}
+          className="sr-only"
+          accept="image/*"
+          aria-label="Upload brand logo image"
+          onChange={handleFileChange}
+        />
 
         {/* Chat Pane Header */}
         <div className="p-3.5 sm:p-4 border-b border-white/10 bg-gradient-to-r from-purple-900/40 via-indigo-900/30 to-pink-900/40 flex flex-wrap justify-between items-center gap-2 shrink-0">
@@ -3660,7 +3870,40 @@ Shall I generate your custom website draft now?`;
         )}
 
         {/* Chat Input Area */}
-        <div className="p-3 sm:p-4 pb-5 sm:pb-4.5 border-t border-white/10 bg-[#0B0F19] shrink-0 z-20">
+        <div className="p-3 sm:p-4 pb-5 sm:pb-4.5 border-t border-white/10 bg-[#0B0F19] shrink-0 z-20 space-y-2">
+          {businessContext.logoStatus === "uploaded" && businessContext.logo && (
+            <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-purple-500/10 border border-purple-500/30">
+              <div className="flex items-center gap-2 min-w-0">
+                <img
+                  src={businessContext.logo}
+                  alt="Uploaded brand logo"
+                  className="w-6 h-6 rounded-md object-contain bg-white/90 p-0.5 shrink-0"
+                />
+                <span className="text-[11px] text-purple-200 font-medium truncate">
+                  Logo attached • Auto-applied to website
+                </span>
+              </div>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="text-[11px] font-semibold text-purple-300 hover:text-white px-2 py-0.5 rounded-md bg-white/5 hover:bg-white/10 transition cursor-pointer"
+                >
+                  Change
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleRemoveUploadedLogo()}
+                  title="Remove uploaded logo"
+                  aria-label="Remove uploaded logo"
+                  className="p-1 text-gray-400 hover:text-rose-400 rounded-md hover:bg-white/5 transition cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          )}
+
           <div className="relative flex items-center">
             <input
               type="text"
@@ -3675,10 +3918,25 @@ Shall I generate your custom website draft now?`;
                   ? "Enter business name..."
                   : "Type your response..."
               }
-              className="w-full bg-white/5 border border-white/10 rounded-full py-2.5 sm:py-3 pl-3.5 sm:pl-4 pr-16 sm:pr-20 text-xs sm:text-sm text-white placeholder-gray-500 focus:outline-none focus:border-purple-500 transition"
-              onKeyDown={(e) => e.key === "Enter" && handleSend()}
+              className="w-full bg-white/5 border border-white/10 rounded-full py-2.5 sm:py-3 pl-3.5 sm:pl-4 pr-28 sm:pr-32 text-xs sm:text-sm text-white placeholder-gray-500 focus:outline-none focus:border-purple-500 transition"
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.nativeEvent.isComposing) handleSend();
+              }}
             />
             <div className="absolute right-1.5 sm:right-2 flex items-center gap-1 sm:gap-1.5">
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                title="Upload Brand Logo (Auto-sets on website)"
+                aria-label="Upload Brand Logo"
+                className={`group p-1.5 sm:p-2 rounded-full transition-all duration-300 cursor-pointer hover:scale-110 active:scale-95 ${
+                  businessContext.logoStatus === "uploaded"
+                    ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
+                    : "text-gray-400 hover:text-white hover:bg-white/10"
+                }`}
+              >
+                <ImagePlus className="w-3.5 h-3.5 sm:w-4 sm:h-4 group-hover:scale-110 transition-transform duration-300" />
+              </button>
               <button
                 type="button"
                 onClick={startListening}
@@ -3726,9 +3984,21 @@ Shall I generate your custom website draft now?`;
             </button>
             <span className="text-[11px] sm:text-xs px-2 sm:px-2.5 py-1 bg-teal-50 border border-teal-300 text-teal-800 dark:bg-teal-500/10 dark:border-teal-500/30 dark:text-teal-300 rounded-lg font-bold flex items-center gap-1 shrink-0">
               <Zap className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-teal-600 dark:text-teal-400 shrink-0" />
-              <span className="hidden xl:inline">10 Credits / Generation</span>
-              <span className="xl:hidden">10 Credits</span>
+              <span className="hidden xl:inline">15 Credits / Generation</span>
+              <span className="xl:hidden">15 Credits</span>
             </span>
+
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              title="Upload custom brand logo (auto-applies to website)"
+              className="group text-[11px] sm:text-xs px-2 sm:px-2.5 py-1 bg-purple-500/15 hover:bg-purple-500/30 border border-purple-400/40 text-purple-200 rounded-lg font-semibold flex items-center gap-1.5 shrink-0 cursor-pointer transition-all duration-200 hover:scale-105 active:scale-95"
+            >
+              <Upload className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-purple-300 shrink-0" />
+              <span className="hidden md:inline">
+                {businessContext.logoStatus === "uploaded" ? "Change Logo" : "Upload Logo"}
+              </span>
+            </button>
 
             {isFinalized && (
               <span className="text-[11px] sm:text-xs px-2 sm:px-2.5 py-1 bg-emerald-50 border border-emerald-300 text-emerald-800 dark:bg-emerald-500/10 dark:border-emerald-500/30 dark:text-emerald-300 rounded-lg font-bold flex items-center gap-1 shrink-0">

@@ -34,7 +34,7 @@ export const creditService = {
           ai_caption: 3,
           ai_reel: 5,
           ai_photoshoot: 2,
-          website_builder: 2,
+          website_builder: 15,
         },
         plans: {},
       };

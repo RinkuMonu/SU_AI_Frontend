@@ -116,20 +116,20 @@ export const subscriptionService = {
       { 
         id: "tx_web_1", 
         transaction_type: "deduction", 
-        amount: 10, 
+        amount: 15, 
         feature: "website_builder", 
         balance_before: 90, 
-        balance_after: 80, 
+        balance_after: 75, 
         created_at: new Date(Date.now() - 45 * 60000).toISOString(), 
-        description: "Built 1 AI Website • 10 Credits deducted" 
+        description: "Built 1 AI Website • 15 Credits deducted" 
       },
       { 
         id: "tx_post_1", 
         transaction_type: "deduction", 
         amount: 1, 
         feature: "ai_post", 
-        balance_before: 80, 
-        balance_after: 79, 
+        balance_before: 75, 
+        balance_after: 74, 
         created_at: new Date(Date.now() - 85 * 60000).toISOString(), 
         description: "Created 1 AI Social Post • 1 Credit deducted" 
       },
