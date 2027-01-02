@@ -210,9 +210,38 @@ export const OnboardingService = {
 
   // ─── Business Services Endpoints ───
   saveSelectedServices: async (selected_services: string[]): Promise<string[]> => {
-    const response = await api.post('/api/v1/onboarding/services', { selected_services });
-    const data = response.data?.data || response.data;
-    return data?.selected_services || selected_services;
+    const attemptSave = async () => {
+      const response = await api.post('/api/v1/onboarding/services', { selected_services });
+      const data = response.data?.data || response.data;
+      return data?.selected_services || selected_services;
+    };
+
+    try {
+      return await attemptSave();
+    } catch (err: any) {
+      const status = err?.response?.status;
+      if (status === 502 || status === 503 || status === 504 || !err?.response) {
+        await new Promise((r) => setTimeout(r, 800));
+        try {
+          return await attemptSave();
+        } catch (retryErr: any) {
+          const retryStatus = retryErr?.response?.status;
+          const detail =
+            retryErr?.response?.data?.detail ||
+            retryErr?.response?.data?.message ||
+            (retryStatus === 503
+              ? 'Server is temporarily unavailable (503). Please try again in a moment.'
+              : retryErr?.message || 'Failed to save selected services.');
+          throw new Error(detail);
+        }
+      }
+      const detail =
+        err?.response?.data?.detail ||
+        err?.response?.data?.message ||
+        err?.message ||
+        'Failed to save selected services.';
+      throw new Error(detail);
+    }
   },
 
   getSelectedServices: async (): Promise<string[]> => {

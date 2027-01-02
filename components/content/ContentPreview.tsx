@@ -203,10 +203,10 @@ export function ContentPreview({ content, onRegenerate, onSave, isGenerating = f
 
   const getPlatformBadgeColor = (platform: string) => {
     const p = (platform || '').toLowerCase();
-    if (p.includes('instagram')) return 'bg-gradient-to-r from-pink-500/20 to-purple-500/20 text-pink-400 border-pink-500/30';
-    if (p.includes('linkedin')) return 'bg-blue-500/10 text-blue-400 border-blue-500/30';
-    if (p.includes('facebook')) return 'bg-sky-500/10 text-sky-400 border-sky-500/30';
-    if (p.includes('youtube')) return 'bg-rose-500/10 text-rose-400 border-rose-500/30';
+    if (p.includes('instagram')) return 'bg-gradient-to-r from-pink-500/15 to-purple-500/15 text-pink-600 dark:text-pink-400 border-pink-500/30';
+    if (p.includes('linkedin')) return 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/30';
+    if (p.includes('facebook')) return 'bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/30';
+    if (p.includes('youtube')) return 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30';
     return 'bg-brand-purple/10 text-brand-pink border-brand-purple/30';
   };
 
@@ -219,8 +219,8 @@ export function ContentPreview({ content, onRegenerate, onSave, isGenerating = f
         {notification && (
           <div className={`absolute top-3 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl border shadow-2xl flex items-center gap-2.5 animate-in fade-in slide-in-from-top-2 backdrop-blur-xl max-w-[90%] sm:max-w-md ${
             notification.type === 'error' 
-              ? 'bg-rose-950/95 border-rose-500/50 text-rose-200' 
-              : 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200'
+              ? 'bg-rose-50 border-rose-200 text-rose-800 dark:bg-rose-950/95 dark:border-rose-500/50 dark:text-rose-200' 
+              : 'bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-950/95 dark:border-emerald-500/50 dark:text-emerald-200'
           }`}>
             {notification.type === 'error' ? (
               <X className="w-4 h-4 text-rose-400 shrink-0" />
@@ -254,10 +254,10 @@ export function ContentPreview({ content, onRegenerate, onSave, isGenerating = f
                 {editedContent.status && (
                   <span className={`text-[11px] px-2 py-0.5 rounded-md font-semibold whitespace-nowrap ${
                     editedContent.status === 'Scheduled' 
-                      ? 'bg-sky-500/20 text-sky-300 border border-sky-500/30'
+                      ? 'bg-sky-50 text-sky-700 border border-sky-200 dark:bg-sky-500/20 dark:text-sky-300 dark:border-sky-500/30'
                       : editedContent.status === 'Published'
-                      ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                      : 'bg-slate-700/40 text-slate-300 border border-slate-600/40'
+                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-500/30'
+                      : 'bg-slate-100 text-slate-700 border border-slate-300 dark:bg-slate-700/40 dark:text-slate-300 dark:border-slate-600/40'
                   }`}>
                     {editedContent.status}
                   </span>
@@ -268,21 +268,21 @@ export function ContentPreview({ content, onRegenerate, onSave, isGenerating = f
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5">
               <Button 
                 variant="outline" 
                 size="sm" 
                 disabled={busy}
                 onClick={() => setIsEditing(!isEditing)} 
-                className="border-border text-slate-200 hover:text-white hover:bg-surface-secondary text-xs h-8 px-3 gap-1.5"
+                className="border-border text-slate-200 hover:text-white hover:bg-surface-secondary text-[11px] h-8 px-2.5 gap-1 whitespace-nowrap"
               >
                 {isEditing ? (
                   <>
-                    <X className="h-3.5 w-3.5 text-rose-400" /> Cancel
+                    <X className="h-3.5 w-3.5 text-rose-400 shrink-0" /> Cancel
                   </>
                 ) : (
                   <>
-                    <Edit2 className="h-3.5 w-3.5 text-brand-pink" /> Edit
+                    <Edit2 className="h-3.5 w-3.5 text-brand-pink shrink-0" /> Edit
                   </>
                 )}
               </Button>
@@ -292,15 +292,15 @@ export function ContentPreview({ content, onRegenerate, onSave, isGenerating = f
                 size="sm" 
                 disabled={busy}
                 onClick={handleCopyAll} 
-                className="border-border text-slate-200 hover:text-white hover:bg-surface-secondary text-xs h-8 px-3 gap-1.5"
+                className="border-border text-slate-200 hover:text-white hover:bg-surface-secondary text-[11px] h-8 px-2.5 gap-1 whitespace-nowrap"
               >
                 {copiedAll ? (
                   <>
-                    <Check className="h-3.5 w-3.5 text-emerald-400" /> Copied
+                    <Check className="h-3.5 w-3.5 text-emerald-400 shrink-0" /> Copied
                   </>
                 ) : (
                   <>
-                    <Copy className="h-3.5 w-3.5 text-brand-coral" /> Copy All
+                    <Copy className="h-3.5 w-3.5 text-brand-coral shrink-0" /> Copy All
                   </>
                 )}
               </Button>
@@ -311,9 +311,9 @@ export function ContentPreview({ content, onRegenerate, onSave, isGenerating = f
                 disabled={busy}
                 onClick={handleDownloadText} 
                 title="Download post as text file"
-                className="border-border text-slate-200 hover:text-white hover:bg-surface-secondary text-xs h-8 px-3 gap-1.5"
+                className="border-border text-slate-200 hover:text-white hover:bg-surface-secondary text-[11px] h-8 px-2.5 gap-1 whitespace-nowrap"
               >
-                <Download className="h-3.5 w-3.5 text-brand-pink" />
+                <Download className="h-3.5 w-3.5 text-brand-pink shrink-0" />
                 <span>Download Copy</span>
               </Button>
             </div>
@@ -323,7 +323,7 @@ export function ContentPreview({ content, onRegenerate, onSave, isGenerating = f
         <CardContent className="pt-6 space-y-6">
           {/* Optional Media Preview */}
           {((editedContent as any).media_url || (editedContent as any).imageUrl || (editedContent as any).image_url) && (
-            <div className="rounded-xl overflow-hidden border border-border shadow-md relative group bg-black/40 p-2 flex flex-col items-center">
+            <div className="rounded-xl overflow-hidden border border-border shadow-md relative group bg-slate-100/80 dark:bg-black/40 p-2 flex flex-col items-center">
               <img 
                 src={resolveImageUrl(
                   (editedContent as any).media_url || (editedContent as any).imageUrl || (editedContent as any).image_url,
@@ -337,7 +337,7 @@ export function ContentPreview({ content, onRegenerate, onSave, isGenerating = f
                 type="button"
                 onClick={handleDownloadImage}
                 title="Download Image"
-                className="absolute top-4 right-4 bg-black/70 hover:bg-black text-white p-2 rounded-xl border border-white/20 shadow-lg transition-all flex items-center gap-1.5 text-xs font-semibold cursor-pointer"
+                className="absolute top-4 right-4 bg-white/90 hover:bg-white text-slate-800 border-slate-200 dark:bg-black/70 dark:hover:bg-black dark:text-white p-2 rounded-xl border dark:border-white/20 shadow-lg transition-all flex items-center gap-1.5 text-xs font-semibold cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5 text-brand-purple" />
                 <span>Download Image</span>

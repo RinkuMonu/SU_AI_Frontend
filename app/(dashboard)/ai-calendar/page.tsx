@@ -1569,15 +1569,15 @@ export default function AICalendarPage() {
 
                 {/* Upload Error Banner */}
                 {mediaUploadError && (
-                  <div className="p-2.5 rounded-xl bg-red-950/60 border border-red-500/40 text-red-200 text-xs flex items-center justify-between">
+                  <div className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 dark:bg-red-950/60 dark:border-red-500/40 dark:text-red-200 text-xs flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+                      <AlertCircle className="w-4 h-4 text-red-500 dark:text-red-400 shrink-0" />
                       <span>{mediaUploadError}</span>
                     </div>
                     <button
                       type="button"
                       onClick={() => setMediaUploadError(null)}
-                      className="text-red-300 hover:text-white text-xs cursor-pointer"
+                      className="text-red-500 hover:text-red-700 dark:text-red-300 dark:hover:text-white text-xs cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -1586,9 +1586,9 @@ export default function AICalendarPage() {
 
                 {/* Media Preview or Upload Action Box */}
                 {scheduleMediaPreview || scheduleMediaUrl ? (
-                  <div className="relative rounded-2xl border border-white/15 bg-black/60 overflow-hidden shadow-lg">
+                  <div className="relative rounded-2xl border border-slate-200 dark:border-white/15 bg-slate-50 dark:bg-black/60 overflow-hidden shadow-sm dark:shadow-lg">
                     {scheduleType === "Reel" || scheduleMediaPreview?.startsWith("data:video") || scheduleMediaUrl?.endsWith(".mp4") ? (
-                      <div className="relative aspect-video max-h-56 bg-black flex items-center justify-center">
+                      <div className="relative w-full h-56 bg-slate-100 dark:bg-black flex items-center justify-center">
                         <video
                           src={scheduleMediaPreview || scheduleMediaUrl}
                           controls
@@ -1599,11 +1599,11 @@ export default function AICalendarPage() {
                         </span>
                       </div>
                     ) : (
-                      <div className="relative aspect-video max-h-56 bg-[#0d172e] flex items-center justify-center overflow-hidden">
+                      <div className="relative w-full h-56 bg-slate-100 dark:bg-[#0d172e] flex items-center justify-center overflow-hidden">
                         <img
                           src={scheduleMediaPreview || scheduleMediaUrl}
                           alt="Scheduled media preview"
-                          className="w-full h-full object-cover"
+                          className="w-full h-full object-contain"
                         />
                         <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-[#693780]/90 text-white text-[10px] font-medium uppercase tracking-wider shadow">
                           Post Image
@@ -1612,17 +1612,17 @@ export default function AICalendarPage() {
                     )}
 
                     {/* Preview Toolbar */}
-                    <div className="p-2.5 bg-surface/90 border-t border-white/10 flex items-center justify-between">
-                      <span className="text-[11px] text-slate-300 truncate max-w-[200px]">
+                    <div className="p-2.5 bg-white dark:bg-surface/90 border-t border-slate-200 dark:border-white/10 flex items-center justify-between gap-2">
+                      <span className="text-[11px] text-slate-600 dark:text-slate-300 truncate max-w-[200px]">
                         {scheduleMediaFile?.name || (scheduleMediaUrl.length > 35 ? scheduleMediaUrl.substring(0, 32) + "..." : scheduleMediaUrl)}
                       </span>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 shrink-0">
                         <Button
                           type="button"
                           variant="ghost"
                           size="sm"
                           onClick={() => scheduleFileInputRef.current?.click()}
-                          className="h-7 text-xs text-purple-300 hover:text-white hover:bg-white/10 cursor-pointer"
+                          className="h-7 text-xs text-purple-700 hover:text-purple-900 hover:bg-purple-50 dark:text-purple-300 dark:hover:text-white dark:hover:bg-white/10 cursor-pointer"
                         >
                           <Upload className="w-3 h-3 mr-1" /> Change
                         </Button>
@@ -1631,7 +1631,7 @@ export default function AICalendarPage() {
                           variant="ghost"
                           size="sm"
                           onClick={handleRemoveMedia}
-                          className="h-7 text-xs text-rose-400 hover:text-rose-200 hover:bg-rose-500/10 cursor-pointer"
+                          className="h-7 text-xs text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:text-rose-400 dark:hover:text-rose-200 dark:hover:bg-rose-500/10 cursor-pointer"
                         >
                           <Trash2 className="w-3 h-3 mr-1" /> Remove
                         </Button>

@@ -791,13 +791,25 @@ export function ContentGenerator({ initialType, initialProductId, onGenerate, is
               <Label htmlFor="prodFeatures" className="text-xs font-semibold text-slate-200">
                 Key Features / Bullet Points <span className="text-text-muted font-normal">(Optional)</span>
               </Label>
-              <Input
-                id="prodFeatures"
-                value={features}
-                onChange={(e) => setFeatures(e.target.value)}
-                placeholder="e.g. 100% Pure Mulberry Silk • Zari Woven Border • Lightweight Festive Drape"
-                className="h-9 rounded-xl bg-surface border-border text-white text-xs placeholder:text-text-muted/60 focus:border-brand-purple"
-              />
+              <div className="relative">
+                <Input
+                  id="prodFeatures"
+                  value={features}
+                  onChange={(e) => setFeatures(e.target.value)}
+                  placeholder="e.g. 100% Pure Mulberry Silk • Zari Woven Border • Lightweight Festive Drape"
+                  className="h-9 rounded-xl bg-surface border-border text-white text-xs placeholder:text-text-muted/60 focus:border-brand-purple pr-8"
+                />
+                {features && (
+                  <button
+                    type="button"
+                    onClick={() => setFeatures('')}
+                    aria-label="Clear key features"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-muted hover:text-white transition-colors cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
               <div className="flex flex-wrap items-center gap-1 pt-0.5">
                 <span className="text-[10px] text-text-muted mr-0.5">Suggestions:</span>
                 {QUICK_FEATURE_SUGGESTIONS.map((feat) => (
@@ -819,13 +831,25 @@ export function ContentGenerator({ initialType, initialProductId, onGenerate, is
                 <Label htmlFor="prodAudience" className="text-xs font-semibold text-slate-200">
                   Target Audience <span className="text-text-muted font-normal">(Optional)</span>
                 </Label>
-                <Input
-                  id="prodAudience"
-                  value={targetAudience}
-                  onChange={(e) => setTargetAudience(e.target.value)}
-                  placeholder="e.g. Brides &amp; wedding shoppers in India"
-                  className="h-9 rounded-xl bg-surface border-border text-white text-xs placeholder:text-text-muted/60 focus:border-brand-purple"
-                />
+                <div className="relative">
+                  <Input
+                    id="prodAudience"
+                    value={targetAudience}
+                    onChange={(e) => setTargetAudience(e.target.value)}
+                    placeholder="e.g. Brides &amp; wedding shoppers in India"
+                    className="h-9 rounded-xl bg-surface border-border text-white text-xs placeholder:text-text-muted/60 focus:border-brand-purple pr-8"
+                  />
+                  {targetAudience && (
+                    <button
+                      type="button"
+                      onClick={() => setTargetAudience('')}
+                      aria-label="Clear target audience"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-muted hover:text-white transition-colors cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
                 <div className="flex flex-wrap gap-1 pt-0.5">
                   {QUICK_AUDIENCES.map((aud) => (
                     <button

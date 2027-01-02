@@ -1289,7 +1289,7 @@ export default function OnboardingPage() {
         sessionStorage.setItem("onboarding_step", String(target));
       }
     } catch (err: any) {
-      console.error("Failed to save selected services:", err);
+      console.warn("Failed to save selected services:", err?.message || err);
       setServicesError(err?.message || "Failed to save selected services. Please try again.");
     } finally {
       setIsSavingServices(false);
