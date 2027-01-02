@@ -46,6 +46,29 @@ import { useSiteTheme } from '@/components/theme/SiteThemeToggle';
 
 type CampaignTab = 'all' | 'pending' | 'agreement_pending' | 'awaiting_payment' | 'active' | 'in_review' | 'revision' | 'approved' | 'completed' | 'cancelled';
 
+const resolveMediaUrl = (url?: string | null): string => {
+  if (!url || typeof url !== 'string' || url === 'null' || url === 'undefined') return '';
+  const trimmed = url.trim();
+  if (trimmed.startsWith('http://') || trimmed.startsWith('https://') || trimmed.startsWith('data:') || trimmed.startsWith('blob:')) {
+    return trimmed;
+  }
+  const base = (process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000').replace(/\/+$/, '');
+  return `${base}${trimmed.startsWith('/') ? '' : '/'}${trimmed}`;
+};
+
+const getOfferLogo = (offer: any): string =>
+  resolveMediaUrl(offer?.business?.logo_url || offer?.business_logo || offer?.logo_url || '');
+
+const getOfferCreatorAvatar = (offer: any, fallbackUser?: any): string =>
+  resolveMediaUrl(
+    offer?.influencer?.profile_image ||
+      offer?.influencer_avatar ||
+      fallbackUser?.profileImageUrl ||
+      fallbackUser?.profile_image ||
+      fallbackUser?.avatar ||
+      ''
+  );
+
 export default function BrandOffersPage() {
   const { user } = useAuth();
   const { siteDark } = useSiteTheme();
@@ -82,6 +105,9 @@ export default function BrandOffersPage() {
   const [signerName, setSignerName] = useState('');
   const [isSigning, setIsSigning] = useState(false);
   const [makingAgreementId, setMakingAgreementId] = useState<string | null>(null);
+  const [pdfPreviewUrl, setPdfPreviewUrl] = useState<string | null>(null);
+  const [pdfPreviewLoading, setPdfPreviewLoading] = useState(false);
+  const [agreementModalTab, setAgreementModalTab] = useState<'pdf' | 'details'>('pdf');
 
   // Download PDF State
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
@@ -91,6 +117,7 @@ export default function BrandOffersPage() {
   const [liveLinks, setLiveLinks] = useState('');
   const [deliverableNotes, setDeliverableNotes] = useState('');
   const [isSubmittingDeliverable, setIsSubmittingDeliverable] = useState(false);
+  const [failedLogos, setFailedLogos] = useState<Record<string, boolean>>({});
 
   const fetchOffers = async () => {
     try {
@@ -196,6 +223,9 @@ export default function BrandOffersPage() {
     if (['completed', 'payout_processing', 'paid_out'].includes(status)) {
       return { label: 'Campaign Finished', action: 'download_pdf', color: 'text-neutral-400' };
     }
+    if (['cancelled', 'declined', 'rejected', 'disputed'].includes(status)) {
+      return { label: 'Offer Closed', action: 'closed', color: 'text-rose-400' };
+    }
     return { label: 'View Agreement & PDF', action: 'view_agreement', color: 'text-neutral-300' };
   };
 
@@ -248,6 +278,35 @@ export default function BrandOffersPage() {
     }
   };
 
+  const closeAgreementModal = () => {
+    setSignCampaign(null);
+    if (pdfPreviewUrl) {
+      window.URL.revokeObjectURL(pdfPreviewUrl);
+    }
+    setPdfPreviewUrl(null);
+    setPdfPreviewLoading(false);
+  };
+
+  const loadPdfPreview = async (reqId: string) => {
+    if (!reqId) return;
+    try {
+      setPdfPreviewLoading(true);
+      const blob = await marketplaceService.downloadAgreementPdf(reqId);
+      const url = window.URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
+      setPdfPreviewUrl((prev) => {
+        if (prev) window.URL.revokeObjectURL(prev);
+        return url;
+      });
+    } catch {
+      setPdfPreviewUrl((prev) => {
+        if (prev) window.URL.revokeObjectURL(prev);
+        return null;
+      });
+    } finally {
+      setPdfPreviewLoading(false);
+    }
+  };
+
   // 2. Make Agreement
   const handleMakeAgreement = async (offer: HiringRequest) => {
     const reqId = offer.hiring_request_id || offer.id;
@@ -256,17 +315,20 @@ export default function BrandOffersPage() {
       setMakingAgreementId(reqId);
       const res = await marketplaceService.makeAgreement(reqId);
       if (res.success || res.agreement) {
-        toast("Agreement ready! Opening agreement & signature view.");
+        toast.success("Agreement ready! Loading live PDF preview.");
         if (res.agreement) {
           setSignCampaign(offer);
           setAgreementDetail(res.agreement);
+          setAgreementError(null);
+          setAgreementModalTab('pdf');
           setSignerName(user?.name || user?.fullName || offer.influencer_name || '');
+          void loadPdfPreview(reqId);
         }
         await fetchOffers();
       }
     } catch (err: any) {
       console.error("Make agreement error:", err);
-      toast(err.response?.data?.detail || err.message || "Failed to generate agreement.");
+      toast.error(err.response?.data?.detail || err.message || "Failed to generate agreement.");
     } finally {
       setMakingAgreementId(null);
     }
@@ -277,6 +339,11 @@ export default function BrandOffersPage() {
     setSignCampaign(offer);
     setAgreementDetail(null);
     setAgreementError(null);
+    if (pdfPreviewUrl) {
+      window.URL.revokeObjectURL(pdfPreviewUrl);
+      setPdfPreviewUrl(null);
+    }
+    setAgreementModalTab('pdf');
     const reqId = offer.hiring_request_id || offer.id;
     setAgreementLoading(true);
     setSignerName(user?.name || user?.fullName || offer.influencer_name || '');
@@ -286,6 +353,7 @@ export default function BrandOffersPage() {
         const made = await marketplaceService.makeAgreement(reqId);
         if (made.agreement) {
           setAgreementDetail(made.agreement);
+          void loadPdfPreview(reqId);
           await fetchOffers();
           return;
         }
@@ -293,6 +361,7 @@ export default function BrandOffersPage() {
       }
       if (res.success && res.data) {
         setAgreementDetail(res.data);
+        void loadPdfPreview(reqId);
       } else {
         setAgreementError(res.detail || "Agreement has not been generated yet.");
       }
@@ -307,7 +376,7 @@ export default function BrandOffersPage() {
   // 4. Sign Agreement
   const handleSignAgreement = async () => {
     if (!signCampaign || !signerName.trim()) {
-      toast("Please enter your legal name as digital signature.");
+      toast.error("Please enter your legal name as digital signature.");
       return;
     }
     const reqId = signCampaign.hiring_request_id || signCampaign.id;
@@ -318,14 +387,19 @@ export default function BrandOffersPage() {
         declaration_accepted: true
       });
       if (res.success) {
-        toast("Agreement successfully signed by Influencer! You can now download the PDF.");
-        setSignCampaign(null);
-        setSignerName('');
+        toast.success("Agreement signed! Updating sealed PDF preview.");
+        if ((res as any).data) {
+          setAgreementDetail((res as any).data);
+        } else {
+          const refreshed = await marketplaceService.getAgreement(reqId).catch(() => null);
+          if (refreshed?.data) setAgreementDetail(refreshed.data);
+        }
+        void loadPdfPreview(reqId);
         await fetchOffers();
       }
     } catch (err: any) {
       console.error("Sign agreement error:", err);
-      toast(err.response?.data?.detail || err.message || "Failed to sign agreement.");
+      toast.error(err.response?.data?.detail || err.message || "Failed to sign agreement.");
     } finally {
       setIsSigning(false);
     }
@@ -611,24 +685,49 @@ export default function BrandOffersPage() {
                 key={reqId}
                 className="bg-[#0e0f17] border-white/10 hover:border-[#be32ff]/40 transition-all rounded-2xl overflow-hidden p-5 space-y-4 shadow-xl"
               >
-                {/* Top Row: Title, Status Badge, Short ID, Compensation */}
+                {/* Top Row: Brand Logo + Title, Status Badge, Short ID, Compensation */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="text-base font-bold text-white">
-                        {offer.campaign_name || "Sponsored Campaign"}
-                      </h3>
-                      <Badge className="text-[10px] bg-white/5 text-neutral-300 border-white/10 capitalize">
-                        {offer.status.replace(/_/g, ' ')}
-                      </Badge>
-                      <span className="text-[11px] text-neutral-400 font-mono">
-                        {reqId?.slice(-8)}
-                      </span>
+                  <div className="flex items-start gap-3 min-w-0">
+                    <div className="w-11 h-11 rounded-xl bg-gradient-to-tr from-[#fc9a5d]/20 via-[#f0449b]/20 to-[#be32ff]/20 border border-white/10 overflow-hidden flex items-center justify-center shrink-0">
+                      {getOfferLogo(offer) && !failedLogos[`card-${reqId}`] ? (
+                        <img
+                          src={getOfferLogo(offer)}
+                          alt={offer.business_name || 'Brand'}
+                          onError={() => setFailedLogos((p) => ({ ...p, [`card-${reqId}`]: true }))}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <span className="text-sm font-bold text-white">
+                          {(offer.business_name || offer.hirer_name || offer.campaign_name || 'B').charAt(0).toUpperCase()}
+                        </span>
+                      )}
                     </div>
-                    <p className="text-xs text-neutral-400 flex items-center gap-3 flex-wrap">
-                      <span>Platform: <strong className="text-white">{offer.social_platform || "Instagram"}</strong></span>
-                      <span>Deliverables: <strong className="text-white truncate max-w-md inline-block align-bottom">{Array.isArray(offer.deliverables) ? offer.deliverables.join(', ') : (offer.deliverables || "1x Dedicated Post")}</strong></span>
-                    </p>
+                    <div className="space-y-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h3 className="text-base font-bold text-white">
+                          {offer.campaign_name || "Sponsored Campaign"}
+                        </h3>
+                        <Badge className="text-[10px] bg-white/5 text-neutral-300 border-white/10 capitalize">
+                          {offer.status.replace(/_/g, ' ')}
+                        </Badge>
+                        <span className="text-[11px] text-neutral-400 font-mono">
+                          {reqId?.slice(-8)}
+                        </span>
+                      </div>
+                      <p className="text-xs text-neutral-400 flex items-center gap-2.5 flex-wrap">
+                        <span className="inline-flex items-center gap-1">
+                          <strong className="text-[#fc9a5d]">{offer.business_name || offer.hirer_name || "Partner Brand"}</strong>
+                          {((offer as any).business?.is_verified || (offer as any).business_verified) && (
+                            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                          )}
+                        </span>
+                        {((offer as any).business?.category || (offer as any).business_category) && (
+                          <span>• {(offer as any).business?.category || (offer as any).business_category}</span>
+                        )}
+                        <span>• Platform: <strong className="text-white">{offer.social_platform || "Instagram"}</strong></span>
+                        <span>• Deliverables: <strong className="text-white truncate max-w-md inline-block align-bottom">{Array.isArray(offer.deliverables) ? offer.deliverables.join(', ') : (offer.deliverables || "1x Dedicated Post")}</strong></span>
+                      </p>
+                    </div>
                   </div>
 
                   <div className="text-left sm:text-right">
@@ -679,7 +778,11 @@ export default function BrandOffersPage() {
                       {nextAction.label}
                     </span>
                     <div className="mt-2">
-                      {outgoingPending ? (
+                      {['declined', 'cancelled', 'rejected'].includes(normStatus) ? (
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-600 dark:text-rose-300 text-xs font-semibold">
+                          <XCircle className="w-3.5 h-3.5" /> {normStatus.charAt(0).toUpperCase() + normStatus.slice(1)}
+                        </span>
+                      ) : outgoingPending ? (
                         <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-300 text-xs font-semibold">
                           <Clock className="w-3.5 h-3.5" /> Sent to Brand • Waiting
                         </span>
@@ -824,21 +927,23 @@ export default function BrandOffersPage() {
                     </Button>
                   )}
 
-                  {/* Download PDF button */}
-                  <Button 
-                    size="sm" 
-                    variant="outline" 
-                    onClick={() => handleDownloadPdf(offer)}
-                    disabled={downloadingId === reqId}
-                    className="border-white/10 bg-white/5 hover:bg-white/10 text-neutral-300 hover:text-white text-xs h-8 rounded-lg"
-                  >
-                    {downloadingId === reqId ? (
-                      <Loader2 className="w-3.5 h-3.5 animate-spin mr-1" />
-                    ) : (
-                      <Download className="w-3.5 h-3.5 mr-1" />
-                    )}
-                    Download PDF
-                  </Button>
+                  {/* Download PDF button (hidden on declined/cancelled offers) */}
+                  {!['declined', 'cancelled', 'rejected'].includes(normStatus) && (
+                    <Button 
+                      size="sm" 
+                      variant="outline" 
+                      onClick={() => handleDownloadPdf(offer)}
+                      disabled={downloadingId === reqId}
+                      className="border-white/10 bg-white/5 hover:bg-white/10 text-neutral-300 hover:text-white text-xs h-8 rounded-lg"
+                    >
+                      {downloadingId === reqId ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin mr-1" />
+                      ) : (
+                        <Download className="w-3.5 h-3.5 mr-1" />
+                      )}
+                      Download PDF
+                    </Button>
+                  )}
 
                   {/* Chat button (Direct between Business & Influencer) */}
                   <Button 
@@ -988,7 +1093,10 @@ export default function BrandOffersPage() {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => handleOpenChat(chatCampaign)}
+                  onClick={() => {
+                    void fetchOffers();
+                    void handleOpenChat(chatCampaign);
+                  }}
                   disabled={chatLoading}
                   className="border-white/10 bg-white/5 hover:bg-white/10 text-xs text-neutral-300 hover:text-white h-8 px-3 rounded-lg transition-colors cursor-pointer"
                 >
@@ -1001,6 +1109,27 @@ export default function BrandOffersPage() {
             {/* 2-Column Chat Interface */}
             <div className="grid grid-cols-1 md:grid-cols-12 gap-4 flex-1 min-h-0 mt-4 overflow-hidden">
               {/* Left Column (md:col-span-4): Campaign Conversations List */}
+              {(() => {
+                const q = chatSearchQuery.toLowerCase();
+                const filteredList = offers
+                  .filter(c => {
+                    const reqId = c.hiring_request_id || c.id || '';
+                    return !q || 
+                      (c.campaign_name && c.campaign_name.toLowerCase().includes(q)) ||
+                      (c.business_name && c.business_name.toLowerCase().includes(q)) ||
+                      (c.hirer_name && c.hirer_name.toLowerCase().includes(q)) ||
+                      (reqId && reqId.toLowerCase().includes(q));
+                  })
+                  .sort((a, b) => {
+                    const aClosed = ['cancelled', 'declined', 'rejected'].includes((a.status || '').toLowerCase()) ? 1 : 0;
+                    const bClosed = ['cancelled', 'declined', 'rejected'].includes((b.status || '').toLowerCase()) ? 1 : 0;
+                    return aClosed - bClosed;
+                  });
+                const openCount = filteredList.filter(
+                  c => !['cancelled', 'declined', 'rejected'].includes((c.status || '').toLowerCase())
+                ).length;
+
+                return (
               <div className="md:col-span-4 bg-[#0e0f17] border border-white/10 rounded-2xl flex flex-col overflow-hidden">
                 <div className="p-3 border-b border-white/10 space-y-2">
                   <div className="relative">
@@ -1024,33 +1153,21 @@ export default function BrandOffersPage() {
                   <div className="flex items-center justify-between text-[11px] text-neutral-400 px-1">
                     <span>Direct Conversations</span>
                     <span className="font-mono text-[10px] bg-white/5 px-2 py-0.5 rounded-full border border-white/10">
-                      {offers.filter(c => {
-                        const q = chatSearchQuery.toLowerCase();
-                        const reqId = c.hiring_request_id || c.id || '';
-                        return !q || 
-                          (c.campaign_name && c.campaign_name.toLowerCase().includes(q)) ||
-                          (c.business_name && c.business_name.toLowerCase().includes(q)) ||
-                          (c.hirer_name && c.hirer_name.toLowerCase().includes(q)) ||
-                          (reqId && reqId.toLowerCase().includes(q));
-                      }).length} Active
+                      {openCount} Active • {filteredList.length} Total
                     </span>
                   </div>
                 </div>
 
                 <div data-lenis-prevent className="flex-1 overflow-y-auto overscroll-contain p-2 space-y-2 custom-scrollbar">
-                  {offers.filter(c => {
-                    const q = chatSearchQuery.toLowerCase();
-                    const reqId = c.hiring_request_id || c.id || '';
-                    return !q || 
-                      (c.campaign_name && c.campaign_name.toLowerCase().includes(q)) ||
-                      (c.business_name && c.business_name.toLowerCase().includes(q)) ||
-                      (c.hirer_name && c.hirer_name.toLowerCase().includes(q)) ||
-                      (reqId && reqId.toLowerCase().includes(q));
-                  }).map(camp => {
+                  {filteredList.map(camp => {
                     const reqId = camp.hiring_request_id || camp.id;
                     const isSelected = (chatCampaign.hiring_request_id || chatCampaign.id) === reqId;
                     const brandInitial = (camp.business_name || camp.hirer_name || camp.campaign_name || 'B')[0].toUpperCase();
                     const deliverablesText = Array.isArray(camp.deliverables) ? camp.deliverables.join(', ') : (camp.deliverables || "1x Post");
+                    const logoUrl = getOfferLogo(camp);
+                    const campStatus = (camp.status || '').toLowerCase();
+                    const isClosed = ['cancelled', 'declined', 'rejected'].includes(campStatus);
+                    const isBizVerified = Boolean((camp as any).business?.is_verified || (camp as any).business_verified);
                     return (
                       <button
                         key={reqId}
@@ -1066,15 +1183,26 @@ export default function BrandOffersPage() {
                               : "bg-white/[0.02] border-white/5 text-neutral-300 hover:bg-white/5 hover:border-white/10 hover:text-white"
                         }`}
                       >
-                        {/* Avatar */}
-                        <div className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 transition-transform group-hover:scale-105 ${
-                          isSelected
+                        {/* Brand Logo / Initial */}
+                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold text-xs shrink-0 overflow-hidden transition-transform group-hover:scale-105 ${
+                          logoUrl && !failedLogos[`chat-${reqId}`]
+                            ? "border border-white/15 bg-black/20"
+                            : isSelected
                             ? "bg-gradient-to-br from-[#fc9a5d] to-[#be32ff] text-white shadow-md shadow-[#be32ff]/20"
                             : isLight
                               ? "bg-purple-100 text-purple-700 border border-purple-200"
                               : "bg-white/10 text-neutral-200 border border-white/10"
                         }`}>
-                          {brandInitial}
+                          {logoUrl && !failedLogos[`chat-${reqId}`] ? (
+                            <img
+                              src={logoUrl}
+                              alt={camp.business_name || 'Brand'}
+                              onError={() => setFailedLogos((p) => ({ ...p, [`chat-${reqId}`]: true }))}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <span>{brandInitial}</span>
+                          )}
                         </div>
 
                         {/* Info */}
@@ -1086,12 +1214,20 @@ export default function BrandOffersPage() {
                             <span className={`text-[10px] font-mono shrink-0 ${isLight ? 'text-slate-500' : 'text-neutral-400'}`}>#{reqId?.slice(-4)}</span>
                           </div>
 
-                          <div className={`text-[11px] truncate mb-1 ${isLight ? 'text-slate-600' : 'text-neutral-400'}`}>
-                            {camp.business_name || camp.hirer_name || "Verified Brand"}
+                          <div className="flex items-center gap-1.5 text-[11px] mb-1">
+                            <span className={`truncate font-medium ${isLight ? 'text-slate-700' : 'text-neutral-300'}`}>
+                              {camp.business_name || camp.hirer_name || "Partner Brand"}
+                            </span>
+                            {isBizVerified && <ShieldCheck className="w-3 h-3 text-emerald-400 shrink-0" />}
+                            {isClosed && (
+                              <span className="text-[9px] px-1.5 py-0.2 rounded bg-rose-500/15 text-rose-400 border border-rose-500/25 capitalize shrink-0">
+                                {campStatus}
+                              </span>
+                            )}
                           </div>
 
                           <div className={`flex items-center justify-between text-[11px] pt-1 border-t gap-2 ${isLight ? 'border-slate-200/80' : 'border-white/5'}`}>
-                            <span className={`truncate max-w-[170px] ${isLight ? 'text-slate-600' : 'text-neutral-400'}`} title={deliverablesText}>
+                            <span className={`truncate max-w-[160px] ${isLight ? 'text-slate-600' : 'text-neutral-400'}`} title={deliverablesText}>
                               {deliverablesText}
                             </span>
                             <span className={`font-bold shrink-0 ${isLight ? 'text-orange-600' : 'text-[#fc9a5d]'}`}>
@@ -1110,15 +1246,26 @@ export default function BrandOffersPage() {
                   <span>Escrow held securely until deliverables approved</span>
                 </div>
               </div>
+                );
+              })()}
 
               {/* Right Column (md:col-span-8): Active Conversation Thread */}
               <div className="md:col-span-8 bg-[#0e0f17] border border-white/10 rounded-2xl flex flex-col overflow-hidden">
                 {/* Chat Header */}
                 <div className="p-4 border-b border-white/10 bg-white/[0.02] flex items-center justify-between gap-3 shrink-0">
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#fc9a5d] to-[#be32ff] p-0.5 shadow-md shrink-0">
-                      <div className="w-full h-full rounded-[10px] bg-[#12131f] flex items-center justify-center font-bold text-white text-sm">
-                        {(chatCampaign.business_name || chatCampaign.hirer_name || chatCampaign.campaign_name || 'B')[0].toUpperCase()}
+                    <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#fc9a5d] to-[#be32ff] p-0.5 shadow-md shrink-0 overflow-hidden">
+                      <div className="w-full h-full rounded-[10px] bg-[#12131f] flex items-center justify-center font-bold text-white text-sm overflow-hidden">
+                        {getOfferLogo(chatCampaign) && !failedLogos[`hdr-${chatCampaign.hiring_request_id || chatCampaign.id}`] ? (
+                          <img
+                            src={getOfferLogo(chatCampaign)}
+                            alt={chatCampaign.business_name || 'Brand'}
+                            onError={() => setFailedLogos((p) => ({ ...p, [`hdr-${chatCampaign.hiring_request_id || chatCampaign.id}`]: true }))}
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <span>{(chatCampaign.business_name || chatCampaign.hirer_name || chatCampaign.campaign_name || 'B')[0].toUpperCase()}</span>
+                        )}
                       </div>
                     </div>
                     <div className="min-w-0">
@@ -1127,9 +1274,11 @@ export default function BrandOffersPage() {
                           {chatCampaign.campaign_name || "Brand Collaboration"}
                         </h3>
                         <Badge className={`text-[10px] capitalize border ${
-                          chatCampaign.status === 'active'
+                          ['active', 'in_progress', 'completed', 'accepted'].includes((chatCampaign.status || '').toLowerCase())
                             ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
-                            : chatCampaign.status.includes('pending')
+                            : ['cancelled', 'declined', 'rejected'].includes((chatCampaign.status || '').toLowerCase())
+                            ? 'bg-rose-500/10 text-rose-400 border-rose-500/30'
+                            : (chatCampaign.status || '').toLowerCase().includes('pending')
                             ? 'bg-amber-500/10 text-amber-300 border-amber-500/30'
                             : 'bg-white/5 text-neutral-300 border-white/10'
                         }`}>
@@ -1138,21 +1287,40 @@ export default function BrandOffersPage() {
                       </div>
 
                       <div className="flex items-center gap-2 text-[11px] text-neutral-400 mt-0.5 flex-wrap">
-                        <span>Brand: <strong className="text-white font-medium">{chatCampaign.business_name || chatCampaign.hirer_name || "Verified Brand"}</strong></span>
+                        <span className="inline-flex items-center gap-1">
+                          Brand: <strong className="text-white font-medium">{chatCampaign.business_name || chatCampaign.hirer_name || "Partner Brand"}</strong>
+                          {((chatCampaign as any).business?.is_verified || (chatCampaign as any).business_verified) && (
+                            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                          )}
+                        </span>
+                        {((chatCampaign as any).business?.category || (chatCampaign as any).business_category) && (
+                          <>
+                            <span>•</span>
+                            <span>{(chatCampaign as any).business?.category || (chatCampaign as any).business_category}</span>
+                          </>
+                        )}
+                        {((chatCampaign as any).business?.location || (chatCampaign as any).business_location) && (
+                          <>
+                            <span>•</span>
+                            <span>{(chatCampaign as any).business?.location || (chatCampaign as any).business_location}</span>
+                          </>
+                        )}
                         <span>•</span>
-                        <span className="truncate max-w-[280px]">
+                        <span className="truncate max-w-[240px]">
                           Deliverables: <strong className="text-neutral-200">{Array.isArray(chatCampaign.deliverables) ? chatCampaign.deliverables.join(', ') : (chatCampaign.deliverables || "1x Post")}</strong>
                         </span>
                         <span>•</span>
                         <span>
                           Escrow:{" "}
-                          {chatCampaign.fee_paid || chatCampaign.payment_status === 'paid' ? (
+                          {['cancelled', 'declined', 'rejected'].includes((chatCampaign.status || '').toLowerCase()) ? (
+                            <span className="text-rose-400 font-semibold">Closed</span>
+                          ) : chatCampaign.fee_paid || chatCampaign.payment_status === 'paid' ? (
                             <span className="text-emerald-400 font-semibold inline-flex items-center gap-1">
                               <Check className="w-3 h-3" /> Funded &amp; Verified
                             </span>
                           ) : (
                             <span className="text-amber-400 font-semibold inline-flex items-center gap-1">
-                              <Clock className="w-3 h-3" /> Awaiting Verification
+                              <Clock className="w-3 h-3" /> Awaiting Deposit
                             </span>
                           )}
                         </span>
@@ -1187,9 +1355,15 @@ export default function BrandOffersPage() {
                       <div className="w-12 h-12 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-400 shadow-lg">
                         <Lock className="w-6 h-6" />
                       </div>
-                      <h4 className={`text-sm font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>Collaboration Chat Locked</h4>
+                      <h4 className={`text-sm font-bold ${isLight ? 'text-slate-900' : 'text-white'}`}>
+                        {['cancelled', 'declined', 'rejected'].includes((chatCampaign.status || '').toLowerCase())
+                          ? 'Collaboration Closed'
+                          : 'Collaboration Chat Locked'}
+                      </h4>
                       <p className={`text-xs max-w-sm leading-relaxed ${isLight ? 'text-slate-600' : 'text-neutral-400'}`}>
-                        Private collaboration chat unlocks automatically as soon as the collaboration request is accepted by both parties.
+                        {['cancelled', 'declined', 'rejected'].includes((chatCampaign.status || '').toLowerCase())
+                          ? 'This collaboration request was closed and messaging is disabled.'
+                          : 'Private collaboration chat unlocks automatically as soon as the collaboration request is accepted by both parties.'}
                       </p>
                     </div>
                   ) : chatLoading && chatMessages.length === 0 ? (
@@ -1284,8 +1458,16 @@ export default function BrandOffersPage() {
 
                           <div className="flex items-end gap-2 max-w-[85%]">
                             {!isMe && (
-                              <div className="w-6 h-6 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-[10px] font-bold text-white shrink-0 mb-1">
-                                {(m.sender_name || chatCampaign.business_name || 'B')[0].toUpperCase()}
+                              <div className="w-7 h-7 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-[10px] font-bold text-white shrink-0 mb-1 overflow-hidden">
+                                {getOfferLogo(chatCampaign) ? (
+                                  <img
+                                    src={getOfferLogo(chatCampaign)}
+                                    alt={chatCampaign.business_name || 'Brand'}
+                                    className="w-full h-full object-cover"
+                                  />
+                                ) : (
+                                  <span>{(m.sender_name || chatCampaign.business_name || 'B')[0].toUpperCase()}</span>
+                                )}
                               </div>
                             )}
 
@@ -1296,6 +1478,20 @@ export default function BrandOffersPage() {
                             }`}>
                               <p className="whitespace-pre-wrap">{msgText}</p>
                             </div>
+
+                            {isMe && (
+                              <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-[#fc9a5d] to-[#be32ff] border border-white/20 flex items-center justify-center text-[10px] font-bold text-white shrink-0 mb-1 overflow-hidden">
+                                {getOfferCreatorAvatar(chatCampaign, user) ? (
+                                  <img
+                                    src={getOfferCreatorAvatar(chatCampaign, user)}
+                                    alt={chatCampaign.influencer_name || 'Creator'}
+                                    className="w-full h-full object-cover"
+                                  />
+                                ) : (
+                                  <span>{(chatCampaign.influencer_name || user?.name || 'C').charAt(0).toUpperCase()}</span>
+                                )}
+                              </div>
+                            )}
                           </div>
 
                           {isMe && (
@@ -1344,14 +1540,42 @@ export default function BrandOffersPage() {
         </Dialog>
       )}
 
-      {/* 3. Modal: Agreement Preview & E-Signature with Seal */}
+      {/* 3. Modal: Agreement Preview & E-Signature with Live PDF Preview */}
       {signCampaign && (
-        <Dialog open={!!signCampaign} onOpenChange={() => setSignCampaign(null)}>
-          <DialogContent data-lenis-prevent className="bg-[#0e0f17] border-white/10 text-white max-w-2xl max-h-[85vh] flex flex-col p-0 overflow-hidden">
+        <Dialog open={!!signCampaign} onOpenChange={closeAgreementModal}>
+          <DialogContent data-lenis-prevent className="bg-[#0e0f17] border-white/10 text-white max-w-3xl max-h-[90vh] flex flex-col p-0 overflow-hidden">
             <DialogHeader className="p-5 border-b border-white/10 shrink-0">
-              <DialogTitle className="text-base font-bold text-white flex items-center gap-2">
-                <FileText className="w-5 h-5 text-[#be32ff]" /> Bilateral Legal Agreement &amp; E-Sign
-              </DialogTitle>
+              <div className="flex flex-wrap items-center justify-between gap-2 pr-8">
+                <DialogTitle className="text-base font-bold text-white flex items-center gap-2">
+                  <FileText className="w-5 h-5 text-[#be32ff]" /> Bilateral Legal Agreement &amp; E-Sign
+                </DialogTitle>
+                {agreementDetail && (
+                  <div className="flex items-center gap-1 bg-white/5 p-1 rounded-xl border border-white/10">
+                    <button
+                      type="button"
+                      onClick={() => setAgreementModalTab('pdf')}
+                      className={`px-3 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer ${
+                        agreementModalTab === 'pdf'
+                          ? 'bg-gradient-to-r from-[#be32ff] to-[#f0449b] text-white'
+                          : 'text-neutral-400 hover:text-white'
+                      }`}
+                    >
+                      PDF Preview
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setAgreementModalTab('details')}
+                      className={`px-3 py-1 rounded-lg text-[11px] font-semibold transition-all cursor-pointer ${
+                        agreementModalTab === 'details'
+                          ? 'bg-gradient-to-r from-[#be32ff] to-[#f0449b] text-white'
+                          : 'text-neutral-400 hover:text-white'
+                      }`}
+                    >
+                      Clauses &amp; Status
+                    </button>
+                  </div>
+                )}
+              </div>
               <DialogDescription className="text-xs text-neutral-400">
                 Campaign: <strong className="text-white">{signCampaign.campaign_name}</strong> | Fee: ₹{Number(signCampaign.proposed_compensation || 0).toLocaleString()}
               </DialogDescription>
@@ -1359,8 +1583,9 @@ export default function BrandOffersPage() {
 
             <div data-lenis-prevent className="flex-1 overflow-y-auto overscroll-contain p-5 space-y-4 custom-scrollbar text-xs">
               {agreementLoading ? (
-                <div className="h-48 flex items-center justify-center">
+                <div className="h-64 flex flex-col items-center justify-center gap-2 text-neutral-400">
                   <Loader2 className="w-7 h-7 animate-spin text-[#be32ff]" />
+                  <span>Loading legal agreement &amp; PDF preview...</span>
                 </div>
               ) : agreementDetail ? (
                 <>
@@ -1382,59 +1607,98 @@ export default function BrandOffersPage() {
                     </div>
                   </div>
 
-                  {/* Signatures Status */}
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5">
-                      <span className="text-neutral-400 block text-[11px]">Hirer / Business Signature</span>
-                      <span className="text-white font-medium flex items-center gap-1.5 mt-1">
-                        {agreementDetail.signatures?.hirer?.signed ? (
-                          <span className="text-emerald-400 flex items-center gap-1">
-                            <CheckCircle2 className="w-3.5 h-3.5" /> Signed ({agreementDetail.signatures.hirer.signer_name})
-                          </span>
-                        ) : (
-                          <span className="text-neutral-400 flex items-center gap-1">
-                            <Clock className="w-3.5 h-3.5" /> Pending Signature
-                          </span>
+                  {agreementModalTab === 'pdf' ? (
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between">
+                        <span className="text-neutral-300 font-semibold flex items-center gap-1.5">
+                          <Eye className="w-3.5 h-3.5 text-[#be32ff]" /> Live PDF Document Preview
+                        </span>
+                        {pdfPreviewUrl && (
+                          <a
+                            href={pdfPreviewUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-[11px] font-medium text-[#be32ff] hover:underline flex items-center gap-1"
+                          >
+                            Open Full Screen <ExternalLink className="w-3 h-3" />
+                          </a>
                         )}
-                      </span>
-                    </div>
-
-                    <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5">
-                      <span className="text-neutral-400 block text-[11px]">Influencer Signature &amp; Seal</span>
-                      <span className="text-white font-medium flex items-center gap-1.5 mt-1">
-                        {agreementDetail.signatures?.influencer?.signed ? (
-                          <span className="text-emerald-400 flex items-center gap-1">
-                            <CheckCircle2 className="w-3.5 h-3.5" /> Signed ({agreementDetail.signatures.influencer.signer_name})
-                          </span>
-                        ) : (
-                          <span className="text-amber-400 flex items-center gap-1">
-                            <PenTool className="w-3.5 h-3.5" /> Ready for Signature
-                          </span>
-                        )}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Legal Clauses Extract */}
-                  <div data-lenis-prevent className="space-y-2 p-3 rounded-xl bg-[#08090d] border border-white/5 max-h-48 overflow-y-auto overscroll-contain custom-scrollbar">
-                    <span className="text-neutral-300 font-semibold block">Binding Legal Clauses ({agreementDetail.legal_clauses?.length || 3}):</span>
-                    {agreementDetail.legal_clauses && agreementDetail.legal_clauses.length > 0 ? (
-                      <div className="space-y-2">
-                        {agreementDetail.legal_clauses.map((c, idx) => (
-                          <div key={idx} className="text-[11px] leading-relaxed">
-                            <div className="font-semibold text-white">{c.clause_title}</div>
-                            <p className="text-neutral-400">{c.clause_text}</p>
-                          </div>
-                        ))}
                       </div>
-                    ) : (
-                      <ul className="space-y-1.5 text-neutral-400 text-[11px] list-disc pl-4 leading-relaxed">
-                        <li>Deliverables must conform to agreed brief and quality standards.</li>
-                        <li>Escrow release occurs upon verified deliverable approval.</li>
-                        <li>Protected under Information Technology Act, 2000 Section 10A electronic contracts.</li>
-                      </ul>
-                    )}
-                  </div>
+                      {pdfPreviewLoading ? (
+                        <div className="h-[360px] rounded-xl border border-white/10 bg-white/[0.02] flex flex-col items-center justify-center gap-2 text-neutral-400">
+                          <Loader2 className="w-6 h-6 animate-spin text-[#be32ff]" />
+                          <span>Rendering official PDF preview...</span>
+                        </div>
+                      ) : pdfPreviewUrl ? (
+                        <iframe
+                          src={`${pdfPreviewUrl}#toolbar=1&navpanes=0`}
+                          title="Agreement PDF Preview"
+                          className="w-full h-[380px] rounded-xl border border-white/15 bg-white shadow-inner"
+                        />
+                      ) : (
+                        <div className="h-44 rounded-xl border border-white/10 bg-white/[0.02] flex flex-col items-center justify-center gap-2 text-neutral-400">
+                          <AlertCircle className="w-5 h-5 text-amber-400" />
+                          <span>Could not render inline preview right now. Click Download PDF or switch to Clauses &amp; Status.</span>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <>
+                      {/* Signatures Status */}
+                      <div className="grid grid-cols-2 gap-3">
+                        <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5">
+                          <span className="text-neutral-400 block text-[11px]">Hirer / Business Signature</span>
+                          <span className="text-white font-medium flex items-center gap-1.5 mt-1">
+                            {agreementDetail.signatures?.hirer?.signed ? (
+                              <span className="text-emerald-400 flex items-center gap-1">
+                                <CheckCircle2 className="w-3.5 h-3.5" /> Signed ({agreementDetail.signatures.hirer.signer_name})
+                              </span>
+                            ) : (
+                              <span className="text-neutral-400 flex items-center gap-1">
+                                <Clock className="w-3.5 h-3.5" /> Pending Signature
+                              </span>
+                            )}
+                          </span>
+                        </div>
+
+                        <div className="p-3 rounded-xl bg-white/[0.02] border border-white/5">
+                          <span className="text-neutral-400 block text-[11px]">Influencer Signature &amp; Seal</span>
+                          <span className="text-white font-medium flex items-center gap-1.5 mt-1">
+                            {agreementDetail.signatures?.influencer?.signed ? (
+                              <span className="text-emerald-400 flex items-center gap-1">
+                                <CheckCircle2 className="w-3.5 h-3.5" /> Signed ({agreementDetail.signatures.influencer.signer_name})
+                              </span>
+                            ) : (
+                              <span className="text-amber-400 flex items-center gap-1">
+                                <PenTool className="w-3.5 h-3.5" /> Ready for Signature
+                              </span>
+                            )}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Legal Clauses Extract */}
+                      <div data-lenis-prevent className="space-y-2 p-3 rounded-xl bg-[#08090d] border border-white/5 max-h-56 overflow-y-auto overscroll-contain custom-scrollbar">
+                        <span className="text-neutral-300 font-semibold block">Binding Legal Clauses ({agreementDetail.legal_clauses?.length || 3}):</span>
+                        {agreementDetail.legal_clauses && agreementDetail.legal_clauses.length > 0 ? (
+                          <div className="space-y-2">
+                            {agreementDetail.legal_clauses.map((c, idx) => (
+                              <div key={idx} className="text-[11px] leading-relaxed">
+                                <div className="font-semibold text-white">{c.clause_title}</div>
+                                <p className="text-neutral-400">{c.clause_text}</p>
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <ul className="space-y-1.5 text-neutral-400 text-[11px] list-disc pl-4 leading-relaxed">
+                            <li>Deliverables must conform to agreed brief and quality standards.</li>
+                            <li>Escrow release occurs upon verified deliverable approval.</li>
+                            <li>Protected under Information Technology Act, 2000 Section 10A electronic contracts.</li>
+                          </ul>
+                        )}
+                      </div>
+                    </>
+                  )}
 
                   {/* Signing input if not signed yet */}
                   {!agreementDetail.signatures?.influencer?.signed && (
@@ -1450,7 +1714,7 @@ export default function BrandOffersPage() {
                         <Input
                           value={signerName}
                           onChange={e => setSignerName(e.target.value)}
-                          placeholder="e.g. Sejal Gupta"
+                          placeholder="e.g. Deepak Jangid"
                           className="bg-white/5 border-white/10 text-white text-xs h-9"
                         />
                       </div>
@@ -1461,39 +1725,44 @@ export default function BrandOffersPage() {
                 <div className="p-6 text-center text-neutral-400 space-y-3">
                   <AlertCircle className="w-8 h-8 text-amber-400 mx-auto" />
                   <p>{agreementError || 'Agreement document not generated yet. Click below to generate it now.'}</p>
-                  <Button
-                    size="sm"
-                    disabled={makingAgreementId === (signCampaign.hiring_request_id || signCampaign.id)}
-                    onClick={() => handleMakeAgreement(signCampaign)}
-                    className="bg-[#be32ff] hover:bg-[#be32ff]/90 text-white text-xs"
-                  >
-                    <FileText className="w-3.5 h-3.5 mr-1.5" /> Generate Agreement
-                  </Button>
+                  {!['declined', 'cancelled', 'rejected'].includes((signCampaign.status || '').toLowerCase()) &&
+                    !String(agreementError || '').toLowerCase().includes('declined or cancelled') && (
+                    <Button
+                      size="sm"
+                      disabled={makingAgreementId === (signCampaign.hiring_request_id || signCampaign.id)}
+                      onClick={() => handleMakeAgreement(signCampaign)}
+                      className="bg-[#be32ff] hover:bg-[#be32ff]/90 text-white text-xs"
+                    >
+                      <FileText className="w-3.5 h-3.5 mr-1.5" /> Generate Agreement
+                    </Button>
+                  )}
                 </div>
               )}
             </div>
 
             <DialogFooter className="p-4 border-t border-white/10 bg-[#08090d] flex items-center justify-between sm:justify-between gap-2 shrink-0">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => handleDownloadPdf(signCampaign)}
-                disabled={downloadingId === (signCampaign.hiring_request_id || signCampaign.id)}
-                className="border-white/10 bg-white/5 text-neutral-300 hover:text-white text-xs h-9"
-              >
-                {downloadingId === (signCampaign.hiring_request_id || signCampaign.id) ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" />
-                ) : (
-                  <Download className="w-3.5 h-3.5 mr-1.5" />
-                )}
-                Download PDF
-              </Button>
+              {agreementDetail ? (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => handleDownloadPdf(signCampaign)}
+                  disabled={downloadingId === (signCampaign.hiring_request_id || signCampaign.id)}
+                  className="border-white/10 bg-white/5 text-neutral-300 hover:text-white text-xs h-9"
+                >
+                  {downloadingId === (signCampaign.hiring_request_id || signCampaign.id) ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin mr-1.5" />
+                  ) : (
+                    <Download className="w-3.5 h-3.5 mr-1.5" />
+                  )}
+                  Download PDF
+                </Button>
+              ) : <div />}
 
               <div className="flex items-center gap-2">
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={() => setSignCampaign(null)}
+                  onClick={closeAgreementModal}
                   className="text-neutral-400 hover:text-white text-xs h-9"
                 >
                   Close

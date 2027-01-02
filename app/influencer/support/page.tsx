@@ -170,6 +170,10 @@ export default function InfluencerSupportPage() {
             }
           : prev
       );
+      try {
+        const refreshed = await supportService.getConversation(selectedId);
+        if (refreshed) setActiveDetail(refreshed);
+      } catch {}
       void loadConversations(true);
     } catch (err: unknown) {
       const detail = (err as { response?: { data?: { detail?: string } } })?.response?.data
@@ -438,10 +442,10 @@ export default function InfluencerSupportPage() {
           </CardContent>
         </Card>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 rounded-2xl border border-white/10 bg-[#0e0f17] overflow-hidden min-h-[540px]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 rounded-2xl border border-white/10 bg-[#0e0f17] overflow-hidden h-[calc(100dvh-14rem)] min-h-[460px] max-h-[760px]">
           {/* Conversations List */}
-          <div className="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-white/10 flex flex-col max-h-72 lg:max-h-none">
-            <div className="p-3 border-b border-white/10">
+          <div className="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-white/10 flex flex-col min-h-0 h-full max-h-56 lg:max-h-none overflow-hidden">
+            <div className="p-3 border-b border-white/10 shrink-0">
               <div className="relative">
                 <Search className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <Input
@@ -508,7 +512,7 @@ export default function InfluencerSupportPage() {
           </div>
 
           {/* Chat Window */}
-          <div className="lg:col-span-8 flex flex-col min-h-[460px]">
+          <div className="lg:col-span-8 flex flex-col min-h-0 h-full overflow-hidden">
             {!activeDetail ? (
               <div className="flex-1 flex flex-col items-center justify-center p-6 sm:p-10 text-center space-y-5 relative overflow-hidden">
                 <div className="absolute -top-24 -right-24 w-64 h-64 rounded-full bg-[#be32ff]/10 blur-3xl pointer-events-none" />
@@ -565,7 +569,7 @@ export default function InfluencerSupportPage() {
               </div>
             ) : (
               <>
-                <div className="px-4 py-3 border-b border-white/10 bg-[#131522] flex flex-wrap items-center justify-between gap-3">
+                <div className="px-4 py-3 border-b border-white/10 bg-[#131522] flex flex-wrap items-center justify-between gap-3 shrink-0">
                   <div>
                     <div className="flex items-center gap-2">
                       <h2 className="text-sm font-bold text-white">
@@ -602,7 +606,7 @@ export default function InfluencerSupportPage() {
                   )}
                 </div>
 
-                <div data-lenis-prevent className="flex-1 overflow-y-auto overscroll-contain p-4 space-y-3 custom-scrollbar">
+                <div data-lenis-prevent className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 space-y-3 custom-scrollbar">
                   {loadingDetail ? (
                     <div className="flex items-center justify-center py-10 text-xs text-neutral-400 gap-2">
                       <Loader2 className="w-4 h-4 animate-spin text-[#be32ff]" />
@@ -625,12 +629,12 @@ export default function InfluencerSupportPage() {
                           <div
                             className={`max-w-[80%] rounded-2xl px-3.5 py-2.5 text-xs space-y-1 ${
                               isSelf
-                                ? "bg-gradient-to-r from-[#be32ff] to-[#ec4899] text-white"
+                                ? "chat-bubble-outgoing bg-gradient-to-r from-[#be32ff] to-[#ec4899] text-white"
                                 : "bg-[#171928] border border-white/10 text-neutral-100"
                             }`}
                           >
                             {!isSelf && msg.sender_name && (
-                              <div className="text-[10px] font-semibold text-[#d877ff]">
+                              <div className="text-[10px] font-semibold text-purple-700 dark:text-[#d877ff]">
                                 {msg.sender_name}
                                 {msg.sender_designation ? ` • ${msg.sender_designation}` : ""}
                               </div>
@@ -675,7 +679,7 @@ export default function InfluencerSupportPage() {
                 {!isResolved && (
                   <form
                     onSubmit={handleSendMessage}
-                    className="p-3 border-t border-white/10 bg-[#131522] space-y-2"
+                    className="p-3 border-t border-white/10 bg-[#131522] space-y-2 shrink-0"
                   >
                     {pendingAttachments.length > 0 && (
                       <div className="flex flex-wrap gap-1.5">
