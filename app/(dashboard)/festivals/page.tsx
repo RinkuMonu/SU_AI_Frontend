@@ -279,6 +279,9 @@ function CampaignModal({
 
   const resolveAssetUrl = (url: string) => {
     if (!url) return "";
+    if (url.includes("ngrok") && /\/(uploads|media|assets|static)\//.test(url)) {
+      return url.replace(/^https?:\/\/[^/]+/, "");
+    }
     if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("data:") || url.startsWith("blob:")) {
       return url;
     }
@@ -441,7 +444,14 @@ function CampaignModal({
 
                   {/* Action Buttons right below Caption on Right Side */}
                   <div className="flex flex-wrap gap-2.5 pt-1">
-                    <button onClick={() => onRegenerate(campaign)} disabled={loading} className="px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white dark:border-transparent cursor-pointer text-[13px] font-semibold transition-colors">Regenerate</button>
+                    <button
+                      onClick={() => onRegenerate(campaign)}
+                      disabled={loading}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white dark:border-transparent cursor-pointer text-[13px] font-semibold transition-colors disabled:opacity-60 disabled:cursor-wait"
+                    >
+                      {loading && <span className="w-3.5 h-3.5 border-2 border-purple-500/30 border-t-purple-500 rounded-full animate-spin" />}
+                      <span>{loading ? "Regenerating..." : "Regenerate"}</span>
+                    </button>
                     {reel.video_url && (
                       <button
                         type="button"
@@ -492,7 +502,14 @@ function CampaignModal({
               </div>
               
               <div style={{ marginTop: 16, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                <button onClick={() => onRegenerate(campaign)} disabled={loading} className="px-3 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white dark:border-transparent cursor-pointer font-medium transition-colors">Regenerate</button>
+                <button
+                  onClick={() => onRegenerate(campaign)}
+                  disabled={loading}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 dark:bg-white/10 dark:hover:bg-white/20 dark:text-white dark:border-transparent cursor-pointer font-medium transition-colors disabled:opacity-60 disabled:cursor-wait"
+                >
+                  {loading && <span className="w-3.5 h-3.5 border-2 border-purple-500/30 border-t-purple-500 rounded-full animate-spin" />}
+                  <span>{loading ? "Regenerating..." : "Regenerate"}</span>
+                </button>
                 <button
                   type="button"
                   onClick={() =>

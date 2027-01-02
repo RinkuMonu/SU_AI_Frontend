@@ -2022,19 +2022,21 @@ const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
                         {/* Top Row: Avatar & Actions */}
                         <div className="flex justify-between items-start mb-4">
                           <Link href={detailHref} className="relative block">
-                            <div className="w-16 h-16 rounded-full bg-white/10 overflow-hidden border-2 border-brand-purple/40 flex items-center justify-center">
-                              {inf.profile_image ? (
+                            <div className="w-16 h-16 rounded-full bg-white/10 overflow-hidden border-2 border-brand-purple/40 flex items-center justify-center relative">
+                              <span className="text-xl font-bold text-white select-none">
+                                {(inf.fullName || inf.username || 'C').charAt(0).toUpperCase()}
+                              </span>
+                              {inf.profile_image && (
                                 <img
                                   src={inf.profile_image}
                                   alt={inf.fullName}
                                   loading="lazy"
                                   decoding="async"
-                                  className="w-full h-full object-cover"
+                                  className="absolute inset-0 w-full h-full object-cover"
+                                  onError={(e) => {
+                                    e.currentTarget.style.display = 'none';
+                                  }}
                                 />
-                              ) : (
-                                <span className="text-xl font-bold text-white">
-                                  {(inf.fullName || inf.username || 'C').charAt(0).toUpperCase()}
-                                </span>
                               )}
                             </div>
                             {inf.is_verified && (

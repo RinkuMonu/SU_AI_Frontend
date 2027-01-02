@@ -199,7 +199,7 @@ export default function AnalyticsPage() {
     const items = [
       { name: "Reels", value: data.content.reels, color: "#BE32FF", icon: Video },         // Electric Neon Violet
       { name: "Posts", value: data.content.posts, color: "#6D28D9", icon: ImageIcon },     // Deep Royal Violet
-      { name: "Photoshoots", value: data.content.photoshoots, color: "#C084FC", icon: Camera }, // Light Pastel Lilac
+      { name: "Avatar & Try-On", value: data.content.photoshoots, color: "#C084FC", icon: Camera }, // Light Pastel Lilac
       { name: "Images", value: data.content.images, color: "#8B5CF6", icon: Sparkles },     // Bright Medium Violet
       { name: "Captions", value: data.content.captions, color: "#7C3AED", icon: Layers },   // Rich Jewel Purple
     ];
@@ -212,7 +212,7 @@ export default function AnalyticsPage() {
     return [
       { channel: "Reels", count: data.content.reels, fill: "#BE32FF" },
       { channel: "Posts", count: data.content.posts, fill: "#6D28D9" },
-      { channel: "Photoshoots", count: data.content.photoshoots, fill: "#C084FC" },
+      { channel: "Avatar & Try-On", count: data.content.photoshoots, fill: "#C084FC" },
       { channel: "Images", count: data.content.images, fill: "#8B5CF6" },
       { channel: "Captions", count: data.content.captions, fill: "#7C3AED" },
     ];
@@ -354,7 +354,7 @@ export default function AnalyticsPage() {
             <Card className="bg-gradient-to-br from-surface to-[#A855F7]/5 border-border hover:border-[#A855F7]/50 transition-all duration-300 group shadow-sm">
               <CardContent className="p-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-text-muted uppercase tracking-wider">Photoshoots</span>
+                  <span className="text-xs font-semibold text-text-muted uppercase tracking-wider">Avatar &amp; Try-On</span>
                   <div className="p-1.5 rounded-lg bg-[#A855F7]/15 text-[#A855F7] border border-[#A855F7]/30 group-hover:scale-110 transition-transform">
                     <Camera className="h-4 w-4" />
                   </div>
@@ -363,7 +363,7 @@ export default function AnalyticsPage() {
                   {data.content.photoshoots}
                 </div>
                 <div className="mt-2 flex items-center justify-between text-[11px] text-text-muted">
-                  <span>AI Studio Shoots</span>
+                  <span>AI Avatar &amp; Virtual Try-On</span>
                   <span className="text-[#A855F7] font-semibold">Catalog</span>
                 </div>
               </CardContent>
